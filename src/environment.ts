@@ -1,8 +1,6 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
-
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:5000'
+  // Empty: the API is on the same origin as the editor, under /api.
+  // In production nginx serves both; with `ng serve`, proxy.conf.mjs forwards /api.
+  apiUrl: ''
 };
