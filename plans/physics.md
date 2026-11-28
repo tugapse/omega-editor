@@ -27,7 +27,7 @@ Done on 2026-11-28. The engine has a full physics module over Rapier (`PhysicsWo
 1. **The world lives in the editor's Play, not in the scene file.** A scene saves its bodies and colliders, not a world. A game that loads a scene must make a world as the examples do.
 2. **Rapier is lazy**, so the editor's first load stays as it was.
 3. **Only primitive shapes are edited.** Meshes and heightfields come from code (terrains) and are kept as they are.
-4. **Nothing is pushed or released without the user's OK.** The engine release (6.5.0), the npm publish and the pushes were blocked by the permission check and are left for the user. Until 6.5.0 is out, the editor's `package.json` stays at `^6.4.0`. A build with npm 6.4.0 compiles, but has no physics in the "Add behaviour" menu and saves collider shapes incompletely.
+4. **Engine 6.5.0** was released and published on 2026-11-28, after the user approved it. The editor asks for `^6.5.0`.
 
 ## Checked
 

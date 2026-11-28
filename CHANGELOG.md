@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Physics needs omega-game-engine 6.5.0 (not yet released). The plan and decisions are in `plans/physics.md`.
+Requires omega-game-engine 6.5.0 (for physics). The plan and decisions are in `plans/physics.md`.
 
 ### Added (physics)
 
