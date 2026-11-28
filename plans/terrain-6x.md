@@ -19,7 +19,7 @@ Started 2026-11-28 and done the same day. The editor was at the engine 6.0 terra
    - The scene only updates entities with `updateInEditor`. Turning that on for a terrain would also run its other behaviours.
    - Instead, `TerrainEditBehaviour` calls `refreshCaves()`, `TerrainVegetationBehaviour.refresh()` and `TerrainGrassBehaviour.refresh()` on every terrain each frame while the scene is not running. These are cheap when nothing changed.
 3. **One overlay canvas over the viewport** (`TerrainOverlay`, 2D, `pointer-events: none`) draws the ramp band and the cave draft. The editor's GL helpers stay as they are.
-4. **Plants are behaviours on the terrain's entity**, saved with the scene as the engine already serialises them. The Plantas tab is a friendlier face for them; their generic inspector still works.
+4. **Plants are behaviours on the terrain's entity**, saved with the scene (this needed an engine fix, see below). The Plantas tab is a friendlier face for them; their generic inspector still works.
 5. **The grass editor is simpler than the demo's.** It has no side-view preview and no tuft-shape sliders: a kind keeps its preset's tuft shape. The colours, sizes and share are editable.
 6. **Caves in the editor have no Túnel drag mode.** Criar covers it: an entrance plus nodes. Poço stays because it is a single click.
 7. **Engine version:** the editor needs the engine's develop branch (the caves and the plant-saving fix are Unreleased, the next 6.4.0). It runs against the linked `../omega-engine` (`node_modules/omega-game-engine` is a symlink; run `npm run build` in the engine first, because the editor imports its `dist`).
