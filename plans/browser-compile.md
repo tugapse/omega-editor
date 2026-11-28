@@ -2,7 +2,15 @@
 
 Goal: the product becomes **Angular editor + PHP API only**. User scripts (TypeScript) are stored as normal project assets and compiled in the browser. No Node service, no VM and no server-to-server traffic, so everything fits on Hostinger shared hosting.
 
-Status: agreed on 2026-11-28 and not started. Nobody uses the product yet, so nothing has to be migrated.
+Status, 2026-11-28:
+- Steps 1–4 are done and merged into develop in omega-editor and omega-api-php, not pushed.
+- Tested in headless Chrome against the local stack:
+  - a type error blocks the build;
+  - the compile takes about 0.3–0.6 s, including the first wasm load;
+  - `Build/scripts.js` is saved, and its `Game` extends the engine's `Engine`;
+  - a new project gets `Scripts/main.ts`.
+- The Hostinger PoC (step 5) is live with the manual deploy. CI is waiting for the GitHub secrets.
+- Step 6 (archive omega-code-service) is still open.
 
 ## Decisions
 

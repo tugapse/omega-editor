@@ -17,6 +17,14 @@ Requires omega-game-engine 6.4.0. The plan and the decisions are in `plans/terra
   - Poço digs a pit with one click, and Tapar fills a cave.
   - The draft and the ramp are drawn over the viewport (`TerrainOverlay`).
 - Caves, trees and grass follow their changes while the scene is edited (the editor refreshes them; the scene does not update entities in edit mode).
+- User scripts compile in the browser (`plans/browser-compile.md`). omega-code-service is no longer used.
+  - Scripts are project assets under `Scripts/`, and a missing `Scripts/main.ts` is created.
+  - Ctrl+S or the compile button saves every changed script, then compiles:
+    1. Monaco's TypeScript worker checks types and blocks the build on errors.
+    2. esbuild-wasm bundles the scripts. It is loaded on the first compile only.
+    3. The bundle is saved as the asset `Build/scripts.js`, which the scene editor loads.
+  - The engine typings come with the build (`assets/engine/omega-game-engine.d.ts`).
+  - The new-behaviour template uses the engine's `EntityBehaviour` API (`initialize`, `update`).
 
 ## 0.3.0 (2026-11-24)
 
