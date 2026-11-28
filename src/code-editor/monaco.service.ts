@@ -520,6 +520,45 @@ export class MonacoService {
     this.extraLibs.set(filePath, libHandle);
   }
 
+  /** Sets (or clears, with []) the markers of one file's model under `source`. */
+  public setMarkersFor(path: string, source: string, markers: any[]): void {
+    const monaco = (window as any).monaco;
+    const model = monaco?.editor.getModel(monaco.Uri.parse(`file:///${path}`));
+    if (model) monaco.editor.setModelMarkers(model, source, markers);
+  }
+
+  /** Disposes the model of a file, if one is open. */
+  public disposeModel(path: string): void {
+    const monaco = (window as any).monaco;
+    monaco?.editor.getModel(monaco.Uri.parse(`file:///${path}`))?.dispose();
+  }
+
+  /**
+   * TypeScript errors of the given models, from Monaco's own TS worker (the
+   * same checker that draws the red squiggles). Warnings and suggestions are ignored.
+   */
+  public async typeErrors(paths: string[]): Promise<{ path: string; line: number; column: number; text: string }[]> {
+    const monaco = (window as any).monaco;
+    const uris = paths.map((p) => monaco.Uri.parse(`file:///${p}`)).filter((u: any) => monaco.editor.getModel(u));
+    if (uris.length === 0) return [];
+    const getWorker = await monaco.languages.typescript.getTypeScriptWorker();
+    const worker = await getWorker(...uris);
+    const errors: { path: string; line: number; column: number; text: string }[] = [];
+    for (const uri of uris) {
+      const model = monaco.editor.getModel(uri);
+      const diagnostics = [
+        ...(await worker.getSyntacticDiagnostics(uri.toString())),
+        ...(await worker.getSemanticDiagnostics(uri.toString())),
+      ];
+      for (const d of diagnostics) {
+        if (d.category !== 1) continue; // ts.DiagnosticCategory.Error
+        const pos = model.getPositionAt(d.start ?? 0);
+        errors.push({ path: uri.path.slice(1), line: pos.lineNumber, column: pos.column, text: flattenMessage(d.messageText) });
+      }
+    }
+    return errors;
+  }
+
   public isEditorReady(): boolean {
     return !!this.editorInstance;
   }
@@ -532,4 +571,10 @@ export class MonacoService {
       this.editorInstance = null;
     }
   }
+}
+
+function flattenMessage(message: any): string {
+  if (typeof message === 'string') return message;
+  const next = (message?.next ?? []).map(flattenMessage).join(' ');
+  return [message?.messageText, next].filter(Boolean).join(' ');
 }
