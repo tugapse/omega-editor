@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Needs the engine's develop branch (the next 6.4.0): run `npm run build` in `../omega-engine`, which `node_modules/omega-game-engine` links to. The plan and the decisions are in `plans/terrain-6x.md`.
+Requires omega-game-engine 6.4.0. The plan and the decisions are in `plans/terrain-6x.md`.
 
 ### Added
 

@@ -23,9 +23,8 @@ Started 2026-11-28 and done the same day. The editor was at the engine 6.0 terra
 5. **The grass editor is simpler than the demo's.** It has no side-view preview and no tuft-shape sliders: a kind keeps its preset's tuft shape. The colours, sizes and share are editable.
 6. **Caves in the editor have no Túnel drag mode.** Criar covers it: an entrance plus nodes. Poço stays because it is a single click.
 7. **Engine version:** the editor needs the engine's develop branch (the caves and the plant-saving fix are Unreleased, the next 6.4.0). It runs against the linked `../omega-engine` (`node_modules/omega-game-engine` is a symlink; run `npm run build` in the engine first, because the editor imports its `dist`).
-   - `package.json` is left at `^6.0.0`. Moving the range without a release would leave the lockfile out of step, so it should be raised to `^6.4.0` when that version is published.
-   - Releasing and publishing the engine is left for the user to decide.
-8. **Nothing is pushed** without the user's OK. The work is merged into the editor's develop locally.
+   - Update: the user approved the release. Engine 6.4.0 was released and published to npm on 2026-11-28, and `package.json` and the lockfile now ask for `^6.4.0`, so the CI builds it from npm.
+8. **Nothing is pushed** without the user's OK. The work was merged into the editor's develop, then pushed once the user agreed.
 
 ## Found on the way
 
