@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  font-size: 12px;
+  color: var(--editor-panel-color);
+
+  button {
+    font: inherit; color: inherit; cursor: pointer;
+    background: var(--editor-icon-button-background);
+    border: var(--editor-panel-text-input-border);
+    border-radius: 4px; padding: 4px 8px;
+    &:hover { background: var(--editor-icon-button-hover-background); color: var(--editor-icon-button-hover-color); }
+  }
+  input[type='number'], select {
+    background: var(--editor-panel-text-input-background);
+    color: var(--editor-panel-text-input-color);
+    border: var(--editor-panel-text-input-border);
+    padding: 3px 4px; width: 72px; text-align: right;
+  }
+  select { width: auto; text-align: left; }
+  .header-content { display: flex; align-items: center; gap: 8px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 2px;
+    span { opacity: 0.7; font-size: 11px; } }
+  .triple { display: flex; align-items: center; gap: 4px; padding: 3px 2px; justify-content: space-between;
+    input { width: 54px; } }
+  .actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .hint { opacity: 0.7; margin: 4px 2px 6px; line-height: 1.35; }
+  .warn { color: #ffaa3c; opacity: 1; }
+}

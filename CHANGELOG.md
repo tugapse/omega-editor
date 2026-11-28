@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+Physics needs omega-game-engine 6.5.0 (not yet released). The plan and decisions are in `plans/physics.md`.
+
+### Added (physics)
+
+- Play runs physics (Rapier, loaded on the first Play) for scenes with rigid bodies, colliders or a terrain. Pause pauses it, and Stop resets it with the scene.
+- A physics inspector:
+  - Collider: shape, size, centre, "Ajustar à malha", friction, bounce, density, mass, sensor and contact events.
+  - Rigid body: kind, mass, damping, gravity scale, CCD and sleeping, plus "+ Colisor" when the body has none.
+- The selected entity's colliders are drawn as wires in the viewport.
+- The "+" menu gets Capsule, Cone, Pin and Vase.
+
+### Removed
+
+- The unused cannon-es physics bridge (`src/engine/phisics`) and the `cannon-es` dependency.
+
 Requires omega-game-engine 6.4.0. The plan and the decisions are in `plans/terrain-6x.md`.
 
 ### Added

@@ -1,0 +1,66 @@
+<editor-inpector-toggle-panel [title]="title" [rightAlign]="true" [collapsed]="false">
+  <div class="header-content" header-content>
+    <input type="checkbox" [checked]="behaviour.active" (change)="toggleActive()" title="Ativo">
+    <app-icon class="icon" iconName="fa-trash" (click)="remove()"></app-icon>
+  </div>
+
+  @if (collider; as c) {
+    <label class="row">Forma
+      <select (change)="setShape($event)">
+        @for (s of shapes; track s.id) { <option [value]="s.id" [selected]="s.id === shapeType">{{ s.label }}</option> }
+        @if (!editable) { <option selected disabled>{{ shapeType }} (do código)</option> }
+      </select>
+    </label>
+    @switch (shapeType) {
+      @case ('box') {
+        <div class="triple">Meia largura
+          <input type="number" step="0.05" [value]="dims.halfExtents![0]" (change)="setHalfExtent(0, $event)">
+          <input type="number" step="0.05" [value]="dims.halfExtents![1]" (change)="setHalfExtent(1, $event)">
+          <input type="number" step="0.05" [value]="dims.halfExtents![2]" (change)="setHalfExtent(2, $event)">
+        </div>
+      }
+      @case ('sphere') {
+        <label class="row">Raio <input type="number" step="0.05" [value]="dims.radius" (change)="setRound('radius', $event)"></label>
+      }
+      @default {
+        @if (shapeType === 'capsule' || shapeType === 'cylinder') {
+          <label class="row">Raio <input type="number" step="0.05" [value]="dims.radius" (change)="setRound('radius', $event)"></label>
+          <label class="row">Meia altura <input type="number" step="0.05" [value]="dims.halfHeight" (change)="setRound('halfHeight', $event)"></label>
+          @if (shapeType === 'capsule') { <p class="hint">A meia altura é a parte reta, sem as tampas redondas.</p> }
+        }
+      }
+    }
+    <div class="triple">Centro
+      <input type="number" step="0.05" [value]="c.offset[0]" (change)="setOffset(0, $event)">
+      <input type="number" step="0.05" [value]="c.offset[1]" (change)="setOffset(1, $event)">
+      <input type="number" step="0.05" [value]="c.offset[2]" (change)="setOffset(2, $event)">
+    </div>
+    @if (mesh) { <div class="actions"><button (click)="fitToMesh()">Ajustar à malha</button></div> }
+    <label class="row">Atrito <input type="number" step="0.05" min="0" [value]="c.friction" (change)="setColliderNumber('friction', $event)"></label>
+    <label class="row">Ressalto <input type="number" step="0.05" min="0" max="1" [value]="c.restitution" (change)="setColliderNumber('restitution', $event)"></label>
+    <label class="row">Densidade <input type="number" step="0.1" min="0" [value]="c.density" (change)="setColliderNumber('density', $event)"><span>kg/m³</span></label>
+    <label class="row">Massa <input type="number" step="0.1" min="0" [value]="c.mass" (change)="setColliderNumber('mass', $event)"><span>kg (0 = pela densidade)</span></label>
+    <label class="row check">Sensor (só deteta, não empurra) <input type="checkbox" [checked]="c.sensor" (change)="toggleCollider('sensor')"></label>
+    <label class="row check">Eventos de contacto <input type="checkbox" [checked]="c.contactEvents" (change)="toggleCollider('contactEvents')"></label>
+    <p class="hint">Sem um corpo rígido nesta entidade ou acima dela, é um colisor fixo. A forma desenha-se a verde no viewport; a simulação corre com ▶.</p>
+  }
+
+  @if (body; as b) {
+    <label class="row">Tipo
+      <select (change)="setBodyType($event)">
+        @for (t of bodyTypes; track t.id) { <option [value]="t.id" [selected]="t.id === b.bodyType">{{ t.label }}</option> }
+      </select>
+    </label>
+    <p class="hint">{{ bodyHint }}</p>
+    <label class="row">Massa <input type="number" step="0.1" min="0" [value]="b.mass" (change)="setBodyNumber('mass', $event)"><span>kg (0 = pelos colisores)</span></label>
+    <label class="row">Amortecimento <input type="number" step="0.05" min="0" [value]="b.linearDamping" (change)="setBodyNumber('linearDamping', $event)"></label>
+    <label class="row">Amort. rotação <input type="number" step="0.05" min="0" [value]="b.angularDamping" (change)="setBodyNumber('angularDamping', $event)"></label>
+    <label class="row">Gravidade × <input type="number" step="0.1" [value]="b.gravityScale" (change)="setBodyNumber('gravityScale', $event)"></label>
+    <label class="row check">CCD (objetos rápidos não atravessam) <input type="checkbox" [checked]="b.ccd" (change)="toggleBody('ccd')"></label>
+    <label class="row check">Pode adormecer <input type="checkbox" [checked]="b.canSleep" (change)="toggleBody('canSleep')"></label>
+    @if (!hasCollider) {
+      <p class="hint warn">Este corpo não tem colisor: não tem forma nem massa.</p>
+      <div class="actions"><button (click)="addCollider()">+ Colisor</button></div>
+    }
+  }
+</editor-inpector-toggle-panel>
