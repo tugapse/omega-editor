@@ -1,0 +1,148 @@
+import { Injectable } from '@angular/core';
+import type { Message, Plugin } from 'esbuild-wasm';
+
+/** One problem reported by esbuild, with the script path relative to Scripts/. */
+export interface BundleProblem {
+  path: string | null;
+  line: number;
+  column: number;
+  text: string;
+}
+
+export interface BundleResult {
+  code: string | null;
+  errors: BundleProblem[];
+  warnings: BundleProblem[];
+}
+
+type Esbuild = typeof import('esbuild-wasm');
+
+const ENGINE_MODULE = 'omega-game-engine';
+const NS_SCRIPTS = 'omega-scripts';
+const NS_ENGINE = 'omega-engine-global';
+
+/**
+ * Bundles the project's scripts in the browser with esbuild-wasm (replaces
+ * omega-code-service). The wasm (~14 MB) is loaded on the first compile only.
+ *
+ * `omega-game-engine` is not bundled: imports of it read the engine the editor
+ * already put on `window['omega-game-engine']`, exactly as the old service did.
+ */
+@Injectable({ providedIn: 'root' })
+export class BrowserCompilerService {
+  private esbuild: Promise<Esbuild> | null = null;
+
+  /** `files` maps script paths relative to Scripts/ (e.g. `behaviours/Player.ts`) to their content. */
+  async bundle(files: Map<string, string>, entry: string): Promise<BundleResult> {
+    const esbuild = await this.load();
+    try {
+      const result = await esbuild.build({
+        entryPoints: [entry],
+        bundle: true,
+        write: false,
+        format: 'esm',
+        target: 'es2022',
+        logLevel: 'silent',
+        minifyWhitespace: true,
+        legalComments: 'none',
+        plugins: [scriptsPlugin(files), engineGlobalPlugin(engineExportNames())],
+      });
+      return {
+        code: result.outputFiles?.[0]?.text ?? '',
+        errors: result.errors.map(toProblem),
+        warnings: result.warnings.map(toProblem),
+      };
+    } catch (error: any) {
+      // esbuild throws on errors, with the messages attached.
+      if (Array.isArray(error?.errors)) {
+        return { code: null, errors: error.errors.map(toProblem), warnings: (error.warnings ?? []).map(toProblem) };
+      }
+      throw error;
+    }
+  }
+
+  private load(): Promise<Esbuild> {
+    if (!this.esbuild) {
+      this.esbuild = import('esbuild-wasm').then(async (esbuild) => {
+        await esbuild.initialize({ wasmURL: '/assets/esbuild/esbuild.wasm', worker: true });
+        return esbuild;
+      });
+      this.esbuild.catch(() => (this.esbuild = null));
+    }
+    return this.esbuild;
+  }
+}
+
+function toProblem(message: Message): BundleProblem {
+  return {
+    path: message.location?.file ?? null,
+    line: message.location?.line ?? 1,
+    column: (message.location?.column ?? 0) + 1,
+    text: message.text,
+  };
+}
+
+/** Names the engine exports, read from the global the editor sets in main.ts. */
+export function engineExportNames(): string[] {
+  const engine = (window as any)[ENGINE_MODULE] ?? {};
+  return Object.keys(engine).filter((k) => k !== 'default' && /^[A-Za-z_$][\w$]*$/.test(k));
+}
+
+/** Resolves `./x`, `../y/z` against the importer, trying `.ts`, `.js` and `/index.ts`. */
+export function resolveScript(files: Map<string, string>, importer: string, spec: string): string | null {
+  const base = importer.includes('/') ? importer.slice(0, importer.lastIndexOf('/') + 1) : '';
+  const parts: string[] = [];
+  for (const segment of (base + spec).split('/')) {
+    if (segment === '' || segment === '.') continue;
+    if (segment === '..') {
+      if (parts.length === 0) return null;
+      parts.pop();
+    } else {
+      parts.push(segment);
+    }
+  }
+  const path = parts.join('/');
+  for (const candidate of [path, `${path}.ts`, `${path}.js`, `${path}/index.ts`]) {
+    if (files.has(candidate)) return candidate;
+  }
+  return null;
+}
+
+function scriptsPlugin(files: Map<string, string>): Plugin {
+  return {
+    name: 'omega-scripts',
+    setup(build) {
+      build.onResolve({ filter: /.*/ }, (args) => {
+        if (args.path === ENGINE_MODULE) return undefined;
+        if (args.kind === 'entry-point') {
+          return files.has(args.path) ? { path: args.path, namespace: NS_SCRIPTS } : { errors: [{ text: `Missing entry script Scripts/${args.path}` }] };
+        }
+        if (!args.path.startsWith('.')) {
+          return { errors: [{ text: `Cannot import "${args.path}": only relative imports and "${ENGINE_MODULE}" are supported.` }] };
+        }
+        const resolved = resolveScript(files, args.importer, args.path);
+        return resolved ? { path: resolved, namespace: NS_SCRIPTS } : { errors: [{ text: `Cannot find script "${args.path}"` }] };
+      });
+      build.onLoad({ filter: /.*/, namespace: NS_SCRIPTS }, (args) => ({
+        contents: files.get(args.path)!,
+        loader: args.path.endsWith('.js') ? 'js' : 'ts',
+      }));
+    },
+  };
+}
+
+function engineGlobalPlugin(exportNames: string[]): Plugin {
+  return {
+    name: 'omega-engine-global',
+    setup(build) {
+      build.onResolve({ filter: /^omega-game-engine$/ }, (args) => ({ path: args.path, namespace: NS_ENGINE }));
+      build.onLoad({ filter: /.*/, namespace: NS_ENGINE }, () => ({
+        contents: `const g = window['${ENGINE_MODULE}'];
+if (!g) console.error("'${ENGINE_MODULE}' is missing on window.");
+${exportNames.map((k) => `export const ${k} = g['${k}'];`).join('\n')}
+export default g;`,
+        loader: 'js',
+      }));
+    },
+  };
+}
