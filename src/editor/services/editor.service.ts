@@ -15,6 +15,7 @@ import { EditorStateService } from "./editor-state.service";
 import { EditorResourceLoader } from "./editor-resource-loader.service";
 import { API_URL } from "src/app/api/api-url.token";
 import { AuthService } from "src/app/api/services/auth.service";
+import { AssetCodeService } from "src/code-editor/asset-code.service";
 
 @Injectable({ providedIn: "root" })
 export class EditorService {
@@ -22,6 +23,7 @@ export class EditorService {
   private editorStateService: EditorStateService = inject(EditorStateService);
   apiUrl = inject(API_URL);
   private authService = inject(AuthService);
+  private codeService = inject(AssetCodeService);
 
   public onSceneLoaded = new EventEmitter<Scene>();
   public onScenePlay = new EventEmitter<Scene>();
@@ -162,20 +164,27 @@ export class EditorService {
       this._gameEngine = null;
     }
 
-    const baseGateway = this.apiUrl.endsWith("/api")
-      ? this.apiUrl
-      : `${this.apiUrl}/api`;
-
-    // Fetch with the JWT in the header (never in the URL), then import the
-    // code from a blob URL. 404 means the project has no compiled scripts yet.
-    const response = await fetch(`${baseGateway}/projects/${project.id}/code/bundle`, {
-      headers: { Authorization: `Bearer ${this.authService.getToken() ?? ""}` },
-      cache: "no-store",
-    });
-    if (response.status === 404) {
+    // The compiled scripts are the asset Build/scripts.js (written by the code
+    // editor's in-browser compiler). Fetched with the JWT in the header (never in
+    // the URL), then imported from a blob URL. No asset: no scripts compiled yet.
+    let bundleAssetId: string | null;
+    try {
+      bundleAssetId = await this.codeService.findBundleAssetId(project.id);
+    } catch (err) {
+      console.error(`Could not list the assets of project ${project.id}.`, err);
+      return null;
+    }
+    if (!bundleAssetId) {
       console.info(`Project ${project.id} has no compiled scripts yet.`);
       return null;
     }
+    const baseGateway = this.apiUrl.endsWith("/api")
+      ? this.apiUrl
+      : `${this.apiUrl}/api`;
+    const response = await fetch(`${baseGateway}/projects/${project.id}/assets/${bundleAssetId}`, {
+      headers: { Authorization: `Bearer ${this.authService.getToken() ?? ""}` },
+      cache: "no-store",
+    });
     if (!response.ok) {
       console.error(`Could not load the scripts of project ${project.id} (HTTP ${response.status}).`);
       return null;

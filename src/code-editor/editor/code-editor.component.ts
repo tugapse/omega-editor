@@ -13,12 +13,17 @@ import {
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Icon } from "src/app/components/icon/icon";
-import { AssetCodeService } from "../asset-code.service";
+import { AssetCodeService, ScriptFile } from "../asset-code.service";
+import { WorkspaceNode, FileContentResult } from "../asset-code.models";
+import { BrowserCompilerService } from "../browser-compiler.service";
 import {
-  WorkspaceNode,
-  FileContentResult,
-  CreateFileRequest,
-} from "../asset-code.models";
+  ENTRY_SCRIPT,
+  SCRIPTS_DIR,
+  buildWorkspaceTree,
+  classNameFor,
+  normalizeScriptPath,
+} from "../script-workspace";
+import { scriptTemplate } from "../script-templates";
 import { EditorStateService } from "@editor/services/editor-state.service";
 import { Subscription } from "rxjs";
 import { LoadingService } from "src/app/services/loading.service";
@@ -52,7 +57,8 @@ export class CodeWorkspaceComponent
   @ViewChild("monacoContainer") monacoContainer!: ElementRef;
 
   private codeService = inject(AssetCodeService);
-  private monacoService = inject(MonacoService); // 🎯 Injected here
+  private monacoService = inject(MonacoService);
+  private compiler = inject(BrowserCompilerService);
   private editorState = inject(EditorStateService);
   private cdr = inject(ChangeDetectorRef);
   private loadingService = inject(LoadingService);
@@ -61,8 +67,10 @@ export class CodeWorkspaceComponent
 
   private subscriptions = new Subscription();
   public projectId!: string;
-  public userUuid = "test-user-uuid";
   public rootNode: WorkspaceNode | null = null;
+  /** Every script of the project; each has a Monaco model so imports between files type-check. */
+  private scripts: ScriptFile[] = [];
+  private engineTypingsLoaded = false;
 
   public tabs: EditorTab[] = [];
   public activeTab: EditorTab | null = null;
@@ -105,6 +113,7 @@ export class CodeWorkspaceComponent
         this.projectId = project.id;
         if (this.monacoService.isEditorReady()) {
           this.closeAllTabsWithoutCheck();
+          this.disposeWorkspaceModels();
           this.loadWorkspaceTree();
           this.loadIntelliSenseDefinitions();
         }
@@ -112,6 +121,7 @@ export class CodeWorkspaceComponent
         this.projectId = "";
         this.rootNode = null;
         this.closeAllTabsWithoutCheck();
+        this.disposeWorkspaceModels();
         this.monacoService.setModel(null);
       }
     });
@@ -174,102 +184,70 @@ export class CodeWorkspaceComponent
     }
   }
 
-  public loadIntelliSenseDefinitions(): void {
-    if (!this.projectId) return;
-
-    this.subscriptions.add(
-      this.codeService.getEngineTypings(this.projectId).subscribe({
-        next: (rawDeclarations) => {
-          const wrappedEngineLib = `declare module 'omega-game-engine' {\n${rawDeclarations}\n}`;
-          this.monacoService.updateIntelliSenseDefinitions(
-            "file:///node_modules/@types/omega-game-engine/index.d.ts",
-            wrappedEngineLib,
-          );
-        },
-        error: (err) =>
-          console.error("Failed to update SDK library declarations:", err),
-      }),
-    );
-
-    this.subscriptions.add(
-      this.codeService.getWorkspaceTypings(this.projectId).subscribe({
-        next: (userDeclarations) => {
-          this.monacoService.updateIntelliSenseDefinitions(
-            "file:///node_modules/@types/omega-user-project/index.d.ts",
-            userDeclarations,
-          );
-        },
-        error: (err) =>
-          console.error(
-            "Failed to update workspace behavior metadata profile:",
-            err,
-          ),
-      }),
-    );
+  /** Engine typings come with the editor build (assets/engine), so they match the running engine. */
+  public async loadIntelliSenseDefinitions(): Promise<void> {
+    if (this.engineTypingsLoaded) return;
+    try {
+      const rawDeclarations = await this.codeService.engineTypings();
+      this.monacoService.updateIntelliSenseDefinitions(
+        "file:///node_modules/@types/omega-game-engine/index.d.ts",
+        `declare module 'omega-game-engine' {\n${rawDeclarations}\n}`,
+      );
+      this.engineTypingsLoaded = true;
+    } catch (err) {
+      console.error("Failed to load the engine typings:", err);
+    }
   }
 
-  public loadWorkspaceTree(): void {
+  public async loadWorkspaceTree(): Promise<void> {
     if (!this.projectId) return;
+    const projectId = this.projectId;
+    try {
+      const scripts = await this.codeService.loadWorkspace(projectId);
+      if (projectId !== this.projectId) return;
+      this.scripts = scripts;
+      for (const script of scripts) {
+        this.monacoService.createOrGetModel(SCRIPTS_DIR + script.path, script.content, "typescript");
+      }
+      this.refreshTree();
 
-    this.subscriptions.add(
-      this.codeService.getWorkspaceTree(this.projectId).subscribe({
-        next: (tree) => {
-          this.rootNode = tree;
-          this.cdr.detectChanges();
+      if (this.tabs.length === 0) {
+        const first = this.scripts.find((f) => f.path === ENTRY_SCRIPT) ?? this.scripts[0];
+        if (first) this.openScript(first);
+      }
+    } catch (err) {
+      console.error(err);
+      this.showToast("Could not load the project's scripts.", "error");
+    } finally {
+      this.loadingService.hide();
+      this.cdr.detectChanges();
+    }
+  }
 
-          if (this.tabs.length === 0) {
-            const firstFile = this.findFirstFile(tree);
-            if (firstFile) {
-              this.handleNodeClick(firstFile);
-            } else {
-              // 🎯 Senior Bugfix: If the workspace is empty, hide loading backdrop immediately
-              this.loadingService.hide();
-            }
-          }
-        },
-        error: (err) => {
-          this.loadingService.hide();
-          console.error(err);
-        },
-      }),
-    );
+  private refreshTree(): void {
+    this.rootNode = buildWorkspaceTree(this.scripts.map((f) => f.path));
+    this.cdr.detectChanges();
   }
 
   public handleNodeClick(node: WorkspaceNode): void {
     if (node.isDirectory || !this.projectId) return;
+    const script = this.scripts.find((f) => f.path === node.relativePath);
+    if (script) this.openScript(script);
+    this.cdr.detectChanges();
+  }
 
-    const existingTab = this.tabs.find(
-      (t) => t.file.path === node.relativePath,
-    );
+  private openScript(script: ScriptFile): void {
+    const existingTab = this.tabs.find((t) => t.file.path === script.path);
     if (existingTab) {
       this.selectTab(existingTab);
-      this.cdr.detectChanges();
       return;
     }
-
-    this.subscriptions.add(
-      this.codeService
-        .getFileContent(this.projectId, node.relativePath)
-        .subscribe({
-          next: (fileResult) => {
-            this.createNewTab(fileResult);
-            this.cdr.detectChanges();
-          },
-          // 🎯 Senior Bugfix: Anchor closing functions to complete block on workspace initial load
-          complete: () => {
-            this.loadingService.hide();
-          },
-          error: (err) => {
-            this.loadingService.hide();
-            console.error(err);
-          },
-        }),
-    );
+    this.createNewTab({ path: script.path, content: script.content, language: "typescript" });
   }
 
   private createNewTab(fileResult: FileContentResult): void {
     const targetModel = this.monacoService.createOrGetModel(
-      fileResult.path,
+      SCRIPTS_DIR + fileResult.path,
       fileResult.content,
       fileResult.language,
     );
@@ -311,12 +289,10 @@ export class CodeWorkspaceComponent
   }
 
   private forceCloseTab(tabToClose: EditorTab): void {
-    if (tabToClose.listener) {
-      tabToClose.listener.dispose();
-    }
-
-    if (tabToClose.model) {
-      tabToClose.model.dispose();
+    tabToClose.listener?.dispose();
+    // The model stays (other scripts may import it); discarded edits are reverted.
+    if (tabToClose.isDirty && !tabToClose.model?.isDisposed()) {
+      tabToClose.model.setValue(tabToClose.file.content);
     }
 
     const index = this.tabs.indexOf(tabToClose);
@@ -334,12 +310,14 @@ export class CodeWorkspaceComponent
   }
 
   private closeAllTabsWithoutCheck(): void {
-    this.tabs.forEach((t) => {
-      t.listener?.dispose();
-      t.model?.dispose();
-    });
+    this.tabs.forEach((t) => t.listener?.dispose());
     this.tabs = [];
     this.activeTab = null;
+  }
+
+  private disposeWorkspaceModels(): void {
+    this.scripts.forEach((f) => this.monacoService.disposeModel(SCRIPTS_DIR + f.path));
+    this.scripts = [];
   }
 
   public hasUnsavedChanges(): boolean {
@@ -368,66 +346,69 @@ export class CodeWorkspaceComponent
   }
 
   public triggerCreateFileAtRoot(): void {
-    if (!this.projectId) return;
-
-    const fileName = prompt(
-      "Enter name of the new file at workspace root (e.g., Player.ts):",
-    );
-    if (!fileName) return;
-
-    this.subscriptions.add(
-      this.codeService
-        .createFile(this.projectId, { path: fileName, template: "" })
-        .subscribe({
-          next: () => this.loadWorkspaceTree(),
-        }),
-    );
+    const fileName = prompt("Name of the new script (e.g. Player.ts or behaviours/Player.ts):");
+    if (fileName) this.createScript(fileName);
   }
 
   public triggerCreateFileInFolder(): void {
-    if (!this.selectedContextMenuNode || !this.projectId) return;
-    const fileName = prompt("Enter name of the new file (e.g., Component.ts):");
+    const node = this.selectedContextMenuNode;
+    if (!node) return;
+    const fileName = prompt("Name of the new script (e.g. Component.ts):");
     if (!fileName) return;
-
-    const fullRelativePath = `${this.selectedContextMenuNode.relativePath}/${fileName}`;
-    this.subscriptions.add(
-      this.codeService
-        .createFile(this.projectId, { path: fullRelativePath, template: "" })
-        .subscribe({
-          next: () => this.loadWorkspaceTree(),
-        }),
-    );
+    const folder = node.isDirectory ? node.relativePath : node.relativePath.split("/").slice(0, -1).join("/");
+    this.createScript(folder ? `${folder}/${fileName}` : fileName);
   }
 
-  public triggerDeleteNode(
-    event: MouseEvent | null,
-    node: WorkspaceNode,
-  ): void {
+  private async createScript(input: string): Promise<void> {
+    if (!this.projectId) return;
+    const path = normalizeScriptPath(input);
+    if (!path) {
+      this.showToast(`"${input}" is not a valid script name.`, "error");
+      return;
+    }
+    if (this.scripts.some((f) => f.path === path)) {
+      this.showToast(`Scripts/${path} already exists.`, "error");
+      return;
+    }
+    try {
+      const content = scriptTemplate(path === ENTRY_SCRIPT ? "game" : "behaviour", classNameFor(path));
+      const script = await this.codeService.createScript(this.projectId, path, content);
+      this.scripts.push(script);
+      this.monacoService.createOrGetModel(SCRIPTS_DIR + path, content, "typescript");
+      this.refreshTree();
+      this.openScript(script);
+    } catch (err) {
+      console.error(err);
+      this.showToast(`Could not create Scripts/${path}.`, "error");
+    }
+  }
+
+  public async triggerDeleteNode(event: MouseEvent | null, node: WorkspaceNode): Promise<void> {
     if (event) {
       event.preventDefault();
       event.stopPropagation();
     }
-
     if (!this.projectId) return;
 
-    const confirmed = confirm(
-      `Are you sure you want to permanently delete: ${node.name}?`,
-    );
-    if (!confirmed) return;
+    const doomed = node.isDirectory
+      ? this.scripts.filter((f) => f.path.startsWith(node.relativePath ? `${node.relativePath}/` : ""))
+      : this.scripts.filter((f) => f.path === node.relativePath);
+    if (doomed.length === 0) return;
+    if (!confirm(`Delete ${doomed.length === 1 ? `Scripts/${doomed[0].path}` : `${doomed.length} scripts in ${node.name}`}?`)) return;
 
-    this.subscriptions.add(
-      this.codeService.deleteFile(this.projectId, node.relativePath).subscribe({
-        next: () => {
-          const deadTab = this.tabs.find(
-            (t) => t.file.path === node.relativePath,
-          );
-          if (deadTab) {
-            this.forceCloseTab(deadTab);
-          }
-          this.loadWorkspaceTree();
-        },
-      }),
-    );
+    try {
+      for (const script of doomed) {
+        await this.codeService.deleteScript(this.projectId, script);
+        const deadTab = this.tabs.find((t) => t.file.path === script.path);
+        if (deadTab) this.forceCloseTab(deadTab);
+        this.monacoService.disposeModel(SCRIPTS_DIR + script.path);
+        this.scripts = this.scripts.filter((f) => f !== script);
+      }
+    } catch (err) {
+      console.error(err);
+      this.showToast("Could not delete every script.", "error");
+    }
+    this.refreshTree();
   }
 
   public triggerDeleteNodeFromMenu(): void {
@@ -436,128 +417,104 @@ export class CodeWorkspaceComponent
     }
   }
 
-  public saveCurrentChanges(): void {
-    if (
-      !this.activeTab ||
-      !this.monacoService.isEditorReady() ||
-      !this.projectId ||
-      this.isSaving
-    )
-      return;
+  /** Ctrl+S: saves every changed script, then compiles. */
+  public async saveCurrentChanges(): Promise<void> {
+    if (!this.monacoService.isEditorReady() || !this.projectId || this.isSaving) return;
 
     this.isSaving = true;
     this.compileStatus = "idle";
-    const targetTab = this.activeTab;
-    const currentText = this.monacoService.getModelValue();
-
-    this.subscriptions.add(
-      this.codeService
-        .updateFileContent(this.projectId, {
-          path: targetTab.file.path,
-          content: currentText,
-        })
-        .subscribe({
-          next: () => {
-            targetTab.isDirty = false;
-            targetTab.file.content = currentText;
-            this.isSaving = false;
-            this.executeWorkspaceCompilation();
-          },
-          error: (err) => {
-            this.isSaving = false;
-            this.showToast(
-              `Disk Sync Failed: Unable to flush changes to ${targetTab.file.path}`,
-              "error",
-            );
-            console.error(err);
-          },
-        }),
-    );
+    try {
+      for (const tab of this.tabs.filter((t) => t.isDirty)) {
+        const script = this.scripts.find((f) => f.path === tab.file.path);
+        if (!script) continue;
+        const text = tab.model.getValue();
+        try {
+          await this.codeService.saveScript(this.projectId, script, text);
+          tab.file.content = text;
+          tab.isDirty = false;
+        } catch (err) {
+          console.error(err);
+          this.showToast(`Could not save Scripts/${tab.file.path}.`, "error");
+          return;
+        }
+      }
+    } finally {
+      this.isSaving = false;
+      this.cdr.detectChanges();
+    }
+    await this.executeWorkspaceCompilation();
   }
 
-  private executeWorkspaceCompilation(): void {
-    if (!this.monacoService.isEditorReady() || !this.projectId) return;
-
+  /**
+   * Type-checks every script with Monaco's TS worker, bundles them with
+   * esbuild-wasm and saves the bundle as Build/scripts.js.
+   */
+  private async executeWorkspaceCompilation(): Promise<void> {
+    if (!this.projectId || this.isCompiling) return;
+    const projectId = this.projectId;
     this.isCompiling = true;
+    this.cdr.detectChanges();
+    const scriptPaths = this.scripts.map((f) => f.path);
+    scriptPaths.forEach((p) => this.monacoService.setMarkersFor(SCRIPTS_DIR + p, "compiler", []));
 
-    this.subscriptions.add(
-      this.codeService.compileWorkspace(this.projectId).subscribe({
-        next: (result) => {
-          this.isCompiling = false;
-          if (result.success) {
-            this.compileStatus = "success";
-            this.showToast(
-              "🚀 Production Build Compiled Successfully!",
-              "success",
-            );
-            this.monacoService.clearAllModelMarkers("compiler");
-            this.loadIntelliSenseDefinitions();
-          } else {
-            this.compileStatus = "error";
-            this.showToast(
-              "⚠️ Compilation failed. Check red indicators on lines.",
-              "error",
-            );
+    try {
+      const typeErrors = await this.monacoService.typeErrors(scriptPaths.map((p) => SCRIPTS_DIR + p));
+      if (typeErrors.length > 0) {
+        const first = typeErrors[0];
+        this.compileStatus = "error";
+        this.showToast(
+          `${typeErrors.length} type error(s). ${first.path}:${first.line}: ${first.text}`,
+          "error",
+        );
+        return;
+      }
 
-            if (result.errors) {
-              const errorMarkers = result.errors.map((err: any) => {
-                const lineRegex = /\((\d+),(\d+)\):/;
-                const match = lineRegex.exec(err.text);
-
-                let startLineNumber = 1;
-                let startColumn = 1;
-
-                if (match) {
-                  startLineNumber = parseInt(match[1], 10);
-                  startColumn = parseInt(match[2], 10);
-                }
-
-                return {
-                  severity: (window as any).monaco.MarkerSeverity.Error,
-                  message: err.text,
-                  startLineNumber,
-                  startColumn,
-                  endLineNumber: startLineNumber,
-                  endColumn: 100,
-                };
-              });
-              this.monacoService.setModelMarkers("compiler", errorMarkers);
-            }
-          }
-          this.cdr.detectChanges();
-        },
-        error: (err) => {
-          this.isCompiling = false;
-          this.compileStatus = "error";
-          this.showToast(
-            "CRITICAL: Headless compile service communication fault.",
-            "error",
+      const files = new Map(this.scripts.map((f) => [f.path, f.content] as [string, string]));
+      const result = await this.compiler.bundle(files, ENTRY_SCRIPT);
+      if (result.errors.length > 0 || result.code === null) {
+        this.compileStatus = "error";
+        const monaco = (window as any).monaco;
+        for (const path of new Set(result.errors.map((e) => e.path ?? ENTRY_SCRIPT))) {
+          this.monacoService.setMarkersFor(
+            SCRIPTS_DIR + path,
+            "compiler",
+            result.errors
+              .filter((e) => (e.path ?? ENTRY_SCRIPT) === path)
+              .map((e) => ({
+                severity: monaco.MarkerSeverity.Error,
+                message: e.text,
+                startLineNumber: e.line,
+                startColumn: e.column,
+                endLineNumber: e.line,
+                endColumn: e.column + 1,
+              })),
           );
-          console.error(err);
-          this.cdr.detectChanges();
-        },
-      }),
-    );
+        }
+        this.showToast(`Build failed: ${result.errors[0]?.text ?? "unknown error"}`, "error");
+        return;
+      }
+
+      await this.codeService.publishBundle(projectId, result.code);
+      this.compileStatus = "success";
+      this.showToast("Scripts compiled and saved.", "success");
+    } catch (err) {
+      console.error(err);
+      this.compileStatus = "error";
+      this.showToast("Compilation failed unexpectedly (see the console).", "error");
+    } finally {
+      this.isCompiling = false;
+      this.cdr.detectChanges();
+    }
   }
 
   public calculatePadding(path: string): number {
     return path.split("/").length * 12;
   }
 
-  private findFirstFile(node: WorkspaceNode): WorkspaceNode | null {
-    if (!node.isDirectory) return node;
-    if (node.children) {
-      for (const child of node.children) {
-        const found = this.findFirstFile(child);
-        if (found) return found;
-      }
-    }
-    return null;
-  }
-
   ngOnDestroy(): void {
     this.closeAllTabsWithoutCheck();
+    this.disposeWorkspaceModels();
     this.subscriptions.unsubscribe();
-    this.monacoService.disposeEditor(); // 🎯 Clean up memory structures completely
+    this.monacoService.disposeEditor();
   }
 }
