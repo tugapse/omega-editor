@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+Needs the engine's develop branch (the next 6.4.0): run `npm run build` in `../omega-engine`, which `node_modules/omega-game-engine` links to. The plan and the decisions are in `plans/terrain-6x.md`.
+
+### Added
+
+- Terrain, Esculpir: Rampa (drag from a point to another), Socalcos (Degrau), Carimbo (Monte, Cratera, Planalto, Vulcão; Força × 40 m is the height) and Erosão. The relief generator gets Torção and Ilha.
+- Terrain, Blocos: a new chunk carries on the relief, blended into its neighbours ("Continuar o relevo", on by default).
+- Terrain, Plantas (new tab):
+  - Árvores on or off (the engine's `TerrainVegetationBehaviour` on the terrain's entity), with density, woods, open ground and seed.
+  - Relva on or off (`TerrainGrassBehaviour`), with density, reach and patches, plus its kinds: added from the presets, each with a name, colours, height, width and share.
+- Terrain, Grutas (new tab): the engine's cave draft.
+  - Criar draws a cave node by node (Entrada, Túnel, Câmara, each with a radius and depth) and Aplicar digs it.
+  - Clicking a grey node of another cave links them into one. Editar changes a cave already dug.
+  - Poço digs a pit with one click, and Tapar fills a cave.
+  - The draft and the ramp are drawn over the viewport (`TerrainOverlay`).
+- Caves, trees and grass follow their changes while the scene is edited (the editor refreshes them; the scene does not update entities in edit mode).
+
 ## 0.3.0 (2026-11-24)
 
 ### Added

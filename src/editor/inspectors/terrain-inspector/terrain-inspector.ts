@@ -1,25 +1,30 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
-import { TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
+import { CaveMode, CaveToolState, MAX_CAVE_RADIUS, TerrainEditBehaviour, TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
 import { EditorService } from '@editor/services/editor.service';
 import {
-  BrushSettings, cachedGroundTexture, exportHeightmap, generateRelief, GROUND_KINDS, GroundKind, heightmapToRaw,
-  heightmapToRgba, importHeightmap, makeLayer, MAX_TERRAIN_LAYERS, rawToHeightmap, rgbaToHeightmap,
-  TerrainBehaviour, TerrainLayer,
+  BrushSettings, cachedGroundTexture, CaveDraftNode, CaveNodeKind, caveRoofOpens, draftToCave, emptyCaveDraft, exportHeightmap,
+  generateRelief, GRASS_PRESETS, GrassKind, gridArea, GROUND_KINDS, GroundKind, heightField, heightmapToRaw, heightmapToRgba,
+  importHeightmap, makeLayer, MAX_TERRAIN_LAYERS, rawToHeightmap, removeCaveNode, rgbaToHeightmap, setCaveNodeKind, StampShape,
+  TerrainBehaviour, TerrainGrassBehaviour, TerrainLayer, TerrainVegetationBehaviour,
 } from 'omega-game-engine';
 import { Subscription } from 'rxjs';
 import { Icon } from 'src/app/components/icon/icon';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 
-type Tab = 'sculpt' | 'paint' | 'layers' | 'chunks';
+type Tab = 'sculpt' | 'paint' | 'layers' | 'plants' | 'caves' | 'chunks';
 
 const GROUND_NAMES: Record<GroundKind, string> = {
   grass: 'Relva', dirt: 'Terra', rock: 'Rocha', snow: 'Neve', sand: 'Areia', gravel: 'Gravilha',
 };
 
+const hex = (c: [number, number, number]) => '#' + c.map((v) => Math.round(Math.min(Math.max(v, 0), 1) * 255).toString(16).padStart(2, '0')).join('');
+const fromHex = (h: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
+
 /**
  * The terrain's own inspector: sculpt and paint tools (used in the viewport
- * by TerrainEditBehaviour), the layers and their rules, and the chunks.
+ * by TerrainEditBehaviour), the layers and their rules, the plants (trees and
+ * grass behaviours on the terrain's entity), the caves and the chunks.
  */
 @Component({
   selector: 'editor-terrain-inspector',
@@ -34,8 +39,15 @@ export class TerrainInspector implements OnInit, OnDestroy {
   tool: TerrainTool | null = null;
   layer = 0;
   brush: BrushSettings = { radius: 10, strength: 0.5, hardness: 0.35 };
-  relief = { seed: 1, amplitude: 60, scale: 256, ridges: 0.3 };
+  relief = { seed: 1, amplitude: 60, scale: 256, ridges: 0.3, warp: 0, island: 0 };
+  /** A new chunk carries on the relief (blended into its neighbours) instead of starting flat. */
+  growRelief = true;
   openLayer = -1;
+  /** Socalcos: the height of each step (m). */
+  step = 6;
+  stampShape: StampShape = 'hill';
+  openKind = -1;
+  readonly cave: CaveToolState;
 
   readonly sculptTools: { id: TerrainTool; label: string; icon: string }[] = [
     { id: 'raise', label: 'Subir', icon: '▲' },
@@ -43,16 +55,34 @@ export class TerrainInspector implements OnInit, OnDestroy {
     { id: 'smooth', label: 'Alisar', icon: '≈' },
     { id: 'flatten', label: 'Aplanar', icon: '▬' },
     { id: 'noise', label: 'Ruído', icon: '⁂' },
+    { id: 'ramp', label: 'Rampa', icon: '◢' },
+    { id: 'terrace', label: 'Socalcos', icon: '≣' },
+    { id: 'stamp', label: 'Carimbo', icon: '◉' },
+    { id: 'erode', label: 'Erosão', icon: '☂' },
   ];
+  readonly stamps: { id: StampShape; label: string }[] = [
+    { id: 'hill', label: 'Monte' }, { id: 'crater', label: 'Cratera' }, { id: 'plateau', label: 'Planalto' }, { id: 'volcano', label: 'Vulcão' },
+  ];
+  readonly caveModes: { id: CaveMode; label: string }[] = [
+    { id: 'create', label: 'Criar' }, { id: 'edit', label: 'Editar' }, { id: 'pit', label: 'Poço' }, { id: 'fill', label: 'Tapar' },
+  ];
+  readonly caveKinds: { id: CaveNodeKind; label: string }[] = [
+    { id: 'entrance', label: 'Entrada' }, { id: 'tunnel', label: 'Túnel' }, { id: 'chamber', label: 'Câmara' },
+  ];
+  readonly grassPresets = GRASS_PRESETS;
+  readonly maxCaveRadius = MAX_CAVE_RADIUS;
+  readonly hex = hex;
   readonly grounds = GROUND_KINDS.map((k) => ({ id: k, label: GROUND_NAMES[k] }));
   readonly maxLayers = MAX_TERRAIN_LAYERS;
   private swatches = new Map<string, string>();
   private sub?: Subscription;
 
-  constructor(private editorService: EditorService, private confirmation: ConfirmationService) {}
+  constructor(private editorService: EditorService, private confirmation: ConfirmationService, private cdr: ChangeDetectorRef) {
+    this.cave = { mode: 'create', draft: emptyCaveDraft(0.7, Math.floor(Math.random() * 1e6)), pitDepth: 12, changed: () => this.cdr.detectChanges() };
+  }
 
   ngOnInit(): void {
-    this.sub = this.editorService.terrainHistoryChanged.subscribe(() => {});
+    this.sub = this.editorService.terrainHistoryChanged.subscribe(() => this.cdr.detectChanges());
   }
 
   ngOnDestroy(): void {
@@ -66,7 +96,8 @@ export class TerrainInspector implements OnInit, OnDestroy {
 
   setTab(tab: Tab): void {
     this.tab = tab;
-    this.setTool(null);
+    this.tool = null;
+    this.publish();
   }
 
   setTool(tool: TerrainTool | null): void {
@@ -76,7 +107,19 @@ export class TerrainInspector implements OnInit, OnDestroy {
 
   /** Tells the viewport what to do with the mouse. */
   publish(): void {
-    this.editorService.terrainTool.next(this.tool ? { terrain: this.terrain, tool: this.tool, layer: this.layer, brush: this.brush } : null);
+    this.editorService.terrainTool.next(this.tool ? {
+      terrain: this.terrain, tool: this.tool, layer: this.layer, brush: this.brush, step: this.step, stampShape: this.stampShape, cave: this.cave,
+    } : null);
+  }
+
+  setStep(e: Event): void {
+    this.step = Number((e.target as HTMLInputElement).value);
+    this.publish();
+  }
+
+  setStamp(shape: StampShape): void {
+    this.stampShape = shape;
+    this.publish();
   }
 
   setBrush(key: keyof BrushSettings, e: Event): void {
@@ -115,6 +158,11 @@ export class TerrainInspector implements OnInit, OnDestroy {
     this.relief[key] = Number((e.target as HTMLInputElement).value);
   }
 
+  /** The relief's options for the engine. */
+  private reliefOptions() {
+    return { ...this.relief, sharpness: 1.4 };
+  }
+
   generate(): void {
     this.confirmation.confirm({
       title: 'Gerar relevo',
@@ -124,7 +172,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
       if (!ok) return;
       this.terrain.beginStroke('heights');
       for (const c of this.terrain.grid.all()) this.terrain.history.save(c);
-      generateRelief(this.terrain.grid, { ...this.relief, sharpness: 1.4 });
+      generateRelief(this.terrain.grid, this.reliefOptions());
       this.terrain.endStroke();
     });
   }
@@ -192,6 +240,124 @@ export class TerrainInspector implements OnInit, OnDestroy {
     this.terrain.recompile();
   }
 
+  // ---- Plants: trees and grass behaviours on the terrain's entity ----
+
+  get trees(): TerrainVegetationBehaviour | undefined { return this.terrain.parent?.getBehaviour(TerrainVegetationBehaviour) ?? undefined; }
+  get grass(): TerrainGrassBehaviour | undefined { return this.terrain.parent?.getBehaviour(TerrainGrassBehaviour) ?? undefined; }
+
+  toggleTrees(): void {
+    const entity = this.terrain.parent;
+    if (!entity) return;
+    const had = this.trees;
+    if (had) entity.removeBehaviour(had);
+    else entity.addBehaviour(new TerrainVegetationBehaviour(this.terrain.gl));
+    this.editorService.onSceneUpdated.emit(this.editorService.scene);
+  }
+
+  setTrees(key: 'density' | 'woods' | 'open' | 'seed', e: Event): void {
+    const t = this.trees;
+    if (t) t[key] = Number((e.target as HTMLInputElement).value);
+  }
+
+  toggleGrass(): void {
+    const entity = this.terrain.parent;
+    if (!entity) return;
+    const had = this.grass;
+    if (had) { entity.removeBehaviour(had); this.openKind = -1; }
+    else {
+      const g = new TerrainGrassBehaviour(this.terrain.gl);
+      g.kinds = [structuredClone(GRASS_PRESETS[0])];
+      entity.addBehaviour(g);
+    }
+    this.editorService.onSceneUpdated.emit(this.editorService.scene);
+  }
+
+  setGrass(key: 'density' | 'radius' | 'patches', e: Event): void {
+    const g = this.grass;
+    if (g) g[key] = Number((e.target as HTMLInputElement).value);
+  }
+
+  addGrassKind(preset: GrassKind): void {
+    const g = this.grass;
+    if (!g) return;
+    g.kinds = [...g.kinds, structuredClone(preset)];
+    this.openKind = g.kinds.length - 1;
+  }
+
+  removeGrassKind(i: number): void {
+    const g = this.grass;
+    if (!g || g.kinds.length <= 1) return;
+    g.kinds = g.kinds.filter((_, k) => k !== i);
+    this.openKind = -1;
+  }
+
+  setKindNumber(i: number, key: 'height' | 'width' | 'weight' | 'tipAmount', e: Event): void {
+    const g = this.grass;
+    if (!g?.kinds[i]) return;
+    g.kinds[i] = { ...g.kinds[i], [key]: Number((e.target as HTMLInputElement).value) };
+    g.kinds = [...g.kinds];
+  }
+
+  setKindColor(i: number, key: 'color' | 'tipColor', e: Event): void {
+    const g = this.grass;
+    if (!g?.kinds[i]) return;
+    g.kinds[i] = { ...g.kinds[i], [key]: fromHex((e.target as HTMLInputElement).value) };
+    g.kinds = [...g.kinds];
+  }
+
+  setKindName(i: number, e: Event): void {
+    const g = this.grass;
+    if (g?.kinds[i]) g.kinds[i] = { ...g.kinds[i], name: (e.target as HTMLInputElement).value };
+  }
+
+  // ---- Caves ----
+
+  get caveNode(): CaveDraftNode | undefined { return this.cave.draft.nodes[this.cave.draft.selected]; }
+  get caveDrawing(): boolean { return this.tool === 'cave' && (this.cave.mode === 'create' || this.cave.mode === 'edit'); }
+  get caveRoofOpens(): boolean { const n = this.caveNode; return !!n && caveRoofOpens(n); }
+  get caveLinks(): number { return this.cave.draft.links.filter((l) => l.to === this.cave.draft.selected).length; }
+
+  setCaveMode(mode: CaveMode): void {
+    const same = this.tool === 'cave' && this.cave.mode === mode;
+    this.cave.mode = mode;
+    this.resetDraft();
+    this.tool = same ? null : 'cave';
+    this.publish();
+  }
+
+  setCaveKind(kind: CaveNodeKind): void {
+    setCaveNodeKind(this.cave.draft, this.cave.draft.selected, kind);
+  }
+
+  setCaveNode(key: 'r' | 'depth', e: Event): void {
+    const n = this.caveNode;
+    if (n) n[key] = Number((e.target as HTMLInputElement).value);
+  }
+
+  setCaveRough(e: Event): void {
+    this.cave.draft.rough = Number((e.target as HTMLInputElement).value) / 100;
+  }
+
+  setPitDepth(e: Event): void {
+    this.cave.pitDepth = Number((e.target as HTMLInputElement).value);
+  }
+
+  deleteCaveNode(): void {
+    removeCaveNode(this.cave.draft, this.cave.draft.selected);
+  }
+
+  /** Digs the draft (joining the caves it links to), as one undo step, and starts a new one. */
+  applyCave(): void {
+    if (!this.cave.draft.nodes.length) return;
+    const { cave, replaces } = draftToCave(this.cave.draft, TerrainEditBehaviour.caveSpace(this.terrain));
+    this.terrain.applyCave(cave, replaces);
+    this.resetDraft();
+  }
+
+  resetDraft(): void {
+    this.cave.draft = emptyCaveDraft(this.cave.draft.rough, Math.floor(Math.random() * 1e6));
+  }
+
   // ---- Chunks ----
 
   /** The cells around and under the chunks, as rows for the grid view. */
@@ -214,7 +380,10 @@ export class TerrainInspector implements OnInit, OnDestroy {
 
   cellClicked(cell: { cx: number; cz: number; state: string }): void {
     if (cell.state === 'free') {
-      this.terrain.addChunk(cell.cx, cell.cz);
+      if (this.growRelief && this.terrain.grid.count) {
+        // The relief as generated, over the chunks there are now: the new chunk meets its neighbours.
+        this.terrain.growChunk(cell.cx, cell.cz, heightField(this.reliefOptions(), gridArea(this.terrain.grid)));
+      } else this.terrain.addChunk(cell.cx, cell.cz);
       return;
     }
     if (cell.state !== 'chunk' || this.terrain.grid.count <= 1) return;
