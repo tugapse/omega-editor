@@ -63,7 +63,9 @@ export class BrowserCompilerService {
 
   private load(): Promise<Esbuild> {
     if (!this.esbuild) {
-      this.esbuild = import('esbuild-wasm').then(async (esbuild) => {
+      this.esbuild = import('esbuild-wasm').then(async (mod) => {
+        // CommonJS package: the API is on `default` once bundled.
+        const esbuild: Esbuild = (mod as any).default ?? mod;
         await esbuild.initialize({ wasmURL: '/assets/esbuild/esbuild.wasm', worker: true });
         return esbuild;
       });

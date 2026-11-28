@@ -19,8 +19,17 @@ export class Game extends Engine {
 
 export class ${className} extends EntityBehaviour {
 
-    override registerDependencies() {
-        super.registerDependencies();
+    constructor() {
+        super();
+        this._className = "${className}";
+    }
+
+    override initialize(): boolean {
+        return super.initialize();
+    }
+
+    override update(elapsed: number): void {
+        super.update(elapsed);
     }
 
 }
