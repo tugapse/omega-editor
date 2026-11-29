@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `npm run dev` (`scripts/dev.sh`): runs the editor and omega-api-php locally (API in docker, then `ng serve`); `prod` serves a production build on :8080, `stop` stops the API.
+
+### Changed
+
+- README: local setup and architecture now describe omega-api-php and in-browser compilation (no code service).
+
 ## 0.4.0 (2026-11-29)
 
 Requires omega-game-engine 6.5.0 (for physics). The plan and decisions are in `plans/physics.md`.
