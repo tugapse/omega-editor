@@ -25,19 +25,19 @@ export class PhysicsInspector {
   @Input() behaviour!: ColliderBehaviour | RigidBodyBehaviour;
 
   readonly shapes: { id: EditableShape; label: string }[] = [
-    { id: 'box', label: 'Caixa' }, { id: 'sphere', label: 'Esfera' }, { id: 'capsule', label: 'Cápsula' }, { id: 'cylinder', label: 'Cilindro' },
+    { id: 'box', label: 'Box' }, { id: 'sphere', label: 'Sphere' }, { id: 'capsule', label: 'Capsule' }, { id: 'cylinder', label: 'Cylinder' },
   ];
   readonly bodyTypes: { id: RigidBodyType; label: string; hint: string }[] = [
-    { id: RigidBodyType.Dynamic, label: 'Dinâmico', hint: 'Cai, choca e é empurrado.' },
-    { id: RigidBodyType.Kinematic, label: 'Cinemático', hint: 'Move-se pelo transform (código); empurra sem ser empurrado.' },
-    { id: RigidBodyType.Fixed, label: 'Fixo', hint: 'Nunca se move (chão, paredes).' },
+    { id: RigidBodyType.Dynamic, label: 'Dynamic', hint: 'Falls, collides and gets pushed.' },
+    { id: RigidBodyType.Kinematic, label: 'Kinematic', hint: 'Moved by its transform (code); pushes without being pushed.' },
+    { id: RigidBodyType.Fixed, label: 'Fixed', hint: 'Never moves (floors, walls).' },
   ];
 
   constructor(private editorService: EditorService, private confirmation: ConfirmationService) {}
 
   get collider(): ColliderBehaviour | null { return this.behaviour instanceof ColliderBehaviour ? this.behaviour : null; }
   get body(): RigidBodyBehaviour | null { return this.behaviour instanceof RigidBodyBehaviour ? this.behaviour : null; }
-  get title(): string { return this.collider ? 'Colisor' : 'Corpo rígido'; }
+  get title(): string { return this.collider ? 'Collider' : 'Rigid body'; }
 
   // ---- Collider ----
 
@@ -183,9 +183,9 @@ export class PhysicsInspector {
 
   remove(): void {
     this.confirmation.confirm({
-      title: 'Remover',
-      message: `Remover ${this.title.toLowerCase()} desta entidade?`,
-      confirmText: 'Remover', cancelText: 'Cancelar',
+      title: 'Remove',
+      message: `Remove the ${this.title.toLowerCase()} from this entity?`,
+      confirmText: 'Remove', cancelText: 'Cancel',
     }).subscribe((ok) => {
       if (!ok) return;
       this.behaviour.parent?.removeBehaviour(this.behaviour);

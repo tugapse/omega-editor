@@ -1,0 +1,175 @@
+{
+  "component": {
+    "name": "terrain-factory",
+    "source_path": "/editor/scene/terrain-factory.ts",
+    "doc_path": "/editor/scene/terrain-factory.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service layer manages the entire lifecycle of terrain geometry, supporting both heightmap-derived and procedurally generated surfaces. It provides interfaces for defining terrain options, planning chunk distributions based on aspect ratio, and constructing concrete TerrainGrid instances. Key functions handle file loading, validation, and the final assembly of a SceneEntity wrapped with a TerrainBehaviour."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/terrain-factory.ts#LoadedHeightmap",
+      "label": "Interface",
+      "name": "LoadedHeightmap",
+      "signature": "interface LoadedHeightmap { map: Heightmap; bits: 8 | 16; fileName: string; }"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#HeightmapTerrainOptions",
+      "label": "Interface",
+      "name": "HeightmapTerrainOptions",
+      "signature": "interface HeightmapTerrainOptions { width: number; minHeight: number; maxHeight: number; smooth: boolean; }"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#HeightmapTerrainPlan",
+      "label": "Interface",
+      "name": "HeightmapTerrainPlan",
+      "signature": "interface HeightmapTerrainPlan { settings: TerrainSettings; chunksX: number; chunksZ: number; }"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#MAX_HEIGHTMAP_CHUNKS",
+      "label": "Variable",
+      "name": "MAX_HEIGHTMAP_CHUNKS",
+      "signature": "const MAX_HEIGHTMAP_CHUNKS = 64;"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#defaultHeightmapOptions",
+      "label": "Function",
+      "name": "defaultHeightmapOptions",
+      "signature": "export function defaultHeightmapOptions(loaded: LoadedHeightmap): HeightmapTerrainOptions"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#planHeightmapTerrain",
+      "label": "Function",
+      "name": "planHeightmapTerrain",
+      "signature": "export function planHeightmapTerrain(map: Heightmap, options: HeightmapTerrainOptions): HeightmapTerrainPlan"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#heightmapGrid",
+      "label": "Function",
+      "name": "heightmapGrid",
+      "signature": "export function heightmapGrid(loaded: LoadedHeightmap, options: HeightmapTerrainOptions): TerrainGrid"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#NewTerrainOptions",
+      "label": "Interface",
+      "name": "NewTerrainOptions",
+      "signature": "interface NewTerrainOptions { chunkSize: number; resolution: number; chunksX: number; chunksZ: number; }"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#NEW_TERRAIN_DEFAULT",
+      "label": "Variable",
+      "name": "NEW_TERRAIN_DEFAULT",
+      "signature": "export const NEW_TERRAIN_DEFAULT: NewTerrainOptions = { chunkSize: 128, resolution: 128, chunksX: 2, chunksZ: 2 };"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#NEW_TERRAIN_CHUNK_SIZES",
+      "label": "Variable",
+      "name": "NEW_TERRAIN_CHUNK_SIZES",
+      "signature": "export const NEW_TERRAIN_CHUNK_SIZES = [32, 64, 128, 256, 512];"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#NEW_TERRAIN_RESOLUTIONS",
+      "label": "Variable",
+      "name": "NEW_TERRAIN_RESOLUTIONS",
+      "signature": "export const NEW_TERRAIN_RESOLUTIONS = [32, 64, 128, 256];"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#MAX_NEW_TERRAIN_SIDE",
+      "label": "Variable",
+      "name": "MAX_NEW_TERRAIN_SIDE",
+      "signature": "export const MAX_NEW_TERRAIN_SIDE = 16;"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#MAX_NEW_TERRAIN_CHUNKS",
+      "label": "Variable",
+      "name": "MAX_NEW_TERRAIN_CHUNKS",
+      "signature": "export const MAX_NEW_TERRAIN_CHUNKS = 128;"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#clampNewTerrain",
+      "label": "Function",
+      "name": "clampNewTerrain",
+      "signature": "export function clampNewTerrain(o: NewTerrainOptions): NewTerrainOptions"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#newTerrainGrid",
+      "label": "Function",
+      "name": "newTerrainGrid",
+      "signature": "export function newTerrainGrid(options: NewTerrainOptions): TerrainGrid"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#createTerrainEntity",
+      "label": "Function",
+      "name": "createTerrainEntity",
+      "signature": "export function createTerrainEntity(gl: WebGL2RenderingContext, name: string, grid?: TerrainGrid): SceneEntity"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#rebuildTerrain",
+      "label": "Function",
+      "name": "rebuildTerrain",
+      "signature": "export function rebuildTerrain(terrain: TerrainBehaviour, grid: TerrainGrid): void"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#loadHeightmapFile",
+      "label": "Function",
+      "name": "loadHeightmapFile",
+      "signature": "export async function loadHeightmapFile(file: File): Promise<LoadedHeightmap>"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#pickHeightmapFile",
+      "label": "Function",
+      "name": "pickHeightmapFile",
+      "signature": "export function pickHeightmapFile(): Promise<File | null>"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#heightmapSources",
+      "label": "Variable",
+      "name": "heightmapSources",
+      "signature": "export const heightmapSources = new WeakMap<TerrainBehaviour, { loaded: LoadedHeightmap; options: HeightmapTerrainOptions }>();"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/terrain-factory.ts",
+      "target": "/omega-game-engine/Heightmap.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-factory.ts",
+      "target": "/omega-game-engine/TerrainSettings.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-factory.ts",
+      "target": "/omega-game-engine/SceneEntity.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-factory.ts",
+      "target": "/omega-game-engine/TerrainBehaviour.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-factory.ts",
+      "target": "/omega-game-engine/TerrainGrid.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-factory.ts",
+      "target": "/omega-game-engine/DEFAULT_TERRAIN_SETTINGS.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "File",
+      "Uint8Array",
+      "ImageBitmap",
+      "CanvasRenderingContext2D"
+    ],
+    "has_side_effects": true
+  }
+}

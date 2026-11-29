@@ -1,0 +1,78 @@
+{
+  "component": {
+    "name": "terrain-generator.spec",
+    "source_path": "/editor/scene/terrain-generator.spec.ts",
+    "doc_path": "/editor/scene/terrain-generator.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a comprehensive unit test suite validating the terrain generation and editing logic. It rigorously tests functions like relief parsing, preset application, relief value formatting, and preview generation. The tests verify the structural integrity of terrain data and the geometric accuracy of brush sizing and cell identification via raycasting."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('terrain-generator', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('fills what a terrain saved with the defaults, ignoring junk', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('applies a preset keeping the seed, and recognises it', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('has a field for every number but the seed, inside every preset\\'s range', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('formats values as their fields show them', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('draws an opaque preview spanning the relief\\'s heights', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('resizes the brush with the wheel, at least a metre a notch, within its range', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('finds the free cells beside the chunks at the height of the rim, and the one a ray meets', () => {})"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/terrain-generator.spec.ts",
+      "target": "/src/editor/scene/terrain-generator.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-generator.spec.ts",
+      "target": "/src/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

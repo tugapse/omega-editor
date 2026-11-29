@@ -33,6 +33,8 @@ import { EditorSettingsService } from "./services/editor.settings";
 import { SceneTreeService } from "./services/scene-tree.service";
 import { WindowService } from "./services/window.service";
 import { EditorMainMenu } from "./components/editor-main-menu/editor-main-menu";
+import { NewTerrainDialog } from "./components/new-terrain-dialog/new-terrain-dialog";
+import { HeightmapTerrainDialog } from "./components/heightmap-terrain-dialog/heightmap-terrain-dialog";
 import { CodeWorkspaceComponent } from "../code-editor/editor/code-editor.component";
 import {
   Scene,
@@ -60,6 +62,8 @@ import { EditorSettings } from "./interfaces/editor-settings";
     EditorInpector,
     TopBar,
     SceneTree,
+    NewTerrainDialog,
+    HeightmapTerrainDialog,
     AssetExplorerWindow,
     EngineStatsComponent,
     WorkspaceComponent,

@@ -1,0 +1,178 @@
+{
+  "component": {
+    "name": "AssetsExplorerComponent",
+    "source_path": "/editor/components/asset-explorer/assets-explorer.component.ts",
+    "doc_path": "/editor/components/asset-explorer/assets-explorer.component.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "AssetsExplorerComponent functions as the primary UI controller for browsing and managing assets within the editor. It orchestrates interactions between asset data, scene state, and user input, providing both an Asset Tree and Asset Grid view. Its core logic involves subscribing to project state changes to refresh the asset tree and handling user actions like selection, context menu invocation, and model instantiation into the scene via omega-game-engine. It manages complex side effects, including network uploads and state mutations."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#AssetsExplorerComponent",
+      "label": "Class",
+      "name": "AssetsExplorerComponent",
+      "signature": "class AssetsExplorerComponent implements AfterViewInit"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#isModel",
+      "label": "Method",
+      "name": "isModel",
+      "signature": "static isModel(node: IAsset): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#resolveProjectImage",
+      "label": "Method",
+      "name": "resolveProjectImage",
+      "signature": "private resolveProjectImage(path: string): string | undefined"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#placeInFrontOfCamera",
+      "label": "Method",
+      "name": "placeInFrontOfCamera",
+      "signature": "private placeInFrontOfCamera(root: SceneEntity): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#addModelToScene",
+      "label": "Method",
+      "name": "addModelToScene",
+      "signature": "private async addModelToScene(node: IAsset): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onDocumentClick",
+      "label": "Method",
+      "name": "onDocumentClick",
+      "signature": "handleNodeSelection(node: IAsset)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#refreshTree",
+      "label": "Method",
+      "name": "refreshTree",
+      "signature": "refreshTree()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#handleNodeSelection",
+      "label": "Method",
+      "name": "handleNodeSelection",
+      "signature": "handleNodeSelection(node: IAsset)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#handleFolderActivation",
+      "label": "Method",
+      "name": "handleFolderActivation",
+      "signature": "handleFolderActivation(node: IAsset)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#openContextMenu",
+      "label": "Method",
+      "name": "openContextMenu",
+      "signature": "openContextMenu(event: { e: MouseEvent; node: IAsset })"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#closeContextMenu",
+      "label": "Method",
+      "name": "closeContextMenu",
+      "signature": "closeContextMenu()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#toggleCreateMenu",
+      "label": "Method",
+      "name": "toggleCreateMenu",
+      "signature": "toggleCreateMenu(event: MouseEvent)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#handleCreateAsset",
+      "label": "Method",
+      "name": "handleCreateAsset",
+      "signature": "handleCreateAsset(actionType: string)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#handleRenameAsset",
+      "label": "Method",
+      "name": "handleRenameAsset",
+      "signature": "handleRenameAsset(newName: string)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#handleDeleteAsset",
+      "label": "Method",
+      "name": "handleDeleteAsset",
+      "signature": "handleDeleteAsset(node: IAsset)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/src/editor/services/editor-state.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/src/editor/interfaces/asset.interface.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/components/asset-create-menu/asset-create-menu.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/components/asset-grid/asset-grid.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/components/asset-tree/asset-tree.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-upload-triger.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/src/app/services/loading.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/src/app/api/services/asset.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/src/editor/services/editor.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/src/editor/services/scene-tree.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/omega-game-engine",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

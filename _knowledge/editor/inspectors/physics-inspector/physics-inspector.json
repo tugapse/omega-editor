@@ -1,0 +1,229 @@
+{
+  "component": {
+    "name": "PhysicsInspector",
+    "source_path": "/editor/inspectors/physics-inspector/physics-inspector.ts",
+    "doc_path": "/editor/inspectors/physics-inspector/physics-inspector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "PhysicsInspector is a specialized Angular component responsible for exposing and managing UI controls for physics-related behaviours, specifically ColliderBehaviour and RigidBodyBehaviour. It allows users to modify properties like collider shapes (box, sphere), body types (Dynamic, Fixed), mass, and damping directly in the editor. It interacts heavily with EditorService for scene updates and ConfirmationService for user-initiated state changes, providing methods like fitToMesh() to automatically size colliders based on entity geometry."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#PhysicsInspector",
+      "label": "Class",
+      "name": "PhysicsInspector",
+      "signature": "class PhysicsInspector"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#EditableShape",
+      "label": "Type",
+      "name": "EditableShape",
+      "signature": "type EditableShape = 'box' | 'sphere' | 'capsule' | 'cylinder'"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#ColliderBehaviour",
+      "label": "Type",
+      "name": "ColliderBehaviour",
+      "signature": "type ColliderBehaviour"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#RigidBodyBehaviour",
+      "label": "Type",
+      "name": "RigidBodyBehaviour",
+      "signature": "type RigidBodyBehaviour"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#ColliderShape",
+      "label": "Type",
+      "name": "ColliderShape",
+      "signature": "type ColliderShape"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#MeshData",
+      "label": "Type",
+      "name": "MeshData",
+      "signature": "type MeshData"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#RigidBodyType",
+      "label": "Type",
+      "name": "RigidBodyType",
+      "signature": "type RigidBodyType"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private editorService: EditorService, private confirmation: ConfirmationService)"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#get",
+      "label": "Method",
+      "name": "get",
+      "signature": "get collider(): ColliderBehaviour | null"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#get",
+      "label": "Method",
+      "name": "get",
+      "signature": "get body(): RigidBodyBehaviour | null"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#get",
+      "label": "Method",
+      "name": "get",
+      "signature": "get title(): string"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#setShape",
+      "label": "Method",
+      "name": "setShape",
+      "signature": "setShape(e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#setHalfExtent",
+      "label": "Method",
+      "name": "setHalfExtent",
+      "signature": "setHalfExtent(axis: 0 | 1 | 2, e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#setRound",
+      "label": "Method",
+      "name": "setRound",
+      "signature": "setRound(key: 'radius' | 'halfHeight', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#setOffset",
+      "label": "Method",
+      "name": "setOffset",
+      "signature": "setOffset(axis: 0 | 1 | 2, e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#setColliderNumber",
+      "label": "Method",
+      "name": "setColliderNumber",
+      "signature": "setColliderNumber(key: 'friction' | 'restitution' | 'density' | 'mass', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#toggleCollider",
+      "label": "Method",
+      "name": "toggleCollider",
+      "signature": "toggleCollider(key: 'sensor' | 'contactEvents'): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#get",
+      "label": "Method",
+      "name": "get",
+      "signature": "get mesh(): MeshData | null"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#meshOf",
+      "label": "Method",
+      "name": "meshOf",
+      "signature": "static meshOf(c: ColliderBehaviour): MeshData | null"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#fitToMesh",
+      "label": "Method",
+      "name": "fitToMesh",
+      "signature": "fitToMesh(): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#fit",
+      "label": "Method",
+      "name": "fit",
+      "signature": "private fit(c: ColliderBehaviour): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#size",
+      "label": "Method",
+      "name": "size",
+      "signature": "private size(shape: ColliderShape): { x: number; y: number; z: number }"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#shapeOf",
+      "label": "Method",
+      "name": "shapeOf",
+      "signature": "private shapeOf(type: EditableShape, x: number, y: number, z: number): ColliderShape"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#setBodyType",
+      "label": "Method",
+      "name": "setBodyType",
+      "signature": "setBodyType(e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#get",
+      "label": "Method",
+      "name": "get",
+      "signature": "get bodyHint(): string"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#setBodyNumber",
+      "label": "Method",
+      "name": "setBodyNumber",
+      "signature": "setBodyNumber(key: 'mass' | 'linearDamping' | 'angularDamping' | 'gravityScale', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#toggleBody",
+      "label": "Method",
+      "name": "toggleBody",
+      "signature": "toggleBody(key: 'ccd' | 'canSleep'): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#get",
+      "label": "Method",
+      "name": "get",
+      "signature": "get hasCollider(): boolean"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#addCollider",
+      "label": "Method",
+      "name": "addCollider",
+      "signature": "addCollider(): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#toggleActive",
+      "label": "Method",
+      "name": "toggleActive",
+      "signature": "toggleActive(): void"
+    },
+    {
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#remove",
+      "label": "Method",
+      "name": "remove",
+      "signature": "remove(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
+      "target": "/editor/services/editor.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
+      "target": "/src/app/services/confirmation.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
+      "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
+      "target": "/src/app/components/icon/icon.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}
