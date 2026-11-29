@@ -20,14 +20,13 @@ import { PRIMITIVES, createPrimitiveEntity } from '@editor/scene/primitive-facto
 import {
   createTerrainEntity,
   newTerrainGrid,
-  defaultHeightmapOptions,
   heightmapGrid,
   heightmapSources,
   loadHeightmapFile,
   pickHeightmapFile,
 } from '@editor/scene/terrain-factory';
 import { placeNewTerrain } from '@editor/scene/terrain-snap';
-import { NewTerrainDialogService } from '@editor/services/new-terrain-dialog.service';
+import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
 
 @Component({
   selector: 'app-scene-tree',
@@ -46,7 +45,7 @@ export class SceneTree {
   constructor(
     public sceneTreeService: SceneTreeService,
     private editorService: EditorService,
-    private newTerrainDialog: NewTerrainDialogService,
+    private terrainDialog: TerrainDialogService,
   ) {
     this.editorService.onSceneUpdated.subscribe((scene) => {
       this.targetScene = scene;
@@ -292,7 +291,7 @@ export class SceneTree {
         name: 'Terrain from Heightmap',
         type: ClassType.Entity,
         path: 'Terrain',
-        description: 'Pick a greyscale image (PNG, JPG) or a 16-bit .r16 file: the terrain gets the blocks to fit it. Size and heights can be changed in its inspector.',
+        description: 'Pick a greyscale image (PNG, JPG) or a 16-bit .r16 file, then its size and heights: the terrain gets the chunks to fit it.',
       },
       create: () => this.createTerrainFromHeightmap(),
     },
@@ -306,19 +305,20 @@ export class SceneTree {
 
   /** Asks for the chunks in a popup and builds a flat terrain of them. */
   private async createFlatTerrain(): Promise<SceneEntity | null> {
-    const options = await this.newTerrainDialog.ask();
+    const options = await this.terrainDialog.ask();
     if (!options) return null;
     const entity = createTerrainEntity(this.editorService.gl, this.uniqueEntityName('Terrain'), newTerrainGrid(options));
     return this.besideOtherTerrains(entity);
   }
 
-  /** Asks for a heightmap (the picker opens from the menu click) and builds a terrain from it. */
+  /** Asks for a heightmap (the picker opens from the menu click), then how it becomes a terrain, and builds it. */
   private async createTerrainFromHeightmap(): Promise<SceneEntity | null> {
     const file = await pickHeightmapFile();
     if (!file) return null;
     try {
-      const loaded = await loadHeightmapFile(file);
-      const options = defaultHeightmapOptions(loaded);
+      const answer = await this.terrainDialog.askHeightmap(await loadHeightmapFile(file));
+      if (!answer) return null;
+      const { loaded, options } = answer;
       const entity = createTerrainEntity(this.editorService.gl, this.uniqueEntityName('Terrain'), heightmapGrid(loaded, options));
       const terrain = entity.getBehaviour(TerrainBehaviour);
       if (terrain) heightmapSources.set(terrain, { loaded, options });

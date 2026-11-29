@@ -3,7 +3,7 @@ import {
   clampNewTerrain, MAX_NEW_TERRAIN_CHUNKS, MAX_NEW_TERRAIN_SIDE, NEW_TERRAIN_CHUNK_SIZES, NEW_TERRAIN_DEFAULT, NEW_TERRAIN_RESOLUTIONS,
   NewTerrainOptions,
 } from '@editor/scene/terrain-factory';
-import { NewTerrainDialogService } from '@editor/services/new-terrain-dialog.service';
+import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
 
 /** The popup for a new flat terrain: the blocks' size and detail, and how many across and deep. */
 @Component({
@@ -13,7 +13,7 @@ import { NewTerrainDialogService } from '@editor/services/new-terrain-dialog.ser
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewTerrainDialog {
-  private readonly dialog = inject(NewTerrainDialogService);
+  private readonly dialog = inject(TerrainDialogService);
   readonly open = computed(() => this.dialog.request() !== null);
   readonly options = signal<NewTerrainOptions>({ ...NEW_TERRAIN_DEFAULT });
   readonly chunkSizes = NEW_TERRAIN_CHUNK_SIZES;
