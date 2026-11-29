@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.7.0 (2026-11-29)
+
+### Added
+
+- Terrain generator presets (Default, Hills, Mountains, Island, Plains, Canyons, Dunes) and more fields in groups: Size, Features (detail, roughness, ridges), Easing (the height curve) and Shape (twist, island), with a shaded preview from above. **Generate** can be undone, and the relief is saved with the terrain, so new chunks carry it on.
+- The terrain inspector remembers its tab, brush and generator settings per terrain when it is closed and opened again.
+- Plants tab: **Draw**, **Erase** and **Restore** brushes for trees and for grass, with undo and **Clear painted**. New trees and grass grow only where they are painted; **Auto-fill** grows them over the whole terrain by its layers, as before.
+- Ctrl + mouse wheel in the viewport resizes the terrain brush.
+- **Terrain** in the scene tree's "+" menu opens a **New terrain** popup: chunk size (32 to 512 m), detail (32 to 256 cells), and width × height in chunks (up to 16 a side, 128 in all), with a grid to pick them and a summary of the size. It remembers the last answer.
+- **Terrain from Heightmap** opens a popup after the file is picked: the image with the chunks it gets drawn over it, the width, the heights of black and white, smoothing, and **Another file…**.
+- Chunks tab: the free cells around the terrain are drawn in the viewport; click one to add a chunk there. Pointing at a "+" in the inspector's grid shows it in the viewport too.
+
+### Changed
+
+- Needs omega-game-engine ^6.8.1 (painted plants, `autoFill`, the saved relief).
+- The terrain and physics inspectors and the asset explorer are in English.
+
 ## 0.6.0 (2026-11-29)
 
 ### Changed
