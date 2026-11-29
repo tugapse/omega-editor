@@ -1,13 +1,14 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { CaveMode, CaveToolState, MAX_CAVE_RADIUS, TerrainEditBehaviour, TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
 import { EditorService } from '@editor/services/editor.service';
 import {
   BrushSettings, cachedGroundTexture, CaveDraftNode, CaveNodeKind, caveRoofOpens, draftToCave, emptyCaveDraft, exportHeightmap,
-  generateRelief, GRASS_PRESETS, GrassKind, gridArea, GROUND_KINDS, GroundKind, heightField, heightmapToRaw, heightmapToRgba,
+  generateRelief, GRASS_PRESETS, PlantChannel, PlantPaintMode, GrassKind, gridArea, GROUND_KINDS, GroundKind, heightField, heightmapToRaw, heightmapToRgba,
   importHeightmap, makeLayer, MAX_TERRAIN_LAYERS, removeCaveNode, setCaveNodeKind, smoothHeightmap, StampShape,
   TerrainBehaviour, TerrainGrassBehaviour, TerrainLayer, TerrainVegetationBehaviour,
 } from 'omega-game-engine';
+import { NgTemplateOutlet } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { Icon } from 'src/app/components/icon/icon';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
@@ -15,12 +16,30 @@ import {
   defaultHeightmapOptions, heightmapGrid, HeightmapTerrainOptions, heightmapSources, LoadedHeightmap, loadHeightmapFile,
   planHeightmapTerrain, rebuildTerrain,
 } from '@editor/scene/terrain-factory';
+import {
+  formatReliefValue, matchingReliefPreset, RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, reliefFrom, reliefPreview, ReliefSettings, withPreset,
+} from '@editor/scene/terrain-generator';
 
 type Tab = 'sculpt' | 'paint' | 'layers' | 'plants' | 'caves' | 'chunks';
 
 const GROUND_NAMES: Record<GroundKind, string> = {
-  grass: 'Relva', dirt: 'Terra', rock: 'Rocha', snow: 'Neve', sand: 'Areia', gravel: 'Gravilha',
+  grass: 'Grass', dirt: 'Dirt', rock: 'Rock', snow: 'Snow', sand: 'Sand', gravel: 'Gravel',
 };
+
+/** What the inspector remembers of a terrain while it is closed: its tab, brushes and the generator's unapplied numbers. */
+interface InspectorMemory {
+  tab: Tab;
+  layer: number;
+  brush: BrushSettings;
+  step: number;
+  stampShape: StampShape;
+  relief: ReliefSettings;
+  growRelief: boolean;
+  plantMode: PlantPaintMode;
+  folded: string[];
+}
+
+const memory = new WeakMap<TerrainBehaviour, InspectorMemory>();
 
 const hex = (c: [number, number, number]) => '#' + c.map((v) => Math.round(Math.min(Math.max(v, 0), 1) * 255).toString(16).padStart(2, '0')).join('');
 const fromHex = (h: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
@@ -32,7 +51,7 @@ const fromHex = (h: string): [number, number, number] => [1, 3, 5].map((i) => pa
  */
 @Component({
   selector: 'editor-terrain-inspector',
-  imports: [InpectorTogglePanel, Icon],
+  imports: [InpectorTogglePanel, Icon, NgTemplateOutlet],
   templateUrl: './terrain-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './terrain-inspector.scss',
@@ -44,36 +63,56 @@ export class TerrainInspector implements OnInit, OnDestroy {
   tool: TerrainTool | null = null;
   layer = 0;
   brush: BrushSettings = { radius: 10, strength: 0.5, hardness: 0.35 };
-  relief = { seed: 1, amplitude: 60, scale: 256, ridges: 0.3, warp: 0, island: 0 };
+  relief: ReliefSettings = reliefFrom();
+  /** The plant brush: what it does (the channel is the button pressed). */
+  plantMode: PlantPaintMode = 'draw';
+  plantChannel: PlantChannel = 'trees';
+  /** The inspector's folded sections. */
+  folded = new Set<string>(['generator']);
   /** A new chunk carries on the relief (blended into its neighbours) instead of starting flat. */
   growRelief = true;
   openLayer = -1;
-  /** Socalcos: the height of each step (m). */
+  /** Terrace: the height of each step (m). */
   step = 6;
   stampShape: StampShape = 'hill';
   openKind = -1;
   readonly cave: CaveToolState;
 
   readonly sculptTools: { id: TerrainTool; label: string; icon: string }[] = [
-    { id: 'raise', label: 'Subir', icon: '▲' },
-    { id: 'lower', label: 'Baixar', icon: '▼' },
-    { id: 'smooth', label: 'Alisar', icon: '≈' },
-    { id: 'flatten', label: 'Aplanar', icon: '▬' },
-    { id: 'noise', label: 'Ruído', icon: '⁂' },
-    { id: 'ramp', label: 'Rampa', icon: '◢' },
-    { id: 'terrace', label: 'Socalcos', icon: '≣' },
-    { id: 'stamp', label: 'Carimbo', icon: '◉' },
-    { id: 'erode', label: 'Erosão', icon: '☂' },
+    { id: 'raise', label: 'Raise', icon: '▲' },
+    { id: 'lower', label: 'Lower', icon: '▼' },
+    { id: 'smooth', label: 'Smooth', icon: '≈' },
+    { id: 'flatten', label: 'Flatten', icon: '▬' },
+    { id: 'noise', label: 'Noise', icon: '⁂' },
+    { id: 'ramp', label: 'Ramp', icon: '◢' },
+    { id: 'terrace', label: 'Terrace', icon: '≣' },
+    { id: 'stamp', label: 'Stamp', icon: '◉' },
+    { id: 'erode', label: 'Erode', icon: '☂' },
   ];
   readonly stamps: { id: StampShape; label: string }[] = [
-    { id: 'hill', label: 'Monte' }, { id: 'crater', label: 'Cratera' }, { id: 'plateau', label: 'Planalto' }, { id: 'volcano', label: 'Vulcão' },
+    { id: 'hill', label: 'Hill' }, { id: 'crater', label: 'Crater' }, { id: 'plateau', label: 'Plateau' }, { id: 'volcano', label: 'Volcano' },
   ];
   readonly caveModes: { id: CaveMode; label: string }[] = [
-    { id: 'create', label: 'Criar' }, { id: 'edit', label: 'Editar' }, { id: 'pit', label: 'Poço' }, { id: 'fill', label: 'Tapar' },
+    { id: 'create', label: 'Create' }, { id: 'edit', label: 'Edit' }, { id: 'pit', label: 'Pit' }, { id: 'fill', label: 'Fill' },
   ];
   readonly caveKinds: { id: CaveNodeKind; label: string }[] = [
-    { id: 'entrance', label: 'Entrada' }, { id: 'tunnel', label: 'Túnel' }, { id: 'chamber', label: 'Câmara' },
+    { id: 'entrance', label: 'Entrance' }, { id: 'tunnel', label: 'Tunnel' }, { id: 'chamber', label: 'Chamber' },
   ];
+  readonly plantModes: { id: PlantPaintMode; label: string; icon: string; hint: string }[] = [
+    { id: 'draw', label: 'Draw', icon: '✎', hint: 'Grows them wherever you paint, whatever the layers say' },
+    { id: 'erase', label: 'Erase', icon: '⌫', hint: 'Takes them away where you paint' },
+    { id: 'restore', label: 'Restore', icon: '↺', hint: 'Back to what the layers say' },
+  ];
+  readonly reliefGroups = RELIEF_GROUPS;
+  readonly reliefPresets = RELIEF_PRESETS;
+  readonly formatRelief = formatReliefValue;
+  @ViewChild('preview') set previewCanvas(ref: ElementRef<HTMLCanvasElement> | undefined) {
+    this.previewEl = ref?.nativeElement;
+    if (this.previewEl) this.drawPreview();
+  }
+  private previewEl?: HTMLCanvasElement;
+  private previewFrame = 0;
+  previewRange = '';
   readonly grassPresets = GRASS_PRESETS;
   readonly maxCaveRadius = MAX_CAVE_RADIUS;
   readonly hex = hex;
@@ -89,12 +128,38 @@ export class TerrainInspector implements OnInit, OnDestroy {
   ngOnInit(): void {
     const source = heightmapSources.get(this.terrain);
     if (source) { this.heightmap = source.loaded; this.hmOptions = { ...source.options }; }
+    const m = memory.get(this.terrain);
+    if (m) {
+      this.tab = m.tab;
+      this.layer = Math.min(m.layer, this.layers.length - 1);
+      this.brush = { ...m.brush };
+      this.step = m.step;
+      this.stampShape = m.stampShape;
+      this.relief = { ...m.relief };
+      this.growRelief = m.growRelief;
+      this.plantMode = m.plantMode;
+      this.folded = new Set(m.folded);
+    } else if (this.terrain.relief) {
+      this.relief = reliefFrom(this.terrain.relief);
+    }
     this.sub = this.editorService.terrainHistoryChanged.subscribe(() => this.cdr.detectChanges());
   }
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    cancelAnimationFrame(this.previewFrame);
+    memory.set(this.terrain, {
+      tab: this.tab, layer: this.layer, brush: { ...this.brush }, step: this.step, stampShape: this.stampShape,
+      relief: { ...this.relief }, growRelief: this.growRelief, plantMode: this.plantMode, folded: [...this.folded],
+    });
     if (this.editorService.terrainTool.value?.terrain === this.terrain) this.editorService.terrainTool.next(null);
+  }
+
+  isFolded(id: string): boolean { return this.folded.has(id); }
+
+  toggleFold(id: string): void {
+    if (this.folded.has(id)) this.folded.delete(id);
+    else this.folded.add(id);
   }
 
   get material() { return this.terrain.material; }
@@ -116,6 +181,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
   publish(): void {
     this.editorService.terrainTool.next(this.tool ? {
       terrain: this.terrain, tool: this.tool, layer: this.layer, brush: this.brush, step: this.step, stampShape: this.stampShape, cave: this.cave,
+      plants: { channel: this.plantChannel, mode: this.plantMode },
     } : null);
   }
 
@@ -161,27 +227,71 @@ export class TerrainInspector implements OnInit, OnDestroy {
   bake(): void { this.terrain.bakeRules(); }
   clearPainting(): void { this.terrain.clearPainting(); }
 
-  setRelief(key: keyof TerrainInspector['relief'], e: Event): void {
-    this.relief[key] = Number((e.target as HTMLInputElement).value);
+  // ---- Relief generator ----
+
+  get reliefPreset(): string | null { return matchingReliefPreset(this.relief); }
+  /** The numbers differ from the relief the ground was last generated with. */
+  get reliefChanged(): boolean {
+    const r = this.terrain.relief;
+    return !r || (Object.keys(this.relief) as (keyof ReliefSettings)[]).some((k) => r[k] !== this.relief[k]);
   }
 
-  /** The relief's options for the engine. */
-  private reliefOptions() {
-    return { ...this.relief, sharpness: 1.4 };
+  setRelief(f: ReliefField, e: Event): void {
+    const v = Number((e.target as HTMLInputElement).value);
+    if (!Number.isFinite(v)) return;
+    this.relief = { ...this.relief, [f.key]: f.step >= 1 ? Math.round(v) : v };
+    this.schedulePreview();
   }
 
+  setSeed(e: Event): void {
+    const v = Math.round(Number((e.target as HTMLInputElement).value));
+    if (Number.isFinite(v)) { this.relief = { ...this.relief, seed: v }; this.schedulePreview(); }
+  }
+
+  randomSeed(): void {
+    this.relief = { ...this.relief, seed: Math.floor(Math.random() * 100000) };
+    this.schedulePreview();
+  }
+
+  applyReliefPreset(id: string): void {
+    this.relief = withPreset(this.relief, id);
+    this.schedulePreview();
+  }
+
+  /** Back to the numbers the ground was last generated with. */
+  revertRelief(): void {
+    this.relief = reliefFrom(this.terrain.relief);
+    this.schedulePreview();
+  }
+
+  /** The relief's options for the engine: the generator's, or the one the ground was generated with when growing chunks. */
+  private reliefOptions(): ReliefSettings {
+    return { ...this.relief };
+  }
+
+  /** Replaces every chunk's heights with the relief (one undo step) and keeps its numbers on the terrain. */
   generate(): void {
-    this.confirmation.confirm({
-      title: 'Gerar relevo',
-      message: 'Isto substitui as alturas de todos os blocos.',
-      confirmText: 'Gerar', cancelText: 'Cancelar',
-    }).subscribe((ok) => {
-      if (!ok) return;
-      this.terrain.beginStroke('heights');
-      for (const c of this.terrain.grid.all()) this.terrain.history.save(c);
-      generateRelief(this.terrain.grid, this.reliefOptions());
-      this.terrain.endStroke();
-    });
+    this.terrain.beginStroke('heights');
+    for (const c of this.terrain.grid.all()) this.terrain.history.save(c);
+    generateRelief(this.terrain.grid, this.reliefOptions());
+    this.terrain.endStroke();
+    this.terrain.relief = this.reliefOptions();
+    this.editorService.terrainHistoryChanged.emit();
+  }
+
+  private schedulePreview(): void {
+    cancelAnimationFrame(this.previewFrame);
+    this.previewFrame = requestAnimationFrame(() => this.drawPreview());
+  }
+
+  /** The relief from above over the chunks there are, as the generator would make it. */
+  private drawPreview(): void {
+    const c = this.previewEl;
+    if (!c || !this.terrain.grid.count) return;
+    const p = reliefPreview(this.relief, gridArea(this.terrain.grid), c.width);
+    c.getContext('2d')?.putImageData(new ImageData(p.rgba as Uint8ClampedArray<ArrayBuffer>, p.size, p.size), 0, 0);
+    this.previewRange = `${p.min.toFixed(0)} to ${p.max.toFixed(0)} m`;
+    this.cdr.detectChanges();
   }
 
   // ---- Layers ----
@@ -216,7 +326,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
 
   addLayer(): void {
     if (this.layers.length >= MAX_TERRAIN_LAYERS) return;
-    this.layers.push(makeLayer(`Camada ${this.layers.length + 1}`, 'sand', { auto: false }));
+    this.layers.push(makeLayer(`Layer ${this.layers.length + 1}`, 'sand', { auto: false }));
     this.openLayer = this.layers.length - 1;
     this.layerChanged(true);
   }
@@ -277,6 +387,26 @@ export class TerrainInspector implements OnInit, OnDestroy {
       entity.addBehaviour(g);
     }
     this.editorService.onSceneUpdated.emit(this.editorService.scene);
+  }
+
+  /** Turns the plant brush on for trees or grass in a mode (or off, pressed again). */
+  setPlantBrush(channel: PlantChannel, mode: PlantPaintMode): void {
+    const same = this.tool === 'plants' && this.plantChannel === channel && this.plantMode === mode;
+    this.plantChannel = channel;
+    this.plantMode = mode;
+    this.tool = same ? null : 'plants';
+    this.publish();
+  }
+
+  plantBrushOn(channel: PlantChannel, mode: PlantPaintMode): boolean {
+    return this.tool === 'plants' && this.plantChannel === channel && this.plantMode === mode;
+  }
+
+  hasPainted(channel: PlantChannel): boolean { return this.terrain.hasPaintedPlants(channel); }
+
+  clearPlants(channel: PlantChannel): void {
+    this.terrain.clearPlants(channel);
+    this.editorService.terrainHistoryChanged.emit();
   }
 
   setGrass(key: 'density' | 'radius' | 'patches', e: Event): void {
@@ -389,15 +519,16 @@ export class TerrainInspector implements OnInit, OnDestroy {
     if (cell.state === 'free') {
       if (this.growRelief && this.terrain.grid.count) {
         // The relief as generated, over the chunks there are now: the new chunk meets its neighbours.
-        this.terrain.growChunk(cell.cx, cell.cz, heightField(this.reliefOptions(), gridArea(this.terrain.grid)));
+        // The relief the ground was generated with, so the new chunk matches it.
+        this.terrain.growChunk(cell.cx, cell.cz, heightField(this.terrain.relief ?? this.reliefOptions(), gridArea(this.terrain.grid)));
       } else this.terrain.addChunk(cell.cx, cell.cz);
       return;
     }
     if (cell.state !== 'chunk' || this.terrain.grid.count <= 1) return;
     this.confirmation.confirm({
-      title: 'Apagar bloco',
-      message: `Apagar o bloco ${cell.cx}, ${cell.cz}? Não se pode anular.`,
-      confirmText: 'Apagar', cancelText: 'Cancelar',
+      title: 'Delete chunk',
+      message: `Delete chunk ${cell.cx}, ${cell.cz}? This cannot be undone.`,
+      confirmText: 'Delete', cancelText: 'Cancel',
     }).subscribe((ok) => { if (ok) { this.terrain.history.clear(); this.terrain.removeChunk(cell.cx, cell.cz); } });
   }
 
@@ -409,12 +540,12 @@ export class TerrainInspector implements OnInit, OnDestroy {
     const c = document.createElement('canvas');
     c.width = map.width; c.height = map.height;
     c.getContext('2d')!.putImageData(new ImageData(heightmapToRgba(map) as Uint8ClampedArray<ArrayBuffer>, map.width, map.height), 0, 0);
-    c.toBlob((b) => b && this.download(b, 'terreno.png'));
+    c.toBlob((b) => b && this.download(b, 'terrain.png'));
   }
 
   exportRaw(): void {
     const map = exportHeightmap(this.terrain.grid);
-    if (map) this.download(new Blob([heightmapToRaw(map) as BlobPart]), `terreno-${map.width}x${map.height}.r16`);
+    if (map) this.download(new Blob([heightmapToRaw(map) as BlobPart]), `terrain-${map.width}x${map.height}.r16`);
   }
 
   /** The heightmap chosen in the inspector, and how it becomes a terrain. */
@@ -437,7 +568,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
       this.hmError = '';
     } catch (err) {
       this.heightmap = undefined;
-      this.hmError = 'Não foi possível ler o ficheiro.';
+      this.hmError = 'The file could not be read.';
       console.error('[terrain] The heightmap could not be read.', err);
     }
     this.cdr.detectChanges();
@@ -456,9 +587,9 @@ export class TerrainInspector implements OnInit, OnDestroy {
     const loaded = this.heightmap;
     if (!loaded) return;
     this.confirmation.confirm({
-      title: 'Criar terreno',
-      message: 'Isto substitui todos os blocos (e as grutas) pelos da imagem. Não se pode anular.',
-      confirmText: 'Criar', cancelText: 'Cancelar',
+      title: 'Create terrain',
+      message: 'This replaces every chunk (and the caves) with the image\'s. It cannot be undone.',
+      confirmText: 'Create', cancelText: 'Cancel',
     }).subscribe((ok) => {
       if (!ok) return;
       const options = { ...this.hmOptions };

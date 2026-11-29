@@ -127,7 +127,7 @@ export function rebuildTerrain(terrain: TerrainBehaviour, grid: TerrainGrid): vo
 export async function loadHeightmapFile(file: File): Promise<LoadedHeightmap> {
   if (/\.(r16|raw)$/i.test(file.name)) {
     const map = rawToHeightmap(new Uint8Array(await file.arrayBuffer()));
-    if (map.width < 2) throw new Error('O ficheiro não tem alturas suficientes.');
+    if (map.width < 2) throw new Error('The file does not have enough heights.');
     return { map, bits: 16, fileName: file.name };
   }
   const bitmap = await createImageBitmap(file);

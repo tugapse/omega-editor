@@ -1,11 +1,11 @@
-<editor-inpector-toggle-panel [title]="'Terreno'" [collapsed]="false">
+<editor-inpector-toggle-panel [title]="'Terrain'" [collapsed]="false">
   <nav class="tabs">
-    <button [class.on]="tab === 'sculpt'" (click)="setTab('sculpt')">Esculpir</button>
-    <button [class.on]="tab === 'paint'" (click)="setTab('paint')">Pintar</button>
-    <button [class.on]="tab === 'layers'" (click)="setTab('layers')">Camadas</button>
-    <button [class.on]="tab === 'plants'" (click)="setTab('plants')">Plantas</button>
-    <button [class.on]="tab === 'caves'" (click)="setTab('caves')">Grutas</button>
-    <button [class.on]="tab === 'chunks'" (click)="setTab('chunks')">Blocos</button>
+    <button [class.on]="tab === 'sculpt'" (click)="setTab('sculpt')">Sculpt</button>
+    <button [class.on]="tab === 'paint'" (click)="setTab('paint')">Paint</button>
+    <button [class.on]="tab === 'layers'" (click)="setTab('layers')">Layers</button>
+    <button [class.on]="tab === 'plants'" (click)="setTab('plants')">Plants</button>
+    <button [class.on]="tab === 'caves'" (click)="setTab('caves')">Caves</button>
+    <button [class.on]="tab === 'chunks'" (click)="setTab('chunks')">Chunks</button>
   </nav>
 
   @if (tab === 'sculpt' || tab === 'paint') {
@@ -17,8 +17,8 @@
           </button>
         }
       } @else {
-        <button [class.on]="tool === 'paint'" (click)="setTool('paint')"><span class="i">✎</span>Pintar</button>
-        <button [class.on]="tool === 'erase'" (click)="setTool('erase')"><span class="i">⌫</span>Apagar</button>
+        <button [class.on]="tool === 'paint'" (click)="setTool('paint')"><span class="i">✎</span>Paint</button>
+        <button [class.on]="tool === 'erase'" (click)="setTool('erase')"><span class="i">⌫</span>Erase</button>
       }
     </div>
 
@@ -36,131 +36,166 @@
       </div>
     }
     @if (tool === 'terrace') {
-      <label class="row">Degrau <input type="range" min="2" max="20" [value]="step" (input)="setStep($event)"><span>{{ step }} m</span></label>
+      <label class="row">Step <input type="range" min="2" max="20" [value]="step" (input)="setStep($event)"><span>{{ step }} m</span></label>
     }
 
     <p class="hint">
       @switch (tool) {
-        @case (null) { Escolhe uma ferramenta. }
-        @case ('ramp') { Arrasta de um ponto a outro: uma rampa reta entre as duas alturas. Tamanho é a largura. }
-        @case ('stamp') { Clica no terreno. Tamanho é a largura, Força a altura (até 40 m). }
-        @case ('erode') { Arrasta: a chuva escava ravinas e enche as covas. }
-        @default { Botão esquerdo no viewport; o direito move a câmara. }
+        @case (null) { Pick a tool. }
+        @case ('ramp') { Drag from one point to another: a straight ramp between their heights. Size is its width. }
+        @case ('stamp') { Click the terrain. Size is the width, Strength the height (up to 40 m). }
+        @case ('erode') { Drag: rain carves gullies and fills the hollows. }
+        @case ('erase') { Drag: the painting fades back to the layers' rules. }
+        @default { Left button in the viewport; the right button moves the camera; Ctrl + wheel resizes the brush. }
       }
     </p>
 
-    <label class="row">Tamanho <input type="range" min="1" max="80" [value]="brush.radius" (input)="setBrush('radius', $event)"><span>{{ brush.radius }} m</span></label>
-    <label class="row">Força <input type="range" min="2" max="100" [value]="brush.strength * 100" (input)="setBrush('strength', $event)"><span>{{ (brush.strength * 100).toFixed(0) }}</span></label>
-    <label class="row">Dureza <input type="range" min="0" max="95" [value]="brush.hardness * 100" (input)="setBrush('hardness', $event)"><span>{{ (brush.hardness * 100).toFixed(0) }}</span></label>
+    <ng-container *ngTemplateOutlet="brushRows"></ng-container>
 
     <div class="actions">
-      <button (click)="undo()" [disabled]="!canUndo">↶ Anular</button>
-      <button (click)="redo()" [disabled]="!canRedo">↷ Refazer</button>
+      <button (click)="undo()" [disabled]="!canUndo">↶ Undo</button>
+      <button (click)="redo()" [disabled]="!canRedo">↷ Redo</button>
       @if (tab === 'paint') {
-        <button (click)="bake()">Aplicar regras</button>
-        <button (click)="clearPainting()">Limpar pintura</button>
+        <button (click)="bake()" title="Writes what the rules give into the painting, to touch it up by hand">Bake rules</button>
+        <button (click)="clearPainting()">Clear painting</button>
       }
     </div>
 
     @if (tab === 'sculpt') {
-      <editor-inpector-toggle-panel [title]="'Gerar relevo'" [isChild]="true" [collapsed]="true">
-        <label class="row">Semente <input type="number" [value]="relief.seed" (change)="setRelief('seed', $event)"></label>
-        <label class="row">Altura <input type="number" [value]="relief.amplitude" (change)="setRelief('amplitude', $event)"><span>m</span></label>
-        <label class="row">Escala <input type="number" [value]="relief.scale" (change)="setRelief('scale', $event)"><span>m</span></label>
-        <label class="row">Cristas <input type="range" min="0" max="1" step="0.05" [value]="relief.ridges" (input)="setRelief('ridges', $event)"></label>
-        <label class="row">Torção <input type="range" min="0" max="1" step="0.05" [value]="relief.warp" (input)="setRelief('warp', $event)"></label>
-        <label class="row">Ilha <input type="range" min="0" max="1" step="0.05" [value]="relief.island" (input)="setRelief('island', $event)"></label>
-        <div class="actions"><button (click)="generate()">Gerar</button></div>
-      </editor-inpector-toggle-panel>
-      <editor-inpector-toggle-panel [title]="'Mapa de alturas'" [isChild]="true" [collapsed]="!heightmap">
-        <div class="actions">
-          <label class="file">{{ heightmap ? 'Outra imagem…' : 'Escolher imagem ou R16…' }}<input type="file" accept=".png,.jpg,.jpeg,.webp,.r16,.raw" (change)="loadHeightmap($event)"></label>
-        </div>
-        @if (hmError) { <p class="hint warn">{{ hmError }}</p> }
-        @if (heightmap && hmPlan; as plan) {
-          <p class="hint">{{ heightmap.fileName }}: {{ heightmap.map.width }}×{{ heightmap.map.height }} px, {{ heightmap.bits }} bits.</p>
-          <label class="row">Largura <input type="number" min="16" [value]="hmOptions.width" (change)="setHm('width', $event)"><span>m</span></label>
-          <label class="row">Altura do preto <input type="number" [value]="hmOptions.minHeight" (change)="setHm('minHeight', $event)"><span>m</span></label>
-          <label class="row">Altura do branco <input type="number" [value]="hmOptions.maxHeight" (change)="setHm('maxHeight', $event)"><span>m</span></label>
-          <label class="row check">Suavizar degraus <input type="checkbox" [checked]="hmOptions.smooth" (change)="toggleHmSmooth()"></label>
-          <p class="hint">{{ plan.chunksX }}×{{ plan.chunksZ }} blocos de {{ plan.settings.size.toFixed(1) }} m ({{ (plan.settings.size * plan.chunksX).toFixed(0) }} × {{ (plan.settings.size * plan.chunksZ).toFixed(0) }} m), {{ plan.settings.resolution }} células por bloco.</p>
+      <section class="sub">
+        <button class="sub-head" (click)="toggleFold('generator')">
+          <span class="chev">{{ isFolded('generator') ? '▸' : '▾' }}</span>Generate relief
+          @if (reliefChanged && terrain.relief) { <span class="dot" title="Not generated yet"></span> }
+        </button>
+        @if (!isFolded('generator')) {
+          <div class="gen-top">
+            <canvas #preview class="preview" width="112" height="112" title="The relief from above, north up, over the chunks there are"></canvas>
+            <div class="gen-side">
+              <div class="presets">
+                @for (p of reliefPresets; track p.id) {
+                  <button [class.on]="reliefPreset === p.id" (click)="applyReliefPreset(p.id)">{{ p.label }}</button>
+                }
+              </div>
+              <label class="row">Seed
+                <input type="number" [value]="relief.seed" (change)="setSeed($event)">
+                <button class="icon-btn" (click)="randomSeed()" title="A random seed">🎲</button>
+              </label>
+              <p class="hint small">{{ previewRange }}</p>
+            </div>
+          </div>
+          @for (g of reliefGroups; track g.label) {
+            <div class="group-label">{{ g.label }}</div>
+            @for (f of g.fields; track f.key) {
+              <label class="row" [title]="f.hint">{{ f.label }}
+                <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="relief[f.key]" (input)="setRelief(f, $event)">
+                <span>{{ formatRelief(f, relief[f.key]) }}</span>
+              </label>
+            }
+          }
           <div class="actions">
-            <button (click)="createFromHeightmap()" title="Blocos novos à medida da imagem">Criar terreno</button>
-            <button (click)="applyHeightmap()" title="Estica a imagem sobre os blocos atuais, na faixa de alturas do terreno">Aplicar aos blocos atuais</button>
+            <button class="primary" (click)="generate()" title="Replaces every chunk's heights (undo with ↶)">Generate</button>
+            @if (terrain.relief && reliefChanged) { <button (click)="revertRelief()" title="Back to the numbers the ground was generated with">Revert</button> }
+          </div>
+          <p class="hint">Replaces the heights of every chunk; ↶ Undo brings them back. New chunks carry on the last generated relief.</p>
+        }
+      </section>
+
+      <section class="sub">
+        <button class="sub-head" (click)="toggleFold('heightmap')">
+          <span class="chev">{{ isFolded('heightmap') ? '▸' : '▾' }}</span>Heightmap
+        </button>
+        @if (!isFolded('heightmap')) {
+          <div class="actions">
+            <label class="file">{{ heightmap ? 'Another image…' : 'Choose an image or R16…' }}<input type="file" accept=".png,.jpg,.jpeg,.webp,.r16,.raw" (change)="loadHeightmap($event)"></label>
+          </div>
+          @if (hmError) { <p class="hint warn">{{ hmError }}</p> }
+          @if (heightmap && hmPlan; as plan) {
+            <p class="hint">{{ heightmap.fileName }}: {{ heightmap.map.width }}×{{ heightmap.map.height }} px, {{ heightmap.bits }} bits.</p>
+            <label class="row">Width <input type="number" min="16" [value]="hmOptions.width" (change)="setHm('width', $event)"><span>m</span></label>
+            <label class="row">Black height <input type="number" [value]="hmOptions.minHeight" (change)="setHm('minHeight', $event)"><span>m</span></label>
+            <label class="row">White height <input type="number" [value]="hmOptions.maxHeight" (change)="setHm('maxHeight', $event)"><span>m</span></label>
+            <label class="row check">Smooth steps <input type="checkbox" [checked]="hmOptions.smooth" (change)="toggleHmSmooth()"></label>
+            <p class="hint">{{ plan.chunksX }}×{{ plan.chunksZ }} chunks of {{ plan.settings.size.toFixed(1) }} m ({{ (plan.settings.size * plan.chunksX).toFixed(0) }} × {{ (plan.settings.size * plan.chunksZ).toFixed(0) }} m), {{ plan.settings.resolution }} cells per chunk.</p>
+            <div class="actions">
+              <button (click)="createFromHeightmap()" title="New chunks sized to the image">Create terrain</button>
+              <button (click)="applyHeightmap()" title="Stretches the image over the current chunks, within the terrain's height range">Apply to current chunks</button>
+            </div>
+          }
+          <div class="actions">
+            <button (click)="exportPng()">Export PNG</button>
+            <button (click)="exportRaw()">Export R16</button>
           </div>
         }
-        <div class="actions">
-          <button (click)="exportPng()">Exportar PNG</button>
-          <button (click)="exportRaw()">Exportar R16</button>
-        </div>
-      </editor-inpector-toggle-panel>
+      </section>
     }
   }
 
   @if (tab === 'layers') {
-    <p class="hint">As camadas de baixo cobrem as de cima onde as suas regras se aplicam. A primeira é a base.</p>
+    <p class="hint">Lower layers cover the ones above where their rules apply. The first is the base.</p>
     @for (l of layers; track $index; let i = $index) {
       <div class="layer" [class.open]="openLayer === i">
         <div class="layer-head" (click)="openLayer = openLayer === i ? -1 : i">
           <span class="swatch small" [style.background-image]="swatch(l.ground)"></span>
           <span class="name">{{ l.name }}</span>
-          <span class="tag">{{ i === 0 ? 'base' : l.auto ? 'regras' : 'só pintura' }}</span>
+          <span class="tag">{{ i === 0 ? 'base' : l.auto ? 'rules' : 'paint only' }}</span>
           <app-icon iconName="fa-arrow-up" (click)="moveLayer(i, -1); $event.stopPropagation()"></app-icon>
           <app-icon iconName="fa-arrow-down" (click)="moveLayer(i, 1); $event.stopPropagation()"></app-icon>
           <app-icon iconName="fa-trash" (click)="removeLayer(i); $event.stopPropagation()"></app-icon>
         </div>
         @if (openLayer === i) {
-          <label class="row">Nome <input type="text" [value]="l.name" (change)="setName(l, $event)"></label>
-          <label class="row">Textura
+          <label class="row">Name <input type="text" [value]="l.name" (change)="setName(l, $event)"></label>
+          <label class="row">Texture
             <select (change)="setGround(l, $event)">
               @for (g of grounds; track g.id) { <option [value]="g.id" [selected]="g.id === l.ground">{{ g.label }}</option> }
             </select>
           </label>
-          <label class="row">Repetição <input type="number" step="0.5" [value]="l.tiling" (change)="setLayerNumber(l, 'tiling', $event)"><span>m</span></label>
-          <label class="row">Relevo <input type="number" step="0.1" [value]="l.normalStrength" (change)="setLayerNumber(l, 'normalStrength', $event)"></label>
+          <label class="row">Tiling <input type="number" step="0.5" [value]="l.tiling" (change)="setLayerNumber(l, 'tiling', $event)"><span>m</span></label>
+          <label class="row">Bumpiness <input type="number" step="0.1" [value]="l.normalStrength" (change)="setLayerNumber(l, 'normalStrength', $event)"></label>
           @if (i > 0) {
-            <label class="row check">Regras automáticas <input type="checkbox" [checked]="l.auto" (change)="toggleAuto(l)"></label>
+            <label class="row check">Automatic rules <input type="checkbox" [checked]="l.auto" (change)="toggleAuto(l)"></label>
             @if (l.auto) {
-              <div class="pair">Altura
+              <div class="pair">Height
                 <input type="number" [value]="l.height[0]" (change)="setRange(l, 'height', 0, $event)">
                 <input type="number" [value]="l.height[1]" (change)="setRange(l, 'height', 1, $event)"><span>m</span>
               </div>
-              <label class="row">Esbater altura <input type="number" [value]="l.heightBlend" (change)="setLayerNumber(l, 'heightBlend', $event)"><span>m</span></label>
-              <div class="pair">Inclinação
+              <label class="row">Height blend <input type="number" [value]="l.heightBlend" (change)="setLayerNumber(l, 'heightBlend', $event)"><span>m</span></label>
+              <div class="pair">Slope
                 <input type="number" [value]="l.slope[0]" (change)="setRange(l, 'slope', 0, $event)">
                 <input type="number" [value]="l.slope[1]" (change)="setRange(l, 'slope', 1, $event)"><span>°</span>
               </div>
-              <label class="row">Esbater inclinação <input type="number" [value]="l.slopeBlend" (change)="setLayerNumber(l, 'slopeBlend', $event)"><span>°</span></label>
-              <label class="row">Ruído na borda <input type="number" [value]="l.noise" (change)="setLayerNumber(l, 'noise', $event)"><span>m</span></label>
+              <label class="row">Slope blend <input type="number" [value]="l.slopeBlend" (change)="setLayerNumber(l, 'slopeBlend', $event)"><span>°</span></label>
+              <label class="row">Edge noise <input type="number" [value]="l.noise" (change)="setLayerNumber(l, 'noise', $event)"><span>m</span></label>
             }
           }
         }
       </div>
     }
     <div class="actions">
-      <button (click)="addLayer()" [disabled]="layers.length >= maxLayers">+ Camada</button>
+      <button (click)="addLayer()" [disabled]="layers.length >= maxLayers">+ Layer</button>
     </div>
-    <label class="row">Mistura por altura <input type="range" min="0" max="1" step="0.05" [value]="material.heightBlend" (input)="setMaterialNumber('heightBlend', $event)"></label>
-    <label class="row">Variação larga <input type="range" min="0" max="1" step="0.05" [value]="material.macroVariation" (input)="setMaterialNumber('macroVariation', $event)"></label>
-    <label class="row check">Triplanar nas encostas <input type="checkbox" [checked]="material.triplanar" (change)="toggleTriplanar()"></label>
+    <label class="row">Height blending <input type="range" min="0" max="1" step="0.05" [value]="material.heightBlend" (input)="setMaterialNumber('heightBlend', $event)"></label>
+    <label class="row">Large variation <input type="range" min="0" max="1" step="0.05" [value]="material.macroVariation" (input)="setMaterialNumber('macroVariation', $event)"></label>
+    <label class="row check">Triplanar on slopes <input type="checkbox" [checked]="material.triplanar" (change)="toggleTriplanar()"></label>
   }
 
   @if (tab === 'plants') {
-    <label class="row check">🌲 Árvores <input type="checkbox" [checked]="!!trees" (change)="toggleTrees()"></label>
+    <label class="row check">🌲 Trees <input type="checkbox" [checked]="!!trees" (change)="toggleTrees()"></label>
     @if (trees; as t) {
-      <label class="row">Densidade <input type="range" min="0" max="1" step="0.05" [value]="t.density" (input)="setTrees('density', $event)"><span>{{ (t.density * 100).toFixed(0) }}%</span></label>
-      <label class="row">Bosques <input type="range" min="0" max="300" step="10" [value]="t.woods" (input)="setTrees('woods', $event)"><span>{{ t.woods }} m</span></label>
-      <label class="row">Ao descoberto <input type="range" min="0" max="1" step="0.05" [value]="t.open" (input)="setTrees('open', $event)"><span>{{ (t.open * 100).toFixed(0) }}%</span></label>
-      <label class="row">Semente <input type="number" [value]="t.seed" (change)="setTrees('seed', $event)"></label>
-      <p class="hint">Crescem onde a camada de relva cobre o chão, pelas regras ou pela pintura.</p>
+      <label class="row">Density <input type="range" min="0" max="1" step="0.05" [value]="t.density" (input)="setTrees('density', $event)"><span>{{ (t.density * 100).toFixed(0) }}%</span></label>
+      <label class="row">Woods <input type="range" min="0" max="300" step="10" [value]="t.woods" (input)="setTrees('woods', $event)"><span>{{ t.woods }} m</span></label>
+      <label class="row">In the open <input type="range" min="0" max="1" step="0.05" [value]="t.open" (input)="setTrees('open', $event)"><span>{{ (t.open * 100).toFixed(0) }}%</span></label>
+      <label class="row">Seed <input type="number" [value]="t.seed" (change)="setTrees('seed', $event)"></label>
+      <p class="hint">They grow where the grass layer covers the ground (by the rules or the painting), and wherever you draw them.</p>
+      <ng-container *ngTemplateOutlet="plantBrush; context: { $implicit: 'trees' }"></ng-container>
     }
     <hr>
-    <label class="row check">🌱 Relva <input type="checkbox" [checked]="!!grass" (change)="toggleGrass()"></label>
+    <label class="row check">🌱 Grass <input type="checkbox" [checked]="!!grass" (change)="toggleGrass()"></label>
     @if (grass; as g) {
-      <label class="row">Densidade <input type="range" min="0.2" max="6" step="0.1" [value]="g.density" (input)="setGrass('density', $event)"><span>{{ g.density }}/m²</span></label>
-      <label class="row">Alcance <input type="range" min="20" max="120" step="5" [value]="g.radius" (input)="setGrass('radius', $event)"><span>{{ g.radius }} m</span></label>
-      <label class="row">Manchas <input type="range" min="0" max="1" step="0.05" [value]="g.patches" (input)="setGrass('patches', $event)"><span>{{ (g.patches * 100).toFixed(0) }}%</span></label>
-      <p class="hint">Tipos de relva, misturados em manchas:</p>
+      <label class="row">Density <input type="range" min="0.2" max="6" step="0.1" [value]="g.density" (input)="setGrass('density', $event)"><span>{{ g.density }}/m²</span></label>
+      <label class="row">Range <input type="range" min="20" max="120" step="5" [value]="g.radius" (input)="setGrass('radius', $event)"><span>{{ g.radius }} m</span></label>
+      <label class="row">Patches <input type="range" min="0" max="1" step="0.05" [value]="g.patches" (input)="setGrass('patches', $event)"><span>{{ (g.patches * 100).toFixed(0) }}%</span></label>
+      <ng-container *ngTemplateOutlet="plantBrush; context: { $implicit: 'grass' }"></ng-container>
+      <p class="hint">Grass kinds, mixed in patches:</p>
       @for (k of g.kinds; track $index; let i = $index) {
         <div class="layer" [class.open]="openKind === i">
           <div class="kind-head" (click)="openKind = openKind === i ? -1 : i">
@@ -169,13 +204,13 @@
             <app-icon iconName="fa-trash" (click)="removeGrassKind(i); $event.stopPropagation()"></app-icon>
           </div>
           @if (openKind === i) {
-            <label class="row">Nome <input type="text" [value]="k.name" (change)="setKindName(i, $event)"></label>
-            <label class="row">Cor <input type="color" [value]="hex(k.color)" (change)="setKindColor(i, 'color', $event)"></label>
-            <label class="row">Cor das pontas <input type="color" [value]="hex(k.tipColor)" (change)="setKindColor(i, 'tipColor', $event)"></label>
-            <label class="row">Pontas <input type="range" min="0" max="1" step="0.05" [value]="k.tipAmount" (change)="setKindNumber(i, 'tipAmount', $event)"><span>{{ (k.tipAmount * 100).toFixed(0) }}%</span></label>
-            <label class="row">Altura <input type="range" min="0.05" max="1.5" step="0.05" [value]="k.height" (change)="setKindNumber(i, 'height', $event)"><span>{{ k.height }} m</span></label>
-            <label class="row">Largura <input type="range" min="0.1" max="0.8" step="0.05" [value]="k.width" (change)="setKindNumber(i, 'width', $event)"><span>{{ k.width }} m</span></label>
-            <label class="row">Quantidade <input type="range" min="0.1" max="3" step="0.1" [value]="k.weight" (change)="setKindNumber(i, 'weight', $event)"><span>{{ k.weight }}</span></label>
+            <label class="row">Name <input type="text" [value]="k.name" (change)="setKindName(i, $event)"></label>
+            <label class="row">Colour <input type="color" [value]="hex(k.color)" (change)="setKindColor(i, 'color', $event)"></label>
+            <label class="row">Tip colour <input type="color" [value]="hex(k.tipColor)" (change)="setKindColor(i, 'tipColor', $event)"></label>
+            <label class="row">Tips <input type="range" min="0" max="1" step="0.05" [value]="k.tipAmount" (change)="setKindNumber(i, 'tipAmount', $event)"><span>{{ (k.tipAmount * 100).toFixed(0) }}%</span></label>
+            <label class="row">Height <input type="range" min="0.05" max="1.5" step="0.05" [value]="k.height" (change)="setKindNumber(i, 'height', $event)"><span>{{ k.height }} m</span></label>
+            <label class="row">Width <input type="range" min="0.1" max="0.8" step="0.05" [value]="k.width" (change)="setKindNumber(i, 'width', $event)"><span>{{ k.width }} m</span></label>
+            <label class="row">Share <input type="range" min="0.1" max="3" step="0.1" [value]="k.weight" (change)="setKindNumber(i, 'weight', $event)"><span>{{ k.weight }}</span></label>
           }
         </div>
       }
@@ -190,47 +225,47 @@
       @for (m of caveModes; track m.id) { <button [class.on]="tool === 'cave' && cave.mode === m.id" (click)="setCaveMode(m.id)">{{ m.label }}</button> }
     </div>
     <p class="hint">
-      @if (tool !== 'cave') { Escolhe o que fazer: Criar desenha uma gruta nó a nó, Editar muda uma, Poço abre um com um clique, Tapar fecha a gruta onde clicas. }
-      @else if (cave.mode === 'pit') { Clica no terreno. Tamanho é a largura (até {{ maxCaveRadius }} m). }
-      @else if (cave.mode === 'fill') { Clica numa gruta para a tapar (anula-se com ↶). }
-      @else if (cave.mode === 'edit' && !cave.draft.editing) { Clica numa gruta para a editar. }
-      @else if (!cave.draft.nodes.length) { Clica no chão onde fica a entrada. }
-      @else { Clica no chão para juntar um nó ao escolhido · arrasta um nó para o mover · clica num nó cinzento de outra gruta para as ligar. }
+      @if (tool !== 'cave') { Pick what to do: Create draws a cave node by node, Edit changes one, Pit digs one with a click, Fill closes the cave you click. }
+      @else if (cave.mode === 'pit') { Click the terrain. Size is the width (up to {{ maxCaveRadius }} m). }
+      @else if (cave.mode === 'fill') { Click a cave to fill it (undo with ↶). }
+      @else if (cave.mode === 'edit' && !cave.draft.editing) { Click a cave to edit it. }
+      @else if (!cave.draft.nodes.length) { Click the ground where the entrance goes. }
+      @else { Click the ground to add a node to the selected one · drag a node to move it · click a grey node of another cave to link them. }
     </p>
     @if (tool === 'cave' && cave.mode === 'pit') {
-      <label class="row">Tamanho <input type="range" min="1" max="20" [value]="brush.radius" (input)="setBrush('radius', $event)"><span>{{ brush.radius }} m</span></label>
-      <label class="row">Fundo <input type="range" min="3" max="40" [value]="cave.pitDepth" (input)="setPitDepth($event)"><span>{{ cave.pitDepth }} m</span></label>
+      <label class="row">Size <input type="range" min="1" max="20" [value]="brush.radius" (input)="setBrush('radius', $event)"><span>{{ brush.radius }} m</span></label>
+      <label class="row">Depth <input type="range" min="3" max="40" [value]="cave.pitDepth" (input)="setPitDepth($event)"><span>{{ cave.pitDepth }} m</span></label>
     }
     @if (caveDrawing && caveNode; as n) {
       <div class="modes">
-        <b>Nó {{ cave.draft.selected + 1 }}</b>
+        <b>Node {{ cave.draft.selected + 1 }}</b>
         @for (k of caveKinds; track k.id) { <button [class.on]="n.kind === k.id" (click)="setCaveKind(k.id)">{{ k.label }}</button> }
       </div>
-      <label class="row">Raio <input type="range" min="1" max="20" step="0.5" [value]="n.r" (input)="setCaveNode('r', $event)"><span>{{ n.r }} m</span></label>
-      <label class="row">Profundidade <input type="range" min="0" max="60" step="0.5" [value]="n.depth" [disabled]="n.kind === 'entrance'" (input)="setCaveNode('depth', $event)">
-        <span [class.warn]="caveRoofOpens" [title]="caveRoofOpens ? 'O teto abre à superfície' : ''">{{ n.kind === 'entrance' ? 'à superfície' : n.depth + ' m' }}</span></label>
-      <div class="actions"><button (click)="deleteCaveNode()">Apagar nó</button>@if (caveLinks) { <span class="hint">ligado a {{ caveLinks }} gruta(s)</span> }</div>
+      <label class="row">Radius <input type="range" min="1" max="20" step="0.5" [value]="n.r" (input)="setCaveNode('r', $event)"><span>{{ n.r }} m</span></label>
+      <label class="row">Depth <input type="range" min="0" max="60" step="0.5" [value]="n.depth" [disabled]="n.kind === 'entrance'" (input)="setCaveNode('depth', $event)">
+        <span [class.warn]="caveRoofOpens" [title]="caveRoofOpens ? 'The roof opens to the surface' : ''">{{ n.kind === 'entrance' ? 'at the surface' : n.depth + ' m' }}</span></label>
+      <div class="actions"><button (click)="deleteCaveNode()">Delete node</button>@if (caveLinks) { <span class="hint">linked to {{ caveLinks }} cave(s)</span> }</div>
     }
     @if (tool === 'cave' && cave.mode !== 'fill') {
-      <label class="row">Irregular <input type="range" min="0" max="100" [value]="cave.draft.rough * 100" (input)="setCaveRough($event)"><span>{{ (cave.draft.rough * 100).toFixed(0) }}%</span></label>
+      <label class="row">Rough <input type="range" min="0" max="100" [value]="cave.draft.rough * 100" (input)="setCaveRough($event)"><span>{{ (cave.draft.rough * 100).toFixed(0) }}%</span></label>
     }
     @if (caveDrawing) {
       <div class="actions">
-        <button (click)="applyCave()" [disabled]="!cave.draft.nodes.length">Aplicar</button>
-        <button (click)="resetDraft()" [disabled]="!cave.draft.nodes.length && !cave.draft.editing">Cancelar</button>
-        <span class="hint">{{ cave.draft.editing ? 'a editar' : 'nova' }} · {{ cave.draft.nodes.length }} nós</span>
+        <button (click)="applyCave()" [disabled]="!cave.draft.nodes.length">Apply</button>
+        <button (click)="resetDraft()" [disabled]="!cave.draft.nodes.length && !cave.draft.editing">Cancel</button>
+        <span class="hint">{{ cave.draft.editing ? 'editing' : 'new' }} · {{ cave.draft.nodes.length }} nodes</span>
       </div>
     }
     <div class="actions">
-      <button (click)="undo()" [disabled]="!canUndo">↶ Anular</button>
-      <button (click)="redo()" [disabled]="!canRedo">↷ Refazer</button>
-      <span class="hint">{{ terrain.caves.length }} gruta(s)</span>
+      <button (click)="undo()" [disabled]="!canUndo">↶ Undo</button>
+      <button (click)="redo()" [disabled]="!canRedo">↷ Redo</button>
+      <span class="hint">{{ terrain.caves.length }} cave(s)</span>
     </div>
   }
 
   @if (tab === 'chunks') {
-    <p class="hint">Blocos de {{ settings.size }} m com {{ settings.resolution }} × {{ settings.resolution }} células. Clica num + para acrescentar um bloco; num bloco para o apagar.</p>
-    <label class="row check">Continuar o relevo <input type="checkbox" [checked]="growRelief" (change)="growRelief = !growRelief"></label>
+    <p class="hint">Chunks of {{ settings.size }} m with {{ settings.resolution }} × {{ settings.resolution }} cells. Click a + to add a chunk; a chunk to delete it.</p>
+    <label class="row check">Carry on the relief <input type="checkbox" [checked]="growRelief" (change)="growRelief = !growRelief"></label>
     <div class="grid">
       @for (row of cells; track $index) {
         <div class="grid-row">
@@ -244,3 +279,28 @@
     </div>
   }
 </editor-inpector-toggle-panel>
+
+<ng-template #brushRows>
+  <label class="row" title="Ctrl + mouse wheel in the viewport">Size <input type="range" min="1" max="80" [value]="brush.radius" (input)="setBrush('radius', $event)"><span>{{ brush.radius }} m</span></label>
+  <label class="row">Strength <input type="range" min="2" max="100" [value]="brush.strength * 100" (input)="setBrush('strength', $event)"><span>{{ (brush.strength * 100).toFixed(0) }}</span></label>
+  <label class="row">Hardness <input type="range" min="0" max="95" [value]="brush.hardness * 100" (input)="setBrush('hardness', $event)"><span>{{ (brush.hardness * 100).toFixed(0) }}</span></label>
+</ng-template>
+
+<ng-template #plantBrush let-channel>
+  <div class="plant-brush">
+    <div class="modes">
+      @for (m of plantModes; track m.id) {
+        <button [class.on]="plantBrushOn(channel, m.id)" (click)="setPlantBrush(channel, m.id)" [title]="m.hint"><span class="i">{{ m.icon }}</span> {{ m.label }}</button>
+      }
+    </div>
+    @if (tool === 'plants' && plantChannel === channel) {
+      <ng-container *ngTemplateOutlet="brushRows"></ng-container>
+      <p class="hint">Paint in the viewport (left button; Ctrl + wheel resizes the brush). They update when you let go.</p>
+    }
+    <div class="actions">
+      <button (click)="undo()" [disabled]="!canUndo">↶ Undo</button>
+      <button (click)="redo()" [disabled]="!canRedo">↷ Redo</button>
+      <button (click)="clearPlants(channel)" [disabled]="!hasPainted(channel)" title="Back to what the layers say everywhere">Clear painted {{ channel }}</button>
+    </div>
+  </div>
+</ng-template>

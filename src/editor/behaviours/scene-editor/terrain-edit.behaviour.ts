@@ -1,13 +1,19 @@
 import { vec3 } from 'gl-matrix';
 import {
-  addCaveNode, BrushSettings, Camera, CaveDraft, CaveDraftSpace, caveNodeWorld, caveToDraft, Keybord, linkCaveDraft, Mouse,
+  addCaveNode, BrushSettings, Camera, CaveDraft, CaveDraftSpace, caveNodeWorld, caveToDraft, Keybord, linkCaveDraft, Mouse, PlantChannel, PlantPaintMode,
   SculptTool, StampShape, TerrainBehaviour, TerrainCave, TerrainGrassBehaviour, TerrainVegetationBehaviour,
 } from 'omega-game-engine';
 import { EditorService } from '@editor/services/editor.service';
 import { Raycast } from './raycast';
 import { TerrainOverlay } from './terrain-overlay';
 
-export type TerrainTool = SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave';
+export type TerrainTool = SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants';
+
+/** The plant brush: trees or grass, painted in, out, or back to the layers. */
+export interface PlantToolState {
+  channel: PlantChannel;
+  mode: PlantPaintMode;
+}
 
 /** What the cave tool does with a click: draw a cave node by node, edit one, dig a pit, or fill one. */
 export type CaveMode = 'create' | 'edit' | 'pit' | 'fill';
@@ -28,11 +34,22 @@ export interface TerrainToolState {
   tool: TerrainTool;
   layer: number;
   brush: BrushSettings;
-  /** Socalcos: the height of each step (m). */
+  /** Terrace: the height of each step (m). */
   step: number;
-  /** Carimbo: the shape (its height is Força × 40 m, its width the brush). */
+  /** Stamp: the shape (its height is Strength × 40 m, its width the brush). */
   stampShape: StampShape;
   cave: CaveToolState;
+  plants: PlantToolState;
+}
+
+/** The brush sizes Ctrl + wheel goes between (m). */
+export const BRUSH_SIZE_RANGE: [number, number] = [1, 80];
+
+/** The brush size after `notches` of the wheel (up makes it bigger), about 12% a notch, in whole metres. */
+export function wheelBrushSize(radius: number, notches: number): number {
+  const next = radius * Math.pow(1.12, notches);
+  const rounded = notches > 0 ? Math.max(Math.round(next), radius + 1) : Math.min(Math.round(next), radius - 1);
+  return Math.min(Math.max(rounded, BRUSH_SIZE_RANGE[0]), BRUSH_SIZE_RANGE[1]);
 }
 
 /** The widest cave the tools dig (m): wider ones take long to make. */
@@ -66,7 +83,21 @@ export class TerrainEditBehaviour {
     private editorService: EditorService,
   ) {
     this.overlay = new TerrainOverlay(gl);
+    // Before the engine's own listeners on the canvas (capture runs first), so
+    // Ctrl + wheel neither flies the camera nor zooms the page.
+    (gl.canvas as HTMLCanvasElement).addEventListener?.('wheel', this.onWheel, { capture: true, passive: false });
   }
+
+  /** Ctrl + wheel resizes the brush while a terrain tool is on. */
+  private readonly onWheel = (e: WheelEvent): void => {
+    const s = this.editorService.terrainTool.value;
+    if (!s || !(e.ctrlKey || e.metaKey) || !e.deltaY) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const max = s.tool === 'cave' ? MAX_CAVE_RADIUS : BRUSH_SIZE_RANGE[1];
+    s.brush.radius = Math.min(wheelBrushSize(s.brush.radius, e.deltaY < 0 ? 1 : -1), max);
+    this.editorService.terrainHistoryChanged.emit();
+  };
 
   updateEditor(dt: number): void {
     this.refreshTerrains();
@@ -103,13 +134,13 @@ export class TerrainEditBehaviour {
     this.drawOverlay(s);
   }
 
-  /** Sculpting, painting, socalcos and erosion: strokes while the button is held. */
+  /** Sculpting, painting, terraces, erosion and plants: strokes while the button is held. */
   private brushTool(s: TerrainToolState, p: vec3 | undefined, down: boolean, dt: number): void {
     s.terrain.showBrush(p ?? null, s.brush.radius);
     if (down && !this.stroking) {
       this.stroking = true;
       this.target = p?.[1];
-      s.terrain.beginStroke(s.tool === 'paint' || s.tool === 'erase' ? 'splat' : 'heights');
+      s.terrain.beginStroke(s.tool === 'paint' || s.tool === 'erase' ? 'splat' : s.tool === 'plants' ? 'plants' : 'heights');
     }
     if (!down) {
       this.stop(s.terrain);
@@ -118,6 +149,7 @@ export class TerrainEditBehaviour {
     if (!p) return;
     if (s.tool === 'paint') s.terrain.paintAt(s.layer, p, s.brush, dt);
     else if (s.tool === 'erase') s.terrain.paintAt(0, p, s.brush, dt, true);
+    else if (s.tool === 'plants') s.terrain.paintPlantsAt(s.plants.channel, p, s.brush, dt, s.plants.mode);
     else if (s.tool === 'terrace') s.terrain.terraceAt(p, s.brush, dt, s.step);
     else if (s.tool === 'erode') s.terrain.erodeAt(p, s.brush, dt);
     else if (s.tool !== 'ramp' && s.tool !== 'stamp' && s.tool !== 'cave') s.terrain.sculptAt(s.tool, p, s.brush, dt, this.target);
@@ -312,6 +344,7 @@ export class TerrainEditBehaviour {
   }
 
   destroy(): void {
+    (this.gl.canvas as HTMLCanvasElement).removeEventListener?.('wheel', this.onWheel, { capture: true });
     this.overlay.destroy();
   }
 }
