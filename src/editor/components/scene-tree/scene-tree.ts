@@ -19,6 +19,7 @@ import { AddBehaviourMenuComponent } from '../../components/add-behaviour-menu/a
 import { PRIMITIVES, createPrimitiveEntity } from '@editor/scene/primitive-factory';
 import {
   createTerrainEntity,
+  newTerrainGrid,
   defaultHeightmapOptions,
   heightmapGrid,
   heightmapSources,
@@ -26,6 +27,7 @@ import {
   pickHeightmapFile,
 } from '@editor/scene/terrain-factory';
 import { placeNewTerrain } from '@editor/scene/terrain-snap';
+import { NewTerrainDialogService } from '@editor/services/new-terrain-dialog.service';
 
 @Component({
   selector: 'app-scene-tree',
@@ -44,6 +46,7 @@ export class SceneTree {
   constructor(
     public sceneTreeService: SceneTreeService,
     private editorService: EditorService,
+    private newTerrainDialog: NewTerrainDialogService,
   ) {
     this.editorService.onSceneUpdated.subscribe((scene) => {
       this.targetScene = scene;
@@ -280,9 +283,9 @@ export class SceneTree {
         name: 'Terrain',
         type: ClassType.Entity,
         path: 'Terrain',
-        description: 'A terrain of one flat 128 m block, ready to sculpt, paint and grow in its inspector.',
+        description: 'A flat terrain of chunks: pick their size and how many across and deep, then sculpt, paint and grow it in its inspector.',
       },
-      create: () => this.besideOtherTerrains(createTerrainEntity(this.editorService.gl, this.uniqueEntityName('Terrain'))),
+      create: () => this.createFlatTerrain(),
     },
     {
       metadata: {
@@ -299,6 +302,14 @@ export class SceneTree {
   private besideOtherTerrains(entity: SceneEntity): SceneEntity {
     placeNewTerrain(entity, this.scene.objects);
     return entity;
+  }
+
+  /** Asks for the chunks in a popup and builds a flat terrain of them. */
+  private async createFlatTerrain(): Promise<SceneEntity | null> {
+    const options = await this.newTerrainDialog.ask();
+    if (!options) return null;
+    const entity = createTerrainEntity(this.editorService.gl, this.uniqueEntityName('Terrain'), newTerrainGrid(options));
+    return this.besideOtherTerrains(entity);
   }
 
   /** Asks for a heightmap (the picker opens from the menu click) and builds a terrain from it. */

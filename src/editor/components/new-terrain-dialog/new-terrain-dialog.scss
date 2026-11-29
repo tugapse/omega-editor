@@ -1,0 +1,40 @@
+.backdrop {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--editor-modal-backdrop-background);
+}
+.window {
+  width: 340px; max-width: calc(100vw - 32px);
+  background: var(--editor-panel-background); color: var(--editor-panel-color);
+  border: var(--editor-panel-border); box-shadow: var(--editor-modal-shadow); border-radius: 6px;
+  h3 { margin: 0; padding: 12px 16px; font-weight: 500; color: var(--editor-panel-header-title-color); border-bottom: var(--editor-panel-border); }
+}
+.body { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+select, input {
+  background: var(--editor-panel-text-input-background, transparent); color: inherit;
+  border: var(--editor-panel-text-input-border); border-radius: 4px; padding: 3px 6px;
+}
+select { min-width: 110px; }
+.wh { display: flex; align-items: center; gap: 6px; input { width: 52px; } }
+.picker {
+  display: grid; gap: 3px; margin: 4px 0;
+  button {
+    aspect-ratio: 1; padding: 0; cursor: pointer; border-radius: 2px;
+    border: var(--editor-panel-text-input-border); background: var(--editor-icon-button-background);
+    &:hover { background: var(--editor-icon-button-hover-background); }
+    &.on { background: var(--editor-icon-button-selected-background); }
+  }
+}
+.summary { margin: 0; font-weight: 500; }
+.hint { margin: 0; font-size: 11px; opacity: 0.7; }
+.warn { margin: 0; font-size: 11px; color: #ffb547; }
+.footer {
+  display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: var(--editor-panel-border);
+  button {
+    padding: 6px 14px; cursor: pointer; border-radius: 4px; color: inherit;
+    border: var(--editor-panel-text-input-border); background: var(--editor-icon-button-background);
+    &:hover { background: var(--editor-icon-button-hover-background); }
+    &.primary { background: var(--editor-icon-button-selected-background); color: var(--editor-icon-button-selected-color); }
+  }
+}
