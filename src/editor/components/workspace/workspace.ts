@@ -1,12 +1,13 @@
-import { Component, Input, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, HostListener, ChangeDetectionStrategy } from '@angular/core';
+
 import { EditorService } from '@editor/services/editor.service';
 
 @Component({
   selector: 'workspace',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './workspace.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./workspace.scss'],
 })
 export class WorkspaceComponent {

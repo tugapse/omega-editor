@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { EditorService } from '@editor/services/editor.service';
 import { ColliderBehaviour, ColliderShape, MeshData, MeshRendererBehaviour, RigidBodyBehaviour, RigidBodyType } from 'omega-game-engine';
@@ -18,6 +18,7 @@ type EditableShape = 'box' | 'sphere' | 'capsule' | 'cylinder';
   selector: 'editor-physics-inspector',
   imports: [InpectorTogglePanel, Icon],
   templateUrl: './physics-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './physics-inspector.scss',
 })
 export class PhysicsInspector {

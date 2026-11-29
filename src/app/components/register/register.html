@@ -11,7 +11,9 @@
     <div class="form-field">
       <label for="email">Email</label>
       <input id="email" type="email" formControlName="email" placeholder="user@example.com" autocomplete="email">
-      <small *ngIf="showError('email')" class="field-hint field-error">Enter a valid email address</small>
+      @if (showError('email')) {
+        <small class="field-hint field-error">Enter a valid email address</small>
+      }
     </div>
     <div class="form-field">
       <label for="password">Password</label>
@@ -20,17 +22,23 @@
         At least {{ rules.PASSWORD_MIN }} characters
       </small>
     </div>
-    <div *ngIf="registerError().length" class="error-message">
-      <div *ngFor="let msg of registerError()">{{ msg }}</div>
-    </div>
-    <div *ngIf="registerSuccess()" class="success-message">
-      {{ registerSuccess() }}
-    </div>
+    @if (registerError().length) {
+      <div class="error-message">
+        @for (msg of registerError(); track msg) {
+          <div>{{ msg }}</div>
+        }
+      </div>
+    }
+    @if (registerSuccess()) {
+      <div class="success-message">
+        {{ registerSuccess() }}
+      </div>
+    }
     <button type="submit" [disabled]="registerForm.invalid || submitting()">
       {{ submitting() ? 'Signing up…' : 'Sign Up' }}
     </button>
     <div class="login-link">
-        Already have an account? <a routerLink="/login">Log in</a>
+      Already have an account? <a routerLink="/login">Log in</a>
     </div>
   </form>
 </div>

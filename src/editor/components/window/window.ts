@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, HostListener, Input, Type } from '@angular/core';
+import { Component, HostListener, Input, Type, ChangeDetectionStrategy } from '@angular/core';
 import { MovableDirective } from '@editor/directives/moveable.directive';
 import { WindowService } from '@editor/services/window.service';
 import { Icon } from 'src/app/components/icon/icon';
@@ -8,6 +8,7 @@ import { Icon } from 'src/app/components/icon/icon';
   selector: 'editor-window',
   imports: [MovableDirective, Icon, NgComponentOutlet],
   templateUrl: './window.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './window.scss',
 })
 export class AssetExplorerWindow {

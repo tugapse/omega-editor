@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { MenuItem, MenuItemComponent } from '../menu-item/menu-item';
 import { WindowService } from '@editor/services/window.service';
 import { SoundMixerComponent } from '../sound-mixer/sound-mixer';
@@ -17,6 +17,7 @@ const PANEL_ITEMS = ['leftSidebar', 'rightSidebar', 'footer', 'inspectorFloating
   selector: 'editor-main-menu',
   imports: [MenuItemComponent],
   templateUrl: './editor-main-menu.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './editor-main-menu.scss',
 })
 export class EditorMainMenu {

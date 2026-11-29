@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, signal, HostListener, ElementRef, Output, EventEmitter, input, effect, model } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FileNode, ContextMenuAction } from '../file-explorer/file-explorer.model';
 
 export interface ContextMenuState {
@@ -13,7 +13,7 @@ export interface ContextMenuState {
 @Component({
   selector: 'app-context-menu',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './context-menu.component.html',
   styleUrl: './context-menu.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

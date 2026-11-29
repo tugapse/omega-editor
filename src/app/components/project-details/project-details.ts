@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -12,6 +12,7 @@ import { ProjectResponse } from '../../api/models/omega-api.models';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './project-details.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-details.scss']
 })
 export class ProjectDetails implements OnChanges {

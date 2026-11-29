@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output, output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, output, ChangeDetectionStrategy } from '@angular/core';
 import { DragEventData, DragHandleDirective } from '@editor/directives/mouse-drag.directive';
 
 @Component({
   selector: 'editor-text-input-inspector',
   imports: [DragHandleDirective],
   templateUrl: './text-input-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './text-input-inspector.scss'
 })
 export class TextInputInspector {

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import {
   Color,
@@ -27,6 +27,7 @@ import {
     DropdownComponent,
   ],
   templateUrl: './shader-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './shader-inspector.scss',
 })
 export class ShaderInspector extends ObjectInspector {

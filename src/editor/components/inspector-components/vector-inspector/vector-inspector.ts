@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TextInputInspector } from '../text-input-inspector/text-input-inspector';
 import { Vector4, Vector3, Vector2 } from 'omega-game-engine';
 import { EditorVectorGizmoComponent } from './component/vector-gizmo';
@@ -14,6 +14,7 @@ import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/in
     InpectorTogglePanel,
   ],
   templateUrl: './vector-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './vector-inspector.scss',
 })
 export class VectorInspector {

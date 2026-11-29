@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { BooleanInspector } from '@editor/components/inspector-components/boolean-inspector/boolean-inspector';
 import { TextInputInspector } from '@editor/components/inspector-components/text-input-inspector/text-input-inspector';
@@ -35,6 +35,7 @@ import { ShaderInspector } from '../shader-inspector/shader-inspector';
     DefaultInspector,
   ],
   templateUrl: './behaviour-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './behaviour-inspector.scss',
 })
 export class BehaviourInspector extends ObjectInspector {

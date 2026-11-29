@@ -9,6 +9,7 @@ import {
   OnDestroy,
   NgZone,
   ChangeDetectorRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { NumberRange } from 'omega-game-engine';
 
@@ -17,6 +18,7 @@ import { NumberRange } from 'omega-game-engine';
   standalone: true,
   imports: [],
   templateUrl: './number-range-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './number-range-inspector.scss',
 })
 export class NumberRangeInspector implements OnDestroy {

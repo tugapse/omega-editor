@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MovableDirective } from '@editor/directives/moveable.directive';
 import { EditorService } from '@editor/services/editor.service';
 import { EditorSettingsService } from '@editor/services/editor.settings';
@@ -17,6 +17,7 @@ const FLOAT_TOP = 56;
   selector: 'editor-inpector',
   templateUrl: './inpector.html',
   styleUrl: './inpector.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, InspectorHeader, Icon, EntityInspector, MovableDirective],
 })
 export class EditorInpector {

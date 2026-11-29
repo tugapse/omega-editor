@@ -4,8 +4,9 @@ import {
   Input,
   OnChanges,
   SimpleChanges,
+  ChangeDetectionStrategy
 } from "@angular/core";
-import { CommonModule } from "@angular/common";
+
 import { FormsModule } from "@angular/forms";
 import { AssetService } from "../../api/services/asset.service";
 import {
@@ -20,8 +21,9 @@ import { EngineAssetType } from "@editor/models/asset-types";
 @Component({
   selector: "app-scene-list",
   standalone: true,
-  imports: [CommonModule, FormsModule, Icon],
+  imports: [FormsModule, Icon],
   templateUrl: "./scene-list.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./scene-list.scss",
 })
 export class SceneList implements OnChanges {

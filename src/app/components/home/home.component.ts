@@ -1,5 +1,5 @@
-import { AfterViewInit, Component, inject, OnInit } from "@angular/core";
-import { CommonModule } from "@angular/common";
+import { AfterViewInit, Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
+
 import { FormsModule } from "@angular/forms";
 import { BackgroundVisualizationComponent } from "../background-visualization/background-visualization.component";
 import { UserBarComponent } from "../user-bar/user-bar.component";
@@ -22,16 +22,16 @@ import { Icon } from "../icon/icon";
   selector: "app-home",
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     BackgroundVisualizationComponent,
     UserBarComponent,
     ProjectDetails,
     SceneList,
     DashboardWelcome,
-    Icon,
-  ],
+    Icon
+],
   templateUrl: "./home.component.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ["./home.component.scss"],
 })
 export class HomeComponent implements AfterViewInit, OnInit {

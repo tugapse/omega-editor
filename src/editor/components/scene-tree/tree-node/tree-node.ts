@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { SceneEntity } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
 import { TreeNode } from '../scene-node';
@@ -7,6 +7,7 @@ import { TreeNode } from '../scene-node';
   selector: 'app-tree-node',
   imports: [Icon],
   templateUrl: './tree-node.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tree-node.scss',
 })
 export class TreeNodeComponent<T> {

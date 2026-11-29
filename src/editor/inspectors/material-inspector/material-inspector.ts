@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { DefaultInspector } from '../default-inspector/default-inspector';
 import {
@@ -20,6 +20,7 @@ import { TextureInspector } from '../texture-inspector/texture-inspector';
     TextureSlot,
   ],
   templateUrl: './material-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './material-inspector.scss',
 })
 export class MaterialInspector extends ObjectInspector {

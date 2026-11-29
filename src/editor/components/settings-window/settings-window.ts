@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { DEFAULT_VIEWPORT_CAMERA, ViewportCameraSettings } from '@editor/interfaces/editor-settings';
 import { WindowService } from '@editor/services/window.service';
 import { openEngineQualityWindow } from '../engine-quality-window/engine-quality-window';
@@ -27,6 +27,7 @@ interface NumberField {
   selector: 'editor-settings-window',
   imports: [NgTemplateOutlet],
   templateUrl: './settings-window.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './settings-window.scss',
 })
 export class SettingsWindow {

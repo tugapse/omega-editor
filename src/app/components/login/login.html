@@ -10,12 +10,14 @@
         <label for="password">Password</label>
         <input id="password" type="password" formControlName="password" placeholder="********">
       </div>
-      <div *ngIf="loginError()" class="error-message">
-        {{ loginError() }}
-      </div>
+      @if (loginError()) {
+        <div class="error-message">
+          {{ loginError() }}
+        </div>
+      }
       <button type="submit" [disabled]="loginForm.invalid">Log In</button>
       <div class="register-link">
-          Don't have an account? <a routerLink="/register">Sign up</a>
+        Don't have an account? <a routerLink="/register">Sign up</a>
       </div>
     </form>
   </div>

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   Component,
   ElementRef,
@@ -6,6 +6,7 @@ import {
   HostListener,
   Input,
   Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 export interface MenuItem {
@@ -19,8 +20,9 @@ export interface MenuItem {
 @Component({
   selector: 'editor-searchable-menu',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './searchable-menu.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./searchable-menu.scss'],
 })
 export class SearchableMenuComponent {

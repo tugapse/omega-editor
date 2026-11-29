@@ -1,5 +1,5 @@
-import { Component, inject, signal } from "@angular/core";
-import { CommonModule } from "@angular/common";
+import { Component, inject, signal, ChangeDetectionStrategy } from "@angular/core";
+
 import {
   FormBuilder,
   FormGroup,
@@ -19,12 +19,12 @@ import { LoadingService } from "src/app/services/loading.service";
   templateUrl: "./login.html",
   styleUrls: ["./login.scss"],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ReactiveFormsModule,
     RouterModule,
-    CommonModule,
-    BackgroundVisualizationComponent,
-  ],
+    BackgroundVisualizationComponent
+],
 })
 export class LoginComponent {
   private readonly fb = inject(FormBuilder);

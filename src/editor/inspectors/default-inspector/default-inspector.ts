@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { BooleanInspector } from '@editor/components/inspector-components/boolean-inspector/boolean-inspector';
 import { TextInputInspector } from '@editor/components/inspector-components/text-input-inspector/text-input-inspector';
 import { VectorInspector } from '@editor/components/inspector-components/vector-inspector/vector-inspector';
@@ -29,6 +29,7 @@ import {
     NumberRangeInspector,
   ],
   templateUrl: './default-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './default-inspector.scss',
 })
 export class DefaultInspector {
