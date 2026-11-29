@@ -12,6 +12,8 @@ import {
   ClassMetadata,
   ClassType,
   TerrainBehaviour,
+  ColliderBehaviour,
+  RigidBodyBehaviour,
 } from 'omega-game-engine';
 
 import { DropdownItem } from 'src/app/components/dropdown/dropdown';
@@ -29,6 +31,7 @@ import {
 import { TransformInspector } from '../transform-inspector/transform-inspector';
 import { TextInputInspector } from '@editor/components/inspector-components/text-input-inspector/text-input-inspector';
 import { TerrainInspector } from '../terrain-inspector/terrain-inspector';
+import { PhysicsInspector } from '../physics-inspector/physics-inspector';
 
 @Component({
   selector: 'editor-entity-inspector',
@@ -44,6 +47,7 @@ import { TerrainInspector } from '../terrain-inspector/terrain-inspector';
     DefaultInspector,
     TextInputInspector,
     TerrainInspector,
+    PhysicsInspector,
   ],
   templateUrl: './entity-inspector.html',
   styleUrl: './entity-inspector.scss',
@@ -160,6 +164,10 @@ export class EntityInspector extends ObjectInspector {
       (b) => b.name !== 'EntityBehaviour' && b.name !== 'RenderBehaviour',
     ) as ClassMetadata[];
     this.isAddBehaviourMenuOpen = true;
+  }
+
+  isPhysics(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof ColliderBehaviour || behaviour instanceof RigidBodyBehaviour;
   }
 
   isTerrain(behaviour: EntityBehaviour): boolean {

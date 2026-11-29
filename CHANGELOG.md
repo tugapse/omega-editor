@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.4.0 (2026-11-29)
+
+Requires omega-game-engine 6.5.0 (for physics). The plan and decisions are in `plans/physics.md`.
+
+### Added (physics)
+
+- Play runs physics (Rapier, loaded on the first Play) for scenes with rigid bodies, colliders or a terrain. Pause pauses it, and Stop resets it with the scene.
+- A physics inspector:
+  - Collider: shape, size, centre, "Ajustar à malha", friction, bounce, density, mass, sensor and contact events.
+  - Rigid body: kind, mass, damping, gravity scale, CCD and sleeping, plus "+ Colisor" when the body has none.
+- The selected entity's colliders are drawn as wires in the viewport.
+- The "+" menu gets Capsule, Cone, Pin and Vase.
+
+### Removed
+
+- The unused cannon-es physics bridge (`src/engine/phisics`) and the `cannon-es` dependency.
+
+Requires omega-game-engine 6.4.0. The plan and the decisions are in `plans/terrain-6x.md`.
+
+### Added
+
+- Terrain, Esculpir: Rampa (drag from a point to another), Socalcos (Degrau), Carimbo (Monte, Cratera, Planalto, Vulcão; Força × 40 m is the height) and Erosão. The relief generator gets Torção and Ilha.
+- Terrain, Blocos: a new chunk carries on the relief, blended into its neighbours ("Continuar o relevo", on by default).
+- Terrain, Plantas (new tab):
+  - Árvores on or off (the engine's `TerrainVegetationBehaviour` on the terrain's entity), with density, woods, open ground and seed.
+  - Relva on or off (`TerrainGrassBehaviour`), with density, reach and patches, plus its kinds: added from the presets, each with a name, colours, height, width and share.
+- Terrain, Grutas (new tab): the engine's cave draft.
+  - Criar draws a cave node by node (Entrada, Túnel, Câmara, each with a radius and depth) and Aplicar digs it.
+  - Clicking a grey node of another cave links them into one. Editar changes a cave already dug.
+  - Poço digs a pit with one click, and Tapar fills a cave.
+  - The draft and the ramp are drawn over the viewport (`TerrainOverlay`).
+- Caves, trees and grass follow their changes while the scene is edited (the editor refreshes them; the scene does not update entities in edit mode).
+- User scripts compile in the browser (`plans/browser-compile.md`). omega-code-service is no longer used.
+  - Scripts are project assets under `Scripts/`, and a missing `Scripts/main.ts` is created.
+  - Ctrl+S or the compile button saves every changed script, then compiles:
+    1. Monaco's TypeScript worker checks types and blocks the build on errors.
+    2. esbuild-wasm bundles the scripts. It is loaded on the first compile only.
+    3. The bundle is saved as the asset `Build/scripts.js`, which the scene editor loads.
+  - The engine typings come with the build (`assets/engine/omega-game-engine.d.ts`).
+  - The new-behaviour template uses the engine's `EntityBehaviour` API (`initialize`, `update`).
+
 ## 0.3.0 (2026-11-24)
 
 ### Added

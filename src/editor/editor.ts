@@ -16,6 +16,7 @@ import { EntityPicker as EditorEntityPicker } from "./behaviours/scene-editor/en
 import { GizmosBoxBehaviour } from "./behaviours/scene-editor/gizmos-behaviour";
 import { EditorGridBehaviour } from "./behaviours/scene-editor/grid-behaviour";
 import { TerrainEditBehaviour } from "./behaviours/scene-editor/terrain-edit.behaviour";
+import { ColliderGizmo } from "./behaviours/scene-editor/collider-gizmo";
 import { AssetsExplorerComponent } from "./components/asset-explorer/assets-explorer.component";
 import { Canvas, EngineStats } from "./components/canvas/canvas";
 import { EngineStatsComponent } from "./components/engine-stats/engine-stats";
@@ -39,6 +40,11 @@ import {
   Resources,
   Colors,
   Engine,
+  ColliderBehaviour,
+  PhysicsWorld,
+  RapierBackend,
+  RigidBodyBehaviour,
+  TerrainBehaviour,
 } from "omega-game-engine";
 import { LoadingService } from "src/app/services/loading.service";
 import { EngineLogger } from "src/engine/logger";
@@ -79,6 +85,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   protected gizmosBehaviour!: GizmosBoxBehaviour;
   protected editorPickerBehaviour!: EditorEntityPicker;
   protected terrainEditBehaviour?: TerrainEditBehaviour;
+  protected colliderGizmo?: ColliderGizmo;
+  /** The physics of the scene while it plays (made on Play when the scene has physics, gone on Stop). */
+  private physics: PhysicsWorld | null = null;
+  /** Rapier, loaded the first time a scene with physics plays. */
+  private static rapier: Promise<RapierBackend> | null = null;
 
   private toastTimeout: any;
   private settings!: EditorSettings;
@@ -173,6 +184,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.destroy$.next();
     this.destroy$.complete();
     this.editorService.gameEngine?.destroy();
+    this.terrainEditBehaviour?.destroy();
+    this.colliderGizmo?.destroy();
     // Free the textures/meshes loaded for this view's WebGL context.
     if (this.gl) Resources.releaseContext(this.gl);
   }
@@ -197,22 +210,47 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     setTimeout(() => this.loadingservice.hide(), 1000);
   }
 
-  protected onScenePlay(scene: Scene): void {
+  protected async onScenePlay(scene: Scene): Promise<void> {
     if (this.scene.isRunning || this.isPaused) {
       this.scene.isRunning = true;
       this.isPaused = false;
+      if (this.physics) this.physics.paused = false;
       return;
     }
     this.sceneState = SceneManager.creatSceneSnapshot(scene);
+    // The world first: bodies and colliders join it when the scene initialises.
+    await this.startPhysics(scene);
     this.scene.initialize();
     this.scene.isRunning = true;
     this.isPaused = false;
+  }
+
+  /**
+   * A physics world for a scene with bodies, colliders or a terrain, before
+   * it plays. Rapier is loaded the first time it is needed (it is large).
+   */
+  private async startPhysics(scene: Scene): Promise<void> {
+    this.physics = null;
+    const needed = scene.objects.some((e) => e.getBehaviour(RigidBodyBehaviour) || e.getBehaviour(ColliderBehaviour) || e.getBehaviour(TerrainBehaviour));
+    if (!needed) return;
+    try {
+      Editor.rapier ??= import("@dimforge/rapier3d-compat").then((m) => RapierBackend.load(m.default));
+      const backend = await Editor.rapier;
+      this.physics = new PhysicsWorld(backend);
+      PhysicsWorld.main = this.physics;
+      scene.addBehaviour(this.physics);
+    } catch (err) {
+      Editor.rapier = null;
+      console.error("[physics] Rapier did not load; the scene plays without physics.", err);
+    }
   }
 
   protected onScenePause(scene: Scene): void {
     if (scene.isRunning == false) return;
     scene.isRunning = false;
     this.isPaused = true;
+    // The world steps with the scene's behaviours even while it is stopped.
+    if (this.physics) this.physics.paused = true;
   }
 
   protected async onSceneStop(scene: Scene): Promise<void> {
@@ -221,6 +259,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     scene.isRunning = false;
     this.isPaused = false;
     scene.destroy();
+    // The world went with the scene's behaviours.
+    this.physics = null;
 
     if (this.sceneState) {
       const newScene = await SceneManager.loadScene(this.gl, this.sceneState);
@@ -232,6 +272,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   protected onSceneTreeEntitySelected(entity: SceneEntity): void {
     this.inspectorSelectedEntity = entity;
     this.gizmosBehaviour.setTargetEntity(entity);
+    this.colliderGizmo?.setTarget(entity);
   }
 
   protected subscribeEvents(): void {
@@ -291,6 +332,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     if (!this.terrainEditBehaviour?.mouseClaimed) this.gizmosBehaviour?.updateEditor(ellapsed);
     this.editorPickerBehaviour?.update(ellapsed);
     this.editorGridBehaviour?.update(ellapsed);
+    this.colliderGizmo?.update();
   }
 
   onEditorSaveInStorage(): void {
@@ -322,6 +364,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     );
     this.editorPickerBehaviour.boundingBehaviour = this.gizmosBehaviour;
     this.terrainEditBehaviour = new TerrainEditBehaviour(this.gl, this.editorService);
+    this.colliderGizmo = new ColliderGizmo(this.gl);
 
     if (this.settings) {
       this.updateEditorSettings(this.settings);
