@@ -3,7 +3,9 @@ import {
   Color,
   Colors,
   JsonSerializedData,
+  QualityOverrides,
 } from "omega-game-engine";
+import { clean, migrateViewportQuality } from "@editor/quality/quality-model";
 
 /** How the editor's own camera (the viewport's) looks and moves. */
 export interface ViewportCameraSettings {
@@ -41,18 +43,6 @@ export const DEFAULT_VIEWPORT_CAMERA: ViewportCameraSettings = {
   panButton: 1,
 };
 
-/** How sharp the viewport is drawn: for slow GPUs, without touching the scene's own settings. */
-export interface ViewportQualitySettings {
-  /** The resolution the viewport is drawn at (0.5 to 1 of the canvas). */
-  renderScale: number;
-  /** Lowers the resolution (down to half) while frames are slower than the scene's target. */
-  dynamicResolution: boolean;
-  /** Beyond this distance (m) terrains are drawn without normal maps, triplanar sides and fine noise. */
-  terrainDetailDistance: number;
-}
-
-export const DEFAULT_VIEWPORT_QUALITY: ViewportQualitySettings = { renderScale: 1, dynamicResolution: false, terrainDetailDistance: 150 };
-
 export class EditorSettings extends JsonSerializable {
   public viewportClearColor: Color;
   public gridColor: Color;
@@ -70,7 +60,11 @@ export class EditorSettings extends JsonSerializable {
     isEngineStatsVisible: false,
   };
   public viewportCamera: ViewportCameraSettings = { ...DEFAULT_VIEWPORT_CAMERA };
-  public viewportQuality: ViewportQualitySettings = { ...DEFAULT_VIEWPORT_QUALITY };
+  /**
+   * The Engine Quality window's preview: overrides on top of the scene's own
+   * quality, for the editor's view only (never saved with a scene).
+   */
+  public preview: QualityOverrides = {};
 
   constructor() {
     super("EditorSettings");
@@ -81,11 +75,14 @@ export class EditorSettings extends JsonSerializable {
   }
 
   override toJsonObject(): JsonSerializedData {
-    return this.serializeAutomatically();
+    return { ...this.serializeAutomatically(), preview: clean(this.preview) };
   }
 
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
-    this.deserializeAutomatically(jsonObject);
+    const { preview, viewportQuality, ...rest } = jsonObject as JsonSerializedData;
+    this.deserializeAutomatically(rest);
+    // The automatic loading fills only the keys an object already has: the preview starts empty.
+    this.preview = preview && typeof preview === "object" ? clean(preview) : migrateViewportQuality(viewportQuality);
   }
 }

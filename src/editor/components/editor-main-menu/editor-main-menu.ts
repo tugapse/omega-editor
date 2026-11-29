@@ -3,6 +3,7 @@ import { MenuItem, MenuItemComponent } from '../menu-item/menu-item';
 import { WindowService } from '@editor/services/window.service';
 import { SoundMixerComponent } from '../sound-mixer/sound-mixer';
 import { SettingsWindow } from '../settings-window/settings-window';
+import { openEngineQualityWindow } from '../engine-quality-window/engine-quality-window';
 import { AssetsExplorerComponent } from '../asset-explorer/assets-explorer.component';
 import { EditorSettingsService } from '@editor/services/editor.settings';
 import { CodeWorkspaceComponent } from '../../../code-editor/editor/code-editor.component';
@@ -52,6 +53,7 @@ export class EditorMainMenu {
             { id: 'assetExplorer', label: 'Asset Explorer' },
             { id: 'codeEditor', label: 'Code Editor' },
             { id: 'engineStats', label: 'Engine Stats' },
+            { id: 'engineQuality', label: 'Engine Quality' },
           ],
         },
         {
@@ -120,6 +122,9 @@ export class EditorMainMenu {
           iconName: 'fa-gear',
           footer: '',
         });
+        break;
+      case 'engineQuality':
+        openEngineQualityWindow(this.windowService);
         break;
       case 'codeEditor':
         this.editorStateService.centralView.set('code');

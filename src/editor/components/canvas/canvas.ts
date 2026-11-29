@@ -27,6 +27,7 @@ import { fromEvent, Subject } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
 import { Icon } from "src/app/components/icon/icon";
 import { GpuTimer } from "./gpu-timer";
+import { FrameStatsService } from "@editor/services/frame-stats.service";
 
 export interface EngineStats {
   fps: number;
@@ -69,6 +70,8 @@ export class Canvas implements OnDestroy, AfterViewInit {
   private gpuTimer: GpuTimer | null = null;
 
   private lastRafEndTime = 0;
+  /** When the last frame was drawn (for the frame-time graph). */
+  private lastFrameStamp = 0;
   private accumulatedBrowserTime = 0;
   private rafCount = 0;
 
@@ -88,6 +91,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
     private editorSettings: EditorSettingsService,
     private ngZone: NgZone,
     private renderer: Renderer2,
+    private frameStats: FrameStatsService,
   ) {
     this.editorService.onCanvasRequestResize
       .pipe(takeUntil(this.destroy$))
@@ -188,6 +192,10 @@ export class Canvas implements OnDestroy, AfterViewInit {
       this.lastDrawTime = timestamp - (timeSinceLastDraw % this.frameInterval);
       const { render: currentRenderTime, editor } = this.executeRenderPass();
       editorTime += editor;
+      // A hidden tab or a breakpoint leaves a gap that is not a frame.
+      const gap = timestamp - this.lastFrameStamp;
+      if (this.lastFrameStamp && gap < 1000) this.frameStats.push(gap);
+      this.lastFrameStamp = timestamp;
 
       this.frameCount++;
       this.accumulatedEditorTime += editorTime;
@@ -258,8 +266,8 @@ export class Canvas implements OnDestroy, AfterViewInit {
     const fpsElapsed = timestamp - this.lastFpsUpdateTime;
     const actualFps = Math.round((this.frameCount / fpsElapsed) * 1000);
 
-    this.ngZone.run(() =>
-      this.stats.emit({
+    this.ngZone.run(() => {
+      const stats: EngineStats = {
         fps: actualFps,
         frameTimeMs: Number(
           (this.accumulatedFrameTime / this.frameCount).toFixed(2),
@@ -277,8 +285,10 @@ export class Canvas implements OnDestroy, AfterViewInit {
         browserTimeMs: Number(
           (this.accumulatedBrowserTime / this.rafCount).toFixed(2),
         ),
-      }),
-    );
+      };
+      this.stats.emit(stats);
+      this.frameStats.latest.set(stats);
+    });
 
     this.frameCount = 0;
     this.accumulatedFrameTime = 0;

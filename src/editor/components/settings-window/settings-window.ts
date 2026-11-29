@@ -1,9 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component } from '@angular/core';
-import { DEFAULT_VIEWPORT_CAMERA, DEFAULT_VIEWPORT_QUALITY, ViewportCameraSettings, ViewportQualitySettings } from '@editor/interfaces/editor-settings';
+import { DEFAULT_VIEWPORT_CAMERA, ViewportCameraSettings } from '@editor/interfaces/editor-settings';
+import { WindowService } from '@editor/services/window.service';
+import { openEngineQualityWindow } from '../engine-quality-window/engine-quality-window';
 import { EditorSettingsService } from '@editor/services/editor.settings';
 
-type Section = 'viewportCamera' | 'viewportQuality';
+type Section = 'viewportCamera';
 type NumberKey = { [K in keyof ViewportCameraSettings]: ViewportCameraSettings[K] extends number ? K : never }[keyof ViewportCameraSettings];
 
 /** One numeric option: a slider and a number box over the same value. */
@@ -32,7 +34,6 @@ export class SettingsWindow {
 
   readonly sections: { id: Section; label: string; icon: string }[] = [
     { id: 'viewportCamera', label: 'Viewport Camera', icon: 'fa-video' },
-    { id: 'viewportQuality', label: 'Viewport Quality', icon: 'fa-gauge-high' },
   ];
 
   readonly lensFields: NumberField[] = [
@@ -56,7 +57,12 @@ export class SettingsWindow {
     { value: 2, label: 'Right' },
   ];
 
-  constructor(private settingsService: EditorSettingsService) {}
+  constructor(private settingsService: EditorSettingsService, private windows: WindowService) {}
+
+  /** The viewport's quality has its own window now. */
+  openEngineQuality(): void {
+    openEngineQualityWindow(this.windows);
+  }
 
   get camera(): ViewportCameraSettings {
     return this.settingsService.settings.viewportCamera;
@@ -79,36 +85,6 @@ export class SettingsWindow {
     // One button cannot do both: the other takes the button this one had.
     if (this.camera[other] === v) this.camera[other] = this.camera[key];
     this.camera[key] = v;
-    this.settingsService.apply();
-  }
-
-  get quality(): ViewportQualitySettings {
-    return this.settingsService.settings.viewportQuality;
-  }
-
-  /** The viewport's resolution as a percentage (50 to 100). */
-  setResolution(e: Event): void {
-    const v = Number((e.target as HTMLInputElement).value);
-    if (!Number.isFinite(v)) return;
-    this.quality.renderScale = Math.min(Math.max(v, 50), 100) / 100;
-    this.settingsService.apply();
-  }
-
-  /** Distance (m) of the terrains' full detail. */
-  setTerrainDetail(e: Event): void {
-    const v = Number((e.target as HTMLInputElement).value);
-    if (!Number.isFinite(v)) return;
-    this.quality.terrainDetailDistance = Math.min(Math.max(v, 25), 1000);
-    this.settingsService.apply();
-  }
-
-  toggleDynamicResolution(): void {
-    this.quality.dynamicResolution = !this.quality.dynamicResolution;
-    this.settingsService.apply();
-  }
-
-  resetQuality(): void {
-    Object.assign(this.quality, DEFAULT_VIEWPORT_QUALITY);
     this.settingsService.apply();
   }
 

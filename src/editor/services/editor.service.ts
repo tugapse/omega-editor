@@ -5,8 +5,8 @@ import {
   CameraFlyBehaviour,
   CanvasViewport,
   Engine,
-  RenderPipeline,
-  TerrainShader,
+  EngineQuality,
+  QualityOverrides,
   Scene,
 } from "omega-game-engine";
 import { BehaviorSubject } from "rxjs";
@@ -15,7 +15,7 @@ import { GizmoMode } from "../behaviours/scene-editor/gizmo-mode.enum";
 import { TransformSpace } from "../behaviours/scene-editor/transform-space.enum";
 import { EditorStateService } from "./editor-state.service";
 import { EditorSettingsService } from "./editor.settings";
-import type { ViewportCameraSettings, ViewportQualitySettings } from "@editor/interfaces/editor-settings";
+import type { ViewportCameraSettings } from "@editor/interfaces/editor-settings";
 import { EditorResourceLoader } from "./editor-resource-loader.service";
 import { API_URL } from "src/app/api/api-url.token";
 import { AuthService } from "src/app/api/services/auth.service";
@@ -95,7 +95,7 @@ export class EditorService {
     this.initializeEditorCamera();
     inject(EditorSettingsService).onSettingsChanged.subscribe((settings) => {
       this.applyViewportCamera(settings.viewportCamera);
-      this.applyViewportQuality(settings.viewportQuality);
+      this.applyPreviewQuality(settings.preview);
     });
     this.onRenderingContextCreated.subscribe(
       this.onGlContextCreated.bind(this),
@@ -175,11 +175,12 @@ export class EditorService {
     fly.lookMouseButtons = { look: c.lookButton, pan: c.panButton };
   }
 
-  /** The viewport's resolution: a host scale on every render pipeline (never saved with a scene). */
-  public applyViewportQuality(q: ViewportQualitySettings) {
-    RenderPipeline.hostScale = Math.min(Math.max(q.renderScale, 0.25), 1);
-    RenderPipeline.hostDynamicResolution = q.dynamicResolution ? true : null;
-    TerrainShader.detailDistance = Math.min(Math.max(q.terrainDetailDistance || 150, 25), 2000);
+  /**
+   * The Engine Quality window's preview on the engine's host layer: only the
+   * editor's view changes, the scenes are never touched and never save it.
+   */
+  public applyPreviewQuality(preview: QualityOverrides) {
+    EngineQuality.host = { ...preview };
   }
 
   public async reloadEngineRuntime(): Promise<Engine | null> {

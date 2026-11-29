@@ -17,6 +17,7 @@ import { GizmosBoxBehaviour } from "./behaviours/scene-editor/gizmos-behaviour";
 import { EditorGridBehaviour } from "./behaviours/scene-editor/grid-behaviour";
 import { TerrainEditBehaviour } from "./behaviours/scene-editor/terrain-edit.behaviour";
 import { ColliderGizmo } from "./behaviours/scene-editor/collider-gizmo";
+import { EngineQualityService } from "./services/engine-quality.service";
 import { AssetsExplorerComponent } from "./components/asset-explorer/assets-explorer.component";
 import { Canvas, EngineStats } from "./components/canvas/canvas";
 import { EngineStatsComponent } from "./components/engine-stats/engine-stats";
@@ -127,6 +128,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     protected router: Router,
     protected cdr: ChangeDetectorRef,
     protected loadingservice: LoadingService,
+    // Created now, so it notes each scene's quality as it was opened (the Engine Quality window's Reset).
+    protected engineQuality: EngineQualityService,
   ) {
     this.subscribeEvents();
     (window as any)["omegaEditor"] = this;
