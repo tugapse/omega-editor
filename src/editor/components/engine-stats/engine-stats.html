@@ -26,6 +26,16 @@
   </div>
 
   <div class="stat-row">
+    <span class="label" title="The editor's own work: grid, gizmos, picking, terrain tools.">Editor</span>
+    <span class="value">{{ stats.editorTimeMs | number: "1.2-2" }} ms</span>
+  </div>
+
+  <div class="stat-row">
+    <span class="label" title="What the GPU spends drawing a frame (timer queries). When it is close to the frame budget, the browser waits for the GPU and that wait shows as idle.">GPU</span>
+    <span class="value">{{ stats.gpuTimeMs === null ? "n/a" : (stats.gpuTimeMs | number: "1.2-2") + " ms" }}</span>
+  </div>
+
+  <div class="stat-row">
     <span class="label">Frame</span>
     <span class="value">{{ stats.frameTimeMs | number: "1.2-2" }} ms</span>
   </div>
@@ -33,7 +43,7 @@
   <div class="stat-row">
     <span
       class="label"
-      title="This will include the Browser API, GC, And Idle time taken by the browser untill next frame."
+      title="Time between frames: the browser's own work, garbage collection, waiting for the next screen refresh and, when the GPU is the bottleneck, waiting for the GPU (compare with the GPU row)."
       >idle</span
     >
     <span class="value">{{ stats.browserTimeMs | number: "1.2-2" }} ms</span>

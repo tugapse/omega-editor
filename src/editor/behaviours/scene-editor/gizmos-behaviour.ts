@@ -14,6 +14,7 @@ import {
   RendererBehaviour,
   Shader,
   ShaderSources,
+  TerrainBehaviour,
   ShaderUniformsEnum,
   Texture,
   Transform,
@@ -30,6 +31,8 @@ import { TorusHelper } from './torus.helper';
 import { EditorService } from '../../services/editor.service';
 import { ScaleBoxHelper } from './scale-box.helper';
 import { TransformSpace } from './transform-space.enum';
+import { AsyncPixelReader } from './async-pixel-reader';
+import { otherTerrains, snapPosition, stitchTerrain, terrainFootprint } from '../../scene/terrain-snap';
 
 export class GizmosBoxBehaviour extends RendererBehaviour {
   public selectedBoundingBoxColor: Color = Colors.gray;
@@ -49,6 +52,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   private dragStartEntityRotation = quat.create();
 
   private lastMousePosition = { x: 0, y: 0 };
+  /** Reads the picking pixel without stalling on the GPU. */
+  private pixelReader?: AsyncPixelReader;
   private lastHoverMouseX = -1;
   private lastHoverMouseY = -1;
 
@@ -698,7 +703,11 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       this.lastHoverMouseX !== Mouse.mousePosition.x ||
       this.lastHoverMouseY !== Mouse.mousePosition.y;
 
-    if (!this.activeHandle && mouseMoved) {
+    // A pick asked for earlier has landed: the handle under the mouse then.
+    const picked = this.pixelReader?.poll();
+    if (picked && !this.activeHandle) this.applyHoveredHandle(picked[0]);
+
+    if (!this.activeHandle && mouseMoved && !this.pixelReader?.busy) {
       this.refreshTexture();
       this.startPass(
         this.pickingTexture.glTexture!,
@@ -723,48 +732,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
         );
       }
 
-      const handleId = this.drawPickingGizmo(this._gizmoTransform);
+      this.drawPickingGizmo(this._gizmoTransform);
       this.endPass();
-
-      this.hoveredHandle = null;
-      switch (handleId) {
-        case this.HANDLE_ID_TRANSLATE_X:
-          this.hoveredHandle = 'translateX';
-          break;
-        case this.HANDLE_ID_TRANSLATE_Y:
-          this.hoveredHandle = 'translateY';
-          break;
-        case this.HANDLE_ID_TRANSLATE_Z:
-          this.hoveredHandle = 'translateZ';
-          break;
-        case this.HANDLE_ID_TRANSLATE_XY:
-          this.hoveredHandle = 'translateXY';
-          break;
-        case this.HANDLE_ID_TRANSLATE_XZ:
-          this.hoveredHandle = 'translateXZ';
-          break;
-        case this.HANDLE_ID_TRANSLATE_YZ:
-          this.hoveredHandle = 'translateYZ';
-          break;
-        case this.HANDLE_ID_SCALE_X:
-          this.hoveredHandle = 'scaleX';
-          break;
-        case this.HANDLE_ID_SCALE_Y:
-          this.hoveredHandle = 'scaleY';
-          break;
-        case this.HANDLE_ID_SCALE_Z:
-          this.hoveredHandle = 'scaleZ';
-          break;
-        case this.HANDLE_ID_ROTATE_X:
-          this.hoveredHandle = 'rotateX';
-          break;
-        case this.HANDLE_ID_ROTATE_Y:
-          this.hoveredHandle = 'rotateY';
-          break;
-        case this.HANDLE_ID_ROTATE_Z:
-          this.hoveredHandle = 'rotateZ';
-          break;
-      }
 
       this.lastHoverMouseX = Mouse.mousePosition.x;
       this.lastHoverMouseY = Mouse.mousePosition.y;
@@ -815,8 +784,52 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       this.lastMousePosition.x = Mouse.mousePosition.x;
       this.lastMousePosition.y = Mouse.mousePosition.y;
     } else if (!Mouse.mouseButtonDown[0]) {
+      if (this.isDragging && this.activeHandle?.startsWith(GizmoMode.Translate)) this.stitchDroppedTerrain();
       this.activeHandle = null;
       this.isDragging = false;
+    }
+  }
+
+  /** The handle a picked id stands for (none for 0). */
+  private applyHoveredHandle(handleId: number): void {
+    this.hoveredHandle = null;
+    switch (handleId) {
+      case this.HANDLE_ID_TRANSLATE_X:
+        this.hoveredHandle = 'translateX';
+        break;
+      case this.HANDLE_ID_TRANSLATE_Y:
+        this.hoveredHandle = 'translateY';
+        break;
+      case this.HANDLE_ID_TRANSLATE_Z:
+        this.hoveredHandle = 'translateZ';
+        break;
+      case this.HANDLE_ID_TRANSLATE_XY:
+        this.hoveredHandle = 'translateXY';
+        break;
+      case this.HANDLE_ID_TRANSLATE_XZ:
+        this.hoveredHandle = 'translateXZ';
+        break;
+      case this.HANDLE_ID_TRANSLATE_YZ:
+        this.hoveredHandle = 'translateYZ';
+        break;
+      case this.HANDLE_ID_SCALE_X:
+        this.hoveredHandle = 'scaleX';
+        break;
+      case this.HANDLE_ID_SCALE_Y:
+        this.hoveredHandle = 'scaleY';
+        break;
+      case this.HANDLE_ID_SCALE_Z:
+        this.hoveredHandle = 'scaleZ';
+        break;
+      case this.HANDLE_ID_ROTATE_X:
+        this.hoveredHandle = 'rotateX';
+        break;
+      case this.HANDLE_ID_ROTATE_Y:
+        this.hoveredHandle = 'rotateY';
+        break;
+      case this.HANDLE_ID_ROTATE_Z:
+        this.hoveredHandle = 'rotateZ';
+        break;
     }
   }
 
@@ -1161,16 +1174,10 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
         break;
     }
 
-    this._gl.readPixels(
-      Mouse.mousePosition.x,
-      this.pickingTexture.height - Mouse.mousePosition.y,
-      1,
-      1,
-      this._gl.RGBA,
-      this._gl.UNSIGNED_BYTE,
-      this._pickingPixel,
-    );
-    return this._pickingPixel[0];
+    // Read back without waiting for the GPU; updateEditor picks the value up when it lands.
+    this.pixelReader ??= new AsyncPixelReader(this._gl);
+    this.pixelReader.request(Mouse.mousePosition.x, this.pickingTexture.height - Mouse.mousePosition.y);
+    return 0;
   }
 
   private dragTranslateEntity() {
@@ -1212,6 +1219,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this.dragStartEntityPosition,
           this._moveVector,
         );
+        this.snapTerrain(this._newPosition);
         this.selectedEntity.transform.setWorldPosition(
           this._newPosition[0],
           this._newPosition[1],
@@ -1252,12 +1260,37 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
         this._moveAxis,
         projectedLength,
       );
+      this.snapTerrain(this._newPosition);
       this.selectedEntity.transform.setWorldPosition(
         this._newPosition[0],
         this._newPosition[1],
         this._newPosition[2],
       );
       this.selectedEntity.transform.updateMatrices();
+    }
+  }
+
+  /** A terrain being moved meets the other terrains' edges when it comes near them. */
+  private snapTerrain(position: vec3): void {
+    const terrain = this.selectedEntity?.getBehaviour(TerrainBehaviour);
+    if (!terrain || Keybord.keyDown['alt']) return;
+    const others = otherTerrains(this.editorService.scene.objects, terrain).map((t) => terrainFootprint(t));
+    if (!others.length) return;
+    const own = terrainFootprint(terrain, { x: 0, z: 0 });
+    const threshold = Math.min(16, 0.15 * Math.min(own.x1 - own.x0, own.z1 - own.z0));
+    const snapped = snapPosition(own, { x: position[0], z: position[2] }, others, threshold);
+    position[0] = snapped.x;
+    position[2] = snapped.z;
+  }
+
+  /** After a terrain is dropped against others, its ground meets theirs at the edge (one undo step). */
+  private stitchDroppedTerrain(): void {
+    const terrain = this.selectedEntity?.getBehaviour(TerrainBehaviour);
+    if (!terrain) return;
+    // Dropped where it was: its ground already meets (stitching again would keep smoothing it).
+    if (vec3.distance(this.dragStartEntityPosition, this.selectedEntity.transform.worldPosition) < 1e-3) return;
+    if (stitchTerrain(terrain, otherTerrains(this.editorService.scene.objects, terrain))) {
+      this.editorService.terrainHistoryChanged.emit();
     }
   }
 

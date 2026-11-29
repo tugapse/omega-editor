@@ -1,8 +1,34 @@
 @if (targetEntity) {
-  <div class="inspector">
+  @if (floating) {
+    <div
+      class="inspector floating"
+      appMovable
+      movableHandleId="header"
+      resizeHandleId="resize-handle"
+      [initialX]="floatX"
+      [initialY]="floatY"
+    >
+      <ng-container *ngTemplateOutlet="body"></ng-container>
+      <section class="footer">
+        <span>Inspector {{ targetEntity.name }}</span>
+        <app-icon id="resize-handle" iconName="fa-sort"></app-icon>
+      </section>
+    </div>
+  } @else {
+    <div class="inspector">
+      <ng-container *ngTemplateOutlet="body"></ng-container>
+      <section class="footer">
+        <span>Inspector {{ targetEntity.name }}</span>
+      </section>
+    </div>
+  }
+
+  <ng-template #body>
     <editor-inspector-header
       id="header"
       [entity]="targetEntity"
+      [floating]="floating"
+      (toggleFloating)="toggleFloating()"
     ></editor-inspector-header>
 
     <div class="content">
@@ -10,9 +36,5 @@
         [targetEntity]="targetEntity"
       ></editor-entity-inspector>
     </div>
-
-    <section class="footer">
-      <span>Inspector {{ targetEntity.name }}</span>
-    </section>
-  </div>
+  </ng-template>
 }

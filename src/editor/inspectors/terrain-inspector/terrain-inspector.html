@@ -72,9 +72,24 @@
         <label class="row">Ilha <input type="range" min="0" max="1" step="0.05" [value]="relief.island" (input)="setRelief('island', $event)"></label>
         <div class="actions"><button (click)="generate()">Gerar</button></div>
       </editor-inpector-toggle-panel>
-      <editor-inpector-toggle-panel [title]="'Mapa de alturas'" [isChild]="true" [collapsed]="true">
+      <editor-inpector-toggle-panel [title]="'Mapa de alturas'" [isChild]="true" [collapsed]="!heightmap">
         <div class="actions">
-          <label class="file">Importar PNG ou R16<input type="file" accept=".png,.jpg,.r16,.raw" (change)="importFile($event)"></label>
+          <label class="file">{{ heightmap ? 'Outra imagem…' : 'Escolher imagem ou R16…' }}<input type="file" accept=".png,.jpg,.jpeg,.webp,.r16,.raw" (change)="loadHeightmap($event)"></label>
+        </div>
+        @if (hmError) { <p class="hint warn">{{ hmError }}</p> }
+        @if (heightmap && hmPlan; as plan) {
+          <p class="hint">{{ heightmap.fileName }}: {{ heightmap.map.width }}×{{ heightmap.map.height }} px, {{ heightmap.bits }} bits.</p>
+          <label class="row">Largura <input type="number" min="16" [value]="hmOptions.width" (change)="setHm('width', $event)"><span>m</span></label>
+          <label class="row">Altura do preto <input type="number" [value]="hmOptions.minHeight" (change)="setHm('minHeight', $event)"><span>m</span></label>
+          <label class="row">Altura do branco <input type="number" [value]="hmOptions.maxHeight" (change)="setHm('maxHeight', $event)"><span>m</span></label>
+          <label class="row check">Suavizar degraus <input type="checkbox" [checked]="hmOptions.smooth" (change)="toggleHmSmooth()"></label>
+          <p class="hint">{{ plan.chunksX }}×{{ plan.chunksZ }} blocos de {{ plan.settings.size.toFixed(1) }} m ({{ (plan.settings.size * plan.chunksX).toFixed(0) }} × {{ (plan.settings.size * plan.chunksZ).toFixed(0) }} m), {{ plan.settings.resolution }} células por bloco.</p>
+          <div class="actions">
+            <button (click)="createFromHeightmap()" title="Blocos novos à medida da imagem">Criar terreno</button>
+            <button (click)="applyHeightmap()" title="Estica a imagem sobre os blocos atuais, na faixa de alturas do terreno">Aplicar aos blocos atuais</button>
+          </div>
+        }
+        <div class="actions">
           <button (click)="exportPng()">Exportar PNG</button>
           <button (click)="exportRaw()">Exportar R16</button>
         </div>

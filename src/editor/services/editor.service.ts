@@ -5,6 +5,8 @@ import {
   CameraFlyBehaviour,
   CanvasViewport,
   Engine,
+  EngineQuality,
+  QualityOverrides,
   Scene,
 } from "omega-game-engine";
 import { BehaviorSubject } from "rxjs";
@@ -12,6 +14,8 @@ import type { TerrainToolState } from "@editor/behaviours/scene-editor/terrain-e
 import { GizmoMode } from "../behaviours/scene-editor/gizmo-mode.enum";
 import { TransformSpace } from "../behaviours/scene-editor/transform-space.enum";
 import { EditorStateService } from "./editor-state.service";
+import { EditorSettingsService } from "./editor.settings";
+import type { ViewportCameraSettings } from "@editor/interfaces/editor-settings";
 import { EditorResourceLoader } from "./editor-resource-loader.service";
 import { API_URL } from "src/app/api/api-url.token";
 import { AuthService } from "src/app/api/services/auth.service";
@@ -89,6 +93,10 @@ export class EditorService {
     // Lets the engine load project files stored as asset://<id> (with the JWT).
     inject(EditorResourceLoader).register();
     this.initializeEditorCamera();
+    inject(EditorSettingsService).onSettingsChanged.subscribe((settings) => {
+      this.applyViewportCamera(settings.viewportCamera);
+      this.applyPreviewQuality(settings.preview);
+    });
     this.onRenderingContextCreated.subscribe(
       this.onGlContextCreated.bind(this),
     );
@@ -147,6 +155,32 @@ export class EditorService {
     this._camera.addBehaviour(new CameraFlyBehaviour());
     Camera.setMainCamera(this._camera);
     this._camera.updateInEditor = true;
+  }
+
+  /** The settings window's camera options on the editor's camera (not a scene's). */
+  public applyViewportCamera(c: ViewportCameraSettings) {
+    const camera = this._camera;
+    camera.fieldOfView = c.fieldOfView;
+    camera.nearPlane = Math.max(c.nearPlane, 0.001);
+    camera.farPlane = Math.max(c.farPlane, camera.nearPlane + 1);
+    camera.updateProjectionMatrix();
+    const fly = camera.getBehaviour(CameraFlyBehaviour);
+    if (!fly) return;
+    fly.moveSpeed = c.moveSpeed;
+    fly.boostMultiplier = c.boostMultiplier;
+    fly.rotationSpeed = c.rotationSpeed;
+    fly.scrollSpeed = c.scrollSpeed;
+    fly.moveDampening = c.moveDampening;
+    fly.rotationDampening = c.rotationDampening;
+    fly.lookMouseButtons = { look: c.lookButton, pan: c.panButton };
+  }
+
+  /**
+   * The Engine Quality window's preview on the engine's host layer: only the
+   * editor's view changes, the scenes are never touched and never save it.
+   */
+  public applyPreviewQuality(preview: QualityOverrides) {
+    EngineQuality.host = { ...preview };
   }
 
   public async reloadEngineRuntime(): Promise<Engine | null> {

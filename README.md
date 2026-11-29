@@ -15,42 +15,38 @@ This is an ongoing personal project rather than a commercial product. I built it
 
 ## 🌌 The Omega Ecosystem
 
-The editor is one of four pieces. To use it locally you need **three processes running**: the editor, the API and the code service.
+The editor is one of three pieces. Locally it needs two processes, the editor and the API (`npm run dev` starts both).
 
-| Piece | Repository | Stack | Default port | Role |
+| Piece | Repository | Stack | Local port | Role |
 | :--- | :--- | :--- | :--- | :--- |
-| **Omega Editor** (this repo) | [`tugapse/omega-editor`](https://github.com/tugapse/omega-editor) | Angular 20 | `4200` | UI, inspectors, scene management, Monaco code editor |
-| **Omega API** | [`tugapse/omega-api-cs`](https://github.com/tugapse/omega-api-cs) | ASP.NET Core 8, EF Core (SQLite/PostgreSQL), JWT | `5000` | Gateway: auth, users, projects, assets; proxies code requests to the code service |
-| **Omega Code Service** | [`tugapse/omega-code-service`](https://github.com/tugapse/omega-code-service) | Node.js, Express 5, esbuild, TypeScript API | `3000` | User script workspaces: file I/O, compile to `bundle.js`, emit `.d.ts` typings |
-| **Omega Engine** | npm [`omega-game-engine`](https://www.npmjs.com/package/omega-game-engine) | TypeScript, WebGL | – | Rendering and ECS core; a dependency of both the editor and the code service |
+| **Omega Editor** (this repo) | [`tugapse/omega-editor`](https://github.com/tugapse/omega-editor) | Angular 20, Monaco, esbuild-wasm | `4200` | UI, inspectors, scene management, code editor; compiles user scripts in the browser |
+| **Omega API** | [`tugapse/omega-api-php`](https://github.com/tugapse/omega-api-php) (private) | Symfony 7.4, Doctrine (SQLite/MariaDB), JWT | `8080` | Auth, users, projects, assets |
+| **Omega Engine** | npm [`omega-game-engine`](https://www.npmjs.com/package/omega-game-engine) | TypeScript, WebGL, Rapier | – | Rendering, ECS and physics core |
 
-> The older Python [`omega-api`](https://github.com/tugapse/omega-api) backend has been replaced by `omega-api-cs`.
+> `omega-api-cs` (ASP.NET) and `omega-code-service` (Node) were replaced by `omega-api-php` and in-browser compilation.
 
 ### How the pieces talk
 
 ```
-Browser ──► Omega Editor (:4200)
+Browser ──► Omega Editor   (one origin: /  = editor build,  /api = the API)
                │  HTTP + JWT (Authorization: Bearer …)
                ▼
-            Omega API (:5000)  ── SQLite  Data/database.db
-               │  /api/projects/{id}/code/*  →  forwarded with the user's id
-               ▼
-            Omega Code Service (:3000)
+            Omega API  ── SQLite (local) / MariaDB (production)
                │
                ▼
-     shared storage root:  {OMEGA_PROJECTS_STORAGE_ROOT}/{userId}/projects/{projectId}/
-                              ├── src/    user TypeScript (main.ts, behaviours…)
-                              └── dist/   bundle.js, main.d.ts
+     storage root: {OMEGA_PROJECTS_STORAGE_ROOT}/{userId}/projects/{projectId}/
+                      ├── Scripts/   user TypeScript (main.ts, behaviours…)
+                      └── Build/     scripts.js, compiled in the browser
 ```
 
-* The editor **only ever talks to the API**. It never calls the code service directly.
-* The API writes project and asset folders to the storage root. The code service reads and writes the same folders for scripts and builds. Both default to `~/omega-storage`; see [Shared storage](#3-shared-storage).
+* The editor **only ever talks to the API**, on its own origin under `/api`.
+* Scripts are ordinary project assets. The editor type-checks them with Monaco, bundles them with esbuild-wasm and saves the result as the asset `Build/scripts.js`.
 
 ## ✨ Key Features
 
 * **Entity-Component-System (ECS) and live inspection:** granular control over entities through a modular behaviour system. The editor lets you inspect and change entities, their components and raw engine code in real time.
 * **WebGL2 rendering:** a forward pipeline with an off-screen scene target, HDR and tone mapping, a post-effect stack, custom shaders and materials, ambient/directional/point/spot lights and real-time shadows for directional, spot and point lights (one shadow atlas).
-* **Custom user logic and scripting:** user TypeScript is edited in Monaco, compiled server-side by the code service and run live in the engine. The day/night cycle in the screenshots (with configurable moon phases and shadow transitions) is one example of a custom behaviour.
+* **Custom user logic and scripting:** user TypeScript is edited in Monaco, compiled in the browser and run live in the engine. The day/night cycle in the screenshots (with configurable moon phases and shadow transitions) is one example of a custom behaviour.
 * **Editor tooling:**
   * Interactive 3D transform gizmos (translate, rotate, scale).
   * Real-time performance profiling (FPS, Update, Render and Idle ms).
@@ -64,106 +60,88 @@ Browser ──► Omega Editor (:4200)
 
 ## 🚀 Getting Started
 
-> **⚠️ WIP:** there is no unified start script yet. Start the three services by hand, in the order below.
+The editor needs one backend: [omega-api-php](https://github.com/tugapse/omega-api-php) (private). User scripts compile in the browser, so there is no code service.
 
 ### Prerequisites
 
-| Tool | Version | Needed by |
-| :--- | :--- | :--- |
-| Node.js + npm | 18+ (developed on 26) | editor, code service |
-| .NET SDK | 8.0+, with the **ASP.NET Core 8 runtime** (the project targets `net8.0`) | API |
-| Angular CLI | 20 (optional: `npx ng` works too) | editor |
+| Tool | Needed by |
+| :--- | :--- |
+| Node.js + npm (22+) | editor |
+| Docker with compose | API (PHP 8.5 + nginx in containers; no local PHP needed) |
 
-### 1. Clone the three repositories side by side
+### 1. Clone the repositories side by side
 
 ```bash
 mkdir omega && cd omega
-git clone https://github.com/tugapse/omega-api-cs.git
-git clone https://github.com/tugapse/omega-code-service.git
+git clone https://github.com/tugapse/omega-api-php.git
 git clone https://github.com/tugapse/omega-editor.git
 ```
 
-### 2. Install dependencies
+### 2. Run everything
 
 ```bash
-(cd omega-code-service && npm install)
-(cd omega-editor && npm install)          # also pulls omega-game-engine
-(cd omega-api-cs && dotnet restore)
-```
-
-### 3. Shared storage
-
-The API and the code service must read and write the same project folders. Both default to `~/omega-storage`, so nothing is needed for local development. To use another folder, export the same value for both services:
-
-```bash
-export OMEGA_PROJECTS_STORAGE_ROOT="$HOME/omega-storage"   # ~ and $HOME are expanded by both
-```
-
-The code service also needs the engine's single-file typings, which `omega-game-engine@3.0.3` on npm doesn't have yet: run `npm install --no-save ../omega-engine` in `omega-code-service` (see its README).
-
-### 4. Start the services (one terminal each)
-
-```bash
-# Terminal 1: code service on :3000
-cd omega-code-service
-export OMEGA_PROJECTS_STORAGE_ROOT="$HOME/omega-storage"
-./run.sh                    # = npm run start (ts-node src/index.ts)
-
-# Terminal 2: API on :5000
-cd omega-api-cs
-export OMEGA_PROJECTS_STORAGE_ROOT="$HOME/omega-storage"
-./run.sh                    # = dotnet run (profile "http", Development)
-
-# Terminal 3: editor on :4200
 cd omega-editor
-npm start                   # = ng serve
+npm run dev                 # = scripts/dev.sh
 ```
 
-Open `http://localhost:4200/`, register a user, log in and create a project. The editor reloads on source changes.
+The script installs what is missing (`npm ci`, `composer install`), starts the API in docker, runs the migrations and then `ng serve`. Open `http://localhost:4200/`, register a user and create a project. The editor reloads on source changes, and Ctrl+C stops the editor and the API.
 
-### 5. Check that everything is up
+| Command | What it does |
+| :--- | :--- |
+| `scripts/dev.sh` | API in docker + `ng serve` on `:4200` (live reload) |
+| `scripts/dev.sh prod` | Production build of the editor, served with the API on `:8080`, like the server |
+| `scripts/dev.sh stop` | Stops the API containers |
+| `KEEP_API=1 scripts/dev.sh` | Leaves the API running after Ctrl+C |
 
-```bash
-curl http://localhost:5000/api/health                      # API
-curl -I http://localhost:3000/api/compiler/engine-typings  # code service
-```
-
-In Development mode, the API also serves Swagger UI at `http://localhost:5000/swagger`.
+Local data: SQLite in `omega-api-php/var/data.db`, project files in `~/omega-storage`. Check the API with `curl http://localhost:8080/api/health`.
 
 ---
 
 ## ⚙️ Configuration reference
 
-### Omega Editor
-
 | Where | Setting | Default |
 | :--- | :--- | :--- |
-| `src/environment.ts` | `apiUrl`: API base URL (the app appends `/api`) | `http://localhost:5000` |
+| `src/environment.ts` | `apiUrl`: empty, so the editor calls `/api` on its own origin | `''` |
+| `proxy.conf.mjs` / env `OMEGA_API` | Where `ng serve` forwards `/api` | `http://localhost:8080` |
+| env `OMEGA_API_DIR` | Where `scripts/dev.sh` finds the API | `../omega-api-php` |
+| env `OMEGA_STORAGE` | Project files for the local API | `~/omega-storage` |
 
-### Omega API (`omega-api-cs`)
+The API's own settings (`DATABASE_URL`, `JWT_SECRET`, storage root) are in its README.
 
-| Where | Setting | Default |
+---
+
+## 🚢 Deploy (production)
+
+Production is https://editor.omegagameengine.com (Hostinger shared hosting). The editor and the API are separate repositories, each with its own pipeline (`.github/workflows/deploy-hostinger.yml`):
+
+| Repo | Trigger | What it deploys |
 | :--- | :--- | :--- |
-| `Properties/launchSettings.json` | Listen URL (profile `http`) | `http://localhost:5000` |
-| `appsettings.json` → `DatabaseProvider` | `SQLite` or `PostgreSQL` | `SQLite` |
-| `appsettings.json` → `ConnectionStrings` | SQLite file / PostgreSQL connection | `Data/database.db` (created on first run) |
-| `appsettings.json` → `JwtSettings` | `SecretKey`, `Issuer`, `Audience`, `ExpirationMinutes` | dev key, 7 days. **Change `SecretKey` outside local dev.** |
-| env `OMEGA_PROJECTS_STORAGE_ROOT` | Storage root | `~/omega-storage` |
-| `appsettings.json` → `CodeService:BaseUrl` | Code service URL | `http://localhost:3000/api` |
+| `omega-editor` | push to `master` | `ng build`, then the build is copied to the site folder |
+| `omega-api-php` | push to `master` | tests, then the API code, `composer install`, migrations |
 
-### Omega Code Service
+Pushes to `develop` deploy nothing. The usual path is a git-flow release: merging `release/x.y.z` into `master` and pushing deploys that repo. If an editor feature needs a new API route, release the API first.
 
-| Env variable | Description | Default |
-| :--- | :--- | :--- |
-| `PORT` | Listen port (update the API's `CodeService:BaseUrl` to match) | `3000` |
-| `OMEGA_PROJECTS_STORAGE_ROOT` | Storage root (must match the API) | `~/omega-storage` |
-| `OMEGA_ENGINE_TYPINGS_PATH` | Single-file engine typings | `dist/omega-game-engine.d.ts` of the installed engine |
+To run a pipeline again without new code (after a failure, or to republish `master`):
+
+```bash
+gh workflow run deploy-hostinger.yml --repo tugapse/omega-editor --ref master
+gh workflow run deploy-hostinger.yml --repo tugapse/omega-api-php --ref master
+```
+
+or GitHub → the repo → **Actions** → "Deploy to Hostinger" → **Run workflow**. To follow a run:
+
+```bash
+gh run list --repo tugapse/omega-editor --limit 3
+gh run watch --repo tugapse/omega-editor
+```
+
+The pipelines need the repository secrets `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` and `SSH_KNOWN_HOSTS`. Manual deploys and the server layout are in `omega-api-php/deploy/hostinger/README.md`.
 
 ---
 
 ## 🛰️ API surface used by the editor
 
-All routes are on the API (`:5000`). All except auth and health need `Authorization: Bearer <jwt>`.
+All routes are on the API, under `/api` on the editor's origin. All except auth and health need `Authorization: Bearer <jwt>`.
 
 | Area | Routes |
 | :--- | :--- |
@@ -172,7 +150,6 @@ All routes are on the API (`:5000`). All except auth and health need `Authorizat
 | User | `GET`/`PATCH /api/users/me`, `GET`/`PUT /api/users/me/preferences` |
 | Projects | `GET`/`POST /api/projects` (optional `template`), `GET`/`PATCH`/`DELETE /api/projects/{id}`, `GET /api/project-templates` |
 | Assets | `GET`/`POST /api/projects/{id}/assets`, `GET`/`PATCH`/`DELETE …/assets/{assetId}`, `GET`/`PUT …/assets/{assetId}/text` |
-| Code (proxied to the code service) | `GET …/code/tree`, `GET`/`POST`/`PUT`/`DELETE …/code/files`, `GET …/code/engine-typings`, `GET …/code/workspace-typings`, `POST …/code/compile`, `GET …/code/bundle` |
 
 ---
 
@@ -186,7 +163,8 @@ The full, current list is in the bugs sheet (see `BUGS.md`).
 
 | Command | What it does |
 | :--- | :--- |
-| `npm start` | Dev server on `:4200` |
+| `npm run dev` | Editor + API locally (see Getting Started) |
+| `npm start` | Dev server on `:4200` (needs the API on `:8080`) |
 | `npm run build` | Production build into `dist/` |
 | `npm run watch` | Development build in watch mode |
 | `npm test` | Unit tests (Karma + Jasmine) |
