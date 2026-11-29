@@ -1,0 +1,85 @@
+<div class="settings">
+  <nav>
+    @for (s of sections; track s.id) {
+      <button [class.on]="section === s.id" (click)="section = s.id">
+        <i [class]="'fa-solid ' + s.icon"></i>{{ s.label }}
+      </button>
+    }
+  </nav>
+
+  <section class="page">
+    @if (section === 'viewportCamera') {
+      <header>
+        <h3>Viewport Camera</h3>
+        <button class="reset" (click)="resetCamera()" title="Back to the defaults">Reset</button>
+      </header>
+      <p class="intro">The editor's camera, not the scene's. Changes apply right away and are remembered in this browser.</p>
+
+      <h4>Lens</h4>
+      <ng-container *ngTemplateOutlet="fields; context: { $implicit: lensFields }"></ng-container>
+
+      <h4>Movement</h4>
+      <ng-container *ngTemplateOutlet="fields; context: { $implicit: moveFields }"></ng-container>
+
+      <h4>Mouse</h4>
+      <label class="field">
+        <span class="label">Look around<small>Hold to turn the camera.</small></span>
+        <select [value]="camera.lookButton" (change)="setButton('lookButton', $event)">
+          @for (b of buttons; track b.value) {
+            <option [value]="b.value" [selected]="camera.lookButton === b.value">{{ b.label }} button</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">Pan<small>Hold to slide the camera sideways and up.</small></span>
+        <select [value]="camera.panButton" (change)="setButton('panButton', $event)">
+          @for (b of buttons; track b.value) {
+            <option [value]="b.value" [selected]="camera.panButton === b.value">{{ b.label }} button</option>
+          }
+        </select>
+      </label>
+      @if (camera.lookButton === 0 || camera.panButton === 0) {
+        <p class="warn">The left button also selects entities and drives the gizmo.</p>
+      }
+    }
+
+    @if (section === 'viewportQuality') {
+      <header>
+        <h3>Viewport Quality</h3>
+        <button class="reset" (click)="resetQuality()" title="Back to the defaults">Reset</button>
+      </header>
+      <p class="intro">For when the viewport is slow (a heavy scene, a weak GPU). Only the editor's view changes: the scene's own quality settings stay as they are and are saved as they are.</p>
+
+      <h4>Resolution</h4>
+      <label class="field">
+        <span class="label">Resolution<small>The viewport is drawn at this share of its size, then stretched. 75% draws about half the pixels.</small></span>
+        <input type="range" min="50" max="100" step="5" [value]="quality.renderScale * 100" (input)="setResolution($event)" />
+        <input type="number" min="50" max="100" step="5" [value]="quality.renderScale * 100" (change)="setResolution($event)" />
+        <span class="unit">%</span>
+      </label>
+      <label class="field check">
+        <span class="label">Dynamic resolution<small>Lowers the resolution, down to half, while frames are slower than the scene's target frame rate, and raises it back when they recover.</small></span>
+        <input type="checkbox" [checked]="quality.dynamicResolution" (change)="toggleDynamicResolution()" />
+      </label>
+
+      <h4>Terrain</h4>
+      <label class="field">
+        <span class="label">Detail distance<small>Up to this distance terrains are drawn in full; further away without normal maps, triplanar sides and fine noise, which hardly show there and cost the most. Shorter is faster.</small></span>
+        <input type="range" min="25" max="1000" step="25" [value]="quality.terrainDetailDistance" (input)="setTerrainDetail($event)" />
+        <input type="number" min="25" max="1000" step="25" [value]="quality.terrainDetailDistance" (change)="setTerrainDetail($event)" />
+        <span class="unit">m</span>
+      </label>
+    }
+  </section>
+</div>
+
+<ng-template #fields let-list>
+  @for (f of list; track f.key) {
+    <label class="field">
+      <span class="label">{{ f.label }}<small>{{ f.hint }}</small></span>
+      <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="value(f)" (input)="setNumber(f, $event)" />
+      <input type="number" [min]="f.min" [max]="f.max" [step]="f.step" [value]="value(f)" (change)="setNumber(f, $event)" />
+      <span class="unit">{{ f.unit }}</span>
+    </label>
+  }
+</ng-template>

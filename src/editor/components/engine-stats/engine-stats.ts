@@ -14,6 +14,10 @@ export interface EngineStats {
   frameTimeMs: number;
   updateTimeMs: number;
   renderTimeMs: number;
+  /** The editor's own work each frame: grid, gizmos, picking, terrain tools. */
+  editorTimeMs: number;
+  /** What the GPU spent on a frame (timer queries); null where the browser has none. */
+  gpuTimeMs: number | null;
   browserTimeMs: number;
 }
 

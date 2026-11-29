@@ -12,8 +12,14 @@ import {
   ShaderUniformsEnum,
   CanvasViewport,
   Transform,
+  SceneEntity,
 } from "omega-game-engine";
+import { AsyncPixelReader } from "./async-pixel-reader";
 import { GizmosBoxBehaviour } from "./gizmos-behaviour";
+
+// Picks the entity under the mouse when the left button goes down: the scene
+// is drawn once with each entity's index as its colour, and that pixel is read
+// back a frame or two later without waiting for the GPU (AsyncPixelReader).
 
 export class EntityPicker extends RendererBehaviour {
   renderTexture: Texture;
@@ -24,7 +30,17 @@ export class EntityPicker extends RendererBehaviour {
   lastClickedId = -1;
   dontNeedControlToSelect = true;
 
-  private readonly _pickingPixel = new Uint8Array(4);
+  private reader?: AsyncPixelReader;
+  /** The objects as they were when the pick was drawn (the index is into them). */
+  private pickedFrom: SceneEntity[] = [];
+  /** Where the left button last went down (canvas pixels), until a frame picks there. */
+  private press: { x: number; y: number; at: number } | null = null;
+  // Taken from the event: a quick click can begin and end between two slow frames.
+  private readonly onMouseDown = (e: MouseEvent): void => {
+    if (e.button !== 0) return;
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    this.press = { x: Math.max(e.clientX - r.x, 0), y: Math.max(e.clientY - r.y, 0), at: performance.now() };
+  };
 
   constructor(
     gl: WebGL2RenderingContext,
@@ -40,26 +56,44 @@ export class EntityPicker extends RendererBehaviour {
     );
     this.shader.initialize();
     this.mesh.meshData = new MeshData([]);
+    (gl.canvas as HTMLCanvasElement).addEventListener?.("mousedown", this.onMouseDown);
+  }
+
+  override destroy(): void {
+    (this._gl.canvas as HTMLCanvasElement).removeEventListener?.("mousedown", this.onMouseDown);
+    this.reader?.destroy();
+    super.destroy();
   }
 
   override draw(): void {
-    if (this.boundingBehaviour?.mouseClaimed) return;
+    const pixel = this.reader?.poll();
+    if (pixel) this.applyPick(pixel[0]);
 
-    if (Mouse.mouseButtonDown[0]) {
-      this.renderAndGetSelected();
-
-      if (this.canSelectEntity()) {
-        this.lastClickedId = this.selectedEntityId;
-
-        let selectedEntity =
-          this.selectedEntityId > 0
-            ? (this.parent as Scene).objects[this.selectedEntityId - 1]
-            : undefined;
-        // A terrain's chunks are made by it: clicking one selects the terrain.
-        if (selectedEntity?.transient) selectedEntity = selectedEntity.transform.parent?.parentEntity ?? undefined;
-        this.sceneTreeService.onEntitySelected.emit(selectedEntity);
-      }
+    const press = this.press;
+    if (!press) return;
+    // A press the gizmo took, or too old (the picker was not drawn meanwhile), is dropped.
+    if (this.boundingBehaviour?.mouseClaimed || performance.now() - press.at > 500) {
+      this.press = null;
+      return;
     }
+    if (this.renderAndGetSelected(press.x, press.y)) this.press = null;
+  }
+
+  /** The pick has landed: entity index + 1 under the mouse (0 for none). */
+  private applyPick(id: number): void {
+    // The gizmo took the click meanwhile (its handle was under the mouse).
+    if (this.boundingBehaviour?.mouseClaimed) return;
+    const obs = this.pickedFrom;
+    if (id !== this.selectedEntityId) {
+      this.selectedEntityId = id;
+      this.boundingBehaviour?.setTargetEntity(id > 0 ? obs[id - 1] ?? null : null);
+    }
+    if (!this.canSelectEntity()) return;
+    this.lastClickedId = this.selectedEntityId;
+    let selectedEntity = id > 0 ? obs[id - 1] : undefined;
+    // A terrain's chunks are made by it: clicking one selects the terrain.
+    if (selectedEntity?.transient) selectedEntity = selectedEntity.transform.parent?.parentEntity ?? undefined;
+    this.sceneTreeService.onEntitySelected.emit(selectedEntity);
   }
 
   private canSelectEntity(): boolean {
@@ -70,9 +104,15 @@ export class EntityPicker extends RendererBehaviour {
     );
   }
 
-  public renderAndGetSelected(): void {
-    if (!this.shader?._shaderProgram) return;
+  /**
+   * Draws the picking pass and asks for the pixel at (x, y), in canvas pixels
+   * (applyPick takes it when it lands). False when it could not yet.
+   */
+  public renderAndGetSelected(x = Mouse.mousePosition.x, y = Mouse.mousePosition.y): boolean {
+    if (!this.shader?._shaderProgram) return false;
     if (!this._initialized) super.initialize();
+    this.reader ??= new AsyncPixelReader(this._gl);
+    if (this.reader.busy) return false;
 
     this.refreshTexture();
     this.startPass(this.renderTexture.glTexture!, this.width, this.height);
@@ -82,7 +122,11 @@ export class EntityPicker extends RendererBehaviour {
 
     const obs = (this.parent as Scene)?.objects;
 
-    if (!obs) return;
+    if (!obs) {
+      this.endPass();
+      return true;
+    }
+    this.pickedFrom = obs.slice();
 
     let count = 0;
     this.shader.use();
@@ -118,10 +162,12 @@ export class EntityPicker extends RendererBehaviour {
 
         this.shader.setFloat("u_entity_id", count);
         this.setMatrices(ob.transform);
+        // The renderer's own count and index type (a terrain chunk's are
+        // its level of detail's, in 32 bits).
         this._gl.drawElements(
           this._gl.TRIANGLES,
-          renderer.mesh.meshData.indices.length,
-          this._gl.UNSIGNED_SHORT,
+          renderer.indexCount,
+          renderer.shader.indexType,
           0,
         );
 
@@ -133,29 +179,11 @@ export class EntityPicker extends RendererBehaviour {
 
     this.shader.setFloat("u_entity_id", 0);
 
-    // Read the exact pixel
-    this._gl.readPixels(
-      Mouse.mousePosition.x,
-      this.height - Mouse.mousePosition.y,
-      1,
-      1,
-      this._gl.RGBA,
-      this._gl.UNSIGNED_BYTE,
-      this._pickingPixel,
-    );
-
-    if (this._pickingPixel[0] !== this.selectedEntityId) {
-      this.selectedEntityId = this._pickingPixel[0];
-
-      const entity =
-        this.selectedEntityId > 0 ? obs[this.selectedEntityId - 1] : null;
-
-      if (this.boundingBehaviour) {
-        this.boundingBehaviour.setTargetEntity(entity);
-      }
-    }
+    // The pixel under the mouse, read without waiting for the GPU.
+    this.reader.request(x, this.height - y);
 
     this.endPass();
+    return true;
   }
 
   private refreshTexture(): void {

@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MenuItem, MenuItemComponent } from '../menu-item/menu-item';
 import { WindowService } from '@editor/services/window.service';
 import { SoundMixerComponent } from '../sound-mixer/sound-mixer';
+import { SettingsWindow } from '../settings-window/settings-window';
 import { AssetsExplorerComponent } from '../asset-explorer/assets-explorer.component';
 import { EditorSettingsService } from '@editor/services/editor.settings';
 import { CodeWorkspaceComponent } from '../../../code-editor/editor/code-editor.component';
@@ -34,7 +35,11 @@ export class EditorMainMenu {
   }
 
   createMenuItems() {
-    this.displayItems.push({ id: 'edit', label: 'Edit' });
+    this.displayItems.push({
+      id: 'edit',
+      label: 'Edit',
+      items: [{ id: 'settings', label: 'Settings…' }],
+    });
     this.displayItems.push({
       id: 'view',
       label: 'View',
@@ -46,6 +51,7 @@ export class EditorMainMenu {
             { id: 'mixer', label: 'Sound Mixer' },
             { id: 'assetExplorer', label: 'Asset Explorer' },
             { id: 'codeEditor', label: 'Code Editor' },
+            { id: 'engineStats', label: 'Engine Stats' },
           ],
         },
         {
@@ -99,6 +105,19 @@ export class EditorMainMenu {
           component: AssetsExplorerComponent,
           title: 'Asset Explorer',
           iconName: 'fa-folder',
+          footer: '',
+        });
+        break;
+      case 'engineStats':
+        this.editorSettings.settings.viewport.isEngineStatsVisible =
+          !this.editorSettings.settings.viewport.isEngineStatsVisible;
+        this.editorSettings.saveSettings();
+        break;
+      case 'settings':
+        this.windowService.openOnce({
+          component: SettingsWindow,
+          title: 'Settings',
+          iconName: 'fa-gear',
           footer: '',
         });
         break;

@@ -113,6 +113,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
   public set isEngineStatsVisible(value: boolean) {
     this.editorSettings.settings.viewport.isEngineStatsVisible = value;
+    this.editorSettings.saveSettings();
   }
 
   constructor(
@@ -195,7 +196,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
 
   onGlContextCreated(gl: WebGL2RenderingContext): void {
     this.gl = gl;
-    this.editorService.gameEngine?.initialize(gl.canvas as HTMLCanvasElement);
+    // The engine's input is set up by the canvas (outside Angular's zone).
     this.editorService.onRenderingContextCreated.emit(this.gl);
     this.createEditorBehaviours();
   }

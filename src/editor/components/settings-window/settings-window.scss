@@ -1,0 +1,86 @@
+:host {
+  display: block;
+  height: 100%;
+  font-size: 12px;
+  color: var(--editor-panel-color);
+}
+
+.settings {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 150px;
+  padding: 8px;
+  border-right: var(--editor-panel-border);
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover { background: var(--editor-icon-button-hover-background); }
+    &.on { background: var(--editor-icon-button-selected-background); color: var(--editor-icon-button-selected-color); }
+  }
+}
+
+.page {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 16px 16px;
+
+  header { display: flex; align-items: center; justify-content: space-between; }
+  h3 { margin: 0; font-size: 14px; color: var(--editor-panel-header-title-color); }
+  h4 { margin: 16px 0 4px; font-size: 12px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.04em; }
+  .intro { opacity: 0.7; margin: 4px 0 0; }
+  .warn { color: #ffaa3c; margin: 6px 0; }
+}
+
+.reset {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: var(--editor-icon-button-background);
+  border: var(--editor-panel-text-input-border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  &:hover { background: var(--editor-icon-button-hover-background); }
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(80px, 1.2fr) 72px 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+
+  .label { display: flex; flex-direction: column; gap: 2px; }
+  small { opacity: 0.6; font-size: 11px; }
+  .unit { opacity: 0.7; }
+
+  input[type='number'], select {
+    background: var(--editor-panel-text-input-background);
+    color: var(--editor-panel-text-input-color);
+    border: var(--editor-panel-text-input-border);
+    padding: 3px 4px;
+    font: inherit;
+  }
+  input[type='number'] { text-align: right; width: 100%; box-sizing: border-box; }
+  select { grid-column: 2 / span 2; }
+}
+
+.field.check input[type='checkbox'] { grid-column: 2; justify-self: start; }
