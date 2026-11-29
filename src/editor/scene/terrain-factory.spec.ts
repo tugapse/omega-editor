@@ -1,5 +1,7 @@
 import { Heightmap } from 'omega-game-engine';
-import { heightmapGrid, LoadedHeightmap, MAX_HEIGHTMAP_CHUNKS, planHeightmapTerrain } from './terrain-factory';
+import {
+  clampNewTerrain, heightmapGrid, LoadedHeightmap, MAX_HEIGHTMAP_CHUNKS, MAX_NEW_TERRAIN_CHUNKS, newTerrainGrid, planHeightmapTerrain,
+} from './terrain-factory';
 
 /** A map rising from black on the left to white on the right. */
 function ramp(width: number, height: number): Heightmap {
@@ -49,5 +51,22 @@ describe('terrain-factory', () => {
     const [lo, hi] = grid.settings.heightRange;
     expect(lo).toBeLessThan(0);
     expect(hi).toBeGreaterThan(100);
+  });
+
+  it('makes a flat terrain of width × height chunks of the chosen size', () => {
+    const g = newTerrainGrid({ chunkSize: 64, resolution: 64, chunksX: 3, chunksZ: 2 });
+    expect(g.count).toBe(6);
+    expect(g.settings.size).toBe(64);
+    expect(g.settings.resolution).toBe(64);
+    expect(g.get(2, 1)).toBeDefined();
+    expect(g.get(3, 0)).toBeUndefined();
+  });
+
+  it('keeps new terrain options to listed sizes and a sane number of chunks', () => {
+    expect(clampNewTerrain({ chunkSize: 100, resolution: 100, chunksX: 0, chunksZ: NaN }))
+      .toEqual({ chunkSize: 128, resolution: 128, chunksX: 1, chunksZ: 1 });
+    const big = clampNewTerrain({ chunkSize: 128, resolution: 128, chunksX: 99, chunksZ: 99 });
+    expect(big.chunksX).toBe(16);
+    expect(big.chunksX * big.chunksZ).toBeLessThanOrEqual(MAX_NEW_TERRAIN_CHUNKS);
   });
 });

@@ -1,0 +1,19 @@
+.window.wide { width: 380px; }
+.file-row {
+  display: flex; align-items: center; gap: 8px;
+  .file-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+  .file-info { font-size: 11px; opacity: 0.7; white-space: nowrap; }
+  button {
+    padding: 3px 8px; cursor: pointer; border-radius: 4px; color: inherit; white-space: nowrap;
+    border: var(--editor-panel-text-input-border); background: var(--editor-icon-button-background);
+    &:hover { background: var(--editor-icon-button-hover-background); }
+  }
+}
+.preview-box {
+  display: flex; justify-content: center; padding: 6px;
+  border: var(--editor-panel-text-input-border); border-radius: 4px; background: rgba(0, 0, 0, 0.25);
+  canvas { display: block; image-rendering: auto; }
+}
+.unit { display: flex; align-items: center; gap: 6px; input { width: 80px; } }
+.row.check { cursor: pointer; }
+.footer button:disabled { opacity: 0.4; cursor: default; }

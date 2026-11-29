@@ -149,7 +149,7 @@ export class AssetsExplorerComponent implements AfterViewInit {
       this.sceneTreeService.onEntitySelected.emit(root);
     } catch (error) {
       console.error(`Cannot place ${node.name} in the scene`, error);
-      alert(`Não foi possível abrir ${node.name}: ${(error as Error).message}`);
+      alert(`Could not open ${node.name}: ${(error as Error).message}`);
     } finally {
       this.loadingService.hide();
     }
