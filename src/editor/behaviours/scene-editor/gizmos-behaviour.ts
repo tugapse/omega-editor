@@ -14,6 +14,7 @@ import {
   RendererBehaviour,
   Shader,
   ShaderSources,
+  TerrainBehaviour,
   ShaderUniformsEnum,
   Texture,
   Transform,
@@ -30,6 +31,7 @@ import { TorusHelper } from './torus.helper';
 import { EditorService } from '../../services/editor.service';
 import { ScaleBoxHelper } from './scale-box.helper';
 import { TransformSpace } from './transform-space.enum';
+import { otherTerrains, snapPosition, stitchTerrain, terrainFootprint } from '../../scene/terrain-snap';
 
 export class GizmosBoxBehaviour extends RendererBehaviour {
   public selectedBoundingBoxColor: Color = Colors.gray;
@@ -815,6 +817,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       this.lastMousePosition.x = Mouse.mousePosition.x;
       this.lastMousePosition.y = Mouse.mousePosition.y;
     } else if (!Mouse.mouseButtonDown[0]) {
+      if (this.isDragging && this.activeHandle?.startsWith(GizmoMode.Translate)) this.stitchDroppedTerrain();
       this.activeHandle = null;
       this.isDragging = false;
     }
@@ -1212,6 +1215,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this.dragStartEntityPosition,
           this._moveVector,
         );
+        this.snapTerrain(this._newPosition);
         this.selectedEntity.transform.setWorldPosition(
           this._newPosition[0],
           this._newPosition[1],
@@ -1252,12 +1256,37 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
         this._moveAxis,
         projectedLength,
       );
+      this.snapTerrain(this._newPosition);
       this.selectedEntity.transform.setWorldPosition(
         this._newPosition[0],
         this._newPosition[1],
         this._newPosition[2],
       );
       this.selectedEntity.transform.updateMatrices();
+    }
+  }
+
+  /** A terrain being moved meets the other terrains' edges when it comes near them. */
+  private snapTerrain(position: vec3): void {
+    const terrain = this.selectedEntity?.getBehaviour(TerrainBehaviour);
+    if (!terrain || Keybord.keyDown['alt']) return;
+    const others = otherTerrains(this.editorService.scene.objects, terrain).map((t) => terrainFootprint(t));
+    if (!others.length) return;
+    const own = terrainFootprint(terrain, { x: 0, z: 0 });
+    const threshold = Math.min(16, 0.15 * Math.min(own.x1 - own.x0, own.z1 - own.z0));
+    const snapped = snapPosition(own, { x: position[0], z: position[2] }, others, threshold);
+    position[0] = snapped.x;
+    position[2] = snapped.z;
+  }
+
+  /** After a terrain is dropped against others, its ground meets theirs at the edge (one undo step). */
+  private stitchDroppedTerrain(): void {
+    const terrain = this.selectedEntity?.getBehaviour(TerrainBehaviour);
+    if (!terrain) return;
+    // Dropped where it was: its ground already meets (stitching again would keep smoothing it).
+    if (vec3.distance(this.dragStartEntityPosition, this.selectedEntity.transform.worldPosition) < 1e-3) return;
+    if (stitchTerrain(terrain, otherTerrains(this.editorService.scene.objects, terrain))) {
+      this.editorService.terrainHistoryChanged.emit();
     }
   }
 

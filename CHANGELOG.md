@@ -9,6 +9,7 @@
 
 - The scene tree's "+" menu has **Terrain** (one flat block with its TerrainBehaviour) and **Terrain from Heightmap**: pick a greyscale image or a 16-bit .r16 file and the terrain gets the blocks to fit it (128 or 256 cells per block, about a pixel per vertex, at most 64 blocks).
 - Terrain inspector → Mapa de alturas: choose an image, set the width and the heights of black and white, then **Criar terreno** (new blocks sized to the image) or **Aplicar aos blocos atuais** (stretched over the blocks there are, as before). 8-bit images are smoothed so their steps don't show as terraces.
+- Several terrains side by side: a new terrain goes against the ones in the scene (east of the one reaching furthest east, edges in line) instead of over them. Dragged with the gizmo, a terrain snaps to the other terrains' edges (hold Alt to move it freely), and once dropped against one its ground is bent within 32 m of the edge to meet the neighbour's heights (one undo step).
 
 ### Fixed
 

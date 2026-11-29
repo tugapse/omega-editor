@@ -25,6 +25,7 @@ import {
   loadHeightmapFile,
   pickHeightmapFile,
 } from '@editor/scene/terrain-factory';
+import { placeNewTerrain } from '@editor/scene/terrain-snap';
 
 @Component({
   selector: 'app-scene-tree',
@@ -280,7 +281,7 @@ export class SceneTree {
         path: 'Terrain',
         description: 'A terrain of one flat 128 m block, ready to sculpt, paint and grow in its inspector.',
       },
-      create: () => createTerrainEntity(this.editorService.gl, this.uniqueEntityName('Terrain')),
+      create: () => this.besideOtherTerrains(createTerrainEntity(this.editorService.gl, this.uniqueEntityName('Terrain'))),
     },
     {
       metadata: {
@@ -293,6 +294,12 @@ export class SceneTree {
     },
   ];
 
+  /** A new terrain goes against the ones in the scene instead of over them. */
+  private besideOtherTerrains(entity: SceneEntity): SceneEntity {
+    placeNewTerrain(entity, this.scene.objects);
+    return entity;
+  }
+
   /** Asks for a heightmap (the picker opens from the menu click) and builds a terrain from it. */
   private async createTerrainFromHeightmap(): Promise<SceneEntity | null> {
     const file = await pickHeightmapFile();
@@ -303,7 +310,7 @@ export class SceneTree {
       const entity = createTerrainEntity(this.editorService.gl, this.uniqueEntityName('Terrain'), heightmapGrid(loaded, options));
       const terrain = entity.getBehaviour(TerrainBehaviour);
       if (terrain) heightmapSources.set(terrain, { loaded, options });
-      return entity;
+      return this.besideOtherTerrains(entity);
     } catch (err) {
       console.error('[terrain] The heightmap could not be read.', err);
       return null;
