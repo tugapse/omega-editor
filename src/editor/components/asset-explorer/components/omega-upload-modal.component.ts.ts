@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { OmegaDropzoneComponent } from './omega-dropzone.component';
 
@@ -132,6 +132,7 @@ interface LocalStagedItem {
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .modal-backdrop {
       position: fixed;

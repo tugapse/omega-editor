@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, inject, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, HostListener, inject, Input, Output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Camera, renderTextureUri, Texture } from 'omega-game-engine';
 import { EditorService } from '@editor/services/editor.service';
 import { AssetService } from 'src/app/api/services/asset.service';
@@ -23,6 +23,7 @@ import {
 @Component({
   selector: 'editor-texture-slot',
   templateUrl: './texture-slot.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './texture-slot.scss',
 })
 export class TextureSlot {

@@ -1,8 +1,9 @@
-import { Component, ElementRef, Input, Output, EventEmitter, ViewChild, AfterViewInit, HostListener, OnChanges } from '@angular/core';
+import { Component, ElementRef, Input, Output, EventEmitter, ViewChild, AfterViewInit, HostListener, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'editor-vector-gizmo',
  template: `<canvas #canvas width="80" height="80" (mousedown)="onMouseDown($event)"></canvas>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     canvas {
       cursor: crosshair;

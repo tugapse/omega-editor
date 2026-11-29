@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { Icon } from '../../../app/components/icon/icon';
 import { SceneTreeService } from '../../services/scene-tree.service';
@@ -29,8 +29,9 @@ import { placeNewTerrain } from '@editor/scene/terrain-snap';
 
 @Component({
   selector: 'app-scene-tree',
-  imports: [CommonModule, Icon, TreeNodeComponent, AddBehaviourMenuComponent],
+  imports: [Icon, TreeNodeComponent, AddBehaviourMenuComponent],
   templateUrl: './scene-tree.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './scene-tree.scss',
 })
 export class SceneTree {

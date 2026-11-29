@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from "@angular/core";
 import { EditorService } from "@editor/services/editor.service";
 import { Scene } from "omega-game-engine";
 import { Icon } from "src/app/components/icon/icon";
-import { CommonModule } from "@angular/common";
+
 import { Router } from "@angular/router";
 
 import { GizmoMode } from "@editor/behaviours/scene-editor/gizmo-mode.enum";
@@ -16,8 +16,9 @@ import { ThemeSelector } from "../theme-selector/theme-selector";
 
 @Component({
   selector: "editor-top-bar",
-  imports: [Icon, CommonModule, ThemeSelector],
+  imports: [Icon, ThemeSelector],
   templateUrl: "./top-bar.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./top-bar.scss",
 })
 export class TopBar implements OnInit {

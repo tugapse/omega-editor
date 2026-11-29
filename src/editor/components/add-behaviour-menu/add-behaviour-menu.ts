@@ -5,15 +5,17 @@ import {
   Output,
   HostListener,
   ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ClassMetadata } from 'omega-game-engine';
 
 @Component({
   selector: 'editor-add-behaviour-menu',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './add-behaviour-menu.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-behaviour-menu.scss'],
 })
 export class AddBehaviourMenuComponent {

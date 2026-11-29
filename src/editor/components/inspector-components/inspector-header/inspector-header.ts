@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { EditorService } from '@editor/services/editor.service';
 import { SceneTreeService } from '@editor/services/scene-tree.service';
 import { SceneEntity } from 'omega-game-engine';
@@ -8,8 +8,9 @@ import { Toggle } from 'src/app/components/toggle/toggle';
 
 @Component({
   selector: 'editor-inspector-header',
-  imports: [CommonModule, Icon, Toggle],
+  imports: [Icon, Toggle],
   templateUrl: './inspector-header.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './inspector-header.scss',
 })
 export class InspectorHeader {

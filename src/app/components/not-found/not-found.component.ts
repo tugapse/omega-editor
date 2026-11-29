@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BackgroundVisualizationComponent } from "../background-visualization/background-visualization.component";
 
@@ -7,6 +7,7 @@ import { BackgroundVisualizationComponent } from "../background-visualization/ba
   standalone: true,
   imports: [RouterLink, BackgroundVisualizationComponent],
   templateUrl: './not-found.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./not-found.component.scss'],
 })
 export class NotFoundComponent {

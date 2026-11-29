@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Icon } from 'src/app/components/icon/icon';
 
 @Component({
   selector: 'editor-inpector-toggle-panel',
   imports: [Icon, CommonModule],
   templateUrl: './inpector-toggle-panel.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './inpector-toggle-panel.scss',
 })
 export class InpectorTogglePanel {

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from "@angular/core";
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { EngineLogger } from "src/engine/logger";
 
@@ -13,6 +13,7 @@ interface LogEntry {
   standalone: true,
   imports: [CommonModule],
   templateUrl: "./problems-panel.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ["./problems-panel.scss"],
 })
 export class OmegaLoggerPanelComponent implements OnInit, OnDestroy {

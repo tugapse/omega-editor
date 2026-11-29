@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, inject, OnDestroy } from "@angular/core";
+import { AfterViewInit, Component, inject, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 
 import { EditorService } from "@editor/services/editor.service";
 
@@ -18,6 +18,7 @@ import { OmegaCoreBridgeService } from "./services/omega-core-bridge.service";
   templateUrl: "./app.html",
   styleUrls: ["./app.scss"],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterModule, ConfirmationModalComponent, LoadingOverlayComponent],
 })
 export class App implements OnDestroy, AfterViewInit {
