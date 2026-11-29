@@ -1,27 +1,26 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| AssetsExplorerComponent | [assets-explorer](/editor/components/asset-explorer/assets-explorer.component.md) |
+| **AssetsExplorerComponent** | [src/editor/components/asset-explorer/assets-explorer.component.ts](/src/editor/components/asset-explorer/assets-explorer.component.ts) |
 
-This component serves as the primary interface for browsing, managing, and interacting with digital assets within the editor environment. Its core responsibility is to display the asset structure, allowing users to navigate folders, select specific assets, and trigger actions like renaming, deleting, or creating new assets. It manages the UI state related to context menus and asset creation prompts.
+This component serves as the primary user interface for browsing, selecting, and managing assets within the editor environment. It provides multiple views—Asset Tree and Asset Grid—allowing users to navigate the project's asset library. Its core responsibility is to bridge the gap between the static asset data structure and the interactive editor workflow, handling selection, context menus, and asset placement into the scene.
 
-Architecturally, this component acts as a high-level UI controller for asset management. It heavily relies on the state management provided by [EditorStateService](/editor/services/editor-state.service.md) to synchronize the view with the application's current project state. It delegates specific tasks like asset loading and manipulation to [AssetsExplorerService](/editor/components/asset-explorer/assets-explorer.service.md) and interacts with external APIs via [AssetService](/src/app/api/services/asset.service.md) for persistence.
+Architecturally, `AssetsExplorerComponent` functions as a major UI controller. It heavily relies on dependency injection to access state management services like [EditorStateService](/src/editor/services/editor-state.service.md) and [AssetsExplorerService](/src/editor/components/asset-explorer/assets-explorer.service.md). It orchestrates interactions with the [EditorService](/src/editor/services/editor.service.md) and [SceneTreeService](/src/editor/services/scene-tree.service.md) to facilitate actions like importing models or modifying the scene state.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `projectId` | Input | Optional string representing the ID of the project to load assets for. |
-| `explorerState` | Signal | Publicly exposed service instance allowing template binding to asset state signals. |
+| `AssetsExplorerComponent.isModel` | Static Method | Checks if an `IAsset` node represents a model file (FBX or DAE) that can be placed in the scene. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes by subscribing to changes in the active project ID via `EditorStateService`. When the project ID changes, it triggers a tree refresh. It handles user interactions like clicking on nodes (selection/activation) and context menu events (opening/closing). Asset creation involves triggering an upload dialog via `AssetsUploadTriggerService` and then iterating over the results to upload each file individually using `AssetService`.
-- **Side Effects:** Interacts heavily with the network via `AssetService` for loading, creating, renaming, and deleting assets. It mutates external state managed by `EditorStateService` and displays loading indicators via `LoadingService`.
-- **Error Handling:** Catches errors during asset creation (`handleCreateAsset`) and logs them, displaying a generic alert to the user.
+- **Core Logic:** The component initializes by subscribing to the active project ID via `EditorStateService`. It uses `effect` to automatically trigger `refreshTree()` whenever the active project changes. User interactions trigger state changes in `AssetsExplorerService` (e.g., `selectNode`, `activateFolder`). Model placement involves calling `instantiateModel` from `omega-game-engine`, which uses `resolveProjectImage` to find corresponding texture assets within the project structure. Context menus and creation menus manage UI visibility based on mouse events.
+- **Side Effects:** Interacts heavily with external state and services. It makes network calls via `AssetService` during asset uploads (`toggleCreateMenu`). It mutates the editor state by calling methods on `EditorStateService` and emits events on `EditorService.onSceneUpdated`.
+- **Error Handling:** Catches errors during model instantiation (`addModelToScene`) and displays an alert to the user. Asset creation errors are logged and result in a user-facing alert.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `rxjs`
-- **Internal:** [EditorStateService](/editor/services/editor-state.service.md), [IAsset](/editor/interfaces/asset.interface.md), [AssetsExplorerService](/editor/components/asset-explorer/assets-explorer.service.md), [AssetContextMenuComponent](/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.md), [AssetCreateMenuComponent](/editor/components/asset-explorer/components/asset-create-menu/asset-create-menu.md), [AssetGridComponent](/editor/components/asset-explorer/components/asset-grid/asset-grid.md), [AssetTreeComponent](/editor/components/asset-explorer/components/asset-tree/asset-tree.md), [AssetsUploadTriggerService](/editor/components/asset-explorer/assets-upload-triger.service.md), [LoadingService](/src/app/services/loading.service.md), [AssetService](/src/app/api/services/asset.service.md)
+- **Standard/External:** `rxjs`, `@angular/core`
+- **Internal:** [EditorStateService](/src/editor/services/editor-state.service.md), [IAsset](/src/editor/interfaces/asset.interface.md), [AssetsExplorerService](/src/editor/components/asset-explorer/assets-explorer.service.md), [AssetContextMenuComponent](/src/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.md), [AssetCreateMenuComponent](/src/editor/components/asset-explorer/components/asset-create-menu/asset-create-menu.md), [AssetGridComponent](/src/editor/components/asset-explorer/components/asset-grid/asset-grid.md), [AssetTreeComponent](/src/editor/components/asset-explorer/components/asset-tree/asset-tree.md), [AssetsUploadTriggerService](/src/editor/components/asset-explorer/assets-upload-triger.service.md), [LoadingService](/src/app/services/loading.service.md), [AssetService](/src/app/api/services/asset.service.md), [EditorService](/src/editor/services/editor.service.md), [SceneTreeService](/src/editor/services/scene-tree.service.md)

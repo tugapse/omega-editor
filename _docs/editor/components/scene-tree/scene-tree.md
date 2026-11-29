@@ -1,37 +1,49 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| SceneTree | /editor/components/scene-tree/scene-tree.md |
+| SceneTree | [src/editor/components/scene-tree/scene-tree.ts](/src/editor/components/scene-tree/scene-tree.ts) |
 
-This component is responsible for rendering and managing the hierarchical structure of entities within a game scene, known as the Scene Tree. Its primary responsibility is to translate the raw `Scene` data structure into a navigable, interactive tree view, allowing users to select, manipulate, and inspect entities within the editor environment.
+The `SceneTree` component is responsible for rendering and managing the hierarchical view of entities within the active scene. It translates the complex object graph of the `Scene` into a navigable tree structure, allowing users to select, inspect, and manipulate the scene's contents via the UI.
 
-Architecturally, `SceneTree` functions as a critical UI component that acts as a bridge between the core game engine data model (`omega-game-engine`) and the editor's user interface. It subscribes to state changes from `EditorService` and `SceneTreeService` to ensure the displayed tree remains synchronized with the active scene, handling complex operations like entity selection, hierarchy modification (drag-and-drop), and entity instantiation.
+This component acts as a primary UI controller for scene navigation. It subscribes to updates from the [SceneTreeService](/src/editor/services/scene-tree.service.ts) and the [EditorService](/src/editor/services/editor.service.ts) to maintain synchronization with the underlying scene data model. It also handles user interactions like entity selection, node deletion, and spawning new entities via the [ObjectInstanciator](/src/omega-game-engine/class-metadata.ts).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `targetScene` | Input | Binds the component to a specific `Scene` instance, triggering tree preparation. |
-| `toggleObj` | Method | Toggles the visibility (`show` property) of a given `SceneEntity`. |
-| `entitySelected` | Method | Handles click events on entities within the tree, updating selection state and triggering canvas resize. |
-| `refreshTree` | Method | Forces a complete recalculation and redraw of the scene tree structure. |
-| `handleNodeDropped` | Method | Manages the logic for re-parenting or reordering nodes based on drag-and-drop events. |
-| `onNodeDeleted` | Method | Initiates the deletion of an entity and all its descendants from the scene. |
-| `onNodeSelected` | Method | Updates the internal selection state when a tree node is clicked, notifying external services. |
-| `onSceneTreeAddNewRequested` | Method | Opens the context menu for adding new entities at the current location. |
-| `onEntitySelected` | Method | Instantiates and adds a new entity to the scene based on provided metadata. |
-| `inspectScene` | Method | Emits the entire scene object through the entity selection service for inspection. |
+| SceneTree | Class | Manages the scene entity tree visualization and interaction. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component builds the tree structure by first mapping all scene objects by UUID. It then traverses the scene objects to determine the root entities (those without a grandparent) and recursively builds the `TreeNode` hierarchy using `createNodeListFromObjectArray`. State synchronization is managed via subscriptions to `EditorService` and `SceneTreeService`. Hierarchy manipulation (drag/drop) involves complex traversal (`findNodeAndParent`) and direct mutation of the `children` arrays within the `TreeNode` structure, followed by updating the underlying `SceneEntity` parent transforms.
-
-- **Side Effects:** Mutates the state of the `Scene` object (adding/removing entities, changing entity visibility). Interacts heavily with external services (`EditorService`, `SceneTreeService`) to emit events, which can trigger canvas resizing and scene updates.
-
-- **Error Handling:** Fallbacks are implemented in `findNodeAndParent` to return `{ node: null, parent: null }` if a name is not found. In `onNodeDeleted`, it checks if the entity exists in `treeNodeMap` before attempting deletion.
+- **Core Logic:** The component builds the tree structure by first filtering scene objects to exclude transient ones. It then maps objects to a `treeNodeMap` using UUIDs for fast lookups. The `prepareObjects` method traverses the scene's object hierarchy to construct the `sceneTreeNodes` array, recursively building child nodes based on parent-child relationships defined in `SceneEntity.transform.parent`. User interactions like `handleNodeDropped` directly mutate the `SceneEntity` transforms (setting new parents) and the `Scene.objects` array, followed by emitting a scene update event.
+- **Side Effects:** Mutates the state of the `Scene` object (e.g., changing object parents, removing entities) when handling drag-and-drop or deletion. It also calls `this.editorService.requestCanvasResize()` upon entity selection.
+- **Error Handling:** Catches errors during terrain heightmap loading and parsing within `createTerrainFromHeightmap`, logging them to the console and returning `null`.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `CommonModule`, `Icon`
-- **Internal:** [SceneTreeService](/editor/components/scene-tree/scene-tree.md), [EditorService](/editor/services/editor.service.md), [SceneEntity](/omega-game-engine/scene-entity.md), [EntityType](/omega-game-engine/entity-type.md), [Scene](/omega-game-engine/scene.md), [ObjectInstanciator](/omega-game-engine/object-instanciator.md), [ClassMetadata](/omega-game-engine/class-metadata.md), [ClassType](/omega-game-engine/class-type.md)
+- **Standard/External:** None
+- **Internal:**
+    - [Icon](/src/app/components/icon/icon.ts)
+    - [SceneTreeService](/src/editor/services/scene-tree.service.ts)
+    - [SceneEntity](/src/omega-game-engine/scene-entity.ts)
+    - [EntityType](/src/omega-game-engine/entity-type.ts)
+    - [Scene](/src/omega-game-engine/scene.ts)
+    - [ObjectInstanciator](/src/omega-game-engine/class-metadata.ts)
+    - [ClassMetadata](/src/omega-game-engine/class-metadata.ts)
+    - [ClassType](/src/omega-game-engine/class-type.ts)
+    - [TerrainBehaviour](/src/omega-game-engine/terrain-behaviour.ts)
+    - [EditorService](/src/editor/services/editor.service.ts)
+    - [TreeNode](/src/editor/components/scene-tree/scene-node.ts)
+    - [TreeNodeComponent](/src/editor/components/scene-tree/tree-node/tree-node.component.ts)
+    - [AddBehaviourMenuComponent](/src/editor/components/add-behaviour-menu/add-behaviour-menu.component.ts)
+    - [PRIMITIVES](/src/editor/scene/primitive-factory.ts)
+    - [createPrimitiveEntity](/src/editor/scene/primitive-factory.ts)
+    - [createTerrainEntity](/src/editor/scene/terrain-factory.ts)
+    - [newTerrainGrid](/src/editor/scene/terrain-factory.ts)
+    - [heightmapGrid](/src/editor/scene/terrain-factory.ts)
+    - [heightmapSources](/src/editor/scene/terrain-factory.ts)
+    - [loadHeightmapFile](/src/editor/scene/terrain-factory.ts)
+    - [pickHeightmapFile](/src/editor/scene/terrain-factory.ts)
+    - [placeNewTerrain](/src/editor/scene/terrain-snap.ts)
+    - [TerrainDialogService](/src/editor/services/terrain-dialog.service.ts)

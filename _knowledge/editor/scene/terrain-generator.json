@@ -1,0 +1,144 @@
+{
+  "component": {
+    "name": "terrain-generator",
+    "source_path": "/editor/scene/terrain-generator.ts",
+    "doc_path": "/editor/scene/terrain-generator.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as the core data model and configuration service for procedural terrain generation within the editor. It defines structures like ReliefSettings and ReliefField to manage topographical parameters such as scale, amplitude, and octaves. Key functions allow for configuration manipulation, such as applying presets or generating visual previews using height field sampling and shading algorithms. It is responsible for translating abstract settings into concrete, visual terrain data."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/terrain-generator.ts#ReliefSettings",
+      "label": "Interface",
+      "name": "ReliefSettings",
+      "signature": "interface ReliefSettings { seed: number; scale: number; amplitude: number; base: number; octaves: number; persistence: number; ridges: number; sharpness: number; warp: number; island: number; }"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#ReliefKey",
+      "label": "Type",
+      "name": "ReliefKey",
+      "signature": "type ReliefKey = keyof ReliefSettings;"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#RELIEF_DEFAULT",
+      "label": "Variable",
+      "name": "RELIEF_DEFAULT",
+      "signature": "const RELIEF_DEFAULT: ReliefSettings = { seed: 1, scale: 256, amplitude: 60, base: 0, octaves: 5, persistence: 0.5, ridges: 0.3, sharpness: 1.4, warp: 0, island: 0 };"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#ReliefPreset",
+      "label": "Interface",
+      "name": "ReliefPreset",
+      "signature": "interface ReliefPreset { id: string; label: string; settings: Omit<ReliefSettings, 'seed'> }"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#RELIEF_PRESETS",
+      "label": "Variable",
+      "name": "RELIEF_PRESETS",
+      "signature": "const RELIEF_PRESETS: ReliefPreset[] = [...]"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#ReliefShapeKey",
+      "label": "Type",
+      "name": "ReliefShapeKey",
+      "signature": "type ReliefShapeKey = Exclude<ReliefKey, 'seed'>;"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#ReliefField",
+      "label": "Interface",
+      "name": "ReliefField",
+      "signature": "interface ReliefField { key: ReliefShapeKey; label: string; hint: string; min: number; max: number; step: number; unit?: string; percent?: boolean; }"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#ReliefGroup",
+      "label": "Interface",
+      "name": "ReliefGroup",
+      "signature": "interface ReliefGroup { label: string; fields: ReliefField[] }"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#RELIEF_GROUPS",
+      "label": "Variable",
+      "name": "RELIEF_GROUPS",
+      "signature": "const RELIEF_GROUPS: ReliefGroup[] = [...]"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#ReliefFieldOptions",
+      "label": "Type",
+      "name": "ReliefFieldOptions",
+      "signature": "type ReliefFieldOptions"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#ReliefSettings",
+      "label": "Function",
+      "name": "reliefFrom",
+      "signature": "function reliefFrom(saved?: ReliefFieldOptions | null): ReliefSettings"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#withPreset",
+      "label": "Function",
+      "name": "withPreset",
+      "signature": "function withPreset(settings: ReliefSettings, id: string): ReliefSettings"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#matchingReliefPreset",
+      "label": "Function",
+      "name": "matchingReliefPreset",
+      "signature": "function matchingReliefPreset(settings: ReliefSettings): string | null"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#formatReliefValue",
+      "label": "Function",
+      "name": "formatReliefValue",
+      "signature": "function formatReliefValue(f: ReliefField, v: number): string"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#ReliefPreview",
+      "label": "Interface",
+      "name": "ReliefPreview",
+      "signature": "interface ReliefPreview { rgba: Uint8ClampedArray; size: number; min: number; max: number }"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#reliefPreview",
+      "label": "Function",
+      "name": "reliefPreview",
+      "signature": "function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112): ReliefPreview"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#mix",
+      "label": "Function",
+      "name": "mix",
+      "signature": "function mix(a: number[], b: number[], t: number): number[]"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/terrain-generator.ts",
+      "target": "/omega-game-engine#heightField",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-generator.ts",
+      "target": "/omega-game-engine#ReliefArea",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-generator.ts",
+      "target": "/omega-game-engine#ReliefFieldOptions",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-generator.ts",
+      "target": "/omega-game-engine#sampleField",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}
