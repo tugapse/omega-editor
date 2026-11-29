@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
-import { CaveMode, CaveToolState, MAX_CAVE_RADIUS, TerrainEditBehaviour, TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
+import { CaveMode, CaveToolState, ChunkToolState, MAX_CAVE_RADIUS, TerrainEditBehaviour, TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
 import { EditorService } from '@editor/services/editor.service';
 import {
   BrushSettings, cachedGroundTexture, CaveDraftNode, CaveNodeKind, caveRoofOpens, draftToCave, emptyCaveDraft, exportHeightmap,
@@ -143,6 +143,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
       this.relief = reliefFrom(this.terrain.relief);
     }
     this.sub = this.editorService.terrainHistoryChanged.subscribe(() => this.cdr.detectChanges());
+    if (this.tab === 'chunks') { this.tool = 'chunks'; this.publish(); }
   }
 
   ngOnDestroy(): void {
@@ -168,7 +169,9 @@ export class TerrainInspector implements OnInit, OnDestroy {
 
   setTab(tab: Tab): void {
     this.tab = tab;
-    this.tool = null;
+    // The Chunks tab shows where chunks can go in the viewport, and adds them from there.
+    this.tool = tab === 'chunks' ? 'chunks' : null;
+    this.chunkTool.hover = null;
     this.publish();
   }
 
@@ -181,7 +184,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
   publish(): void {
     this.editorService.terrainTool.next(this.tool ? {
       terrain: this.terrain, tool: this.tool, layer: this.layer, brush: this.brush, step: this.step, stampShape: this.stampShape, cave: this.cave,
-      plants: { channel: this.plantChannel, mode: this.plantMode },
+      plants: { channel: this.plantChannel, mode: this.plantMode }, chunks: this.chunkTool,
     } : null);
   }
 
@@ -512,6 +515,16 @@ export class TerrainInspector implements OnInit, OnDestroy {
   }
 
   // ---- Chunks ----
+
+  /** What the viewport's chunk tool shares with the grid: the cell pointed at here, and how to add one. */
+  readonly chunkTool: ChunkToolState = {
+    hover: null,
+    add: (cx, cz) => this.cellClicked({ cx, cz, state: 'free' }),
+  };
+
+  hoverCell(c: { cx: number; cz: number; state: string } | null): void {
+    this.chunkTool.hover = c && c.state === 'free' ? { cx: c.cx, cz: c.cz } : null;
+  }
 
   /** The cells around and under the chunks, as rows for the grid view. */
   get cells(): { cx: number; cz: number; state: 'chunk' | 'free' | 'empty' }[][] {

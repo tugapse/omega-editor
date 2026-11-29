@@ -1,4 +1,5 @@
-import { wheelBrushSize } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
+import { TerrainBehaviour } from 'omega-game-engine';
+import { freeCellOnRay, freeCells, wheelBrushSize } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
 import {
   formatReliefValue, matchingReliefPreset, RELIEF_DEFAULT, RELIEF_GROUPS, RELIEF_PRESETS, reliefFrom, reliefPreview, withPreset,
 } from './terrain-generator';
@@ -58,5 +59,23 @@ describe('terrain-generator', () => {
     expect(wheelBrushSize(2, 1)).toBe(3);
     expect(wheelBrushSize(1, -1)).toBe(1);
     expect(wheelBrushSize(78, 1)).toBe(80);
+  });
+
+  it('finds the free cells beside the chunks at the height of the rim, and the one a ray meets', () => {
+    const t = new TerrainBehaviour({} as WebGL2RenderingContext, { resolution: 16, size: 64, heightRange: [-64, 192], splatResolution: 16 });
+    t.grid.add(0, 0).heights.fill(10);
+    t.grid.add(1, 0).heights.fill(30);
+    const cells = freeCells(t);
+    expect(cells.map((c) => `${c.cx},${c.cz}`).sort()).toEqual(['-1,0', '0,-1', '0,1', '1,-1', '1,1', '2,0']);
+    const west = cells.find((c) => c.cx === -1)!;
+    expect(west.y).toBeCloseTo(10, 3);
+    expect(cells.find((c) => c.cx === 2)!.y).toBeCloseTo(30, 3);
+    expect([west.x0, west.z0, west.x1, west.z1]).toEqual([-64, 0, 0, 64]);
+    // Looking down onto the west cell from above it.
+    const hit = freeCellOnRay(cells, [-32, 100, 32], [0, -1, 0]);
+    expect(hit?.cell).toBe(west);
+    expect(hit!.t).toBeCloseTo(90, 3);
+    expect(freeCellOnRay(cells, [32, 100, 32], [0, -1, 0])).toBeNull();
+    expect(freeCellOnRay(cells, [-32, 100, 32], [1, 0, 0])).toBeNull();
   });
 });

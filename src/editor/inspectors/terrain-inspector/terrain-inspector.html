@@ -263,13 +263,13 @@
   }
 
   @if (tab === 'chunks') {
-    <p class="hint">Chunks of {{ settings.size }} m with {{ settings.resolution }} × {{ settings.resolution }} cells. Click a + to add a chunk; a chunk to delete it.</p>
+    <p class="hint">Chunks of {{ settings.size }} m with {{ settings.resolution }} × {{ settings.resolution }} cells. Click a + here or in the viewport to add a chunk; a chunk here to delete it.</p>
     <label class="row check">Carry on the relief <input type="checkbox" [checked]="growRelief" (change)="growRelief = !growRelief"></label>
     <div class="grid">
       @for (row of cells; track $index) {
         <div class="grid-row">
           @for (c of row; track $index) {
-            <button class="cell {{ c.state }}" [disabled]="c.state === 'empty'" (click)="cellClicked(c)" [title]="c.cx + ', ' + c.cz">
+            <button class="cell {{ c.state }}" [disabled]="c.state === 'empty'" (click)="cellClicked(c)" (mouseenter)="hoverCell(c)" (mouseleave)="hoverCell(null)" [title]="c.cx + ', ' + c.cz">
               {{ c.state === 'free' ? '+' : c.state === 'chunk' ? c.cx + ',' + c.cz : '' }}
             </button>
           }
