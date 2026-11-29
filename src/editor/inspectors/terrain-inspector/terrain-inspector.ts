@@ -407,7 +407,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
     if (!map) return;
     const c = document.createElement('canvas');
     c.width = map.width; c.height = map.height;
-    c.getContext('2d')!.putImageData(new ImageData(heightmapToRgba(map), map.width, map.height), 0, 0);
+    c.getContext('2d')!.putImageData(new ImageData(heightmapToRgba(map) as Uint8ClampedArray<ArrayBuffer>, map.width, map.height), 0, 0);
     c.toBlob((b) => b && this.download(b, 'terreno.png'));
   }
 

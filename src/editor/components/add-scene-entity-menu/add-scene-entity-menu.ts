@@ -6,14 +6,14 @@ import {
   HostListener,
   ElementRef,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ClassMetadata } from 'omega-game-engine';
 import { SearchableMenuComponent } from '../searchable-menu/searchable-menu';
 
 @Component({
   selector: 'editor-add-behaviour-menu',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './add-scene-entity-menu.html',
   styleUrls: ['./add-scene-entity-menu.scss'],
 })

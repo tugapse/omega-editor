@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input } from '@angular/core';
 
 import { Icon } from '../../../app/components/icon/icon';
@@ -29,7 +29,7 @@ import { placeNewTerrain } from '@editor/scene/terrain-snap';
 
 @Component({
   selector: 'app-scene-tree',
-  imports: [CommonModule, Icon, TreeNodeComponent, AddBehaviourMenuComponent],
+  imports: [Icon, TreeNodeComponent, AddBehaviourMenuComponent],
   templateUrl: './scene-tree.html',
   styleUrl: './scene-tree.scss',
 })

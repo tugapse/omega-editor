@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import {
   AfterViewInit, Component, ElementRef,
   EventEmitter, HostListener, Input, NgZone, OnInit, Output, ViewChild, OnDestroy
@@ -9,7 +9,7 @@ import {
   templateUrl: './color-picker.html',
   styleUrls: ['./color-picker.scss'],
   standalone: true, // Assuming it's standalone, based on your previous examples
-  imports: [CommonModule]
+  imports: []
 })
 export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
 

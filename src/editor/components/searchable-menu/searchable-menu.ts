@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   Component,
   ElementRef,
@@ -19,7 +19,7 @@ export interface MenuItem {
 @Component({
   selector: 'editor-searchable-menu',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './searchable-menu.html',
   styleUrls: ['./searchable-menu.scss'],
 })

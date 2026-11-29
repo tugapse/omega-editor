@@ -1,10 +1,10 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-background-visualization',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './background-visualization.component.html',
   styleUrls: ['./background-visualization.component.scss']
 })

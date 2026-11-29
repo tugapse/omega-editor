@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, inject, OnInit } from "@angular/core";
-import { CommonModule } from "@angular/common";
+
 import { FormsModule } from "@angular/forms";
 import { BackgroundVisualizationComponent } from "../background-visualization/background-visualization.component";
 import { UserBarComponent } from "../user-bar/user-bar.component";
@@ -22,15 +22,14 @@ import { Icon } from "../icon/icon";
   selector: "app-home",
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     BackgroundVisualizationComponent,
     UserBarComponent,
     ProjectDetails,
     SceneList,
     DashboardWelcome,
-    Icon,
-  ],
+    Icon
+],
   templateUrl: "./home.component.html",
   styleUrls: ["./home.component.scss"],
 })

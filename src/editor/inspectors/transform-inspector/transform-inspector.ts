@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { Component, inject, Input } from "@angular/core";
 import {
   DragEventData,
@@ -12,7 +12,7 @@ import { ConfirmationService } from "src/app/services/confirmation.service";
 
 @Component({
   selector: "editor-transform-inspector",
-  imports: [CommonModule, InpectorTogglePanel, DragHandleDirective, Icon],
+  imports: [InpectorTogglePanel, DragHandleDirective, Icon],
   templateUrl: "./transform-inspector.html",
   styleUrl: "./transform-inspector.scss",
 })

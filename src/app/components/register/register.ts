@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../api/services/auth.service';
-import { CommonModule } from '@angular/common';
+
 
 /** Username rules; keep in sync with UserCreateDto in omega-api-cs. */
 export const USERNAME_PATTERN = /^[a-zA-Z0-9_]+$/;
@@ -17,7 +17,7 @@ export const PASSWORD_MAX = 72;
   templateUrl: './register.html',
   styleUrls: ['./register.scss'],
   standalone: true,
-  imports: [ReactiveFormsModule, RouterModule, CommonModule]
+  imports: [ReactiveFormsModule, RouterModule]
 })
 export class RegisterComponent {
   private fb = inject(FormBuilder);

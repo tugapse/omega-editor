@@ -1,5 +1,5 @@
 import { Component, inject, signal } from "@angular/core";
-import { CommonModule } from "@angular/common";
+
 import {
   FormBuilder,
   FormGroup,
@@ -22,9 +22,8 @@ import { LoadingService } from "src/app/services/loading.service";
   imports: [
     ReactiveFormsModule,
     RouterModule,
-    CommonModule,
-    BackgroundVisualizationComponent,
-  ],
+    BackgroundVisualizationComponent
+],
 })
 export class LoginComponent {
   private readonly fb = inject(FormBuilder);

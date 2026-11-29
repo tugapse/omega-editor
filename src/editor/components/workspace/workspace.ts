@@ -1,11 +1,11 @@
 import { Component, Input, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { EditorService } from '@editor/services/editor.service';
 
 @Component({
   selector: 'workspace',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './workspace.html',
   styleUrls: ['./workspace.scss'],
 })
