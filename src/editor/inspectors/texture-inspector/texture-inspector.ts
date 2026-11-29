@@ -1,4 +1,4 @@
-import { Component, Input, inject } from "@angular/core";
+import { Component, Input, inject, ChangeDetectionStrategy } from "@angular/core";
 import { EditorResourceLoader } from "@editor/services/editor-resource-loader.service";
 import {
   Color,
@@ -25,6 +25,7 @@ import { DropdownItem } from "src/app/components/dropdown/dropdown";
     EnumInspector,
   ],
   templateUrl: "./texture-inspector.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./texture-inspector.scss",
 })
 export class TextureInspector extends ObjectInspector {

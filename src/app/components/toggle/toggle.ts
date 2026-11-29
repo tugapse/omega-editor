@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-toggle',
   imports: [],
   templateUrl: './toggle.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './toggle.scss'
 })
 export class Toggle {

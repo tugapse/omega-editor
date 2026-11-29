@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { CaveMode, CaveToolState, MAX_CAVE_RADIUS, TerrainEditBehaviour, TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
 import { EditorService } from '@editor/services/editor.service';
@@ -34,6 +34,7 @@ const fromHex = (h: string): [number, number, number] => [1, 3, 5].map((i) => pa
   selector: 'editor-terrain-inspector',
   imports: [InpectorTogglePanel, Icon],
   templateUrl: './terrain-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './terrain-inspector.scss',
 })
 export class TerrainInspector implements OnInit, OnDestroy {

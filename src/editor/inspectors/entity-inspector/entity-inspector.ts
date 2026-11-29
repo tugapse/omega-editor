@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 
 import { CommonModule } from '@angular/common';
@@ -50,6 +50,7 @@ import { PhysicsInspector } from '../physics-inspector/physics-inspector';
     PhysicsInspector,
   ],
   templateUrl: './entity-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './entity-inspector.scss',
 })
 export class EntityInspector extends ObjectInspector {

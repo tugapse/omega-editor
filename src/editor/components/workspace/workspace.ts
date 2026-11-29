@@ -1,4 +1,4 @@
-import { Component, Input, HostListener } from '@angular/core';
+import { Component, Input, HostListener, ChangeDetectionStrategy } from '@angular/core';
 
 import { EditorService } from '@editor/services/editor.service';
 
@@ -7,6 +7,7 @@ import { EditorService } from '@editor/services/editor.service';
   standalone: true,
   imports: [],
   templateUrl: './workspace.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./workspace.scss'],
 })
 export class WorkspaceComponent {

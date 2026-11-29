@@ -1,4 +1,4 @@
-import { Component, DOCUMENT, Inject } from '@angular/core';
+import { Component, DOCUMENT, Inject, ChangeDetectionStrategy } from '@angular/core';
 import {
   DropdownComponent,
   DropdownItem,
@@ -8,6 +8,7 @@ import {
   selector: 'editor-theme-selector',
   imports: [DropdownComponent],
   templateUrl: './theme-selector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './theme-selector.scss',
 })
 export class ThemeSelector {

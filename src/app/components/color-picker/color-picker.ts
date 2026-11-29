@@ -1,7 +1,8 @@
 
 import {
   AfterViewInit, Component, ElementRef,
-  EventEmitter, HostListener, Input, NgZone, OnInit, Output, ViewChild, OnDestroy
+  EventEmitter, HostListener, Input, NgZone, OnInit, Output, ViewChild, OnDestroy,
+  ChangeDetectionStrategy
 } from "@angular/core";
 
 @Component({
@@ -9,6 +10,7 @@ import {
   templateUrl: './color-picker.html',
   styleUrls: ['./color-picker.scss'],
   standalone: true, // Assuming it's standalone, based on your previous examples
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: []
 })
 export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {

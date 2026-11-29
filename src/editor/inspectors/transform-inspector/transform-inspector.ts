@@ -1,5 +1,5 @@
 
-import { Component, inject, Input } from "@angular/core";
+import { Component, inject, Input, ChangeDetectionStrategy } from "@angular/core";
 import {
   DragEventData,
   DragHandleDirective,
@@ -14,6 +14,7 @@ import { ConfirmationService } from "src/app/services/confirmation.service";
   selector: "editor-transform-inspector",
   imports: [InpectorTogglePanel, DragHandleDirective, Icon],
   templateUrl: "./transform-inspector.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./transform-inspector.scss",
 })
 export class TransformInspector {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import {
   DropdownComponent,
   DropdownItem,
@@ -7,6 +7,7 @@ import {
   selector: 'editor-enum-inspector',
   imports: [DropdownComponent],
   templateUrl: './enum-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './enum-inspector.scss',
 })
 export class EnumInspector {

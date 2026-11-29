@@ -5,6 +5,7 @@ import {
   HostListener,
   viewChild,
   ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 @Component({
@@ -108,6 +109,7 @@ import {
       }
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     '[class.is-dragging]': 'isDragging()',
     class: 'omega-dropzone-block',

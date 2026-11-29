@@ -10,6 +10,7 @@ import {
   signal,
   ChangeDetectorRef,
   OnInit,
+  ChangeDetectionStrategy
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Icon } from "src/app/components/icon/icon";
@@ -49,6 +50,7 @@ export interface ToastMessage {
   standalone: true,
   imports: [CommonModule, Icon],
   templateUrl: "./code-editor.component.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ["./code-editor.component.scss"],
 })
 export class CodeWorkspaceComponent

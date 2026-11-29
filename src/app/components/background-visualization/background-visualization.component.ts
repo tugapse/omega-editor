@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 
 @Component({
@@ -6,6 +6,7 @@ import { Component, Input } from '@angular/core';
   standalone: true,
   imports: [],
   templateUrl: './background-visualization.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./background-visualization.component.scss']
 })
 export class BackgroundVisualizationComponent {

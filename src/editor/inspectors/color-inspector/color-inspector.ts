@@ -5,6 +5,7 @@ import {
   Input,
   OnInit,
   Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ColorPickerComponent } from 'src/app/components/color-picker/color-picker';
 import { InpectorTogglePanel } from '../../components/inpector-toggle-panel/inpector-toggle-panel';
@@ -14,6 +15,7 @@ import { Color } from 'omega-game-engine';
   selector: 'editor-color-inspector',
   imports: [ColorPickerComponent, InpectorTogglePanel],
   templateUrl: './color-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './color-inspector.scss',
 })
 export class ColorInspector implements OnInit {

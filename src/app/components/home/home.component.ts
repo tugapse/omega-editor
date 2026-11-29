@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, inject, OnInit } from "@angular/core";
+import { AfterViewInit, Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
 
 import { FormsModule } from "@angular/forms";
 import { BackgroundVisualizationComponent } from "../background-visualization/background-visualization.component";
@@ -31,6 +31,7 @@ import { Icon } from "../icon/icon";
     Icon
 ],
   templateUrl: "./home.component.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ["./home.component.scss"],
 })
 export class HomeComponent implements AfterViewInit, OnInit {

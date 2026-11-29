@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from "@angular/core";
 import { EditorService } from "@editor/services/editor.service";
 import { Scene } from "omega-game-engine";
 import { Icon } from "src/app/components/icon/icon";
@@ -18,6 +18,7 @@ import { ThemeSelector } from "../theme-selector/theme-selector";
   selector: "editor-top-bar",
   imports: [Icon, ThemeSelector],
   templateUrl: "./top-bar.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./top-bar.scss",
 })
 export class TopBar implements OnInit {

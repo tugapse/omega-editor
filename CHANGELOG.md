@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Angular 22 (from 20, through 21) and TypeScript 6. The `ng update` migrations keep every existing component's change detection as it was (`ChangeDetectionStrategy.Eager`, now that OnPush is the default) and the HttpClient on XHR. `tsconfig.json` drops the deprecated `baseUrl`; `src/*` imports resolve through `paths`.
+- CI builds with Node 26 (LTS), with `actions/checkout` and `actions/setup-node` v7.
+
 ## 0.5.0 (2026-11-29)
 
 ### Added

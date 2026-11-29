@@ -5,6 +5,7 @@ import {
   Output,
   HostListener,
   ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { ClassMetadata } from 'omega-game-engine';
@@ -14,6 +15,7 @@ import { ClassMetadata } from 'omega-game-engine';
   standalone: true,
   imports: [],
   templateUrl: './add-behaviour-menu.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-behaviour-menu.scss'],
 })
 export class AddBehaviourMenuComponent {

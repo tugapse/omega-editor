@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, HostListener, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, HostListener, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 
 
 // Define the interface for the dropdown items
@@ -11,6 +11,7 @@ export interface DropdownItem {
   selector: 'app-dropdown',
   templateUrl: "./dropdown.html",
   styleUrl: './dropdown.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: []
 })
 export class DropdownComponent implements OnInit, OnDestroy {

@@ -4,6 +4,7 @@ import {
   provideHttpClient,
   withInterceptorsFromDi,
   HTTP_INTERCEPTORS,
+  withXhr
 } from '@angular/common/http';
 
 import { routes } from './app.routes';
@@ -16,7 +17,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     // Required to enable class-based interceptors in Standalone apps
-    provideHttpClient(withInterceptorsFromDi()),
+    provideHttpClient(withXhr(), withInterceptorsFromDi()),
     // Registering the AuthInterceptor
     {
       provide: HTTP_INTERCEPTORS,

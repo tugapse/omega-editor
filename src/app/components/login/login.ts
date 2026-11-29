@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core";
+import { Component, inject, signal, ChangeDetectionStrategy } from "@angular/core";
 
 import {
   FormBuilder,
@@ -19,6 +19,7 @@ import { LoadingService } from "src/app/services/loading.service";
   templateUrl: "./login.html",
   styleUrls: ["./login.scss"],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ReactiveFormsModule,
     RouterModule,

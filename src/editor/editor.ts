@@ -6,6 +6,7 @@ import {
   HostListener,
   OnDestroy,
   OnInit,
+  ChangeDetectionStrategy
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 
@@ -68,6 +69,7 @@ import { EditorSettings } from "./interfaces/editor-settings";
     OmegaLoggerPanelComponent,
   ],
   templateUrl: "./editor.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./editor.scss",
 })
 export class Editor implements OnDestroy, AfterViewInit, OnInit {

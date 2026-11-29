@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { EditorService } from '@editor/services/editor.service';
 import { SceneTreeService } from '@editor/services/scene-tree.service';
@@ -54,6 +54,7 @@ export interface ITargetProperty extends ITargetObject {
     NumberRangeInspector,
   ],
   templateUrl: './object-inspector.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './object-inspector.scss',
 })
 export class ObjectInspector {

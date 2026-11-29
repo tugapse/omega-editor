@@ -4,6 +4,7 @@ import {
   Input,
   OnChanges,
   SimpleChanges,
+  ChangeDetectionStrategy
 } from "@angular/core";
 
 import { FormsModule } from "@angular/forms";
@@ -22,6 +23,7 @@ import { EngineAssetType } from "@editor/models/asset-types";
   standalone: true,
   imports: [FormsModule, Icon],
   templateUrl: "./scene-list.html",
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./scene-list.scss",
 })
 export class SceneList implements OnChanges {

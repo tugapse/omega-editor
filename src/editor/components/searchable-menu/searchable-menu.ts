@@ -6,6 +6,7 @@ import {
   HostListener,
   Input,
   Output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 export interface MenuItem {
@@ -21,6 +22,7 @@ export interface MenuItem {
   standalone: true,
   imports: [],
   templateUrl: './searchable-menu.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./searchable-menu.scss'],
 })
 export class SearchableMenuComponent {

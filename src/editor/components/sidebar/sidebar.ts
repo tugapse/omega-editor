@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SceneTree } from '../scene-tree/scene-tree';
 import { Scene } from 'omega-game-engine';
 
@@ -6,6 +6,7 @@ import { Scene } from 'omega-game-engine';
   selector: 'editor-sidebar',
   imports: [SceneTree],
   templateUrl: './sidebar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sidebar.scss',
 })
 export class Sidebar {

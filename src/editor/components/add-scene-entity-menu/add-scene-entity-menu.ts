@@ -5,6 +5,7 @@ import {
   Output,
   HostListener,
   ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { ClassMetadata } from 'omega-game-engine';
@@ -15,6 +16,7 @@ import { SearchableMenuComponent } from '../searchable-menu/searchable-menu';
   standalone: true,
   imports: [],
   templateUrl: './add-scene-entity-menu.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-scene-entity-menu.scss'],
 })
 export class AddBehaviourMenuComponent extends SearchableMenuComponent {

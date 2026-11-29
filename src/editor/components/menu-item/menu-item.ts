@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface MenuItem {
@@ -12,6 +12,7 @@ export interface MenuItem {
   standalone: true,
   imports: [CommonModule],
   templateUrl: './menu-item.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./menu-item.scss'],
 })
 export class MenuItemComponent {

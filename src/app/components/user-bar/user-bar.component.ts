@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router } from '@angular/router';
 import { AuthService } from '../../api/services/auth.service';
@@ -12,6 +12,7 @@ import { ThemeSelector } from "@editor/components/theme-selector/theme-selector"
   templateUrl: './user-bar.component.html',
   styleUrls: ['./user-bar.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [Icon, ThemeSelector]
 })
 export class UserBarComponent implements OnInit {
