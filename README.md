@@ -106,7 +106,36 @@ Local data: SQLite in `omega-api-php/var/data.db`, project files in `~/omega-sto
 | env `OMEGA_API_DIR` | Where `scripts/dev.sh` finds the API | `../omega-api-php` |
 | env `OMEGA_STORAGE` | Project files for the local API | `~/omega-storage` |
 
-The API's own settings (`DATABASE_URL`, `JWT_SECRET`, storage root) are in its README. Production is Hostinger: a push to `master` deploys the editor (`.github/workflows/deploy-hostinger.yml`).
+The API's own settings (`DATABASE_URL`, `JWT_SECRET`, storage root) are in its README.
+
+---
+
+## 🚢 Deploy (production)
+
+Production is https://editor.omegagameengine.com (Hostinger shared hosting). The editor and the API are separate repositories, each with its own pipeline (`.github/workflows/deploy-hostinger.yml`):
+
+| Repo | Trigger | What it deploys |
+| :--- | :--- | :--- |
+| `omega-editor` | push to `master` | `ng build`, then the build is copied to the site folder |
+| `omega-api-php` | push to `master` | tests, then the API code, `composer install`, migrations |
+
+Pushes to `develop` deploy nothing. The usual path is a git-flow release: merging `release/x.y.z` into `master` and pushing deploys that repo. If an editor feature needs a new API route, release the API first.
+
+To run a pipeline again without new code (after a failure, or to republish `master`):
+
+```bash
+gh workflow run deploy-hostinger.yml --repo tugapse/omega-editor --ref master
+gh workflow run deploy-hostinger.yml --repo tugapse/omega-api-php --ref master
+```
+
+or GitHub → the repo → **Actions** → "Deploy to Hostinger" → **Run workflow**. To follow a run:
+
+```bash
+gh run list --repo tugapse/omega-editor --limit 3
+gh run watch --repo tugapse/omega-editor
+```
+
+The pipelines need the repository secrets `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` and `SSH_KNOWN_HOSTS`. Manual deploys and the server layout are in `omega-api-php/deploy/hostinger/README.md`.
 
 ---
 

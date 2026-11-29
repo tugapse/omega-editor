@@ -8,7 +8,7 @@
 
 ### Changed
 
-- README: local setup and architecture now describe omega-api-php and in-browser compilation (no code service).
+- README: local setup and architecture now describe omega-api-php and in-browser compilation (no code service), plus a Deploy section (pipelines and how to trigger them).
 
 ## 0.4.0 (2026-11-29)
 
