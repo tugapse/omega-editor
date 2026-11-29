@@ -5,10 +5,32 @@
 ### Added
 
 - `npm run dev` (`scripts/dev.sh`): runs the editor and omega-api-php locally (API in docker, then `ng serve`); `prod` serves a production build on :8080, `stop` stops the API.
+- The Inspector can float as a window again: the button next to its close button (or View → Panels → Inspector as Window) switches between the right panel and a window you move by its header and resize from the corner. The choice is remembered.
+- The scene tree's "+" menu has **Terrain** (one flat block with its TerrainBehaviour) and **Terrain from Heightmap**: pick a greyscale image or a 16-bit .r16 file and the terrain gets the blocks to fit it (128 or 256 cells per block, about a pixel per vertex, at most 64 blocks).
+- Terrain inspector → Mapa de alturas: choose an image, set the width and the heights of black and white, then **Criar terreno** (new blocks sized to the image) or **Aplicar aos blocos atuais** (stretched over the blocks there are, as before). 8-bit images are smoothed so their steps don't show as terraces.
+- Several terrains side by side: a new terrain goes against the ones in the scene (east of the one reaching furthest east, edges in line) instead of over them. Dragged with the gizmo, a terrain snaps to the other terrains' edges (hold Alt to move it freely), and once dropped against one its ground is bent within 32 m of the edge to meet the neighbour's heights (one undo step).
+- A Settings window (Edit → Settings…), with sections for the editor's settings, applied as they change and remembered in the browser. The first is Viewport Camera: field of view, near and far planes, move speed and Shift boost, look sensitivity, wheel speed, smoothing, and which mouse buttons look and pan (with Reset).
+- An Engine Quality window (View → Windows → Engine Quality, or Settings → Engine Quality…) to set the engine's level of detail by eye:
+  - a stats strip (FPS, Frame, GPU, idle) and a graph of the last 10 s of frame times, so each change shows within a second;
+  - presets Low, Medium, High, Ultra and Auto (the one suggested for this machine), and four groups: Resolution, Shadows, Terrain, Vegetation, each field with what it costs (GPU, CPU, memory) and a dot where it differs from the preset;
+  - **Editor preview**: overrides on top of the scene (multipliers for numbers, replacements for choices; "—" is as the scene), for the editor's view only and remembered in this browser. It replaces Settings → Viewport Quality, whose values carry over;
+  - **Scene (game)**: the scene's own settings, saved with it; the terrain values apply to every terrain in the scene (shown "mixed" when they differ). **Copy preview to scene** takes the preview into the scene; **Reset** goes back to the scene's values when it was opened.
+- Engine Stats shows **Editor** (the editor's own work each frame) and **GPU** (timer queries, where the browser has them), so a high idle can be told apart from a GPU that cannot keep up.
 
 ### Changed
 
+- Needs omega-game-engine ^6.6.0 (`EngineQuality`, quality presets with Ultra, the scene's terrain detail distance).
+- The gizmo reads its picking pixel without waiting for the GPU (a pixel buffer and a fence), so moving the mouse over the viewport no longer stalls each frame on a heavy scene. Plan and findings: `plans/viewport-performance.md`.
+- Clicking in the viewport picks once, when the button goes down (taken from the event, so a quick click between two slow frames counts), and reads the pixel without waiting for the GPU. It used to draw the picking pass and stall on it in every frame while the button was held.
+- The engine's mouse and key listeners run outside Angular's zone, so moving the mouse over the viewport no longer runs change detection for the whole app on every event. The canvas runs it at most every 50 ms while there is input over the viewport, and for 400 ms after, so selections and drags still show.
 - README: local setup and architecture now describe omega-api-php and in-browser compilation (no code service), plus a Deploy section (pipelines and how to trigger them).
+
+### Fixed
+
+- The entity inspector made a new inspector for each behaviour instead of reusing one by position, so selecting another terrain no longer keeps the last one's tool, tab and form.
+- Engine Stats (FPS and update, render and frame times) can be opened again: View → Windows → Engine Stats toggles it, and whether it is open is remembered.
+- Clicking a terrain in the viewport selects it: the picking pass drew every mesh with 16-bit indices and the mesh data's count, so terrain chunks (32-bit, drawn per level of detail) were left out, as were large meshes.
+- View → Panels: the right panel and the footer follow their own setting (both followed the left panel's), and the choice is saved.
 
 ## 0.4.0 (2026-11-29)
 

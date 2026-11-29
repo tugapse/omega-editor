@@ -17,6 +17,7 @@ import { GizmosBoxBehaviour } from "./behaviours/scene-editor/gizmos-behaviour";
 import { EditorGridBehaviour } from "./behaviours/scene-editor/grid-behaviour";
 import { TerrainEditBehaviour } from "./behaviours/scene-editor/terrain-edit.behaviour";
 import { ColliderGizmo } from "./behaviours/scene-editor/collider-gizmo";
+import { EngineQualityService } from "./services/engine-quality.service";
 import { AssetsExplorerComponent } from "./components/asset-explorer/assets-explorer.component";
 import { Canvas, EngineStats } from "./components/canvas/canvas";
 import { EngineStatsComponent } from "./components/engine-stats/engine-stats";
@@ -99,10 +100,13 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     return this.editorSettings.settings.workspace.showLeftpanel;
   }
   public get isRightVisible() {
-    return this.editorSettings.settings.workspace.showLeftpanel;
+    return this.editorSettings.settings.workspace.showRightpanel;
   }
   public get isFooterVisible() {
-    return this.editorSettings.settings.workspace.showLeftpanel;
+    return this.editorSettings.settings.workspace.showFooter;
+  }
+  public get isInspectorFloating() {
+    return !!this.editorSettings.settings.workspace.inspectorFloating;
   }
 
   public get isEngineStatsVisible() {
@@ -110,6 +114,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
   public set isEngineStatsVisible(value: boolean) {
     this.editorSettings.settings.viewport.isEngineStatsVisible = value;
+    this.editorSettings.saveSettings();
   }
 
   constructor(
@@ -123,6 +128,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     protected router: Router,
     protected cdr: ChangeDetectorRef,
     protected loadingservice: LoadingService,
+    // Created now, so it notes each scene's quality as it was opened (the Engine Quality window's Reset).
+    protected engineQuality: EngineQualityService,
   ) {
     this.subscribeEvents();
     (window as any)["omegaEditor"] = this;
@@ -192,7 +199,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
 
   onGlContextCreated(gl: WebGL2RenderingContext): void {
     this.gl = gl;
-    this.editorService.gameEngine?.initialize(gl.canvas as HTMLCanvasElement);
+    // The engine's input is set up by the canvas (outside Angular's zone).
     this.editorService.onRenderingContextCreated.emit(this.gl);
     this.createEditorBehaviours();
   }

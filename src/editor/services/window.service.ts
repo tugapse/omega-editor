@@ -25,6 +25,13 @@ export class WindowService {
     this.activeWindowIdSubject.next(newWindow.id); // Focus on open
   }
 
+  /** Brings a window showing `component` to the front, or opens one. */
+  openOnce(config: Omit<WindowConfig, 'id' | 'zIndex'>) {
+    const open = this.windowsSubject.value.find((w) => w.component === config.component);
+    if (open) this.focus(open.id);
+    else this.open(config);
+  }
+
   focus(id: string) {
     // Prevent unnecessary updates if already focused
     if (this.activeWindowIdSubject.value === id) return;

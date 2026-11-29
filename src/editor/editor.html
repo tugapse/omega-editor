@@ -10,7 +10,7 @@
 
   <workspace
     [showLeft]="!isFullScreen && isLeftVisible"
-    [showRight]="!isFullScreen && isRightVisible"
+    [showRight]="!isFullScreen && isRightVisible && !isInspectorFloating"
     [showFooter]="!isFullScreen && isFooterVisible"
   >
     <div leftSidebar>
@@ -41,6 +41,13 @@
       [stats]="stats"
       (closeRequested)="isEngineStatsVisible = false"
     ></editor-engine-stats>
+  }
+
+  @if (isInspectorFloating && !isFullScreen) {
+    <editor-inpector
+      [floating]="true"
+      [targetEntity]="inspectorSelectedEntity"
+    ></editor-inpector>
   }
 
   @if (toastMessage) {

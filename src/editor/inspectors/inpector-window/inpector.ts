@@ -1,36 +1,43 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { MovableDirective } from '@editor/directives/moveable.directive';
 import { EditorService } from '@editor/services/editor.service';
+import { EditorSettingsService } from '@editor/services/editor.settings';
 import { SceneEntity } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
 import { InspectorHeader } from '../../components/inspector-components/inspector-header/inspector-header';
 import { EntityInspector } from '../entity-inspector/entity-inspector';
 
+/** Where a floating Inspector opens: against the right edge, below the top bar. */
+const FLOAT_WIDTH = 340;
+const FLOAT_MARGIN = 16;
+const FLOAT_TOP = 56;
+
 @Component({
   selector: 'editor-inpector',
   templateUrl: './inpector.html',
   styleUrl: './inpector.scss',
-  imports: [
-    CommonModule,
-    InspectorHeader,
-    Icon,
-    EntityInspector,
-  ],
+  imports: [CommonModule, InspectorHeader, Icon, EntityInspector, MovableDirective],
 })
 export class EditorInpector {
-  objectsToshow: { key: string; type: string; property: any }[] = [];
-
   @Input() targetEntity!: SceneEntity;
+  /** Docked in the right panel (false) or a movable, resizable window (true). */
+  @Input() floating = false;
 
-  entity?: SceneEntity | null;
+  readonly floatX = Math.max(0, window.innerWidth - FLOAT_WIDTH - FLOAT_MARGIN);
+  readonly floatY = FLOAT_TOP;
 
-  constructor(private editorService: EditorService) {}
+  constructor(
+    private editorService: EditorService,
+    private editorSettings: EditorSettingsService,
+  ) {}
 
-  onClose() {
-    this.entity = null;
-
-    this.editorService.onEditorSaveStateRequest.emit(true);
-    this.editorService.requestCanvasResize();
-    this.editorService.onSceneUpdated.emit(this.editorService.scene);
+  toggleFloating() {
+    const workspace = this.editorSettings.settings.workspace;
+    workspace.inspectorFloating = !workspace.inspectorFloating;
+    // Docking back needs the right panel, even if it was hidden.
+    if (!workspace.inspectorFloating) workspace.showRightpanel = true;
+    this.editorSettings.saveSettings();
+    setTimeout(() => this.editorService.requestCanvasResize(), 30);
   }
 }

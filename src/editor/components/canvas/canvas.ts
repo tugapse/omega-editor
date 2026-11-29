@@ -26,12 +26,18 @@ import {
 import { fromEvent, Subject } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
 import { Icon } from "src/app/components/icon/icon";
+import { GpuTimer } from "./gpu-timer";
+import { FrameStatsService } from "@editor/services/frame-stats.service";
 
 export interface EngineStats {
   fps: number;
   frameTimeMs: number;
   updateTimeMs: number;
   renderTimeMs: number;
+  /** The editor's own work each frame: grid, gizmos, picking, terrain tools. */
+  editorTimeMs: number;
+  /** What the GPU spent on a frame (timer queries); null where the browser has none. */
+  gpuTimeMs: number | null;
   browserTimeMs: number;
 }
 
@@ -60,8 +66,12 @@ export class Canvas implements OnDestroy, AfterViewInit {
   private accumulatedFrameTime = 0;
   private accumulatedUpdateTime = 0;
   private accumulatedRenderTime = 0;
+  private accumulatedEditorTime = 0;
+  private gpuTimer: GpuTimer | null = null;
 
   private lastRafEndTime = 0;
+  /** When the last frame was drawn (for the frame-time graph). */
+  private lastFrameStamp = 0;
   private accumulatedBrowserTime = 0;
   private rafCount = 0;
 
@@ -81,6 +91,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
     private editorSettings: EditorSettingsService,
     private ngZone: NgZone,
     private renderer: Renderer2,
+    private frameStats: FrameStatsService,
   ) {
     this.editorService.onCanvasRequestResize
       .pipe(takeUntil(this.destroy$))
@@ -104,11 +115,21 @@ export class Canvas implements OnDestroy, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.initWebGL();
-    try {
-      this.editorService.gameEngine?.initialize(this.canvasElement);
-    } catch (error) {
-      console.error("Error initializing engine:", error);
-    }
+    // The engine's mouse and key listeners only note the input for the next
+    // frame: outside Angular's zone, so moving the mouse over the viewport does
+    // not run change detection for the whole app on every event (a mouse can
+    // send hundreds a second). tickAngularAfterInput does it at a gentler pace.
+    this.ngZone.runOutsideAngular(() => {
+      try {
+        this.editorService.gameEngine?.initialize(this.canvasElement);
+      } catch (error) {
+        console.error("Error initializing engine:", error);
+      }
+      const note = () => { this.lastInputTime = performance.now(); };
+      for (const type of ["mousemove", "mousedown", "mouseup", "wheel", "keydown", "keyup", "pointerdown", "pointerup"]) {
+        fromEvent(this.canvasElement, type).pipe(takeUntil(this.destroy$)).subscribe(note);
+      }
+    });
     this.setupWindowEvents();
 
     this.ngZone.runOutsideAngular(() => {
@@ -133,6 +154,13 @@ export class Canvas implements OnDestroy, AfterViewInit {
     );
   }
 
+  /** At most this often (ms) while the mouse moves over the viewport. */
+  private static readonly ANGULAR_TICK_MS = 50;
+  /** And for this long (ms) after the last event. */
+  private static readonly ANGULAR_TICK_AFTER_MS = 400;
+  private lastInputTime = -Infinity;
+  private lastAngularTick = 0;
+
   public render(timestamp: number): void {
     this.trackBrowserOverhead();
 
@@ -156,14 +184,22 @@ export class Canvas implements OnDestroy, AfterViewInit {
     const currentUpdateTime = performance.now() - updateStart;
 
     const timeSinceLastDraw = timestamp - this.lastDrawTime;
+    const editorStart = performance.now();
     this.editorService.onUpdateFrame.next(delta);
+    let editorTime = performance.now() - editorStart;
 
     if (timeSinceLastDraw >= this.frameInterval) {
       this.lastDrawTime = timestamp - (timeSinceLastDraw % this.frameInterval);
-      const currentRenderTime = this.executeRenderPass();
+      const { render: currentRenderTime, editor } = this.executeRenderPass();
+      editorTime += editor;
+      // A hidden tab or a breakpoint leaves a gap that is not a frame.
+      const gap = timestamp - this.lastFrameStamp;
+      if (this.lastFrameStamp && gap < 1000) this.frameStats.push(gap);
+      this.lastFrameStamp = timestamp;
 
       this.frameCount++;
-      this.accumulatedFrameTime += currentUpdateTime + currentRenderTime;
+      this.accumulatedEditorTime += editorTime;
+      this.accumulatedFrameTime += currentUpdateTime + currentRenderTime + editorTime;
       this.accumulatedUpdateTime += currentUpdateTime;
       this.accumulatedRenderTime += currentRenderTime;
     }
@@ -172,7 +208,22 @@ export class Canvas implements OnDestroy, AfterViewInit {
       this.emitAndResetStats(timestamp);
     }
 
+    this.tickAngularAfterInput();
     this.loopNextFrame();
+  }
+
+  /**
+   * After input over the viewport, runs change detection once the frame has
+   * handled it (a selection, a drag), at most every ANGULAR_TICK_MS and for a
+   * while after the last event, so results that land a frame or two later
+   * (an asynchronous pick, the end of a drag) show too.
+   */
+  private tickAngularAfterInput(): void {
+    const now = performance.now();
+    if (now - this.lastInputTime > Canvas.ANGULAR_TICK_AFTER_MS) return;
+    if (now - this.lastAngularTick < Canvas.ANGULAR_TICK_MS) return;
+    this.lastAngularTick = now;
+    this.ngZone.run(() => {});
   }
 
   private trackBrowserOverhead(): void {
@@ -183,9 +234,13 @@ export class Canvas implements OnDestroy, AfterViewInit {
     this.rafCount++;
   }
 
-  private executeRenderPass(): number {
-    let renderTime = 0;
+  /** Draws the scene, then the editor on top; the CPU time of each (ms). */
+  private executeRenderPass(): { render: number; editor: number } {
+    let renderTime = 0, editorTime = 0;
     if (this.gl && this.canvasElement) {
+      this.gpuTimer ??= new GpuTimer(this.gl);
+      this.gpuTimer.poll();
+      this.gpuTimer.begin();
       const renderStart = performance.now();
       const color =
         this.editorSettings.settings.viewportClearColor ||
@@ -199,17 +254,20 @@ export class Canvas implements OnDestroy, AfterViewInit {
       }
 
       renderTime = performance.now() - renderStart;
+      const editorStart = performance.now();
       this.editorService.onRenderFrame.next(this.gl);
+      editorTime = performance.now() - editorStart;
+      this.gpuTimer.end();
     }
-    return renderTime;
+    return { render: renderTime, editor: editorTime };
   }
 
   private emitAndResetStats(timestamp: number): void {
     const fpsElapsed = timestamp - this.lastFpsUpdateTime;
     const actualFps = Math.round((this.frameCount / fpsElapsed) * 1000);
 
-    this.ngZone.run(() =>
-      this.stats.emit({
+    this.ngZone.run(() => {
+      const stats: EngineStats = {
         fps: actualFps,
         frameTimeMs: Number(
           (this.accumulatedFrameTime / this.frameCount).toFixed(2),
@@ -220,16 +278,23 @@ export class Canvas implements OnDestroy, AfterViewInit {
         renderTimeMs: Number(
           (this.accumulatedRenderTime / this.frameCount).toFixed(2),
         ),
+        editorTimeMs: Number(
+          (this.accumulatedEditorTime / this.frameCount).toFixed(2),
+        ),
+        gpuTimeMs: this.gpuTimer?.supported ? this.gpuTimer.takeAverage() : null,
         browserTimeMs: Number(
           (this.accumulatedBrowserTime / this.rafCount).toFixed(2),
         ),
-      }),
-    );
+      };
+      this.stats.emit(stats);
+      this.frameStats.latest.set(stats);
+    });
 
     this.frameCount = 0;
     this.accumulatedFrameTime = 0;
     this.accumulatedUpdateTime = 0;
     this.accumulatedRenderTime = 0;
+    this.accumulatedEditorTime = 0;
     this.rafCount = 0;
     this.accumulatedBrowserTime = 0;
     this.lastFpsUpdateTime = timestamp;

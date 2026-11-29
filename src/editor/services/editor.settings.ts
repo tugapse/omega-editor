@@ -27,6 +27,12 @@ export class EditorSettingsService {
     );
   }
 
+  /** Saves the settings and tells everyone who follows them. */
+  public apply() {
+    this.saveSettings();
+    this.onSettingsChanged.next(this._settings);
+  }
+
   public saveSettings() {
     localStorage.setItem(
       this.storageKey,

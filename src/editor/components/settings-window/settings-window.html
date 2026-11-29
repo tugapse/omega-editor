@@ -1,0 +1,61 @@
+<div class="settings">
+  <nav>
+    @for (s of sections; track s.id) {
+      <button [class.on]="section === s.id" (click)="section = s.id">
+        <i [class]="'fa-solid ' + s.icon"></i>{{ s.label }}
+      </button>
+    }
+    <button class="link" (click)="openEngineQuality()" title="Resolution, shadows, terrain and vegetation detail, with live frame times">
+      <i class="fa-solid fa-gauge-high"></i>Engine Quality…
+    </button>
+  </nav>
+
+  <section class="page">
+    @if (section === 'viewportCamera') {
+      <header>
+        <h3>Viewport Camera</h3>
+        <button class="reset" (click)="resetCamera()" title="Back to the defaults">Reset</button>
+      </header>
+      <p class="intro">The editor's camera, not the scene's. Changes apply right away and are remembered in this browser.</p>
+
+      <h4>Lens</h4>
+      <ng-container *ngTemplateOutlet="fields; context: { $implicit: lensFields }"></ng-container>
+
+      <h4>Movement</h4>
+      <ng-container *ngTemplateOutlet="fields; context: { $implicit: moveFields }"></ng-container>
+
+      <h4>Mouse</h4>
+      <label class="field">
+        <span class="label">Look around<small>Hold to turn the camera.</small></span>
+        <select [value]="camera.lookButton" (change)="setButton('lookButton', $event)">
+          @for (b of buttons; track b.value) {
+            <option [value]="b.value" [selected]="camera.lookButton === b.value">{{ b.label }} button</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">Pan<small>Hold to slide the camera sideways and up.</small></span>
+        <select [value]="camera.panButton" (change)="setButton('panButton', $event)">
+          @for (b of buttons; track b.value) {
+            <option [value]="b.value" [selected]="camera.panButton === b.value">{{ b.label }} button</option>
+          }
+        </select>
+      </label>
+      @if (camera.lookButton === 0 || camera.panButton === 0) {
+        <p class="warn">The left button also selects entities and drives the gizmo.</p>
+      }
+    }
+
+  </section>
+</div>
+
+<ng-template #fields let-list>
+  @for (f of list; track f.key) {
+    <label class="field">
+      <span class="label">{{ f.label }}<small>{{ f.hint }}</small></span>
+      <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="value(f)" (input)="setNumber(f, $event)" />
+      <input type="number" [min]="f.min" [max]="f.max" [step]="f.step" [value]="value(f)" (change)="setNumber(f, $event)" />
+      <span class="unit">{{ f.unit }}</span>
+    </label>
+  }
+</ng-template>

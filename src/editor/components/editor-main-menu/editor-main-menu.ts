@@ -2,10 +2,16 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MenuItem, MenuItemComponent } from '../menu-item/menu-item';
 import { WindowService } from '@editor/services/window.service';
 import { SoundMixerComponent } from '../sound-mixer/sound-mixer';
+import { SettingsWindow } from '../settings-window/settings-window';
+import { openEngineQualityWindow } from '../engine-quality-window/engine-quality-window';
 import { AssetsExplorerComponent } from '../asset-explorer/assets-explorer.component';
 import { EditorSettingsService } from '@editor/services/editor.settings';
 import { CodeWorkspaceComponent } from '../../../code-editor/editor/code-editor.component';
 import { EditorStateService } from '@editor/services/editor-state.service';
+import { EditorService } from '@editor/services/editor.service';
+
+/** Menu items that change the workspace layout (saved, and the canvas resized). */
+const PANEL_ITEMS = ['leftSidebar', 'rightSidebar', 'footer', 'inspectorFloating'];
 
 @Component({
   selector: 'editor-main-menu',
@@ -24,12 +30,17 @@ export class EditorMainMenu {
     private readonly windowService: WindowService,
     private editorSettings: EditorSettingsService,
     private editorStateService: EditorStateService,
+    private editorService: EditorService,
   ) {
     this.createMenuItems();
   }
 
   createMenuItems() {
-    this.displayItems.push({ id: 'edit', label: 'Edit' });
+    this.displayItems.push({
+      id: 'edit',
+      label: 'Edit',
+      items: [{ id: 'settings', label: 'Settings…' }],
+    });
     this.displayItems.push({
       id: 'view',
       label: 'View',
@@ -41,6 +52,8 @@ export class EditorMainMenu {
             { id: 'mixer', label: 'Sound Mixer' },
             { id: 'assetExplorer', label: 'Asset Explorer' },
             { id: 'codeEditor', label: 'Code Editor' },
+            { id: 'engineStats', label: 'Engine Stats' },
+            { id: 'engineQuality', label: 'Engine Quality' },
           ],
         },
         {
@@ -50,6 +63,7 @@ export class EditorMainMenu {
             { id: 'leftSidebar', label: 'Left Sidebar' },
             { id: 'rightSidebar', label: 'Right Sidebar' },
             { id: 'footer', label: 'Footer' },
+            { id: 'inspectorFloating', label: 'Inspector as Window' },
           ],
         },
       ],
@@ -74,6 +88,12 @@ export class EditorMainMenu {
           !this.editorSettings.settings.workspace.showFooter;
 
         break;
+      case 'inspectorFloating':
+        this.editorSettings.settings.workspace.inspectorFloating =
+          !this.editorSettings.settings.workspace.inspectorFloating;
+        if (!this.editorSettings.settings.workspace.inspectorFloating)
+          this.editorSettings.settings.workspace.showRightpanel = true;
+        break;
       case 'mixer':
         this.windowService.open({
           component: SoundMixerComponent,
@@ -90,12 +110,33 @@ export class EditorMainMenu {
           footer: '',
         });
         break;
+      case 'engineStats':
+        this.editorSettings.settings.viewport.isEngineStatsVisible =
+          !this.editorSettings.settings.viewport.isEngineStatsVisible;
+        this.editorSettings.saveSettings();
+        break;
+      case 'settings':
+        this.windowService.openOnce({
+          component: SettingsWindow,
+          title: 'Settings',
+          iconName: 'fa-gear',
+          footer: '',
+        });
+        break;
+      case 'engineQuality':
+        openEngineQualityWindow(this.windowService);
+        break;
       case 'codeEditor':
         this.editorStateService.centralView.set('code');
         break;
 
       default:
         break;
+    }
+
+    if (PANEL_ITEMS.includes(menuItem.id)) {
+      this.editorSettings.saveSettings();
+      setTimeout(() => this.editorService.requestCanvasResize(), 30);
     }
   }
 }
