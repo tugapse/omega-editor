@@ -367,7 +367,12 @@ export class TerrainInspector implements OnInit, OnDestroy {
     if (!entity) return;
     const had = this.trees;
     if (had) entity.removeBehaviour(had);
-    else entity.addBehaviour(new TerrainVegetationBehaviour(this.terrain.gl));
+    else {
+      // New trees grow only where they are painted; Auto-fill grows them over the layers.
+      const t = new TerrainVegetationBehaviour(this.terrain.gl);
+      t.autoFill = false;
+      entity.addBehaviour(t);
+    }
     this.editorService.onSceneUpdated.emit(this.editorService.scene);
   }
 
@@ -384,9 +389,20 @@ export class TerrainInspector implements OnInit, OnDestroy {
     else {
       const g = new TerrainGrassBehaviour(this.terrain.gl);
       g.kinds = [structuredClone(GRASS_PRESETS[0])];
+      g.autoFill = false;
       entity.addBehaviour(g);
     }
     this.editorService.onSceneUpdated.emit(this.editorService.scene);
+  }
+
+  /** Whether trees or grass also grow over the layers by themselves, besides where they are painted. */
+  autoFillOn(channel: PlantChannel): boolean {
+    return (channel === 'trees' ? this.trees : this.grass)?.autoFill ?? false;
+  }
+
+  toggleAutoFill(channel: PlantChannel): void {
+    const b = channel === 'trees' ? this.trees : this.grass;
+    if (b) b.autoFill = !b.autoFill;
   }
 
   /** Turns the plant brush on for trees or grass in a mode (or off, pressed again). */

@@ -185,7 +185,6 @@
       <label class="row">Woods <input type="range" min="0" max="300" step="10" [value]="t.woods" (input)="setTrees('woods', $event)"><span>{{ t.woods }} m</span></label>
       <label class="row">In the open <input type="range" min="0" max="1" step="0.05" [value]="t.open" (input)="setTrees('open', $event)"><span>{{ (t.open * 100).toFixed(0) }}%</span></label>
       <label class="row">Seed <input type="number" [value]="t.seed" (change)="setTrees('seed', $event)"></label>
-      <p class="hint">They grow where the grass layer covers the ground (by the rules or the painting), and wherever you draw them.</p>
       <ng-container *ngTemplateOutlet="plantBrush; context: { $implicit: 'trees' }"></ng-container>
     }
     <hr>
@@ -288,6 +287,14 @@
 
 <ng-template #plantBrush let-channel>
   <div class="plant-brush">
+    <button class="auto-fill" [class.on]="autoFillOn(channel)" (click)="toggleAutoFill(channel)"
+      [title]="autoFillOn(channel) ? 'Back to only where you paint' : 'Also grow ' + channel + ' over the whole terrain, by its layers'">
+      ✨ Auto-fill {{ autoFillOn(channel) ? 'on' : 'off' }}
+    </button>
+    <p class="hint">
+      @if (autoFillOn(channel)) { {{ channel === 'trees' ? 'Trees grow' : 'Grass grows' }} where the layers suit, and where you draw; Erase takes it away. }
+      @else { {{ channel === 'trees' ? 'Trees grow' : 'Grass grows' }} only where you draw. }
+    </p>
     <div class="modes">
       @for (m of plantModes; track m.id) {
         <button [class.on]="plantBrushOn(channel, m.id)" (click)="setPlantBrush(channel, m.id)" [title]="m.hint"><span class="i">{{ m.icon }}</span> {{ m.label }}</button>
