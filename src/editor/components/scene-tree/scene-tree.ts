@@ -10,12 +10,21 @@ import {
   ObjectInstanciator,
   ClassMetadata,
   ClassType,
+  TerrainBehaviour,
 } from 'omega-game-engine';
 import { EditorService } from '@editor/services/editor.service';
 import { TreeNode } from './scene-node';
 import { TreeNodeComponent } from './tree-node/tree-node';
 import { AddBehaviourMenuComponent } from '../../components/add-behaviour-menu/add-behaviour-menu';
 import { PRIMITIVES, createPrimitiveEntity } from '@editor/scene/primitive-factory';
+import {
+  createTerrainEntity,
+  defaultHeightmapOptions,
+  heightmapGrid,
+  heightmapSources,
+  loadHeightmapFile,
+  pickHeightmapFile,
+} from '@editor/scene/terrain-factory';
 
 @Component({
   selector: 'app-scene-tree',
@@ -238,7 +247,8 @@ export class SceneTree {
    */
   private readonly builtInEntities: {
     metadata: ClassMetadata;
-    create: () => SceneEntity | Promise<SceneEntity>;
+    /** Null when the user gives up (e.g. cancels a file picker). */
+    create: () => SceneEntity | null | Promise<SceneEntity | null>;
   }[] = [
     {
       metadata: {
@@ -263,7 +273,42 @@ export class SceneTree {
           this.uniqueEntityName(primitive.name),
         ),
     })),
+    {
+      metadata: {
+        name: 'Terrain',
+        type: ClassType.Entity,
+        path: 'Terrain',
+        description: 'A terrain of one flat 128 m block, ready to sculpt, paint and grow in its inspector.',
+      },
+      create: () => createTerrainEntity(this.editorService.gl, this.uniqueEntityName('Terrain')),
+    },
+    {
+      metadata: {
+        name: 'Terrain from Heightmap',
+        type: ClassType.Entity,
+        path: 'Terrain',
+        description: 'Pick a greyscale image (PNG, JPG) or a 16-bit .r16 file: the terrain gets the blocks to fit it. Size and heights can be changed in its inspector.',
+      },
+      create: () => this.createTerrainFromHeightmap(),
+    },
   ];
+
+  /** Asks for a heightmap (the picker opens from the menu click) and builds a terrain from it. */
+  private async createTerrainFromHeightmap(): Promise<SceneEntity | null> {
+    const file = await pickHeightmapFile();
+    if (!file) return null;
+    try {
+      const loaded = await loadHeightmapFile(file);
+      const options = defaultHeightmapOptions(loaded);
+      const entity = createTerrainEntity(this.editorService.gl, this.uniqueEntityName('Terrain'), heightmapGrid(loaded, options));
+      const terrain = entity.getBehaviour(TerrainBehaviour);
+      if (terrain) heightmapSources.set(terrain, { loaded, options });
+      return entity;
+    } catch (err) {
+      console.error('[terrain] The heightmap could not be read.', err);
+      return null;
+    }
+  }
 
   /** "Empty Object", then "Empty Object (1)", "Empty Object (2)"... */
   private uniqueEntityName(base: string): string {
@@ -279,6 +324,8 @@ export class SceneTree {
     const builtIn = this.builtInEntities.find(
       (b) => b.metadata === entityMetadata,
     );
+    // The menu closes first: a built-in may wait for a file picker.
+    this.isAddEntityMenuOpen = false;
     const instance = builtIn
       ? await builtIn.create()
       : ObjectInstanciator.instanciateObjectFromJsonData<SceneEntity>(

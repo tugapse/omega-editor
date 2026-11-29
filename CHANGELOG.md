@@ -5,6 +5,15 @@
 ### Added
 
 - `npm run dev` (`scripts/dev.sh`): runs the editor and omega-api-php locally (API in docker, then `ng serve`); `prod` serves a production build on :8080, `stop` stops the API.
+- The Inspector can float as a window again: the button next to its close button (or View → Panels → Inspector as Window) switches between the right panel and a window you move by its header and resize from the corner. The choice is remembered.
+
+- The scene tree's "+" menu has **Terrain** (one flat block with its TerrainBehaviour) and **Terrain from Heightmap**: pick a greyscale image or a 16-bit .r16 file and the terrain gets the blocks to fit it (128 or 256 cells per block, about a pixel per vertex, at most 64 blocks).
+- Terrain inspector → Mapa de alturas: choose an image, set the width and the heights of black and white, then **Criar terreno** (new blocks sized to the image) or **Aplicar aos blocos atuais** (stretched over the blocks there are, as before). 8-bit images are smoothed so their steps don't show as terraces.
+
+### Fixed
+
+- The entity inspector made a new inspector for each behaviour instead of reusing one by position, so selecting another terrain no longer keeps the last one's tool, tab and form.
+- View → Panels: the right panel and the footer follow their own setting (both followed the left panel's), and the choice is saved.
 
 ### Changed
 

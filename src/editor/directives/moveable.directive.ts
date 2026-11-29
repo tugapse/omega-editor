@@ -49,6 +49,9 @@ export class MovableDirective implements OnInit, OnDestroy {
    */
   @Input() resizeHandleId?: string;
   @Input() showResize = true;
+  /** Starting position in px from the viewport's top-left; overrides the CSS transform. */
+  @Input() initialX?: number;
+  @Input() initialY?: number;
 
   private isDragging = signal(false);
   private startDragX = signal(0);
@@ -75,10 +78,8 @@ export class MovableDirective implements OnInit, OnDestroy {
    * and reads the initial transform state of the host element.
    */
   ngOnInit(): void {
+    // The handle may arrive later (e.g. from an ngTemplateOutlet); mousedown looks again.
     this.dragHandleElement = this.el.nativeElement.querySelector(`#${this.movableHandleId}`);
-    if (!this.dragHandleElement) {
-      console.error(`MovableDirective: Drag handle with ID "${this.movableHandleId}" not found. Dragging disabled.`);
-    }
 
     let foundResizeHandle = false;
     if (this.resizeHandleId) {
@@ -120,6 +121,17 @@ export class MovableDirective implements OnInit, OnDestroy {
       this.renderer.appendChild(this.el.nativeElement, newResizeHandle);
       this.resizeHandleElement = newResizeHandle;
       this.resizeHandleId = defaultResizeId;
+    }
+
+    if (this.initialX !== undefined || this.initialY !== undefined) {
+      this.translateX.set(this.initialX ?? 0);
+      this.translateY.set(this.initialY ?? 0);
+      this.renderer.setStyle(
+        this.el.nativeElement,
+        'transform',
+        `translate(${this.translateX()}px, ${this.translateY()}px)`,
+      );
+      return;
     }
 
     const computedStyle = window.getComputedStyle(this.el.nativeElement);
@@ -172,6 +184,9 @@ export class MovableDirective implements OnInit, OnDestroy {
   onMouseDown(event: MouseEvent): void {
     if (event.button !== 0) {
       return;
+    }
+    if (!this.dragHandleElement?.isConnected) {
+      this.dragHandleElement = this.el.nativeElement.querySelector(`#${this.movableHandleId}`);
     }
 
     const isClickOnResizeHandle = this.resizeHandleElement &&

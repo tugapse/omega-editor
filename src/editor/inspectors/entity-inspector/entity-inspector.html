@@ -68,7 +68,7 @@
     </div>
 
     @if (entity.behaviours.length > 0) {
-      @for (behaviour of entity.behaviours; track $index) {
+      @for (behaviour of entity.behaviours; track behaviour) {
         @if (isTerrain(behaviour)) {
           <editor-terrain-inspector [terrain]="$any(behaviour)"></editor-terrain-inspector>
         } @else if (isPhysics(behaviour)) {

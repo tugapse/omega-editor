@@ -5,12 +5,16 @@ import { EditorService } from '@editor/services/editor.service';
 import {
   BrushSettings, cachedGroundTexture, CaveDraftNode, CaveNodeKind, caveRoofOpens, draftToCave, emptyCaveDraft, exportHeightmap,
   generateRelief, GRASS_PRESETS, GrassKind, gridArea, GROUND_KINDS, GroundKind, heightField, heightmapToRaw, heightmapToRgba,
-  importHeightmap, makeLayer, MAX_TERRAIN_LAYERS, rawToHeightmap, removeCaveNode, rgbaToHeightmap, setCaveNodeKind, StampShape,
+  importHeightmap, makeLayer, MAX_TERRAIN_LAYERS, removeCaveNode, setCaveNodeKind, smoothHeightmap, StampShape,
   TerrainBehaviour, TerrainGrassBehaviour, TerrainLayer, TerrainVegetationBehaviour,
 } from 'omega-game-engine';
 import { Subscription } from 'rxjs';
 import { Icon } from 'src/app/components/icon/icon';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
+import {
+  defaultHeightmapOptions, heightmapGrid, HeightmapTerrainOptions, heightmapSources, LoadedHeightmap, loadHeightmapFile,
+  planHeightmapTerrain, rebuildTerrain,
+} from '@editor/scene/terrain-factory';
 
 type Tab = 'sculpt' | 'paint' | 'layers' | 'plants' | 'caves' | 'chunks';
 
@@ -82,6 +86,8 @@ export class TerrainInspector implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    const source = heightmapSources.get(this.terrain);
+    if (source) { this.heightmap = source.loaded; this.hmOptions = { ...source.options }; }
     this.sub = this.editorService.terrainHistoryChanged.subscribe(() => this.cdr.detectChanges());
   }
 
@@ -410,30 +416,66 @@ export class TerrainInspector implements OnInit, OnDestroy {
     if (map) this.download(new Blob([heightmapToRaw(map) as BlobPart]), `terreno-${map.width}x${map.height}.r16`);
   }
 
-  importFile(e: Event): void {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    (e.target as HTMLInputElement).value = '';
+  /** The heightmap chosen in the inspector, and how it becomes a terrain. */
+  heightmap?: LoadedHeightmap;
+  hmOptions: HeightmapTerrainOptions = { width: 512, minHeight: 0, maxHeight: 100, smooth: true };
+  hmError = '';
+
+  get hmPlan() {
+    return this.heightmap ? planHeightmapTerrain(this.heightmap.map, this.hmOptions) : null;
+  }
+
+  async loadHeightmap(e: Event): Promise<void> {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
     if (!file) return;
-    const apply = (map: ReturnType<typeof rawToHeightmap>) => {
-      this.terrain.beginStroke('heights');
-      for (const c of this.terrain.grid.all()) this.terrain.history.save(c);
-      importHeightmap(this.terrain.grid, map);
-      this.terrain.endStroke();
-    };
-    if (/\.(r16|raw)$/i.test(file.name)) {
-      void file.arrayBuffer().then((b) => apply(rawToHeightmap(new Uint8Array(b))));
-      return;
+    try {
+      this.heightmap = await loadHeightmapFile(file);
+      this.hmOptions = defaultHeightmapOptions(this.heightmap);
+      this.hmError = '';
+    } catch (err) {
+      this.heightmap = undefined;
+      this.hmError = 'Não foi possível ler o ficheiro.';
+      console.error('[terrain] The heightmap could not be read.', err);
     }
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = img.width; c.height = img.height;
-      const ctx = c.getContext('2d')!;
-      ctx.drawImage(img, 0, 0);
-      apply(rgbaToHeightmap(ctx.getImageData(0, 0, img.width, img.height).data, img.width, img.height));
-      URL.revokeObjectURL(img.src);
-    };
-    img.src = URL.createObjectURL(file);
+    this.cdr.detectChanges();
+  }
+
+  setHm(key: 'width' | 'minHeight' | 'maxHeight', e: Event): void {
+    this.hmOptions = { ...this.hmOptions, [key]: Number((e.target as HTMLInputElement).value) };
+  }
+
+  toggleHmSmooth(): void {
+    this.hmOptions = { ...this.hmOptions, smooth: !this.hmOptions.smooth };
+  }
+
+  /** New blocks sized to the image: replaces the ground, its caves and the undo history. */
+  createFromHeightmap(): void {
+    const loaded = this.heightmap;
+    if (!loaded) return;
+    this.confirmation.confirm({
+      title: 'Criar terreno',
+      message: 'Isto substitui todos os blocos (e as grutas) pelos da imagem. Não se pode anular.',
+      confirmText: 'Criar', cancelText: 'Cancelar',
+    }).subscribe((ok) => {
+      if (!ok) return;
+      const options = { ...this.hmOptions };
+      rebuildTerrain(this.terrain, heightmapGrid(loaded, options));
+      heightmapSources.set(this.terrain, { loaded, options });
+      this.editorService.onSceneUpdated.emit(this.editorService.scene);
+      this.cdr.detectChanges();
+    });
+  }
+
+  /** Stretches the image over the blocks there are, within the terrain's height range (one undo step). */
+  applyHeightmap(): void {
+    const loaded = this.heightmap;
+    if (!loaded) return;
+    this.terrain.beginStroke('heights');
+    for (const c of this.terrain.grid.all()) this.terrain.history.save(c);
+    importHeightmap(this.terrain.grid, this.hmOptions.smooth ? smoothHeightmap(loaded.map) : loaded.map);
+    this.terrain.endStroke();
   }
 
   private download(blob: Blob, name: string): void {

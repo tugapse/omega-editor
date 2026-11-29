@@ -6,6 +6,10 @@ import { AssetsExplorerComponent } from '../asset-explorer/assets-explorer.compo
 import { EditorSettingsService } from '@editor/services/editor.settings';
 import { CodeWorkspaceComponent } from '../../../code-editor/editor/code-editor.component';
 import { EditorStateService } from '@editor/services/editor-state.service';
+import { EditorService } from '@editor/services/editor.service';
+
+/** Menu items that change the workspace layout (saved, and the canvas resized). */
+const PANEL_ITEMS = ['leftSidebar', 'rightSidebar', 'footer', 'inspectorFloating'];
 
 @Component({
   selector: 'editor-main-menu',
@@ -24,6 +28,7 @@ export class EditorMainMenu {
     private readonly windowService: WindowService,
     private editorSettings: EditorSettingsService,
     private editorStateService: EditorStateService,
+    private editorService: EditorService,
   ) {
     this.createMenuItems();
   }
@@ -50,6 +55,7 @@ export class EditorMainMenu {
             { id: 'leftSidebar', label: 'Left Sidebar' },
             { id: 'rightSidebar', label: 'Right Sidebar' },
             { id: 'footer', label: 'Footer' },
+            { id: 'inspectorFloating', label: 'Inspector as Window' },
           ],
         },
       ],
@@ -74,6 +80,12 @@ export class EditorMainMenu {
           !this.editorSettings.settings.workspace.showFooter;
 
         break;
+      case 'inspectorFloating':
+        this.editorSettings.settings.workspace.inspectorFloating =
+          !this.editorSettings.settings.workspace.inspectorFloating;
+        if (!this.editorSettings.settings.workspace.inspectorFloating)
+          this.editorSettings.settings.workspace.showRightpanel = true;
+        break;
       case 'mixer':
         this.windowService.open({
           component: SoundMixerComponent,
@@ -96,6 +108,11 @@ export class EditorMainMenu {
 
       default:
         break;
+    }
+
+    if (PANEL_ITEMS.includes(menuItem.id)) {
+      this.editorSettings.saveSettings();
+      setTimeout(() => this.editorService.requestCanvasResize(), 30);
     }
   }
 }

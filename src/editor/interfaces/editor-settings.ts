@@ -13,8 +13,10 @@ export class EditorSettings extends JsonSerializable {
 
   public workspace = {
     showLeftpanel: true,
-    showRightpanel: false,
-    showFooter: false,
+    showRightpanel: true,
+    showFooter: true,
+    /** The Inspector floats as a window instead of filling the right panel. */
+    inspectorFloating: false,
   };
   public viewport = {
     isEngineStatsVisible: false,

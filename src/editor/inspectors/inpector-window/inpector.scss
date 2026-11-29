@@ -14,6 +14,23 @@
     overflow-y: auto;
   }
 
+  // Undocked: a window over the viewport, moved by its header.
+  .inspector.floating {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    width: 340px;
+    height: 80vh;
+    min-width: 200px;
+    border: var(--editor-panel-border);
+    box-shadow: var(--editor-panel-box-shadow);
+  }
+
+  .inspector.floating #resize-handle {
+    cursor: se-resize;
+  }
+
   .inspector .footer {
     display: flex;
     position: sticky;

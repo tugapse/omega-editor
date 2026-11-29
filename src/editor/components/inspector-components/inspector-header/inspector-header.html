@@ -12,6 +12,9 @@
     <!-- <app-icon class="icon" iconName="fa-close" (click)="entity=null"></app-icon>
     <app-icon class="view-icon" [iconName]="entity.active ? 'fas fa-toggle-on' : 'fas fa-toggle-off'"
       (click)="entity.active = !entity.active"></app-icon> -->
+    <app-icon class="icon" [title]="floating ? 'Dock in the right panel' : 'Open as a window'"
+      [iconName]="floating ? 'fa-table-columns' : 'fa-window-restore'"
+      (click)="toggleFloating.emit()" (mousedown)="$event.stopPropagation()"></app-icon>
     <app-icon title="Close inspector" class="icon" iconName="fa-close" (click)="onClose()"></app-icon>
   </div>
 </div>

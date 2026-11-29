@@ -99,10 +99,13 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     return this.editorSettings.settings.workspace.showLeftpanel;
   }
   public get isRightVisible() {
-    return this.editorSettings.settings.workspace.showLeftpanel;
+    return this.editorSettings.settings.workspace.showRightpanel;
   }
   public get isFooterVisible() {
-    return this.editorSettings.settings.workspace.showLeftpanel;
+    return this.editorSettings.settings.workspace.showFooter;
+  }
+  public get isInspectorFloating() {
+    return !!this.editorSettings.settings.workspace.inspectorFloating;
   }
 
   public get isEngineStatsVisible() {
