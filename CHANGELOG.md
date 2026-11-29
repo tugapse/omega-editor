@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-11-29)
 
 Requires omega-game-engine 6.5.0 (for physics). The plan and decisions are in `plans/physics.md`.
 
