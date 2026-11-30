@@ -17,7 +17,7 @@ export class WorkspaceComponent {
 
   leftWidth = 250;
   rightWidth = 340;
-  footerHeight = 200;
+  footerHeight = 240;
 
   private resizing: 'left' | 'right' | 'footer' | null = null;
 

@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Asset Explorer, redone.** It docks in the bottom panel as an **Assets** tab next to the Console (View → Asset Explorer), and pops out into a window and back.
+  - Folder tree (folders only, the project's name at the root), breadcrumb, Up (Backspace), search over the whole project (Ctrl+F), tiles with **image thumbnails** or a sortable **list** (name, type, size, modified).
+  - One rule per gesture: click selects (Ctrl/Shift for several), double-click or Enter opens: folders, **scenes** (in the editor, after a warning about unsaved changes), **scripts** (in the code editor, on that file), **models** (placed in the scene), **images** (preview).
+  - Right-click on a file: Open, Show in folder, Rename (F2), Duplicate (Ctrl+D), Download, Copy reference (`asset://id`), Where is it used?, Move to trash (Del). On empty space and on folders: New folder / scene / script, Upload here, Refresh.
+  - **Inline rename** that keeps the extension; name checks before saving; a clash keeps you editing.
+  - **New** menu: empty folders, scenes (in Scenes at the root) and behaviour scripts (always under Scripts/; renaming a new script renames its class).
+  - **Drag and drop**: files onto folders (tiles, tree, breadcrumb) to move them, files from the desktop to upload, models onto the viewport.
+  - **Upload dialog**: files go to the folder you are in (at the root, optionally sorted into Textures/Models/Audio… by type), the type comes from the extension, a name in use asks Keep both / Replace / Skip (also for all), progress per file, failures listed and retried while the rest goes through.
+  - **Trash**: deleting moves files to the trash (with a warning listing the scenes that still use them); restore or delete for good, empty the trash.
+  - Details bar: type, size, date, path and how many files use the selection; files missing on the server are marked.
+- The editor shows an error with "Back to the project" when a scene cannot be opened (missing file, invalid JSON) instead of loading forever.
+
+### Fixed
+
+- Uploads ignored the folder you were in (they went to `/<Type>/name`).
+- Renaming a folder or deleting it failed silently; renaming a file could drop its extension.
+- The bottom of the side panels and the footer were hidden under the window edge (the workspace was 100vh tall below the top bar).
+
+### Removed
+
+- The unused "create" menu of the old explorer (it made `.mat`/`.tex`/`.ent` files the engine does not read) and the empty `AssetsManager`.
+
+### Needs
+
+- omega-api-php with the asset trash, folders, usages and conflict modes (its next release).
+
 ## 0.8.0 (2026-11-30)
 
 ### Added

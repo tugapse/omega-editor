@@ -17,7 +17,14 @@
       <app-scene-tree [targetScene]="scene"></app-scene-tree>
     </div>
 
-    <div class="container" main>
+    <div class="container" main (dragover)="onViewportDragOver($event)" (drop)="onViewportDrop($event)">
+      @if (loadError) {
+        <div class="load-error">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <p>{{ loadError }}</p>
+          <button (click)="goHome()">Back to the project</button>
+        </div>
+      }
       <editor-canvas
         tabindex="0"
         class="canvas"
@@ -30,8 +37,8 @@
       <editor-inpector [targetEntity]="inspectorSelectedEntity"></editor-inpector>
     </div>
 
-    <div footer>
-      <editor-problems-panel></editor-problems-panel>
+    <div footer class="footer-host">
+      <editor-footer-panel></editor-footer-panel>
     </div>
   </workspace>
 

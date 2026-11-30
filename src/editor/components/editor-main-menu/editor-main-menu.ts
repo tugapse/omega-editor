@@ -4,7 +4,7 @@ import { WindowService } from '@editor/services/window.service';
 import { SoundMixerComponent } from '../sound-mixer/sound-mixer';
 import { SettingsWindow } from '../settings-window/settings-window';
 import { openEngineQualityWindow } from '../engine-quality-window/engine-quality-window';
-import { AssetsExplorerComponent } from '../asset-explorer/assets-explorer.component';
+import { showDockedAssetExplorer } from '../asset-explorer/assets-explorer.component';
 import { EditorSettingsService } from '@editor/services/editor.settings';
 import { CodeWorkspaceComponent } from '../../../code-editor/editor/code-editor.component';
 import { EditorStateService } from '@editor/services/editor-state.service';
@@ -104,12 +104,8 @@ export class EditorMainMenu {
         });
         break;
       case 'assetExplorer':
-        this.windowService.open({
-          component: AssetsExplorerComponent,
-          title: 'Asset Explorer',
-          iconName: 'fa-folder',
-          footer: '',
-        });
+        // Docked in the bottom panel; its toolbar can pop it out into a window.
+        showDockedAssetExplorer(this.editorSettings, this.windowService, this.editorService, this.editorStateService);
         break;
       case 'engineStats':
         this.editorSettings.settings.viewport.isEngineStatsVisible =

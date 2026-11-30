@@ -8,7 +8,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  // Above editor windows and the upload dialog.
+  z-index: 10000;
 }
 
 .modal-container {
@@ -38,6 +39,10 @@
   padding: 16px;
   // font-size: 0.95em;
   line-height: 1.5;
+  // Messages may list items on separate lines.
+  white-space: pre-line;
+  max-height: 60vh;
+  overflow-y: auto;
 
   p {
     margin: 0;
