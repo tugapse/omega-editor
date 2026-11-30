@@ -18,6 +18,14 @@
     </div>
 
     <div class="container" main (dragover)="onViewportDragOver($event)" (drop)="onViewportDrop($event)">
+      @if (editingPrefab) {
+        <div class="prefab-banner">
+          <i class="fa-solid fa-cubes"></i>
+          <span>Editing prefab <b>{{ editingPrefab.name }}</b></span>
+          <button (click)="saveSceneToApi()" title="Ctrl+S">Save</button>
+          <button class="secondary" (click)="leavePrefabMode()">Back to scene</button>
+        </div>
+      }
       @if (loadError) {
         <div class="load-error">
           <i class="fa-solid fa-triangle-exclamation"></i>

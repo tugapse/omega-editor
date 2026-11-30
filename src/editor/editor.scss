@@ -94,3 +94,39 @@
 .inspector-dock {
   height: 100%;
 }
+
+.prefab-banner {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--editor-panel-color);
+  background: var(--editor-panel-background);
+  border: 1px solid var(--editor-panel-H-color);
+  box-shadow: var(--editor-modal-shadow, 0 4px 12px rgba(0, 0, 0, 0.4));
+
+  i {
+    color: var(--editor-panel-H-color);
+  }
+
+  button {
+    font: inherit;
+    padding: 3px 10px;
+    cursor: pointer;
+    border: none;
+    color: #0f111a;
+    background: var(--editor-panel-H-color);
+
+    &.secondary {
+      color: var(--editor-panel-color);
+      background: var(--editor-panel-text-input-background);
+      border: var(--editor-panel-text-input-border);
+    }
+  }
+}

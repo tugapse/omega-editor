@@ -179,6 +179,7 @@ export class AssetsExplorerComponent implements OnDestroy {
     }
     switch (entry.type) {
       case 'scene':
+      case 'prefab':
         await this.svc.openScene(entry);
         return;
       case 'code':
@@ -380,6 +381,7 @@ export class AssetsExplorerComponent implements OnDestroy {
     const anyLocked = targets.some((t) => this.svc.isLocked(t));
     const actions: MenuAction[] = [];
     if (single) actions.push({ id: 'open', label: this.openLabel(single), icon: 'fa-arrow-up-right-from-square', shortcut: 'Enter' });
+    if (file && file.type === 'prefab') actions.push({ id: 'place', label: 'Add to scene', icon: 'fa-plus' });
     if (single && this.svc.searching()) actions.push({ id: 'reveal', label: 'Show in folder', icon: 'fa-folder-open' });
     if (single?.kind === 'folder') {
       actions.push({ id: 'uploadHere', label: 'Upload here…', icon: 'fa-upload' });
@@ -401,6 +403,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   private openLabel(entry: AssetEntry): string {
     if (entry.kind === 'folder') return 'Open';
     if (entry.type === 'scene') return 'Open scene';
+    if (entry.type === 'prefab') return 'Open prefab (edit)';
     if (entry.type === 'code') return 'Open in code editor';
     if (entry.type === 'image') return 'Preview';
     if (isPlaceable(entry)) return 'Add to scene';
@@ -415,6 +418,9 @@ export class AssetsExplorerComponent implements OnDestroy {
     switch (id) {
       case 'open':
         if (first) await this.open(first);
+        break;
+      case 'place':
+        if (first?.kind === 'file') await this.placeInScene(first);
         break;
       case 'reveal':
         if (first) {

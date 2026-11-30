@@ -1,7 +1,9 @@
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
+import { PrefabLinkService } from '@editor/components/asset-explorer/prefab-link.service';
+import { prefabInstanceRoot } from 'omega-game-engine';
 import { FileEntry } from '@editor/components/asset-explorer/asset-paths';
 import { EditorStateService } from '@editor/services/editor-state.service';
-import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 
 import { CommonModule } from '@angular/common';
@@ -73,17 +75,56 @@ export class EntityInspector extends ObjectInspector {
     'scene',
     'gl',
     'prefabUri',
+    'prefabIds',
+    'prefabOverrides',
+    'prefabHash',
   ];
   private explorer = inject(AssetsExplorerService);
   private editorState = inject(EditorStateService);
 
-  /** The prefab this entity was placed from (its file in the explorer), or null. */
+  private links = inject(PrefabLinkService);
+  private cdrPrefab = inject(ChangeDetectorRef);
+  /** Overrides of the selected instance (null: not counted yet or prefab unreadable). */
+  prefabOverrideCount: number | null = null;
+  prefabBusy = false;
+  private countedFor: SceneEntity | null = null;
+
+  /** The linked instance the entity is part of (itself or an ancestor), or null. */
+  get instanceRoot(): SceneEntity | null {
+    return this.entity ? prefabInstanceRoot(this.entity) : null;
+  }
+
+  /** The root of the prefab copy shown in the Prefab line: a linked instance, or an unlinked copy's root. */
+  get prefabRoot(): SceneEntity | null {
+    return this.instanceRoot ?? (this.entity?.prefabUri ? this.entity : null);
+  }
+
+  get isLinked(): boolean {
+    return !!this.instanceRoot;
+  }
+
+  /** The prefab's file in the explorer, or null. */
   get prefabFile(): FileEntry | null {
-    const id = this.entity?.prefabUri?.startsWith('asset://') ? this.entity.prefabUri.slice(8) : null;
+    const uri = this.prefabRoot?.prefabUri;
+    const id = uri?.startsWith('asset://') ? uri.slice(8) : null;
     return id ? (this.explorer.findFile(id) ?? null) : null;
   }
 
-  /** Shows the entity's prefab in the Asset Explorer (docked tab). */
+  /** Counts the overrides once per selected instance. */
+  countOverrides(): void {
+    const root = this.instanceRoot;
+    if (root === this.countedFor) return;
+    this.countedFor = root;
+    this.prefabOverrideCount = null;
+    if (!root) return;
+    this.links.overrideCount(root).then((n) => {
+      if (this.countedFor !== root) return;
+      this.prefabOverrideCount = n;
+      this.cdrPrefab.markForCheck();
+    });
+  }
+
+  /** Shows the prefab in the Asset Explorer (docked tab). */
   showPrefab(): void {
     const file = this.prefabFile;
     if (!file) return;
@@ -92,9 +133,42 @@ export class EntityInspector extends ObjectInspector {
     this.editorState.footerTab.set('assets');
   }
 
-  /** Forgets where the entity came from (it stays as it is). */
+  selectInstanceRoot(): void {
+    const root = this.instanceRoot;
+    if (root) this.sceneTreeService.onEntitySelected.emit(root);
+  }
+
+  async revertPrefab(): Promise<void> {
+    const root = this.instanceRoot;
+    if (!root) return;
+    await this.run(() => this.links.revert(root));
+  }
+
+  async applyToPrefab(): Promise<void> {
+    const root = this.instanceRoot;
+    if (!root) return;
+    await this.run(() => this.links.applyToPrefab(root));
+  }
+
+  /** Forgets where the entities came from (they stay as they are). */
   unlinkPrefab(): void {
-    if (this.entity) this.entity.prefabUri = '';
+    const root = this.prefabRoot;
+    if (root) this.links.unlink(root);
+    this.countedFor = null;
+  }
+
+  private async run(action: () => Promise<unknown>): Promise<void> {
+    this.prefabBusy = true;
+    this.cdrPrefab.markForCheck();
+    try {
+      await action();
+    } catch (err) {
+      this.explorer.notify(`Prefab: ${(err as Error)?.message ?? err}`, 'error');
+    } finally {
+      this.prefabBusy = false;
+      this.countedFor = null;
+      this.cdrPrefab.markForCheck();
+    }
   }
   objectsToshow: ITargetProperty[] = [];
   _isScene = false;
@@ -108,6 +182,8 @@ export class EntityInspector extends ObjectInspector {
   }
 
   @Input() set targetEntity(entity: SceneEntity) {
+    // Count a prefab instance's changes again each time it is shown.
+    this.countedFor = null;
     this._isScene = entity.className == 'Scene';
     this.prepareProperties(entity);
     this.entity = entity;

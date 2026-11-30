@@ -604,7 +604,7 @@ export class AssetsExplorerService {
     }
   }
 
-  /** Opens a scene in the editor, after warning that unsaved changes are lost. */
+  /** Opens a scene (or a prefab, in prefab mode) in the editor, after warning that unsaved changes are lost. */
   async openScene(entry: FileEntry): Promise<void> {
     const project = this.editorState.activeProject();
     if (!project) return;
@@ -612,7 +612,12 @@ export class AssetsExplorerService {
       this.notify(`${entry.name} is already open.`);
       return;
     }
-    const ok = await this.ask('Open scene', `Open "${entry.name}"?\nChanges to the current scene that are not saved will be lost.`, 'Open scene');
+    const prefab = entry.type === 'prefab';
+    const ok = await this.ask(
+      prefab ? 'Open prefab' : 'Open scene',
+      `Open "${entry.name}"${prefab ? ' to edit it' : ''}?\nChanges to what is open now that are not saved will be lost.`,
+      prefab ? 'Open prefab' : 'Open scene',
+    );
     // A full page load gives the new scene a clean engine and WebGL context.
     if (ok) window.location.assign(`/editor/${project.id}/${entry.id}`);
   }
