@@ -1,30 +1,28 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| UserBarComponent | [user-bar](/app/components/user-bar/user-bar.component.md) |
+| UserBarComponent | /app/components/user-bar/user-bar.component.ts |
 
-This component is responsible for displaying the currently authenticated user's information within the application's user bar interface. Its primary function is to manage the user's session state, fetching user details upon initialization if the user is logged in, and providing a mechanism for the user to log out.
+This component is responsible for displaying user-specific information within the application's user bar interface. Its primary function is to manage the state of the currently logged-in user, fetching their details upon component initialization if authentication is active. It also provides the necessary interface for users to log out of the application.
 
-Architecturally, `UserBarComponent` acts as a presentation layer component that orchestrates interactions with core application services. It relies heavily on `AuthService` to check login status and manage session lifecycle, and `UserService` to retrieve specific user data via API calls. It integrates UI elements like `ThemeSelector` to provide configuration options to the user.
+Architecturally, this component acts as a presentation layer UI component. It relies heavily on services like [AuthService](/app/api/services/auth.service.md) and [UserService](/app/api/services/user.service.md) to interact with the authentication and user data layers, respectively. It utilizes imported components such as [Icon](/app/components/icon/icon.md) and [ThemeSelector](/app/components/theme-selector/theme-selector.md) to render its UI.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `user` | Property | Holds the `UserResponse` object for the currently logged-in user, or `undefined` if not logged in. |
-| `isLoggedIn` | Method | Checks the authentication service to determine if a user is currently logged in. |
-| `onLogout` | Method | Initiates the logout process via `AuthService`, clears the local user state, and redirects the user to the login page. |
+| `UserBarComponent` | Class | Manages the display and interaction related to the authenticated user within the application bar. |
+| `isLoggedIn()` | Method | Checks the current authentication status using the injected `AuthService`. Returns `true` if the user is logged in, otherwise `false`. |
+| `onLogout()` | Method | Initiates the logout process via `AuthService`, clears the local user state, and programmatically navigates the user to the login route. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** Upon initialization (`ngOnInit`), the component checks the authentication status. If logged in, it calls `userService.getMe()` to fetch the user data and populates the `user` property. The `onLogout` method triggers the logout subscription, clears the user state, and programmatically navigates to `/login`.
-
-- **Side Effects:** Interacts with the network via `AuthService` and `UserService` to check login status and fetch user data. It also mutates the component's internal state (`this.user`) and triggers navigation via `Router`.
-
-- **Error Handling:** If `userService.getMe()` fails (e.g., due to an expired or invalid token), the component catches the error and automatically calls `authService.logout()` to invalidate the session.
+- **Core Logic:** Upon initialization (`ngOnInit`), the component checks the login status. If logged in, it calls `userService.getMe()` to fetch the user data and updates the `this.user` property upon successful receipt. If the API call fails, it triggers a logout via `authService.logout()`. The `onLogout` method subscribes to the logout action, clears the user state, and redirects using `router.navigate(['/login'])`.
+- **Side Effects:** Interacts with the network via `userService.getMe()` and `authService.logout()`. It also mutates the component's internal state (`this.user`) and triggers navigation via `router.navigate()`.
+- **Error Handling:** If `userService.getMe()` fails, the component catches the error and calls `authService.logout()` as a fallback mechanism to invalidate the session.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** [AuthService](/src/app/api/services/auth.service.md) [UserService](/src/app/api/services/user.service.md) [UserResponse](/src/app/api/models/omega-api.models.md) [Icon](/src/app/components/icon/icon.md) [ThemeSelector](/src/app/components/theme-selector/theme-selector.md)
+- **Standard/External:** `@angular/core`, `@angular/router`
+- **Internal:** [AuthService](/app/api/services/auth.service.md), [UserService](/app/api/services/user.service.md), [UserResponse](/app/api/models/omega-api.models.md), [Icon](/app/components/icon/icon.md), [ThemeSelector](/app/components/theme-selector/theme-selector.md)

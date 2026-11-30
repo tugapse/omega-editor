@@ -1,24 +1,21 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| NotFoundComponent | [not-found](/app/components/not-found/not-found.component.md) |
+| **NotFoundComponent** | [app/components/not-found/not-found.component.ts](/app/components/not-found/not-found.component.ts) |
 
-This component is responsible for displaying a user-friendly "Not Found" page when the application's router cannot resolve the requested URL path. Its primary function is to serve as a dedicated fallback UI, informing the user that the requested resource does not exist within the application structure.
+This component is responsible for displaying a user-friendly "Not Found" page when a requested route does not match any defined path within the application. Its primary function is to serve as a dedicated fallback UI, informing the user that the requested resource could not be located.
 
-Architecturally, this component functions as a top-level UI component within the application's presentation layer. It utilizes Angular's routing mechanism to catch unmatched routes and incorporates visual elements like [BackgroundVisualizationComponent](/app/components/background-visualization/background-visualization.component.md) to enhance the user experience while providing navigation back to the application's root via [RouterLink](/angular/router.md).
+Architecturally, this component functions as a presentation layer UI component. It is designed to be standalone and integrates routing functionality via `RouterLink` to potentially guide the user back to a valid location, while also incorporating the [BackgroundVisualizationComponent](/app/components/background-visualization/background-visualization.component.md) for visual context.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component is a simple container class that initializes with no complex logic. Its primary role is to host the template and styles for the 404 view.
-- **Side Effects:** None.
-- **Error Handling:** None.
+Structural definitions only; no complex logic or side effects.
 
 ## 4. Dependencies & Configuration
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-
-- **Internal:** [RouterLink](/angular/router.md), [BackgroundVisualizationComponent](/app/components/background-visualization/background-visualization.component.md)
+- **Standard/External:** `@angular/core`, `@angular/router`
+- **Internal:** [BackgroundVisualizationComponent](/app/components/background-visualization/background-visualization.component.md)

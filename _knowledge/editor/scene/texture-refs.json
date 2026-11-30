@@ -1,0 +1,92 @@
+{
+  "component": {
+    "name": "texture-refs",
+    "source_path": "/editor/scene/texture-refs.ts",
+    "doc_path": "/editor/scene/texture-refs.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module centralizes constants, interfaces, and utility functions for managing texture references within the editor environment. It defines standardized URIs for project assets (`asset://`) and engine built-ins (`builtin://`). Key functions include `toAssetUri` for URI construction and `assetIdFromUri` for extraction, ensuring type-safe handling of texture references across the scene management layer."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/texture-refs.ts#ASSET_URI_PREFIX",
+      "label": "Variable",
+      "name": "ASSET_URI_PREFIX",
+      "signature": "const ASSET_URI_PREFIX = 'asset://';"
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#OMEGA_ASSET_DRAG_TYPE",
+      "label": "Variable",
+      "name": "OMEGA_ASSET_DRAG_TYPE",
+      "signature": "const OMEGA_ASSET_DRAG_TYPE = 'application/x-omega-asset';"
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#MISSING_TEXTURE_URI",
+      "label": "Variable",
+      "name": "MISSING_TEXTURE_URI",
+      "signature": "export const MISSING_TEXTURE_URI: string = BuiltinTextures.missing;"
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#DraggedAsset",
+      "label": "Interface",
+      "name": "DraggedAsset",
+      "signature": "interface DraggedAsset { id: string; name: string; type: string; }"
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#TextureChoice",
+      "label": "Interface",
+      "name": "TextureChoice",
+      "signature": "interface TextureChoice { uri: string; name: string; previewUrl?: string; }"
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#toAssetUri",
+      "label": "Function",
+      "name": "toAssetUri",
+      "signature": "toAssetUri(assetId: string): string"
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#assetIdFromUri",
+      "label": "Function",
+      "name": "assetIdFromUri",
+      "signature": "assetIdFromUri(uri: string | undefined | null): string | null"
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#isTextureAsset",
+      "label": "Function",
+      "name": "isTextureAsset",
+      "signature": "isTextureAsset(asset: { type?: string; assetType?: string; name?: string; filename?: string; mimeType?: string }): boolean"
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#BUILTIN_TEXTURES",
+      "label": "Variable",
+      "name": "BUILTIN_TEXTURES",
+      "signature": "export const BUILTIN_TEXTURES: TextureChoice[] = [...]"
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#textureDisplayName",
+      "label": "Function",
+      "name": "textureDisplayName",
+      "signature": "textureDisplayName(uri: string | undefined | null): string"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/texture-refs.ts",
+      "target": "/omega-game-engine#BuiltinTextures",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/texture-refs.ts",
+      "target": "/omega-game-engine#builtinTextureUrl",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,20 +1,18 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| TopBar | editor/components/top-bar/top-bar.spec.md |
+| TopBar | [src/editor/components/top-bar/top-bar.spec.ts](/src/editor/components/top-bar/top-bar.spec.ts) |
 
-This file contains unit tests for the `TopBar` component, ensuring that the component initializes and functions correctly within a testing environment. Its primary responsibility is to validate the component's basic instantiation and structure without executing complex business logic.
+This file serves as the unit test suite for the `TopBar` component. Its primary responsibility is to verify that the `TopBar` component initializes correctly and meets basic structural expectations within a controlled testing environment.
 
-As a test file, it does not represent a runtime component of the application architecture. Instead, it serves as a quality gate, verifying that the `TopBar` component, which is a UI component, can be successfully rendered and instantiated using Angular's testing utilities.
+Architecturally, this file belongs to the testing layer of the application. It utilizes Angular's testing utilities (`TestBed`) to bootstrap the `TopBar` component in isolation, ensuring that its dependencies, such as those provided by `testProviders`, are correctly mocked or supplied before assertions are run.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The test suite configures the Angular testing module (`TestBed`), compiles the necessary components, creates an instance of the `TopBar` component, and calls `fixture.detectChanges()` to trigger change detection. The core assertion verifies that the component instance is truthy.
-
-- **Side Effects:** None.
-
+- **Core Logic:** The test suite configures the Angular testing module (`TestBed`) by importing `TopBar` and providing `testProviders`. It then creates and instantiates the component fixture, triggering change detection to prepare the component for testing. The main test asserts that the instantiated `component` instance is truthy.
+- **Side Effects:** None. The code runs entirely within an isolated testing framework environment.
 - **Error Handling:** None.
 
 ## 4. Dependencies & Configuration
@@ -22,5 +20,5 @@ This file contains no public exports.
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** None
+- **Standard/External:** `@angular/core/testing`, `@angular/core`
+- **Internal:** [../../../testing/test-providers](/../../../testing/test-providers.md)

@@ -42,5 +42,36 @@
         >
         <span class="value">{{ stats.browserTimeMs | number: "1.2-2" }} ms</span>
       </div>
+      @if (stats.scene; as s) {
+        <div class="stat-section">Scene</div>
+        <div class="stat-row">
+          <span class="label" title="Saved entities, and all of them with the ones made at run time (terrain chunks, plants)">Entities</span>
+          <span class="value">{{ s.entities }} <span class="dim">/ {{ s.allEntities }}</span></span>
+        </div>
+        <div class="stat-row">
+          <span class="label" title="Active renderers drawing triangles (about the draw calls, before culling and shadows)">Meshes</span>
+          <span class="value">{{ s.meshes }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="label" [title]="s.triangles + ' triangles, with each mesh\'s level of detail and instances, before culling'">Triangles</span>
+          <span class="value" [class.warning]="s.triangles > 5000000">{{ compact(s.triangles) }}</span>
+        </div>
+        @if (s.instances) {
+          <div class="stat-row">
+            <span class="label" title="Instances drawn by instanced meshes (trees, grass)">Instances</span>
+            <span class="value">{{ compact(s.instances) }}</span>
+          </div>
+        }
+        <div class="stat-row">
+          <span class="label">Lights</span>
+          <span class="value">{{ s.lights }}</span>
+        </div>
+        @if (s.terrainChunks) {
+          <div class="stat-row">
+            <span class="label">Terrain chunks</span>
+            <span class="value">{{ s.terrainChunks }}</span>
+          </div>
+        }
+      }
     </div>
   }

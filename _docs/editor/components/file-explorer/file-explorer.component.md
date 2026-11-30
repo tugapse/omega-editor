@@ -1,30 +1,27 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| FileExplorerComponent | [file-explorer](/editor/components/file-explorer/file-explorer.component.md) |
+| **FileExplorerComponent** | [editor/components/file-explorer/file-explorer.component.ts](/editor/components/file-explorer/file-explorer.component.ts) |
 
-This component is responsible for rendering and managing the hierarchical view of the file system within the editor interface. It provides users with the ability to navigate directories, select files, and interact with nodes via context menus. Its primary responsibility is to translate file system state changes into a navigable UI representation.
+This component is responsible for rendering the navigational structure of the file system within the editor interface. It displays a tree-like view of directories and files, allowing users to browse the project structure, select files for editing, and interact with nodes via context menus.
 
-Architecturally, this component acts as a primary UI controller for file browsing. It consumes the current directory state from the [file-system.service](/editor/components/file-explorer/file-system.service.md) and emits events when a file is selected, allowing parent components to request the actual content. It utilizes the [context-menu.component](/editor/components/context-menu/context-menu.component.md) for user actions.
+It acts as a primary UI component that interfaces with the file system abstraction layer provided by [FileSystemService](/editor/components/file-explorer/file-system.service.md). It manages the state of the currently viewed directory and the visibility/position of the context menu, coordinating user actions to trigger file content loading or directory navigation.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| fileContentRequested | EventEmitter | Emits an Observable<string> when a file node is clicked, signaling that its content should be loaded. |
-| activeFile | FileNode \| null | Holds the currently selected file node within the explorer. |
-| contextMenuState | signal<ContextMenuState> | Manages the visibility, position, and available actions for the context menu. |
+| `fileContentRequested` | EventEmitter | Emits an Observable containing the content string when a file node is clicked, signaling the parent component to load the content. |
+| `contextMenuState` | Signal<ContextMenuState> | A signal holding the current state of the context menu, including visibility, position, and the target node. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component subscribes to the `currentDirectory$` observable from `fileSystemService` to maintain the directory listing. User interactions (click/double-click) trigger state changes: file clicks set `activeFile` and emit content requests, while directory double-clicks trigger navigation via `fileSystemService.navigateToDirectory`. Context menu handling updates the `contextMenuState` signal based on mouse events.
-
-- **Side Effects:** Reads from the filesystem via `fileSystemService.currentDirectory$` and `fileSystemService.getFileContent()`. It also mutates the internal state via `contextMenuState.update()`.
-
-- **Error Handling:** No explicit error handling (try/catch blocks) is present in the provided code; reliance is placed on the underlying services to manage observable errors.
+- **Core Logic:** The component subscribes to `fileSystemService.currentDirectory$` to maintain the `directoryListing$`. User interactions trigger specific handlers: clicking a file sets `activeFile` and emits the content request; double-clicking a directory triggers navigation via `fileSystemService.navigateToDirectory`; and right-clicking updates the `contextMenuState`.
+- **Side Effects:** Interacts with the filesystem via `FileSystemService` to fetch directory listings and file contents. It also emits events (`fileContentRequested`) to communicate state changes upstream.
+- **Error Handling:** No explicit error handling (try/catch blocks) is present in the component logic; errors from the injected services would propagate through the RxJS streams.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** rxjs
-- **Internal:** [file-system.service](/editor/components/file-explorer/file-system.service.md), [file-explorer.model](/editor/components/file-explorer/file-explorer.model.md), [context-menu.component](/editor/components/context-menu/context-menu.component.md)
+- **Standard/External:** `@angular/core`, `@angular/common`, `rxjs`
+- **Internal:** [FileSystemService](/editor/components/file-explorer/file-system.service.md), [FileNode](/editor/components/file-explorer/file-explorer.model.md), [ContextMenuComponent](/editor/components/context-menu/context-menu.component.md)

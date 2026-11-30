@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "TerrainDialogService manages asynchronous user interaction flows for terrain creation within the editor. It mediates between core logic and UI dialogs by holding state for two distinct requests: new terrain definition and heightmap conversion. It utilizes Angular signals to manage pending promise resolutions, allowing other parts of the application to await user decisions regarding terrain parameters."
+    "semantic_summary": "TerrainDialogService is a centralized Angular service responsible for managing asynchronous dialogue flows related to terrain creation within the editor. It orchestrates two distinct user interaction prompts: requesting parameters for a new terrain setup via NewTerrainOptions, and soliciting configuration for heightmap conversion via HeightmapRequest. It uses internal signals to manage the state of these prompts and relies on Promises to pause execution until user responses are received via its respond methods."
   },
   "graph_nodes": [
     {
@@ -79,7 +79,7 @@
   "graph_edges": [
     {
       "source": "/editor/services/terrain-dialog.service.ts",
-      "target": "/editor/scene/terrain-factory.ts",
+      "target": "/editor/scene/terrain-factory.md",
       "relation": "imports"
     }
   ],
@@ -88,6 +88,6 @@
     "external_dependencies": [
       "@angular/core"
     ],
-    "has_side_effects": false
+    "has_side_effects": true
   }
 }

@@ -230,6 +230,14 @@ export class ObjectInspector {
       return this.allowProperties.includes(key);
     }
 
+    // Runtime state the object does not save (tiles, meshes, renderers, the GL
+    // context...): editing it would be lost, and drawing it every change
+    // detection can cost whole frames.
+    const ignored = (this._selectedObject?.property as any)?._serializationIgnoreKeys;
+    if (Array.isArray(ignored) && ignored.includes(key)) {
+      return false;
+    }
+
     if (this.denyProperties.length > 0) {
       return !this.denyProperties.includes(key);
     }

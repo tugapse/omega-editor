@@ -6,7 +6,7 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This script serves as a comprehensive unit test suite for the terrain generation logic encapsulated in terrain-factory. It validates functions like ramp, planHeightmapTerrain, and heightmapGrid against various geometric and boundary conditions. The tests ensure that terrain data structures are correctly initialized, scaled, and converted from raw heightmaps into structured TerrainGrid instances, confirming robustness for editor rendering pipelines."
+    "semantic_summary": "This component functions as a comprehensive unit/integration test suite for the terrain generation logic defined in terrain-factory. It validates the contract between raw Heightmap data and structured terrain representations like LoadedHeightmap and TerrainGrid. Key functions tested include planHeightmapTerrain, heightmapGrid, and clampNewTerrain, ensuring correct chunking, resolution scaling, and geometric constraints are met during terrain processing."
   },
   "graph_nodes": [
     {
@@ -25,30 +25,62 @@
       "id": "/editor/scene/terrain-factory.spec.ts#describe",
       "label": "Function",
       "name": "describe",
-      "signature": "describe(name: string, fn: () => void)"
+      "signature": "describe(description: string, fn: () => void)"
     },
     {
       "id": "/editor/scene/terrain-factory.spec.ts#it",
       "label": "Function",
       "name": "it",
-      "signature": "it(name: string, fn: () => void)"
+      "signature": "it(description: string, fn: () => void)"
     }
   ],
   "graph_edges": [
     {
       "source": "/editor/scene/terrain-factory.spec.ts",
-      "target": "/omega-game-engine.md",
+      "target": "/omega-game-engine#Heightmap",
       "relation": "imports"
     },
     {
       "source": "/editor/scene/terrain-factory.spec.ts",
-      "target": "/editor/scene/terrain-factory.ts",
+      "target": "/editor/scene/terrain-factory.ts#clampNewTerrain",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-factory.spec.ts",
+      "target": "/editor/scene/terrain-factory.ts#heightmapGrid",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-factory.spec.ts",
+      "target": "/editor/scene/terrain-factory.ts#LoadedHeightmap",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-factory.spec.ts",
+      "target": "/editor/scene/terrain-factory.ts#MAX_HEIGHTMAP_CHUNKS",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-factory.spec.ts",
+      "target": "/editor/scene/terrain-factory.ts#MAX_NEW_TERRAIN_CHUNKS",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-factory.spec.ts",
+      "target": "/editor/scene/terrain-factory.ts#newTerrainGrid",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-factory.spec.ts",
+      "target": "/editor/scene/terrain-factory.ts#planHeightmapTerrain",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
     "has_side_effects": false
   }
 }

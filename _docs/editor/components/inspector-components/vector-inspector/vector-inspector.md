@@ -1,25 +1,28 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| VectorInspector | editor/components/inspector-components/vector-inspector/vector-inspector.md |
+| **VectorInspector** | [editor/components/inspector-components/vector-inspector/vector-inspector.ts](/editor/components/inspector-components/vector-inspector/vector-inspector.ts) |
 
-This component is responsible for providing a user interface to inspect and modify vector data (Vector4, Vector3, or Vector2) within the editor environment. It manages the display of the vector's components, allowing users to interact with values either through dedicated text inputs or via a visual gizmo representation.
+This component is responsible for providing a user interface to inspect and modify vector data (Vector4, Vector3, or Vector2) within the editor environment. It manages the display of the vector's components, allowing users to interact with the values either through a visual gizmo or through dedicated input fields.
 
-Architecturally, `VectorInspector` functions as a specialized UI component within the editor's inspection panel. It consumes vector data via `@Input()` properties and emits changes through the `@Output()` `vectorChanged` event, allowing parent components to react to modifications made to the underlying vector state. It relies on other specialized components like [TextInputInspector](/editor/components/inspector-components/text-input-inspector/text-input-inspector.md) and [EditorVectorGizmoComponent](/editor/components/inspector-components/vector-gizmo/vector-gizmo.md) to handle specific input mechanisms.
+It functions as a specialized UI component within the editor's inspection panel architecture. It consumes vector data via `@Input()` and emits changes back to the parent system via the `@Output() vectorChanged` event, integrating tightly with other UI elements like [TextInputInspector](/editor/components/inspector-components/text-input-inspector/text-input-inspector.md) and [EditorVectorGizmoComponent](/editor/components/inspector-components/vector-inspector/component/vector-gizmo.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `vectorKeys` | Input | An array of strings defining the keys (e.g., 'x', 'y', 'z', 'w') associated with the vector components. |
-| `vector` | Input | The actual vector data (Vector4, Vector3, or Vector2) being inspected and edited. |
-| `label` | Input | A string used to provide a descriptive title for the inspector panel. |
-| `scale` | Input | A numerical factor used to scale the visual representation of the vector, typically for the gizmo. |
-| `vectorChanged` | Output | An event emitter that fires whenever the vector's value is successfully modified, passing the updated vector instance. |
+| `VectorInspector` | Class | Manages the display and modification of a vector input. |
+| `vectorKeys` | Input | An array of strings defining the keys associated with the vector components (e.g., ['x', 'y', 'z', 'w']). |
+| `vector` | Input | The vector data (Vector4, Vector3, or Vector2) being inspected and modified. |
+| `label` | Input | A string used as the title or label for the inspector panel. |
+| `scale` | Input | A numeric value used to scale the vector representation, typically for gizmo visualization. |
+| `vectorChanged` | Output | Emits the modified vector data whenever a change occurs in the inspector. |
+| `onGizmoChanged` | Method | Handles changes originating from the vector gizmo, updating the internal vector state and emitting the change. |
+| `onVectorChanged` | Method | Handles changes from text input fields, ensuring values are correctly parsed, rounded to three decimal places, and emitted. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component manages two primary modes of interaction: direct text input modification via `onVectorChanged` or manipulation via a gizmo interface using `onGizmoChanged`. Both methods ensure that the input value is sanitized (e.g., fixed to three decimal places for text inputs) before updating the internal `this.vector` state and emitting the change event.
-- **Side Effects:** Mutates the internal state of the `this.vector` object and emits events to notify external subscribers of data changes.
-- **Error Handling:** Includes checks (`if ($event.value instanceof Event) return;` and `if (value instanceof Event) return;`) to prevent processing invalid event objects as data values.
+- **Core Logic:** The component maintains internal state flags (`isGizmoMode`, `showGizmo`, `collapsed`) to control its UI presentation. It implements two primary handlers: `onGizmoChanged` updates the vector components directly based on index and value from the gizmo event, while `onVectorChanged` parses string inputs, applies fixed-point rounding (`toFixed(3)`), and updates the vector. In both cases, the resulting vector is emitted via `vectorChanged`.
+- **Side Effects:** Mutates the internal `this.vector` object when user input is received and emits events to notify parent components of state changes.
+- **Error Handling:** Both `onGizmoChanged` and `onVectorChanged` include checks to prevent processing if the received `$event.value` is an instance of `Event`.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -27,4 +30,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `@angular/core`
-- **Internal:** [TextInputInspector](/editor/components/inspector-components/text-input-inspector/text-input-inspector.md), [EditorVectorGizmoComponent](/editor/components/inspector-components/vector-gizmo/vector-gizmo.md), [Icon](/src/app/components/icon/icon.md), [InpectorTogglePanel](/editor/components/inpector-toggle-panel/inpector-toggle-panel.md)
+- **Internal:** [TextInputInspector](/editor/components/inspector-components/text-input-inspector/text-input-inspector.md), [EditorVectorGizmoComponent](/editor/components/inspector-components/vector-inspector/component/vector-gizmo.md), [Icon](/src/app/components/icon/icon.md), [InpectorTogglePanel](/editor/components/inpector-toggle-panel/inpector-toggle-panel.md), `omega-game-engine`

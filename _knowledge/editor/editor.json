@@ -6,7 +6,7 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "The Editor component acts as the high-level orchestrator for the entire application interface, managing the lifecycle of the editing session. It integrates and coordinates specialized subsystems like the Canvas, Scene Tree, and Inspector, reacting to state changes from various services. It handles core operations such as scene loading from API/storage, managing rendering frames, and controlling physics simulation initialization when required."
+    "semantic_summary": "The Editor component acts as the central orchestration layer for the entire editor application, managing the scene lifecycle, user interactions, and overall application state. It coordinates specialized sub-components like Canvas, SceneTree, and Inspector, consuming services for state management. It handles scene loading from storage or API, manages rendering loops, and integrates physics simulation when required."
   },
   "graph_nodes": [
     {
@@ -41,27 +41,27 @@
     },
     {
       "id": "/editor/editor.ts#isEngineStatsVisible",
-      "label": "Getter",
+      "label": "Getter/Setter",
       "name": "isEngineStatsVisible",
-      "signature": "get isEngineStatsVisible(): boolean"
+      "signature": "get isEngineStatsVisible(): boolean; set isEngineStatsVisible(value: boolean)"
     },
     {
-      "id": "/editor/editor.ts#isEngineStatsVisible_setter",
-      "label": "Setter",
-      "name": "isEngineStatsVisible",
-      "signature": "set isEngineStatsVisible(value: boolean): void"
-    },
-    {
-      "id": "/editor/editor.ts#onKeydownHandler",
+      "id": "/editor/editor.ts#onEditorSaveInStorage",
       "label": "Method",
-      "name": "onKeydownHandler",
-      "signature": "onKeydownHandler(event: Event): void"
+      "name": "onEditorSaveInStorage",
+      "signature": "onEditorSaveInStorage(): void"
     },
     {
-      "id": "/editor/editor.ts#saveSceneToApi",
+      "id": "/editor/editor.ts#loadFromStorage",
       "label": "Method",
-      "name": "saveSceneToApi",
-      "signature": "saveSceneToApi(): void"
+      "name": "loadFromStorage",
+      "signature": "loadFromStorage(): void"
+    },
+    {
+      "id": "/editor/editor.ts#clearStorage",
+      "label": "Method",
+      "name": "clearStorage",
+      "signature": "clearStorage(): void"
     },
     {
       "id": "/editor/editor.ts#toggleFullscreen",
@@ -73,7 +73,7 @@
       "id": "/editor/editor.ts#constructor",
       "label": "Method",
       "name": "constructor",
-      "signature": "constructor(editorService: EditorService, sceneTreeService: SceneTreeService, editorSettings: EditorSettingsService, editorState: EditorStateService, windowService: WindowService, assetService: AssetService, route: ActivatedRoute, router: Router, cdr: ChangeDetectorRef, loadingservice: LoadingService, engineQuality: EngineQualityService)"
+      "signature": "constructor(protected editorService: EditorService, protected sceneTreeService: SceneTreeService, protected editorSettings: EditorSettingsService, protected editorState: EditorStateService, protected windowService: WindowService, protected assetService: AssetService, protected route: ActivatedRoute, protected router: Router, protected cdr: ChangeDetectorRef, protected loadingservice: LoadingService, protected engineQuality: EngineQualityService)"
     },
     {
       "id": "/editor/editor.ts#ngOnInit",
@@ -206,118 +206,166 @@
       "label": "Method",
       "name": "onFpsUpdated",
       "signature": "onFpsUpdated(stats: EngineStats): void"
+    },
+    {
+      "id": "/editor/editor.ts#onKeydownHandler",
+      "label": "Method",
+      "name": "onKeydownHandler",
+      "signature": "onKeydownHandler(event: Event): void"
+    },
+    {
+      "id": "/editor/editor.ts#saveSceneToApi",
+      "label": "Method",
+      "name": "saveSceneToApi",
+      "signature": "saveSceneToApi(): void"
+    },
+    {
+      "id": "/editor/editor.ts#showToast",
+      "label": "Method",
+      "name": "showToast",
+      "signature": "showToast(message: string): void"
     }
   ],
   "graph_edges": [
     {
       "source": "/editor/editor.ts",
-      "target": "/src/editor/editor.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
       "target": "/src/editor/services/editor.service.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
       "target": "/src/editor/services/scene-tree.service.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
       "target": "/src/editor/services/editor.settings.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
       "target": "/src/editor/services/editor-state.service.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/services/window.service.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
       "target": "/src/editor/api/services/asset.service.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/services/engine-quality.service.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
       "target": "/src/app/services/loading.service.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
-      "target": "/src/engine/logger.md",
-      "relation": "imports"
+      "target": "/src/editor/behaviours/scene-editor/entitypick.behaviour",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/editor/behaviours/scene-editor/gizmos-behaviour",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/editor/behaviours/scene-editor/grid-behaviour",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/editor/behaviours/scene-editor/terrain-edit.behaviour",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/editor/behaviours/scene-editor/collider-gizmo",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/src/editor/behaviours/scene-editor/grid-behaviour.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/src/editor/behaviours/scene-editor/gizmos-behaviour.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/src/editor/behaviours/scene-editor/terrain-edit.behaviour.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/src/editor/behaviours/scene-editor/collider-gizmo.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/src/editor/components/canvas/canvas.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/src/editor/components/scene-tree/scene-tree.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/src/editor/components/workspace/workspace.md",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
       "target": "/src/editor/components/inspectors/inpector-window/inpector.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
       "target": "/src/editor/components/top-bar/top-bar.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/scene-tree/scene-tree.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/new-terrain-dialog/new-terrain-dialog.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/heightmap-terrain-dialog/heightmap-terrain-dialog.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/window/window.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/engine-stats/engine-stats.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/workspace/workspace.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
       "target": "/src/editor/components/editor-main-menu/editor-main-menu.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
-      "target": "/src/editor/components/canvas/canvas.md",
-      "relation": "imports"
+      "target": "/src/editor/components/new-terrain-dialog/new-terrain-dialog.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/src/editor/components/heightmap-terrain-dialog/heightmap-terrain-dialog.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/src/editor/components/window/window.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/src/editor/components/engine-stats/engine-stats.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/src/editor/code-editor/editor/code-editor.component.md",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
       "target": "/src/editor/components/problems-panel/problems-panel.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
       "target": "/src/editor/interfaces/editor-settings.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/editor.ts",
@@ -341,17 +389,7 @@
     },
     {
       "source": "/editor/editor.ts",
-      "target": "/src/editor/services/window.service.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
       "target": "/src/editor/api/services/asset.service.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/services/engine-quality.service.md",
       "relation": "depends_on"
     },
     {
@@ -361,57 +399,7 @@
     },
     {
       "source": "/editor/editor.ts",
-      "target": "/src/engine/logger.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/scene-tree/scene-tree.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/canvas/canvas.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/workspace/workspace.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/top-bar/top-bar.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/editor-main-menu/editor-main-menu.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/window/window.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/engine-stats/engine-stats.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/problems-panel/problems-panel.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/interfaces/editor-settings.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/src/editor/components/scene-tree/scene-tree.md",
+      "target": "/src/editor/behaviours/services/engine-quality.service.md",
       "relation": "depends_on"
     }
   ],
@@ -419,7 +407,9 @@
     "environment_variables": [],
     "external_dependencies": [
       "rxjs",
-      "window"
+      "angular/core",
+      "angular/router",
+      "@dimforge/rapier3d-compat"
     ],
     "has_side_effects": true
   }

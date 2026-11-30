@@ -1,0 +1,87 @@
+{
+  "component": {
+    "name": "TerrainOverlay",
+    "source_path": "/editor/behaviours/scene-editor/terrain-overlay.ts",
+    "doc_path": "/editor/behaviours/scene-editor/terrain-overlay.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "TerrainOverlay manages a transparent 2D canvas overlaid on the viewport for rendering visual aids like terrain ramps or cave nodes. It is responsible for projecting 3D world points into 2D screen coordinates using the main camera's view-projection matrix. The component interfaces with WebGL2RenderingContext and dynamically adjusts its canvas size to match the viewport dimensions, ensuring accurate rendering relative to the renderer's pixel space."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay",
+      "label": "Class",
+      "name": "TerrainOverlay",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(gl: WebGL2RenderingContext)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#begin",
+      "label": "Method",
+      "name": "begin",
+      "signature": "begin(): CanvasRenderingContext2D | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#pixelScale",
+      "label": "Getter",
+      "name": "pixelScale",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#project",
+      "label": "Method",
+      "name": "project",
+      "signature": "project(p: ArrayLike<number>): [number, number] | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "destroy(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#canvas",
+      "label": "Variable",
+      "name": "canvas",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#ctx",
+      "label": "Variable",
+      "name": "ctx",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#viewProj",
+      "label": "Variable",
+      "name": "viewProj",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-overlay.ts",
+      "target": "/gl-matrix",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-overlay.ts",
+      "target": "/omega-game-engine",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

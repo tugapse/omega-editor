@@ -1,0 +1,54 @@
+{
+  "component": {
+    "name": "PrimitiveFactory",
+    "source_path": "/editor/scene/primitive-factory.ts",
+    "doc_path": "/editor/scene/primitive-factory.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service centralizes the definition and factory methods for instantiating geometric primitives within the editor's scene management layer. It exposes a collection of predefined primitives, including standard shapes like Cubes and Spheres, and complex procedural shapes generated via lathe operations. The core function, createPrimitiveEntity, assembles a complete SceneEntity by integrating the generated mesh data with a MeshRendererBehaviour and a white lit material, interacting with the rendering context asynchronously."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/primitive-factory.ts#PrimitiveDefinition",
+      "label": "Interface",
+      "name": "PrimitiveDefinition",
+      "signature": "interface PrimitiveDefinition { name: string; description: string; meshData: () => MeshData; }"
+    },
+    {
+      "id": "/editor/scene/primitive-factory.ts#PRIMITIVES",
+      "label": "Variable",
+      "name": "PRIMITIVES",
+      "signature": "const PRIMITIVES: PrimitiveDefinition[]"
+    },
+    {
+      "id": "/editor/scene/primitive-factory.ts#capsuleProfile",
+      "label": "Function",
+      "name": "capsuleProfile",
+      "signature": "function capsuleProfile(halfHeight: number, radius: number, steps = 8): [number, number][]"
+    },
+    {
+      "id": "/editor/scene/primitive-factory.ts#createPrimitiveEntity",
+      "label": "Function",
+      "name": "createPrimitiveEntity",
+      "signature": "export async function createPrimitiveEntity(gl: WebGL2RenderingContext, primitive: PrimitiveDefinition, entityName: string): Promise<SceneEntity>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/primitive-factory.ts",
+      "target": "/omega-game-engine.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/primitive-factory.ts",
+      "target": "/./procedural-primitives",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

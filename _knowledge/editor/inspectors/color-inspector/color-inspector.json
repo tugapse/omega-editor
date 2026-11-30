@@ -1,0 +1,121 @@
+{
+  "component": {
+    "name": "ColorInspector",
+    "source_path": "/editor/inspectors/color-inspector/color-inspector.ts",
+    "doc_path": "/editor/inspectors/color-inspector/color-inspector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "ColorInspector is an Angular component responsible for providing a UI interface to inspect and modify a specific color value within the editor. It manages color state using input properties and emits changes via an output event. Key logic includes calculating a high-contrast text color based on the color's luminance using a YIQ formula, ensuring UI readability. It integrates ColorPickerComponent for selection and InpectorTogglePanel for structural presentation."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector",
+      "label": "Class",
+      "name": "ColorInspector",
+      "signature": "class ColorInspector implements OnInit"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#label",
+      "label": "Input",
+      "name": "label",
+      "signature": "@Input() label: string = 'Color inspector'"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#selectedColor",
+      "label": "Input",
+      "name": "selectedColor",
+      "signature": "@Input() selectedColor = new Color()"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#colorChange",
+      "label": "Output",
+      "name": "colorChange",
+      "signature": "@Output() colorChange = new EventEmitter<Color>()"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#r",
+      "label": "Variable",
+      "name": "r",
+      "signature": "r: string = ''"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#g",
+      "label": "Variable",
+      "name": "g",
+      "signature": "g: string = ''"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#b",
+      "label": "Variable",
+      "name": "b",
+      "signature": "b: string = ''"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#a",
+      "label": "Variable",
+      "name": "a",
+      "signature": "a: string = ''"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#colorRgbaString",
+      "label": "Variable",
+      "name": "colorRgbaString",
+      "signature": "colorRgbaString = ''"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private changeDetector: ChangeDetectorRef) {}"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit() {}"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#textColor",
+      "label": "Method",
+      "name": "textColor",
+      "signature": "get textColor(): string"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#onColorChanged",
+      "label": "Method",
+      "name": "onColorChanged",
+      "signature": "onColorChanged($event: { rgba: { r: number; g: number; b: number; a: number }; hex: string })"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#updateLocalStrings",
+      "label": "Method",
+      "name": "updateLocalStrings",
+      "signature": "private updateLocalStrings(r: number, g: number, b: number, a: number): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/color-inspector/color-inspector.ts",
+      "target": "/src/app/components/color-picker/color-picker.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/color-inspector/color-inspector.ts",
+      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/color-inspector/color-inspector.ts",
+      "target": "/omega-game-engine",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

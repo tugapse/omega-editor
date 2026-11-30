@@ -1,0 +1,83 @@
+{
+  "component": {
+    "name": "CubeHelper",
+    "source_path": "/editor/behaviours/scene-editor/cube.helper.ts",
+    "doc_path": "/editor/behaviours/scene-editor/cube.helper.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "CubeHelper encapsulates the geometry and rendering logic for a standard cube primitive within the scene editor. It constructs the cube's vertices and indices using gl-matrix and initializes GPU buffers via WebGL2RenderingContext. Its primary role is to provide a concrete geometry provider, exposing a draw method that utilizes provided Shader and Color objects for rendering."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/cube.helper.ts#CubeHelper",
+      "label": "Class",
+      "name": "CubeHelper",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/cube.helper.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(_gl: WebGL2RenderingContext, shader: Shader, pickingShader: Shader)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/cube.helper.ts#initialize",
+      "label": "Method",
+      "name": "initialize",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/cube.helper.ts#bind",
+      "label": "Method",
+      "name": "bind",
+      "signature": "bind(shader: Shader)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/cube.helper.ts#createMesh",
+      "label": "Method",
+      "name": "createMesh",
+      "signature": "createMesh(size = 0.2): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/cube.helper.ts#draw",
+      "label": "Method",
+      "name": "draw",
+      "signature": "draw(transformMatrix: mat4, color: Color, shader: Shader)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/cube.helper.ts",
+      "target": "/omega-game-engine/Mesh.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/cube.helper.ts",
+      "target": "/omega-game-engine/Shader.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/cube.helper.ts",
+      "target": "/omega-game-engine/MeshData.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/cube.helper.ts",
+      "target": "/omega-game-engine/Color.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/cube.helper.ts",
+      "target": "/omega-game-engine/ColorMaterial.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

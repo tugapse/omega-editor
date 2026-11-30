@@ -1,20 +1,20 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| ApiUrlToken | /app/api/api-url.token.md |
+| **API_URL** | [app/api/api-url.token.ts](/app/api/api-url.token.ts) |
 
-This file defines an Angular `InjectionToken` specifically designed to hold and provide the base URL for the Omega API. Its primary responsibility is to decouple the API endpoint configuration from the service logic, allowing the application to easily switch between different backend environments (e.g., staging, production) without code changes.
+This component defines a specific `InjectionToken` used within the Angular framework to hold and provide the base URL for the Omega API. Its primary responsibility is to decouple the application's service logic from hardcoded endpoint strings, allowing the API URL to be configured externally at runtime.
 
-This token serves as a configuration mechanism within the application's dependency injection system. It is intended to be consumed by services that require network access, such as those interacting with the API, ensuring that the correct base URL is injected at runtime.
+This token serves as a configuration mechanism within the application's dependency injection system. By providing `API_URL` in the application's providers, services can consume this token to dynamically construct API requests, ensuring environment-specific configurations (like development vs. production endpoints) can be managed centrally without modifying core service implementations.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| API_URL | InjectionToken | An injection token used to provide the string value representing the application's API base URL. |
+| `API_URL` | InjectionToken | An injection token used to provide the string value representing the Omega API base URL. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The file initializes a new `InjectionToken` instance, setting its key to `'app.api.url'` and specifying that it expects a `string` value.
-- **Side Effects:** None.
+- **Core Logic:** The component instantiates a new `InjectionToken` using the string identifier `'app.api.url'`. This token is designed to hold a value of type `string`.
+- **Side Effects:** None. This is a pure definition of a configuration token.
 - **Error Handling:** None.
 
 ## 4. Dependencies & Configuration

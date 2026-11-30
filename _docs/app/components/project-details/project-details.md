@@ -1,28 +1,28 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| ProjectDetails | [project-details](/app/components/project-details/project-details.md) |
+| **ProjectDetails** | [app/components/project-details/project-details.ts](/app/components/project-details/project-details.ts) |
 
-This component is responsible for displaying the detailed information of a specific project provided via an `@Input`. Its primary function is to present this data to the user in a viewable state, while also providing an interactive mechanism to allow the user to modify the project's details before saving.
+This component is responsible for displaying the details of a specific project and managing the workflow for editing that project. Its primary function is to provide a user interface where project data can be viewed, and to facilitate navigation into the editor environment, either by opening the most recent scene or by creating a default scene if none exists.
 
-Architecturally, `ProjectDetails` functions as a presentation layer UI component. It consumes the `ProjectResponse` data model, manages its own editable state internally, and communicates the final, modified data back up to its parent component via the `@Output` event emitter, which is crucial for state management in the parent view.
+Architecturally, `ProjectDetails` acts as a presentation component that consumes project data via an `@Input` (`project: ProjectResponse`). It utilizes injected services, specifically `AssetService`, to interact with backend assets (like scenes) and uses `Router` for navigation. It manages the state of editing by creating a local copy of the input project to prevent direct mutation of the source data.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `project` | Input | The immutable `ProjectResponse` object passed into the component, required for initialization. |
-| `save` | Output | An event emitter that fires the `editableProject` object when the user confirms saving changes. |
-| `editableProject` | Property | Internal state holding a mutable copy of the input `project` data, used during editing. |
+| `ProjectDetails` | Class | Manages project display and editor navigation. Implements `OnChanges` to react to input changes. |
+| `project` | Input | The `ProjectResponse` object passed into the component, required for operation. |
+| `save` | Output | An `EventEmitter` that emits the modified `ProjectResponse` when the user saves changes. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component utilizes `ngOnChanges` to detect when the input `project` changes. Upon detection, it creates a shallow copy of the input object and assigns it to `editableProject`. The `onSave` method then emits this mutable copy via the `save` output.
-- **Side Effects:** None. The component manages internal state copies but does not interact with external services or the filesystem.
-- **Error Handling:** None explicitly implemented; relies on Angular's change detection and input validation.
+- **Core Logic:** The component initializes by copying the input `project` into `editableProject` upon receiving changes (`ngOnChanges`). The `goToEditor` method checks for existing scenes for the project ID. If scenes exist, it lists them via `AssetService` and navigates to the most recently updated scene. If no scenes are found, it calls `createDefaultScene` to generate and upload a new "Main Scene" before navigating to it.
+- **Side Effects:** Interacts with the network via `AssetService` (calling `listAssets` and `uploadAsset`) and modifies the application state by navigating using `Router`.
+- **Error Handling:** Catches errors during scene listing and scene creation, logging them to the console and ensuring the `openingEditor` flag is reset upon failure.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** [ProjectResponse](/api/models/omega-api.models.md)
+- **Standard/External:** `@angular/core`, `@angular/common`, `@angular/forms`, `@angular/router`
+- **Internal:** [AssetService](/app/components/project-details/../../api/services/asset.service.ts), [EngineAssetType](/app/components/project-details/../../models/asset-types.ts), [ProjectResponse](/app/components/project-details/../../api/models/omega-api.models.ts), [createDefaultScene](/app/components/project-details/../../editor/scene/default-scene.ts)

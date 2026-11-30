@@ -1,29 +1,27 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| AuthInterceptor | app/api/auth.interceptor |
+| AuthInterceptor | [app/api/auth.interceptor.ts](/app/api/auth.interceptor.ts) |
 
-This interceptor is responsible for automatically injecting the user's authentication token into every outgoing HTTP request made by the application. Its primary function is to ensure that API calls are properly authenticated by attaching the token in the `Authorization: Bearer <token>` header, thereby securing communication with backend services.
+This component acts as an HTTP interceptor within the Angular application, responsible for automatically injecting the user's authentication token into outgoing HTTP requests. Its primary function is to ensure that all API calls are properly authorized by attaching the `Authorization: Bearer <token>` header, thereby managing session state for authenticated requests.
 
-Architecturally, this component acts as a crucial middleware layer within the Angular HTTP client pipeline. It sits between the application services and the network layer, leveraging the `AuthService` to retrieve credentials and the `Router` to manage application flow upon authentication failure.
+Architecturally, `AuthInterceptor` sits within the HTTP client layer, mediating between the application services and the backend API. It leverages the `AuthService` to retrieve the token and the `Router` to handle navigation logic when authentication fails, specifically when a 401 Unauthorized response is received from the server.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| AuthInterceptor | Class | Implements `HttpInterceptor`. Intercepts requests to add authorization headers and handles 401 errors by redirecting to the login page. |
-| intercept | Method | Processes an outgoing HTTP request. It clones the request to inject the token and pipes the result through error handling logic. |
+| AuthInterceptor | Class | Implements `HttpInterceptor`. Injects `AuthService` and `Router` to manage token injection and unauthorized error handling. |
+| intercept | Method | Intercepts an outgoing HTTP request. It clones the request to add the Authorization header if a token exists, handles the response stream, and redirects to `/login` upon receiving a 401 status code. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The interceptor checks for an existing token via `authService.getToken()`. If found, it clones the incoming `HttpRequest` and sets the `Authorization` header. It then handles the response stream, specifically catching `HttpErrorResponse` with status 401. If a 401 is detected, it clears the local session via `authService.clearLocalSession()` and navigates the user to `/login` using `router.navigate(['/login'])`.
-
-- **Side Effects:** Interacts heavily with the network (by intercepting HTTP requests), mutates external state (by calling `authService.clearLocalSession()`), and modifies the application state by triggering navigation via `router.navigate()`.
-
-- **Error Handling:** It explicitly catches `HttpErrorResponse`. If the status is 401, it performs a session clear and redirection. In all other error cases, it passes the original error downstream using `throwError(() => error)`.
+- **Core Logic:** The interceptor checks for an authentication token via `this.authService.getToken()`. If present, it clones the incoming `HttpRequest` and sets the `Authorization` header. It then pipes the resulting observable through `catchError` to inspect HTTP errors. If the error status is 401, it calls `this.authService.clearLocalSession()` and navigates the user via `this.router.navigate(['/login'])`.
+- **Side Effects:** Interacts with the network (by handling the response stream), mutates external state (by calling `this.authService.clearLocalSession()`), and performs navigation via `this.router.navigate()`.
+- **Error Handling:** It specifically catches `HttpErrorResponse` objects. If the status is 401, it triggers a session clear and redirection. Otherwise, it re-throws the original error using `throwError(() => error)` to allow downstream components to handle the error.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `@angular/common/http`, `@angular/core`, `@angular/router`
-- **Internal:** [AuthService](/app/api/services/auth.service.md)
+- **Standard/External:** `@angular/core`, `@angular/common/http`, `rxjs`.
+- **Internal:** [./services/auth.service](/app/api/auth.service.md), [./router](/app/router.md)

@@ -1,33 +1,33 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| AssetCodeService | code-editor/asset-code.service |
+| AssetCodeService | /src/code-editor/asset-code.service.ts |
 
-This service is responsible for managing all interactions between the frontend application and the backend API endpoints related to project code assets. Its primary responsibility is to abstract the HTTP communication layer, providing typed methods for retrieving, creating, updating, and deleting files within a specified project structure.
+This component is responsible for managing user-defined script assets within a project context. It acts as a high-level interface to the underlying asset management system, allowing developers to load, save, and publish code assets (scripts and compiled bundles) associated with a specific project ID. It handles the retrieval of individual script contents and ensures the presence of a default entry script if one is missing.
 
-This component functions as a dedicated service layer within the application architecture. It utilizes the `HttpClient` to communicate with the API, relying on configuration from `src/app/api/api-url.token` to determine the correct base URL for project-specific code operations. It acts as the intermediary between the application logic and the remote code management system.
+Architecturally, `AssetCodeService` functions as a core service layer within the application. It orchestrates interactions between the `HttpClient` for fetching engine typings and the `AssetService` for all CRUD operations on assets, effectively abstracting the low-level asset storage mechanisms for code-related operations.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| getWorkspaceTree | Method | Fetches the hierarchical structure of files and directories for a given project ID. |
-| getFileContent | Method | Retrieves the content of a specific file identified by its path within a project. |
-| createFile | Method | Sends a request to create a new file in the project, accepting a `CreateFileRequest` payload. |
-| updateFileContent | Method | Sends a request to modify the content of an existing file, accepting an `UpdateFileContentRequest` payload. |
-| deleteFile | Method | Deletes a file from the project using its path. |
-| getEngineTypings | Method | Fetches the engine-specific type definitions as a raw string. |
-| getWorkspaceTypings | Method | Fetches the workspace-specific type definitions as a raw string. |
-| compileWorkspace | Method | Triggers a compilation process for the entire workspace and returns the compilation result. |
+| ScriptFile | Interface | Defines the structure for a user script, containing its path, asset ID, and content. |
+| loadWorkspace | Method | Loads all scripts for a given project ID, fetching content for each script asset. It ensures the entry script exists. |
+| createScript | Method | Uploads a new script asset to the project's script directory and returns the resulting `ScriptFile`. |
+| saveScript | Method | Updates the content of an existing script asset identified by its `assetId`. |
+| deleteScript | Method | Removes a script asset from the project using its `assetId`. |
+| engineTypings | Method | Fetches the engine's single-file typings (`omega-game-engine.d.ts`) from a specific API endpoint. |
+| publishBundle | Method | Uploads the compiled code bundle to the designated bundle path, overwriting any existing version. |
+| findBundleAssetId | Method | Searches for and returns the asset ID corresponding to the compiled bundle (`Build/scripts.js`) for a project, or null if not found. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The service constructs specific RESTful API endpoints based on the provided `projectId` and the base URL derived from `API_URL`. It maps high-level operations (like `createFile` or `deleteFile`) to the appropriate HTTP methods (POST, DELETE) and endpoint paths.
-- **Side Effects:** The code heavily interacts with the network via `HttpClient` to perform GET, POST, PUT, and DELETE requests to the backend API.
-- **Error Handling:** Standard RxJS observable patterns are used; specific error handling (like catching HTTP errors) is delegated to the calling components, as the service returns Observables.
+- **Core Logic:** The `loadWorkspace` method first retrieves a list of all assets for a project. It filters these assets to find those designated as scripts, then concurrently fetches the content for each script. It then checks if the required `ENTRY_SCRIPT` exists; if not, it calls `createScript` to generate and add the default entry script. The `upload` helper method abstracts the process of creating a `File` object from content and using `AssetService.uploadAsset`.
+- **Side Effects:** The code extensively interacts with the network via `HttpClient` (for `engineTypings`) and `AssetService` (for `listAssets`, `getTextAssetContent`, `updateRawAssetContent`, `deleteAsset`, and `uploadAsset`). It creates and manipulates `File` objects in memory for uploads.
+- **Error Handling:** The use of `firstValueFrom` suggests that asynchronous operations are expected to resolve successfully; however, no explicit `try...catch` blocks are present in the public methods to handle API failures, relying on the underlying RxJS/Promise mechanisms to propagate errors.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
-- `API_URL`  Defines the base URL for the backend API. If it ends with `/api`, the service appends `/projects`; otherwise, it prepends `/api/projects`.
+No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `HttpClient`, `Observable`
-- **Internal:** [asset-code.models](/code-editor/asset-code.models.md)
+- **Standard/External:** `@angular/core`, `@angular/common/http`, `rxjs`
+- **Internal:** [AssetService](/src/app/api/services/asset.service.ts), [AssetResponse](/src/app/api/models/omega-api.models.ts)

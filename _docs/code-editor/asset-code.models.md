@@ -1,21 +1,21 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| AssetCodeModels | /code-editor/asset-code.models.md |
+| Asset Code Models | [src/code-editor/asset-code.models.ts](/src/code-editor/asset-code.models.ts) |
 
-This component defines the core data structures and request/response schemas used throughout the code editor's asset management system. It provides strongly typed interfaces for operations such as creating new files, updating file contents, and representing the structure of the entire workspace.
+This component defines the core data structures and request/response schemas used throughout the code editing and asset management system. It provides strongly typed interfaces for communicating actions like creating or updating files within the workspace, and for representing the results of operations such as compilation.
 
-These models serve as the foundational data contract for services interacting with the file system abstraction layer. They are crucial for ensuring type safety across the application, particularly when communicating between the editor's core logic and external services that handle file I/O or compilation results.
+It serves as the foundational data contract layer for the application. These models are utilized by various services—such as the file system service or the compiler service—to ensure consistent data exchange when interacting with the editor's state or external processes.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| CreateFileRequest | Interface | Payload for creating a new code file, requiring a path and a template identifier. |
-| UpdateFileContentRequest | Interface | Payload for modifying the content of an existing file, requiring the path and new content string. |
-| WorkspaceNode | Interface | Represents a node within the file system tree, detailing its name, relative path, and whether it is a directory. |
-| FileContentResult | Interface | The result structure returned when reading a file, including its path, content, and detected language. |
-| CompileError | Interface | A structure detailing a single compilation error, containing a descriptive text message. |
-| CompileResult | Interface | The overall result of a compilation attempt, indicating success status, a general message, and an array of specific errors. |
+| `CreateFileRequest` | Interface | Payload structure required to initiate the creation of a new file, specifying its path and template. |
+| `UpdateFileContentRequest` | Interface | Payload structure used to modify the existing content of a file, requiring the file's path and new content string. |
+| `WorkspaceNode` | Interface | Represents a node within the file system structure, detailing its name, relative path, and whether it is a directory, optionally including its children. |
+| `FileContentResult` | Interface | Structure returned after a file operation, containing the path, content, and language identifier of the file. |
+| `CompileError` | Interface | Defines a single error encountered during a compilation process, containing a descriptive text. |
+| `CompileResult` | Interface | The comprehensive result of a compilation attempt, indicating success status, a general message, optional code output, and an array of `CompileError`s. |
 
 ## 3. Implementation Details & Side Effects
 Structural definitions only; no complex logic or side effects.

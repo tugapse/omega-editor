@@ -1,33 +1,30 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| EnumInspector | editor/inspectors/enum-inspector/enum-inspector.md |
+| **EnumInspector** | [editor/inspectors/enum-inspector/enum-inspector.ts](/editor/inspectors/enum-inspector/enum-inspector.ts) |
 
-This component is responsible for providing a user interface element to select a specific value from a predefined set of enumerated options. It encapsulates the logic necessary to display a list of items, manage the currently selected item, and emit an event when a new selection is made by the user.
+This component is designed to provide a user interface element for inspecting and selecting a value from a predefined set of enumerated options. It encapsulates the logic for displaying a list of items, typically derived from an enum structure, within a dropdown interface. Its primary responsibility is to manage the display and selection state of these enumerated values.
 
-As a UI component, `EnumInspector` serves as a presentation layer element within the editor interface. It consumes configuration data, specifically the list of available options (`items`) and the currently selected value, which are passed in via `@Input`. It communicates user interaction back to parent components via the `@Output` event emitter.
+As a UI component, `EnumInspector` fits within the presentation layer of the application. It consumes configuration data, such as the `label` and the list of `items`, via `@Input()` properties. It communicates user selections back up to parent components via the `@Output()` `change` event, integrating it seamlessly into the application's reactive data flow.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| EnumInspector | Class | Manages the display and selection logic for an enumerated list. |
-| label | Input | The descriptive label displayed alongside the inspector. |
-| items | Input | An array of `DropdownItem` objects representing the available choices. |
-| selected | Input/Setter | Binds the component's internal selection state to an external numeric value. |
-| change | Output | Emits the selected `DropdownItem` when the user makes a selection. |
+| `EnumInspector` | Class | A component responsible for displaying and managing the selection of enumerated items. |
+| `label` | Input Property | A required string used to label the inspector component in the UI. |
+| `items` | Input Property | An array of `DropdownItem` objects representing the available selection choices. |
+| `selected` | Input/Setter Property | Binds the currently selected item based on a numeric value. The setter finds the corresponding `DropdownItem` within the `items` array. |
+| `change` | Output Event | Emits a `DropdownItem` event when the user selects a new item in the dropdown. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes its internal selection (`_selected`) based on the provided `selected` input setter. The setter finds the matching `DropdownItem` within the `items` array by comparing the input numeric value against the `value` property of each item. The component relies on the `DropdownComponent` to handle the actual UI interaction and emits the selected item upon change.
-
+- **Core Logic:** The component manages selection state using the private `_selected` property. The setter for the `selected` input property performs a lookup: it attempts to find a `DropdownItem` whose `value` (when coerced to a number) matches the provided input `value`. If no match is found, it defaults to selecting the first item in the `items` array.
 - **Side Effects:** None.
-
-- **Error Handling:** The setter includes a fallback mechanism: if no item matches the provided `value`, it defaults the selection to the first item in the `items` array (`this.items[0]`).
+- **Error Handling:** The setter implements a fallback mechanism by defaulting to `this.items[0]` if the provided `value` does not match any item in the `items` array.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-
-- **Internal:** [DropdownComponent](/src/app/components/dropdown/dropdown.md)
+- **Standard/External:** `@angular/core`
+- **Internal:** [src/app/components/dropdown/dropdown](/src/app/components/dropdown/dropdown.md)

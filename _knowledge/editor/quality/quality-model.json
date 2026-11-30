@@ -1,0 +1,157 @@
+{
+  "component": {
+    "name": "quality-model.ts",
+    "source_path": "/editor/quality/quality-model.ts",
+    "doc_path": "/editor/quality/quality-model.json",
+    "type": "model"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the core data model for managing rendering quality within the engine, separating transient preview overrides from the persistent scene state. It defines structures like SceneQuality and SceneQualitySnapshot, providing utilities to translate between predefined RenderQuality presets and actual scene configurations. Key functions allow for reading, writing, applying, and restoring quality settings to a Scene object, while also handling the aggregation of multiple terrain behaviors into a unified state."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/quality/quality-model.ts#QUALITIES",
+      "label": "Variable",
+      "name": "QUALITIES",
+      "signature": "QUALITIES: { id: RenderQuality; label: string }[]"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#MULTIPLIER_KEYS",
+      "label": "Variable",
+      "name": "MULTIPLIER_KEYS",
+      "signature": "MULTIPLIER_KEYS: string[]"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#MultiplierKey",
+      "label": "Type",
+      "name": "MultiplierKey",
+      "signature": "MultiplierKey: (typeof MULTIPLIER_KEYS)[number]"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#SceneQuality",
+      "label": "Interface",
+      "name": "SceneQuality",
+      "signature": "SceneQuality: { renderScale: number; dynamicResolution: boolean; targetFrameRate: number; shadowsEnabled: boolean; shadowDistance: number; shadowMapSize: number; shadowFilter: number; maxSpotShadows: number; maxPointShadows: number; terrainDetailDistance: number; lodBias?: number | 'mixed'; triplanar?: boolean | 'mixed'; grassRadius?: number | 'mixed'; grassDensity?: number | 'mixed'; treeDensity?: number | 'mixed'; treeShadows?: boolean | 'mixed'; }"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#SceneQualityKey",
+      "label": "Type",
+      "name": "SceneQualityKey",
+      "signature": "SceneQualityKey: keyof SceneQuality"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#SceneValue",
+      "label": "Type",
+      "name": "SceneValue",
+      "signature": "SceneValue: number | boolean | 'mixed' | undefined"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#previewPreset",
+      "label": "Function",
+      "name": "previewPreset",
+      "signature": "previewPreset(q: RenderQuality): QualityOverrides"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#clean",
+      "label": "Function",
+      "name": "clean",
+      "signature": "clean(o: QualityOverrides): QualityOverrides"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#matchingPreview",
+      "label": "Function",
+      "name": "matchingPreview",
+      "signature": "matchingPreview(o: QualityOverrides): RenderQuality | null"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#presetSceneValue",
+      "label": "Function",
+      "name": "presetSceneValue",
+      "signature": "presetSceneValue(q: RenderQuality, key: SceneQualityKey): SceneValue"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#matchingScene",
+      "label": "Function",
+      "name": "matchingScene",
+      "signature": "matchingScene(s: SceneQuality): RenderQuality | null"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#terrainParts",
+      "label": "Function",
+      "name": "terrainParts",
+      "signature": "terrainParts(scene: Scene): TerrainParts"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#common",
+      "label": "Function",
+      "name": "common",
+      "signature": "common<T extends number | boolean>(list: T[]): T | 'mixed' | undefined"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#readSceneQuality",
+      "label": "Function",
+      "name": "readSceneQuality",
+      "signature": "readSceneQuality(scene: Scene): SceneQuality"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#writeSceneQuality",
+      "label": "Function",
+      "name": "writeSceneQuality",
+      "signature": "writeSceneQuality(scene: Scene, key: SceneQualityKey, value: number | boolean): void"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#applyScenePreset",
+      "label": "Function",
+      "name": "applyScenePreset",
+      "signature": "applyScenePreset(scene: Scene, q: RenderQuality): void"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#copyPreviewToScene",
+      "label": "Function",
+      "name": "copyPreviewToScene",
+      "signature": "copyPreviewToScene(scene: Scene, o: QualityOverrides): void"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#SceneQualitySnapshot",
+      "label": "Interface",
+      "name": "SceneQualitySnapshot",
+      "signature": "SceneQualitySnapshot: { pipeline: Record<string, unknown>; terrains: [TerrainBehaviour, number, boolean][]; grass: [TerrainGrassBehaviour, number, number][]; trees: [TerrainVegetationBehaviour, number, boolean][] }"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#snapshotSceneQuality",
+      "label": "Function",
+      "name": "snapshotSceneQuality",
+      "signature": "snapshotSceneQuality(scene: Scene): SceneQualitySnapshot"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#extendSnapshot",
+      "label": "Function",
+      "name": "extendSnapshot",
+      "signature": "extendSnapshot(snap: SceneQualitySnapshot, scene: Scene): void"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#restoreSceneQuality",
+      "label": "Function",
+      "name": "restoreSceneQuality",
+      "signature": "restoreSceneQuality(scene: Scene, snap: SceneQualitySnapshot): void"
+    },
+    {
+      "id": "/editor/quality/quality-model.ts#migrateViewportQuality",
+      "label": "Function",
+      "name": "migrateViewportQuality",
+      "signature": "migrateViewportQuality(old: { renderScale?: number; dynamicResolution?: boolean; terrainDetailDistance?: number } | undefined): QualityOverrides"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/quality/quality-model.ts",
+      "target": "/omega-game-engine.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

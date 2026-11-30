@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "SearchableMenuComponent",
+    "source_path": "/editor/components/searchable-menu/searchable-menu.ts",
+    "doc_path": "/editor/components/searchable-menu/searchable-menu.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "SearchableMenuComponent is a presentation layer Angular component responsible for filtering a list of menu items based on user input. It manages the visibility state and coordinates selection events by emitting 'itemSelected' and 'closeMenu' outputs. Core logic involves dynamically filtering items based on name, description, or type, while also listening to document clicks to handle external boundary closing."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#MenuItem",
+      "label": "Interface",
+      "name": "MenuItem",
+      "signature": "id: string; type: string; path: string; name: string; description: string;"
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent",
+      "label": "Class",
+      "name": "SearchableMenuComponent",
+      "signature": "constructor(private elementRef: ElementRef)"
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#filteredItems",
+      "label": "Getter",
+      "name": "filteredItems",
+      "signature": "get filteredItems(): MenuItem[]"
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#onSearch",
+      "label": "Method",
+      "name": "onSearch",
+      "signature": "onSearch(event: Event): void"
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#onDocumentClick",
+      "label": "Method",
+      "name": "onDocumentClick",
+      "signature": "@HostListener('document:click', ['$event']) onDocumentClick(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#selectItem",
+      "label": "Method",
+      "name": "selectItem",
+      "signature": "selectItem(item: MenuItem, event: MouseEvent): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/searchable-menu/searchable-menu.ts",
+      "target": "/editor/components/searchable-menu/searchable-menu.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

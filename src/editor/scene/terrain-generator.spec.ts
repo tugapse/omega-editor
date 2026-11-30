@@ -1,7 +1,8 @@
 import { TerrainBehaviour } from 'omega-game-engine';
 import { freeCellOnRay, freeCells, wheelBrushSize } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
 import {
-  formatReliefValue, matchingReliefPreset, RELIEF_DEFAULT, RELIEF_GROUPS, RELIEF_PRESETS, reliefFrom, reliefPreview, withPreset,
+  addBiome, biomeHasLayer, formatReliefValue, matchingReliefPreset, RELIEF_DEFAULT, RELIEF_GROUPS, RELIEF_PRESETS,
+  reliefFrom, reliefPreview, removeBiome, sameBiomes, setBiome, startingBiomes, toggleBiomeLayer, withPreset,
 } from './terrain-generator';
 
 describe('terrain-generator', () => {
@@ -43,6 +44,44 @@ describe('terrain-generator', () => {
     expect(formatReliefValue(scale, 256)).toBe('256 m');
     expect(formatReliefValue(ridges, 0.3)).toBe('30%');
     expect(formatReliefValue(curve, 1.4)).toBe('1.40');
+  });
+
+  it('edits biomes keeping their edges in order and the last one at the top', () => {
+    let b = startingBiomes();
+    expect(b.biomes.length).toBe(4);
+    b = setBiome(b, 1, { upTo: 0.1 });
+    expect(b.biomes[1].upTo).toBeGreaterThan(b.biomes[0].upTo);
+    b = setBiome(b, 0, { trees: 0.2, name: 'Beach' });
+    expect(b.biomes[0].trees).toBe(0.2);
+    expect(b.biomes[0].name).toBe('Beach');
+    expect(addBiome(b).biomes.length).toBe(4); // at most four
+    b = removeBiome(b, 3);
+    expect(b.biomes.length).toBe(3);
+    expect(b.biomes[2].upTo).toBe(1);
+    b = addBiome(b);
+    expect(b.biomes.length).toBe(4);
+    expect(b.biomes[2].upTo).toBeLessThan(1);
+    expect(b.biomes[3].upTo).toBe(1);
+    expect(sameBiomes(b, JSON.parse(JSON.stringify(b)))).toBeTrue();
+    expect(sameBiomes(b, startingBiomes())).toBeFalse();
+  });
+
+  it('toggles a biome\'s layers, back to "all" when every one is on', () => {
+    let b = startingBiomes();
+    expect(biomeHasLayer(b.biomes[0], 2)).toBeTrue();
+    b = toggleBiomeLayer(b, 0, 2, 4);
+    expect(b.biomes[0].layers).toEqual([0, 1, 3]);
+    expect(biomeHasLayer(b.biomes[0], 2)).toBeFalse();
+    b = toggleBiomeLayer(b, 0, 2, 4);
+    expect(b.biomes[0].layers).toBeUndefined();
+  });
+
+  it('tints the preview by biome', () => {
+    const area = { x0: 0, z0: 0, x1: 4000, z1: 4000 };
+    const biomes = startingBiomes();
+    biomes.biomes.forEach((x) => (x.color = [1, 0, 0]));
+    const p = reliefPreview({ ...RELIEF_DEFAULT }, area, 16, biomes);
+    for (let k = 0; k < p.rgba.length; k += 4) expect(p.rgba[k + 1]).toBe(0);
   });
 
   it('draws an opaque preview spanning the relief\'s heights', () => {

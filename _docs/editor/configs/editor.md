@@ -1,20 +1,19 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| EditorSettings, APISettings | editor/configs/editor.ts |
+| EditorSettings | [src/editor/configs/editor.ts](/src/editor/configs/editor.ts) |
 
-This component centralizes and exports configuration objects for the editor application, specifically defining settings related to the editor window appearance and the structure of API interactions. It serves as a single source of truth for these static configuration parameters, ensuring consistency across different parts of the application that require access to these settings.
+This component defines the static configuration structure for the editor interface, specifically holding settings related to the visual presentation of the editor window. Its primary responsibility is to centralize and export default or configurable visual parameters, such as the color used for the grid background.
 
-Architecturally, this file acts as a configuration layer, providing constants that are consumed by various services or UI components. The `EditorSettings` object dictates visual properties, such as the `gridColor`, while `APISettings` defines the connection endpoints and versioning for external service communication, such as the `apiHost`.
+This configuration object serves as a foundational data structure for the UI layer of the application. It is consumed by rendering components that require knowledge of the editor's visual theme, ensuring consistency across the application's presentation logic.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| EditorSettings | Object | Configuration object holding editor-specific visual settings. |
-| APISettings | Object | Configuration object holding network and API versioning details. |
+| `EditorSettings` | Object | A container for various editor configuration parameters. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The file primarily involves exporting constant objects (`EditorSettings` and `APISettings`) which encapsulate configuration values imported from external modules like `omega-game-engine`.
+- **Core Logic:** The component defines a constant object, `EditorSettings`, which contains a nested object `editorWindow`. This nested object maps the key `gridColor` to a specific color constant imported from `omega-game-engine`.
 - **Side Effects:** None.
 - **Error Handling:** None.
 

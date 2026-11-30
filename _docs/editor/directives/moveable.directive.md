@@ -1,23 +1,25 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| MovableDirective | editor/directives/moveable.directive |
+| MovableDirective | [src/editor/directives/moveable.directive.ts](/src/editor/directives/moveable.directive.ts) |
 
-This directive provides comprehensive functionality to make a host HTML element both draggable and resizable within the viewport. It manages the complex state transitions required for these interactions, allowing users to manipulate the element's position via a designated handle or its dimensions via a resize handle.
+This directive is responsible for transforming a host HTML element into a draggable and/or resizable component within the viewport. It manages the complex interaction logic required for smooth movement and scaling, allowing users to manipulate the element's position and dimensions via specific child elements designated as handles.
 
-This component functions as a low-level UI utility directive, attaching behavior directly to an element in the template. It relies on DOM manipulation and event listeners to manage its state, fitting into the application's presentation layer to enhance the interactivity of movable UI widgets.
+Architecturally, `MovableDirective` acts as a low-level UI behavior utility applied directly to elements in the template. It encapsulates the physics and event handling for movement, relying on Angular's `Renderer2` for DOM manipulation and Angular Signals for state management, fitting into the presentation layer of the application.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `movableHandleId` | Input | The required ID of the child element used as the drag handle. |
-| `resizeHandleId` | Input | The optional ID of the child element used as the resize handle. |
-| `showResize` | Input | Boolean flag determining if the directive should automatically create a default resize handle. |
+| `movableHandleId` | Input | Required string ID of the child element used to initiate dragging. |
+| `resizeHandleId` | Input | Optional string ID of the child element used to initiate resizing. If omitted, a default handle is created. |
+| `showResize` | Input | Boolean flag determining if resizing functionality should be enabled. |
+| `initialX` | Input | Optional number specifying the starting X coordinate (in pixels) for the element's transform. |
+| `initialY` | Input | Optional number specifying the starting Y coordinate (in pixels) for the element's transform. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The directive initializes by locating the specified drag and resize handles. It reads the element's initial CSS `transform` state to establish starting coordinates. Dragging is managed by listening to `mousedown` on the handle, followed by `mousemove` on the document, which uses `requestAnimationFrame` to calculate and apply new `translate` values while clamping movement within viewport boundaries. Resizing follows a similar pattern, calculating new width/height based on mouse movement relative to the start point.
-- **Side Effects:** Mutates the global state by modifying the `style` and `cursor` properties of the host element and the `document.body`. It also uses `requestAnimationFrame` to schedule updates.
-- **Error Handling:** It logs an error to the console if the required `movableHandleId` cannot be found during initialization.
+- **Core Logic:** The directive initializes by locating the specified drag and resize handles. It reads the element's existing CSS `transform` property to set initial state if `initialX`/`initialY` are not provided. Dragging is handled by listening to `mousedown` on the handle, followed by `mousemove` on the document, and updating the element's `transform` property using `requestAnimationFrame` for smooth updates, while clamping the movement within viewport boundaries. Resizing follows a similar pattern, calculating new width/height based on mouse delta and applying them directly to the element's style.
+- **Side Effects:** Mutates the DOM by adding/removing CSS classes (`dragging`, `resizing`) and setting inline styles on the host element and `document.body` (for cursor changes). It also interacts with the global `window` object for `getBoundingClientRect` and `innerWidth`/`innerHeight`.
+- **Error Handling:** Fallback logic is implemented in `ngOnInit` to automatically create a default resize handle if `resizeHandleId` is missing and `showResize` is true. The `ngOnDestroy` hook ensures `cancelAnimationFrame` is called to prevent memory leaks.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**

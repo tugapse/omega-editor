@@ -1,0 +1,217 @@
+{
+  "component": {
+    "name": "EngineQualityWindow",
+    "source_path": "/editor/components/engine-quality-window/engine-quality-window.ts",
+    "doc_path": "/editor/components/engine-quality-window/engine-quality-window.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "EngineQualityWindow is the primary UI controller for managing rendering engine quality settings, supporting both 'preview' overrides and 'scene' values. It integrates performance monitoring via FrameStatsService and controls visibility using WindowService. The component manages complex state transitions, including applying presets and dynamically updating a real-time frame rate graph using requestAnimationFrame."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#QualityMode",
+      "label": "Type",
+      "name": "QualityMode",
+      "signature": "type 'preview' | 'scene'"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#QualityField",
+      "label": "Interface",
+      "name": "QualityField",
+      "signature": "interface QualityField { label: string; hint: string; cost: string; kind: 'range' | 'toggle' | 'select'; options?: Option[]; scene: { key: SceneQualityKey; min?: number; max?: number; step?: number; unit?: string; factor?: number }; preview?: { key: keyof QualityOverrides; min?: number; max?: number; step?: number; unit?: string; factor?: number }; }"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#QualityGroup",
+      "label": "Interface",
+      "name": "QualityGroup",
+      "signature": "interface QualityGroup { id: string; label: string; fields: QualityField[] }"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#EngineQualityWindow",
+      "label": "Class",
+      "name": "EngineQualityWindow",
+      "signature": "class EngineQualityWindow implements AfterViewInit, OnDestroy"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#openEngineQualityWindow",
+      "label": "Function",
+      "name": "openEngineQualityWindow",
+      "signature": "export function openEngineQualityWindow(windows: WindowService): void"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#raw",
+      "label": "Method",
+      "name": "raw",
+      "signature": "raw(f: QualityField): number | boolean | 'mixed' | undefined"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#shown",
+      "label": "Method",
+      "name": "shown",
+      "signature": "shown(f: QualityField): number | null"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#sliderValue",
+      "label": "Method",
+      "name": "sliderValue",
+      "signature": "sliderValue(f: QualityField): number"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#spec",
+      "label": "Method",
+      "name": "spec",
+      "signature": "spec(f: QualityField): QualityField"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#missing",
+      "label": "Method",
+      "name": "missing",
+      "signature": "missing(f: QualityField): boolean"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#isMixed",
+      "label": "Method",
+      "name": "isMixed",
+      "signature": "isMixed(f: QualityField): boolean"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#differs",
+      "label": "Method",
+      "name": "differs",
+      "signature": "differs(f: QualityField): boolean"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#setNumber",
+      "label": "Method",
+      "name": "setNumber",
+      "signature": "setNumber(f: QualityField, e: Event): void"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#setToggle",
+      "label": "Method",
+      "name": "setToggle",
+      "signature": "setToggle(f: QualityField, e: Event): void"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#setSelect",
+      "label": "Method",
+      "name": "setSelect",
+      "signature": "setSelect(f: QualityField, e: Event): void"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#clear",
+      "label": "Method",
+      "name": "clear",
+      "signature": "clear(f: QualityField): void"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#set",
+      "label": "Method",
+      "name": "set",
+      "signature": "set(f: QualityField, value: number | boolean | undefined): void"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#toggleState",
+      "label": "Method",
+      "name": "toggleState",
+      "signature": "toggleState(f: QualityField): '' | 'on' | 'off'"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#matching",
+      "label": "Method",
+      "name": "matching",
+      "signature": "matching(): RenderQuality | null"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#applyPreset",
+      "label": "Method",
+      "name": "applyPreset",
+      "signature": "applyPreset(q: RenderQuality): void"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#auto",
+      "label": "Method",
+      "name": "auto",
+      "signature": "auto(): void"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#suggestedLabel",
+      "label": "Getter",
+      "name": "suggestedLabel",
+      "signature": "get suggestedLabel(): string"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#previewActive",
+      "label": "Getter",
+      "name": "previewActive",
+      "signature": "get previewActive(): boolean"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#copyToScene",
+      "label": "Method",
+      "name": "copyToScene",
+      "signature": "copyToScene(): void"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#reset",
+      "label": "Method",
+      "name": "reset",
+      "signature": "reset(): void"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#refreshScene",
+      "label": "Method",
+      "name": "refreshScene",
+      "signature": "refreshScene(): void"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#stats",
+      "label": "Getter",
+      "name": "stats",
+      "signature": "get stats(): FrameStats"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#gpu",
+      "label": "Getter",
+      "name": "gpu",
+      "signature": "get gpu(): string"
+    },
+    {
+      "id": "/editor/components/engine-quality-window/engine-quality-window.ts#drawGraph",
+      "label": "Method",
+      "name": "drawGraph",
+      "signature": "drawGraph(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/engine-quality-window/engine-quality-window.ts",
+      "target": "/src/editor/services/engine-quality.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/engine-quality-window/engine-quality-window.ts",
+      "target": "/src/editor/services/frame-stats.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/engine-quality-window/engine-quality-window.ts",
+      "target": "/src/editor/services/window.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/engine-quality-window/engine-quality-window.ts",
+      "target": "/src/editor/quality/quality-model.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

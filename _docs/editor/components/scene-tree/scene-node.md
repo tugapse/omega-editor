@@ -1,16 +1,16 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| TreeNode | editor/components/scene-tree/scene-node |
+| TreeNode | [src/editor/components/scene-tree/scene-node.ts](/src/editor/components/scene-tree/scene-node.ts) |
 
-This interface defines the structure for a node within a scene tree, which is a hierarchical representation of entities in a scene. It encapsulates essential metadata such as a unique identifier, display name, and an associated icon, allowing for structured traversal and rendering of scene elements.
+This interface defines the structure for a node within a scene tree, representing an entity or object within a larger scene graph. It encapsulates essential metadata such as a unique identifier, display name, and an associated icon, while also providing a mechanism to hold a specific application object (`object: T`).
 
-This component serves as a core data model within the application's scene management system. It dictates the shape of data passed between various parts of the editor, particularly those responsible for rendering the scene hierarchy or managing object relationships, such as those found in [editor/components/scene-tree/scene-node.md] itself.
+This component serves as a fundamental data model for the scene hierarchy. It is used to structure and traverse the scene graph, allowing components like the scene editor view to render and interact with the underlying scene data, potentially interacting with other scene management components defined elsewhere in the application.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| TreeNode | Interface | Defines the structure for a node in the scene tree, including ID, name, icon, optional clickability, children, and the associated object data. |
+| TreeNode<T> | Interface | Defines the structure for a node in the scene tree, containing metadata and a reference to the underlying application object `T`. |
 
 ## 3. Implementation Details & Side Effects
 Structural definitions only; no complex logic or side effects.

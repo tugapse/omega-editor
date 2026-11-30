@@ -1,28 +1,27 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| WindowService | editor/services/window.service |
+| WindowService | [src/editor/services/window.service.ts](/src/editor/services/window.service.ts) |
 
-This service is responsible for managing the state and lifecycle of multiple editor windows within the application. Its primary responsibility is to maintain a collection of active window configurations, track which window is currently focused, and manage the visual stacking order (z-index) of these windows as user interactions occur.
+This service is responsible for managing the lifecycle, state, and visibility of multiple editor windows within the application. It maintains a collection of active window configurations and tracks which window is currently focused, allowing for complex window management operations like opening, focusing, and closing.
 
-Architecturally, `WindowService` functions as a central state management utility. It holds the canonical list of windows via `windows$` and the currently active window ID via `activeWindowId$`. It interacts with the application state by providing methods like `open`, `focus`, and `close`, which modify the internal state and notify subscribers of changes, fitting the role of a core application service.
+It acts as a central state management layer for window interactions. It exposes observable streams for external components to subscribe to the list of all windows and the ID of the currently active window, facilitating reactive UI updates across the application, such as those managed by components referencing [WindowConfig](/editor/interfaces/window.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| WindowService | Class | Manages the collection, focus, and stacking order of editor windows. |
-| windows$ | Observable | Stream emitting the current array of all active `WindowConfig` objects. |
-| activeWindowId$ | Observable | Stream emitting the ID of the currently focused window, or `null`. |
-| open | Method | Creates a new window instance, assigns it a unique ID and the highest available z-index, and adds it to the active list, automatically focusing it. |
-| focus | Method | Sets a specific window as the active window, ensuring it receives the highest possible z-index to bring it to the front. |
-| close | Method | Removes a window from the active list. If the closed window was active, it automatically focuses the next highest-stacked window or sets the active ID to `null`. |
+| `WindowService` | Class | Manages the state and operations for multiple editor windows. |
+| `windows$` | Observable | An observable stream emitting the current array of all active `WindowConfig` objects. |
+| `activeWindowId$` | Observable | An observable stream emitting the ID of the currently focused window, or `null`. |
+| `open(config: Omit<WindowConfig, 'id' | 'zIndex'>)` | Method | Creates a new window instance, assigns it a unique ID and the highest available z-index, adds it to the list, and sets it as the active window. |
+| `openOnce(config: Omit<WindowConfig, 'id' | 'zIndex'>)` | Method | Checks if a window matching the provided configuration already exists. If so, it focuses that existing window; otherwise, it opens a new one. |
+| `focus(id: string)` | Method | Brings a specific window to the front by assigning it a new, higher z-index. It only updates the state if the window is not already active. |
+| `close(id: string)` | Method | Removes the window matching the provided ID from the active list. If the closed window was active, it automatically focuses the next highest-indexed remaining window, or sets the active ID to `null` if no windows remain. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The service maintains two primary state streams: one for the list of all windows and one for the active window ID. When a window is opened, it receives a unique ID and the next sequential z-index. Focusing a window involves iterating over all windows and updating the target window's z-index to the current maximum. Closing a window triggers logic to determine the next active window based on the remaining windows' z-indices.
-
-- **Side Effects:** Mutates internal state managed via RxJS `BehaviorSubject`s, which propagates changes to subscribers.
-
-- **Error Handling:** The `close` method includes logic to handle the edge case where the last window is closed, correctly setting `activeWindowIdSubject` to `null`.
+- **Core Logic:** The service uses two `BehaviorSubject` instances (`windowsSubject` and `activeWindowIdSubject`) to maintain mutable state that is exposed as immutable observables. Window creation involves generating a UUID and incrementing a counter for z-index assignment. Focusing a window updates its z-index across all windows in the state array. Closing a window triggers logic to select the next highest z-index window to maintain focus continuity.
+- **Side Effects:** Mutates internal state managed by `BehaviorSubject`s, which results in external state changes observable by subscribers. It utilizes the global `crypto.randomUUID()` function for ID generation.
+- **Error Handling:** No explicit try/catch blocks are present. The `close` method includes logic to handle the edge case where the last window is closed, setting the active ID to `null`.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**

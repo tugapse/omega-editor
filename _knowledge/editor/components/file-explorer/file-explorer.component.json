@@ -1,0 +1,99 @@
+{
+  "component": {
+    "name": "FileExplorerComponent",
+    "source_path": "/editor/components/file-explorer/file-explorer.component.ts",
+    "doc_path": "/editor/components/file-explorer/file-explorer.component.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "FileExplorerComponent is the primary UI component responsible for rendering the hierarchical, tree-like structure of the file system within the editor. It manages the state of the currently viewed directory and coordinates user interactions like clicking files or right-clicking for context menus. It interfaces with FileSystemService to fetch directory listings and file contents, emitting content requests upstream upon file selection."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#FileExplorerComponent",
+      "label": "Class",
+      "name": "FileExplorerComponent",
+      "signature": "class FileExplorerComponent"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#fileContentRequested",
+      "label": "Output",
+      "name": "fileContentRequested",
+      "signature": "@Output() fileContentRequested = new EventEmitter<Observable<string>>()"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#directoryListing$",
+      "label": "Variable",
+      "name": "directoryListing$",
+      "signature": "public directoryListing$: Observable<FileNode[]>"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#activeFile",
+      "label": "Variable",
+      "name": "activeFile",
+      "signature": "public activeFile: FileNode | null = null"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#contextMenuState",
+      "label": "Variable",
+      "name": "contextMenuState",
+      "signature": "public contextMenuState = signal<ContextMenuState>({ ... })"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private fileSystemService: FileSystemService)"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#onNodeClick",
+      "label": "Method",
+      "name": "onNodeClick",
+      "signature": "onNodeClick(node: FileNode): void"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#onNodeDoubleClick",
+      "label": "Method",
+      "name": "onNodeDoubleClick",
+      "signature": "onNodeDoubleClick(node: FileNode): void"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#onContextMenu",
+      "label": "Method",
+      "name": "onContextMenu",
+      "signature": "onContextMenu(event: MouseEvent, node: FileNode): void"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#handleContextMenuAction",
+      "label": "Method",
+      "name": "handleContextMenuAction",
+      "signature": "handleContextMenuAction(event: { action: ContextMenuAction; node: FileNode }): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/file-explorer/file-explorer.component.ts",
+      "target": "/editor/components/file-explorer/file-system.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/file-explorer/file-explorer.component.ts",
+      "target": "/editor/components/file-explorer/file-explorer.model.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/file-explorer/file-explorer.component.ts",
+      "target": "/editor/components/context-menu/context-menu.component.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

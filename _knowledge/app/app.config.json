@@ -1,0 +1,82 @@
+{
+  "component": {
+    "name": "appConfig",
+    "source_path": "/app/app.config.ts",
+    "doc_path": "/app/app.config.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the application's core configuration object, `appConfig`, which acts as the primary bootstrapping mechanism for an Angular application. It centralizes the setup of essential services, including routing via `provideRouter`, HTTP client configuration using `provideHttpClient`, and dependency injection setup. It specifically registers an `AuthInterceptor` and configures the `API_URL` token by combining the environment's base URL with '/api', ensuring network communication is correctly initialized."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/app.config.ts#appConfig",
+      "label": "Variable",
+      "name": "appConfig",
+      "signature": "ApplicationConfig"
+    },
+    {
+      "id": "/app/app.config.ts#provideZoneChangeDetection",
+      "label": "Function",
+      "name": "provideZoneChangeDetection",
+      "signature": "provideZoneChangeDetection({ eventCoalescing: true })"
+    },
+    {
+      "id": "/app/app.config.ts#provideRouter",
+      "label": "Function",
+      "name": "provideRouter",
+      "signature": "provideRouter(routes)"
+    },
+    {
+      "id": "/app/app.config.ts#provideHttpClient",
+      "label": "Function",
+      "name": "provideHttpClient",
+      "signature": "provideHttpClient(withXhr(), withInterceptorsFromDi())"
+    },
+    {
+      "id": "/app/app.config.ts#HTTP_INTERCEPTORS",
+      "label": "Type",
+      "name": "HTTP_INTERCEPTORS",
+      "signature": "HTTP_INTERCEPTORS"
+    },
+    {
+      "id": "/app/app.config.ts#API_URL",
+      "label": "Type",
+      "name": "API_URL",
+      "signature": "API_URL"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/app.config.ts",
+      "target": "/app/app.routes.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.config.ts",
+      "target": "/app/api/auth.interceptor.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.config.ts",
+      "target": "/../environment.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.config.ts",
+      "target": "/app/api/api-url.token.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "environment.apiUrl"
+    ],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router",
+      "@angular/common/http"
+    ],
+    "has_side_effects": true
+  }
+}

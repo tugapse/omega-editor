@@ -1,5 +1,5 @@
 import { SceneEntity, TerrainBehaviour } from 'omega-game-engine';
-import { placeBeside, placeNewTerrain, snapPosition, stitchTerrain } from './terrain-snap';
+import { centredPosition, placeBeside, placeNewTerrain, snapPosition, stitchTerrain } from './terrain-snap';
 
 const box = (x0: number, z0: number, x1: number, z1: number) => ({ x0, z0, x1, z1 });
 const gl = {} as WebGL2RenderingContext;
@@ -16,6 +16,24 @@ function terrainEntity(name: string, x: number, height: (x: number) => number): 
 }
 
 describe('terrain-snap', () => {
+  it('puts the first terrain with its middle chunk (or the one nearest the middle) centred on the origin', () => {
+    const grid = (nx: number, nz: number) => {
+      const t = new TerrainBehaviour(gl, { resolution: 16, size: 64, heightRange: [-64, 192], splatResolution: 16 });
+      for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) t.grid.add(x, z);
+      return t;
+    };
+    expect(centredPosition(grid(1, 1))).toEqual({ x: -32, z: -32 });
+    expect(centredPosition(grid(3, 3))).toEqual({ x: -96, z: -96 });
+    expect(centredPosition(grid(5, 1))).toEqual({ x: -160, z: -32 });
+    const even = centredPosition(grid(4, 2));
+    expect([-96, -160]).toContain(even.x);
+    expect([-32, -96]).toContain(even.z);
+    const e = SceneEntity.instanciate('First');
+    e.addBehaviour(grid(3, 3));
+    placeNewTerrain(e, []);
+    expect([e.transform.localPosition[0], e.transform.localPosition[2]]).toEqual([-96, -96]);
+  });
+
   it('places a terrain east of the one reaching furthest east', () => {
     const spot = placeBeside(box(0, 0, 64, 64), [box(0, 0, 128, 128), box(-200, 50, -72, 178)]);
     expect([spot.x, spot.z, spot.beside]).toEqual([128, 0, 0]);

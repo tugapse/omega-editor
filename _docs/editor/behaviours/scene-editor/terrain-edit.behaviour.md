@@ -3,31 +3,30 @@
 | :--- | :--- |
 | TerrainEditBehaviour | /editor/behaviours/scene-editor/terrain-edit.behaviour.ts |
 
-This component is responsible for managing all interactive editing capabilities applied to terrain objects within the scene editor. It handles complex user interactions such as sculpting, painting, stamping, eroding, creating caves, drawing ramps, and adding chunks to the terrain grid. Its primary responsibility is translating low-level input events (mouse clicks, wheel movements) into meaningful modifications on the terrain data structure.
+This component is responsible for managing all interactive editing behaviors related to terrain within the scene editor. It handles complex user interactions such as sculpting, painting, stamping, eroding, creating caves, and adding chunks to the terrain mesh. Its primary responsibility is translating user input (mouse clicks, drags, wheel events) into specific modifications applied to a [TerrainBehaviour](/omega-game-engine/terrain-behaviour.md).
 
-It functions as a high-level controller within the editor architecture, orchestrating interactions between the user input system, the `EditorService` for state management, and the specific terrain behaviours like [TerrainBehaviour](/omega-game-engine/terrain-behaviour.md) and [TerrainCave](/omega-game-engine/terrain-cave.md). It ensures that terrain modifications are applied correctly and that visual feedback (overlays) is rendered during the editing process.
+It functions as a high-level controller within the editor's interaction layer. It coordinates between the user input system (via [Mouse](/omega-game-engine/mouse.md) and [Keybord](/omega-game-engine/keyboard.md)), the rendering system (using [WebGL2RenderingContext](/omega-game-engine/webgl2renderingcontext.md) and [TerrainOverlay](/editor/behaviours/scene-editor/terrain-overlay.md)), and the core terrain data structures managed by [EditorService](/editor/services/editor.service.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
 | `TerrainTool` | Type | Defines the set of available terrain editing modes: `SculptTool`, `'paint'`, `'erase'`, `'ramp'`, `'terrace'`, `'stamp'`, `'erode'`, `'cave'`, `'plants'`, `'chunks'`. |
-| `ChunkToolState` | Interface | Holds the state for the chunk tool, including the current hover position and a function to add a chunk at specific coordinates. |
-| `FreeCell` | Interface | Represents a potential location for a new chunk, containing its coordinates and the calculated mean height of its surrounding terrain edges. |
-| `freeCells` | Function | Calculates an array of `FreeCell` structures around a given [TerrainBehaviour](/omega-game-engine/terrain-behaviour.md) by checking its neighbors. |
-| `freeCellOnRay` | Function | Determines which `FreeCell` a raycast intersects first, based on the cell's height. |
+| `ChunkToolState` | Interface | Holds the state for the chunk tool, including hover coordinates, a function to add a chunk, and an optional function to paint a biome. |
+| `FreeCell` | Interface | Represents a single free cell adjacent to existing terrain chunks, containing its coordinates and boundary dimensions. |
+| `freeCells` | Function | Calculates and returns an array of `FreeCell` objects surrounding a given [TerrainBehaviour](/omega-game-engine/terrain-behaviour.md). |
+| `freeCellOnRay` | Function | Determines the first `FreeCell` intersected by a ray originating from a point, considering the cell's height. |
 | `PlantToolState` | Interface | Holds the state for the plant tool, specifying the target `PlantChannel` and the painting `PlantPaintMode`. |
 | `CaveMode` | Type | Defines the operational mode for the cave tool: `'create'`, `'edit'`, `'pit'`, or `'fill'`. |
-| `CaveToolState` | Interface | Manages the state of the cave tool, including the current `CaveMode`, the active `CaveDraft`, and a callback for state changes. |
-| `TerrainToolState` | Interface | Aggregates all necessary state information for terrain editing, including the target `TerrainBehaviour`, selected `TerrainTool`, brush settings, and specific tool states (`cave`, `plants`, `chunks`). |
-| `BRUSH_SIZE_RANGE` | Constant | A tuple defining the minimum and maximum allowed radius for brush sizes. |
-| `wheelBrushSize` | Function | Calculates the brush radius based on a starting radius and the number of wheel notches, constrained by `BRUSH_SIZE_RANGE`. |
-| `MAX_CAVE_RADIUS` | Constant | The maximum radius allowed for cave digging operations. |
-| `TerrainEditBehaviour` | Class | The main class managing the terrain editing loop, handling input, state updates, and rendering overlays. |
+| `CaveToolState` | Interface | Manages the state of the cave tool, including its current `CaveMode`, the active `CaveDraft`, pit depth, and a callback for state changes. |
+| `TerrainToolState` | Interface | Aggregates all necessary state for terrain editing, including the active [TerrainBehaviour](/omega-game-engine/terrain-behaviour.md), the selected `TerrainTool`, brush settings, and specific tool states (cave, plants, chunks). |
+| `BRUSH_SIZE_RANGE` | Constant | A tuple defining the minimum and maximum allowed brush radii for terrain tools. |
+| `wheelBrushSize` | Function | Calculates the resulting brush size based on a current radius and the number of wheel notches applied. |
+| `TerrainEditBehaviour` | Class | The main class managing terrain editing interactions. It handles input processing, state updates, and rendering overlays for various terrain tools. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `TerrainEditBehaviour` operates in a main loop (`updateEditor`) where it first determines the current tool state. Based on the tool, it executes specialized logic: `chunkTool` for grid placement, `caveTool` for cave manipulation (using `CaveDraftSpace` to map world/terrain coordinates), `rampTool` for drawing height transitions, or `brushTool` for continuous sculpting/painting. The `drawOverlay` method handles rendering visual feedback for active tools, projecting 3D geometry onto the 2D canvas using the `TerrainOverlay`.
-- **Side Effects:** The component heavily mutates external state by calling methods on the `TerrainBehaviour` instance (e.g., `sculptAt`, `paintAt`, `addPit`). It also emits events via `editorService.terrainHistoryChanged` upon significant changes. It interacts with the canvas element to listen for wheel events and draws directly onto the `TerrainOverlay`.
-- **Error Handling:** Fallbacks exist for null or undefined terrain objects, causing the editor to stop claiming the mouse and clearing active operations. In raycasting, checks are performed to prevent division by zero (e.g., `Math.max(vec3.length(d), 1e-9)`).
+- **Core Logic:** The `updateEditor` method serves as the main loop driver, determining which specialized tool logic (`chunkTool`, `caveTool`, `rampTool`, or `brushTool`) to execute based on the current `TerrainToolState`. The `brushTool` handles continuous strokes, while `chunkTool` and `caveTool` manage discrete interactions like placement or node manipulation. Rendering is handled by `drawOverlay`, which projects terrain features (like cell outlines or cave nodes) onto the 2D canvas using the [TerrainOverlay](/editor/behaviours/scene-editor/terrain-overlay.md).
+- **Side Effects:** The component heavily mutates external state: it calls methods on the active [TerrainBehaviour](/omega-game-engine/terrain-behaviour.md) to modify terrain geometry (e.g., `sculptAt`, `addPit`), emits events via [EditorService](/editor/services/editor.service.md) (e.g., `terrainHistoryChanged`), and manipulates the canvas context via the [TerrainOverlay](/editor/behaviours/scene-editor/terrain-overlay.md).
+- **Error Handling:** The code includes checks for null or undefined states (e.g., `s` or `p` being null) to prevent runtime errors during input processing. For raycasting, it checks if the ray hits any cells or if the ray direction is near zero to avoid division by zero.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -35,4 +34,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix` (for `vec3`), `HTMLCanvasElement` (for event listeners).
-- **Internal:** [omega-game-engine](/omega-game-engine/index.md) (for `vec3`, `Camera`, `Mouse`, `Keybord`, `TerrainBehaviour`, etc.), [@editor/services/editor.service](/editor/services/editor.service.md) (for `EditorService`), [./raycast](/editor/behaviours/scene-editor/raycast.ts) (for `Raycast`), [./terrain-overlay](/editor/behaviours/scene-editor/terrain-overlay.ts) (for `TerrainOverlay`).
+- **Internal:** [omega-game-engine](/omega-game-engine/terrain-behaviour.md), [omega-game-engine](/omega-game-engine/camera.md), [omega-game-engine](/omega-game-engine/mouse.md), [omega-game-engine](/omega-game-engine/keyboard.md), [omega-game-engine](/omega-game-engine/terrain-overlay.md), [omega-game-engine](/omega-game-engine/cave-draft.md), [omega-game-engine](/omega-game-engine/terrain-outcrops-behaviour.md), [omega-game-engine](/omega-game-engine/terrain-pebbles-behaviour.md), [omega-game-engine](/omega-game-engine/terrain-grass-behaviour.md), [omega-game-engine](/omega-game-engine/terrain-vegetation-behaviour.md), [@editor/services/editor.service.md](/editor/services/editor.service.md).

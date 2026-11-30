@@ -1,26 +1,26 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| app.config | /app/app.config.md |
+| **appConfig** | [app/app.config.ts](/app/app.config.ts) |
 
-This configuration file is responsible for bootstrapping and configuring the entire Angular application instance. Its primary role is to define the set of providers that the application relies on to function correctly, including routing, HTTP client capabilities, and custom service configurations.
+This component defines the primary configuration object for the Angular application, `appConfig`. Its main responsibility is to bootstrap and configure the core services required for the application to run, including routing, HTTP client functionality, and dependency injection setup. It centralizes the initialization logic for various application features.
 
-It acts as the central dependency injection container setup for the application. It integrates core Angular features like routing via `provideRouter` and HTTP communication via `provideHttpClient`, while also injecting custom application-specific services like `AuthInterceptor` and configuration values like `API_URL` derived from the environment.
+This configuration object acts as the entry point for service provision within the application's dependency injection system. It integrates routing via [routes](/app/app.routes.md), sets up network communication using the HTTP client, and injects application-specific values like the base API URL via the `API_URL` token, which is sourced from the [environment](/../environment.ts.md).
 
 ## 2. Public API & Interfaces
-This file contains no public exports.
+| Entity | Type | Description |
+| :--- | :--- | :--- |
+| `appConfig` | Object | The main configuration object containing providers for the Angular application. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The file constructs and exports the `appConfig` object, which aggregates various providers. It configures zone change detection to coalesce events for performance, sets up the router using `routes`, and registers the `AuthInterceptor` to automatically attach authentication headers to outgoing HTTP requests. It also injects the base API URL into the application context.
-
-- **Side Effects:** Interacts with the network implicitly through the configuration of `provideHttpClient` and the registration of `AuthInterceptor`, which handles network requests.
-
-- **Error Handling:** No explicit error handling is defined within this configuration file; errors related to routing or HTTP requests will be handled by the respective Angular modules or interceptors.
+- **Core Logic:** The configuration object initializes several providers: enabling zone change detection with event coalescing, setting up the router using the defined routes, and configuring the HTTP client to support XHR and interceptors from DI. It also registers `AuthInterceptor` globally and provides the `API_URL` token by combining the environment's API URL with the string '/api'.
+- **Side Effects:** Interacts with the network implicitly through the configuration of `provideHttpClient` and the registration of `AuthInterceptor`.
+- **Error Handling:** None explicitly defined in the configuration structure.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
-- `environment.apiUrl`  Used to construct the base URL for the API endpoint.
+- `environment.apiUrl` — The base URL for the application environment, used to construct the full API endpoint.
 
 **Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/router`, `@angular/common/http`
-- **Internal:** [app.routes](/app/app.routes.md), [AuthInterceptor](/app/api/auth.interceptor.md)
+- **Standard/External:** `@angular/core`, `@angular/router`, `@angular/common/http`.
+- **Internal:** [routes](/app/app.routes.md), [AuthInterceptor](/app/api/auth.interceptor.md), [environment](/../environment.ts.md), [API_URL](/app/api/api-url.token.md).

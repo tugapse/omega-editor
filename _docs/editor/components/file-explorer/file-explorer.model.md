@@ -1,17 +1,17 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| FileNode, ContextMenuAction | editor/components/file-explorer/file-explorer.model |
+| FileNode, ContextMenuAction | [editor/components/file-explorer/file-explorer.model.ts](/editor/components/file-explorer/file-explorer.model.ts) |
 
-This file defines the core data structures used throughout the file explorer module. It establishes the blueprint for representing individual items within the file system hierarchy, whether they are actual files or directories. By standardizing these structures, the application ensures consistent data handling across different parts of the UI and business logic.
+This file defines the core data structures necessary for representing file system entities and user interactions within the file explorer component. Specifically, it establishes the `FileNode` interface to model files and directories recursively, and the `ContextMenuAction` interface to structure actions available in context menus.
 
-These interfaces serve as the foundational data model for the file explorer component. `FileNode` dictates the structure of a file or directory, including metadata like size and extension, while `ContextMenuAction` defines the structure for actions available when a user interacts with a node. These models are consumed by the UI components and services responsible for rendering and managing the file tree.
+These interfaces serve as the foundational data contract for the file explorer feature. They decouple the data representation from the UI logic, allowing components like the main file explorer view or state management layers to reliably handle file hierarchy data and menu commands without needing to know the internal rendering details.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| FileNode | Interface | Represents a single item in the file system tree, containing name, path, type, and optional metadata like size and children. |
-| ContextMenuAction | Interface | Defines an action available in a context menu, including a unique ID, display label, and optional icon. |
+| `FileNode` | Interface | Represents a single entry in the file system tree. Contains metadata like name, path, type, and optional size/extension. Can contain a `children` array of other `FileNode`s if it is a directory. |
+| `ContextMenuAction` | Interface | Defines a discrete action that can be triggered from a context menu. Includes a unique ID, a display label, and an optional icon identifier. |
 
 ## 3. Implementation Details & Side Effects
 Structural definitions only; no complex logic or side effects.

@@ -1,30 +1,28 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| AssetContextMenuComponent | [asset-context-menu](/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.md) |
+| **AssetContextMenuComponent** | [editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts](/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts) |
 
-This component is responsible for rendering and managing the context menu that appears when a user right-clicks on an asset within the asset explorer view. Its primary function is to provide immediate, actionable options related to the selected asset, such as renaming or deleting it, based on user interaction.
+This component is responsible for rendering and managing the context menu that appears when a user interacts with an asset within the editor interface. Its primary function is to expose actions related to a specific asset, such as renaming or deleting it, based on the configuration provided to it.
 
-Architecturally, this component serves as a presentation layer UI element. It consumes configuration data, specifically the target asset and its visibility state, via an input. It communicates user intent (rename or delete) back up to parent components via its `rename` and `delete` outputs, allowing higher-level logic to handle the actual state mutations.
+It serves as a presentation layer UI component within the editor's asset explorer subsystem. It consumes asset data via an input configuration and emits events (`rename`, `delete`) to notify parent components, such as the [AssetExplorerComponent](/editor/components/asset-explorer/asset-explorer.md), allowing higher-level logic to execute the requested changes on the asset model.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| config() | Input | Required configuration object containing `visible` (boolean), `x` (number), `y` (number), and `targetNode` (`IAsset` \| null). |
-| rename | Output | Emits the new name (string) when the user chooses to rename the asset. |
-| delete | Output | Emits the deleted asset (`IAsset`) when the user confirms deletion. |
-| onRename() | Method | Prompts the user for a new name for the target asset and emits the result if provided. |
-| onDelete() | Method | Prompts the user for confirmation and emits the target asset if deletion is confirmed. |
+| `config()` | Input Function | Required input providing visibility state, screen coordinates (x, y), and the target asset node (`IAsset | null`). |
+| `rename` | Output Event | Emits the new name (`string`) when the user selects the rename action. |
+| `delete` | Output Event | Emits the deleted asset instance (`IAsset`) when the user confirms deletion. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component uses Angular's `input` and `output` mechanisms to receive state and emit events. The `onRename` method utilizes the browser's native `prompt()` function to gather input, while `onDelete` uses `confirm()` for user confirmation before emitting the asset object.
-- **Side Effects:** The component interacts with the browser's native UI functions (`prompt` and `confirm`), which constitutes a side effect by interacting with the global browser state/input mechanisms.
-- **Error Handling:** The `onRename` method checks if `targetNode` is null before attempting to prompt. The `onDelete` method checks if `targetNode` exists and only proceeds if the user confirms the deletion prompt.
+- **Core Logic:** The component exposes two methods, `onRename` and `onDelete`. `onRename` prompts the user for a new name using the browser's `prompt` function and emits the result if provided. `onDelete` uses the browser's `confirm` function to verify deletion, emitting the target asset if confirmation is affirmative.
+- **Side Effects:** Interacts with the browser's native dialogs (`prompt` and `confirm`).
+- **Error Handling:** `onRename` checks if `targetNode` is null before attempting to prompt. `onDelete` checks if `targetNode` is present and only emits if the confirmation dialog returns true.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
+- **Standard/External:** `@angular/core`
 - **Internal:** [IAsset](/editor/interfaces/asset.interface.md)
