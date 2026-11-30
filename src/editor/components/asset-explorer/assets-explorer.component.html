@@ -208,6 +208,17 @@
     <app-asset-context-menu [x]="m.x" [y]="m.y" [actions]="m.actions" (picked)="onMenuPick($event)" (closed)="menu.set(null)"></app-asset-context-menu>
   }
 
+  @if (importReports(); as reports) {
+    <app-model-import-dialog
+      [reports]="reports"
+      [images]="images()"
+      [busy]="importBusy()"
+      (reimport)="reimport($event)"
+      (place)="placeImported($event)"
+      (closed)="closeImport()"
+    ></app-model-import-dialog>
+  }
+
   @if (preview(); as p) {
     <div class="preview" (click)="closePreview()">
       <figure (click)="$event.stopPropagation()">

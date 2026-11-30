@@ -5,6 +5,7 @@ import { AssetService } from 'src/app/api/services/asset.service';
 import { OmegaDropzoneComponent } from '../omega-dropzone.component';
 import { assetTypeOf, formatBytes, joinPath, nameError, typeIcon, typeLabel, uploadFolder } from '../../asset-paths';
 import { errorMessage } from '../../assets-explorer.service';
+import { isImportableModel, ModelImportService } from '../../model-import.service';
 
 type ConflictChoice = 'rename' | 'replace' | 'skip';
 type RowState = 'ready' | 'uploading' | 'done' | 'skipped' | 'error';
@@ -23,6 +24,8 @@ export interface UploadSummary {
   uploaded: number;
   /** Paths of the uploaded files (the explorer selects them). */
   paths: string[];
+  /** Import the uploaded 3D models as prefabs. */
+  importModels: boolean;
 }
 
 /** Files uploaded at once. */
@@ -55,12 +58,16 @@ export class AssetUploadDialogComponent implements OnInit {
   closed = output<void>();
 
   private api = inject(AssetService);
+  private imports = inject(ModelImportService);
   private nextId = 0;
 
   readonly rows = signal<UploadRow[]>([]);
   readonly sortByType = signal(true);
   readonly running = signal(false);
   readonly done = signal(false);
+  /** Make a prefab for each uploaded 3D model (remembered). */
+  readonly importModels = signal(this.imports.autoImport);
+  readonly hasModels = computed(() => this.rows().some((r) => isImportableModel(r.name) && r.state !== 'skipped'));
 
   readonly atRoot = computed(() => this.folder() === '');
   readonly pending = computed(() => this.rows().filter((r) => r.state === 'ready' || r.state === 'error'));
@@ -131,7 +138,7 @@ export class AssetUploadDialogComponent implements OnInit {
     this.running.set(false);
     this.done.set(true);
     const uploaded = this.rows().filter((r) => r.state === 'done').length;
-    if (uploaded) this.finished.emit({ uploaded, paths });
+    if (uploaded) this.finished.emit({ uploaded, paths, importModels: this.importModels() });
     // Close by itself when everything went through.
     if (!this.failed()) this.closed.emit();
   }
@@ -165,6 +172,11 @@ export class AssetUploadDialogComponent implements OnInit {
 
   private patch(row: UploadRow, changes: Partial<UploadRow>): void {
     this.rows.update((rows) => rows.map((r) => (r.id === row.id ? { ...r, ...changes } : r)));
+  }
+
+  setImportModels(on: boolean): void {
+    this.importModels.set(on);
+    this.imports.autoImport = on;
   }
 
   cancel(): void {

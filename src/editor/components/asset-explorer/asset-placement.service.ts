@@ -1,62 +1,69 @@
 import { inject, Injectable } from '@angular/core';
-import { instantiateModel, SceneEntity } from 'omega-game-engine';
+import { instantiatePrefab, SceneEntity, Transform } from 'omega-game-engine';
 import { LoadingService } from 'src/app/services/loading.service';
 import { EditorService } from '../../services/editor.service';
 import { SceneTreeService } from '../../services/scene-tree.service';
-import { baseName, FileEntry } from './asset-paths';
+import { FileEntry } from './asset-paths';
+import { isImportableModel, ModelImportService } from './model-import.service';
 
-/** Model files the engine can place in a scene. */
-export const PLACEABLE_MODEL = /\.(fbx|dae)$/i;
-
-export function isPlaceableModel(name: string): boolean {
-  return PLACEABLE_MODEL.test(name);
+/** Files that can be placed in a scene: prefabs, and models (through their prefab). */
+export function isPlaceable(file: Pick<FileEntry, 'name' | 'type'>): boolean {
+  return file.type === 'prefab' || /\.prefab$/i.test(file.name) || isImportableModel(file.name);
 }
 
+/** @deprecated name kept for callers: models are placed through their prefab. */
+export const isPlaceableModel = (name: string) => isImportableModel(name);
+
 /**
- * Puts project models in the open scene, from a double-click in the Asset
- * Explorer or a drop on the viewport.
+ * Puts prefabs in the open scene, from the Asset Explorer (double-click), a
+ * drop on the viewport or a drop on the scene tree. A model is placed
+ * through its prefab, which is made first when it has none.
  */
 @Injectable({ providedIn: 'root' })
 export class AssetPlacementService {
   private loading = inject(LoadingService);
   private editorService = inject(EditorService);
   private sceneTree = inject(SceneTreeService);
+  private imports = inject(ModelImportService);
 
   /**
-   * Places a model as an entity tree and selects its root. `files` are the
-   * project's files: a COLLADA model's textures are found among them.
-   * Throws with a readable message when the model cannot be read.
+   * Places a prefab, or a model's prefab, and selects it. With `parent` the
+   * copy goes under that entity; otherwise in front of the editor camera.
+   * Throws with a readable message when it cannot be placed.
    */
-  async placeModel(model: FileEntry, files: FileEntry[]): Promise<SceneEntity | null> {
+  async place(file: FileEntry, parent?: Transform | null): Promise<SceneEntity | null> {
+    if (isImportableModel(file.name)) {
+      let prefab = await this.imports.prefabFor(file);
+      if (!prefab) {
+        this.loading.show(`Importing ${file.name}...`);
+        try {
+          const report = await this.imports.importModel(file);
+          if (report.error || !report.prefab) throw new Error(report.error ?? 'The model could not be imported.');
+          prefab = { ...file, id: report.prefab.id, path: report.prefab.path, name: report.prefab.path.split('/').pop()!, type: 'prefab' };
+        } finally {
+          this.loading.hide();
+        }
+      }
+      return this.placePrefab(prefab, parent);
+    }
+    return this.placePrefab(file, parent);
+  }
+
+  async placePrefab(prefab: FileEntry, parent?: Transform | null): Promise<SceneEntity | null> {
     const scene = this.editorService.scene;
-    if (!scene) return null;
-    this.loading.show(`Importing ${model.name}...`);
+    const gl = this.editorService.gl;
+    if (!scene || !gl) return null;
+    this.loading.show(`Placing ${prefab.name}...`);
     try {
-      const { root } = await instantiateModel((scene as any).gl, `asset://${model.id}`, {
-        name: model.name.replace(PLACEABLE_MODEL, ''),
-        scene,
-        resolveImage: (path) => this.resolveProjectImage(path, files),
-      });
-      this.placeInFrontOfCamera(root);
+      const data = await this.imports.readPrefab(prefab);
+      const { root } = await instantiatePrefab(gl, scene, data, { prefabUri: `asset://${prefab.id}`, parent: parent ?? null });
+      if (!parent) this.placeInFrontOfCamera(root);
       this.editorService.onSceneUpdated.emit(scene);
       this.sceneTree.onEntitySelected.emit(root);
       return root;
     } finally {
       this.loading.hide();
     }
-  }
-
-  /**
-   * A COLLADA model's textures are separate files ("textures/body.png"):
-   * find a project file with the same name, preferring one whose folder path
-   * also matches.
-   */
-  private resolveProjectImage(path: string, files: FileEntry[]): string | undefined {
-    const name = baseName(path.replace(/\\/g, '/')).toLowerCase();
-    const tail = path.replace(/\\/g, '/').toLowerCase();
-    const matches = files.filter((f) => f.name.toLowerCase() === name);
-    const best = matches.find((f) => f.path.toLowerCase().endsWith(tail)) ?? matches[0];
-    return best ? `asset://${best.id}` : undefined;
   }
 
   /** On the ground (y = 0), 4 m in front of the editor camera. */

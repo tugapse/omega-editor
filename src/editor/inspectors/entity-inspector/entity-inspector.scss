@@ -77,3 +77,30 @@
     padding: 4px;
   }
 }
+
+.prefab-line {
+  .prefab-name {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--editor-panel-H-color);
+  }
+
+  .prefab-btn {
+    font: inherit;
+    font-size: 11px;
+    padding: 2px 8px;
+    cursor: pointer;
+    color: var(--editor-panel-color);
+    background: var(--editor-panel-text-input-background);
+    border: var(--editor-panel-text-input-border);
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+}

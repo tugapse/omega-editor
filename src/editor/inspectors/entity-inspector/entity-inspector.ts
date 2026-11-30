@@ -1,4 +1,7 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
+import { FileEntry } from '@editor/components/asset-explorer/asset-paths';
+import { EditorStateService } from '@editor/services/editor-state.service';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 
 import { CommonModule } from '@angular/common';
@@ -69,7 +72,30 @@ export class EntityInspector extends ObjectInspector {
     'behaviours',
     'scene',
     'gl',
+    'prefabUri',
   ];
+  private explorer = inject(AssetsExplorerService);
+  private editorState = inject(EditorStateService);
+
+  /** The prefab this entity was placed from (its file in the explorer), or null. */
+  get prefabFile(): FileEntry | null {
+    const id = this.entity?.prefabUri?.startsWith('asset://') ? this.entity.prefabUri.slice(8) : null;
+    return id ? (this.explorer.findFile(id) ?? null) : null;
+  }
+
+  /** Shows the entity's prefab in the Asset Explorer (docked tab). */
+  showPrefab(): void {
+    const file = this.prefabFile;
+    if (!file) return;
+    this.explorer.navigate(file.folder);
+    this.explorer.select(file.id);
+    this.editorState.footerTab.set('assets');
+  }
+
+  /** Forgets where the entity came from (it stays as it is). */
+  unlinkPrefab(): void {
+    if (this.entity) this.entity.prefabUri = '';
+  }
   objectsToshow: ITargetProperty[] = [];
   _isScene = false;
 

@@ -14,6 +14,12 @@
   - **Upload dialog**: files go to the folder you are in (at the root, optionally sorted into Textures/Models/Audio… by type), the type comes from the extension, a name in use asks Keep both / Replace / Skip (also for all), progress per file, failures listed and retried while the rest goes through.
   - **Trash**: deleting moves files to the trash (with a warning listing the scenes that still use them); restore or delete for good, empty the trash.
   - Details bar: type, size, date, path and how many files use the selection; files missing on the server are marked.
+- **Prefabs from models.** Uploading an FBX/DAE creates `<name>.prefab` next to it (option in the upload dialog, remembered). The import report lists meshes, materials, animations and **texture files that were not found** (pick a project image for each), with the import settings **Scale** and **Collider** (none, box, convex hull) and **Re-import** (the prefab keeps its id, so scenes stay linked).
+  - Right-click a model: **Import as prefab… (settings)**; empty space: **Create prefabs for 3D models** (those without one).
+  - Place a prefab by double-click, by dropping it on the viewport, or on the scene tree (inside or next to an entity; on empty space at the top). Double-clicking a model places its prefab (made first if needed).
+  - Drag an entity from the scene tree onto the Asset Explorer to **save it as a prefab** (the entity is linked to it).
+  - Entities placed from a prefab show a badge in the scene tree; the Inspector shows **Prefab: name** with **Show** (in the Asset Explorer) and **Unlink**.
+  - Placing models no longer copies their vertices into the scene (engine `meshUri`), so scenes stay small.
 - The editor shows an error with "Back to the project" when a scene cannot be opened (missing file, invalid JSON) instead of loading forever.
 
 ### Fixed
@@ -28,7 +34,8 @@
 
 ### Needs
 
-- omega-api-php with the asset trash, folders, usages and conflict modes (its next release).
+- omega-api-php with the asset trash, folders, usages, conflict modes and the `prefab` type (its next release).
+- omega-game-engine with prefabs (`modelToPrefab`, `instantiatePrefab`, `prefabFromEntity`, `MeshRendererBehaviour.meshUri`): its next minor (6.10.0). Locally `node_modules/omega-game-engine` is linked to the engine worktree until then.
 
 ## 0.8.0 (2026-11-30)
 

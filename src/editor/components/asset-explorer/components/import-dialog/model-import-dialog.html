@@ -1,0 +1,89 @@
+<div class="backdrop" (mousedown)="$event.target === $event.currentTarget && !busy() && closed.emit()">
+  <div class="dialog" role="dialog" aria-labelledby="import-title">
+    <header>
+      <h3 id="import-title">
+        <i class="fa-solid fa-cubes"></i>
+        {{ reports().length === 1 ? 'Model imported' : reports().length + ' models imported' }}
+      </h3>
+      @if (busy(); as message) {
+        <span class="busy"><i class="fa-solid fa-rotate"></i> {{ message }}</span>
+      }
+    </header>
+
+    <div class="body">
+      @for (report of reports(); track report.model.id) {
+        <section class="model" [class.error]="report.error">
+          <div class="title">
+            <span class="name"><i class="fa-solid fa-cube"></i> {{ report.model.name }}</span>
+            @if (report.prefab) {
+              <span class="arrow">→</span>
+              <span class="prefab"><i class="fa-solid fa-cubes"></i> {{ report.prefab.path }}</span>
+              @if (report.reimported) {
+                <span class="tag">updated</span>
+              }
+            }
+          </div>
+
+          @if (report.error) {
+            <p class="error-text"><i class="fa-solid fa-triangle-exclamation"></i> {{ report.error }}</p>
+          } @else {
+            <p class="facts">
+              {{ report.meshCount }} mesh{{ report.meshCount === 1 ? '' : 'es' }} ·
+              {{ report.materialCount }} material{{ report.materialCount === 1 ? '' : 's' }} ·
+              {{ report.clipCount }} animation{{ report.clipCount === 1 ? '' : 's' }}
+            </p>
+          }
+
+          @if (textureRows(report).length) {
+            <div class="textures">
+              <p class="warn">
+                <i class="fa-solid fa-image"></i>
+                {{ report.missingTextures.length ? report.missingTextures.length + ' texture file(s) not found in the project. Upload them, or pick an image:' : 'Textures picked by hand:' }}
+              </p>
+              @for (path of textureRows(report); track path) {
+                <label class="texture-row">
+                  <span class="path" [title]="path">{{ path }}</span>
+                  <select [value]="draft(report).textureMap[path] ?? ''" (change)="pickTexture(report, path, $any($event.target).value)" [disabled]="!!busy()">
+                    <option value="">(none)</option>
+                    @for (img of images(); track img.id) {
+                      <option [value]="'asset://' + img.id">{{ img.path }}</option>
+                    }
+                  </select>
+                </label>
+              }
+            </div>
+          }
+
+          <div class="settings">
+            <label>
+              Scale
+              <input type="number" min="0.0001" step="0.1" [value]="draft(report).scale" (change)="edit(report, { scale: scaleValue($event) })" [disabled]="!!busy()" />
+            </label>
+            <label>
+              Collider
+              <select [value]="draft(report).collider" (change)="edit(report, { collider: $any($event.target).value })" [disabled]="!!busy()">
+                <option value="none">None</option>
+                <option value="box">Box</option>
+                <option value="convexHull">Convex hull</option>
+              </select>
+            </label>
+            <span class="spacer"></span>
+            @if (report.prefab && !report.error) {
+              <button class="btn" (click)="place.emit(report)" [disabled]="!!busy()" title="Add the prefab to the open scene">
+                <i class="fa-solid fa-plus"></i> Add to scene
+              </button>
+            }
+            <button class="btn" [class.primary]="changed(report)" (click)="submit(report)" [disabled]="!!busy()">
+              <i class="fa-solid fa-rotate"></i> Re-import
+            </button>
+          </div>
+        </section>
+      }
+    </div>
+
+    <footer>
+      <span class="hint">Prefabs keep their id when re-imported: scenes that use them stay linked.</span>
+      <button class="btn primary" (click)="closed.emit()" [disabled]="!!busy()">Done</button>
+    </footer>
+  </div>
+</div>

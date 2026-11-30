@@ -22,7 +22,7 @@ import {
   typeLabel,
 } from '../../asset-paths';
 import { ViewMode } from '../../assets-explorer.service';
-import { hasDraggedEntries, hasDraggedFiles } from '../../asset-drag';
+import { folderAcceptsDrag, hasDraggedEntries } from '../../asset-drag';
 
 export interface EntryClick {
   entry: AssetEntry;
@@ -127,10 +127,10 @@ export class AssetGridComponent implements AfterViewChecked {
 
   onDragOver(event: DragEvent, entry: AssetEntry): void {
     if (entry.kind !== 'folder' || !event.dataTransfer) return;
-    if (!hasDraggedEntries(event) && !hasDraggedFiles(event)) return;
+    if (!folderAcceptsDrag(event)) return;
     event.preventDefault();
     event.stopPropagation();
-    event.dataTransfer.dropEffect = hasDraggedFiles(event) ? 'copy' : 'move';
+    event.dataTransfer.dropEffect = hasDraggedEntries(event) ? 'move' : 'copy';
     this.dropTarget.set(entry.path);
   }
 

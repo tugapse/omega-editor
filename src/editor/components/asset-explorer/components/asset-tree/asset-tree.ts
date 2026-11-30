@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { FolderNode } from '../../asset-paths';
-import { hasDraggedEntries, hasDraggedFiles } from '../../asset-drag';
+import { folderAcceptsDrag, hasDraggedEntries } from '../../asset-drag';
 
 /** The project's folders (no files): click to open a folder, the arrow to expand it, drop to move into it. */
 @Component({
@@ -25,10 +25,10 @@ export class AssetTreeComponent {
   readonly dropTarget = signal<string | null>(null);
 
   onDragOver(event: DragEvent, path: string): void {
-    if (!event.dataTransfer || (!hasDraggedEntries(event) && !hasDraggedFiles(event))) return;
+    if (!event.dataTransfer || !folderAcceptsDrag(event)) return;
     event.preventDefault();
     event.stopPropagation();
-    event.dataTransfer.dropEffect = hasDraggedFiles(event) ? 'copy' : 'move';
+    event.dataTransfer.dropEffect = hasDraggedEntries(event) ? 'move' : 'copy';
     this.dropTarget.set(path);
   }
 
