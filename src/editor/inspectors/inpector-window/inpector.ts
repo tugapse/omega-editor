@@ -19,6 +19,7 @@ const FLOAT_TOP = 56;
   styleUrl: './inpector.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, InspectorHeader, Icon, EntityInspector, MovableDirective],
+  host: { '[class.floating-host]': 'floating' },
 })
 export class EditorInpector {
   @Input() targetEntity!: SceneEntity;

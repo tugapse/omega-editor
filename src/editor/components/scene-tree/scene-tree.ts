@@ -254,6 +254,12 @@ export class SceneTree {
     this.scene.removeEntity(entity);
   }
 
+  /** Double-click: select it and frame it in the viewport. */
+  onNodeFocused(node: TreeNode<string>) {
+    const entity = this.treeNodeMap[node.id];
+    if (entity) this.editorService.focusEntity(entity);
+  }
+
   onNodeSelected(node: TreeNode<string>) {
     console.debug('Scene tree selected ', node);
     this.selectedUuid = node.id;

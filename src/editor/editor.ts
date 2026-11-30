@@ -58,6 +58,8 @@ import {
 import { LoadingService } from "src/app/services/loading.service";
 import { EngineLogger } from "src/engine/logger";
 import { EditorFooterPanelComponent } from "./components/footer-panel/footer-panel";
+import { vec2, vec3 } from "gl-matrix";
+import { dropPoint } from "./components/asset-explorer/drop-raycast";
 import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/asset-placement.service";
 import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
@@ -335,11 +337,27 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       return;
     }
     try {
-      await this.placement.place(file);
+      await this.placement.place(file, null, this.dropPointAt(event));
       if (!/\.prefab$/i.test(file.name)) await this.explorer.refresh();
     } catch (err) {
       this.explorer.notify(`Could not open ${file.name}: ${(err as Error).message}`, "error");
     }
+  }
+
+  /**
+   * Where an asset dropped at the mouse goes: on the entity (or terrain)
+   * under it, else on the ground in front of the camera.
+   */
+  private dropPointAt(event: DragEvent): vec3 | undefined {
+    const camera = this.editorService.camera;
+    const canvas = this.gl?.canvas as HTMLCanvasElement | undefined;
+    if (!camera || !canvas || !this.scene) return undefined;
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return undefined;
+    const { origin, direction } = camera.screenToWorldRay(
+      vec2.fromValues(event.clientX - r.x, event.clientY - r.y), r.width, r.height);
+    if (!vec3.length(direction)) return undefined;
+    return dropPoint(this.scene, origin, direction).point;
   }
 
   ngOnDestroy(): void {
@@ -556,6 +574,18 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
 
   onFpsUpdated(stats: EngineStats): void {
     this.stats = stats;
+  }
+
+  /** F frames the selected entity (not while typing in a field). */
+  @HostListener("document:keydown", ["$event"])
+  onFocusKey(event: KeyboardEvent): void {
+    if (event.key !== "f" && event.key !== "F") return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    const el = event.target as HTMLElement | null;
+    if (el?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true'], .monaco-editor")) return;
+    if (!this.inspectorSelectedEntity || this.editorState.centralView() === "code") return;
+    event.preventDefault();
+    this.editorService.focusEntity(this.inspectorSelectedEntity);
   }
 
   @HostListener("document:keydown.control.s", ["$event"])

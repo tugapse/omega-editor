@@ -2,6 +2,13 @@
   display: block;
   height: 100%;
 
+  // Floating, the host sits in the editor's column next to the workspace:
+  // it must take no room there (the window itself is position: fixed).
+  &.floating-host {
+    height: 0;
+    overflow: visible;
+  }
+
   // Docked in the workspace's right panel, like Unity's Inspector.
   .inspector {
     display: flex;
