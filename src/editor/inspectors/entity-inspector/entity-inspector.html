@@ -1,5 +1,15 @@
 @if (entity) {
   <editor-inpector-toggle-panel [title]="'Entity: ' + entity.name">
+    @if (!_isScene && entity.prefabUri) {
+      <section class="line-item prefab-line">
+        <span>Prefab</span>
+        <span class="prefab-name" [title]="prefabFile?.path ?? entity.prefabUri">
+          <i class="fa-solid fa-cubes"></i> {{ prefabFile?.name ?? 'missing prefab' }}
+        </span>
+        <button class="prefab-btn" (click)="showPrefab()" [disabled]="!prefabFile" title="Show it in the Asset Explorer">Show</button>
+        <button class="prefab-btn" (click)="unlinkPrefab()" title="Keep the entities, forget the prefab">Unlink</button>
+      </section>
+    }
     @if (!_isScene) {
       <section class="line-item">
         <span>Update in Editor</span

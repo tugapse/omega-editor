@@ -29,6 +29,7 @@ describe('asset-paths', () => {
     expect(assetTypeOf('ship.fbx')).toBe('model');
     expect(assetTypeOf('main.ts')).toBe('code');
     expect(assetTypeOf('Level.scene')).toBe('scene');
+    expect(assetTypeOf('Ship.prefab')).toBe('prefab');
     expect(assetTypeOf('notes')).toBe('raw');
     expect(assetTypeOf('.gitignore')).toBe('raw');
   });

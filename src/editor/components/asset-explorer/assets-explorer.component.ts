@@ -21,8 +21,13 @@ import { AssetTreeComponent } from './components/asset-tree/asset-tree';
 import { AssetsUploadTriggerService } from './assets-upload-triger.service';
 import { AssetsExplorerService, errorMessage } from './assets-explorer.service';
 import { AssetThumbnailService } from './asset-thumbnail.service';
-import { AssetPlacementService, isPlaceableModel } from './asset-placement.service';
-import { draggedKeys, hasDraggedEntries, hasDraggedFiles, setDragData } from './asset-drag';
+import { AssetPlacementService, isPlaceable } from './asset-placement.service';
+import { draggedEntityId, draggedKeys, folderAcceptsDrag, hasDraggedEntity, hasDraggedFiles, setDragData } from './asset-drag';
+import { isImportableModel, ModelImportReport, ModelImportService } from './model-import.service';
+import { ModelImportDialogComponent } from './components/import-dialog/model-import-dialog';
+import { PrefabImportSettings, prefabFromEntity } from 'omega-game-engine';
+import { firstValueFrom } from 'rxjs';
+import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetEntry, entryKey, FileEntry, formatBytes, formatDate, joinPath, parentPath, typeLabel } from './asset-paths';
 
 interface MenuState {
@@ -54,7 +59,7 @@ export function showDockedAssetExplorer(settings: EditorSettingsService, windows
 @Component({
   selector: 'app-assets-explorer',
   standalone: true,
-  imports: [AssetTreeComponent, AssetGridComponent, AssetContextMenuComponent],
+  imports: [AssetTreeComponent, AssetGridComponent, AssetContextMenuComponent, ModelImportDialogComponent],
   templateUrl: './assets-explorer.component.html',
   styleUrls: ['./assets-explorer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,6 +76,8 @@ export class AssetsExplorerComponent implements OnDestroy {
   private windows = inject(WindowService);
   private editor = inject(EditorService);
   private editorState = inject(EditorStateService);
+  private imports = inject(ModelImportService);
+  private api = inject(AssetService);
 
   @ViewChild('root') root?: ElementRef<HTMLElement>;
   @ViewChild('search') searchBox?: ElementRef<HTMLInputElement>;
@@ -80,6 +87,11 @@ export class AssetsExplorerComponent implements OnDestroy {
   readonly desktopDrag = signal(false);
   readonly preview = signal<{ name: string; url: string } | null>(null);
   readonly treeWidth = signal(200);
+  /** Reports of the last model import (the import dialog is open while set). */
+  readonly importReports = signal<ModelImportReport[] | null>(null);
+  readonly importBusy = signal<string | null>(null);
+  /** Project images, to pick textures a model did not find. */
+  readonly images = computed(() => this.svc.files().filter((f) => f.type === 'image'));
 
   readonly locked = (entry: AssetEntry) => this.svc.isLocked(entry);
   readonly bytes = formatBytes;
@@ -176,20 +188,89 @@ export class AssetsExplorerComponent implements OnDestroy {
         await this.showPreview(entry);
         return;
     }
-    if (isPlaceableModel(entry.name)) {
-      await this.placeModel(entry);
+    if (isPlaceable(entry)) {
+      await this.placeInScene(entry);
       return;
     }
     await this.svc.download(entry);
   }
 
-  async placeModel(entry: FileEntry): Promise<void> {
+  /** Adds a prefab (or a model, through its prefab) to the open scene. */
+  async placeInScene(entry: FileEntry): Promise<void> {
     try {
-      await this.placement.placeModel(entry, this.svc.files());
-      this.svc.notify(`Added ${entry.name} to the scene.`);
+      const root = await this.placement.place(entry);
+      if (root) this.svc.notify(`Added ${root.name} to the scene.`);
+      // Placing a model may have made its prefab.
+      if (isImportableModel(entry.name)) await this.svc.refresh();
     } catch (err) {
       console.error(`Cannot place ${entry.name}`, err);
-      this.svc.notify(`Could not open ${entry.name}: ${(err as Error).message}`, 'error');
+      this.svc.notify(`Could not add ${entry.name}: ${(err as Error).message}`, 'error');
+    }
+  }
+
+  // ------------------------------------------------------------- model import
+
+  /** Imports models as prefabs and shows the report. */
+  async importModels(models: FileEntry[]): Promise<void> {
+    if (!models.length) return;
+    this.importReports.set(models.map((model) => ({ model, prefab: null, settings: {}, missingTextures: [], meshCount: 0, materialCount: 0, clipCount: 0, reimported: false })));
+    this.importBusy.set(`Importing ${models.length > 1 ? models.length + ' models' : models[0].name}…`);
+    try {
+      const reports = await this.imports.importModels(models);
+      this.importReports.set(reports);
+      await this.svc.refresh();
+    } finally {
+      this.importBusy.set(null);
+    }
+  }
+
+  async reimport({ report, settings }: { report: ModelImportReport; settings: PrefabImportSettings }): Promise<void> {
+    this.importBusy.set(`Re-importing ${report.model.name}…`);
+    try {
+      const next = await this.imports.importModel(this.svc.findFile(report.model.id) ?? report.model, settings);
+      this.importReports.update((list) => list?.map((r) => (r.model.id === report.model.id ? next : r)) ?? [next]);
+      await this.svc.refresh();
+    } finally {
+      this.importBusy.set(null);
+    }
+  }
+
+  async placeImported(report: ModelImportReport): Promise<void> {
+    const prefab = report.prefab ? this.svc.findFile(report.prefab.id) : undefined;
+    if (prefab) await this.placeInScene(prefab);
+  }
+
+  closeImport(): void {
+    this.importReports.set(null);
+    this.focus();
+  }
+
+  /** Models of the project that have no prefab yet. */
+  private async modelsWithoutPrefab(): Promise<FileEntry[]> {
+    const models = this.svc.files().filter((f) => isImportableModel(f.name) && !f.missing);
+    const without: FileEntry[] = [];
+    for (const m of models) if (!(await this.imports.prefabFor(m))) without.push(m);
+    return without;
+  }
+
+  /** A scene entity dropped on the explorer: saved as a prefab in `folder`, and linked to it. */
+  async createPrefabFromEntity(entityId: string, folder: string): Promise<void> {
+    const projectId = this.svc.projectId();
+    const entity = this.editor.scene?.objects.find((e) => e.uuid === entityId);
+    if (!projectId || !entity) return;
+    try {
+      const data = prefabFromEntity(entity);
+      const name = `${entity.name || 'Entity'}.prefab`.replace(/[<>:"|?*\\/]/g, '_');
+      const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
+      const created = await firstValueFrom(this.api.uploadAsset(projectId, file, `${folder}/`, 'prefab', 'rename'));
+      entity.prefabUri = `asset://${created.id}`;
+      this.editor.onSceneUpdated.emit(this.editor.scene);
+      if (this.svc.currentFolder() !== folder || this.svc.searching() || this.svc.showTrash()) this.svc.navigate(folder);
+      await this.svc.refresh();
+      this.svc.select(created.id);
+      this.svc.notify(`Saved ${entity.name} as ${created.virtualPath}.`);
+    } catch (err) {
+      this.svc.notify(errorMessage(err, `Could not save ${entity.name} as a prefab.`), 'error');
     }
   }
 
@@ -282,6 +363,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       { id: 'newScene', label: 'New scene', icon: 'fa-film' },
       { id: 'newScript', label: 'New script', icon: 'fa-file-code' },
       { id: 'upload', label: 'Upload files…', icon: 'fa-upload', separator: true },
+      { id: 'importAll', label: 'Create prefabs for 3D models', icon: 'fa-cubes', disabled: !this.svc.files().some((f) => isImportableModel(f.name)) },
       { id: 'refresh', label: 'Refresh', icon: 'fa-rotate', separator: true },
     ];
   }
@@ -302,6 +384,9 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (single?.kind === 'folder') {
       actions.push({ id: 'uploadHere', label: 'Upload here…', icon: 'fa-upload' });
     }
+    if (file && isImportableModel(file.name)) {
+      actions.push({ id: 'importModel', label: 'Import as prefab… (settings)', icon: 'fa-cubes' });
+    }
     actions.push({ id: 'rename', label: 'Rename', icon: 'fa-pen', shortcut: 'F2', disabled: !single || anyLocked, separator: true });
     if (file) {
       actions.push({ id: 'duplicate', label: 'Duplicate', icon: 'fa-clone', shortcut: 'Ctrl+D', disabled: anyLocked });
@@ -318,7 +403,7 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (entry.type === 'scene') return 'Open scene';
     if (entry.type === 'code') return 'Open in code editor';
     if (entry.type === 'image') return 'Preview';
-    if (isPlaceableModel(entry.name)) return 'Add to scene';
+    if (isPlaceable(entry)) return 'Add to scene';
     return 'Download';
   }
 
@@ -385,6 +470,15 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'refresh':
         await this.svc.refresh();
         break;
+      case 'importModel':
+        if (first?.kind === 'file') await this.importModels([first]);
+        break;
+      case 'importAll': {
+        const models = await this.modelsWithoutPrefab();
+        if (models.length) await this.importModels(models);
+        else this.svc.notify('Every model already has a prefab. Right-click a model to re-import it.');
+        break;
+      }
     }
   }
 
@@ -424,6 +518,8 @@ export class AssetsExplorerComponent implements OnDestroy {
         }
         this.svc.selection.set(new Set(uploaded.map((f) => f.id)));
         this.svc.notify(`Uploaded ${summary.uploaded} file${summary.uploaded > 1 ? 's' : ''}.`);
+        const models = uploaded.filter((f) => isImportableModel(f.name));
+        if (summary.importModels && models.length) await this.importModels(models);
       });
   }
 
@@ -437,6 +533,11 @@ export class AssetsExplorerComponent implements OnDestroy {
   /** A drop on a folder (tile, tree row or breadcrumb): move entries there, or upload desktop files into it. */
   async onDropOnFolder({ folder, event }: { folder: string; event: DragEvent }): Promise<void> {
     this.resetDesktopDrag();
+    const entityId = draggedEntityId(event);
+    if (entityId) {
+      await this.createPrefabFromEntity(entityId, folder);
+      return;
+    }
     const files = Array.from(event.dataTransfer?.files ?? []);
     if (files.length) {
       this.openUpload(files, folder);
@@ -449,7 +550,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   }
 
   onCrumbDragOver(event: DragEvent): void {
-    if (!hasDraggedEntries(event) && !hasDraggedFiles(event)) return;
+    if (!folderAcceptsDrag(event)) return;
     event.preventDefault();
     event.stopPropagation();
   }
@@ -467,13 +568,19 @@ export class AssetsExplorerComponent implements OnDestroy {
   }
 
   onRootDragOver(event: DragEvent): void {
-    if (!hasDraggedFiles(event) || this.svc.showTrash()) return;
+    if ((!hasDraggedFiles(event) && !hasDraggedEntity(event)) || this.svc.showTrash()) return;
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
   }
 
-  /** Desktop files dropped anywhere else in the explorer go to the current folder. */
+  /** Desktop files dropped anywhere else in the explorer go to the current folder; scene entities become prefabs there. */
   onRootDrop(event: DragEvent): void {
+    const entityId = draggedEntityId(event);
+    if (entityId && !this.svc.showTrash()) {
+      event.preventDefault();
+      this.createPrefabFromEntity(entityId, this.svc.searching() ? '' : this.svc.currentFolder());
+      return;
+    }
     if (!hasDraggedFiles(event)) return;
     event.preventDefault();
     this.resetDesktopDrag();
@@ -493,7 +600,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   }
 
   onKeydown(event: KeyboardEvent): void {
-    if (this.svc.renaming() || this.preview()) {
+    if (this.svc.renaming() || this.preview() || this.importReports()) {
       if (this.preview() && event.key === 'Escape') this.closePreview();
       return;
     }

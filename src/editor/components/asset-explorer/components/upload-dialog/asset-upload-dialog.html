@@ -23,6 +23,13 @@
         </label>
       }
 
+      @if (hasModels()) {
+        <label class="option">
+          <input type="checkbox" [checked]="importModels()" (change)="setImportModels($any($event.target).checked)" [disabled]="running()" />
+          Create a prefab for each 3D model (ready to place in scenes)
+        </label>
+      }
+
       @if (conflicts().length > 1 && !running()) {
         <div class="bulk">
           {{ conflicts().length }} names are already in use. For all:

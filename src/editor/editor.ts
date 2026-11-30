@@ -54,7 +54,7 @@ import {
 import { LoadingService } from "src/app/services/loading.service";
 import { EngineLogger } from "src/engine/logger";
 import { EditorFooterPanelComponent } from "./components/footer-panel/footer-panel";
-import { AssetPlacementService, isPlaceableModel } from "./components/asset-explorer/asset-placement.service";
+import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/asset-placement.service";
 import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
 import { OMEGA_ASSET_DRAG_TYPE } from "./scene/texture-refs";
@@ -223,7 +223,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.router.navigate(project ? ["/home", project.id] : ["/home"]);
   }
 
-  /** Models dragged from the Asset Explorer onto the viewport are added to the scene. */
+  /** Prefabs and models dragged from the Asset Explorer onto the viewport are added to the scene. */
   onViewportDragOver(event: DragEvent): void {
     if (event.dataTransfer?.types.includes(OMEGA_ASSET_DRAG_TYPE)) {
       event.preventDefault();
@@ -236,12 +236,13 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     if (!asset) return;
     event.preventDefault();
     const file = this.explorer.findFile(asset.id);
-    if (!file || !isPlaceableModel(file.name)) {
-      this.explorer.notify(`Only 3D models (FBX, DAE) can be dropped on the viewport; drop textures on a material slot.`, "error");
+    if (!file || !isPlaceable(file)) {
+      this.explorer.notify(`Only prefabs and 3D models (FBX, DAE) can be dropped on the viewport; drop textures on a material slot.`, "error");
       return;
     }
     try {
-      await this.placement.placeModel(file, this.explorer.files());
+      await this.placement.place(file);
+      if (!/\.prefab$/i.test(file.name)) await this.explorer.refresh();
     } catch (err) {
       this.explorer.notify(`Could not open ${file.name}: ${(err as Error).message}`, "error");
     }
