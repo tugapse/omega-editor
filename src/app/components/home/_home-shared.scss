@@ -1,0 +1,63 @@
+// Shared bits of the projects hub pages.
+
+@mixin section-title {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  opacity: 0.6;
+}
+
+@mixin shimmer {
+  background: linear-gradient(90deg, rgba(127, 127, 127, 0.1) 25%, rgba(127, 127, 127, 0.22) 50%, rgba(127, 127, 127, 0.1) 75%);
+  background-size: 200% 100%;
+  animation: home-shimmer 1.2s infinite linear;
+}
+
+@keyframes home-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &.primary {
+    color: #0f111a;
+    background: var(--editor-panel-H-color);
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+  }
+
+  &.secondary {
+    color: var(--editor-panel-color);
+    background: var(--editor-panel-text-input-background);
+    border: var(--editor-panel-text-input-border);
+
+    &:hover:not(:disabled) {
+      border-color: var(--editor-panel-H-color);
+    }
+  }
+}

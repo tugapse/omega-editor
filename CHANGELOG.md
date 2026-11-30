@@ -4,6 +4,12 @@
 
 ### Added
 
+- **Projects hub (Home), redone.**
+  - `/home` lists your projects as tiles (or a list) with search (`/` focuses it), sort (last opened, name, created; remembered), and a **Continue** strip with the last scenes you opened. Click a project for its page, double-click or **Open** to go straight to the editor where you left off.
+  - Right-click or `⋯` on a project: Open in editor, Project page, Code editor, Rename (inline, F2), Delete… (type the project's name to confirm; it removes every file for good).
+  - **New project** dialog: name (checked against your projects), optional description, template cards, "Open in the editor"; Enter creates, Esc closes. A new account sees the templates as its first screen.
+  - `/home/:project`: the project's page (the URL keeps it on reload and Back) with the name and description edited in place, **Open in editor**, **Code editor**, details, and a danger zone. **Scenes** as cards, last opened first: open, new (named in place, never overwrites another), rename (F2), duplicate, move to the trash (Del, restorable in the Asset Explorer).
+  - Loading placeholders, a "Try again" screen when the server cannot be reached (it used to stay on the loading overlay), a "not available" page for unknown projects, and toasts for every action.
 - **Asset Explorer, redone.** It docks in the bottom panel as an **Assets** tab next to the Console (View → Asset Explorer), and pops out into a window and back.
   - Folder tree (folders only, the project's name at the root), breadcrumb, Up (Backspace), search over the whole project (Ctrl+F), tiles with **image thumbnails** or a sortable **list** (name, type, size, modified).
   - One rule per gesture: click selects (Ctrl/Shift for several), double-click or Enter opens: folders, **scenes** (in the editor, after a warning about unsaved changes), **scripts** (in the code editor, on that file), **models** (placed in the scene), **images** (preview).

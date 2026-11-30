@@ -1,0 +1,56 @@
+<div class="backdrop" (mousedown)="close()">
+  <form class="dialog wide" role="dialog" aria-labelledby="np-title" (mousedown)="$event.stopPropagation()" (ngSubmit)="submit()" (keydown.escape)="close()">
+    <header>
+      <h3 id="np-title"><i class="fa-solid fa-plus"></i> New project</h3>
+      <button type="button" class="icon" title="Close (Esc)" (click)="close()"><i class="fa-solid fa-xmark"></i></button>
+    </header>
+
+    <div class="body">
+      <label class="field">
+        <span>Name</span>
+        <input #nameInput name="name" [ngModel]="name()" (ngModelChange)="name.set($event)" (blur)="touched.set(true)" maxlength="100" placeholder="My game" autocomplete="off" />
+        @if (touched() && nameError()) {
+          <small class="error">{{ nameError() }}</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Description <em>(optional)</em></span>
+        <textarea name="description" rows="2" maxlength="500" [ngModel]="description()" (ngModelChange)="description.set($event)" placeholder="What is it about?"></textarea>
+      </label>
+
+      <div class="field">
+        <span>Start from</span>
+        <div class="templates">
+          @for (t of home.templates(); track t.id) {
+            <button type="button" class="template" [class.selected]="template() === t.id" (click)="template.set(t.id)" (dblclick)="template.set(t.id); submit()">
+              <i class="fa-solid {{ icon(t.id) }}"></i>
+              <strong>{{ t.name }}</strong>
+              @if (t.description) {
+                <small>{{ t.description }}</small>
+              }
+            </button>
+          } @empty {
+            <small class="muted">An empty project.</small>
+          }
+        </div>
+      </div>
+
+      @if (apiError()) {
+        <div class="error-box"><i class="fa-solid fa-triangle-exclamation"></i> {{ apiError() }}</div>
+      }
+    </div>
+
+    <footer>
+      <label class="check">
+        <input type="checkbox" name="openEditor" [ngModel]="openEditor()" (ngModelChange)="openEditor.set($event)" />
+        Open in the editor
+      </label>
+      <span class="spacer"></span>
+      <button type="button" class="btn secondary" (click)="close()">Cancel</button>
+      <button type="submit" class="btn primary" [disabled]="busy() || (touched() && !!nameError())">
+        {{ busy() ? 'Creating…' : 'Create project' }}
+      </button>
+    </footer>
+  </form>
+</div>
