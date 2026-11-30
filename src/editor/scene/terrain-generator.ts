@@ -1,7 +1,10 @@
 // The relief generator's data for the terrain inspector: the numbers it
 // edits, the presets, and a shaded preview of a relief from above. The relief
 // itself is the engine's (heightField).
-import { heightField, ReliefArea, ReliefFieldOptions, sampleField } from 'omega-game-engine';
+import {
+  BiomeOptions, BiomeOverride, cloneBiomeOptions, defaultBiomes, makeBiome, MAX_BIOMES, ReliefArea, reliefField, ReliefFieldOptions,
+  sampleField, TerrainBiome,
+} from 'omega-game-engine';
 
 /** Every number the generator edits. */
 export interface ReliefSettings {
@@ -127,8 +130,20 @@ export interface ReliefPreview { rgba: Uint8ClampedArray; size: number; min: num
  * A size × size picture of a relief over `area` (north, −z, up): tinted by
  * height (green low, brown, grey, white high) and shaded from the north-west.
  */
-export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112): ReliefPreview {
-  const field = sampleField(heightField(settings, area), area, size);
+export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112, biomes: BiomeOptions | null = null, overrides: BiomeOverride[] = []): ReliefPreview {
+  const f = reliefField({ ...settings, biomes }, area, null, overrides);
+  const field = sampleField(f.height, area, size);
+  // With biomes each point is tinted by theirs.
+  const w = new Float32Array(MAX_BIOMES);
+  const colors = biomes?.biomes.map((b, k) => (b.color ?? BIOME_COLORS[k % BIOME_COLORS.length]).map((v) => v * 255)) ?? [];
+  const tint = f.biomes && colors.length
+    ? (i: number, j: number): number[] => {
+        f.biomes!(area.x0 + (area.x1 - area.x0) * i / (size - 1), area.z0 + (area.z1 - area.z0) * j / (size - 1), w);
+        const out = [0, 0, 0];
+        colors.forEach((c, k) => { for (let q = 0; q < 3; q++) out[q] += c[q] * w[k]; });
+        return out;
+      }
+    : null;
   const { heights, min, max } = field;
   const range = Math.max(max - min, 1e-3);
   const cell = Math.max((area.x1 - area.x0) / (size - 1), 1e-3);
@@ -140,7 +155,7 @@ export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size =
       // Light from the north-west, slopes as steep as they are in metres.
       const dx = (at(i + 1, j) - at(i - 1, j)) / (2 * cell), dz = (at(i, j + 1) - at(i, j - 1)) / (2 * cell);
       const shade = Math.min(Math.max(0.75 + (-dx - dz) * 0.6, 0.35), 1.25);
-      const [r, g, b] = t < 0.45 ? mix([62, 104, 48], [118, 132, 70], t / 0.45)
+      const [r, g, b] = tint ? tint(i, j) : t < 0.45 ? mix([62, 104, 48], [118, 132, 70], t / 0.45)
         : t < 0.75 ? mix([118, 132, 70], [124, 106, 84], (t - 0.45) / 0.3)
         : t < 0.9 ? mix([124, 106, 84], [140, 138, 134], (t - 0.75) / 0.15)
         : mix([140, 138, 134], [236, 240, 246], (t - 0.9) / 0.1);
@@ -153,4 +168,94 @@ export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size =
 
 function mix(a: number[], b: number[], t: number): number[] {
   return a.map((v, k) => v + (b[k] - v) * t);
+}
+
+// ---- Biomes ----
+
+/** Colours (0 to 1) for biomes that have none. */
+export const BIOME_COLORS: [number, number, number][] = [
+  [0.55, 0.72, 0.36], [0.3, 0.55, 0.25], [0.5, 0.45, 0.38], [0.88, 0.9, 0.94],
+];
+
+export interface BiomeField {
+  key: 'scale' | 'height' | 'offset' | 'blend' | 'spread';
+  label: string;
+  hint: string;
+  min: number;
+  max: number;
+  step: number;
+  unit?: string;
+  percent?: boolean;
+}
+
+/** The base layer's numbers. */
+export const BIOME_FIELDS: BiomeField[] = [
+  { key: 'scale', label: 'Region size', hint: 'Metres across the height noise\'s large low and high regions', min: 300, max: 8000, step: 50, unit: 'm' },
+  { key: 'height', label: 'Noise height', hint: 'Height of the noise added to the relief, from its lowest to its highest regions (never clamped)', min: 0, max: 400, step: 1, unit: 'm' },
+  { key: 'offset', label: 'Offset', hint: 'Metres added to the whole relief', min: -150, max: 150, step: 1, unit: 'm' },
+  { key: 'blend', label: 'Blend', hint: 'How wide the fade between two biomes is', min: 0, max: 0.3, step: 0.01, percent: true },
+  { key: 'spread', label: 'Chunk spread', hint: 'How far a chunk\'s own biome fades out into its neighbours', min: 0, max: 256, step: 4, unit: 'm' },
+];
+
+/** The biomes a terrain starts with when they are turned on. */
+export function startingBiomes(): BiomeOptions {
+  return defaultBiomes();
+}
+
+/** A new biome after the others (up to MAX_BIOMES): hills, ending at the top. */
+export function addBiome(o: BiomeOptions): BiomeOptions {
+  if (o.biomes.length >= MAX_BIOMES) return o;
+  const out = cloneBiomeOptions(o);
+  const k = out.biomes.length;
+  // Room for it: the last one so far ends halfway between its start and the top.
+  if (k > 0) {
+    const start = k > 1 ? out.biomes[k - 2].upTo : 0;
+    out.biomes[k - 1].upTo = start + (1 - start) / 2;
+  }
+  out.biomes.push(makeBiome(`Biome ${k + 1}`, 1, { color: BIOME_COLORS[k % BIOME_COLORS.length] }));
+  return out;
+}
+
+export function removeBiome(o: BiomeOptions, k: number): BiomeOptions {
+  if (o.biomes.length <= 1) return o;
+  const out = cloneBiomeOptions(o);
+  out.biomes.splice(k, 1);
+  out.biomes[out.biomes.length - 1].upTo = 1;
+  return out;
+}
+
+/** A change to one biome, keeping the `upTo`s in order (each at least a little above the one before). */
+export function setBiome(o: BiomeOptions, k: number, change: Partial<TerrainBiome>): BiomeOptions {
+  const out = cloneBiomeOptions(o);
+  out.biomes[k] = { ...out.biomes[k], ...change };
+  const n = out.biomes.length;
+  for (let i = 0; i < n; i++) {
+    const lo = i > 0 ? out.biomes[i - 1].upTo + 0.02 : 0.02;
+    const hi = 1 - (n - 1 - i) * 0.02;
+    out.biomes[i].upTo = i === n - 1 ? 1 : Math.min(Math.max(out.biomes[i].upTo, lo), hi);
+  }
+  return out;
+}
+
+/** Whether a biome lets the rules place a layer (no list: all of them). */
+export function biomeHasLayer(b: TerrainBiome, layer: number): boolean {
+  return !b.layers || b.layers.includes(layer);
+}
+
+/** Lets a biome place a layer or not; a list of every layer becomes no list. */
+export function toggleBiomeLayer(o: BiomeOptions, k: number, layer: number, layerCount: number): BiomeOptions {
+  const b = o.biomes[k];
+  const list = b.layers ? [...b.layers] : Array.from({ length: layerCount }, (_, i) => i);
+  const at = list.indexOf(layer);
+  if (at >= 0) list.splice(at, 1); else list.push(layer);
+  list.sort((a, c) => a - c);
+  const all = Array.from({ length: layerCount }, (_, i) => i).every((i) => list.includes(i));
+  const out = cloneBiomeOptions(o);
+  out.biomes[k].layers = all ? undefined : list;
+  return out;
+}
+
+/** Whether two biome settings are the same (for "not generated yet"). */
+export function sameBiomes(a: BiomeOptions | null | undefined, b: BiomeOptions | null | undefined): boolean {
+  return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }

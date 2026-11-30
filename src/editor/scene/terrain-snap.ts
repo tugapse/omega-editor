@@ -45,14 +45,35 @@ export function placeBeside(own: Footprint, others: Footprint[]): { x: number; z
 }
 
 /**
+ * Where a terrain goes so it sits in the middle of the world: the centre of
+ * its middle chunk (or, with an even count, the chunk nearest the middle) on
+ * the origin.
+ */
+export function centredPosition(terrain: TerrainBehaviour): { x: number; z: number } {
+  const a = gridArea(terrain.grid);
+  const size = terrain.grid.settings.size;
+  const middle = (lo: number, hi: number) => {
+    const c = Math.min(Math.floor((lo + hi) / 2 / size), Math.ceil(hi / size) - 1);
+    return -(c + 0.5) * size;
+  };
+  return { x: middle(a.x0, a.x1), z: middle(a.z0, a.z1) };
+}
+
+/**
  * Puts a new terrain (not in the scene yet) against the scene's terrains, at
- * the height of the one it touches, and meets their ground at the edge.
+ * the height of the one it touches, and meets their ground at the edge. The
+ * first terrain goes in the middle of the world (centredPosition).
  */
 export function placeNewTerrain(entity: SceneEntity, objects: SceneEntity[]): void {
   const terrain = entity.getBehaviour(TerrainBehaviour);
   if (!terrain) return;
   const others = otherTerrains(objects, terrain);
-  if (!others.length) return;
+  if (!others.length) {
+    const c = centredPosition(terrain);
+    entity.transform.setLocalPosition(c.x, entity.transform.localPosition[1], c.z);
+    entity.transform.updateMatrices();
+    return;
+  }
   const own = terrainFootprint(terrain, { x: 0, z: 0 });
   const spot = placeBeside(own, others.map((t) => terrainFootprint(t)));
   const y = others[spot.beside].transform.worldPosition[1];

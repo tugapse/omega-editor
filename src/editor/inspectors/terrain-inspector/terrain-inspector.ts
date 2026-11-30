@@ -6,9 +6,10 @@ import {
   BrushSettings, cachedGroundTexture, CaveDraftNode, CaveNodeKind, caveRoofOpens, draftToCave, emptyCaveDraft, exportHeightmap,
   generateRelief, GRASS_PRESETS, PlantChannel, PlantPaintMode, GrassKind, gridArea, GROUND_KINDS, GroundKind, heightField, heightmapToRaw, heightmapToRgba,
   importHeightmap, makeLayer, MAX_TERRAIN_LAYERS, removeCaveNode, setCaveNodeKind, smoothHeightmap, StampShape,
-  TerrainBehaviour, TerrainGrassBehaviour, TerrainLayer, TerrainVegetationBehaviour,
+  TerrainBehaviour, TerrainGrassBehaviour, TerrainLayer, TerrainVegetationBehaviour, BiomeOptions, cloneBiomeOptions, MAX_BIOMES, ReliefFieldOptions, TerrainBiome,
 } from 'omega-game-engine';
 import { NgTemplateOutlet } from '@angular/common';
+import { ErosionRules, stonyLayers, TerrainErosionBehaviour, TerrainOutcropsBehaviour, TerrainPebblesBehaviour } from 'omega-game-engine';
 import { Subscription } from 'rxjs';
 import { Icon } from 'src/app/components/icon/icon';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
@@ -17,7 +18,8 @@ import {
   planHeightmapTerrain, rebuildTerrain,
 } from '@editor/scene/terrain-factory';
 import {
-  formatReliefValue, matchingReliefPreset, RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, reliefFrom, reliefPreview, ReliefSettings, withPreset,
+  addBiome, BIOME_COLORS, BIOME_FIELDS, BiomeField, biomeHasLayer, formatReliefValue, matchingReliefPreset, RELIEF_GROUPS, RELIEF_PRESETS, ReliefField,
+  reliefFrom, reliefPreview, ReliefSettings, removeBiome, sameBiomes, setBiome, startingBiomes, toggleBiomeLayer, withPreset,
 } from '@editor/scene/terrain-generator';
 
 type Tab = 'sculpt' | 'paint' | 'layers' | 'plants' | 'caves' | 'chunks';
@@ -34,6 +36,7 @@ interface InspectorMemory {
   step: number;
   stampShape: StampShape;
   relief: ReliefSettings;
+  biomes: BiomeOptions | null;
   growRelief: boolean;
   plantMode: PlantPaintMode;
   folded: string[];
@@ -116,6 +119,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
   readonly grassPresets = GRASS_PRESETS;
   readonly maxCaveRadius = MAX_CAVE_RADIUS;
   readonly hex = hex;
+  readonly fromHex = fromHex;
   readonly grounds = GROUND_KINDS.map((k) => ({ id: k, label: GROUND_NAMES[k] }));
   readonly maxLayers = MAX_TERRAIN_LAYERS;
   private swatches = new Map<string, string>();
@@ -136,11 +140,13 @@ export class TerrainInspector implements OnInit, OnDestroy {
       this.step = m.step;
       this.stampShape = m.stampShape;
       this.relief = { ...m.relief };
+      this.biomes = m.biomes ? cloneBiomeOptions(m.biomes) : null;
       this.growRelief = m.growRelief;
       this.plantMode = m.plantMode;
       this.folded = new Set(m.folded);
     } else if (this.terrain.relief) {
       this.relief = reliefFrom(this.terrain.relief);
+      this.biomes = this.terrain.relief.biomes ? cloneBiomeOptions(this.terrain.relief.biomes) : null;
     }
     this.sub = this.editorService.terrainHistoryChanged.subscribe(() => this.cdr.detectChanges());
     if (this.tab === 'chunks') { this.tool = 'chunks'; this.publish(); }
@@ -151,7 +157,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
     cancelAnimationFrame(this.previewFrame);
     memory.set(this.terrain, {
       tab: this.tab, layer: this.layer, brush: { ...this.brush }, step: this.step, stampShape: this.stampShape,
-      relief: { ...this.relief }, growRelief: this.growRelief, plantMode: this.plantMode, folded: [...this.folded],
+      relief: { ...this.relief }, biomes: this.biomes ? cloneBiomeOptions(this.biomes) : null, growRelief: this.growRelief, plantMode: this.plantMode, folded: [...this.folded],
     });
     if (this.editorService.terrainTool.value?.terrain === this.terrain) this.editorService.terrainTool.next(null);
   }
@@ -236,7 +242,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
   /** The numbers differ from the relief the ground was last generated with. */
   get reliefChanged(): boolean {
     const r = this.terrain.relief;
-    return !r || (Object.keys(this.relief) as (keyof ReliefSettings)[]).some((k) => r[k] !== this.relief[k]);
+    return !r || (Object.keys(this.relief) as (keyof ReliefSettings)[]).some((k) => r[k] !== this.relief[k]) || !sameBiomes(r.biomes, this.biomes);
   }
 
   setRelief(f: ReliefField, e: Event): void {
@@ -264,12 +270,84 @@ export class TerrainInspector implements OnInit, OnDestroy {
   /** Back to the numbers the ground was last generated with. */
   revertRelief(): void {
     this.relief = reliefFrom(this.terrain.relief);
+    this.biomes = this.terrain.relief?.biomes ? cloneBiomeOptions(this.terrain.relief.biomes) : null;
     this.schedulePreview();
   }
 
-  /** The relief's options for the engine: the generator's, or the one the ground was generated with when growing chunks. */
-  private reliefOptions(): ReliefSettings {
-    return { ...this.relief };
+  /** The relief's options for the engine: the generator's numbers and its biomes. */
+  private reliefOptions(): ReliefFieldOptions {
+    return { ...this.relief, ...(this.biomes ? { biomes: cloneBiomeOptions(this.biomes) } : {}) };
+  }
+
+  // ---- Biomes ----
+
+  /** The generator's biomes (null while off). Saved on the terrain when generating. */
+  biomes: BiomeOptions | null = null;
+  readonly biomeFields = BIOME_FIELDS;
+  readonly maxBiomes = MAX_BIOMES;
+  readonly biomeHasLayer = biomeHasLayer;
+
+  toggleBiomes(): void {
+    this.biomes = this.biomes ? null : startingBiomes();
+    this.schedulePreview();
+  }
+
+  setBiomeField(f: BiomeField, e: Event): void {
+    const v = Number((e.target as HTMLInputElement).value);
+    if (!this.biomes || !Number.isFinite(v)) return;
+    this.biomes = { ...cloneBiomeOptions(this.biomes), [f.key]: v };
+    this.schedulePreview();
+  }
+
+  formatBiomeField(f: BiomeField, v: number): string {
+    return formatReliefValue({ ...f, key: 'scale' } as ReliefField, v);
+  }
+
+  addBiome(): void {
+    if (this.biomes) { this.biomes = addBiome(this.biomes); this.schedulePreview(); }
+  }
+
+  removeBiome(k: number): void {
+    if (!this.biomes) return;
+    this.biomes = removeBiome(this.biomes, k);
+    if (this.biomeBrush !== null && this.biomeBrush >= this.biomes.biomes.length) this.biomeBrush = -1;
+    this.schedulePreview();
+  }
+
+  editBiome(k: number, change: Partial<TerrainBiome>): void {
+    if (!this.biomes) return;
+    this.biomes = setBiome(this.biomes, k, change);
+    this.schedulePreview();
+  }
+
+  setBiomeNumber(k: number, key: 'upTo' | 'trees' | 'grass', e: Event): void {
+    const v = Number((e.target as HTMLInputElement).value) / 100;
+    if (Number.isFinite(v)) this.editBiome(k, { [key]: v });
+  }
+
+  biomeColor(b: TerrainBiome, k: number): string {
+    return hex(b.color ?? BIOME_COLORS[k % BIOME_COLORS.length]);
+  }
+
+  toggleBiomeLayer(k: number, layer: number): void {
+    if (!this.biomes) return;
+    this.biomes = toggleBiomeLayer(this.biomes, k, layer, this.layers.length);
+  }
+
+  /** Where a biome starts on the base (the end of the one before). */
+  biomeFrom(k: number): number {
+    return k > 0 && this.biomes ? this.biomes.biomes[k - 1].upTo : 0;
+  }
+
+  /**
+   * Keeps the biomes' layers and plants on the terrain without touching the
+   * heights: textures and plants follow at once. The relief's shape is only
+   * for the next Generate and the chunks grown after it.
+   */
+  applyBiomeLooks(): void {
+    const r = this.terrain.relief ?? { ...this.relief };
+    this.terrain.relief = { ...r, ...(this.biomes ? { biomes: cloneBiomeOptions(this.biomes) } : { biomes: undefined }) };
+    if (!this.biomes) delete this.terrain.relief.biomes;
   }
 
   /** Replaces every chunk's heights with the relief (one undo step) and keeps its numbers on the terrain. */
@@ -277,6 +355,9 @@ export class TerrainInspector implements OnInit, OnDestroy {
     this.terrain.beginStroke('heights');
     for (const c of this.terrain.grid.all()) this.terrain.history.save(c);
     generateRelief(this.terrain.grid, this.reliefOptions());
+    // The erosion rules, when they run after Generate: the same undo step.
+    const er = this.erosion;
+    if (er?.afterGenerate) er.apply(undefined, true);
     this.terrain.endStroke();
     this.terrain.relief = this.reliefOptions();
     this.editorService.terrainHistoryChanged.emit();
@@ -291,7 +372,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
   private drawPreview(): void {
     const c = this.previewEl;
     if (!c || !this.terrain.grid.count) return;
-    const p = reliefPreview(this.relief, gridArea(this.terrain.grid), c.width);
+    const p = reliefPreview(this.relief, gridArea(this.terrain.grid), c.width, this.biomes, this.terrain.grid.biomeOverrides());
     c.getContext('2d')?.putImageData(new ImageData(p.rgba as Uint8ClampedArray<ArrayBuffer>, p.size, p.size), 0, 0);
     this.previewRange = `${p.min.toFixed(0)} to ${p.max.toFixed(0)} m`;
     this.cdr.detectChanges();
@@ -384,6 +465,154 @@ export class TerrainInspector implements OnInit, OnDestroy {
     if (t) t[key] = Number((e.target as HTMLInputElement).value);
   }
 
+  // ---- Stones ----
+
+  get pebbles(): TerrainPebblesBehaviour | undefined { return this.terrain.parent?.getBehaviour(TerrainPebblesBehaviour) ?? undefined; }
+
+  togglePebbles(): void {
+    const entity = this.terrain.parent;
+    if (!entity) return;
+    const had = this.pebbles;
+    if (had) entity.removeBehaviour(had);
+    else {
+      const p = new TerrainPebblesBehaviour(this.terrain.gl);
+      p.layers = stonyLayers(this.terrain);
+      if (!p.layers.length) p.layers = [0];
+      entity.addBehaviour(p);
+    }
+    this.editorService.onSceneUpdated.emit(this.editorService.scene);
+  }
+
+  setPebbles(key: 'density' | 'radius' | 'clusters' | 'maxSlope' | 'variation' | 'seed', e: Event): void {
+    const p = this.pebbles, v = Number((e.target as HTMLInputElement).value);
+    if (p && Number.isFinite(v)) p[key] = v;
+  }
+
+  setPebbleSize(end: 0 | 1, e: Event): void {
+    const p = this.pebbles, v = Number((e.target as HTMLInputElement).value) / 100;
+    if (!p || !Number.isFinite(v)) return;
+    const size: [number, number] = [...p.size];
+    size[end] = v;
+    if (size[0] > size[1]) size[end === 0 ? 1 : 0] = v;
+    p.size = size;
+  }
+
+  setPebbleColor(e: Event): void {
+    const p = this.pebbles;
+    if (p) p.color = fromHex((e.target as HTMLInputElement).value);
+  }
+
+  togglePebbleLayer(i: number): void {
+    const p = this.pebbles;
+    if (!p) return;
+    p.layers = p.layers.includes(i) ? p.layers.filter((l) => l !== i) : [...p.layers, i].sort((a, b) => a - b);
+  }
+
+  // ---- Erosion rules ----
+
+  get erosion(): TerrainErosionBehaviour | undefined { return this.terrain.parent?.getBehaviour(TerrainErosionBehaviour) ?? undefined; }
+  eroding = false;
+
+  toggleErosion(): void {
+    const entity = this.terrain.parent;
+    if (!entity) return;
+    const had = this.erosion;
+    if (had) entity.removeBehaviour(had);
+    else entity.addBehaviour(new TerrainErosionBehaviour(this.terrain.gl));
+    this.editorService.onSceneUpdated.emit(this.editorService.scene);
+  }
+
+  setErosion(key: 'drops' | 'strength' | 'thermal' | 'talus' | 'fade' | 'seed', e: Event): void {
+    const er = this.erosion, v = Number((e.target as HTMLInputElement).value);
+    if (er && Number.isFinite(v)) er.rules = { ...er.rules, [key]: v };
+  }
+
+  /** One end of a band (slope or heights), keeping it in order. */
+  setErosionBand(key: 'slope' | 'heights', end: 0 | 1, e: Event): void {
+    const er = this.erosion, v = Number((e.target as HTMLInputElement).value);
+    if (!er || !Number.isFinite(v)) return;
+    const pair: [number, number] = [...er.rules[key]];
+    pair[end] = v;
+    if (pair[0] > pair[1]) pair[end === 0 ? 1 : 0] = v;
+    er.rules = { ...er.rules, [key]: pair };
+  }
+
+  /** The height band's ends as shown: "any" past ±5000 m. */
+  erosionHeightLabel(v: number): string {
+    return Math.abs(v) >= 5000 ? 'any' : `${Math.round(v)} m`;
+  }
+
+  toggleErosionList(key: 'layers' | 'biomes', i: number): void {
+    const er = this.erosion;
+    if (!er) return;
+    const list: number[] = er.rules[key];
+    er.rules = { ...er.rules, [key]: list.includes(i) ? list.filter((v) => v !== i) : [...list, i].sort((a, b) => a - b) } as ErosionRules;
+  }
+
+  toggleErosionFlag(key: 'afterGenerate' | 'onGrow'): void {
+    const er = this.erosion;
+    if (er) er[key] = !er[key];
+  }
+
+  /** Erodes the whole terrain by the rules now (one undo step). The heavy part runs after the button shows it is busy. */
+  erodeNow(): void {
+    const er = this.erosion;
+    if (!er || this.eroding) return;
+    this.eroding = true;
+    this.cdr.detectChanges();
+    setTimeout(() => {
+      try { er.apply(); } finally {
+        this.eroding = false;
+        this.editorService.terrainHistoryChanged.emit();
+        this.cdr.detectChanges();
+      }
+    }, 30);
+  }
+
+  // ---- Rock outcrops ----
+
+  get outcrops(): TerrainOutcropsBehaviour | undefined { return this.terrain.parent?.getBehaviour(TerrainOutcropsBehaviour) ?? undefined; }
+
+  toggleOutcrops(): void {
+    const entity = this.terrain.parent;
+    if (!entity) return;
+    const had = this.outcrops;
+    if (had) entity.removeBehaviour(had);
+    else entity.addBehaviour(new TerrainOutcropsBehaviour(this.terrain.gl));
+    this.editorService.onSceneUpdated.emit(this.editorService.scene);
+  }
+
+  setOutcrops(key: 'density' | 'cell' | 'clusters' | 'sink' | 'seed' | 'radius', e: Event): void {
+    const o = this.outcrops, v = Number((e.target as HTMLInputElement).value);
+    if (o && Number.isFinite(v)) o[key] = v;
+  }
+
+  /** One end of a pair (size or slope), keeping the pair in order. */
+  setOutcropPair(key: 'size' | 'slope', end: 0 | 1, e: Event): void {
+    const o = this.outcrops, v = Number((e.target as HTMLInputElement).value);
+    if (!o || !Number.isFinite(v)) return;
+    const pair: [number, number] = [...o[key]];
+    pair[end] = v;
+    if (pair[0] > pair[1]) pair[end === 0 ? 1 : 0] = v;
+    o[key] = pair;
+  }
+
+  toggleOutcropLayer(i: number): void {
+    const o = this.outcrops;
+    if (!o) return;
+    o.layers = o.layers.includes(i) ? o.layers.filter((l) => l !== i) : [...o.layers, i].sort((a, b) => a - b);
+  }
+
+  toggleOutcropTextures(): void {
+    const o = this.outcrops;
+    if (o) o.terrainTextures = !o.terrainTextures;
+  }
+
+  setOutcropColor(e: Event): void {
+    const o = this.outcrops;
+    if (o) o.color = fromHex((e.target as HTMLInputElement).value);
+  }
+
   toggleGrass(): void {
     const entity = this.terrain.parent;
     if (!entity) return;
@@ -398,14 +627,29 @@ export class TerrainInspector implements OnInit, OnDestroy {
     this.editorService.onSceneUpdated.emit(this.editorService.scene);
   }
 
-  /** Whether trees or grass also grow over the layers by themselves, besides where they are painted. */
+  /** The behaviour that grows a plant channel (trees, grass, stones or outcrops). */
+  private plantsOf(channel: PlantChannel): { autoFill: boolean } | undefined {
+    switch (channel) {
+      case 'trees': return this.trees;
+      case 'grass': return this.grass;
+      case 'stones': return this.pebbles;
+      case 'rocks': return this.outcrops;
+    }
+  }
+
+  /** Whether a plant channel also grows over the layers by itself, besides where it is painted. */
   autoFillOn(channel: PlantChannel): boolean {
-    return (channel === 'trees' ? this.trees : this.grass)?.autoFill ?? false;
+    return this.plantsOf(channel)?.autoFill ?? false;
   }
 
   toggleAutoFill(channel: PlantChannel): void {
-    const b = channel === 'trees' ? this.trees : this.grass;
+    const b = this.plantsOf(channel);
     if (b) b.autoFill = !b.autoFill;
+  }
+
+  /** What a plant channel is called in the brush's hints. */
+  plantName(channel: PlantChannel): string {
+    return { trees: 'Trees', grass: 'Grass', stones: 'Stones', rocks: 'Outcrops' }[channel];
   }
 
   /** Turns the plant brush on for trees or grass in a mode (or off, pressed again). */
@@ -520,7 +764,35 @@ export class TerrainInspector implements OnInit, OnDestroy {
   readonly chunkTool: ChunkToolState = {
     hover: null,
     add: (cx, cz) => this.cellClicked({ cx, cz, state: 'free' }),
+    paintBiome: null,
   };
+
+  /** The biome a click gives a chunk: null off, -1 back to the base's. */
+  biomeBrush: number | null = null;
+
+  /** The biomes the terrain was generated with (what chunks can be given). */
+  get terrainBiomes(): TerrainBiome[] {
+    return this.terrain.relief?.biomes?.biomes ?? [];
+  }
+
+  setBiomeBrush(k: number | null): void {
+    this.biomeBrush = this.biomeBrush === k ? null : k;
+    this.chunkTool.paintBiome = this.biomeBrush === null ? null : (cx, cz) => this.paintChunkBiome(cx, cz);
+  }
+
+  paintChunkBiome(cx: number, cz: number): void {
+    if (this.biomeBrush === null || !this.terrain.grid.get(cx, cz)) return;
+    this.terrain.setChunkBiome(cx, cz, this.biomeBrush);
+    this.terrain.refreshBiomes();
+    this.cdr.detectChanges();
+  }
+
+  /** A chunk's own biome colour in the grid ('' for none). */
+  cellBiomeColor(cx: number, cz: number): string {
+    const c = this.terrain.grid.get(cx, cz);
+    const b = c && c.biome >= 0 ? this.terrainBiomes[c.biome] : undefined;
+    return b ? this.biomeColor(b, c!.biome) : '';
+  }
 
   hoverCell(c: { cx: number; cz: number; state: string } | null): void {
     this.chunkTool.hover = c && c.state === 'free' ? { cx: c.cx, cz: c.cz } : null;
@@ -545,11 +817,15 @@ export class TerrainInspector implements OnInit, OnDestroy {
   }
 
   cellClicked(cell: { cx: number; cz: number; state: string }): void {
+    if (this.biomeBrush !== null && cell.state === 'chunk') { this.paintChunkBiome(cell.cx, cell.cz); return; }
     if (cell.state === 'free') {
       if (this.growRelief && this.terrain.grid.count) {
         // The relief as generated, over the chunks there are now: the new chunk meets its neighbours.
         // The relief the ground was generated with, so the new chunk matches it.
-        this.terrain.growChunk(cell.cx, cell.cz, heightField(this.terrain.relief ?? this.reliefOptions(), gridArea(this.terrain.grid)));
+        const grown = this.terrain.growChunk(cell.cx, cell.cz, heightField(this.terrain.relief ?? this.reliefOptions(), gridArea(this.terrain.grid), null, this.terrain.grid.biomeOverrides()));
+        // The erosion rules on each new chunk, when asked (fading out towards its neighbours).
+        const er = this.erosion;
+        if (er?.onGrow) er.apply([grown]);
       } else this.terrain.addChunk(cell.cx, cell.cz);
       return;
     }
