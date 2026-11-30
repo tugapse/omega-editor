@@ -42,6 +42,10 @@ import {
   SceneEntity,
   JsonSerializedData,
   SceneManager,
+  isPrefabData,
+  instantiatePrefab,
+  prefabFromEntity,
+  PrefabData,
   Resources,
   Colors,
   Engine,
@@ -58,6 +62,9 @@ import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/
 import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
 import { OMEGA_ASSET_DRAG_TYPE } from "./scene/texture-refs";
+import { PrefabLinkService } from "./components/asset-explorer/prefab-link.service";
+import { createDefaultScene } from "./scene/default-scene";
+import { ConfirmationService } from "src/app/services/confirmation.service";
 import { EditorSettings } from "./interfaces/editor-settings";
 
 @Component({
@@ -92,6 +99,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   loadError: string | null = null;
   private placement = inject(AssetPlacementService);
   private explorer = inject(AssetsExplorerService);
+  private prefabLinks = inject(PrefabLinkService);
+  private confirmation = inject(ConfirmationService);
+  /** Set while a prefab is open on its own (prefab mode) instead of a scene. */
+  editingPrefab: { id: string; name: string; data: PrefabData } | null = null;
   isFullScreen: boolean = false;
   stats!: EngineStats;
 
@@ -186,11 +197,22 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
         next: (textContent) => {
           try {
             const sceneData = JSON.parse(textContent) as JsonSerializedData;
+            if (isPrefabData(sceneData)) {
+              this.openPrefabMode(projectId, sceneId, sceneData).catch((error) => {
+                EngineLogger.error("Error opening the prefab", error);
+                this.showLoadError("The prefab could not be opened: " + ((error as Error)?.message ?? error));
+              });
+              return;
+            }
+            Editor.rememberScene(projectId, sceneId);
 
             SceneManager.loadScene(this.gl, sceneData)
-              .then((scene) => {
+              .then(async (scene) => {
                 this.editorService.loadScene(scene);
                 this.editorService.requestCanvasResize();
+                // Prefabs edited since this scene was saved: bring their instances up to date.
+                const updated = await this.prefabLinks.refreshScene(scene);
+                if (updated) this.explorer.notify(`Updated ${updated} prefab instance${updated > 1 ? "s" : ""} from their prefabs.`);
               })
               .catch((error) => {
                 EngineLogger.error("Error loading the Scene", error);
@@ -210,6 +232,78 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
           );
         },
       });
+  }
+
+  /** The last scene opened in a project, to go back to from prefab mode. */
+  private static rememberScene(projectId: string, sceneId: string): void {
+    try {
+      sessionStorage.setItem(`omega.lastScene.${projectId}`, sceneId);
+    } catch {
+      /* not remembered: Back goes to the project page */
+    }
+  }
+
+  private static lastScene(projectId: string): string | null {
+    try {
+      return sessionStorage.getItem(`omega.lastScene.${projectId}`);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Prefab mode: the prefab alone in a neutral scene (a light; the lights
+   * are not part of the prefab). Save writes the prefab back.
+   */
+  private async openPrefabMode(projectId: string, prefabId: string, data: PrefabData): Promise<void> {
+    const neutral = createDefaultScene(`Prefab: ${data.name}`).toJsonObject();
+    const scene = await SceneManager.loadScene(this.gl, neutral);
+    // The environment is not saved with the prefab, nor listed in the tree.
+    for (const entity of scene.objects) entity.transient = true;
+    await instantiatePrefab(this.gl, scene, data, { keepIds: true });
+    const name = this.explorer.findFile(prefabId)?.name ?? `${data.name}.prefab`;
+    this.editingPrefab = { id: prefabId, name, data };
+    this.editorService.loadScene(scene);
+    this.editorService.requestCanvasResize();
+    this.cdr.markForCheck();
+  }
+
+  /** Leaves prefab mode for the last scene of the project (or its page). */
+  leavePrefabMode(): void {
+    const project = this.editorState.activeProject();
+    if (!project) return;
+    this.confirmation
+      .confirm({ title: "Leave prefab", message: "Go back to the scene?\nChanges to the prefab that are not saved will be lost.", confirmText: "Back to scene" })
+      .subscribe((ok) => {
+        if (!ok) return;
+        const last = Editor.lastScene(project.id);
+        if (last && last !== project.scene) window.location.assign(`/editor/${project.id}/${last}`);
+        else this.router.navigate(["/home", project.id]);
+      });
+  }
+
+  /** Saves the open prefab (prefab mode). */
+  private savePrefab(): void {
+    const project = this.editorState.activeProject();
+    const editing = this.editingPrefab;
+    if (!project || !editing || !this.scene) return;
+    const root =
+      this.scene.objects.find((e) => e.uuid === editing.data.root) ??
+      this.scene.objects.find((e) => !e.transient && !e.transform.parent?.parentEntity);
+    if (!root) {
+      this.showToast("The prefab has no entities to save.");
+      return;
+    }
+    const data = prefabFromEntity(root, { name: editing.data.name, source: editing.data.source });
+    this.toastMessage = "Saving prefab...";
+    this.cdr.detectChanges();
+    this.assetService.updateRawAssetContent(project.id, editing.id, { text: JSON.stringify(data) }).subscribe({
+      next: () => {
+        editing.data = data;
+        this.showToast("Prefab saved. Scenes using it update when they open.");
+      },
+      error: () => this.showToast("Failed to save the prefab!"),
+    });
   }
 
   private showLoadError(message: string): void {
@@ -470,7 +564,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.saveSceneToApi();
   }
 
-  saveSceneToApi(): void {
+  async saveSceneToApi(): Promise<void> {
+    if (this.editingPrefab) {
+      this.savePrefab();
+      return;
+    }
     const project = this.editorState.activeProject();
     if (!project || !project.id || !project.scene) {
       console.error("No active project or scene to save.");
@@ -485,6 +583,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.toastMessage = "Saving scene...";
     this.cdr.detectChanges();
 
+    // Prefab instances keep what they change from their prefab, so a newer prefab does not undo it.
+    await this.prefabLinks.storeOverrides(this.scene);
     const sceneData = this.scene.toJsonObject();
 
     this.assetService

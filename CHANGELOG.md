@@ -20,6 +20,9 @@
   - Drag an entity from the scene tree onto the Asset Explorer to **save it as a prefab** (the entity is linked to it).
   - Entities placed from a prefab show a badge in the scene tree; the Inspector shows **Prefab: name** with **Show** (in the Asset Explorer) and **Unlink**.
   - Placing models no longer copies their vertices into the scene (engine `meshUri`), so scenes stay small.
+- **Prefab mode.** Double-click a prefab (or right-click → Open prefab) to edit it alone, in a neutral scene with a light (not part of the prefab). A banner shows which prefab is open, with **Save** (also Ctrl+S) and **Back to scene** (the last scene opened in the project).
+- **Linked prefab instances.** Prefabs placed in a scene stay linked: when a prefab changes (prefab mode, re-import, Apply to prefab), scenes that use it update their copies when they open, keeping what each copy changed (values, added or removed entities and behaviours). The changes are stored with the scene when it is saved.
+  - Inspector, on any entity of a linked copy: **Linked · N changes** (where the copy sits does not count), **Revert** (back to the prefab, keeping where it is), **Apply to prefab** (writes the copy's changes into the prefab and updates the other copies in the scene), **Unlink**, and **Select root** from a child.
 - The editor shows an error with "Back to the project" when a scene cannot be opened (missing file, invalid JSON) instead of loading forever.
 
 ### Fixed

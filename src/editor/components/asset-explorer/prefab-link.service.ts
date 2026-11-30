@@ -1,0 +1,125 @@
+import { inject, Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import {
+  instanceOverrides,
+  isPrefabData,
+  isPrefabInstance,
+  overrideCount,
+  PrefabData,
+  prefabFromInstance,
+  refreshPrefabInstance,
+  refreshPrefabInstances,
+  Scene,
+  SceneEntity,
+  updateInstanceOverrides,
+} from 'omega-game-engine';
+import { AssetService } from 'src/app/api/services/asset.service';
+import { EditorService } from '../../services/editor.service';
+import { EditorStateService } from '../../services/editor-state.service';
+import { SceneTreeService } from '../../services/scene-tree.service';
+import { assetIdFromUri } from '@editor/scene/texture-refs';
+
+/**
+ * Keeps prefab instances in scenes linked to their prefabs: brings them up
+ * to date when a scene opens, stores their overrides before the scene is
+ * saved, and offers Revert / Apply to prefab / Unlink.
+ */
+@Injectable({ providedIn: 'root' })
+export class PrefabLinkService {
+  private api = inject(AssetService);
+  private editor = inject(EditorService);
+  private state = inject(EditorStateService);
+  private sceneTree = inject(SceneTreeService);
+
+  /** Reads a prefab by URI (`asset://<id>`); null when it is gone or not a prefab. */
+  async read(uri: string): Promise<PrefabData | null> {
+    const id = assetIdFromUri(uri);
+    const projectId = this.state.activeProject()?.id;
+    if (!id || !projectId) return null;
+    try {
+      const data = JSON.parse(await firstValueFrom(this.api.getTextAssetContent(projectId, id)));
+      return isPrefabData(data) ? data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** After a scene opens: rebuilds the instances whose prefab changed. Returns how many. */
+  async refreshScene(scene: Scene): Promise<number> {
+    const gl = this.editor.gl;
+    if (!gl || !scene.objects.some((e) => isPrefabInstance(e))) return 0;
+    const rebuilt = await refreshPrefabInstances(gl, scene, (uri) => this.read(uri));
+    if (rebuilt.length) this.editor.onSceneUpdated.emit(scene);
+    return rebuilt.length;
+  }
+
+  /** Before a scene is saved: stores each instance's overrides (against its current prefab). */
+  async storeOverrides(scene: Scene): Promise<void> {
+    const roots = scene.objects.filter((e) => isPrefabInstance(e));
+    const cache = new Map<string, Promise<PrefabData | null>>();
+    for (const root of roots) {
+      if (!cache.has(root.prefabUri)) cache.set(root.prefabUri, this.read(root.prefabUri));
+      const data = await cache.get(root.prefabUri)!;
+      if (data) updateInstanceOverrides(root, data);
+    }
+  }
+
+  /** How many changes an instance has, not counting where it is (null when its prefab cannot be read). */
+  async overrideCount(root: SceneEntity): Promise<number | null> {
+    const data = await this.read(root.prefabUri);
+    if (!data) return null;
+    const o = instanceOverrides(root, data);
+    const placement = o.changes.filter((c) => c.target === data.root && c.path[0] === 'transform').length;
+    return overrideCount(o) - placement;
+  }
+
+  /** Drops the instance's changes (keeps where it is). */
+  async revert(root: SceneEntity): Promise<SceneEntity | null> {
+    const data = await this.read(root.prefabUri);
+    const scene = this.editor.scene;
+    const gl = this.editor.gl;
+    if (!data || !scene || !gl) return null;
+    const { root: fresh } = await refreshPrefabInstance(gl, scene, root, data, { previous: data, keep: 'rootTransform' });
+    this.afterChange(scene, fresh);
+    return fresh;
+  }
+
+  /**
+   * Writes the instance's changes into the prefab, then brings the other
+   * instances of the open scene up to date (other scenes follow when they open).
+   */
+  async applyToPrefab(root: SceneEntity): Promise<SceneEntity | null> {
+    const id = assetIdFromUri(root.prefabUri);
+    const projectId = this.state.activeProject()?.id;
+    const previous = await this.read(root.prefabUri);
+    const scene = this.editor.scene;
+    const gl = this.editor.gl;
+    if (!id || !projectId || !previous || !scene || !gl) return null;
+    const next = prefabFromInstance(root, previous);
+    await firstValueFrom(this.api.updateRawAssetContent(projectId, id, { text: JSON.stringify(next) }));
+    let selected: SceneEntity = root;
+    for (const other of scene.objects.filter((e) => isPrefabInstance(e) && e.prefabUri === root.prefabUri)) {
+      // This instance now matches the prefab: rebuilt with no overrides but its place.
+      const keep = other === root ? 'rootTransform' : 'all';
+      const { root: fresh } = await refreshPrefabInstance(gl, scene, other, next, { previous, keep });
+      if (other === root) selected = fresh;
+    }
+    this.afterChange(scene, selected);
+    return selected;
+  }
+
+  /** Keeps the entities as they are and forgets the prefab. */
+  unlink(root: SceneEntity): void {
+    root.prefabUri = '';
+    root.prefabIds = {};
+    root.prefabOverrides = null;
+    root.prefabHash = '';
+    const scene = this.editor.scene;
+    if (scene) this.afterChange(scene, root);
+  }
+
+  private afterChange(scene: Scene, select: SceneEntity): void {
+    this.editor.onSceneUpdated.emit(scene);
+    this.sceneTree.onEntitySelected.emit(select);
+  }
+}
