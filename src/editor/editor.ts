@@ -60,6 +60,7 @@ import { EngineLogger } from "src/engine/logger";
 import { EditorFooterPanelComponent } from "./components/footer-panel/footer-panel";
 import { vec2, vec3 } from "gl-matrix";
 import { dropPoint } from "./components/asset-explorer/drop-raycast";
+import { recordOpened } from "src/app/services/recent-projects";
 import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/asset-placement.service";
 import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
@@ -207,6 +208,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
               return;
             }
             Editor.rememberScene(projectId, sceneId);
+            // The projects hub's "Continue" and "Open in editor" go back to it.
+            recordOpened(projectId, sceneId, typeof sceneData["name"] === "string" ? sceneData["name"] : "", new Date(), true);
 
             SceneManager.loadScene(this.gl, sceneData)
               .then(async (scene) => {

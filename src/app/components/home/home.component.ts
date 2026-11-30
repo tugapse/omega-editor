@@ -1,158 +1,66 @@
-import { AfterViewInit, Component, inject, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ProjectResponse } from '../../api/models/omega-api.models';
+import { UserBarComponent } from '../user-bar/user-bar.component';
+import { HomeService } from './home.service';
+import { ProjectsPage } from './projects-page/projects-page';
+import { ProjectPage } from './project-page/project-page';
+import { NewProjectDialog } from './project-dialogs/new-project-dialog';
+import { DeleteProjectDialog } from './project-dialogs/delete-project-dialog';
 
-import { FormsModule } from "@angular/forms";
-import { BackgroundVisualizationComponent } from "../background-visualization/background-visualization.component";
-import { UserBarComponent } from "../user-bar/user-bar.component";
-import { ProjectDetails } from "../project-details/project-details";
-import { SceneList } from "../scene-list/scene-list";
-import { ProjectService } from "../../api/services/project.service";
-import {
-  ProjectResponse,
-  CreateProjectRequest,
-  ProjectTemplate,
-  UpdateProjectRequest,
-} from "../../api/models/omega-api.models";
-import { EditorService } from "@editor/services/editor.service";
-import { ActivatedRoute } from "@angular/router";
-import { LoadingService } from "src/app/services/loading.service";
-import { DashboardWelcome } from "./components/dashboard-welcome/dashboard-welcome";
-import { Icon } from "../icon/icon";
-
+/**
+ * The projects hub: `/home` lists the projects, `/home/:project` shows one.
+ * The page comes from the URL, so reload and Back keep where you are.
+ */
 @Component({
-  selector: "app-home",
+  selector: 'app-home',
   standalone: true,
-  imports: [
-    FormsModule,
-    BackgroundVisualizationComponent,
-    UserBarComponent,
-    ProjectDetails,
-    SceneList,
-    DashboardWelcome,
-    Icon
-],
-  templateUrl: "./home.component.html",
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ["./home.component.scss"],
+  imports: [RouterLink, UserBarComponent, ProjectsPage, ProjectPage, NewProjectDialog, DeleteProjectDialog],
+  templateUrl: './home.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrls: ['./home.component.scss'],
 })
-export class HomeComponent implements AfterViewInit, OnInit {
-  private readonly projectService = inject(ProjectService);
-  private readonly activatedRoute = inject(ActivatedRoute);
-  private readonly loadingService = inject(LoadingService);
+export class HomeComponent implements OnInit {
+  readonly home = inject(HomeService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
 
-  selectedProject: ProjectResponse | null = null;
-  projects: ProjectResponse[] = [];
-
-  isModalOpen = false;
-  newProjectName = "";
-  newProjectTemplate = "empty";
-  templates: ProjectTemplate[] = [];
-  createError = "";
-
-  constructor(private editorService: EditorService) {}
+  readonly projectId = signal<string | null>(null);
+  readonly project = computed(() => this.home.find(this.projectId()));
+  /** The URL names a project the list does not have (deleted, or someone else's). */
+  readonly notFound = computed(() => !!this.projectId() && !this.home.loading() && !this.home.loadError() && !this.project());
 
   ngOnInit(): void {
-    this.loadingService.show();
-  }
-
-  ngAfterViewInit(): void {
-    this.loadProjects();
-  }
-
-  private loadProjects(): void {
-    this.projectService.listProjects().subscribe({
-      next: (projects) => {
-        this.projects = projects;
-        this.selectedProject =
-          this.projects.find(
-            (o) => o.id == this.activatedRoute.snapshot.paramMap.get("project"),
-          ) || null;
-        this.loadingService.hide();
-      },
-      error: (err) => console.error("Failed to load projects", err),
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.projectId.set(params.get('project'));
+      this.home.dialog.set(null);
+      window.scrollTo?.({ top: 0 });
     });
+    this.home.load();
   }
 
-  selectProject(project: ProjectResponse): void {
-    this.editorService.gameEngine;
-    this.selectedProject = project;
+  onCreated(event: { project: ProjectResponse; openEditor: boolean }): void {
+    this.home.dialog.set(null);
+    if (event.openEditor) this.home.openInEditor(event.project);
+    else this.home.openProjectPage(event.project);
   }
 
-  openNewProjectModal(): void {
-    this.isModalOpen = true;
-    this.projectService.listTemplates().subscribe({
-      next: (templates) => (this.templates = templates),
-      error: (err) => console.error("Failed to load project templates", err),
-    });
+  onDeleted(): void {
+    this.home.dialog.set(null);
+    if (this.projectId()) this.router.navigate(['/home']);
   }
 
-  closeModal(): void {
-    this.isModalOpen = false;
-    this.newProjectName = "";
-    this.newProjectTemplate = "empty";
-    this.createError = "";
-  }
-
-  createProject(): void {
-    if (!this.newProjectName.trim()) {
-      return; // Or show a validation message
-    }
-
-    const payload: CreateProjectRequest = {
-      name: this.newProjectName.trim(),
-      template: this.newProjectTemplate,
-    };
-
-    this.createError = "";
-    this.projectService.createProject(payload).subscribe({
-      next: (project) => {
-        this.closeModal();
-        this.projects = [...this.projects, project];
-        this.selectedProject = project;
-      },
-      error: (err) => {
-        console.error("Failed to create project", err);
-        this.createError = err?.error?.detail ?? "Could not create the project.";
-      },
-    });
-  }
-
-  handleProjectUpdate(updatedProjectData: ProjectResponse): void {
-    if (!updatedProjectData || !updatedProjectData.id) {
-      console.error("Invalid project data received for update.");
-      return;
-    }
-
-    const payload: UpdateProjectRequest = {
-      name: updatedProjectData.name,
-      description: updatedProjectData.description ?? undefined,
-    };
-
-    this.projectService
-      .updateProject(updatedProjectData.id, payload)
-      .subscribe({
-        next: (savedProject) => {
-          // Update the project in the main list
-          const index = this.projects.findIndex(
-            (p) => p.id === savedProject.id,
-          );
-          if (index !== -1) {
-            this.projects[index] = savedProject;
-          }
-
-          // If the updated project is the currently selected one, update it
-          if (
-            this.selectedProject &&
-            this.selectedProject.id === savedProject.id
-          ) {
-            this.selectedProject = { ...this.selectedProject, ...savedProject };
-          }
-
-          console.log("Project updated successfully", savedProject);
-        },
-        error: (err) => {
-          console.error("Failed to update project", err);
-          // Optionally, revert optimistic updates or show an error toast
-        },
-      });
+  /** "/" goes to the search box (when not typing elsewhere). */
+  @HostListener('document:keydown', ['$event'])
+  onKey(event: KeyboardEvent): void {
+    if (event.key !== '/' || this.home.dialog()) return;
+    const el = event.target as HTMLElement | null;
+    if (el?.closest?.('input, textarea, select, [contenteditable]')) return;
+    const search = document.querySelector<HTMLInputElement>('.search input');
+    if (!search) return;
+    event.preventDefault();
+    search.focus();
   }
 }
