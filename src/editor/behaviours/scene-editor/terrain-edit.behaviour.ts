@@ -3,6 +3,7 @@ import {
   addCaveNode, BrushSettings, Camera, CaveDraft, CaveDraftSpace, caveNodeWorld, caveToDraft, Keybord, linkCaveDraft, Mouse, PlantChannel, PlantPaintMode,
   SculptTool, StampShape, TerrainBehaviour, TerrainCave, TerrainGrassBehaviour, TerrainVegetationBehaviour,
 } from 'omega-game-engine';
+import { TerrainOutcropsBehaviour, TerrainPebblesBehaviour } from 'omega-game-engine';
 import { EditorService } from '@editor/services/editor.service';
 import { Raycast } from './raycast';
 import { TerrainOverlay } from './terrain-overlay';
@@ -15,6 +16,8 @@ export interface ChunkToolState {
   hover: { cx: number; cz: number } | null;
   /** Adds a chunk there (the inspector's way: flat, or carrying on the relief). */
   add: (cx: number, cz: number) => void;
+  /** While set, a click on a chunk gives it the inspector's chosen biome instead of adding chunks. */
+  paintBiome: ((cx: number, cz: number) => void) | null;
 }
 
 /** A free cell beside the chunks: its corners in terrain space at the height of the ground beside it. */
@@ -241,6 +244,19 @@ export class TerrainEditBehaviour {
   private chunkTool(s: TerrainToolState, origin: vec3, dir: vec3, ground: vec3 | undefined, pressed: boolean): void {
     const terrain = s.terrain;
     terrain.showBrush(null);
+    if (s.chunks.paintBiome) {
+      // A click on the ground gives its chunk the biome.
+      this.cells = [];
+      this.hoverCell = null;
+      if (pressed && ground) {
+        const local = terrain.toLocal(ground);
+        const [cx, cz] = terrain.grid.cellAt(local[0], local[2]);
+        s.chunks.paintBiome(cx, cz);
+        this.claimUntil = performance.now() + 700;
+      }
+      this.mouseClaimed = !!ground || performance.now() < this.claimUntil;
+      return;
+    }
     this.cells = freeCells(terrain);
     // The ray in terrain space (the terrain may be moved, turned or scaled).
     const o = terrain.toLocal(origin), far = terrain.toLocal(vec3.scaleAndAdd(vec3.create(), origin, dir, 1));
@@ -468,9 +484,12 @@ export class TerrainEditBehaviour {
     for (const e of scene.objects ?? []) {
       const terrain = e.getBehaviour(TerrainBehaviour);
       if (!terrain) continue;
+      terrain.refreshBiomes();
       terrain.refreshCaves();
       e.getBehaviour(TerrainVegetationBehaviour)?.refresh();
       e.getBehaviour(TerrainGrassBehaviour)?.refresh();
+      e.getBehaviour(TerrainPebblesBehaviour)?.refresh();
+      e.getBehaviour(TerrainOutcropsBehaviour)?.refresh();
     }
   }
 

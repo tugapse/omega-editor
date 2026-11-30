@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Height noise & biomes** in the terrain generator: a large noise (region size, height, offset) is added to the relief, and up to four biomes read it to pick the layers their rules may place and how thick trees and grass grow. The preview is tinted by biome. A chunk can be given a biome of its own (Chunks tab brush), which fades into its neighbours.
+- Plants tab: 🪨 **Stones** (small stones near the camera, on stony layers) and ⛰️ **Rock outcrops** (big crags in the terrain's own rock and earth textures, near the camera). Both have the plant brush (Draw, Erase, Restore, Auto-fill, Clear painted); new outcrops grow only where painted.
+- Sculpt tab: **Erosion rules** (water drops and earth sliding, limited by slope, height, layers and biomes), run with **Erode now**, after **Generate**, or on new chunks.
+- Engine Stats: a **Scene** section (entities, meshes, triangles, instances, lights, terrain chunks), counted once a second.
+- The first terrain of a scene is centred on the world's origin.
+
+### Changed
+
+- The **Generate** button stays visible (sticky) while the generator's fields scroll.
+- Needs omega-game-engine ^6.9.0 (biomes, four plant channels, stones, outcrops and erosion behaviours, and the fix for terrains vanishing after a quality switch or a new cave).
+
 ## 0.7.0 (2026-11-29)
 
 ### Added

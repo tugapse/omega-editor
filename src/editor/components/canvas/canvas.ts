@@ -28,6 +28,7 @@ import { debounceTime, takeUntil } from "rxjs/operators";
 import { Icon } from "src/app/components/icon/icon";
 import { GpuTimer } from "./gpu-timer";
 import { FrameStatsService } from "@editor/services/frame-stats.service";
+import { SceneStats, sceneStats } from "@editor/scene/scene-stats";
 
 export interface EngineStats {
   fps: number;
@@ -39,6 +40,8 @@ export interface EngineStats {
   /** What the GPU spent on a frame (timer queries); null where the browser has none. */
   gpuTimeMs: number | null;
   browserTimeMs: number;
+  /** What is in the scene (counted with the averages, once a second). */
+  scene?: SceneStats;
 }
 
 @Component({
@@ -285,6 +288,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
         browserTimeMs: Number(
           (this.accumulatedBrowserTime / this.rafCount).toFixed(2),
         ),
+        scene: sceneStats(this.editorService.scene),
       };
       this.stats.emit(stats);
       this.frameStats.latest.set(stats);

@@ -8,6 +8,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { MovableDirective } from '@editor/directives/moveable.directive';
 import { Icon } from 'src/app/components/icon/icon';
+import { compactCount, SceneStats } from '@editor/scene/scene-stats';
 
 export interface EngineStats {
   fps: number;
@@ -19,6 +20,8 @@ export interface EngineStats {
   /** What the GPU spent on a frame (timer queries); null where the browser has none. */
   gpuTimeMs: number | null;
   browserTimeMs: number;
+  /** What is in the scene (counted with the averages, once a second). */
+  scene?: SceneStats;
 }
 
 @Component({
@@ -31,4 +34,5 @@ export interface EngineStats {
 export class EngineStatsComponent {
   @Input() stats: EngineStats | null = null;
   @Output() closeRequested = new EventEmitter<void>();
+  readonly compact = compactCount;
 }
