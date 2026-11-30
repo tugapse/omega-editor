@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { vec3 } from 'gl-matrix';
 import { instantiatePrefab, SceneEntity, Transform } from 'omega-game-engine';
 import { LoadingService } from 'src/app/services/loading.service';
 import { EditorService } from '../../services/editor.service';
@@ -28,10 +29,10 @@ export class AssetPlacementService {
 
   /**
    * Places a prefab, or a model's prefab, and selects it. With `parent` the
-   * copy goes under that entity; otherwise in front of the editor camera.
-   * Throws with a readable message when it cannot be placed.
+   * copy goes under that entity; otherwise at `at` (world), or in front of
+   * the editor camera. Throws with a readable message when it cannot be placed.
    */
-  async place(file: FileEntry, parent?: Transform | null): Promise<SceneEntity | null> {
+  async place(file: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null> {
     if (isImportableModel(file.name)) {
       let prefab = await this.imports.prefabFor(file);
       if (!prefab) {
@@ -44,12 +45,12 @@ export class AssetPlacementService {
           this.loading.hide();
         }
       }
-      return this.placePrefab(prefab, parent);
+      return this.placePrefab(prefab, parent, at);
     }
-    return this.placePrefab(file, parent);
+    return this.placePrefab(file, parent, at);
   }
 
-  async placePrefab(prefab: FileEntry, parent?: Transform | null): Promise<SceneEntity | null> {
+  async placePrefab(prefab: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null> {
     const scene = this.editorService.scene;
     const gl = this.editorService.gl;
     if (!scene || !gl) return null;
@@ -57,7 +58,8 @@ export class AssetPlacementService {
     try {
       const data = await this.imports.readPrefab(prefab);
       const { root } = await instantiatePrefab(gl, scene, data, { prefabUri: `asset://${prefab.id}`, parent: parent ?? null });
-      if (!parent) this.placeInFrontOfCamera(root);
+      if (!parent && at) root.transform.setWorldPosition(at[0], at[1], at[2]);
+      else if (!parent) this.placeInFrontOfCamera(root);
       this.editorService.onSceneUpdated.emit(scene);
       this.sceneTree.onEntitySelected.emit(root);
       return root;

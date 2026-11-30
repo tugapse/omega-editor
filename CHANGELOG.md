@@ -23,10 +23,15 @@
 - **Prefab mode.** Double-click a prefab (or right-click → Open prefab) to edit it alone, in a neutral scene with a light (not part of the prefab). A banner shows which prefab is open, with **Save** (also Ctrl+S) and **Back to scene** (the last scene opened in the project).
 - **Linked prefab instances.** Prefabs placed in a scene stay linked: when a prefab changes (prefab mode, re-import, Apply to prefab), scenes that use it update their copies when they open, keeping what each copy changed (values, added or removed entities and behaviours). The changes are stored with the scene when it is saved.
   - Inspector, on any entity of a linked copy: **Linked · N changes** (where the copy sits does not count), **Revert** (back to the prefab, keeping where it is), **Apply to prefab** (writes the copy's changes into the prefab and updates the other copies in the scene), **Unlink**, and **Select root** from a child.
+- **Focus (F)**: with an entity selected, F (or a double-click on it in the scene tree) slides the camera, without turning it, until the entity's origin is in the middle of the view, as far as its size needs.
+- Dropping a prefab or model on the viewport puts it where the mouse points: on the surface of the entity or terrain under it, else on the ground in front of the camera.
+- Clicking part of a prefab copy in the viewport selects the copy's root first; clicking again picks the part.
 - The editor shows an error with "Back to the project" when a scene cannot be opened (missing file, invalid JSON) instead of loading forever.
 
 ### Fixed
 
+- Clicking in the viewport selected the terrain instead of what was in front of it: the picking pass now uses its own depth test, and entity ids are no longer limited to 255 objects (scenes with terrains have many more).
+- Floating the Inspector collapsed the whole editor layout.
 - Uploads ignored the folder you were in (they went to `/<Type>/name`).
 - Renaming a folder or deleting it failed silently; renaming a file could drop its extension.
 - The bottom of the side panels and the footer were hidden under the window edge (the workspace was 100vh tall below the top bar).

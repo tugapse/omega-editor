@@ -32,6 +32,8 @@ export class TreeNodeComponent<T> {
   @Output() assetDropped = new EventEmitter<AssetDrop<T>>();
   @Output() visibilityChange = new EventEmitter<TreeNode<T>>();
   @Output() nodeSelected = new EventEmitter<TreeNode<T>>();
+  /** Double-clicked: the viewport frames it. */
+  @Output() nodeFocused = new EventEmitter<TreeNode<T>>();
   @Output() nodeDeleted = new EventEmitter<TreeNode<T>>();
 
   /** Collapsed state by node id; kept here because the tree is rebuilt on every scene change. */
@@ -151,6 +153,13 @@ export class TreeNodeComponent<T> {
       console.debug('selected node', node);
       this.nodeSelected.emit(node);
     }
+  }
+
+  onDoubleClick(node: TreeNode<T>, event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.onNodeClick(node);
+    this.nodeFocused.emit(node);
   }
 
   onMouseUp(node: TreeNode<T>, event: any) {

@@ -8,6 +8,7 @@ import {
   EngineQuality,
   QualityOverrides,
   Scene,
+  SceneEntity,
 } from "omega-game-engine";
 import { BehaviorSubject } from "rxjs";
 import type { TerrainToolState } from "@editor/behaviours/scene-editor/terrain-edit.behaviour";
@@ -20,6 +21,8 @@ import { EditorResourceLoader } from "./editor-resource-loader.service";
 import { API_URL } from "src/app/api/api-url.token";
 import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
+import { vec3 } from "gl-matrix";
+import { entityRadius, focusPosition } from "../scene/camera-focus";
 
 @Injectable({ providedIn: "root" })
 export class EditorService {
@@ -155,6 +158,30 @@ export class EditorService {
     this._camera.addBehaviour(new CameraFlyBehaviour());
     Camera.setMainCamera(this._camera);
     this._camera.updateInEditor = true;
+  }
+
+  private focusFrame = 0;
+
+  /**
+   * Frames an entity (Unity's F): the camera slides, without turning, until
+   * the entity's origin is in the middle of the view, as far as its size needs.
+   */
+  public focusEntity(entity: SceneEntity | null | undefined): void {
+    const camera = this._camera;
+    if (!camera || !entity) return;
+    const target = vec3.clone(entity.transform.worldPosition);
+    const to = focusPosition(target, camera.transform.forward, entityRadius(this.scene, entity), camera.fieldOfView);
+    const from = vec3.clone(camera.transform.worldPosition);
+    cancelAnimationFrame(this.focusFrame);
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 250);
+      const k = 1 - Math.pow(1 - t, 3);
+      const p = vec3.lerp(vec3.create(), from, to, k);
+      camera.transform.setWorldPosition(p[0], p[1], p[2]);
+      if (t < 1) this.focusFrame = requestAnimationFrame(step);
+    };
+    this.focusFrame = requestAnimationFrame(step);
   }
 
   /** The settings window's camera options on the editor's camera (not a scene's). */

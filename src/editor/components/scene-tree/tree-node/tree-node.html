@@ -11,6 +11,7 @@
   (dragleave)="onDragLeave($event)"
   (drop)="onDrop($event)"
   (click)="onMouseUp(node, $event)"
+  (dblclick)="onDoubleClick(node, $event)"
 >
   <div class="tree-node-content">
     <span class="tree-node-toggle" [class.empty]="!hasChildren" (click)="hasChildren && toggleCollapsed($event)"
@@ -39,6 +40,7 @@
         [node]="childNode"
         [selectedNodeId]="selectedNodeId"
         (nodeSelected)="onNodeClick($event)"
+        (nodeFocused)="nodeFocused.emit($event)"
         (nodeDropped)="onChildDropped($event)"
         (assetDropped)="onChildAssetDropped($event)"
         (nodeDeleted)="onChildDeleted($event)"
