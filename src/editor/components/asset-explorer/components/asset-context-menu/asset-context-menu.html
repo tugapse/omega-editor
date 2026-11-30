@@ -1,10 +1,21 @@
-<div
-  class="context-menu-wrapper"
-  [style.left.px]="config().x"
-  [style.top.px]="config().y"
->
-  <ul class="context-menu-list">
-    <li class="context-menu-item" (click)="onRename()">Rename</li>
-    <li class="context-menu-item danger" (click)="onDelete()">Delete</li>
-  </ul>
-</div>
+<ul class="menu" role="menu" [style.left.px]="pos().left" [style.top.px]="pos().top" (contextmenu)="$event.preventDefault()">
+  @for (action of actions(); track action.id) {
+    @if (action.separator) {
+      <li class="sep" role="separator"></li>
+    }
+    <li
+      class="item"
+      role="menuitem"
+      [class.danger]="action.danger"
+      [class.disabled]="action.disabled"
+      [attr.aria-disabled]="action.disabled"
+      (click)="pick(action, $event)"
+    >
+      <i class="fa-solid icon" [class]="action.icon ?? ''"></i>
+      <span class="label">{{ action.label }}</span>
+      @if (action.shortcut) {
+        <span class="shortcut">{{ action.shortcut }}</span>
+      }
+    </li>
+  }
+</ul>

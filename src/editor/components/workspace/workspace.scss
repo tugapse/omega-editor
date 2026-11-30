@@ -1,6 +1,13 @@
+:host {
+  // Fills what the top bar leaves (the editor is a 100vh column), so the panels' bottoms stay on screen.
+  display: block;
+  flex: 1;
+  min-height: 0;
+}
+
 .workspace-layout {
   display: flex;
-  height: 100vh;
+  height: 100%;
   width: 100vw;
   overflow: hidden;
   background-color: var(--global-background-color);

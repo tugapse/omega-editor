@@ -11,6 +11,16 @@ export class EditorStateService {
   public openedFiles = signal<IAsset[]>([]);
   public isDirty = signal<boolean>(false);
   public centralView = signal<'canvas' | 'assets' | 'code'>('canvas');
+  /** Tab of the bottom panel; null until the panel reads the saved choice. */
+  public footerTab = signal<'console' | 'assets' | null>(null);
+  /** A script (path under Scripts/) the code editor should open; it clears this once open. */
+  public requestedScript = signal<string | null>(null);
+
+  /** Shows the code editor with that script (path under Scripts/, e.g. "player.ts"). */
+  public openScript(scriptPath: string): void {
+    this.requestedScript.set(scriptPath);
+    this.centralView.set('code');
+  }
 
   public setCentralView(view: 'canvas' | 'assets' | 'code'): void {
     this.centralView.set(view);
@@ -22,14 +32,6 @@ export class EditorStateService {
 
   public setSelectedAsset(asset: IAsset | null): void {
     this.selectedAsset.set(asset);
-    // if (asset && asset.type !== 'folder') {
-    //   if (!this.openedFiles().find(f => f.id === asset.id)) {
-    //     this.addOpenedFile(asset);
-    //   }
-    //   this.setCentralView('code-editor');
-    // } else if (!asset) {
-    //   this.setCentralView('canvas');
-    // }
   }
 
   public setOpenedFiles(files: IAsset[]): void {

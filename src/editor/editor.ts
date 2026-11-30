@@ -6,7 +6,8 @@ import {
   HostListener,
   OnDestroy,
   OnInit,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  inject,
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 
@@ -52,7 +53,11 @@ import {
 } from "omega-game-engine";
 import { LoadingService } from "src/app/services/loading.service";
 import { EngineLogger } from "src/engine/logger";
-import { OmegaLoggerPanelComponent } from "./components/problems-panel/problems-panel";
+import { EditorFooterPanelComponent } from "./components/footer-panel/footer-panel";
+import { AssetPlacementService, isPlaceableModel } from "./components/asset-explorer/asset-placement.service";
+import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
+import { draggedAsset } from "./components/asset-explorer/asset-drag";
+import { OMEGA_ASSET_DRAG_TYPE } from "./scene/texture-refs";
 import { EditorSettings } from "./interfaces/editor-settings";
 
 @Component({
@@ -70,7 +75,7 @@ import { EditorSettings } from "./interfaces/editor-settings";
     EditorMainMenu,
     CodeWorkspaceComponent,
     Canvas,
-    OmegaLoggerPanelComponent,
+    EditorFooterPanelComponent,
   ],
   templateUrl: "./editor.html",
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -83,6 +88,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   canvasVisible = true;
   fpsCounter: number = 0;
   toastMessage: string | null = null;
+  /** Shown instead of the viewport when the scene cannot be opened. */
+  loadError: string | null = null;
+  private placement = inject(AssetPlacementService);
+  private explorer = inject(AssetsExplorerService);
   isFullScreen: boolean = false;
   stats!: EngineStats;
 
@@ -173,24 +182,69 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   ) {
     this.assetService
       .getTextAssetContent(projectId, sceneId)
-      .subscribe((textContent) => {
-        try {
-          const sceneData = JSON.parse(textContent) as JsonSerializedData;
+      .subscribe({
+        next: (textContent) => {
+          try {
+            const sceneData = JSON.parse(textContent) as JsonSerializedData;
 
-          SceneManager.loadScene(this.gl, sceneData)
-            .then((scene) => {
-              this.editorService.loadScene(scene);
-              this.editorService.requestCanvasResize();
-            })
-            .catch((error) => {
-              EngineLogger.error("Error loading the Scene", error);
-              this.loadingservice.hide();
-            });
-        } catch (error) {
-          EngineLogger.error("Error", error);
-          this.loadingservice.hide();
-        }
+            SceneManager.loadScene(this.gl, sceneData)
+              .then((scene) => {
+                this.editorService.loadScene(scene);
+                this.editorService.requestCanvasResize();
+              })
+              .catch((error) => {
+                EngineLogger.error("Error loading the Scene", error);
+                this.showLoadError("The scene could not be read: " + ((error as Error)?.message ?? error));
+              });
+          } catch (error) {
+            EngineLogger.error("Error", error);
+            this.showLoadError("The scene file is not valid JSON.");
+          }
+        },
+        error: (error) => {
+          EngineLogger.error("Error downloading the Scene", error);
+          this.showLoadError(
+            error?.status === 404
+              ? "The scene's file is missing on the server (it may have been deleted or moved to the trash)."
+              : "The scene could not be downloaded.",
+          );
+        },
       });
+  }
+
+  private showLoadError(message: string): void {
+    this.loadError = message;
+    this.loadingservice.hide();
+    this.cdr.markForCheck();
+  }
+
+  goHome(): void {
+    const project = this.editorState.activeProject();
+    this.router.navigate(project ? ["/home", project.id] : ["/home"]);
+  }
+
+  /** Models dragged from the Asset Explorer onto the viewport are added to the scene. */
+  onViewportDragOver(event: DragEvent): void {
+    if (event.dataTransfer?.types.includes(OMEGA_ASSET_DRAG_TYPE)) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+    }
+  }
+
+  async onViewportDrop(event: DragEvent): Promise<void> {
+    const asset = draggedAsset(event);
+    if (!asset) return;
+    event.preventDefault();
+    const file = this.explorer.findFile(asset.id);
+    if (!file || !isPlaceableModel(file.name)) {
+      this.explorer.notify(`Only 3D models (FBX, DAE) can be dropped on the viewport; drop textures on a material slot.`, "error");
+      return;
+    }
+    try {
+      await this.placement.placeModel(file, this.explorer.files());
+    } catch (err) {
+      this.explorer.notify(`Could not open ${file.name}: ${(err as Error).message}`, "error");
+    }
   }
 
   ngOnDestroy(): void {

@@ -1,33 +1,34 @@
-<ng-template #treeNodeTemplate let-node>
-  <div class="tree-node-wrapper">
-    <div
-      class="tree-node"
-      [class.selected]="node.id === selectedNodeId()"
-      (click)="$event.stopPropagation(); nodeClick.emit(node)"
-      (contextmenu)="contextMenu.emit({ e: $event, node: node })"
-    >
-      <span class="tree-node-icon">
-        <app-icon [iconName]="icons[node.type]" [isButton]="false"></app-icon>
-      </span>
-      <span class="tree-node-name">{{ node.name }}</span>
-    </div>
-
-    @if (
-      (node.type === "folder" || node.type === "project") && isExpanded(node)
-    ) {
-      <div class="tree-node-children">
-        @for (child of node.children; track child.id) {
-          <ng-container
-            *ngTemplateOutlet="treeNodeTemplate; context: { $implicit: child }"
-          ></ng-container>
-        }
-      </div>
-    }
+<ng-template #folderNode let-node let-depth="depth">
+  <div
+    class="row"
+    role="treeitem"
+    [class.current]="node.path === current()"
+    [class.drop-target]="dropTarget() === node.path"
+    [style.padding-left.px]="6 + depth * 14"
+    (click)="open.emit(node.path)"
+    (contextmenu)="menu.emit({ path: node.path, event: $event })"
+    (dragover)="onDragOver($event, node.path)"
+    (dragleave)="dropTarget() === node.path && dropTarget.set(null)"
+    (drop)="onDrop($event, node.path)"
+  >
+    <span class="twisty" (click)="$event.stopPropagation(); toggle.emit(node.path)">
+      @if (node.children.length) {
+        <i class="fa-solid" [class]="expanded().has(node.path) ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+      }
+    </span>
+    <i
+      class="fa-solid folder-icon"
+      [class]="depth === 0 ? 'fa-house' : node.path === current() ? 'fa-folder-open' : 'fa-folder'"
+    ></i>
+    <span class="label" [title]="node.path || node.name">{{ node.name }}</span>
   </div>
+  @if (expanded().has(node.path)) {
+    @for (child of node.children; track child.path) {
+      <ng-container *ngTemplateOutlet="folderNode; context: { $implicit: child, depth: depth + 1 }"></ng-container>
+    }
+  }
 </ng-template>
 
-<div class="asset-tree-root">
-  <ng-container
-    *ngTemplateOutlet="treeNodeTemplate; context: { $implicit: treeData() }"
-  ></ng-container>
+<div class="tree" role="tree">
+  <ng-container *ngTemplateOutlet="folderNode; context: { $implicit: tree(), depth: 0 }"></ng-container>
 </div>

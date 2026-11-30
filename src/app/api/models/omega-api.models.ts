@@ -92,8 +92,16 @@ export interface UpdateProjectRequest {
  */
 export interface UpdateAssetRequest {
   virtualPath?: string;
-  assetType?: 'code' | 'image' | 'audio' | 'text' | 'raw' | 'scene';
+  assetType?: AssetTypeName;
+  /** What to do when virtualPath is taken: fail (409, default) or rename ("x (1).png"). */
+  onConflict?: 'fail' | 'rename';
 }
+
+/** Asset types the API derives from the extension. */
+export type AssetTypeName = 'code' | 'image' | 'audio' | 'model' | 'font' | 'text' | 'raw' | 'scene';
+
+/** What an upload does when the path is taken: replace (keeps the id), rename ("x (1).png") or fail (409). */
+export type UploadConflictMode = 'replace' | 'rename' | 'fail';
 
 /**
  * Represents the payload for updating the text content of an asset.
@@ -151,13 +159,18 @@ export interface AssetResponse {
   id: string; // UUID
   filename: string;
   virtualPath: string;
-  assetType: 'code' | 'image' | 'audio' | 'text' | 'raw' | 'scene';
+  assetType: AssetTypeName | string;
   mimeType: string;
   sizeBytes: number;
   sha256: string;
   previewUrl?: string;
   createdAt: string; // ISO-8601
   updatedAt: string; // ISO-8601
+  /** The row exists but the file is gone from storage. */
+  missing?: boolean;
+  /** Only for assets in the trash. */
+  deletedAt?: string;
+  originalPath?: string;
 }
 
 /**
@@ -169,6 +182,8 @@ export interface ProjectAssetIndexResponse {
   totalAssets: number;
   totalSizeBytes: number;
   assets: AssetResponse[];
+  /** Explicit folders (they may be empty); folders holding files are implied by the paths. */
+  folders?: string[];
 }
 
 /**

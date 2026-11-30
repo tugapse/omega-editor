@@ -6,6 +6,7 @@ import {
   OnDestroy,
   inject,
   effect,
+  untracked,
   HostListener,
   signal,
   ChangeDetectorRef,
@@ -109,6 +110,15 @@ export class CodeWorkspaceComponent
   }
 
   constructor() {
+    // Asked to open a script while the workspace is already loaded.
+    effect(() => {
+      if (this.editorState.requestedScript() && this.scripts.length && this.monacoService.isEditorReady()) {
+        untracked(() => {
+          this.openRequestedScript();
+          this.cdr.detectChanges();
+        });
+      }
+    });
     effect(() => {
       const project = this.editorState.activeProject();
       if (project?.id) {
@@ -213,7 +223,7 @@ export class CodeWorkspaceComponent
       }
       this.refreshTree();
 
-      if (this.tabs.length === 0) {
+      if (!this.openRequestedScript() && this.tabs.length === 0) {
         const first = this.scripts.find((f) => f.path === ENTRY_SCRIPT) ?? this.scripts[0];
         if (first) this.openScript(first);
       }
@@ -224,6 +234,16 @@ export class CodeWorkspaceComponent
       this.loadingService.hide();
       this.cdr.detectChanges();
     }
+  }
+
+  /** Opens the script the Asset Explorer asked for, if it is loaded. Returns true when it did. */
+  private openRequestedScript(): boolean {
+    const requested = this.editorState.requestedScript();
+    const script = requested ? this.scripts.find((f) => f.path === requested) : undefined;
+    if (!script) return false;
+    this.editorState.requestedScript.set(null);
+    this.openScript(script);
+    return true;
   }
 
   private refreshTree(): void {

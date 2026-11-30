@@ -32,6 +32,11 @@ export class WindowService {
     else this.open(config);
   }
 
+  /** Closes every window showing `component`. */
+  closeByComponent(component: unknown) {
+    this.windowsSubject.value.filter((w) => w.component === component).forEach((w) => this.close(w.id));
+  }
+
   focus(id: string) {
     // Prevent unnecessary updates if already focused
     if (this.activeWindowIdSubject.value === id) return;
