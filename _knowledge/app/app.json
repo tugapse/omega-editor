@@ -1,0 +1,108 @@
+{
+  "component": {
+    "name": "App",
+    "source_path": "/app/app.ts",
+    "doc_path": "/app/app.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "The App component serves as the root application container, managing the lifecycle of the main editor scene. It initializes by running a test calculation via OmegaCoreBridgeService and subscribes to scene loading events from EditorService. It configures the rendering environment by setting up the Camera and calculating the aspect ratio upon scene initialization, and ensures proper resource cleanup in ngOnDestroy."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/app.ts#App",
+      "label": "Class",
+      "name": "App",
+      "signature": "class App implements OnDestroy, AfterViewInit"
+    },
+    {
+      "id": "/app/app.ts#loadingService",
+      "label": "Variable",
+      "name": "loadingService",
+      "signature": "protected loadingService = inject(LoadingService)"
+    },
+    {
+      "id": "/app/app.ts#scene",
+      "label": "Variable",
+      "name": "scene",
+      "signature": "private scene!: Scene"
+    },
+    {
+      "id": "/app/app.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private editorService: EditorService, private omegaCoreBridge: OmegaCoreBridgeService)"
+    },
+    {
+      "id": "/app/app.ts#onEditorLoadScene",
+      "label": "Method",
+      "name": "onEditorLoadScene",
+      "signature": "onEditorLoadScene(scene: Scene): any"
+    },
+    {
+      "id": "/app/app.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "signature": "ngOnDestroy(): void"
+    },
+    {
+      "id": "/app/app.ts#ngAfterViewInit",
+      "label": "Method",
+      "name": "ngAfterViewInit",
+      "signature": "ngAfterViewInit(): void"
+    },
+    {
+      "id": "/app/app.ts#initializeScene",
+      "label": "Method",
+      "name": "initializeScene",
+      "signature": "private initializeScene(scene: Scene): any"
+    },
+    {
+      "id": "/app/app.ts#setupCamera",
+      "label": "Method",
+      "name": "setupCamera",
+      "signature": "private setupCamera()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/app.ts",
+      "target": "/src/editor/services/editor.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/src/app/services/omega-core-bridge.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/app/services/loading.service",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/app/components/confirmation-modal/confirmation-modal.component",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/app/components/loading/loading.component",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/app/router",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

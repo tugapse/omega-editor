@@ -6,7 +6,7 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "AssetsExplorerComponent functions as the primary UI controller for browsing and managing assets within the editor. It orchestrates interactions between asset data, scene state, and user input, providing both an Asset Tree and Asset Grid view. Its core logic involves subscribing to project state changes to refresh the asset tree and handling user actions like selection, context menu invocation, and model instantiation into the scene via omega-game-engine. It manages complex side effects, including network uploads and state mutations."
+    "semantic_summary": "AssetsExplorerComponent is the primary UI controller for browsing and managing project assets, providing both tree and grid views. It orchestrates asset loading, scene manipulation, and user interactions like context menu actions and asset creation. It relies heavily on EditorStateService and AssetsExplorerService to manage state and delegate heavy lifting to specialized services like AssetService and EditorService."
   },
   "graph_nodes": [
     {
@@ -16,8 +16,32 @@
       "signature": "class AssetsExplorerComponent implements AfterViewInit"
     },
     {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#projectId",
+      "label": "Input",
+      "name": "projectId",
+      "signature": "projectId?: string"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#explorerState",
+      "label": "Public Property",
+      "name": "explorerState",
+      "signature": "explorerState: AssetsExplorerService"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#createMenuOpen",
+      "label": "Signal",
+      "name": "createMenuOpen",
+      "signature": "createMenuOpen = signal<boolean>(false)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#contextMenu",
+      "label": "Signal",
+      "name": "contextMenu",
+      "signature": "contextMenu = signal({ visible: false, x: 0, y: 0, targetNode: null as IAsset | null })"
+    },
+    {
       "id": "/editor/components/asset-explorer/assets-explorer.component.ts#isModel",
-      "label": "Method",
+      "label": "Static Method",
       "name": "isModel",
       "signature": "static isModel(node: IAsset): boolean"
     },
@@ -43,7 +67,7 @@
       "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onDocumentClick",
       "label": "Method",
       "name": "onDocumentClick",
-      "signature": "handleNodeSelection(node: IAsset)"
+      "signature": "onDocumentClick()"
     },
     {
       "id": "/editor/components/asset-explorer/assets-explorer.component.ts#refreshTree",
@@ -108,7 +132,7 @@
     },
     {
       "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
-      "target": "/src/editor/interfaces/asset.interface.md",
+      "target": "/src/interfaces/asset.interface.md",
       "relation": "depends_on"
     },
     {
@@ -119,22 +143,22 @@
     {
       "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
       "target": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.md",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
       "target": "/editor/components/asset-explorer/components/asset-create-menu/asset-create-menu.md",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
       "target": "/editor/components/asset-explorer/components/asset-grid/asset-grid.md",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
       "target": "/editor/components/asset-explorer/components/asset-tree/asset-tree.md",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/components/asset-explorer/assets-explorer.component.ts",

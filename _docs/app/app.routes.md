@@ -1,27 +1,26 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **routes** | [app/app.routes](/app/app.routes.md) |
+| **routes** | [app/app.routes.ts](/app/app.routes.ts) |
 
-This file defines the routing structure for the entire Angular application. Its primary responsibility is to map specific URL paths to the corresponding components that should be rendered when a user navigates to those paths. It establishes the application's navigation map, including routes for authentication, core application views, and specialized editor interfaces.
+This file defines the routing configuration for the entire application, mapping specific URL paths to corresponding Angular components. Its primary responsibility is to act as the central navigation map, directing user requests to the correct view based on the URL structure.
 
-Architecturally, this file acts as the central routing configuration layer, sitting between the application's navigation requests and the presentation components. It utilizes guards, such as [authGuard](/guards/auth.guard.md), to enforce access control on protected routes like [home](/components/home/home.component.md) and [code/:project](/code-editor/editor/code-editor.component.md). It also handles default redirection and 404 fallbacks via [NotFoundComponent](/components/not-found/not-found.component.md).
+It serves as the primary routing controller for the application's UI layer. It integrates various guards, such as [authGuard](/src/guards/auth.guard.md), to enforce access control before rendering sensitive components like [HomeComponent](/src/components/home/home.component.md) or [CodeWorkspaceComponent](/src/code-editor/editor/code-editor.component.md).
 
 ## 2. Public API & Interfaces
-This file contains no public exports.
+| Entity | Type | Description |
+| :--- | :--- | :--- |
+| `routes` | Routes | An array defining the application's navigation structure, including paths, components, and activation guards. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The file initializes and exports a constant array, `routes`, which is an array of route configuration objects. Each object specifies a `path`, the associated `component`, and optionally, an array of `canActivate` guards to control access. It includes a catch-all route (`**`) for handling unmatched URLs.
-
-- **Side Effects:** None.
-
-- **Error Handling:** The structure inherently handles routing errors by directing unmatched paths to the [NotFoundComponent](/components/not-found/not-found.component.md).
+- **Core Logic:** The file constructs an array of route objects. These objects specify a `path`, the associated `component` to render, and optionally, an array of guards (`canActivate`) that must pass before the component is displayed. It includes a default redirect for the root path (`''`) and a wildcard route (`**`) for handling unknown paths.
+- **Side Effects:** None. The file is purely declarative configuration data.
+- **Error Handling:** The wildcard route (`path: '**'`) acts as the primary fallback mechanism, directing all unhandled routes to the [NotFoundComponent](/src/components/not-found/not-found.component.md).
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-
-- **Internal:** [authGuard](/guards/auth.guard.md), [Editor](/editor/editor.md), [LoginComponent](/components/login/login.md), [RegisterComponent](/components/register/register.md), [HomeComponent](/components/home/home.component.md), [NotFoundComponent](/components/not-found/not-found.component.md), [CodeWorkspaceComponent](/code-editor/editor/code-editor.component.md).
+- **Standard/External:** None
+- **Internal:** [Routes](/@angular/router.md), [authGuard](/src/guards/auth.guard.md), [Editor](/src/editor/editor.md), [LoginComponent](/src/components/login/login.component.md), [RegisterComponent](/src/components/register/register.component.md), [HomeComponent](/src/components/home/home.component.md), [NotFoundComponent](/src/components/not-found/not-found.component.md), [CodeWorkspaceComponent](/src/code-editor/editor/code-editor.component.md)

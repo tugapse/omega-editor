@@ -1,23 +1,23 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| CircleHelper | editor/behaviours/scene-editor/circle.helper |
+| CircleHelper | [src/editor/behaviours/scene-editor/circle.helper.ts](/src/editor/behaviours/scene-editor/circle.helper.ts) |
 
-This component is responsible for generating and managing the necessary WebGL buffers (vertex and index) required to render a geometric circle shape. It encapsulates the low-level graphics setup, allowing higher-level systems to request the drawing of a circle without needing to manage buffer creation or geometry calculation themselves.
+This component is responsible for generating and managing the necessary WebGL buffers (vertex and index buffers) required to render a circle primitive. It encapsulates the geometry creation logic, allowing for the efficient drawing of circles either as connected lines or as individual points using a provided shader.
 
-It functions as a specialized rendering utility within the scene editor's behaviour layer. It relies on the `omega-game-engine` for shader access and interacts with the rendering context (`WebGL2RenderingContext`) to perform all buffer operations, fitting into the rendering pipeline managed by the scene editor.
+It functions as a low-level rendering utility within the scene editor context. It relies on the `omega-game-engine` for shader and context access, fitting into the rendering pipeline as a geometry provider that interfaces directly with the graphics context to draw shapes defined by its internal buffers.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| CircleHelper | Class | Manages the geometry and rendering state for a circle. |
-| draw | Method | Renders the circle using the provided shader, allowing drawing as a line loop or as individual points. |
-| destroy | Method | Releases the underlying WebGL buffers associated with the circle geometry. |
+| `CircleHelper` | Class | Manages the geometry and rendering state for a circle primitive. |
+| `draw(shader, pointSize, asPoints)` | Method | Renders the circle geometry using the provided shader. `asPoints` determines if rendering uses `POINTS` or `LINE_LOOP`. |
+| `destroy()` | Method | Releases the underlying WebGL buffers associated with the circle geometry. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The constructor calculates the vertices and indices for a circle based on a specified radius and segment count. The `draw` method binds these pre-calculated buffers to the active shader program, sets necessary attributes and uniforms, and executes the appropriate drawing command (`LINE_LOOP` or `POINTS`).
-- **Side Effects:** Mutates the state of the WebGL context by creating, binding, and deleting `WebGLBuffer` objects.
-- **Error Handling:** Checks if the provided `shader` object has a valid `_shaderProgram` before attempting to draw, preventing runtime errors if the shader is not initialized.
+- **Core Logic:** The constructor generates circle geometry (vertices and indices) based on a specified radius and segment count. It then uploads this data into dedicated `WebGLBuffer` objects for vertex and index data. The `draw` method binds these buffers, sets up vertex attributes, and executes the appropriate `gl.drawElements` call based on the `asPoints` flag.
+- **Side Effects:** Interacts heavily with the WebGL rendering context (`_gl`), creating, binding, and deleting GPU buffers.
+- **Error Handling:** Checks if the provided `shader` object has a `_shaderProgram` before attempting to use it in the `draw` method, returning early if the shader is invalid.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**

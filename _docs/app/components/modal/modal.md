@@ -1,11 +1,11 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| Modal | app/components/modal/modal |
+| Modal | [app/components/modal/modal.ts](/app/components/modal/modal.ts) |
 
-This component is responsible for rendering and managing a modal dialog interface within the application. Its primary function is to present transient, focused content to the user, typically overlaying the main application view to demand immediate attention or input.
+This component is responsible for rendering and managing a modal dialog within the application interface. Its primary function is to encapsulate the presentation logic for overlaying content on top of the main application view, providing a focused interaction context for the user.
 
-Architecturally, this component serves as a core UI element, residing within the presentation layer. It is designed to be reusable across various parts of the application, potentially interacting with state management services or other components like [ModalContent](/app/components/modal/modal-content.md) to display specific data.
+As a UI component, the `Modal` fits into the presentation layer of the application architecture. It is designed to be instantiated and controlled by parent components, utilizing its defined template and styling to present modal content to the end-user.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.
@@ -17,5 +17,5 @@ Structural definitions only; no complex logic or side effects.
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
+- **Standard/External:** `@angular/core`
 - **Internal:** None

@@ -1,35 +1,34 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| SoundMixerPlaybackService | editor/components/sound-mixer/sound-mixer.service |
+| **SoundMixerPlaybackService** | [editor/components/sound-mixer/sound-mixer.service.ts](/editor/components/sound-mixer/sound-mixer.service.ts) |
 
-This service is responsible for managing the entire audio playback lifecycle within the editor, from simple single-note previews to complex, timed sequence playback and final WAV file export. It abstracts the low-level audio engine interactions, allowing higher-level components to control playback state (play, pause, stop, seek) based on a defined sequence of musical notes.
+This service is responsible for managing the playback, sequencing, and rendering of musical notes within the application. It abstracts the complex interaction with the underlying audio engine, allowing users to trigger single notes (via `previewPreset`) or play entire structured sequences defined by `SynthNote[]`. Its primary role is to translate abstract musical data into real-time or offline audio events using the `omega-game-engine`.
 
-It acts as the central controller for audio generation, integrating the `AudioService` to access the underlying `AudioEngine`, `SequencerClock`, and `VoiceFactory`. It translates abstract musical data (`SynthNote[]`) into concrete, time-synced audio events, providing reactive state via Angular signals for UI synchronization.
+Architecturally, `SoundMixerPlaybackService` acts as a core playback controller. It utilizes dependencies like [AudioService](/editor/services/audio.service.md) to access the audio context and engine components. It exposes playback state via Angular signals, allowing UI components to react to changes in playback status, while also providing methods to load pre-defined musical patterns via `loadDemoSong`.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `sequence` | Signal | Exposes the current array of `SynthNote` objects being played. |
-| `isPlaying` | Signal | Boolean signal indicating if playback is currently active. |
-| `isPaused` | Signal | Boolean signal indicating if playback is paused. |
-| `isExporting` | Signal | Boolean signal indicating if the audio export process is running. |
+| `SoundMixerPlaybackService` | Class | Manages audio playback state, sequencing, and rendering. |
+| `sequence` | Signal | Exposes the current array of `SynthNote[]` being played. |
+| `isPlaying` | Signal | Boolean indicating if playback is currently running. |
+| `isPaused` | Signal | Boolean indicating if playback is paused. |
+| `isExporting` | Signal | Boolean indicating if audio is currently being rendered for export. |
 | `playbackTime` | Signal | Current playback time in seconds. |
-| `totalDuration` | Computed | Calculates the maximum end time based on the notes in the sequence. |
-| `previewPreset` | Method | Triggers a single-note preview using a given `SynthPreset`. |
-| `playSequence` | Method | Starts playback of the current sequence, accepting a frame update callback. |
-| `pauseSequence` | Method | Pauses the current playback, updating the `playbackTime` based on elapsed time. |
+| `totalDuration` | Computed | Calculates the maximum duration based on the notes in the sequence. |
+| `previewPreset` | Method | Triggers a single sound event based on a `SynthPreset` for immediate preview. |
+| `playSequence` | Method | Starts playback of the current sequence, initiating the audio clock and playhead animation. |
+| `pauseSequence` | Method | Pauses the current sequence, updating the playback time based on elapsed audio time. |
 | `stopSequence` | Method | Halts all playback, resets the state, and cleans up active audio nodes. |
-| `seekTo` | Method | Jumps playback to a specific time, optionally resuming playback if it was active. |
-| `exportWav` | Method | Renders the entire sequence into an offline audio buffer and triggers a WAV file download. |
-| `loadDemoSong` | Method | Populates the internal sequence with predefined musical patterns based on a genre type. |
+| `seekTo` | Method | Jumps the playback position to a specified time, optionally resuming playback. |
+| `exportWav` | Method | Renders the entire sequence offline into a WAV file and triggers a download. |
+| `loadDemoSong` | Method | Populates the internal sequence with a pre-defined musical pattern based on a provided genre type. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** Playback is managed by synchronizing the `SequencerClock` to the BPM derived from the sequence timing. Notes are mapped to specific time steps, and the clock callback triggers the creation and scheduling of audio voices (`triggerNoiseVoice` or `triggerSynthVoice`) at the correct `schedulerTime`. The `animatePlayhead` function uses `requestAnimationFrame` to provide a smooth visual representation of the current time, which is synchronized with the audio clock's progression. Exporting utilizes an `OfflineAudioContext` to render the entire sequence offline before converting the resulting `AudioBuffer` to a WAV Blob.
-
-- **Side Effects:** Interacts heavily with external state managed by `AudioService` (which manages the `AudioEngine`). It mutates the internal state signals (`sequence`, `isPlaying`, etc.). It triggers browser-level side effects during `exportWav` by creating and clicking a temporary `<a>` element to initiate a file download.
-
-- **Error Handling:** The `previewPreset` and `exportWav` methods use `try...catch` blocks to gracefully handle potential errors during audio node disconnection or rendering failures, ensuring the service state remains stable.
+- **Core Logic:** The service manages two primary modes: real-time playback (using `SequencerClock` and `requestAnimationFrame` for the playhead) and offline rendering (using `OfflineAudioContext` for `exportWav`). Playback timing is synchronized between the audio clock and the visual playhead. The `loadDemoSong` method constructs complex musical patterns by looping base sequences derived from genre definitions.
+- **Side Effects:** The code interacts heavily with external state and APIs: it initializes and uses the `AudioService`'s audio engine, manipulates the browser's `requestAnimationFrame` loop, and triggers file downloads via `URL.createObjectURL` during export.
+- **Error Handling:** `try...catch` blocks are used in `previewPreset` and `exportWav` to gracefully handle potential audio node disconnection errors or rendering failures.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**

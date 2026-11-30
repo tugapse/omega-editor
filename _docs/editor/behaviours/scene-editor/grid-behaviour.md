@@ -1,21 +1,21 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| EditorGridBehaviour | editor/behaviours/scene-editor/grid-behaviour |
+| EditorGridBehaviour | [src/editor/behaviours/scene-editor/grid-behaviour.ts](/src/editor/behaviours/scene-editor/grid-behaviour.ts) |
 
-This component is responsible for rendering a visual grid overlay within the scene editor environment. Its primary function is to draw persistent, structured lines (both horizontal and vertical) onto the rendering surface, providing users with a spatial reference system for placing and manipulating entities. It achieves this by utilizing a custom shader and mesh rendering pipeline.
+This component is responsible for rendering a visual grid overlay within the scene editor environment. Its primary function is to draw a set of horizontal and vertical lines that define a coordinate system or grid structure, providing visual aid for placement and alignment within the 3D scene.
 
-This behaviour acts as a specialized rendering service within the scene editor architecture. It inherits from [RendererBehaviour](/editor/behaviours/scene-editor/grid-behaviour.md) and is configured to render in the [RenderLayer.POST_SCENE](/omega-game-engine.md) layer, ensuring it appears on top of the main scene geometry. It relies on core engine components like [ColorMaterial](/omega-game-engine.md) and [Shader](/omega-game-engine.md) for its visual output.
+It functions as a specialized `RendererBehaviour`, integrating into the rendering pipeline to draw elements after the main scene content has been drawn, specifically utilizing the `RenderLayer.POST_SCENE`. It manages its own rendering state, including shader setup and mesh initialization, to ensure the grid is drawn correctly according to its defined color and line width.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| EditorGridBehaviour | Class | Manages the creation and rendering of the scene grid lines. |
+| EditorGridBehaviour | Class | Manages the rendering of the scene grid. Initializes rendering resources upon construction and overrides the `draw()` method to execute the rendering logic. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `EditorGridBehaviour` initializes by setting up a custom shader and mesh. The `draw()` method is the execution point, which calls `drawHorizontalLines` and `drawVerticalLines` to generate and render the grid lines based on a configurable count. The line drawing logic uses `Vector3` instances to define start and end points for the lines, which are then passed to the internal `drawLine` method.
-- **Side Effects:** Mutates the internal state of the `RendererBehaviour` (e.g., setting `this.active`) and performs rendering operations via the underlying WebGL context (`this._gl`).
-- **Error Handling:** Includes a check in `draw()` to ensure the shader program is initialized (`!this.shader?._shaderProgram`) and that the behaviour is active (`!this.active`) before attempting to render.
+- **Core Logic:** The `EditorGridBehaviour` initializes by setting up a `Shader` using a `ColorMaterial` and configuring rendering properties like `dephMode` and `renderLayer`. The `draw()` method checks for initialization and then calls `drawHorizontalLines` and `drawVerticalLines` to render the grid lines. The line drawing functions iterate through specified counts to generate vertices (implicitly via `this.drawLine`) for the grid lines.
+- **Side Effects:** Mutates external state by interacting with the underlying WebGL context (`this._gl.lineWidth(10.0)`), setting rendering states, and drawing geometry via the configured shader.
+- **Error Handling:** Includes a guard clause in `draw()` to prevent execution if `this.shader?._shaderProgram` is null or if `this.active` is false. It also checks for `this._initialized` to ensure `initialize()` is called if necessary.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**

@@ -1,21 +1,19 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| DefaultInspector | editor/inspectors/default-inspector/default-inspector.spec.md |
+| DefaultInspector | [editor/inspectors/default-inspector/default-inspector.spec.ts](/editor/inspectors/default-inspector/default-inspector.spec.ts) |
 
-This file serves as the unit test suite for the `DefaultInspector` component. Its primary responsibility is to verify that the component initializes correctly and adheres to its expected structure when instantiated within a testing environment. It ensures that the component can be successfully created and that its basic state is valid upon setup.
+This file serves as a unit test suite for the `DefaultInspector` component. Its primary responsibility is to verify that the component initializes correctly and adheres to its expected structure when instantiated within an Angular testing environment.
 
-Architecturally, this file belongs to the testing layer of the application. It does not represent production code but rather a quality gate, ensuring that the `DefaultInspector` component, which likely handles inspection logic, functions as designed before integration into the main application flow.
+This component test fits into the application's testing infrastructure, ensuring the integrity of the `DefaultInspector` class before it is integrated into the main application flow, likely within a UI rendering context managed by Angular's testing utilities.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The test suite uses `TestBed.configureTestingModule` to set up the testing module, imports the `DefaultInspector`, and then creates a fixture to instantiate the component. The core logic is the assertion that the component instance is truthy after initialization.
-
-- **Side Effects:** None. The code runs entirely within a controlled testing environment.
-
-- **Error Handling:** Standard Angular testing framework error handling is utilized; no custom error handling is implemented within the test logic itself.
+- **Core Logic:** The test suite uses `TestBed.configureTestingModule` to set up the testing module, imports `DefaultInspector`, and then creates a `ComponentFixture`. The `beforeEach` hook executes the setup, and the `it('should create', ...)` block asserts that the component instance is truthy.
+- **Side Effects:** None. The code executes within a controlled, isolated testing environment.
+- **Error Handling:** None. Standard Angular testing framework assertions handle expected failures.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -23,4 +21,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `@angular/core/testing`
-- **Internal:** None
+- **Internal:** [DefaultInspector](/editor/inspectors/default-inspector/default-inspector.ts)

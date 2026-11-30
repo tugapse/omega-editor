@@ -1,28 +1,28 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| EditorSettings | editor/interfaces/editor-settings.md |
+| **EditorSettings** | [src/editor/interfaces/editor-settings.ts](/src/editor/interfaces/editor-settings.ts) |
 
-This component defines the `EditorSettings` class, which serves as a centralized, serializable data model for configuring the editor's appearance and behavior. Its primary responsibility is to encapsulate various visual parameters, such as colors for the viewport, grid, and bounding boxes, alongside structural preferences for the workspace and viewport panels.
+This component defines the complete configuration structure for the editor environment, encompassing settings for the viewport camera, workspace layout, and rendering quality overrides. Its primary responsibility is to serve as the centralized, serializable data model for persistent editor preferences, allowing the application to maintain a consistent user experience across sessions.
 
-This class functions as a core configuration service within the application's data model layer. By extending `JsonSerializable`, it ensures that the entire configuration state can be reliably persisted to and loaded from external storage, allowing the application to maintain user preferences across sessions, interacting with the broader application state management system.
+It functions as a core data model within the editor's configuration layer. By extending `JsonSerializable`, it ensures that the settings can be reliably persisted to and loaded from storage. It integrates with other configuration aspects, such as the specific camera parameters defined in `ViewportCameraSettings`, and handles the migration and cleaning of quality settings upon deserialization.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| EditorSettings | Class | Manages all configurable settings for the editor interface, including colors and panel visibility. |
-| toJsonObject | Method | Serializes the current instance of `EditorSettings` into a `JsonSerializedData` object. |
-| fromJson | Method | Deserializes an instance of `EditorSettings` from a provided `JsonSerializedData` object. |
+| `ViewportCameraSettings` | Interface | Defines parameters controlling the editor's camera behavior, including field of view, movement speeds, and input sensitivity. |
+| `DEFAULT_VIEWPORT_CAMERA` | Constant | A predefined, default instance of `ViewportCameraSettings` used to initialize the camera settings within `EditorSettings`. |
+| `EditorSettings` | Class | The main configuration class that holds all editor settings, implements serialization logic, and manages default values. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class initializes default values for various settings (e.g., `gridColor` to `Colors.black`) in its constructor. The `toJsonObject` and `fromJson` methods leverage automatic serialization/deserialization provided by the base class to handle the state transfer.
-- **Side Effects:** None. The class is purely a data container and serializer/deserializer.
-- **Error Handling:** Relies on the base class's `fromJson` and `deserializeAutomatically` methods for handling deserialization errors.
+- **Core Logic:** The `EditorSettings` class manages state via `toJsonObject` and `fromJson`. `toJsonObject` serializes the settings, applying a cleaning function (`clean`) to the `preview` overrides. `fromJson` deserializes data, automatically loading most fields, but specifically handles the `preview` field by either using the provided value or migrating the `viewportQuality` from the source JSON using `migrateViewportQuality`.
+- **Side Effects:** None. The class manages in-memory state and serialization/deserialization logic.
+- **Error Handling:** The `fromJson` method includes a fallback mechanism for the `preview` field: if `preview` is missing or not an object in the incoming JSON, it calls `migrateViewportQuality(viewportQuality)` to ensure a valid quality structure is present.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** [JsonSerializable](/omega-game-engine.md) [Color](/omega-game-engine.md) [Colors](/omega-game-engine.md) [JsonSerializedData](/omega-game-engine.md)
+- **Standard/External:** `omega-game-engine`
+- **Internal:** [omega-game-engine](/omega-game-engine.md), [@editor/quality/quality-model](/src/editor/quality/quality-model.ts)

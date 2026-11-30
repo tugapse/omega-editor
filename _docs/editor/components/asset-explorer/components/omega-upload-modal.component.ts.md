@@ -1,33 +1,31 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| OmegaUploadModalComponent | [omega-upload-modal](/editor/components/asset-explorer/components/omega-upload-modal.component.ts.md) |
+| **OmegaUploadModalComponent** | [editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts](/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts) |
 
-This component is responsible for providing a user interface for batch importing assets into the editor environment. It manages the staging process, allowing users to drag-and-drop files or browse for them, while simultaneously allowing them to configure metadata for each file, such as a custom filename and asset type. Its primary responsibility is to collect and validate these staged items before committing them to the editor's asset pipeline.
+This component is responsible for providing a user interface modal that facilitates the batch import of assets into the editor environment. It allows users to drag-and-drop files or browse local storage, staging them before final ingestion. Its primary responsibility is managing the state of these staged items, allowing users to rename them and assign specific asset types before confirmation.
 
-Architecturally, this component functions as a dedicated UI modal layer. It utilizes signals (`queue`) to manage the transient state of staged items and exposes public outputs (`confirmed`, `closed`) to communicate the final batch of assets or the cancellation event back to its parent controller. It relies on the `OmegaDropzoneComponent` for file ingestion and handles the internal logic for inferring asset types based on file extensions.
+Architecturally, this component functions as a dedicated UI component within the asset explorer workflow. It manages its internal state via Angular Signals (`queue`) and communicates its final actions—either cancellation or successful batch confirmation—to its parent context via output events (`closed` and `confirmed`). It relies on external components like [OmegaDropzoneComponent](/editor/components/asset-explorer/components/omega-dropzone.component.ts.ts) for the file ingestion mechanism.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `targetFolderColumn` | Input | Provides the target directory path where assets will be imported. |
-| `confirmed` | Output | Emitted when the user confirms the batch import, containing an array of `StagedAssetResult`. |
-| `closed` | Output | Emitted when the user cancels the modal operation. |
-| `queue` | Signal | A read-only signal holding the current array of `LocalStagedItem` objects awaiting confirmation. |
-| `onFilesIngested` | Method | Processes an array of dropped `File` objects, adding them to the staging queue with inferred metadata. |
-| `removeRow` | Method | Removes a specific staged item from the queue using its unique ID. |
-| `onCancel` | Method | Triggers the `closed` output event, dismissing the modal. |
-| `onConfirm` | Method | Triggers the `confirmed` output event, passing the current staged items as `StagedAssetResult[]`. |
+| `StagedAssetResult` | Interface | Defines the structure for a successfully confirmed asset, containing the `File` object, its `customName`, and `assetType`. |
+| `LocalStagedItem` | Interface | Defines the internal structure for an asset currently held in the staging queue, including metadata like `id`, `sizeFormatted`, and `assetType`. |
+| `targetFolderColumn` | Input | Receives the target folder path as a string, which is displayed in the modal header. |
+| `confirmed` | Output | Emits an array of `StagedAssetResult` upon successful batch import confirmation. |
+| `closed` | Output | Emits an empty void signal when the user cancels the import process. |
+| `queue` | Signal | A read-only signal exposing the current array of `LocalStagedItem` objects waiting for ingestion. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component maintains a queue of staged assets. When files are ingested, they are added to this queue, and metadata (like size formatting and initial asset type inference) is calculated. The user can then modify the `customName` and `assetType` for each item within the queue. Upon confirmation, the component maps the internal `LocalStagedItem` structure to the external `StagedAssetResult` structure and emits it.
-- **Side Effects:** None. The component manages internal state via signals and emits events; it does not directly interact with the network or filesystem.
-- **Error Handling:** The component relies on the `inferAssetType` method to provide a default ('raw') if an extension cannot be matched, ensuring the queue always contains a valid asset type.
+- **Core Logic:** The component manages a staging queue initialized as an empty signal. When files are dropped via `onFilesIngested`, each file is processed to generate a unique ID, infer its asset type based on its extension, and format its size. The queue state is updated atomically. Users can modify the `customName` and `assetType` of items in the queue. Upon confirmation, the queue items are mapped to the `StagedAssetResult` format and emitted.
+- **Side Effects:** The component does not interact with the network or filesystem directly; it only manages in-memory state derived from user input (file objects passed via the dropzone).
+- **Error Handling:** The component includes a fallback view (`empty-queue-fallback`) when the staging queue is empty, providing user guidance. The `onConfirm` method is conditionally disabled if `queue().length` is zero.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `FormsModule`
-- **Internal:** [OmegaDropzoneComponent](/editor/components/asset-explorer/components/omega-dropzone.component.ts.md)
+- **Standard/External:** `@angular/core`, `@angular/forms`
+- **Internal:** [OmegaDropzoneComponent](/editor/components/asset-explorer/components/omega-dropzone.component.ts.ts)

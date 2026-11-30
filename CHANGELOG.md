@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-11-30)
 
 ### Added
 
@@ -14,6 +14,10 @@
 
 - The **Generate** button stays visible (sticky) while the generator's fields scroll.
 - Needs omega-game-engine ^6.9.0 (biomes, four plant channels, stones, outcrops and erosion behaviours, and the fix for terrains vanishing after a quality switch or a new cave).
+
+### Fixed
+
+- The inspector no longer lists a behaviour's runtime state (the fields it does not save, such as tiles, meshes and renderers). Opening the panel of a terrain's outcrops, stones or grass drew hundreds of thousands of elements and dropped the frame rate to a few frames a second.
 
 ## 0.7.0 (2026-11-29)
 

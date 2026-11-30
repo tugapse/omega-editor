@@ -1,29 +1,23 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| EditorSettingsService | /editor/services/menu.service.md |
+| EditorSettingsService | [editor/services/menu.service.ts](/editor/services/menu.service.ts) |
 
-This service is responsible for managing and providing access to the application's editor settings. Its primary role is to encapsulate the logic required to retrieve, modify, and persist configuration parameters that govern the editor's behavior, such as theme preferences or font sizes.
+This component is designed to manage and provide access to the application's editor settings. Its primary responsibility is to encapsulate the logic required for reading, writing, and retrieving configuration parameters that govern the editor's behavior, such as font size, theme, or keybindings.
 
-Architecturally, this component functions as a dedicated service layer within the application. It acts as a centralized provider for configuration data, abstracting the underlying storage mechanism (which is not defined in this snippet) from the rest of the application modules that require settings information, such as UI components or other services.
+As an injectable service, `EditorSettingsService` acts as a centralized configuration provider within the application's service layer. It is intended to be consumed by various parts of the UI or business logic that require access to persistent or runtime editor configurations, fitting into the application's service architecture alongside other core services like [EditorSettingsService](/editor/services/menu.service.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| EditorSettingsService | Class | Manages the state and retrieval of editor configuration settings. |
+| EditorSettingsService | Class | Provides centralized access to editor configuration settings. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class is defined as an injectable service, suggesting it will be instantiated and provided throughout the application lifecycle. Currently, the implementation is minimal, only defining the class structure.
-
-- **Side Effects:** None.
-
-- **Error Handling:** None.
+Structural definitions only; no complex logic or side effects.
 
 ## 4. Dependencies & Configuration
-**Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-
-- **Internal:** None.
+- **Standard/External:** None
+- **Internal:** [Injectable](/@angular/core)

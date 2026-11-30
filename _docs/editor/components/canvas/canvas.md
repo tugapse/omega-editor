@@ -1,31 +1,31 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| Canvas | /editor/components/canvas/canvas.md |
+| **Canvas** | [src/editor/components/canvas/canvas.ts](/src/editor/components/canvas/canvas.ts) |
 
-This component is responsible for hosting and managing the primary rendering surface for the editor's 3D scene, utilizing a WebGL2 context. Its primary responsibility is to orchestrate the game engine's lifecyclehandling updates, rendering frames, and managing performance statisticswithin the browser's animation loop. It acts as the bridge between the high-level editor state and the low-level graphics API.
+This component is responsible for hosting and managing the primary rendering surface (the HTML Canvas) for the 3D editor environment. Its core responsibility is to initialize, manage the lifecycle of, and drive the rendering loop for the `omega-game-engine`, handling the continuous update and draw cycles based on user input and application state.
 
-Architecturally, `Canvas` functions as a core UI component that integrates deeply with the application's state management via services like [EditorService](/editor/services/editor.service.md) and [EditorSettingsService](/editor/services/editor.settings.md). It subscribes to global events (like resize or reset) to maintain synchronization with the editor's overall state, ensuring the rendering context is always correctly configured and active.
+It acts as the central view controller for the editor's visual output. It integrates the game engine's logic with Angular's change detection cycle, managing performance metrics like FPS, frame time, and GPU utilization. It communicates state changes (like gizmo mode or scene updates) via its public outputs, allowing parent components to react to the editor's internal state.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| onGlContextCreated | EventEmitter | Emitted when the WebGL2 context has been successfully initialized. |
-| stats | EventEmitter | Emitted periodically containing performance metrics (FPS, frame times). |
-| gizmoMode | GizmoMode | Current mode for gizmo interactions (e.g., Translate, Rotate). |
-| transformSpace | TransformSpace | Current coordinate space used for transformations (e.g., Local, World). |
-| setGizmoMode | Method | Sets the gizmo mode by calling the corresponding method on [EditorService](/editor/services/editor.service.md). |
-| toggleTransformSpace | Method | Switches the current transformation space between World and Local. |
+| `onGlContextCreated` | EventEmitter<WebGL2RenderingContext> | Emitted when the WebGL2 rendering context has been successfully initialized on the canvas element. |
+| `stats` | EventEmitter<EngineStats> | Emitted periodically (once per second) containing aggregated performance statistics for the current frame cycle. |
+| `gizmoMode` | GizmoMode | Public property reflecting the current gizmo mode set by the editor service. |
+| `transformSpace` | TransformSpace | Public property reflecting the current coordinate space used for transformations. |
+| `setGizmoMode(mode: GizmoMode)` | Method | Sets the gizmo mode by calling the corresponding method on the `EditorService`. |
+| `toggleTransformSpace()` | Method | Toggles the current transformation space between `World` and `Local` by calling the `EditorService`. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component runs a continuous animation loop driven by `requestAnimationFrame`. In each frame, it first checks if rendering is permitted via `shouldRender()`. If permitted, it calculates the delta time, executes the engine's `update()` method, and then conditionally executes the `executeRenderPass()` if enough time has passed since the last draw cycle (based on `frameInterval`). Performance metrics are tracked and emitted every second.
-- **Side Effects:** The component heavily mutates external state by interacting with the WebGL context (`this.gl`) and the `EditorService`. It also subscribes to global events from `EditorService` and uses `requestAnimationFrame` to drive the rendering loop.
-- **Error Handling:** It includes `try...catch` blocks around engine initialization and update/render calls to prevent application crashes due to user code errors within the engine.
+- **Core Logic:** The component operates a continuous rendering loop driven by `requestAnimationFrame`. It separates the frame into distinct phases: tracking browser overhead, calling `editorService.gameEngine?.update(delta)` for simulation logic, executing the render pass (which involves clearing the canvas and calling `editorService.gameEngine?.render()`), and finally, emitting performance statistics periodically. It uses RxJS observables to react to external events like canvas resizing and engine reset requests from the `EditorService`.
+- **Side Effects:** Interacts heavily with the DOM by accessing and manipulating the `HTMLCanvasElement` via `@ViewChild`. It interacts with the external `omega-game-engine` instance, which manages rendering context state and game logic. It uses `requestAnimationFrame` and `fromEvent` to manage asynchronous browser events.
+- **Error Handling:** Catches errors during engine initialization (`try...catch` in `ngAfterViewInit`) and during the update/render phases (`try...catch` in `render`), logging them to the console.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `rxjs`, `performance` (Browser API)
-- **Internal:** [EditorService](/editor/services/editor.service.md), [EditorSettingsService](/editor/services/editor.settings.md), [Icon](/src/app/components/icon/icon.md)
+- **Standard/External:** `rxjs`, `@angular/core`
+- **Internal:** [Icon](/src/app/components/icon/icon.md), [EditorService](/src/editor/services/editor.service.md), [EditorSettingsService](/src/editor/services/editor.settings.md), [FrameStatsService](/src/editor/services/frame-stats.service.md), [SceneStats](/src/editor/scene/scene-stats.md)

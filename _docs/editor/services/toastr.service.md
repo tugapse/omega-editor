@@ -1,26 +1,27 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| ToastService | editor/services/toastr.service |
+| **ToastService** | [src/editor/services/toastr.service.ts](/src/editor/services/toastr.service.ts) |
 
-This service is responsible for managing and displaying transient notification messages (toasts) within the application interface. It provides a centralized mechanism for components to request visual feedback to the user, such as success confirmations, error alerts, or general information updates.
+This component is responsible for managing and displaying transient notification messages (toasts) within the application interface. It provides a centralized mechanism for showing user feedback, such as success confirmations, errors, or general information, ensuring a consistent user experience across the application.
 
-As a core utility service, `ToastService` acts as a state manager for UI feedback. It maintains an internal array of active toasts, allowing other parts of the application to trigger notifications without needing direct knowledge of the UI rendering mechanism. It integrates with Angular's dependency injection system to be globally accessible.
+It functions as a dedicated service layer, abstracting the logic for displaying and automatically dismissing notifications. It integrates with Angular's dependency injection system to be available application-wide, allowing other parts of the application to trigger toasts without needing direct knowledge of the UI rendering mechanism.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| ToastMessage | Interface | Defines the structure for a single toast notification, including its unique ID, message content, and type. |
-| ToastService | Class | Manages the lifecycle and display of toast notifications. |
-| show | Method | Displays a new toast message with customizable type and duration. |
-| success | Method | Shortcut method to display a success toast message. |
-| error | Method | Shortcut method to display an error toast message, defaulting to a longer display time. |
-| info | Method | Shortcut method to display an informational toast message. |
+| `ToastMessage` | Interface | Defines the structure for a toast notification, including a unique ID, the message content, and its type ('success', 'error', or 'info'). |
+| `ToastService` | Class | Manages the state and display logic for all active toasts. |
+| `toasts` | Signal | A public signal holding an array of all currently active `ToastMessage` objects. |
+| `show` | Method | Displays a new toast message. It automatically schedules the removal of the toast after a specified duration. Accepts message string, type, and optional duration. |
+| `success` | Method | A convenience method to display a toast with the 'success' type. |
+| `error` | Method | A convenience method to display a toast with the 'error' type, defaulting to a longer display duration. |
+| `info` | Method | A convenience method to display a toast with the 'info' type. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The service uses an internal `signal` to hold the array of active `ToastMessage` objects. When `show` is called, a new toast is added to this signal. A `setTimeout` is then scheduled to automatically remove the toast from the signal after the specified duration, ensuring toasts are ephemeral.
-- **Side Effects:** Mutates the internal state (`this.toasts`) which is observable by consuming components. It uses `setTimeout` to schedule asynchronous state updates.
-- **Error Handling:** No explicit error handling is implemented within the service methods; failures in the underlying `setTimeout` or signal updates are not caught or managed by this service.
+- **Core Logic:** The service maintains an internal array of toasts using an Angular `signal`. When `show` is called, a unique ID is generated and the toast is added to the signal array. A `setTimeout` mechanism is then used to schedule a callback that filters out the toast matching the ID after the specified duration, effectively dismissing it.
+- **Side Effects:** Mutates the internal state (`this.toasts`) managed by the Angular `signal`. It utilizes the browser's `setTimeout` function, which is an external timing mechanism.
+- **Error Handling:** No explicit exception handling is implemented; the service relies on the caller to provide valid inputs for message and type.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**

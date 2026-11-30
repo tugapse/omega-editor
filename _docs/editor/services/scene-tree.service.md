@@ -1,20 +1,20 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| SceneTreeService | editor/services/scene-tree.service |
+| SceneTreeService | [src/editor/services/scene-tree.service.ts](/src/editor/services/scene-tree.service.ts) |
 
-This service is responsible for managing the scene hierarchy and providing mechanisms for interaction with entities within the game scene. Its primary function is to act as a centralized event broadcaster for scene-related events, specifically notifying subscribers when a particular entity is selected within the scene view.
+This component is responsible for managing the state and events related to the scene hierarchy within the game engine. Its primary responsibility is to provide a centralized mechanism for notifying interested parties when a specific entity within the scene is selected by the user or system.
 
-Architecturally, `SceneTreeService` functions as a core application service, leveraging Angular's dependency injection system. It encapsulates the logic for entity selection events, allowing other parts of the application, such as UI controllers or rendering systems, to subscribe to changes in the active scene entity without needing direct knowledge of the scene graph implementation itself.
+It functions as a core service within the application's architecture, acting as an event broadcaster. It integrates with the engine's core data structures, specifically `SceneEntity` and `Scene`, to facilitate decoupled communication between various parts of the editor or game runtime.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| onEntitySelected | EventEmitter | An event emitter that broadcasts the `SceneEntity` whenever an entity is selected in the scene. |
+| onEntitySelected | EventEmitter | An event emitter that broadcasts a `SceneEntity` whenever an entity selection event occurs. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The service initializes an `EventEmitter` named `onEntitySelected` to facilitate decoupled communication between components interested in entity selection events.
-- **Side Effects:** Mutates external state by emitting events to subscribers.
+- **Core Logic:** The service initializes an `EventEmitter` instance, `onEntitySelected`, which serves as the public interface for subscribing to entity selection events.
+- **Side Effects:** None. The service manages internal event emission based on external calls (not shown) and does not interact with the network or filesystem.
 - **Error Handling:** None.
 
 ## 4. Dependencies & Configuration
@@ -23,4 +23,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `@angular/core`
-- **Internal:** [SceneEntity](/omega-game-engine/scene-entity.md), [Scene](/omega-game-engine/scene.md)
+- **Internal:** [omega-game-engine](/omega-game-engine.md)

@@ -1,0 +1,106 @@
+{
+  "component": {
+    "name": "OmegaUploadModalComponent",
+    "source_path": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts",
+    "doc_path": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "OmegaUploadModalComponent manages the UI and state for batch asset import within the editor's asset explorer. It utilizes Angular Signals to maintain a staging queue of files, allowing users to rename and assign asset types before confirmation. The component handles file ingestion via an integrated dropzone and emits structured results upon successful batch confirmation or cancellation."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#OmegaUploadModalComponent",
+      "label": "Class",
+      "name": "OmegaUploadModalComponent",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#StagedAssetResult",
+      "label": "Interface",
+      "name": "StagedAssetResult",
+      "signature": "interface StagedAssetResult { file: File; customName: string; assetType: string; }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#LocalStagedItem",
+      "label": "Interface",
+      "name": "LocalStagedItem",
+      "signature": "interface LocalStagedItem { id: string; file: File; customName: string; assetType: string; sizeFormatted: string; }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#targetFolderColumn",
+      "label": "Input",
+      "name": "targetFolderColumn",
+      "signature": "input<string>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#confirmed",
+      "label": "Output",
+      "name": "confirmed",
+      "signature": "output<StagedAssetResult[]>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#closed",
+      "label": "Output",
+      "name": "closed",
+      "signature": "output<void>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#queue",
+      "label": "Signal",
+      "name": "queue",
+      "signature": "signal<LocalStagedItem[]>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#onFilesIngested",
+      "label": "Method",
+      "name": "onFilesIngested",
+      "signature": "onFilesIngested(files: File[])"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#removeRow",
+      "label": "Method",
+      "name": "removeRow",
+      "signature": "removeRow(id: string)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#onCancel",
+      "label": "Method",
+      "name": "onCancel",
+      "signature": "onCancel()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#onConfirm",
+      "label": "Method",
+      "name": "onConfirm",
+      "signature": "onConfirm()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#inferAssetType",
+      "label": "Method",
+      "name": "inferAssetType",
+      "signature": "inferAssetType(filename: string): string"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts#formatBytes",
+      "label": "Method",
+      "name": "formatBytes",
+      "signature": "formatBytes(bytes: number): string"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/components/omega-upload-modal.component.ts.ts",
+      "target": "/editor/components/asset-explorer/components/omega-dropzone.component.ts.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/forms"
+    ],
+    "has_side_effects": false
+  }
+}

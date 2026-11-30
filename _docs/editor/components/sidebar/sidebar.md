@@ -1,19 +1,19 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| Sidebar | editor/components/sidebar/sidebar.ts |
+| **Sidebar** | [editor/components/sidebar/sidebar.ts](/editor/components/sidebar/sidebar.ts) |
 
-This component is responsible for rendering the sidebar interface within the editor environment. Its primary function is to provide a dedicated panel where users can interact with and view the state of a specific `Scene` object passed into it. It acts as the primary view layer for scene-related controls and information.
+This component is responsible for rendering the sidebar interface within the editor environment. Its primary function is to display and manage contextual information related to the active scene being edited.
 
-Architecturally, `Sidebar` functions as a presentation layer UI component. It consumes the `Scene` object, which is likely managed by a higher-level state or scene management service, and utilizes the `SceneTree` component to render the hierarchical structure derived from that scene data.
+It serves as a dedicated UI component, integrating the core scene data provided via an `@Input()`. It relies on the `SceneTree` component for its internal structure and interacts with the `Scene` object from the `omega-game-engine` to present relevant data to the user.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| Sidebar | Class | A component that accepts a `Scene` object via the `@Input()` decorator to display scene-related UI elements. |
+| `Sidebar` | Class | Component class that receives a `Scene` object via the `@Input()` decorator to drive its rendering logic. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component is a declarative wrapper that receives a `Scene` instance and renders its contents using the imported `SceneTree` component.
+- **Core Logic:** The component utilizes Angular's change detection strategy set to `Eager`. It receives the `Scene` object through an input binding, which dictates the data displayed within its template (`sidebar.html`).
 - **Side Effects:** None.
 - **Error Handling:** None.
 
@@ -22,7 +22,5 @@ Architecturally, `Sidebar` functions as a presentation layer UI component. It co
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-
-- **Internal:** [SceneTree](/editor/components/sidebar/scene-tree.md)
-- **Internal:** [Scene](/omega-game-engine.md)
+- **Standard/External:** `@angular/core`
+- **Internal:** [../scene-tree/scene-tree](/editor/components/sidebar/scene-tree/scene-tree.md), omega-game-engine

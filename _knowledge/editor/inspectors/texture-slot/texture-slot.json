@@ -1,0 +1,138 @@
+{
+  "component": {
+    "name": "TextureSlot",
+    "source_path": "/editor/inspectors/texture-slot/texture-slot.ts",
+    "doc_path": "/editor/inspectors/texture-slot/texture-slot.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "TextureSlot is a specialized UI component designed to function as a texture field within the editor interface, supporting selection via click or drag-and-drop. It manages the state of the selected texture, providing getters for display name and preview URL. Architecturally, it interacts with AssetService to load project assets and EditorService to query scene camera textures, emitting selection changes via a dedicated output event."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot",
+      "label": "Class",
+      "name": "TextureSlot",
+      "signature": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#isEmpty",
+      "label": "Getter",
+      "name": "isEmpty",
+      "signature": "get isEmpty(): boolean"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#previewUrl",
+      "label": "Getter",
+      "name": "previewUrl",
+      "signature": "get previewUrl(): string | null"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#displayName",
+      "label": "Getter",
+      "name": "displayName",
+      "signature": "get displayName(): string"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#filtered",
+      "label": "Method",
+      "name": "filtered",
+      "signature": "filtered(list: TextureChoice[]): TextureChoice[]"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#toggle",
+      "label": "Method",
+      "name": "toggle",
+      "signature": "toggle(event: MouseEvent)"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#choose",
+      "label": "Method",
+      "name": "choose",
+      "signature": "choose(choice: TextureChoice | null, event?: MouseEvent)"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#close",
+      "label": "Method",
+      "name": "close",
+      "signature": "close()"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#onDragOver",
+      "label": "HostListener",
+      "name": "onDragOver",
+      "signature": "onDragOver(event: DragEvent)"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#onDragLeave",
+      "label": "HostListener",
+      "name": "onDragLeave",
+      "signature": "onDragLeave()"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#onDrop",
+      "label": "HostListener",
+      "name": "onDrop",
+      "signature": "onDrop(event: DragEvent)"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#loadProjectTextures",
+      "label": "Method",
+      "name": "loadProjectTextures",
+      "signature": "private loadProjectTextures()"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#loadCameraTextures",
+      "label": "Method",
+      "name": "loadCameraTextures",
+      "signature": "private loadCameraTextures()"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#loadAssetNames",
+      "label": "Method",
+      "name": "loadAssetNames",
+      "signature": "private loadAssetNames()"
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#rememberNames",
+      "label": "Method",
+      "name": "rememberNames",
+      "signature": "private static rememberNames(entries: [string, string][])"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/texture-slot/texture-slot.ts",
+      "target": "/src/app/api/services/asset.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/texture-slot/texture-slot.ts",
+      "target": "/src/editor/services/editor-state.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/texture-slot/texture-slot.ts",
+      "target": "/editor/services/editor-resource-loader.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/texture-slot/texture-slot.ts",
+      "target": "/editor/services/editor.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/texture-slot/texture-slot.ts",
+      "target": "/editor/scene/texture-refs.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

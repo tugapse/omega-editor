@@ -1,11 +1,11 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| DemoSongs | editor/components/sound-mixer/demo |
+| **DemoSongs** | [src/editor/components/sound-mixer/demo.ts](/src/editor/components/sound-mixer/demo.ts) |
 
-This component serves as a container class, `DemoSongs`, intended to hold or manage a collection of predefined song data or instances for demonstration purposes within the sound mixer module. Its primary responsibility is to encapsulate the necessary structure for testing or showcasing audio playback capabilities without requiring external data loading.
+This component defines the `DemoSongs` class, which serves as a placeholder or container for song-related data or logic within the sound mixer module. Its primary responsibility, as defined by its structure, is to encapsulate a set of predefined songs for demonstration or testing purposes within the application.
 
-Architecturally, `DemoSongs` functions as a data model or a simple service provider within the sound mixer subsystem. It provides a static or instantiated set of resources that other components, such as the main mixer controller or playback engine, can reference to run demonstrations.
+Architecturally, `DemoSongs` functions as a data structure or a service provider within the sound mixer subsystem. It is intended to be utilized by other components, such as a playback controller or a UI component, to access sample audio data or metadata without needing to load external resources dynamically.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.
@@ -17,6 +17,5 @@ Structural definitions only; no complex logic or side effects.
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-
-- **Internal:** None.
+- **Standard/External:** None
+- **Internal:** None

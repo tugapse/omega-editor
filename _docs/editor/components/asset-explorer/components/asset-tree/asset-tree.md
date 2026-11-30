@@ -1,30 +1,31 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| AssetTreeComponent | [asset-tree](/editor/components/asset-explorer/components/asset-tree/asset-tree.md) |
+| AssetTreeComponent | [editor/components/asset-explorer/components/asset-tree/asset-tree.ts](/editor/components/asset-explorer/components/asset-tree/asset-tree.ts) |
 
-This component is responsible for rendering a hierarchical, navigable tree structure representing assets within the editor environment. Its primary function is to visualize the asset data provided via its `treeData` input, allowing users to interact with the structure by expanding nodes or selecting specific assets.
+This component is responsible for rendering a hierarchical, navigable tree structure representing assets within the editor environment. It manages the display state of the asset hierarchy, allowing users to view and interact with the asset data provided to it. Its primary function is to visualize the structure defined by the `IAsset` interface.
 
-Architecturally, `AssetTreeComponent` functions as a presentation layer UI component. It consumes state and configuration (like expanded nodes and selected IDs) via Angular inputs and emits events (`nodeClick`, `contextMenu`) to notify parent components about user interactions, integrating it into the broader asset management workflow.
+Architecturally, `AssetTreeComponent` serves as a presentation layer UI component. It consumes asset data via inputs (`treeData`, `expandedNodes`, `selectedNodeId`) and emits events (`nodeClick`, `contextMenu`) to notify parent components about user interactions, fitting into the view layer of the application structure.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `treeData()` | Input | Required input providing the root asset structure (`IAsset`). |
-| `expandedNodes()` | Input | Required input providing a `Set` of IDs representing currently expanded nodes. |
-| `selectedNodeId()` | Input | Optional input providing the ID of the currently selected node. |
-| `nodeClick()` | Output | Emits the `IAsset` object when a node is clicked. |
-| `contextMenu()` | Output | Emits an object containing the mouse event and the associated `IAsset` when the context menu is triggered. |
+| `treeData` | Input<IAsset \| null> | The root data structure of the asset tree to be displayed. |
+| `expandedNodes` | Input<Set<string>> | A set defining which nodes in the tree are currently expanded. |
+| `selectedNodeId` | Input<string \| null> | The ID of the currently selected node within the tree. |
+| `nodeClick` | Output<IAsset> | Emitted when a user clicks on a specific asset node. |
+| `contextMenu` | Output<{ e: MouseEvent; node: IAsset }> | Emitted when a user triggers a context menu action on a node. |
+| `isExpanded` | Function | Determines if a given `IAsset` node is currently expanded based on the `expandedNodes` input. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component uses the `isExpanded` method to determine the visibility state of any given node by checking if its ID is present in the `expandedNodes` input set. It relies on Angular's change detection strategy (`OnPush`) to efficiently re-render only when inputs change.
+- **Core Logic:** The component relies on Angular's input/output mechanism to manage state externally. The `isExpanded` method checks the provided `expandedNodes` Set against the node's ID (or name if ID is missing) to determine visibility state.
 - **Side Effects:** None. The component is purely declarative, receiving data via inputs and emitting events via outputs.
-- **Error Handling:** None explicitly implemented; relies on Angular's input validation for required properties.
+- **Error Handling:** None explicitly implemented; relies on Angular's change detection and input validation.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** [CommonModule](/editor/components/asset-explorer/components/asset-tree/asset-tree.md) [Icon](/src/app/components/icon/icon.md)
+- **Standard/External:** `@angular/common`, `@angular/core`
+- **Internal:** [IAsset](/editor/interfaces/asset.interface.md), [Icon](/src/app/components/icon/icon.md), [AssetIcons](/editor/components/asset-explorer/components/asset-tree/icons.md)

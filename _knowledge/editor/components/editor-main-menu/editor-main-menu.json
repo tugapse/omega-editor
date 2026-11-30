@@ -1,0 +1,132 @@
+{
+  "component": {
+    "name": "EditorMainMenu",
+    "source_path": "/editor/components/editor-main-menu/editor-main-menu.ts",
+    "doc_path": "/editor/components/editor-main-menu/editor-main-menu.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "EditorMainMenu acts as the high-level UI controller for the editor application's main menu bar. It initializes a predefined menu structure and manages user interactions by dispatching events upon menu item clicks. It orchestrates side effects by interacting with services like WindowService and EditorSettingsService to handle state changes, window openings, and canvas resizing based on the selected menu item's ID."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#EditorMainMenu",
+      "label": "Class",
+      "name": "EditorMainMenu",
+      "signature": "class EditorMainMenu"
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#items",
+      "label": "Input",
+      "name": "items",
+      "signature": "@Input() items: MenuItem[] = []"
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#menuItemClicked",
+      "label": "Output",
+      "name": "menuItemClicked",
+      "signature": "@Output() menuItemClicked: EventEmitter<MenuItem> = new EventEmitter<MenuItem>()"
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#displayItems",
+      "label": "Variable",
+      "name": "displayItems",
+      "signature": "displayItems: MenuItem[] = []"
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private readonly windowService: WindowService, private editorSettings: EditorSettingsService, private editorStateService: EditorStateService, private editorService: EditorService)"
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#createMenuItems",
+      "label": "Method",
+      "name": "createMenuItems",
+      "signature": "createMenuItems()"
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#onMenuItemClick",
+      "label": "Method",
+      "name": "onMenuItemClick",
+      "signature": "onMenuItemClick(menuItem: MenuItem)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/menu-item/menu-item.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/window.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/sound-mixer/sound-mixer.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/settings-window/settings-window.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/engine-quality-window/engine-quality-window.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor.settings.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/code-editor/editor/code-editor.component.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor-state.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor.settings.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/window.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor-state.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor.service.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

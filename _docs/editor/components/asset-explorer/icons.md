@@ -1,26 +1,26 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| AssetIcons | editor/components/asset-explorer/icons |
+| AssetIcons | [src/editor/components/asset-explorer/icons.ts](/src/editor/components/asset-explorer/icons.ts) |
 
-This file defines a constant object, `AssetIcons`, which serves as a centralized mapping for asset types to their corresponding icon names. Its primary responsibility is to provide a consistent, standardized lookup mechanism for rendering visual representations of different types of assets within the editor interface.
+This component defines a static mapping object, `AssetIcons`, which serves as a centralized registry for icon identifiers used throughout the asset explorer interface. Its primary responsibility is to associate abstract asset types (like 'file', 'folder', 'image') with specific visual representations, in this case, Font Awesome class names (e.g., 'fa-file').
 
-This component functions as a static data provider, residing within the UI component layer of the application. It is consumed by various parts of the asset explorer to ensure that the correct visual glyph is displayed when an asset of a specific type (like 'image' or 'material') is encountered, thereby maintaining UI consistency across the application.
+This object functions as a configuration utility within the UI layer. It provides a consistent, single source of truth for icon lookups, preventing scattered hardcoding of icon names across various presentation components, such as those found in [src/editor/components/asset-explorer/asset-explorer.md](/src/editor/components/asset-explorer/asset-explorer.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| AssetIcons | Object | A map where keys are asset type strings and values are the corresponding icon class names (e.g., 'fa-file'). |
+| AssetIcons | Object | A constant map where keys are asset type strings and values are the corresponding icon class strings. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The file initializes and exports a constant object literal that maps predefined string keys (asset types) to specific string values (Font Awesome icon classes).
+- **Core Logic:** The component initializes a constant object literal, `AssetIcons`, assigning specific string values to predefined string keys representing asset types.
 - **Side Effects:** None.
 - **Error Handling:** None.
 
 ## 4. Dependencies & Configuration
+**Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** None.
-
 - **Internal:** None.

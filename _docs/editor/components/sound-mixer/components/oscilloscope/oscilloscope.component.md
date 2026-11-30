@@ -1,24 +1,24 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| OscilloscopeComponent | [oscilloscope](/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.md) |
+| OscilloscopeComponent | [editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts](/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts) |
 
-This component is responsible for visualizing the real-time audio waveform data captured from the application's audio engine. It utilizes the HTML Canvas API to draw a dynamic representation of the time-domain audio signal, allowing users to visually inspect the frequency and amplitude characteristics of the sound being processed.
+This component is responsible for visualizing real-time audio data captured from the application's audio engine. It renders a waveform plot onto an HTML `<canvas>` element, providing a visual representation of the frequency domain data provided by the underlying audio processing system.
 
-Architecturally, this component functions as a specialized UI visualization layer. It relies heavily on the `AudioService` to access the underlying `AnalyserNode` from the core audio engine, positioning it as a consumer of low-level audio processing data to render a user-facing diagnostic tool.
+As a UI component, it integrates with the audio pipeline by injecting and utilizing the [AudioService](/editor/services/audio.service.md) to access the necessary `AnalyserNode`. It manages its lifecycle to ensure the visualization loop starts upon view initialization and cleans up resources upon destruction, fitting into the presentation layer of the sound mixing module.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes an `AnalyserNode` via the `AudioService` upon view initialization. It then sets up a continuous animation loop using `requestAnimationFrame`. In each frame, it retrieves the time-domain data from the analyser, clears the canvas, and draws a line graph connecting points sampled from the `Uint8Array` data, scaled to fit the canvas dimensions.
-- **Side Effects:** Interacts with the global `window` object to listen for `resize` events and uses `requestAnimationFrame` to drive continuous rendering. It mutates the canvas element's drawing context.
-- **Error Handling:** It includes checks to ensure `this.analyser` and `this.canvasRef` are available before starting the drawing loop. It also checks if the canvas context (`ctx`) can be successfully retrieved.
+- **Core Logic:** The component initializes an `AnalyserNode` via the `AudioService`. It sets up a continuous animation loop using `requestAnimationFrame`. In each frame, it retrieves the time-domain data from the analyser, clears the canvas, and then iterates through the data array to draw connected line segments representing the amplitude over time. Canvas dimensions are dynamically adjusted on resize.
+- **Side Effects:** Interacts with the global `window` object to register and deregister a `resize` event listener. It also utilizes `requestAnimationFrame` to drive the rendering loop.
+- **Error Handling:** Includes checks to ensure `this.canvasRef` and `this.analyser` are available before starting the drawing loop. It checks if `canvas.getContext('2d')` is available before proceeding with drawing.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
+- **Standard/External:** `window` (DOM API), `requestAnimationFrame` (Browser API).
 - **Internal:** [AudioService](/editor/services/audio.service.md)

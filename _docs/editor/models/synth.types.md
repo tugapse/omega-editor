@@ -1,17 +1,18 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| SynthPreset | editor/models/synth.types |
+| **SynthPreset** | [src/editor/models/synth.types.ts](/src/editor/models/synth.types.ts) |
+| **SynthNote** | [src/editor/models/synth.types.ts](/src/editor/models/synth.types.ts) |
 
-This component defines the core data structures for musical synthesis parameters and note events within the application. It establishes the blueprint for a `SynthPreset`, which encapsulates all the necessary physical and sonic characteristics of a synthesizer patch, such as waveform, frequency, and modulation depths. It also defines `SynthNote`, which extends the preset to include temporal information necessary for playback sequencing.
+This component defines the core data structures for synthesizing musical sounds and representing individual notes within a musical sequence. The `SynthPreset` interface encapsulates all the parameters required to define a specific sound profile, such as waveform, frequency, and various mixing levels for effects like reverb and distortion. The `SynthNote` interface extends this, adding temporal and positional data necessary for sequencing.
 
-These interfaces serve as the foundational data model for the audio engine and sequencer components of the application. They dictate the structure of data passed between the UI layer, the state management system, and the actual audio processing modules, ensuring type safety across the system.
+These types serve as the foundational data model for the sound generation subsystem. They are used throughout the application to manage the state of musical events, allowing other components, such as the sequencer or the audio engine, to read and interpret the parameters of generated sounds before playback.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| SynthPreset | Interface | Defines the static parameters of a synthesizer patch, including waveform, modulation settings, and mixing levels. |
-| SynthNote | Interface | Extends `SynthPreset` by adding temporal data (`startTime`) and positional data (`trackIndex`) required for scheduling a specific note event. |
+| `SynthPreset` | Interface | Defines the immutable properties of a synthesizer sound profile, including waveform, frequency, and effect mix levels. |
+| `SynthNote` | Interface | Extends `SynthPreset` by adding timing (`startTime`) and track identification (`trackIndex`) necessary for scheduling a sound event. |
 
 ## 3. Implementation Details & Side Effects
 Structural definitions only; no complex logic or side effects.
@@ -20,6 +21,5 @@ Structural definitions only; no complex logic or side effects.
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-
-- **Internal:** None.
+- **Standard/External:** None
+- **Internal:** None

@@ -1,0 +1,58 @@
+{
+  "component": {
+    "name": "HealthService",
+    "source_path": "/app/api/services/health.service.ts",
+    "doc_path": "/app/api/services/health.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "HealthService is a dedicated Angular service responsible for executing system health checks against a configured API endpoint. It abstracts network interaction by utilizing HttpClient to perform a GET request to the /health endpoint. Its primary role is to provide a standardized, observable mechanism for consumers to verify the operational status of the backend system."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/api/services/health.service.ts#HealthService",
+      "label": "Class",
+      "name": "HealthService",
+      "signature": ""
+    },
+    {
+      "id": "/app/api/services/health.service.ts#checkHealth",
+      "label": "Method",
+      "name": "checkHealth",
+      "signature": "checkHealth(): Observable<HealthStatusResponse>"
+    },
+    {
+      "id": "/app/api/services/health.service.ts#http",
+      "label": "Variable",
+      "name": "http",
+      "signature": ""
+    },
+    {
+      "id": "/app/api/services/health.service.ts#apiUrl",
+      "label": "Variable",
+      "name": "apiUrl",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/api/services/health.service.ts",
+      "target": "/app/api/services/api-url.token",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/health.service.ts",
+      "target": "/app/models/omega-api.models",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,37 +1,37 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| EditorStateService | [editor/services/editor-state.service](/editor/services/editor-state.service.md) |
+| EditorStateService | [src/editor/services/editor-state.service.ts](/src/editor/services/editor-state.service.ts) |
 
-This service is responsible for maintaining the global, reactive state of the editor application. It centralizes critical data points such as the currently active project, the user's selected asset, the list of files currently open in the editor, and the overall dirty status of the workspace. Its primary responsibility is to provide a single source of truth for the editor's operational context.
+This service is responsible for managing the global state of the editor application. It maintains critical pieces of information such as the currently active project, the selected asset within the editor, the list of files currently open for editing, and the overall dirty status of the workspace. Its primary responsibility is to provide a centralized, observable source of truth for the editor's operational context.
 
-Architecturally, `EditorStateService` functions as a core state management service within the application layer. It utilizes Angular's `signal` primitive to expose state variables that can be observed by various UI components. It interacts with interfaces like [project.interface](/interfaces/project.interface.md) and [asset.interface](/interfaces/asset.interface.md) to ensure type safety across the application.
+This component functions as a core state management service within the application architecture. It encapsulates mutable state using Angular's `signal` primitive, allowing other parts of the application—such as UI components or other services—to reactively observe changes to the editor's state. It interacts with domain models defined in [../interfaces/project.interface](/src/editor/interfaces/project.interface.md) and [../interfaces/asset.interface](/src/editor/interfaces/asset.interface.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `activeProject` | Signal<IProject \| null> | The currently loaded project instance. |
-| `selectedAsset` | Signal<IAsset \| null> | The asset currently selected by the user in the editor view. |
-| `openedFiles` | Signal<IAsset[]> | An array containing all assets currently open in the editor tabs. |
-| `isDirty` | Signal<boolean> | A boolean flag indicating if any unsaved changes exist in the current state. |
-| `centralView` | Signal<'canvas' \| 'assets' \| 'code'> | Determines which primary view is currently displayed in the main editor panel. |
-| `setCentralView(view: 'canvas' \| 'assets' \| 'code')` | Method | Updates the primary view mode of the editor. |
-| `setActiveProject(project: IProject \| null)` | Method | Sets or clears the currently active project context. |
-| `setSelectedAsset(asset: IAsset \| null)` | Method | Sets the currently selected asset, triggering potential side effects like updating the central view. |
-| `setOpenedFiles(files: IAsset[])` | Method | Replaces the entire list of currently opened files. |
+| `activeProject` | Signal<IProject \| null> | Observable state holding the currently active project instance. |
+| `selectedAsset` | Signal<IAsset \| null> | Observable state holding the asset currently selected by the user. |
+| `openedFiles` | Signal<IAsset[]> | Observable state containing an array of assets currently open in the editor. |
+| `isDirty` | Signal<boolean> | Observable state indicating whether any unsaved changes exist in the current state. |
+| `centralView` | Signal<'canvas' \| 'assets' \| 'code'> | Observable state determining which main view pane is currently displayed. |
+| `setCentralView(view: 'canvas' \| 'assets' \| 'code')` | Method | Updates the `centralView` signal to the specified view type. |
+| `setActiveProject(project: IProject \| null)` | Method | Sets or clears the currently active project. |
+| `setSelectedAsset(asset: IAsset \| null)` | Method | Sets the currently selected asset, potentially triggering view changes or file additions based on the asset type. |
+| `setOpenedFiles(files: IAsset[])` | Method | Replaces the entire list of opened files with a new array. |
 | `addOpenedFile(file: IAsset)` | Method | Adds a new asset to the list of opened files, provided it is not a folder. |
-| `removeOpenedFile(file: IAsset)` | Method | Removes a specified asset from the opened files list and updates the selection if necessary. |
-| `setDirty(isDirty: boolean)` | Method | Updates the global dirty state flag. |
+| `removeOpenedFile(file: IAsset)` | Method | Removes a specified asset from the opened files list and updates the selection if the removed file was selected. |
+| `setDirty(isDirty: boolean)` | Method | Updates the dirty status of the editor state. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The service manages state transitions through setter methods. For instance, `setSelectedAsset` conditionally updates the central view based on the asset type, and `removeOpenedFile` ensures that if the removed file was the selected one, the selection is gracefully reset to the next available file.
-- **Side Effects:** Mutates internal state signals, which triggers reactive updates across the application.
-- **Error Handling:** No explicit exception handling is implemented; state updates rely on the integrity of the input types (`IProject`, `IAsset`).
+- **Core Logic:** The service manages state transitions via setter methods that utilize Angular signals (`.set()` or `.update()`). Methods like `removeOpenedFile` implement logic to maintain state consistency, such as automatically selecting the next available file when a file is removed.
+- **Side Effects:** The service mutates its internal state variables (signals) in response to method calls. It does not interact with the network or filesystem directly.
+- **Error Handling:** No explicit exception handling is implemented; state updates proceed based on the input provided.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** Angular core libraries (`@angular/core`).
-- **Internal:** [project.interface](/interfaces/project.interface.md), [asset.interface](/interfaces/asset.interface.md).
+- **Standard/External:** `@angular/core`
+- **Internal:** [../interfaces/project.interface](/src/editor/interfaces/project.interface.md), [../interfaces/asset.interface](/src/editor/interfaces/asset.interface.md)

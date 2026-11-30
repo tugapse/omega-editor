@@ -6,7 +6,7 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the high-level controller for all terrain editing interactions within the scene editor. It translates low-level input events (mouse, wheel) into specific terrain modifications, orchestrating behaviors like sculpting, painting, stamping, and cave creation. It manages complex state via TerrainToolState and renders visual feedback overlays during active editing sessions."
+    "semantic_summary": "TerrainEditBehaviour is the high-level controller managing all interactive terrain editing within the scene editor. It translates user input (mouse/keyboard) into specific modifications by coordinating between the TerrainBehaviour, TerrainOverlay, and EditorService. It handles complex tool logic for sculpting, painting, stamping, cave creation, and chunk placement, while also maintaining real-time visual feedback via rendering overlays."
   },
   "graph_nodes": [
     {
@@ -19,7 +19,7 @@
       "id": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts#ChunkToolState",
       "label": "Interface",
       "name": "ChunkToolState",
-      "signature": "hover: { cx: number; cz: number } | null; add: (cx: number, cz: number) => void;"
+      "signature": "hover: { cx: number; cz: number } | null; add: (cx: number, cz: number) => void; paintBiome: ((cx: number, cz: number) => void) | null"
     },
     {
       "id": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts#FreeCell",
@@ -43,7 +43,7 @@
       "id": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts#PlantToolState",
       "label": "Interface",
       "name": "PlantToolState",
-      "signature": "channel: PlantChannel; mode: PlantPaintMode;"
+      "signature": "channel: PlantChannel; mode: PlantPaintMode"
     },
     {
       "id": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts#CaveMode",
@@ -55,13 +55,13 @@
       "id": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts#CaveToolState",
       "label": "Interface",
       "name": "CaveToolState",
-      "signature": "mode: CaveMode; draft: CaveDraft; pitDepth: number; changed: () => void;"
+      "signature": "mode: CaveMode; draft: CaveDraft; pitDepth: number; changed: () => void"
     },
     {
       "id": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts#TerrainToolState",
       "label": "Interface",
       "name": "TerrainToolState",
-      "signature": "terrain: TerrainBehaviour; tool: TerrainTool; layer: number; brush: BrushSettings; step: number; stampShape: StampShape; cave: CaveToolState; plants: PlantToolState; chunks: ChunkToolState;"
+      "signature": "terrain: TerrainBehaviour; tool: TerrainTool; layer: number; brush: BrushSettings; step: number; stampShape: StampShape; cave: CaveToolState; plants: PlantToolState; chunks: ChunkToolState"
     },
     {
       "id": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts#BRUSH_SIZE_RANGE",
@@ -74,12 +74,6 @@
       "label": "Function",
       "name": "wheelBrushSize",
       "signature": "wheelBrushSize(radius: number, notches: number): number"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts#MAX_CAVE_RADIUS",
-      "label": "Variable",
-      "name": "MAX_CAVE_RADIUS",
-      "signature": "20"
     },
     {
       "id": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts#TerrainEditBehaviour",
@@ -186,7 +180,22 @@
     },
     {
       "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
-      "target": "/omega-game-engine/terrain-cave.md",
+      "target": "/omega-game-engine/mouse.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/omega-game-engine/keyboard.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/omega-game-engine/webgl2renderingcontext.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/editor/behaviours/scene-editor/terrain-overlay.md",
       "relation": "depends_on"
     },
     {
@@ -196,20 +205,59 @@
     },
     {
       "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
-      "target": "/editor/behaviours/scene-editor/raycast.ts",
-      "relation": "depends_on"
+      "target": "/omega-game-engine/terrain-behaviour.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
-      "target": "/editor/behaviours/scene-editor/terrain-overlay.ts",
-      "relation": "depends_on"
+      "target": "/omega-game-engine/camera.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/omega-game-engine/cave-draft.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/omega-game-engine/terrain-outcrops-behaviour.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/omega-game-engine/terrain-pebbles-behaviour.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/omega-game-engine/terrain-grass-behaviour.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/omega-game-engine/terrain-vegetation-behaviour.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/editor/services/editor.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/./raycast.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/./terrain-overlay.ts",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "gl-matrix",
-      "HTMLCanvasElement"
+      "gl-matrix"
     ],
     "has_side_effects": true
   }
