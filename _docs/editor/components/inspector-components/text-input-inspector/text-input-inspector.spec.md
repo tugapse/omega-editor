@@ -1,19 +1,19 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| TextInputInspector | editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.md |
+| TextInputInspector | [src/editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts](/src/editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts) |
 
-This file contains unit tests for the `TextInputInspector` component. Its primary responsibility is to verify that the component initializes correctly and adheres to its expected structure when instantiated within a testing environment.
+This file contains unit tests for the `TextInputInspector` component. Its primary responsibility is to verify that the component initializes correctly and adheres to its expected structure within a testing environment.
 
-This component acts as a testing harness for the `TextInputInspector` component, ensuring its basic functionality is sound before integration testing. It relies on Angular's testing utilities (`TestBed`) to set up the necessary environment for component instantiation and verification.
+This component acts as a test harness for the `TextInputInspector` component, ensuring that the component can be successfully instantiated and that its basic lifecycle methods execute without error, thereby validating its integration point within the UI component structure.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The test suite configures the Angular testing module, compiles the component, creates a fixture, and then asserts that the component instance is truthy after change detection.
-- **Side Effects:** None.
-- **Error Handling:** None.
+- **Core Logic:** The code sets up a testing module using `TestBed.configureTestingModule` to import `TextInputInspector`. It then creates a `ComponentFixture` and instantiates the component, calling `fixture.detectChanges()` to trigger change detection before running the test assertions.
+- **Side Effects:** None. The code executes within a controlled testing framework environment.
+- **Error Handling:** None explicitly defined in the test structure, relying on the testing framework to report failures.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -21,4 +21,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `@angular/core/testing`
-- **Internal:** None
+- **Internal:** None.

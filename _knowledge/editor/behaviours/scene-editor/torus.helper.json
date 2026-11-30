@@ -1,0 +1,74 @@
+{
+  "component": {
+    "name": "TorusHelper",
+    "source_path": "/editor/behaviours/scene-editor/torus.helper.ts",
+    "doc_path": "/editor/behaviours/scene-editor/torus.helper.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "TorusHelper is a geometry utility class responsible for generating and managing the vertex and index data required to render a torus shape in a 3D scene. It utilizes parametric equations to calculate Cartesian coordinates based on specified radii and segment counts. The class manages WebGL buffers for efficient GPU storage and provides a draw method to render the constructed mesh using a provided Shader instance."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/torus.helper.ts#TorusHelper",
+      "label": "Class",
+      "name": "TorusHelper",
+      "signature": "constructor(gl: WebGL2RenderingContext, radius: number = 1.0, tubeRadius: number = 0.02, radialSegments: number = 64, tubularSegments: number = 16)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/torus.helper.ts#init",
+      "label": "Method",
+      "name": "init",
+      "signature": "init(radius: number, tube: number, radialSegments: number, tubularSegments: number)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/torus.helper.ts#draw",
+      "label": "Method",
+      "name": "draw",
+      "signature": "draw(shader: Shader)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/torus.helper.ts#gl",
+      "label": "Variable",
+      "name": "gl",
+      "signature": "WebGL2RenderingContext"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/torus.helper.ts#positionBuffer",
+      "label": "Variable",
+      "name": "positionBuffer",
+      "signature": "WebGLBuffer | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/torus.helper.ts#indexBuffer",
+      "label": "Variable",
+      "name": "indexBuffer",
+      "signature": "WebGLBuffer | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/torus.helper.ts#indexCount",
+      "label": "Variable",
+      "name": "indexCount",
+      "signature": "number"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/torus.helper.ts",
+      "target": "/omega-game-engine/Shader.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/torus.helper.ts",
+      "target": "/omega-game-engine/ShaderUniformsEnum.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

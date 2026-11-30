@@ -1,0 +1,117 @@
+{
+  "component": {
+    "name": "ProjectService",
+    "source_path": "/app/api/services/project.service.ts",
+    "doc_path": "/app/api/services/project.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "ProjectService acts as the dedicated data access layer for project entities, abstracting all backend API communication. It utilizes HttpClient to execute CRUD operations (POST, GET, PATCH, DELETE) against the project endpoints. The service provides strongly typed methods for creating, listing, retrieving, updating, and deleting projects, insulating the application logic from HTTP specifics."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService",
+      "label": "Class",
+      "name": "ProjectService",
+      "signature": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#createProject",
+      "label": "Method",
+      "name": "createProject",
+      "signature": "createProject(payload: CreateProjectRequest): Observable<ProjectResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#listTemplates",
+      "label": "Method",
+      "name": "listTemplates",
+      "signature": "listTemplates(): Observable<ProjectTemplate[]>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#listProjects",
+      "label": "Method",
+      "name": "listProjects",
+      "signature": "listProjects(): Observable<ProjectResponse[]>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#getProjectById",
+      "label": "Method",
+      "name": "getProjectById",
+      "signature": "getProjectById(projectId: string): Observable<ProjectResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#getProjectAssets",
+      "label": "Method",
+      "name": "getProjectAssets",
+      "signature": "getProjectAssets(projectId: string): Observable<ProjectAssetIndexResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#updateProject",
+      "label": "Method",
+      "name": "updateProject",
+      "signature": "updateProject(projectId: string, payload: UpdateProjectRequest): Observable<ProjectResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#deleteProject",
+      "label": "Method",
+      "name": "deleteProject",
+      "signature": "deleteProject(projectId: string): Observable<MessageResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#http",
+      "label": "Variable",
+      "name": "http",
+      "signature": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#apiUrl",
+      "label": "Variable",
+      "name": "apiUrl",
+      "signature": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#projectsUrl",
+      "label": "Variable",
+      "name": "projectsUrl",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/api/services/project.service.ts",
+      "target": "/app/api/services/project.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/project.service.ts",
+      "target": "/app/api/services/project.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/project.service.ts",
+      "target": "/app/api/services/project.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/project.service.ts",
+      "target": "/app/api/services/project.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/project.service.ts",
+      "target": "/app/api/services/project.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "API_URL"
+    ],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "component": {
+    "name": "AudioService",
+    "source_path": "/editor/services/audio.service.ts",
+    "doc_path": "/editor/services/audio.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "AudioService is the central service responsible for managing the entire audio stack using the omega-game-engine. It encapsulates the initialization and access to core components like AudioEngine, AudioCache, SequencerClock, and VoiceFactory. Its primary role is to abstract low-level Web Audio API details, providing high-level interfaces for sound generation and analysis across the application.",
+    "domain_responsibilities": [
+      "Audio Engine Management",
+      "Sound Data Caching",
+      "Timing Synchronization (SequencerClock)",
+      "Voice Generation"
+    ]
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/audio.service.ts#AudioService",
+      "label": "Class",
+      "name": "AudioService",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#clockConfig",
+      "label": "Variable",
+      "name": "clockConfig",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#engine",
+      "label": "Variable",
+      "name": "engine",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#cache",
+      "label": "Variable",
+      "name": "cache",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#clock",
+      "label": "Variable",
+      "name": "clock",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#factory",
+      "label": "Variable",
+      "name": "factory",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#init",
+      "label": "Method",
+      "name": "init",
+      "signature": "init(): void"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#getAudioContext",
+      "label": "Method",
+      "name": "getAudioContext",
+      "signature": "getAudioContext(): AudioContext"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#getAnalyserNode",
+      "label": "Method",
+      "name": "getAnalyserNode",
+      "signature": "getAnalyserNode(): AnalyserNode"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#getMasterGainNode",
+      "label": "Method",
+      "name": "getMasterGainNode",
+      "signature": "getMasterGainNode(): GainNode"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/audio.service.ts",
+      "target": "/editor/services/audio.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/services/audio.service.ts",
+      "target": "/editor/services/audio.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

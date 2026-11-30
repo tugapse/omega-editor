@@ -1,51 +1,57 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| dotnet.d | /assets/wasm/dotnet.d.md |
+| **dotnet.d.ts** | [assets/wasm/dotnet.d.ts](/assets/wasm/dotnet.d.ts) |
 
-This file serves as a TypeScript declaration file (`.d.ts`) defining the public interface for the .NET runtime environment when compiled to WebAssembly (Wasm). Its primary responsibility is to provide type safety and structure for JavaScript code interacting with the low-level Wasm runtime, exposing APIs for memory management, I/O, and application bootstrapping.
+This file serves as a TypeScript declaration file (`.d.ts`) defining the interfaces and types necessary to interact with a .NET runtime compiled to WebAssembly (Wasm). Its primary responsibility is to provide type safety and a strongly-typed contract for JavaScript code that needs to call into the low-level Wasm environment, including memory management, system calls, and runtime initialization.
 
-It acts as a critical bridge between the JavaScript host environment and the compiled .NET runtime instance. It defines complex types like `EmscriptenModule`, `DotnetHostBuilder`, and `RuntimeAPI`, allowing developers to configure, initialize, and execute .NET applications within a browser context without needing to know the underlying C# implementation details.
+It acts as the bridge layer between the high-level JavaScript host environment and the compiled .NET runtime instance. It defines structures like `EmscriptenModule` and `RuntimeAPI`, allowing external code to configure, run, and interact with the managed .NET application lifecycle via the `DotnetHostBuilder` interface.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `NativePointer` | Interface | Represents a raw memory pointer within the Wasm heap. |
-| `VoidPtr` | Interface | A pointer type specifically designated as void. |
-| `CharPtr` | Interface | A pointer type specifically designated as a character pointer. |
-| `Int32Ptr` | Interface | A pointer type specifically designated as a 32-bit integer pointer. |
-| `EmscriptenModule` | Interface | Defines core Wasm runtime functions like memory access (`HEAP8`, `_malloc`), calling native functions (`ccall`, `cwrap`), and I/O utilities. |
-| `DotnetHostBuilder` | Interface | Provides a fluent builder pattern for configuring the .NET runtime startup process, allowing settings for resources, environment variables, and application arguments. |
-| `MonoConfig` | Type | Configuration object used by `DotnetHostBuilder` to specify runtime settings such as resource locations, debugging levels, and globalization modes. |
-| `ResourceGroups` | Interface | Defines how various types of assets (assembly, PDB, Wasm symbols, etc.) should be loaded and managed during runtime initialization. |
-| `ResourceList` | Type | A map defining specific asset names and their optional integrity hashes. |
-| `LoadBootResourceCallback` | Type | A callback function used by `DotnetHostBuilder` to override the default mechanism for fetching boot resources from custom sources like CDNs. |
-| `LoadingResource` | Interface | Describes a resource being loaded, including its name, URL, and the promise representing its download. |
-| `AssetEntry` | Interface | A detailed structure describing a single asset, including its behavior, resolved URL, and optional buffer data. |
-| `SingleAssetBehaviors` | Type | Enumeration defining the specific role an asset plays (e.g., "dotnetwasm", "resource", "assembly"). |
-| `AssetBehaviors` | Type | A union type encompassing all possible behaviors for loading assets. |
-| `GlobalizationMode` | Enum | Defines how the runtime should handle internationalization data (e.g., "Sharded", "All", "Invariant"). |
-| `DotnetModuleConfig` | Type | Configuration object passed to `createDotnetRuntime` to customize the module loading process. |
-| `APIType` | Type | Defines the set of high-level API methods available after the runtime is initialized, including running the main application and accessing heap memory. |
-| `RuntimeAPI` | Type | The final object returned upon successful runtime initialization, containing the `Module` interface and the high-level `APIType`. |
-| `ModuleAPI` | Type | A wrapper interface providing access to the `dotnet` builder and an `exit` function. |
-| `IDisposable` | Interface | Defines a contract for objects that can be explicitly cleaned up via a `dispose()` method. |
-| `IMemoryView` | Interface | Extends `IDisposable` and provides methods for reading and writing data between the Wasm memory and JavaScript typed arrays. |
-| `mono_exit` | Function | The external function declared to signal the runtime to exit with a specific code. |
-| `dotnet` | Constant | The globally available instance of `DotnetHostBuilder` for immediate configuration. |
-| `exit` | Constant | The globally available function wrapper for `mono_exit`. |
-| `getDotnetRuntime` | Function | A global function used to retrieve an initialized `RuntimeAPI` instance based on a runtime ID. |
-| `createDotnetRuntime` | Function | The primary factory function used to initialize and return a `RuntimeAPI` instance based on provided configuration. |
+| `NativePointer` | Interface | Represents a raw pointer type within the Wasm memory space. |
+| `VoidPtr` | Interface | A specialized pointer type, extending `NativePointer`. |
+| `CharPtr` | Interface | A specialized pointer type for character arrays, extending `NativePointer`. |
+| `Int32Ptr` | Interface | A specialized pointer type for 32-bit integers, extending `NativePointer`. |
+| `EmscriptenModule` | Interface | Defines low-level Wasm/Emscripten functions like `_malloc`, `_free`, `ccall`, and heap accessors. |
+| `InstantiateWasmSuccessCallback` | Type | Callback signature executed upon successful WebAssembly instantiation. |
+| `InstantiateWasmCallBack` | Type | Callback signature used during the Wasm instantiation process. |
+| `TypedArray` | Type | Union type encompassing various JavaScript typed arrays used for memory manipulation. |
+| `DotnetHostBuilder` | Interface | Provides a fluent builder pattern for configuring the .NET runtime startup process. |
+| `MonoConfig` | Type | Configuration object containing settings like resource paths, download limits, and debugging levels for the runtime. |
+| `ResourceExtensions` | Type | Maps extension names to resource lists, allowing for custom resource handling. |
+| `ResourceGroups` | Interface | Defines the structure for grouping various types of assets (e.g., `assembly`, `pdb`, `wasmNative`). |
+| `ResourceList` | Type | A map where keys are asset names and values are optional integrity hashes. |
+| `LoadBootResourceCallback` | Type | A callback function used to override the default mechanism for loading boot resources from custom sources. |
+| `LoadingResource` | Interface | Describes a resource being loaded, including its URL and associated promise. |
+| `AssetEntry` | Interface | Defines metadata for a single asset, including its name, behavior, and optional overrides. |
+| `SingleAssetBehaviors` | Type | Enumeration defining the specific type or role of an asset (e.g., "dotnetwasm", "resource"). |
+| `AssetBehaviors` | Type | Union type combining `SingleAssetBehaviors` with resource loading types. |
+| `GlobalizationMode` | Enum | Defines the operational mode for ICU data loading (e.g., "Sharded", "All"). |
+| `DotnetModuleConfig` | Type | Configuration object for initializing a specific .NET module, including imports and exports. |
+| `APIType` | Type | Defines the high-level API methods available after the runtime is initialized, such as `runMain` and heap manipulation functions. |
+| `RuntimeAPI` | Type | The complete interface returned upon successful runtime initialization, containing the `Module` and `APIType`. |
+| `ModuleAPI` | Type | A minimal interface providing access to the `dotnet` builder and an `exit` function. |
+| `CreateDotnetRuntimeType` | Type | A function type responsible for creating and initializing the entire .NET runtime instance. |
+| `WebAssemblyBootResourceType` | Type | Enumeration specifying the type of resource being loaded during boot. |
+| `IDisposable` | Interface | Defines a contract for resources that must be explicitly cleaned up via `dispose()`. |
+| `IMemoryView` | Interface | Extends `IDisposable` and provides methods for reading and writing data between Wasm memory and JavaScript TypedArrays. |
+| `mono_exit` | Function | External declaration for exiting the runtime with a specific code and reason. |
+| `dotnet` | Constant | A globally available instance of `DotnetHostBuilder` for immediate configuration. |
+| `exit` | Constant | A globally available function alias for `mono_exit`. |
+| `getDotnetRuntime` | Function | Global function to retrieve a previously initialized `RuntimeAPI` instance by its ID. |
+| `createDotnetRuntime` | Function | Global function implementing `CreateDotnetRuntimeType` to bootstrap the runtime. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component primarily defines interfaces and types rather than implementing logic. The core functionality is encapsulated within the `DotnetHostBuilder` and `createDotnetRuntime` functions, which manage the complex asynchronous process of loading, configuring, and instantiating the Wasm runtime environment.
-- **Side Effects:** The types define interactions with external systems: `DotnetHostBuilder` methods like `create()` and `run()` inherently involve network I/O (fetching resources) and global state mutation (setting up the runtime). The `EmscriptenModule` methods like `_malloc` and `_free` directly interact with the underlying Wasm memory heap.
-- **Error Handling:** The `DotnetHostBuilder` supports configuration options like `ignorePdbLoadErrors` to manage failure modes during resource loading. The `onAbort` and `onExit` callbacks within `EmscriptenModule` provide mechanisms for handling runtime termination or errors.
+- **Core Logic:** The file primarily serves as a comprehensive type definition layer. It models the state and capabilities of the .NET runtime environment. The `DotnetHostBuilder` implements a fluent configuration pattern, allowing users to chain setup methods (`withConfig`, `withEnvironmentVariable`, etc.) before calling `create()` or `run()`. The `EmscriptenModule` interface exposes direct bindings to underlying Wasm functions for memory and system interaction.
+- **Side Effects:** The types themselves do not execute logic, but they define interfaces that *will* cause side effects when implemented: network interaction (via `LoadBootResourceCallback`), filesystem interaction (via `FS_createPath`, `FS_createDataFile`), and global state mutation (via `mono_exit`).
+- **Error Handling:** The `DotnetHostBuilder.create()` method returns a `Promise<RuntimeAPI>`, indicating asynchronous initialization which inherently handles setup errors. The `onAbort` and `onExit` properties within `EmscriptenModule` allow for explicit error and exit handling hooks during runtime execution.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
-No environment variables or external configurations required.
+- No environment variables are explicitly read or configured within this declaration file itself; configuration is managed via the `MonoConfig` object passed to `DotnetHostBuilder`.
 
 **Module Dependencies:**
-- **Standard/External:** None.
+- **Standard/External:** None explicitly listed as external dependencies; relies on standard JavaScript/TypeScript types (`Int8Array`, `Uint8Array`, `Promise`, etc.).
 - **Internal:** None.

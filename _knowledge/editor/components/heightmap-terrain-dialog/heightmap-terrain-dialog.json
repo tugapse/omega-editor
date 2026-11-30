@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "HeightmapTerrainDialog manages the UI and logic for configuring terrain from a heightmap image within the editor. It uses Angular signals to track loading state, terrain options, and errors. The component handles file selection, parameter adjustment, and visualization by drawing the heightmap data onto a canvas, overlaying chunk grid lines based on terrain planning results. It communicates final configurations to the TerrainDialogService upon user confirmation."
+    "semantic_summary": "HeightmapTerrainDialog manages the UI and logic for configuring terrain from a heightmap image within the editor. It handles file selection via `pickHeightmapFile` and processes the data using `planHeightmapTerrain` to visualize terrain chunks. The component exposes reactive signals for state management (loaded data, options, errors) and provides methods to initiate file loading, apply settings, and finalize terrain creation via the TerrainDialogService."
   },
   "graph_nodes": [
     {
@@ -17,7 +17,7 @@
     },
     {
       "id": "/editor/components/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#open",
-      "label": "Computed Property",
+      "label": "Computed Signal",
       "name": "open",
       "signature": "computed(): boolean"
     },
@@ -25,35 +25,35 @@
       "id": "/editor/components/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#loaded",
       "label": "Signal",
       "name": "loaded",
-      "signature": "signal<LoadedHeightmap | null>()"
+      "signature": "signal<LoadedHeightmap | null>(null)"
     },
     {
       "id": "/editor/components/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#options",
       "label": "Signal",
       "name": "options",
-      "signature": "signal<HeightmapTerrainOptions>()"
+      "signature": "signal<HeightmapTerrainOptions>({ width: 512, minHeight: 0, maxHeight: 100, smooth: true })"
     },
     {
       "id": "/editor/components/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#error",
       "label": "Signal",
       "name": "error",
-      "signature": "signal<string>()"
+      "signature": "signal('')"
     },
     {
       "id": "/editor/components/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#busy",
       "label": "Signal",
       "name": "busy",
-      "signature": "signal<boolean>()"
+      "signature": "signal(false)"
     },
     {
       "id": "/editor/components/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#plan",
-      "label": "Computed Property",
+      "label": "Computed Signal",
       "name": "plan",
       "signature": "computed(): ReturnType<typeof planHeightmapTerrain> | null"
     },
     {
       "id": "/editor/components/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#depth",
-      "label": "Computed Property",
+      "label": "Computed Signal",
       "name": "depth",
       "signature": "computed(): number"
     },
@@ -125,7 +125,7 @@
     },
     {
       "source": "/editor/components/heightmap-terrain-dialog/heightmap-terrain-dialog.ts",
-      "target": "/editor/scene/terrain-factory.md",
+      "target": "/editor/scene/terrain-factory.ts",
       "relation": "imports"
     }
   ],

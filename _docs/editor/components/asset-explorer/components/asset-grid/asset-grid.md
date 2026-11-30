@@ -1,26 +1,26 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| AssetGridComponent | [asset-grid](/editor/components/asset-explorer/components/asset-grid/asset-grid.md) |
+| AssetGridComponent | [src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts](/src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts) |
 
-This component is responsible for rendering a grid view of assets within the editor interface. Its primary function is to display a collection of assets, allowing users to interact with them via clicks or double-clicks, and providing context menu functionality for advanced operations. It manages the display state based on the currently active folder and the ID of any selected asset node.
+This component is responsible for rendering a grid view of assets, allowing users to browse and interact with collections of assets within the editor interface. It manages the display of assets based on a provided active folder and tracks which asset node is currently selected.
 
-Architecturally, `AssetGridComponent` serves as a presentation layer UI component. It consumes required inputs like `activeFolder` and optional inputs like `selectedNodeId` to drive its rendering logic. It communicates user interactionssuch as selection or context menu requestsupwards to parent components via its defined outputs, such as `itemClick` and `contextMenu`.
+Architecturally, `AssetGridComponent` functions as a primary UI component within the asset explorer subsystem. It consumes asset data via inputs (`activeFolder`, `selectedNodeId`) and emits events (`itemClick`, `itemDoubleClick`, `contextMenu`) to notify parent components of user interactions, integrating it into the broader editor state management flow.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| activeFolder | Input | Required input defining the root asset folder currently being displayed. |
-| selectedNodeId | Input | Optional input providing the unique ID of the asset node currently selected. |
-| itemClick | Output | Emitted when an asset item is clicked by the user, providing the selected `IAsset`. |
-| itemDoubleClick | Output | Emitted when an asset item is double-clicked by the user, providing the selected `IAsset`. |
-| contextMenu | Output | Emitted when the context menu is requested over an asset, providing the mouse event and the associated `IAsset`. |
-| icons | Property | A reference to the `AssetIcons` object used for rendering asset-specific icons. |
+| `activeFolder` | Input | Required input defining the folder whose assets are currently being displayed. |
+| `selectedNodeId` | Input | Optional input providing the ID of the asset node currently selected in the grid. |
+| `itemClick` | Output | Emitted when an asset item within the grid is clicked. |
+| `itemDoubleClick` | Output | Emitted when an asset item within the grid is double-clicked. |
+| `contextMenu` | Output | Emitted when a context menu is requested over an asset item, providing the event and asset node. |
+| `onDragStart` | Method | Handles the start of a drag operation on an asset, setting necessary data transfer payloads for dropping onto inspector fields. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component utilizes Angular's `input` and `output` mechanisms to reactively manage its state based on external data streams (`activeFolder`, `selectedNodeId`). It delegates the rendering of individual assets to its template, relying on the provided `icons` map for visual representation.
-- **Side Effects:** None. The component is purely declarative, handling UI events and emitting them without performing direct I/O or state mutation outside of its own component lifecycle.
-- **Error Handling:** None explicitly implemented; relies on Angular's change detection and input validation for required properties.
+- **Core Logic:** The component utilizes Angular's `input` and `output` mechanisms to manage data flow. The `onDragStart` method serializes asset information into the `dataTransfer` object, specifically using the constant `OMEGA_ASSET_DRAG_TYPE` to identify the asset being dragged.
+- **Side Effects:** The `onDragStart` method interacts with the browser's `DragEvent` API, which is an external browser environment interaction.
+- **Error Handling:** The `onDragStart` method includes a guard clause to immediately return if `event.dataTransfer` is missing or if the asset's type is 'folder', preventing invalid drag operations.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -28,4 +28,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `@angular/core`
-- **Internal:** [IAsset](/editor/interfaces/asset.interface.md), [AssetIcons](/editor/components/asset-explorer/components/asset-grid/asset-grid.md), [Icon](/src/app/components/icon/icon.md)
+- **Internal:** [IAsset](/src/editor/interfaces/asset.interface.md), [DraggedAsset](/src/editor/scene/texture-refs.md), [OMEGA_ASSET_DRAG_TYPE](/src/editor/scene/texture-refs.md), [AssetIcons](/src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts), [Icon](/src/app/components/icon/icon.md)

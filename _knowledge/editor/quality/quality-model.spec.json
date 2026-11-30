@@ -1,0 +1,178 @@
+{
+  "component": {
+    "name": "quality-model.spec",
+    "source_path": "/editor/quality/quality-model.spec.ts",
+    "doc_path": "/editor/quality/quality-model.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This script serves as the comprehensive unit and integration test suite for the quality modeling logic within the editor. It validates how various quality settings, like render scale and shadow map size, are defined, read, and applied across scene objects and editor settings. The tests verify preset mapping, state persistence via localStorage, and data migration between quality model versions."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/quality/quality-model.spec.ts#terrainScene",
+      "label": "Function",
+      "name": "terrainScene",
+      "signature": "function terrainScene(): { scene: Scene; terrains: TerrainBehaviour[]; grass: TerrainGrassBehaviour[]; trees: TerrainVegetationBehaviour[] }"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('quality-model', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('preview presets are shares of High, High itself only choices', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('reads one value for all terrains, mixed when they differ, and writes every one', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('tells which scene preset the values are', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('copying the preview multiplies the scene numbers and replaces its choices', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('migrates the old viewport quality, defaults left out', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('EditorSettings.preview', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('survives a reload, and settings from before load into it', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('reaches the engine host layer, never the scene', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('EngineQualityService', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "signature": "beforeEach(() => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#afterEach",
+      "label": "Function",
+      "name": "afterEach",
+      "signature": "afterEach(() => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('keeps the preview in this browser', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('copying to the scene changes the scene and clears the preview', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('Reset also brings back terrains made after the scene was opened', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('Reset brings the scene back to its values before the window changed them', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('Engine Quality window', () => { ... })"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('opens once', () => { ... })"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/omega-game-engine.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/editor/interfaces/editor-settings.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/editor/services/editor.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/editor/services/editor.settings.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/editor/services/engine-quality.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/editor/services/window.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/editor/components/engine-quality-window/engine-quality-window.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/quality-model.spec.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/core/testing",
+      "WebGL2RenderingContext"
+    ],
+    "has_side_effects": true
+  }
+}

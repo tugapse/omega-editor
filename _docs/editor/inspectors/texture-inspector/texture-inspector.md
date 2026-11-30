@@ -1,28 +1,26 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| TextureInspector | editor/inspectors/texture-inspector/texture-inspector |
+| **TextureInspector** | [src/editor/inspectors/texture-inspector/texture-inspector.ts](/src/editor/inspectors/texture-inspector/texture-inspector.ts) |
 
-This component is responsible for providing a dedicated inspection panel for `Texture` objects within the editor environment. It allows developers to view and modify the various parameters associated with a texture, such as filtering modes (`minFilter`, `magFilter`) and wrapping modes (`wrapS`, `wrapT`). It extends `ObjectInspector` to inherit base inspection functionality while specializing in texture-specific controls.
+This component is responsible for providing a detailed, interactive inspection panel specifically for `Texture` assets within the editor environment. It allows users to view, modify, and manage various properties of a selected texture, such as filtering modes, wrapping modes, and texture parameters, through a structured UI.
 
-Architecturally, `TextureInspector` functions as a specialized UI component within the editor's inspection system. It relies on `ObjectInspector` for general object handling and utilizes `InpectorTogglePanel`, `DefaultInspector`, and `EnumInspector` to render the specific controls for texture properties. It interacts with the `editorService` to trigger canvas resizing upon parameter changes.
+It functions as a specialized UI component within the editor's inspection system. It extends [ObjectInspector](/src/editor/inspectors/object-inspector/object-inspector.md) and utilizes various specialized inspectors like [DefaultInspector](/src/editor/inspectors/default-inspector/default-inspector.md) and [EnumInspector](/src/editor/inspectors/enum-inspector/enum-inspector.md) to handle different data types presented by the texture object.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| TextureInspector | Class | Extends ObjectInspector to manage and display texture properties. |
+| `TextureInspector` | Class | Extends ObjectInspector. Manages the display and modification of texture properties. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes by setting up enumerations for texture modes (`TextureFilterMode`, `TextureWrapMode`) and defining properties that should be denied direct editing. The `onDefaultChanged` method updates the texture property when a standard value changes, triggering a texture rebuild if an enum property is modified. The `onTextureEnumChange` method handles changes to filter or wrap modes by calling specific setter methods on the texture object and then requesting a canvas resize.
-
-- **Side Effects:** Mutates the state of the selected `Texture` object via its setters (`setMagFilter`, `setMinFilter`, etc.). It also calls `this.editorService.requestCanvasResize()`, which implies interaction with a global editor service state.
-
-- **Error Handling:** The `onDefaultChanged` method includes a guard clause (`if ($event instanceof Event) return;`) to prevent processing non-data events.
+- **Core Logic:** The component initializes by setting up internal mappings for texture enums (`TextureFilterMode`, `TextureWrapMode`). It exposes `texture` and `previewUrl` getters to access the underlying texture data and its preview URL, respectively. The `onDefaultChanged` method handles general property updates, triggering a texture rebuild if an enum property is modified. The `onTextureEnumChange` method specifically handles changes to filter or wrap modes, applying the new values and subsequently requesting a canvas resize via `editorService.requestCanvasResize()`.
+- **Side Effects:** Mutates the state of the selected `Texture` object via methods like `texture.setMagFilter()`, `texture.setMinFilter()`, etc. It also calls `this.editorService.requestCanvasResize()`, which implies interaction with a global editor service state.
+- **Error Handling:** The `onDefaultChanged` method includes a guard clause to ignore events that are instances of `Event`.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** [InpectorTogglePanel](/editor/inspectors/texture-inspector/inpector-toggle-panel.md) [ObjectInspector](/editor/inspectors/object-inspector/object-inspector.md) [DefaultInspector](/editor/inspectors/default-inspector/default-inspector.md) [EnumInspector](/editor/inspectors/enum-inspector/enum-inspector.md) [DropdownItem](/src/app/components/dropdown/dropdown.md)
+- **Standard/External:** `@angular/core`, `omega-game-engine`
+- **Internal:** [EditorResourceLoader](/src/editor/services/editor-resource-loader.service.md), [InpectorTogglePanel](/src/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.md), [ObjectInspector](/src/editor/inspectors/object-inspector/object-inspector.md), [DefaultInspector](/src/editor/inspectors/default-inspector/default-inspector.md), [EnumInspector](/src/editor/inspectors/enum-inspector/enum-inspector.md), [DropdownItem](/src/app/components/dropdown/dropdown.md)

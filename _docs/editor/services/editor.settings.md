@@ -1,31 +1,30 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| EditorSettingsService | editor/services/editor.settings |
+| EditorSettingsService | [src/editor/services/editor.settings.ts](/src/editor/services/editor.settings.ts) |
 
-This service is responsible for managing the application's editor settings, ensuring that user preferences are persisted across sessions. Its primary responsibility is to provide a centralized, observable source of truth for these settings, allowing other parts of the application to react immediately when a change occurs.
+This component is responsible for managing the application's persistent editor settings. Its primary responsibility is to provide a centralized, reactive mechanism for accessing, modifying, and persisting these settings across the application lifecycle. It abstracts the storage mechanism, ensuring settings can be loaded upon initialization and saved whenever changes are applied.
 
-Architecturally, this component functions as a state management service. It acts as a bridge between the in-memory state (`_settings`) and persistent storage (`localStorage`), exposing the current state via a `BehaviorSubject` (`onSettingsChanged`) for reactive consumption throughout the application, while relying on the `EditorSettings` interface for data structure integrity.
+This service acts as a centralized state management utility within the application architecture. It utilizes `localStorage` for persistence, making it a critical piece of the application's configuration layer. It exposes its state via a `BehaviorSubject`, allowing other components, such as the UI layer, to react automatically to any changes made to the settings managed by [EditorSettings](/editor/interfaces/editor-settings.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| EditorSettingsService | Class | Manages loading, saving, and providing access to application editor settings. |
-| settings | Getter | Returns the current instance of `EditorSettings`. |
-| onSettingsChanged | BehaviorSubject | An observable stream that emits the current `EditorSettings` whenever they change. |
-| saveSettings | Method | Persists the current state of `_settings` to `localStorage`. |
+| `EditorSettingsService` | Class | Manages the lifecycle, persistence, and reactivity of editor settings. |
+| `settings` | Getter | Returns the current instance of the `EditorSettings` object. |
+| `onSettingsChanged` | BehaviorSubject | A reactive stream that emits the current `EditorSettings` whenever they are updated. |
+| `apply()` | Method | Persists the current settings to local storage and notifies all subscribers of the change. |
+| `saveSettings()` | Method | Serializes the current settings object and writes it to `localStorage` using the configured storage key. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The service initializes by attempting to retrieve settings from `localStorage` using a predefined key. If data exists, it deserializes it into the internal `_settings` object. If not, it initializes with default settings and immediately saves them. The `onSettingsChanged` subject is initialized with the loaded or default settings. Changes are propagated by calling `saveSettings()` after modification.
-
-- **Side Effects:** Reads from and writes to the browser's `localStorage` (external/global state mutation).
-
-- **Error Handling:** No explicit error handling is shown for `JSON.parse` or `localStorage` operations, relying on standard JavaScript behavior for potential parsing failures.
+- **Core Logic:** The service initializes by attempting to retrieve settings from `localStorage` using `storageKey`. If data exists, it parses and deserializes it into the internal `_settings` object. If not, it defaults to a new `EditorSettings` instance and immediately saves it. The `apply()` method triggers both saving and notifying subscribers.
+- **Side Effects:** Reads from and writes to the browser's `localStorage` API.
+- **Error Handling:** Implements a fallback mechanism by initializing with default settings if `localStorage.getItem(this.storageKey)` returns null.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
-No environment variables or external configurations required.
+- None
 
 **Module Dependencies:**
 - **Standard/External:** `rxjs`
-- **Internal:** [editor-settings](/editor/interfaces/editor-settings.md)
+- **Internal:** [EditorSettings](/editor/interfaces/editor-settings.md)

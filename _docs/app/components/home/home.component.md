@@ -1,30 +1,30 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| HomeComponent | /app/components/home/home.component.md |
+| **HomeComponent** | [app/components/home/home.component.ts](/app/components/home/home.component.ts) |
 
-This component serves as the main landing page for the application, responsible for managing the overall project lifecycle view. Its primary responsibility is to display a list of available projects, allow users to select an existing project to begin editing, and provide functionality to create entirely new projects. It acts as the central hub for project navigation and state management before the user enters the detailed editor view.
+This component serves as the primary landing page for the application, responsible for displaying a list of existing projects and providing functionality to create new ones. Its core responsibility is managing the state related to project selection, viewing details, and initiating project creation workflows.
 
-Architecturally, `HomeComponent` functions as a high-level UI controller. It orchestrates interactions with the `ProjectService` to fetch and manipulate project data, and it integrates several specialized UI components such as [BackgroundVisualizationComponent](/app/components/background-visualization/background-visualization.md), [UserBarComponent](/app/components/user-bar/user-bar.md), and [SceneList](/app/components/scene-list/scene-list.md). It manages the state of the currently selected project, which dictates the context for the rest of the application.
+Architecturally, `HomeComponent` acts as a high-level UI controller. It orchestrates interactions between various services, such as [ProjectService](/api/services/project.service.md) for data fetching and [EditorService](/editor/services/editor.service.md) for managing the active editor state. It integrates several child components like [BackgroundVisualizationComponent](/app/components/background-visualization/background-visualization.component.md) and [UserBarComponent](/app/components/user-bar/user-bar.component.md) to form the complete application shell.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `selectProject(project: ProjectResponse)` | Method | Sets the `selectedProject` state to the provided `ProjectResponse` object, preparing the application for editing that specific project. |
-| `openNewProjectModal()` | Method | Triggers the UI state change to open the modal dialog for creating a new project. |
-| `closeModal()` | Method | Resets the modal state and clears the input field for new project names. |
-| `createProject()` | Method | Validates the `newProjectName` and calls the `ProjectService` to persist a new project via API. |
-| `handleProjectUpdate(updatedProjectData: ProjectResponse)` | Method | Submits updates for an existing project to the backend via `ProjectService` and synchronizes the local state upon success. |
+| `selectProject(project: ProjectResponse)` | Method | Sets the currently selected project instance, often triggering editor initialization via `editorService.gameEngine`. |
+| `openNewProjectModal()` | Method | Opens the modal interface for creating a new project and fetches available project templates via [ProjectService](/api/services/project.service.md). |
+| `closeModal()` | Method | Resets the state of the new project creation modal. |
+| `createProject()` | Method | Validates input and calls [ProjectService](/api/services/project.service.md) to create a new project based on provided name and template. |
+| `handleProjectUpdate(updatedProjectData: ProjectResponse)` | Method | Submits updates for an existing project via [ProjectService](/api/services/project.service.md) and synchronizes the local state upon success. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes by loading all available projects via `loadProjects()`. It uses the route parameters to determine if a project should be pre-selected upon loading. Project creation involves validating input and calling the service. Updates are handled by optimistic local state management followed by a network call to persist changes.
-- **Side Effects:** Interacts heavily with the network via `ProjectService` for listing, creating, and updating projects. It also mutates the internal state (`projects`, `selectedProject`, `isModalOpen`) and interacts with `LoadingService` to manage UI feedback during asynchronous operations.
-- **Error Handling:** Catches errors during project loading, creation, and updating, logging them to the console. For creation, it prevents execution if the name is empty.
+- **Core Logic:** The component initializes by loading all available projects via `loadProjects()`. It uses `ActivatedRoute` to determine if a specific project ID is present in the URL and sets `selectedProject` accordingly. Project creation involves constructing a `CreateProjectRequest` payload and subscribing to the service call. Updates are handled by finding the project index and replacing the object in the local `projects` array if the update is successful.
+- **Side Effects:** The code interacts heavily with the network via `ProjectService` methods (`listProjects`, `listTemplates`, `createProject`, `updateProject`). It also interacts with external state managed by `LoadingService` (showing/hiding loading indicators) and `EditorService`.
+- **Error Handling:** Network errors during project loading, creation, and updating are caught. Errors during creation are captured and stored in `createError`, while other errors are logged to the console.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** [ProjectService](/app/api/services/project.service.md), [LoadingService](/src/app/services/loading.service.md), [EditorService](/editor/services/editor.service.md), [ActivatedRoute](/angular/router.md)
+- **Standard/External:** `@angular/core`, `@angular/forms`, `@angular/router`
+- **Internal:** [ProjectService](/api/services/project.service.md), [LoadingService](/src/app/services/loading.service.md), [EditorService](/editor/services/editor.service.md), [BackgroundVisualizationComponent](/app/components/background-visualization/background-visualization.component.md), [UserBarComponent](/app/components/user-bar/user-bar.component.md), [ProjectDetails](/app/components/project-details/project-details.md), [SceneList](/app/components/scene-list/scene-list.md), [DashboardWelcome](/app/components/dashboard-welcome/dashboard-welcome.md), [Icon](/app/components/icon/icon.md)

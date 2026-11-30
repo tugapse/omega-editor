@@ -1,0 +1,56 @@
+{
+  "component": {
+    "name": "EngineStatsComponent",
+    "source_path": "/editor/components/engine-stats/engine-stats.ts",
+    "doc_path": "/editor/components/engine-stats/engine-stats.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "EngineStatsComponent is an Angular UI component designed to display real-time performance metrics of the editor, such as FPS, frame times, and GPU usage. It receives performance data via the EngineStats interface input and emits a closeRequested event to manage its visibility. It utilizes OnPush change detection for optimized rendering based on input reference changes."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#EngineStats",
+      "label": "Interface",
+      "name": "EngineStats",
+      "signature": "fps: number; frameTimeMs: number; updateTimeMs: number; renderTimeMs: number; editorTimeMs: number; gpuTimeMs: number | null; browserTimeMs: number; scene?: SceneStats;"
+    },
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#EngineStatsComponent",
+      "label": "Class",
+      "name": "EngineStatsComponent",
+      "signature": "class EngineStatsComponent { @Input() stats: EngineStats | null; @Output() closeRequested = new EventEmitter<void>(); readonly compact = compactCount; }"
+    },
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#compactCount",
+      "label": "Function",
+      "name": "compactCount",
+      "signature": "compactCount()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/engine-stats/engine-stats.ts",
+      "target": "/editor/scene/scene-stats.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/engine-stats/engine-stats.ts",
+      "target": "/editor/directives/moveable.directive.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/engine-stats/engine-stats.ts",
+      "target": "/src/app/components/icon/icon.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common"
+    ],
+    "has_side_effects": true
+  }
+}

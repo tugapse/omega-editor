@@ -3,10 +3,10 @@
     "name": "NewTerrainDialog",
     "source_path": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts",
     "doc_path": "/editor/components/new-terrain-dialog/new-terrain-dialog.json",
-    "type": "controller"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "NewTerrainDialog is a presentation layer controller responsible for managing the UI state of a terrain generation configuration dialog. It exposes signals for current options, available sizes, and dimensions, allowing users to configure parameters like chunk size and resolution. It orchestrates the terrain creation process by interacting with TerrainDialogService to request initial options and respond with the final, clamped configuration."
+    "semantic_summary": "NewTerrainDialog presents a UI dialog for configuring new flat terrain parameters, managing state like chunk size, resolution, and dimensions. It acts as a presentation layer, utilizing TerrainDialogService to handle dialog flow requests and responses. Core logic involves deriving complex properties such as total width, depth, and terrain 'heaviness' from user-configured options. Input validation is enforced via clamping functions before state updates."
   },
   "graph_nodes": [
     {
@@ -17,75 +17,69 @@
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#open",
-      "label": "Variable",
+      "label": "Computed Signal",
       "name": "open",
       "signature": "computed(): boolean"
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#options",
-      "label": "Variable",
+      "label": "Signal",
       "name": "options",
       "signature": "signal<NewTerrainOptions>"
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#chunkSizes",
-      "label": "Variable",
+      "label": "Readonly",
       "name": "chunkSizes",
-      "signature": "readonly Array"
+      "signature": "readonly Array<number>"
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#resolutions",
-      "label": "Variable",
+      "label": "Readonly",
       "name": "resolutions",
-      "signature": "readonly Array"
+      "signature": "readonly Array<number>"
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#maxSide",
-      "label": "Variable",
+      "label": "Readonly",
       "name": "maxSide",
       "signature": "readonly number"
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#maxChunks",
-      "label": "Variable",
+      "label": "Readonly",
       "name": "maxChunks",
       "signature": "readonly number"
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#width",
-      "label": "Variable",
+      "label": "Computed Signal",
       "name": "width",
       "signature": "computed(): number"
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#depth",
-      "label": "Variable",
+      "label": "Computed Signal",
       "name": "depth",
       "signature": "computed(): number"
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#count",
-      "label": "Variable",
+      "label": "Computed Signal",
       "name": "count",
       "signature": "computed(): number"
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#spacing",
-      "label": "Variable",
+      "label": "Computed Signal",
       "name": "spacing",
       "signature": "computed(): number"
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#heavy",
-      "label": "Variable",
+      "label": "Computed Signal",
       "name": "heavy",
       "signature": "computed(): boolean"
-    },
-    {
-      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#constructor",
-      "label": "Method",
-      "name": "constructor",
-      "signature": "constructor()"
     },
     {
       "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#set",
@@ -133,13 +127,13 @@
   "graph_edges": [
     {
       "source": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts",
-      "target": "/editor/services/terrain-dialog.service.md",
-      "relation": "depends_on"
+      "target": "/src/editor/scene/terrain-factory.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts",
-      "target": "/editor/scene/terrain-factory.md",
-      "relation": "depends_on"
+      "target": "/src/editor/services/terrain-dialog.service.ts",
+      "relation": "imports"
     }
   ],
   "metadata": {

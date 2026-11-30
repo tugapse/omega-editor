@@ -1,32 +1,32 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| AssetsExplorerService | [editor/components/asset-explorer/assets-explorer.service](/editor/components/asset-explorer/assets-explorer.service.md) |
+| **AssetsExplorerService** | [src/editor/components/asset-explorer/assets-explorer.service.ts](/src/editor/components/asset-explorer/assets-explorer.service.ts) |
 
-This service is responsible for managing the entire asset browsing experience within the editor. Its primary responsibility is to fetch, structure, and maintain the state of all project assets, presenting them in a navigable tree structure that users can interact with. It handles the logic for creating, renaming, and deleting assets based on user actions.
+This service is responsible for managing the entire state and interaction logic of the Asset Explorer component within the editor. Its primary responsibility is to load, structure, manipulate, and provide access to project assets, transforming raw API responses into a navigable, tree-like data structure that the UI can render.
 
-Architecturally, this service acts as a centralized state manager and API client for asset operations. It consumes data from the [AssetService](/app/api/services/asset.service.md) and interacts with the [EditorStateService](/editor/components/asset-explorer/editor-state.service.md) to synchronize selections and folder activations across the application.
+It acts as a central state management layer for asset browsing, coordinating between the low-level data fetching provided by [AssetService](/app/api/services/asset.service.md) and the application's global state managed by [EditorStateService](/src/editor/components/asset-explorer/editor-state.service.md). It encapsulates all business logic related to asset creation, selection, renaming, and deletion.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| loadProjectAssets | Method | Fetches all assets for a given project ID and builds the internal asset tree structure. |
-| selectNode | Method | Handles user selection on an asset node, either toggling expansion for folders or setting the selected asset for files. |
-| activateFolder | Method | Sets a specific folder or project as the currently active context for asset operations. |
-| toggleExpand | Method | Toggles the expanded/collapsed state of a given asset node. |
-| createAsset | Method | Creates a new asset (file or folder) based on a specified action type and name, uploading it via the API. |
-| renameAsset | Method | Updates the virtual path (name) of an existing asset within the project. |
-| deleteAsset | Method | Removes an asset from the project, updating the local state upon successful deletion. |
+| `loadProjectAssets(projectId: string, projectName: string = 'Project Root')` | Method | Fetches all assets for a given project ID, builds the asset tree, and updates the service state. |
+| `selectNode(node: IAsset)` | Method | Handles user selection on a node. If it's a file, it sets the selected asset; if it's a folder/project, it toggles expansion. |
+| `activateFolder(node: IAsset)` | Method | Sets a specific folder or project as the currently active context within the explorer. |
+| `toggleExpand(node: IAsset)` | Method | Toggles the expanded/collapsed state of a given node by updating the internal `expandedNodes` set. |
+| `createAsset(projectId: string, actionType: string, name: string)` | Method | Creates a new asset based on a specified action type (e.g., 'scene', 'code'). It generates appropriate content and uploads it via [AssetService](/app/api/services/asset.service.md). |
+| `renameAsset(projectId: string, node: IAsset, newName: string)` | Method | Renames an existing asset by calculating the new virtual path and calling the update method on [AssetService](/app/api/services/asset.service.md). |
+| `deleteAsset(projectId: string, node: IAsset)` | Method | Deletes an asset by ID via [AssetService](/app/api/services/asset.service.md) and updates the local state accordingly. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The service maintains state using Angular Signals (`treeData`, `selectedNodeId`, `expandedNodes`, `activeFolder`). Asset tree construction (`buildAssetTree`) recursively maps flat asset responses into a hierarchical structure based on `virtualPath`. Asset creation (`createAsset`) uses a switch statement to determine file content, MIME type, and extension based on the requested action type.
-- **Side Effects:** Interacts heavily with the network via `AssetService` methods (`listAssets`, `uploadAsset`, `updateAsset`, `deleteAsset`). It also mutates the external state managed by `EditorStateService`.
-- **Error Handling:** `createAsset` returns `null` if the action type is unknown or if the action is 'folder' (which requires backend support). `deleteAsset` handles state cleanup if the deleted node was the active folder or the currently selected asset.
+- **Core Logic:** The service maintains several reactive state signals (`treeData`, `selectedNodeId`, `expandedNodes`, `activeFolder`) to drive UI updates. The `buildAssetTree` method recursively processes a flat list of assets from the API response, constructing a hierarchical tree structure based on `virtualPath`. Asset creation logic uses a `switch` statement to determine file content, MIME type, and extension based on the `actionType`.
+- **Side Effects:** The code interacts with the network via calls to [AssetService](/app/api/services/asset.service.md) for loading, uploading, updating, and deleting assets. It also mutates external state via [EditorStateService](/src/editor/components/asset-explorer/editor-state.service.md) when an asset is selected.
+- **Error Handling:** The `createAsset` method handles unknown `actionType` values by logging a warning and returning `null`. The `deleteAsset` method includes logic to clear the selected asset or reset the active folder if the deleted node was the current selection or active context.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `rxjs`
-- **Internal:** [AssetService](/app/api/services/asset.service.md), [EditorStateService](/editor/components/asset-explorer/editor-state.service.md)
+- **Standard/External:** `rxjs`, `@angular/core`
+- **Internal:** [IAsset](/src/editor/components/asset-explorer/interfaces/asset.interface.md), [AssetService](/app/api/services/asset.service.md), [EditorStateService](/src/editor/components/asset-explorer/editor-state.service.md), [AssetResponse](/app/api/models/omega-api.models.md)

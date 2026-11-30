@@ -1,0 +1,56 @@
+{
+  "component": {
+    "name": "AddBehaviourMenuComponent",
+    "source_path": "/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts",
+    "doc_path": "/editor/components/add-scene-entity-menu/add-scene-entity-menu.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "AddBehaviourMenuComponent is a specialized UI component designed to present and filter a list of available behaviors within the editor. It extends SearchableMenuComponent and manages the display of ClassMetadata objects. Its core functionality involves filtering the input 'behaviours' array based on a user-provided search query against the metadata's name, description, or type. It emits the selected ClassMetadata via the 'behaviourSelected' output event."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts#AddBehaviourMenuComponent",
+      "label": "Class",
+      "name": "AddBehaviourMenuComponent",
+      "signature": "extends SearchableMenuComponent"
+    },
+    {
+      "id": "/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts#behaviours",
+      "label": "Input",
+      "name": "behaviours",
+      "signature": "ClassMetadata[]"
+    },
+    {
+      "id": "/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts#behaviourSelected",
+      "label": "Output",
+      "name": "behaviourSelected",
+      "signature": "EventEmitter<ClassMetadata>"
+    },
+    {
+      "id": "/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts#filteredBehaviours",
+      "label": "Getter",
+      "name": "filteredBehaviours",
+      "signature": "ClassMetadata[]"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts",
+      "target": "/src/editor/components/searchable-menu/searchable-menu.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts",
+      "target": "/src/omega-game-engine/class-metadata.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

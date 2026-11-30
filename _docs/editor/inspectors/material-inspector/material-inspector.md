@@ -1,29 +1,31 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| MaterialInspector | editor/inspectors/material-inspector/material-inspector.md |
+| MaterialInspector | [src/editor/inspectors/material-inspector/material-inspector.ts](/src/editor/inspectors/material-inspector/material-inspector.ts) |
 
-This component is responsible for providing a dedicated inspector panel for editing the properties of a `ColorMaterial` instance within the editor environment. It extends `ObjectInspector` to specialize its behavior, allowing users to view and modify material parameters like color, texture assignments, and numerical ranges specific to materials.
+This component is responsible for providing a detailed, interactive inspection panel specifically for `ColorMaterial` assets within the editor environment. It manages the display of material properties, allowing users to view and modify parameters like color, numbers, and texture assignments associated with a material instance.
 
-Architecturally, `MaterialInspector` functions as a specialized UI component within the editor's inspection system. It consumes a `ColorMaterial` object via its `@Input()` setter, which triggers the loading of relevant properties. It integrates with the broader inspection framework by utilizing `ObjectInspector` for property management and relies on `TextureInspector` for handling texture-specific inputs.
+It functions as a specialized UI component within the editor's inspection system, extending the base functionality of [ObjectInspector](/src/editor/inspectors/object-inspector/object-inspector.md). It integrates various specialized inspectors, such as [TextureInspector](/src/editor/inspectors/texture-inspector/texture-inspector.md), to handle complex asset types like textures correctly.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `material` | Setter | Sets the `ColorMaterial` object to be inspected. This triggers property loading and updates the internal state. |
+| `MaterialInspector` | Class | Extends ObjectInspector. Manages the display and modification of a `ColorMaterial` instance. |
+| `material` | Input | Setter for the `material` property. Updates the internal state and triggers property loading when a new `ColorMaterial` is assigned. |
+| `textureKeys` | Property | An array holding the keys corresponding to texture properties found in the material. |
+| `textureOf` | Method | Retrieves the `Texture` object associated with a given texture key from the material. |
+| `onTextureSelected` | Method | Handles the selection of a texture for a specific material slot, acquiring the resource handle and updating the material state. |
+| `onDefaultChanged` | Method | Updates a primitive property (color, number, boolean) of the material based on input from a property view. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** When the `material` input is set, the component updates its internal state (`_material` and `_selectedObject`) and calls `loadProperties()`. This method iterates over the material's properties, filters them based on validity, and separates them into texture-based and general properties before populating the internal property list (`_properties`). The `onDefaultChanged` method handles updates by directly assigning the new value to the corresponding key in the `_material` object.
-
-- **Side Effects:** None.
-
-- **Error Handling:** The `loadProperties` method includes a check (`if (!this._selectedObject?.property)`) to gracefully handle cases where no property is available, setting `this._properties` to an empty array and returning early.
+- **Core Logic:** The component initializes by setting the `_selectedObject` to represent the material. The `loadProperties` method dynamically inspects the `ColorMaterial` object, filtering properties to determine which ones are valid for display. It specifically gathers texture keys by checking both the material's saved JSON structure and the properties identified as 'texture' types. Texture assignment is managed via a static `WeakMap` (`held`) to track and release previously acquired `ResourceHandle`s.
+- **Side Effects:** Interacts with the `Resources` service to acquire and release texture resources, which involves asynchronous operations. It also calls `this.updateScene()` upon texture selection, implying interaction with the scene graph.
+- **Error Handling:** Catches errors during texture loading (`onTextureSelected`) and logs them to the console using `console.error`.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-
-- **Internal:** [DefaultInspector](/editor/inspectors/default-inspector/default-inspector.md) [InpectorTogglePanel](/editor/components/inpector-toggle-panel/inpector-toggle-panel.md) [ObjectInspector](/editor/inspectors/object-inspector/object-inspector.md) [TextureInspector](/editor/inspectors/texture-inspector/texture-inspector.md)
+- **Standard/External:** `@angular/core`, `omega-game-engine`
+- **Internal:** [InpectorTogglePanel](/src/editor/components/inpector-toggle-panel/inpector-toggle-panel.md), [DefaultInspector](/src/editor/inspectors/default-inspector/default-inspector.md), [ObjectInspector](/src/editor/inspectors/object-inspector/object-inspector.md), [TextureInspector](/src/editor/inspectors/texture-inspector/texture-inspector.md), [TextureSlot](/src/editor/texture-slot/texture-slot.md), `@editor/scene/texture-refs`

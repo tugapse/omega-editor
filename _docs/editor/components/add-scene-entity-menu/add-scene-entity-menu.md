@@ -1,27 +1,28 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| AddBehaviourMenuComponent | editor/components/add-scene-entity-menu/add-scene-entity-menu |
+| AddBehaviourMenuComponent | [src/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts](/src/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts) |
 
-This component is responsible for presenting a searchable, interactive menu of available behaviors that can be added to a scene entity. It encapsulates the logic for filtering a list of `ClassMetadata` based on user input, allowing developers to quickly locate and select the desired behavior from a potentially large catalog.
+This component is responsible for presenting a searchable, selectable menu of available behaviors to the user within the editor environment. Its primary function is to filter and display `ClassMetadata` objects based on user input, allowing the user to select a specific behavior to be added to a scene entity.
 
-Architecturally, this component functions as a specialized UI component within the editor's entity management system. It extends [SearchableMenuComponent](/editor/components/searchable-menu/searchable-menu.md) to inherit core menu functionality, while specifically managing and emitting events related to `ClassMetadata` objects, thereby integrating the behavior selection process into the broader editor workflow.
+Architecturally, this component acts as a specialized UI component that extends [SearchableMenuComponent](/src/editor/components/searchable-menu/searchable-menu.md). It consumes an array of available behaviors via the `@Input() behaviours` and emits the selected behavior using the `@Output() behaviourSelected` event, integrating the selection process into the broader editor workflow.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| behaviours | Input | An array of `ClassMetadata` objects representing all available behaviors to be displayed in the menu. |
-| behaviourSelected | Output | An event emitter that fires when a user selects a `ClassMetadata` object from the menu. |
+| `behaviours` | Input | An array of `ClassMetadata` objects representing all available behaviors to be displayed in the menu. |
+| `behaviourSelected` | Output | An event emitter that fires when a user selects a `ClassMetadata` object from the menu. |
+| `filteredBehaviours` | Getter | Returns a subset of `behaviours` filtered based on the component's internal `searchQuery`, matching the query against the name, description, or type of the metadata. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component implements a getter, `filteredBehaviours`, which dynamically filters the input `behaviours` array. Filtering occurs based on whether the search query matches the behavior's name, description, or type (case-insensitive).
-- **Side Effects:** None. The component is purely declarative and reactive, managing state changes via inputs and emitting events via outputs.
-- **Error Handling:** No explicit error handling is implemented; filtering relies on the optional nature of `b.description!`.
+- **Core Logic:** The component implements a filtering mechanism (`filteredBehaviours`) that dynamically narrows down the list of `behaviours`. Filtering is case-insensitive and checks if the `searchQuery` is contained within the behavior's name, description (if present), or type.
+- **Side Effects:** None.
+- **Error Handling:** None.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** [SearchableMenuComponent](/editor/components/searchable-menu/searchable-menu.md)
+- **Standard/External:** `@angular/core`
+- **Internal:** [omega-game-engine](/src/omega-game-engine/class-metadata.md), [SearchableMenuComponent](/src/editor/components/searchable-menu/searchable-menu.md)

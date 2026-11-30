@@ -6,7 +6,7 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as a comprehensive unit test suite validating the terrain generation and editing logic. It rigorously tests functions like relief parsing, preset application, relief value formatting, and preview generation. The tests verify the structural integrity of terrain data and the geometric accuracy of brush sizing and cell identification via raycasting."
+    "semantic_summary": "This script serves as a comprehensive unit and integration test suite for the terrain-generator module. It validates core logic including relief parameter handling, terrain preset application, biome management (adding, removing, ordering), and visual preview generation. It ensures that functions like freeCells and freeCellOnRay behave deterministically across various terrain grid scenarios."
   },
   "graph_nodes": [
     {
@@ -43,6 +43,24 @@
       "id": "/editor/scene/terrain-generator.spec.ts#it",
       "label": "Function",
       "name": "it",
+      "signature": "it('edits biomes keeping their edges in order and the last one at the top', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('toggles a biome\\'s layers, back to \\\"all\\\" when every one is on', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('tints the preview by biome', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
       "signature": "it('draws an opaque preview spanning the relief\\'s heights', () => {})"
     },
     {
@@ -61,12 +79,17 @@
   "graph_edges": [
     {
       "source": "/editor/scene/terrain-generator.spec.ts",
-      "target": "/src/editor/scene/terrain-generator.ts",
+      "target": "/omega-game-engine.md",
       "relation": "imports"
     },
     {
       "source": "/editor/scene/terrain-generator.spec.ts",
-      "target": "/src/editor/behaviours/scene-editor/terrain-edit.behaviour.ts",
+      "target": "/editor/behaviours/scene-editor/terrain-edit.behaviour.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-generator.spec.ts",
+      "target": "/./terrain-generator.md",
       "relation": "imports"
     }
   ],

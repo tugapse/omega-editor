@@ -1,20 +1,21 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| LoadingOverlayComponent | app/components/loading/loading.component |
+| **LoadingOverlayComponent** | [app/components/loading/loading.component.ts](/app/components/loading/loading.component.ts) |
 
-This component is responsible for displaying a visual overlay to the user while asynchronous operations, such as loading the workspace environment, are in progress. Its primary function is to provide immediate feedback to the user, preventing interaction with the application until the necessary resources are ready.
+This component is responsible for displaying a visual overlay to the user while the application is in a loading state. It provides a standardized mechanism for showing progress indicators or status messages during asynchronous operations, ensuring the user interface remains responsive and informed.
 
-Architecturally, this serves as a presentation layer UI component. It consumes required and optional input signals (`visible` and `message`) to control its rendering state and display the appropriate status text, fitting into the application's general UI component structure.
+It functions as a dedicated UI component within the application's presentation layer. It consumes input signals to control its visibility and customize the displayed message, fitting into the general UI component architecture alongside other visual elements like [Component Name](/path/to/other/component.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| LoadingOverlayComponent | Class | A standalone component that displays a loading indicator. It requires a boolean `visible` input to control its display and accepts an optional string `message` for custom text. |
+| `visible()` | Input Signal | A required boolean signal that dictates whether the loading overlay should be displayed. |
+| `message()` | Input Signal | An optional string signal that provides the specific message to be displayed to the user during loading. Defaults to 'Loading Workspace Environment...'. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component's logic is entirely driven by its input signals. It renders based on the `visible` input being true and displays the content provided by the `message` input.
-- **Side Effects:** None.
+- **Core Logic:** The component utilizes Angular's `input` signals to receive configuration data (`visible` and `message`) from its parent component. It is configured to use Eager Change Detection, meaning its inputs are checked immediately upon instantiation.
+- **Side Effects:** None. The component is purely declarative, rendering based on its input properties.
 - **Error Handling:** None.
 
 ## 4. Dependencies & Configuration
@@ -22,6 +23,5 @@ Architecturally, this serves as a presentation layer UI component. It consumes r
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-
-- **Internal:** [CommonModule](/angular/common.md)
+- **Standard/External:** `@angular/core`
+- **Internal:** None

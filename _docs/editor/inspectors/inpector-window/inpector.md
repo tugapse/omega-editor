@@ -1,29 +1,27 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| EditorInpector | editor/inspectors/inpector-window/inpector |
+| **EditorInpector** | [editor/inspectors/inpector-window/inpector.ts](/editor/inspectors/inpector-window/inpector.ts) |
 
-This component is responsible for displaying and managing the inspection panel for a selected entity within the editor environment. Its primary role is to provide a dedicated UI surface where users can view, modify, and interact with the properties of a specific `SceneEntity`. It acts as the primary view layer for entity data inspection.
+This component is responsible for rendering and managing the Inspector window within the editor environment. It provides the UI mechanism for displaying properties and data related to a selected `SceneEntity`. Its primary function is to control the window's presentation—either as a fixed docked panel or as a movable, floating window—based on user configuration.
 
-Architecturally, `EditorInpector` functions as a presentation component within the editor's UI layer. It consumes the `targetEntity` via an `@Input()` and utilizes `EditorService` to manage state changes, such as notifying the system when the inspector window is closed or when the scene state is updated. It integrates several sub-components like [InspectorHeader](/editor/inspectors/inpector-window/inspector-header.md) and [EntityInspector](/editor/inspectors/entity-inspector/entity-inspector.md) to fulfill its display responsibilities.
+Architecturally, `EditorInpector` acts as a presentation layer component that consumes state from `EditorService` and `EditorSettingsService`. It utilizes `EntityInspector` to handle the actual entity inspection logic and relies on `MovableDirective` to enable floating window manipulation, fitting into the UI component hierarchy of the editor.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| EditorInpector | Class | Manages the display and interaction logic for inspecting a target SceneEntity. |
-| targetEntity | Input | The `SceneEntity` instance that this inspector component should display properties for. |
+| `EditorInpector` | Class | Manages the Inspector window state. Accepts `targetEntity` (the entity to inspect) and `floating` (boolean to determine window mode) via `@Input()`. |
+| `toggleFloating()` | Method | Toggles the `inspectorFloating` setting within the workspace configuration, updating the UI state and triggering a canvas resize. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes with an empty list of properties to show (`objectsToshow`). It manages the internal state of the currently inspected entity (`entity`). The `onClose` method is the primary state transition handler, which clears the internal entity reference and notifies the `EditorService` about the closure, triggering canvas resize and scene state updates.
-
-- **Side Effects:** Mutates external/global state by emitting events via `EditorService` (`onEditorSaveStateRequest`, `onSceneUpdated`) and calling `requestCanvasResize`.
-
-- **Error Handling:** No explicit error handling mechanisms are implemented in the provided code snippet.
+- **Core Logic:** The component calculates initial floating window positions (`floatX`, `floatY`) based on predefined constants. The `toggleFloating` method modifies the `workspace.inspectorFloating` flag in the settings service, ensuring that if it switches to docked mode, the right panel is explicitly shown.
+- **Side Effects:** The code mutates external state by calling `this.editorSettings.saveSettings()` and triggers a canvas resize via `this.editorService.requestCanvasResize()` after a short delay.
+- **Error Handling:** No explicit error handling mechanisms are present in the provided logic.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** [CommonModule](/angular/common.md) [MovableDirective](/editor/directives/moveable.directive.md) [EditorService](/editor/services/editor.service.md) [SceneEntity](/omega-game-engine.md) [Icon](/src/app/components/icon/icon.md) [InspectorHeader](/editor/inspectors/inpector-window/inspector-header.md) [EntityInspector](/editor/inspectors/entity-inspector/entity-inspector.md)
+- **Standard/External:** `window` (Browser API)
+- **Internal:** [CommonModule](/@angular/common.md), [Component](/@angular/core.md), [MovableDirective](/@editor/directives/moveable.directive.md), [EditorService](/@editor/services/editor.service.md), [EditorSettingsService](/@editor/services/editor.settings.md), [SceneEntity](/omega-game-engine.md), [Icon](/src/app/components/icon/icon.md), [InspectorHeader](/../../components/inspector-components/inspector-header/inspector-header.md), [EntityInspector](/../entity-inspector/entity-inspector.md)

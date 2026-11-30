@@ -1,16 +1,16 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| GizmoMode | editor/behaviours/scene-editor/gizmo-mode.enum |
+| GizmoMode | [src/editor/behaviours/scene-editor/gizmo-mode.enum.ts](/src/editor/behaviours/scene-editor/gizmo-mode.enum.ts) |
 
-This component defines a set of discrete, named constants representing the available modes for manipulating objects within the scene editor's gizmo interface. Its primary responsibility is to provide a strongly typed enumeration that dictates the specific transformation operationtranslation, rotation, or scalingthat the user intends to perform on a selected entity.
+This component defines a set of discrete modes that control the behavior of a scene editor gizmo. It enumerates the specific transformation types—translation, rotation, and scaling—that the user can select to manipulate objects within the editor viewport.
 
-This enum serves as a fundamental data type within the scene editor's behavior system. It is consumed by the logic responsible for interpreting user input on the gizmo widget, allowing the system to correctly dispatch the appropriate transformation handler, which likely interacts with components like [SceneEditor](/editor/behaviours/scene-editor/scene-editor.md) or [GizmoController](/editor/behaviours/scene-editor/gizmo-controller.md).
+This enum serves as a fundamental data type within the scene editing subsystem. It dictates the operational context for gizmo interactions, allowing the editor logic to switch its manipulation routines based on the selected mode, likely interacting with components like [SceneEditor](/editor/behaviours/scene-editor/scene-editor.md) or related transformation handlers.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| GizmoMode | Enum | Defines the possible modes for gizmo interaction: 'translate', 'rotate', and 'scale'. |
+| GizmoMode | Enum | Defines the available modes for scene gizmo interaction: 'translate', 'rotate', and 'scale'. |
 
 ## 3. Implementation Details & Side Effects
 Structural definitions only; no complex logic or side effects.

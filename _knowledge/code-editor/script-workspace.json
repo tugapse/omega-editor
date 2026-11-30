@@ -1,0 +1,90 @@
+{
+  "component": {
+    "name": "script-workspace",
+    "source_path": "/code-editor/script-workspace.ts",
+    "doc_path": "/code-editor/script-workspace.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module manages the structure and metadata for user-defined scripts within the code editor environment. It provides core functions for path validation, normalization, and transforming script paths into hierarchical workspace trees. It acts as a service layer, ensuring consistency between user input and the project's file system structure, relying on Omega API models for asset validation."
+  },
+  "graph_nodes": [
+    {
+      "id": "/code-editor/script-workspace.ts#SCRIPTS_DIR",
+      "label": "Variable",
+      "name": "SCRIPTS_DIR",
+      "signature": "const SCRIPTS_DIR = 'Scripts/'"
+    },
+    {
+      "id": "/code-editor/script-workspace.ts#ENTRY_SCRIPT",
+      "label": "Variable",
+      "name": "ENTRY_SCRIPT",
+      "signature": "const ENTRY_SCRIPT = 'main.ts'"
+    },
+    {
+      "id": "/code-editor/script-workspace.ts#BUNDLE_DIR",
+      "label": "Variable",
+      "name": "BUNDLE_DIR",
+      "signature": "const BUNDLE_DIR = 'Build/'"
+    },
+    {
+      "id": "/code-editor/script-workspace.ts#BUNDLE_FILE",
+      "label": "Variable",
+      "name": "BUNDLE_FILE",
+      "signature": "const BUNDLE_FILE = 'scripts.js'"
+    },
+    {
+      "id": "/code-editor/script-workspace.ts#BUNDLE_PATH",
+      "label": "Variable",
+      "name": "BUNDLE_PATH",
+      "signature": "const BUNDLE_PATH = BUNDLE_DIR + BUNDLE_FILE"
+    },
+    {
+      "id": "/code-editor/script-workspace.ts#isScriptAsset",
+      "label": "Function",
+      "name": "isScriptAsset",
+      "signature": "isScriptAsset(asset: Pick<AssetResponse, 'virtualPath'>): boolean"
+    },
+    {
+      "id": "/code-editor/script-workspace.ts#toScriptPath",
+      "label": "Function",
+      "name": "toScriptPath",
+      "signature": "toScriptPath(virtualPath: string): string"
+    },
+    {
+      "id": "/code-editor/script-workspace.ts#normalizeScriptPath",
+      "label": "Function",
+      "name": "normalizeScriptPath",
+      "signature": "normalizeScriptPath(input: string): string | null"
+    },
+    {
+      "id": "/code-editor/script-workspace.ts#buildWorkspaceTree",
+      "label": "Function",
+      "name": "buildWorkspaceTree",
+      "signature": "buildWorkspaceTree(scriptPaths: string[]): WorkspaceNode"
+    },
+    {
+      "id": "/code-editor/script-workspace.ts#classNameFor",
+      "label": "Function",
+      "name": "classNameFor",
+      "signature": "classNameFor(scriptPath: string): string"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/code-editor/script-workspace.ts",
+      "target": "/src/app/api/models/omega-api.models.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/script-workspace.ts",
+      "target": "/code-editor/asset-code.models",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

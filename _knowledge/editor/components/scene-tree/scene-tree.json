@@ -6,7 +6,7 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "The SceneTree component manages the hierarchical visualization and interaction layer for the active scene within the editor. It translates the scene's object graph into a navigable tree structure, handling user inputs like selection, deletion, and drag-and-drop manipulation. It synchronizes its state by subscribing to updates from SceneTreeService and EditorService, ensuring the UI accurately reflects the underlying Scene data model."
+    "semantic_summary": "SceneTree is the primary UI controller responsible for rendering and managing the hierarchical structure of entities within the active scene. It translates raw scene data into a navigable TreeNode structure, handling user interactions like selection, deletion, and reordering. It synchronizes its state by subscribing to updates from EditorService and SceneTreeService, facilitating entity manipulation via various factory and service calls."
   },
   "graph_nodes": [
     {
@@ -40,40 +40,16 @@
       "signature": "refreshTree()"
     },
     {
-      "id": "/editor/components/scene-tree/scene-tree.ts#prepareObjects",
-      "label": "Method",
-      "name": "prepareObjects",
-      "signature": "prepareObjects()"
-    },
-    {
-      "id": "/editor/components/scene-tree/scene-tree.ts#createNodeListFromObjectArray",
-      "label": "Method",
-      "name": "createNodeListFromObjectArray",
-      "signature": "createNodeListFromObjectArray(objs: SceneEntity[], childObjectsMap: { [key: string]: SceneEntity[] })"
-    },
-    {
       "id": "/editor/components/scene-tree/scene-tree.ts#handleNodeDropped",
       "label": "Method",
       "name": "handleNodeDropped",
       "signature": "handleNodeDropped(event: { draggedNode: TreeNode<string>; targetNode: TreeNode<string>; dropPosition: 'above' | 'below' | 'inside' })"
     },
     {
-      "id": "/editor/components/scene-tree/scene-tree.ts#isDescendantOf",
-      "label": "Method",
-      "name": "isDescendantOf",
-      "signature": "isDescendantOf(entity: SceneEntity, ancestor: SceneEntity): boolean"
-    },
-    {
       "id": "/editor/components/scene-tree/scene-tree.ts#onNodeDeleted",
       "label": "Method",
       "name": "onNodeDeleted",
       "signature": "onNodeDeleted(node: TreeNode<string>)"
-    },
-    {
-      "id": "/editor/components/scene-tree/scene-tree.ts#deleteEntityAndChildren",
-      "label": "Method",
-      "name": "deleteEntityAndChildren",
-      "signature": "deleteEntityAndChildren(entity: SceneEntity)"
     },
     {
       "id": "/editor/components/scene-tree/scene-tree.ts#onNodeSelected",
@@ -88,10 +64,52 @@
       "signature": "onSceneTreeAddNewRequested(event: MouseEvent)"
     },
     {
+      "id": "/editor/components/scene-tree/scene-tree.ts#inspectScene",
+      "label": "Method",
+      "name": "inspectScene",
+      "signature": "inspectScene(arg0: Scene)"
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree.ts#prepareObjects",
+      "label": "Method",
+      "name": "prepareObjects",
+      "signature": "prepareObjects()"
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree.ts#createNodeListFromObjectArray",
+      "label": "Method",
+      "name": "createNodeListFromObjectArray",
+      "signature": "createNodeListFromObjectArray(objs: SceneEntity[], childObjectsMap: { [key: string]: SceneEntity[] })"
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree.ts#isDescendantOf",
+      "label": "Method",
+      "name": "isDescendantOf",
+      "signature": "isDescendantOf(entity: SceneEntity, ancestor: SceneEntity): boolean"
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree.ts#deleteEntityAndChildren",
+      "label": "Method",
+      "name": "deleteEntityAndChildren",
+      "signature": "deleteEntityAndChildren(entity: SceneEntity)"
+    },
+    {
       "id": "/editor/components/scene-tree/scene-tree.ts#uniqueEntityName",
       "label": "Method",
       "name": "uniqueEntityName",
       "signature": "uniqueEntityName(base: string): string"
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree.ts#onEntitySelected",
+      "label": "Method",
+      "name": "onEntitySelected",
+      "signature": "onEntitySelected(entityMetadata: ClassMetadata)"
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree.ts#besideOtherTerrains",
+      "label": "Method",
+      "name": "besideOtherTerrains",
+      "signature": "besideOtherTerrains(entity: SceneEntity): SceneEntity"
     },
     {
       "id": "/editor/components/scene-tree/scene-tree.ts#createFlatTerrain",
@@ -104,89 +122,93 @@
       "label": "Method",
       "name": "createTerrainFromHeightmap",
       "signature": "createTerrainFromHeightmap(): Promise<SceneEntity | null>"
-    },
-    {
-      "id": "/editor/components/scene-tree/scene-tree.ts#onEntitySelected",
-      "label": "Method",
-      "name": "onEntitySelected",
-      "signature": "onEntitySelected(entityMetadata: ClassMetadata)"
     }
   ],
   "graph_edges": [
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/src/editor/services/scene-tree.service.ts",
+      "target": "/editor/components/scene-tree/scene-tree.service.md",
       "relation": "depends_on"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/src/editor/services/editor.service.ts",
+      "target": "/editor/services/editor.service.md",
       "relation": "depends_on"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/src/omega-game-engine/scene-entity.ts",
+      "target": "/editor/services/terrain-dialog.service.md",
       "relation": "depends_on"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/src/omega-game-engine/entity-type.ts",
-      "relation": "depends_on"
+      "target": "/editor/components/scene-tree/scene-node.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/src/omega-game-engine/scene.ts",
-      "relation": "depends_on"
+      "target": "/editor/components/scene-tree/tree-node/tree-node.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/src/omega-game-engine/class-metadata.ts",
-      "relation": "depends_on"
+      "target": "/editor/components/add-behaviour-menu/add-behaviour-menu.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/src/omega-game-engine/class-type.ts",
-      "relation": "depends_on"
+      "target": "/omega-game-engine/scene-entity.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/src/omega-game-engine/terrain-behaviour.ts",
-      "relation": "depends_on"
+      "target": "/omega-game-engine/entity-type.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/src/editor/components/scene-tree/scene-node.ts",
-      "relation": "depends_on"
+      "target": "/omega-game-engine/scene.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/editor/components/scene-tree/tree-node/tree-node.component.ts",
-      "relation": "depends_on"
+      "target": "/omega-game-engine/object-instanciator.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/editor/components/add-behaviour-menu/add-behaviour-menu.component.ts",
-      "relation": "depends_on"
+      "target": "/omega-game-engine/class-metadata.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/editor/scene/primitive-factory.ts",
-      "relation": "depends_on"
+      "target": "/omega-game-engine/class-type.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/editor/scene/terrain-factory.ts",
-      "relation": "depends_on"
+      "target": "/omega-game-engine/terrain-behaviour.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/editor/scene/terrain-snap.ts",
-      "relation": "depends_on"
+      "target": "/editor/scene/primitive-factory.md",
+      "relation": "imports"
     },
     {
       "source": "/editor/components/scene-tree/scene-tree.ts",
-      "target": "/src/editor/services/terrain-dialog.service.ts",
-      "relation": "depends_on"
+      "target": "/editor/scene/terrain-factory.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/scene-tree/scene-tree.ts",
+      "target": "/editor/scene/terrain-snap.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/scene-tree/scene-tree.ts",
+      "target": "/app/components/icon/icon.md",
+      "relation": "imports"
     }
   ],
   "metadata": {

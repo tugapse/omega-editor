@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as the core data model and configuration service for procedural terrain generation within the editor. It defines structures like ReliefSettings and ReliefField to manage topographical parameters such as scale, amplitude, and octaves. Key functions allow for configuration manipulation, such as applying presets or generating visual previews using height field sampling and shading algorithms. It is responsible for translating abstract settings into concrete, visual terrain data."
+    "semantic_summary": "This module serves as the core data model and service layer for procedural terrain generation within the engine. It defines configuration structures like ReliefSettings and manages presets (RELIEF_PRESETS) for defining topography. Its primary function, reliefPreview, generates visual height maps by sampling noise fields, while auxiliary functions handle biome configuration and data manipulation for terrain customization."
   },
   "graph_nodes": [
     {
@@ -70,7 +70,7 @@
       "signature": "type ReliefFieldOptions"
     },
     {
-      "id": "/editor/scene/terrain-generator.ts#ReliefSettings",
+      "id": "/editor/scene/terrain-generator.ts#reliefFrom",
       "label": "Function",
       "name": "reliefFrom",
       "signature": "function reliefFrom(saved?: ReliefFieldOptions | null): ReliefSettings"
@@ -103,42 +103,85 @@
       "id": "/editor/scene/terrain-generator.ts#reliefPreview",
       "label": "Function",
       "name": "reliefPreview",
-      "signature": "function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112): ReliefPreview"
+      "signature": "function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112, biomes: BiomeOptions | null = null, overrides: BiomeOverride[] = []): ReliefPreview"
     },
     {
       "id": "/editor/scene/terrain-generator.ts#mix",
       "label": "Function",
       "name": "mix",
       "signature": "function mix(a: number[], b: number[], t: number): number[]"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#BIOME_COLORS",
+      "label": "Variable",
+      "name": "BIOME_COLORS",
+      "signature": "const BIOME_COLORS: [number, number, number][] = [...]"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#BiomeField",
+      "label": "Interface",
+      "name": "BiomeField",
+      "signature": "interface BiomeField { key: 'scale' | 'height' | 'offset' | 'blend' | 'spread'; label: string; hint: string; min: number; max: number; step: number; unit?: string; percent?: boolean; }"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#BIOME_FIELDS",
+      "label": "Variable",
+      "name": "BIOME_FIELDS",
+      "signature": "const BIOME_FIELDS: BiomeField[] = [...]"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#startingBiomes",
+      "label": "Function",
+      "name": "startingBiomes",
+      "signature": "function startingBiomes(): BiomeOptions"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#addBiome",
+      "label": "Function",
+      "name": "addBiome",
+      "signature": "function addBiome(o: BiomeOptions): BiomeOptions"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#removeBiome",
+      "label": "Function",
+      "name": "removeBiome",
+      "signature": "function removeBiome(o: BiomeOptions, k: number): BiomeOptions"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#setBiome",
+      "label": "Function",
+      "name": "setBiome",
+      "signature": "function setBiome(o: BiomeOptions, k: number, change: Partial<TerrainBiome>): BiomeOptions"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#biomeHasLayer",
+      "label": "Function",
+      "name": "biomeHasLayer",
+      "signature": "function biomeHasLayer(b: TerrainBiome, layer: number): boolean"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#toggleBiomeLayer",
+      "label": "Function",
+      "name": "toggleBiomeLayer",
+      "signature": "function toggleBiomeLayer(o: BiomeOptions, k: number, layer: number, layerCount: number): BiomeOptions"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#sameBiomes",
+      "label": "Function",
+      "name": "sameBiomes",
+      "signature": "function sameBiomes(a: BiomeOptions | null | undefined, b: BiomeOptions | null | undefined): boolean"
     }
   ],
   "graph_edges": [
     {
       "source": "/editor/scene/terrain-generator.ts",
-      "target": "/omega-game-engine#heightField",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/scene/terrain-generator.ts",
-      "target": "/omega-game-engine#ReliefArea",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/scene/terrain-generator.ts",
-      "target": "/omega-game-engine#ReliefFieldOptions",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/scene/terrain-generator.ts",
-      "target": "/omega-game-engine#sampleField",
+      "target": "/omega-game-engine.md",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "omega-game-engine"
-    ],
+    "external_dependencies": [],
     "has_side_effects": false
   }
 }
