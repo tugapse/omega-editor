@@ -1,6 +1,7 @@
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
 import { PrefabLinkService } from '@editor/components/asset-explorer/prefab-link.service';
 import { prefabInstanceRoot } from 'omega-game-engine';
+import { makeMainCamera } from '@editor/scene/game-view';
 import { FileEntry } from '@editor/components/asset-explorer/asset-paths';
 import { EditorStateService } from '@editor/services/editor-state.service';
 import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
@@ -8,6 +9,7 @@ import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/in
 
 import { CommonModule } from '@angular/common';
 import {
+  Camera,
   CameraType,
   Color,
   EntityBehaviour,
@@ -210,6 +212,8 @@ export class EntityInspector extends ObjectInspector {
     this._enums['cameraType'] = this.convertEnumToObject(CameraType);
     // scene overrides
     this.excludeProperties.push('isRunning', 'inEditMode', 'ellapsedTime');
+    // A camera's aspect ratio follows the view (or its target texture).
+    this.excludeProperties.push('aspectRatio');
   }
 
   onNameChanged(value: any): void {
@@ -319,6 +323,10 @@ export class EntityInspector extends ObjectInspector {
   ) {
     if (value instanceof Event) return;
     this.entity![item.key] = value;
+    // One main camera per scene: marking this one unmarks the others.
+    if (item.key === 'isMain' && value === true && this.entity instanceof Camera && this.entity.scene) {
+      makeMainCamera(this.entity.scene.objects, this.entity);
+    }
     this.editorService.requestCanvasResize();
   }
 }

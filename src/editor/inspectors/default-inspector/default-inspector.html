@@ -2,7 +2,7 @@
   @switch (item.type) {
     @case ("string") {
       <editor-text-input-inspector
-        [label]="item.key.capitalize()"
+        [label]="label"
         [value]="item.value"
         (change)="onValueChanged(item, $event)"
       ></editor-text-input-inspector>
@@ -11,7 +11,7 @@
     @case ("number") {
       <editor-text-input-inspector
         [isNumber]="true"
-        [label]="item.key.capitalize()"
+        [label]="label"
         [value]="item.value"
         (change)="onValueChanged(item, $event)"
         [dragScale]="0.001"
@@ -20,7 +20,7 @@
 
     @case ("boolean") {
       <app-boolean-inspector
-        [label]="item.key.capitalize()"
+        [label]="label"
         [active]="item.value"
         (change)="onValueChanged(item, $event)"
       ></app-boolean-inspector>
@@ -52,7 +52,7 @@
     }
     @case ("range") {
       <editor-number-range-inspector
-        [label]="item.key.capitalize()"
+        [label]="label"
         [range]="item.value"
         (rangeChange)="onRangeChange(item, $event)"
       ></editor-number-range-inspector>
