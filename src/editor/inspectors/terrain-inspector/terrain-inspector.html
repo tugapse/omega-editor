@@ -149,7 +149,13 @@
                 }
               </div>
             }
-            @if (biomes.biomes.length < maxBiomes) { <div class="actions"><button (click)="addBiome()">+ Biome</button></div> }
+            <div class="actions">
+              <button (click)="addBiome()" [disabled]="biomes.biomes.length >= maxBiomes"
+                [title]="biomes.biomes.length >= maxBiomes ? 'A terrain has at most ' + maxBiomes + ' biomes' : 'Add a biome above the last one'">+ Biome</button>
+            </div>
+            @if (biomes.biomes.length >= maxBiomes) {
+              <p class="hint small">A terrain has at most {{ maxBiomes }} biomes. To use a new layer, switch it on in a biome's layer buttons; to split a region, change a biome's range.</p>
+            }
             }
           }
           <div class="actions gen-actions">
