@@ -249,30 +249,42 @@
           <app-icon iconName="fa-trash" (click)="removeLayer(i); $event.stopPropagation()"></app-icon>
         </div>
         @if (openLayer === i) {
-          <label class="row">Name <input type="text" [value]="l.name" (change)="setName(l, $event)"></label>
-          <label class="row">Texture
+          <div class="layer-form">
+            <span class="k">Name</span>
+            <input type="text" [value]="l.name" (change)="setName(l, $event)"><span></span>
+            <span class="k">Texture</span>
             <select (change)="setGround(l, $event)">
               @for (g of grounds; track g.id) { <option [value]="g.id" [selected]="g.id === l.ground">{{ g.label }}</option> }
-            </select>
-          </label>
-          <label class="row">Tiling <input type="number" step="0.5" [value]="l.tiling" (change)="setLayerNumber(l, 'tiling', $event)"><span>m</span></label>
-          <label class="row">Bumpiness <input type="number" step="0.1" [value]="l.normalStrength" (change)="setLayerNumber(l, 'normalStrength', $event)"></label>
-          @if (i > 0) {
-            <label class="row check">Automatic rules <input type="checkbox" [checked]="l.auto" (change)="toggleAuto(l)"></label>
-            @if (l.auto) {
-              <div class="pair">Height
-                <input type="number" [value]="l.height[0]" (change)="setRange(l, 'height', 0, $event)">
-                <input type="number" [value]="l.height[1]" (change)="setRange(l, 'height', 1, $event)"><span>m</span>
-              </div>
-              <label class="row">Height blend <input type="number" [value]="l.heightBlend" (change)="setLayerNumber(l, 'heightBlend', $event)"><span>m</span></label>
-              <div class="pair">Slope
-                <input type="number" [value]="l.slope[0]" (change)="setRange(l, 'slope', 0, $event)">
-                <input type="number" [value]="l.slope[1]" (change)="setRange(l, 'slope', 1, $event)"><span>°</span>
-              </div>
-              <label class="row">Slope blend <input type="number" [value]="l.slopeBlend" (change)="setLayerNumber(l, 'slopeBlend', $event)"><span>°</span></label>
-              <label class="row">Edge noise <input type="number" [value]="l.noise" (change)="setLayerNumber(l, 'noise', $event)"><span>m</span></label>
+            </select><span></span>
+            <span class="k">Tiling</span>
+            <input type="number" step="0.5" [value]="l.tiling" (change)="setLayerNumber(l, 'tiling', $event)"><span class="u">m</span>
+            <span class="k">Bumpiness</span>
+            <input type="number" step="0.1" [value]="l.normalStrength" (change)="setLayerNumber(l, 'normalStrength', $event)"><span></span>
+            @if (i > 0) {
+              <span class="k">Automatic rules</span>
+              <span class="check-cell"><input type="checkbox" [checked]="l.auto" (change)="toggleAuto(l)"></span><span></span>
+              @if (l.auto) {
+                <span class="k" title="From – to">Height</span>
+                <span class="range2">
+                  <input type="number" [value]="l.height[0]" (change)="setRange(l, 'height', 0, $event)" title="From">
+                  <span class="dash">–</span>
+                  <input type="number" [value]="l.height[1]" (change)="setRange(l, 'height', 1, $event)" title="To">
+                </span><span class="u">m</span>
+                <span class="k">Height blend</span>
+                <input type="number" [value]="l.heightBlend" (change)="setLayerNumber(l, 'heightBlend', $event)"><span class="u">m</span>
+                <span class="k" title="From – to">Slope</span>
+                <span class="range2">
+                  <input type="number" [value]="l.slope[0]" (change)="setRange(l, 'slope', 0, $event)" title="From">
+                  <span class="dash">–</span>
+                  <input type="number" [value]="l.slope[1]" (change)="setRange(l, 'slope', 1, $event)" title="To">
+                </span><span class="u">°</span>
+                <span class="k">Slope blend</span>
+                <input type="number" [value]="l.slopeBlend" (change)="setLayerNumber(l, 'slopeBlend', $event)"><span class="u">°</span>
+                <span class="k">Edge noise</span>
+                <input type="number" [value]="l.noise" (change)="setLayerNumber(l, 'noise', $event)"><span class="u">m</span>
+              }
             }
-          }
+          </div>
         }
       </div>
     }
