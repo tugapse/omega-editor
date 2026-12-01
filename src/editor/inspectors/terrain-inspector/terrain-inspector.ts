@@ -303,12 +303,55 @@ export class TerrainInspector implements OnInit, OnDestroy {
     return formatReliefValue({ ...f, key: 'scale' } as ReliefField, v);
   }
 
+  /** Biomes shown in full (the others show one line). */
+  private openBiomes = new Set<number>();
+
+  /** The biome list folded to one line of names (kept with the inspector's other folds). */
+  get biomeListOpen(): boolean {
+    return !this.isFolded('biomes');
+  }
+
+  toggleBiomeList(): void {
+    this.toggleFold('biomes');
+  }
+
+  isBiomeOpen(k: number): boolean {
+    return this.openBiomes.has(k);
+  }
+
+  toggleBiome(k: number): void {
+    const next = new Set(this.openBiomes);
+    if (!next.delete(k)) next.add(k);
+    this.openBiomes = next;
+  }
+
+  /** From the folded list: the list opens on that biome. */
+  openBiome(k: number): void {
+    if (!this.biomeListOpen) this.toggleBiomeList();
+    this.openBiomes = new Set([...this.openBiomes, k]);
+  }
+
+  /** "0–35% · trees 40% · grass 60%". */
+  biomeSummary(k: number): string {
+    const b = this.biomes?.biomes[k];
+    if (!b) return '';
+    const last = k === (this.biomes?.biomes.length ?? 0) - 1;
+    const range = `${(this.biomeFrom(k) * 100).toFixed(0)}–${last ? 100 : (b.upTo * 100).toFixed(0)}%`;
+    return `${range} · trees ${(b.trees * 100).toFixed(0)}% · grass ${(b.grass * 100).toFixed(0)}%`;
+  }
+
   addBiome(): void {
-    if (this.biomes) { this.biomes = addBiome(this.biomes); this.schedulePreview(); }
+    if (this.biomes) {
+      this.biomes = addBiome(this.biomes);
+      // The new one opens, ready to be set up.
+      this.openBiomes = new Set([...this.openBiomes, this.biomes.biomes.length - 1]);
+      this.schedulePreview();
+    }
   }
 
   removeBiome(k: number): void {
     if (!this.biomes) return;
+    this.openBiomes = new Set([...this.openBiomes].filter((i) => i !== k).map((i) => (i > k ? i - 1 : i)));
     this.biomes = removeBiome(this.biomes, k);
     if (this.biomeBrush !== null && this.biomeBrush >= this.biomes.biomes.length) this.biomeBrush = -1;
     this.schedulePreview();
