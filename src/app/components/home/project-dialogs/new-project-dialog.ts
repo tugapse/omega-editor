@@ -4,13 +4,12 @@ import { ProjectResponse } from '../../../api/models/omega-api.models';
 import { errorMessage } from '@editor/components/asset-explorer/assets-explorer.service';
 import { HomeService } from '../home.service';
 import { projectNameError } from '../home-utils';
-
-const TEMPLATE_ICONS: Record<string, string> = { empty: 'fa-file', sample: 'fa-shapes', showcase: 'fa-wand-magic-sparkles' };
+import { TemplateCard } from '../template-card';
 
 /** New project: name, optional description, template; Enter creates, Esc closes. */
 @Component({
   selector: 'app-new-project-dialog',
-  imports: [FormsModule],
+  imports: [FormsModule, TemplateCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './new-project-dialog.html',
   styleUrl: './home-dialogs.scss',
@@ -46,10 +45,6 @@ export class NewProjectDialog implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     setTimeout(() => this.nameInput?.nativeElement.focus());
-  }
-
-  icon(id: string): string {
-    return TEMPLATE_ICONS[id] ?? 'fa-cube';
   }
 
   async submit(): Promise<void> {

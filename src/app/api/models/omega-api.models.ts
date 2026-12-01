@@ -71,6 +71,8 @@ export interface ProjectTemplate {
   name: string;
   description?: string;
   order: number;
+  /** It has a picture (GET /api/project-templates/{id}/preview). */
+  preview?: boolean;
 }
 
 /**
@@ -161,6 +163,8 @@ export interface ProjectResponse {
   /** That scene's file name ("Level 1.scene"); null when it is in the trash or gone. */
   lastSceneName?: string | null;
   stats?: ProjectStats;
+  /** The project's picture: a scene's thumbnail (start, last opened, or newest). */
+  thumbnail?: { assetId: string; updatedAt: string } | null;
 }
 
 /** Counted without the trash. */
@@ -192,6 +196,8 @@ export interface AssetResponse {
   /** Only for assets in the trash. */
   deletedAt?: string;
   originalPath?: string;
+  /** Scenes and prefabs: when their picture was taken (none: no picture). */
+  thumbnailAt?: string;
 }
 
 /**

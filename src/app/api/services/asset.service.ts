@@ -188,6 +188,18 @@ export class AssetService {
     return this.http.get(url, { responseType: 'text' });
   }
 
+  /** A scene's or prefab's picture (404 when it has none). */
+  getThumbnail(projectId: string, assetId: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${projectId}/assets/${assetId}/thumbnail`, { responseType: 'blob' });
+  }
+
+  /** Stores a scene's or prefab's picture (JPEG, PNG or WebP, up to 512 KB). */
+  saveThumbnail(projectId: string, assetId: string, image: Blob): Observable<{ thumbnailAt: string }> {
+    return this.http.put<{ thumbnailAt: string }>(`${this.baseUrl}/${projectId}/assets/${assetId}/thumbnail`, image, {
+      headers: { 'Content-Type': image.type || 'image/jpeg' },
+    });
+  }
+
   /**
    * Updates the text/code content of an asset.
    * Corresponds to PUT /api/projects/{project_id}/assets/{asset_id}/text

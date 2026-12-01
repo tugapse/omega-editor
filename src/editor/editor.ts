@@ -11,7 +11,7 @@ import {
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 
-import { Subject } from "rxjs";
+import { firstValueFrom, Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { AssetService } from "src/app/api/services/asset.service";
 import { ProjectService } from "src/app/api/services/project.service";
@@ -61,6 +61,7 @@ import { EngineLogger } from "src/engine/logger";
 import { EditorFooterPanelComponent } from "./components/footer-panel/footer-panel";
 import { vec2, vec3 } from "gl-matrix";
 import { dropPoint } from "./components/asset-explorer/drop-raycast";
+import { captureCanvas } from "./scene/thumbnail-capture";
 import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/asset-placement.service";
 import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
@@ -125,6 +126,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   private settings!: EditorSettings;
   private destroy$ = new Subject<void>();
   private projectService = inject(ProjectService);
+  /** Saves waiting for the next frame's picture (taken before gizmos and the grid are drawn). */
+  private thumbnailWaiters: ((picture: Blob | null) => void)[] = [];
 
   public get isLeftVisible() {
     return this.editorSettings.settings.workspace.showLeftpanel;
@@ -307,6 +310,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       next: () => {
         editing.data = data;
         this.showToast("Prefab saved. Scenes using it update when they open.");
+        this.saveThumbnail(project.id, editing.id);
       },
       error: () => this.showToast("Failed to save the prefab!"),
     });
@@ -504,6 +508,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   private onRenderFrame(): void {
+    // The scene is on the canvas, the editor's overlays are not yet: the moment for a picture.
+    if (this.thumbnailWaiters.length && this.gl) {
+      const picture = captureCanvas(this.gl.canvas);
+      for (const resolve of this.thumbnailWaiters.splice(0)) picture.then(resolve, () => resolve(null));
+    }
     if (!this.terrainEditBehaviour?.mouseClaimed) {
       this.gizmosBehaviour?.draw();
       this.editorPickerBehaviour?.draw();
@@ -627,12 +636,43 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
         next: (response) => {
           console.log("Scene saved successfully", response);
           this.showToast("Scene saved successfully!");
+          this.saveThumbnail(project.id, project.scene);
         },
         error: (err) => {
           console.error("Failed to save scene", err);
           this.showToast("Failed to save scene!");
         },
       });
+  }
+
+  /** A picture of the next frame (null when no frame comes within a second and a half). */
+  private nextFramePicture(): Promise<Blob | null> {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (picture: Blob | null) => {
+        if (done) return;
+        done = true;
+        resolve(picture);
+      };
+      this.thumbnailWaiters.push(finish);
+      setTimeout(() => {
+        this.thumbnailWaiters = this.thumbnailWaiters.filter((w) => w !== finish);
+        finish(null);
+      }, 1500);
+    });
+  }
+
+  /** After a save: the scene's or prefab's picture for the projects hub and the Asset Explorer. */
+  private async saveThumbnail(projectId: string, assetId: string): Promise<void> {
+    try {
+      const picture = await this.nextFramePicture();
+      if (!picture) return;
+      await firstValueFrom(this.assetService.saveThumbnail(projectId, assetId, picture));
+      // The Asset Explorer shows the new picture.
+      await this.explorer.refresh();
+    } catch (err) {
+      console.warn("Could not save the thumbnail", err);
+    }
   }
 
   private showToast(message: string): void {
