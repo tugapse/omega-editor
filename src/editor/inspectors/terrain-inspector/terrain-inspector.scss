@@ -78,7 +78,16 @@
   .hint.small { font-size: 11px; margin: 2px; }
   .biome-head { display: flex; align-items: center; justify-content: space-between;
     label { display: flex; align-items: center; gap: 4px; text-transform: none; letter-spacing: 0; font-size: 11px; opacity: 1; } }
-  .biome { border: var(--editor-panel-text-input-border); border-radius: 4px; margin: 4px 0; padding: 4px; }
+  .biome { border: var(--editor-panel-text-input-border); border-radius: 4px; margin: 4px 0; padding: 4px;
+    &.closed { padding-bottom: 2px; } }
+  .biome-top .chev { width: 18px; padding: 0; opacity: 0.75; }
+  .biome-summary { margin: 2px 0 0 22px; font-size: 11px; opacity: 0.6; cursor: pointer; }
+  .biomes-toggle { display: flex; align-items: center; gap: 6px; width: 100%; margin: 6px 0 2px; padding: 3px 4px; text-align: left;
+    background: none; border: none; color: inherit; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    .chev { width: 12px; opacity: 0.75; }
+    .count { font-size: 10px; font-weight: 600; padding: 0 6px; border-radius: 8px; border: var(--editor-panel-text-input-border); opacity: 0.8; } }
+  .biome-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px;
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; font-size: 11px; } }
   .biome-top { display: flex; align-items: center; gap: 4px;
     .name { flex: 1; min-width: 0; text-align: left; width: auto; }
     select { width: 92px; text-align: left; } }

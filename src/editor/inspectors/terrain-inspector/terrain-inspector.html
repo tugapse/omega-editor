@@ -105,13 +105,27 @@
                 <span>{{ formatBiomeField(f, biomes[f.key]) }}</span>
               </label>
             }
+            <button type="button" class="biomes-toggle" (click)="toggleBiomeList()" [attr.aria-expanded]="biomeListOpen" title="Show or hide the biomes">
+              <span class="chev">{{ biomeListOpen ? '▾' : '▸' }}</span> Biomes <span class="count">{{ biomes.biomes.length }}</span>
+            </button>
+            @if (!biomeListOpen) {
+              <div class="biome-chips">
+                @for (b of biomes.biomes; track $index; let k = $index) {
+                  <button type="button" class="chip" (click)="openBiome(k)" [title]="'Edit ' + b.name"><span class="dot-color" [style.background]="biomeColor(b, k)"></span>{{ b.name }}</button>
+                }
+              </div>
+            } @else {
             @for (b of biomes.biomes; track $index; let k = $index; let last = $last) {
-              <div class="biome">
+              <div class="biome" [class.closed]="!isBiomeOpen(k)">
                 <div class="biome-top">
+                  <button type="button" class="icon-btn chev" (click)="toggleBiome(k)" [attr.aria-expanded]="isBiomeOpen(k)" [title]="isBiomeOpen(k) ? 'Collapse' : 'Expand'">{{ isBiomeOpen(k) ? '▾' : '▸' }}</button>
                   <input type="color" class="swatch-input" [value]="biomeColor(b, k)" (input)="editBiome(k, { color: fromHex($any($event.target).value) })" title="Its colour on the preview and the chunk grid">
                   <input class="name" [value]="b.name" (change)="editBiome(k, { name: $any($event.target).value })">
                   <button class="icon-btn" (click)="removeBiome(k)" [disabled]="biomes.biomes.length <= 1" title="Remove this biome">✕</button>
                 </div>
+                @if (!isBiomeOpen(k)) {
+                  <p class="biome-summary" (click)="toggleBiome(k)">{{ biomeSummary(k) }}</p>
+                } @else {
                 @if (!last) {
                   <label class="row" title="Where it ends on the height noise, from its lowest (0%) to its highest (100%) regions">Up to
                     <input type="range" min="2" max="98" [value]="b.upTo * 100" (input)="setBiomeNumber(k, 'upTo', $event)">
@@ -132,9 +146,11 @@
                       [title]="i === 0 ? 'The base layer is under every biome' : l.name">{{ l.name }}</button>
                   }
                 </div>
+                }
               </div>
             }
             @if (biomes.biomes.length < maxBiomes) { <div class="actions"><button (click)="addBiome()">+ Biome</button></div> }
+            }
           }
           <div class="actions gen-actions">
             <button class="primary" (click)="generate()" title="Replaces every chunk's heights (undo with ↶)">Generate</button>
