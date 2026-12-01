@@ -1,0 +1,86 @@
+{
+  "component": {
+    "name": "EditorResourceLoader",
+    "source_path": "/editor/services/editor-resource-loader.service.ts",
+    "doc_path": "/editor/services/editor-resource-loader.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "EditorResourceLoader implements ResourceLoader to manage asset loading within the editor environment. It intercepts requests for project assets (asset://<id>) to fetch content via an authenticated API layer using AssetService. It handles loading text, binary data, and images, managing Object URLs for UI previews. The component relies on EditorStateService to ensure an active project context exists before attempting any download operations."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#EditorResourceLoader",
+      "label": "Class",
+      "name": "EditorResourceLoader",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#register",
+      "label": "Method",
+      "name": "register",
+      "signature": "register(): void"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#loadText",
+      "label": "Method",
+      "name": "loadText",
+      "signature": "loadText(uri: string): Promise<string>"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#loadBinary",
+      "label": "Method",
+      "name": "loadBinary",
+      "signature": "loadBinary(uri: string): Promise<ArrayBuffer>"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#loadImage",
+      "label": "Method",
+      "name": "loadImage",
+      "signature": "loadImage(uri: string): Promise<LoadedImage>"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#previewUrl",
+      "label": "Method",
+      "name": "previewUrl",
+      "signature": "previewUrl(uri: string | null | undefined): string | null"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#clearPreviews",
+      "label": "Method",
+      "name": "clearPreviews",
+      "signature": "clearPreviews(): void"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#download",
+      "label": "Method",
+      "name": "download",
+      "signature": "download(assetId: string): Promise<Blob>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/editor-resource-loader.service.ts",
+      "target": "/src/app/api/services/asset.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/services/editor-resource-loader.service.ts",
+      "target": "/editor/services/editor-state.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/services/editor-resource-loader.service.ts",
+      "target": "/omega-game-engine/resources",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

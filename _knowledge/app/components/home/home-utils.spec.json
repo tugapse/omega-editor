@@ -1,0 +1,122 @@
+{
+  "component": {
+    "name": "home-utils.spec",
+    "source_path": "/app/components/home/home-utils.spec.ts",
+    "doc_path": "/app/components/home/home-utils.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This script serves as a comprehensive unit test suite for the utility functions exported by `./home-utils`. It validates core logic related to project management, scene manipulation, and time calculations by instantiating mock data structures. The tests cover sorting algorithms (by name, created, last activity), filtering logic, scene selection, and name generation utilities. It ensures expected behavior and failure modes for the application's core utility layer."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/home-utils.spec.ts#project",
+      "label": "Function",
+      "name": "project",
+      "signature": "function project(id: string, name: string, updatedAt: string, createdAt = updatedAt, description: string | null = null): ProjectResponse"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe(description: string, fn: () => void)"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it(description: string, fn: () => void)"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#sortProjects",
+      "label": "Function",
+      "name": "sortProjects",
+      "signature": "sortProjects(projects: ProjectResponse[], criteria: 'recent' | 'name' | 'created'): ProjectResponse[]"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#lastActivity",
+      "label": "Function",
+      "name": "lastActivity",
+      "signature": "lastActivity(project: ProjectResponse): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#filterProjects",
+      "label": "Function",
+      "name": "filterProjects",
+      "signature": "filterProjects(projects: ProjectResponse[], query: string, includeArchived?: boolean): ProjectResponse[]"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#sceneToOpen",
+      "label": "Function",
+      "name": "sceneToOpen",
+      "signature": "sceneToOpen(project: ProjectResponse, scenes: { id: string, updatedAt: string }[]): { id: string } | null"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#projectSummary",
+      "label": "Function",
+      "name": "projectSummary",
+      "signature": "projectSummary(project: ProjectResponse, formatter: (n: number) => string): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#projectNameError",
+      "label": "Function",
+      "name": "projectNameError",
+      "signature": "projectNameError(name: string, existingProjects: ProjectResponse[], existingId?: string): boolean | null"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#relativeTime",
+      "label": "Function",
+      "name": "relativeTime",
+      "signature": "relativeTime(pastDate: string | null, futureDate: Date): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#sceneDisplayName",
+      "label": "Function",
+      "name": "sceneDisplayName",
+      "signature": "sceneDisplayName(sceneFileName: string): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#sceneFileName",
+      "label": "Function",
+      "name": "sceneFileName",
+      "signature": "sceneFileName(displayName: string): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#sceneNameError",
+      "label": "Function",
+      "name": "sceneNameError",
+      "signature": "sceneNameError(name: string, existingScenes: string[]): boolean | null"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#freeCopyName",
+      "label": "Function",
+      "name": "freeCopyName",
+      "signature": "freeCopyName(baseName: string, existingNames: string[]): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.spec.ts#projectInitials",
+      "label": "Function",
+      "name": "projectInitials",
+      "signature": "projectInitials(name: string): string"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/home-utils.spec.ts",
+      "target": "/app/components/home/home-utils.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/home-utils.spec.ts",
+      "target": "/api/models/omega-api.models.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Date"
+    ],
+    "has_side_effects": false
+  }
+}

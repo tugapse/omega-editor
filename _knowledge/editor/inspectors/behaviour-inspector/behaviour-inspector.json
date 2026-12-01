@@ -1,0 +1,145 @@
+{
+  "component": {
+    "name": "BehaviourInspector",
+    "source_path": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+    "doc_path": "/editor/inspectors/behaviour-inspector/behaviour-inspector.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "The BehaviourInspector component serves as a specialized UI controller within the editor's inspector system, designed to provide interactive property inspection for EntityBehaviour instances. It extends ObjectInspector and aggregates specialized inspectors like BooleanInspector and EnumInspector to render properties dynamically. Its core logic involves loading properties based on predefined rendering enums and boolean flags from omega-game-engine, mutating the underlying behaviour state upon user interaction, and coordinating removal via ConfirmationService."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector",
+      "label": "Class",
+      "name": "BehaviourInspector",
+      "signature": "extends ObjectInspector"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#_renderProperties",
+      "label": "Variable",
+      "name": "_renderProperties",
+      "signature": "ITargetProperty[]"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#_renderEnable",
+      "label": "Variable",
+      "name": "_renderEnable",
+      "signature": "ITargetProperty[]"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private confirmationService: ConfirmationService)"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#drawingEnums",
+      "label": "Variable",
+      "name": "drawingEnums",
+      "signature": "{ [key: string]: { key: string; value: number }[] }"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#renderBooleans",
+      "label": "Variable",
+      "name": "renderBooleans",
+      "signature": "string[]"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#denyProperties",
+      "label": "Variable",
+      "name": "denyProperties",
+      "signature": "string[]"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#behaviour",
+      "label": "Accessor",
+      "name": "behaviour",
+      "signature": "get behaviour(): EntityBehaviour"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#set behaviour",
+      "label": "Accessor",
+      "name": "set behaviour(value: EntityBehaviour)",
+      "signature": "set behaviour(value: EntityBehaviour)"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#loadProperties",
+      "label": "Method",
+      "name": "loadProperties",
+      "signature": "protected override loadProperties(): void"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#onEnumChanged",
+      "label": "Method",
+      "name": "onEnumChanged",
+      "signature": "onEnumChanged(item: ITargetProperty, $event: DropdownItem)"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#onDefaultChanged",
+      "label": "Method",
+      "name": "onDefaultChanged",
+      "signature": "onDefaultChanged(item: ITargetProperty, value: string | number | boolean | NumberRange | Color)"
+    },
+    {
+      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#onRemoveBehaviourRequested",
+      "label": "Method",
+      "name": "onRemoveBehaviourRequested",
+      "signature": "onRemoveBehaviourRequested()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "relation": "extends"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "relation": "uses_service"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

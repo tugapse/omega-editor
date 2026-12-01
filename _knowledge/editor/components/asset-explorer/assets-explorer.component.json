@@ -1,0 +1,343 @@
+{
+  "component": {
+    "name": "AssetsExplorerComponent",
+    "source_path": "/editor/components/asset-explorer/assets-explorer.component.ts",
+    "doc_path": "/editor/components/asset-explorer/assets-explorer.component.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "AssetsExplorerComponent is the primary UI controller for asset management, aggregating the asset tree, grid view, and context menus. It manages complex state derived from AssetsExplorerService, handling core operations like asset placement, importing models, and file renaming. It orchestrates interactions with various services to provide a comprehensive browsing and manipulation experience for assets within the editor environment."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#AssetsExplorerComponent",
+      "label": "Class",
+      "name": "AssetsExplorerComponent",
+      "signature": "class AssetsExplorerComponent implements OnDestroy"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#showDockedAssetExplorer",
+      "label": "Function",
+      "name": "showDockedAssetExplorer",
+      "signature": "showDockedAssetExplorer(settings: EditorSettingsService, windows: WindowService, editor: EditorService, state: EditorStateService): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onItemClick",
+      "label": "Method",
+      "name": "onItemClick",
+      "signature": "onItemClick({ entry, event }: EntryClick): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#open",
+      "label": "Method",
+      "name": "open",
+      "signature": "open(entry: AssetEntry): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#placeInScene",
+      "label": "Method",
+      "name": "placeInScene",
+      "signature": "placeInScene(entry: FileEntry): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#importModels",
+      "label": "Method",
+      "name": "importModels",
+      "signature": "importModels(models: FileEntry[]): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#reimport",
+      "label": "Method",
+      "name": "reimport",
+      "signature": "reimport({ report: ModelImportReport; settings: PrefabImportSettings }): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#placeImported",
+      "label": "Method",
+      "name": "placeImported",
+      "signature": "placeImported(report: ModelImportReport): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#closeImport",
+      "label": "Method",
+      "name": "closeImport",
+      "signature": "closeImport(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#createPrefabFromEntity",
+      "label": "Method",
+      "name": "createPrefabFromEntity",
+      "signature": "createPrefabFromEntity(entityId: string, folder: string): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onThumbVisible",
+      "label": "Method",
+      "name": "onThumbVisible",
+      "signature": "onThumbVisible(file: FileEntry): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#showPreview",
+      "label": "Method",
+      "name": "showPreview",
+      "signature": "showPreview(file: FileEntry): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#commitRename",
+      "label": "Method",
+      "name": "commitRename",
+      "signature": "commitRename(entry: AssetEntry, base: string): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#cancelRename",
+      "label": "Method",
+      "name": "cancelRename",
+      "signature": "cancelRename(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#startRename",
+      "label": "Method",
+      "name": "startRename",
+      "signature": "startRename(entry: AssetEntry | undefined): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#openItemMenu",
+      "label": "Method",
+      "name": "openItemMenu",
+      "signature": "openItemMenu({ entry, event }: EntryClick): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#openBackgroundMenu",
+      "label": "Method",
+      "name": "openBackgroundMenu",
+      "signature": "openBackgroundMenu(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#openTreeMenu",
+      "label": "Method",
+      "name": "openTreeMenu",
+      "signature": "openTreeMenu({ path, event }: { path: string; event: MouseEvent }): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#showMenu",
+      "label": "Method",
+      "name": "showMenu",
+      "signature": "showMenu(event: MouseEvent, actions: MenuAction[], targets: AssetEntry[], folder: string): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#backgroundActions",
+      "label": "Method",
+      "name": "backgroundActions",
+      "signature": "backgroundActions(): MenuAction[]"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#itemActions",
+      "label": "Method",
+      "name": "itemActions",
+      "signature": "itemActions(targets: AssetEntry[]): MenuAction[]"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#openLabel",
+      "label": "Method",
+      "name": "openLabel",
+      "signature": "openLabel(entry: AssetEntry): string"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onMenuPick",
+      "label": "Method",
+      "name": "onMenuPick",
+      "signature": "onMenuPick(id: string): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#goTo",
+      "label": "Method",
+      "name": "goTo",
+      "signature": "goTo(folder: string): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#showUsages",
+      "label": "Method",
+      "name": "showUsages",
+      "signature": "showUsages(file: FileEntry): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onNew",
+      "label": "Method",
+      "name": "onNew",
+      "signature": "onNew(kind: 'folder' | 'scene' | 'script'): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#openUpload",
+      "label": "Method",
+      "name": "openUpload",
+      "signature": "openUpload(files: File[] = [], folder = this.svc.currentFolder()): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onItemDragStart",
+      "label": "Method",
+      "name": "onItemDragStart",
+      "signature": "onItemDragStart({ entry, event }: { entry: AssetEntry; event: DragEvent }): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onDropOnFolder",
+      "label": "Method",
+      "name": "onDropOnFolder",
+      "signature": "onDropOnFolder({ folder, event }: { folder: string; event: DragEvent }): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onCrumbDragOver",
+      "label": "Method",
+      "name": "onCrumbDragOver",
+      "signature": "onCrumbDragOver(event: DragEvent): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onRootDragEnter",
+      "label": "Method",
+      "name": "onRootDragEnter",
+      "signature": "onRootDragEnter(event: DragEvent): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onRootDragLeave",
+      "label": "Method",
+      "name": "onRootDragLeave",
+      "signature": "onRootDragLeave(event: DragEvent): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onRootDragOver",
+      "label": "Method",
+      "name": "onRootDragOver",
+      "signature": "onRootDragOver(event: DragEvent): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onRootDrop",
+      "label": "Method",
+      "name": "onRootDrop",
+      "signature": "onRootDrop(event: DragEvent): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#resetDesktopDrag",
+      "label": "Method",
+      "name": "resetDesktopDrag",
+      "signature": "resetDesktopDrag(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#focus",
+      "label": "Method",
+      "name": "focus",
+      "signature": "focus(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onKeydown",
+      "label": "Method",
+      "name": "onKeydown",
+      "signature": "onKeydown(event: KeyboardEvent): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#gridColumns",
+      "label": "Method",
+      "name": "gridColumns",
+      "signature": "gridColumns(): number"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#scrollSelectionIntoView",
+      "label": "Method",
+      "name": "scrollSelectionIntoView",
+      "signature": "scrollSelectionIntoView(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onSearch",
+      "label": "Method",
+      "name": "onSearch",
+      "signature": "onSearch(value: string): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#toggleNewMenu",
+      "label": "Method",
+      "name": "toggleNewMenu",
+      "signature": "toggleNewMenu(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#toggleDock",
+      "label": "Method",
+      "name": "toggleDock",
+      "signature": "toggleDock(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#onBackgroundClick",
+      "label": "Method",
+      "name": "onBackgroundClick",
+      "signature": "onBackgroundClick(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#startTreeResize",
+      "label": "Method",
+      "name": "startTreeResize",
+      "signature": "startTreeResize(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.component.ts#joinPath",
+      "label": "Function",
+      "name": "joinPath",
+      "signature": "joinPath"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

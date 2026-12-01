@@ -58,6 +58,22 @@ Browser ──► Omega Editor   (one origin: /  = editor build,  /api = the API
 
 ---
 
+## 📚 Documentation
+
+| | Link |
+| :--- | :--- |
+| **Knowledge viewer** | [tugapse.github.io/omega-editor/knowledge](https://tugapse.github.io/omega-editor/knowledge/): the editor's code as an explorable 3D graph (folders, files and how they depend on each other) |
+| **Editor API reference** | [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/): TypeDoc pages for the editor's classes, services and functions |
+| **Engine docs** | [tugapse.github.io/omega-game-engine](https://tugapse.github.io/omega-game-engine/): the `omega-game-engine` API the editor is built on |
+
+<p align="center">
+  <a href="https://tugapse.github.io/omega-editor/knowledge/" target="_blank">
+    <img src="readme-assets/knowledge-viewer.png" alt="Knowledge viewer: the editor's code as a graph" width="800">
+  </a>
+</p>
+
+---
+
 ## 🚀 Getting Started
 
 The editor needs one backend: [omega-api-php](https://github.com/tugapse/omega-api-php) (private). User scripts compile in the browser, so there is no code service.
@@ -168,7 +184,7 @@ The full, current list is in the bugs sheet (see `BUGS.md`).
 | `npm run build` | Production build into `dist/` |
 | `npm run watch` | Development build in watch mode |
 | `npm test` | Unit tests (Karma + Jasmine) |
-| `npm run build-docs` | TypeDoc API docs into `docs/` |
+| `npm run build-docs` | TypeDoc API docs into `docs/` (published at [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/), with the Knowledge viewer at [/knowledge/](https://tugapse.github.io/omega-editor/knowledge/)) |
 
 `AgentDocs/` holds per-file architecture notes, written for AI agents and newcomers.
 

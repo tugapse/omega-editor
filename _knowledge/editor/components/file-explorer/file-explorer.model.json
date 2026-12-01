@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "file-explorer.model",
+    "source_path": "/editor/components/file-explorer/file-explorer.model.ts",
+    "doc_path": "/editor/components/file-explorer/file-explorer.model.json",
+    "type": "interface"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the core data contracts for the file explorer feature, establishing the structure for file system entities and context menu actions. The FileNode interface models recursive file system items, holding metadata such as name, path, type, and optional size/extension. The ContextMenuAction interface structures user-selectable commands within the application's context menus, serving as a foundational data contract for the file explorer module."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/file-explorer/file-explorer.model.ts#FileNode",
+      "label": "Interface",
+      "name": "FileNode",
+      "signature": "interface FileNode { name: string; path: string; type: 'file' | 'directory'; size?: number; extension?: string; children?: FileNode[]; }"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.model.ts#ContextMenuAction",
+      "label": "Interface",
+      "name": "ContextMenuAction",
+      "signature": "interface ContextMenuAction { id: string; label: string; icon?: string; }"
+    }
+  ],
+  "graph_edges": [],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

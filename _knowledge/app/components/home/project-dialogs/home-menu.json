@@ -1,0 +1,75 @@
+{
+  "component": {
+    "name": "HomeMenu",
+    "source_path": "/app/components/home/project-dialogs/home-menu.ts",
+    "doc_path": "/app/components/home/project-dialogs/home-menu.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "HomeMenu is an Angular presentation component responsible for rendering a context menu based on an array of HomeMenuItem definitions. It manages the menu's position relative to the viewport, ensuring it stays within bounds using calculated left() and top() methods. It handles user interaction by emitting 'picked' upon selection or 'closed' upon dismissal via outside clicks or Escape key presses."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/project-dialogs/home-menu.ts#HomeMenuItem",
+      "label": "Interface",
+      "name": "HomeMenuItem",
+      "signature": "id: string; label: string; icon: string; danger?: boolean; separated?: boolean; shortcut?: string;"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/home-menu.ts#HomeMenu",
+      "label": "Class",
+      "name": "HomeMenu",
+      "signature": "constructor()"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/home-menu.ts#left",
+      "label": "Method",
+      "name": "left",
+      "signature": "left(): number"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/home-menu.ts#top",
+      "label": "Method",
+      "name": "top",
+      "signature": "top(): number"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/home-menu.ts#pick",
+      "label": "Method",
+      "name": "pick",
+      "signature": "pick(item: HomeMenuItem, event: MouseEvent): void"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/home-menu.ts#onOutside",
+      "label": "Method",
+      "name": "onOutside",
+      "signature": "@HostListener('document:mousedown', ['$event']) onOutside(event: MouseEvent): void"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/home-menu.ts#onEscape",
+      "label": "Method",
+      "name": "onEscape",
+      "signature": "@HostListener('document:keydown.escape') onEscape(): void"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/home-menu.ts#onAway",
+      "label": "Method",
+      "name": "onAway",
+      "signature": "@HostListener('window:blur') @HostListener('window:resize') onAway(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/project-dialogs/home-menu.ts",
+      "target": "/app/components/home/project-dialogs/home-menu.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "component": {
+    "name": "ConfirmationService",
+    "source_path": "/app/services/confirmation.service.ts",
+    "doc_path": "/app/services/confirmation.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the reactive lifecycle of user confirmation dialogs within the application. It provides a centralized mechanism to broadcast confirmation requests via an Observable stream and allows external UI layers to respond with a boolean result. It abstracts UI interaction patterns, utilizing RxJS Subjects to manage the state of ongoing prompts without external I/O dependencies."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/services/confirmation.service.ts#ConfirmationRequest",
+      "label": "Interface",
+      "name": "ConfirmationRequest",
+      "signature": "title: string; message: string; confirmText?: string; cancelText?: string;"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#ConfirmationService",
+      "label": "Class",
+      "name": "ConfirmationService",
+      "signature": "constructor()"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#confirmationRequestSubject",
+      "label": "Variable",
+      "name": "confirmationRequestSubject",
+      "signature": "new Subject<ConfirmationRequest>()"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#currentResultSubject",
+      "label": "Variable",
+      "name": "currentResultSubject",
+      "signature": "Subject<boolean> | null"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#confirmationRequest$",
+      "label": "Variable",
+      "name": "confirmationRequest$",
+      "signature": "this.confirmationRequestSubject.asObservable()"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#confirm",
+      "label": "Method",
+      "name": "confirm",
+      "signature": "confirm(request: ConfirmationRequest): Observable<boolean>"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#respond",
+      "label": "Method",
+      "name": "respond",
+      "signature": "respond(result: boolean): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/services/confirmation.service.ts",
+      "target": "/app/services/confirmation.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

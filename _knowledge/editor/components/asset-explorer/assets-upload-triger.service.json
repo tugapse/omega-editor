@@ -1,0 +1,69 @@
+{
+  "component": {
+    "name": "AssetsUploadTriggerService",
+    "source_path": "/editor/components/asset-explorer/assets-upload-triger.service.ts",
+    "doc_path": "/editor/components/asset-explorer/assets-upload-triger.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "AssetsUploadTriggerService acts as a centralized controller for managing the lifecycle of the AssetUploadDialogComponent. Its primary role is to abstract the DOM manipulation required to display the dialog, ensuring it appears globally. It exposes an Observable stream that emits an UploadSummary upon completion, handling both initial instantiation and subsequent file additions to an already open dialog instance."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/assets-upload-triger.service.ts#AssetsUploadTriggerService",
+      "label": "Class",
+      "name": "AssetsUploadTriggerService",
+      "signature": "AssetsUploadTriggerService()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-upload-triger.service.ts#UploadDialogOptions",
+      "label": "Interface",
+      "name": "UploadDialogOptions",
+      "signature": "interface UploadDialogOptions { projectId: string; folder: string; folderLabel: string; namesIn: (folder: string) => string[]; files?: File[]; }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-upload-triger.service.ts#openUploadDialog",
+      "label": "Method",
+      "name": "openUploadDialog",
+      "signature": "openUploadDialog(options: UploadDialogOptions): Observable<UploadSummary>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-upload-triger.service.ts#appRef",
+      "label": "Variable",
+      "name": "appRef",
+      "signature": "private readonly appRef = inject(ApplicationRef);"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-upload-triger.service.ts#injector",
+      "label": "Variable",
+      "name": "injector",
+      "signature": "private readonly injector = inject(EnvironmentInjector);"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-upload-triger.service.ts#open",
+      "label": "Variable",
+      "name": "open",
+      "signature": "private open: ComponentRef<AssetUploadDialogComponent> | null = null;"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/assets-upload-triger.service.ts",
+      "target": "/src/editor/components/upload-dialog/asset-upload-dialog.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-upload-triger.service.ts",
+      "target": "/src/editor/components/upload-dialog/asset-upload-dialog.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

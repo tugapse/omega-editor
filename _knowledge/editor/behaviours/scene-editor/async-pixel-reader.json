@@ -1,0 +1,73 @@
+{
+  "component": {
+    "name": "AsyncPixelReader",
+    "source_path": "/editor/behaviours/scene-editor/async-pixel-reader.ts",
+    "doc_path": "/editor/behaviours/scene-editor/async-pixel-reader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "AsyncPixelReader is a specialized utility class designed to resolve performance bottlenecks in rendering pipelines by asynchronously reading single pixels from a WebGL framebuffer. It utilizes WebGL synchronization primitives, specifically fences, to decouple data retrieval from the immediate rendering loop. The component manages a dedicated pixel buffer and coordinates the non-blocking request and polling mechanism to ensure smooth frame rates during heavy scene interactions."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#AsyncPixelReader",
+      "label": "Class",
+      "name": "AsyncPixelReader",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#busy",
+      "label": "Getter",
+      "name": "busy",
+      "signature": "get busy(): boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#request",
+      "label": "Method",
+      "name": "request",
+      "signature": "request(x: number, y: number): boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#poll",
+      "label": "Method",
+      "name": "poll",
+      "signature": "poll(): Uint8Array | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "destroy(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#buffer",
+      "label": "Variable",
+      "name": "buffer",
+      "signature": "private buffer: WebGLBuffer | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#fence",
+      "label": "Variable",
+      "name": "fence",
+      "signature": "private fence: WebGLSync | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#pixel",
+      "label": "Variable",
+      "name": "pixel",
+      "signature": "private readonly pixel = new Uint8Array(4)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/async-pixel-reader.ts",
+      "target": "/src/editor/behaviours/scene-editor/async-pixel-reader.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

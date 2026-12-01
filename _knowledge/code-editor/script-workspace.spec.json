@@ -1,0 +1,66 @@
+{
+  "component": {
+    "name": "script-workspace.spec.ts",
+    "source_path": "/code-editor/script-workspace.spec.ts",
+    "doc_path": "/code-editor/script-workspace.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a comprehensive unit test suite for the script workspace management logic. It validates core functions like path normalization, asset identification, and workspace tree construction. It specifically tests path validation rules, handles mixed path separators, and verifies correct relative import resolution against a predefined file map."
+  },
+  "graph_nodes": [
+    {
+      "id": "/code-editor/script-workspace.spec.ts#script-workspace",
+      "label": "Function",
+      "name": "script-workspace",
+      "signature": "describe('script-workspace', () => {})"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#resolveScript",
+      "label": "Function",
+      "name": "resolveScript",
+      "signature": "describe('resolveScript', () => {})"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#isScriptAsset",
+      "label": "Function",
+      "name": "isScriptAsset",
+      "signature": "isScriptAsset({ virtualPath: string })"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#normalizeScriptPath",
+      "label": "Function",
+      "name": "normalizeScriptPath",
+      "signature": "normalizeScriptPath(path: string): string | null"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#buildWorkspaceTree",
+      "label": "Function",
+      "name": "buildWorkspaceTree",
+      "signature": "buildWorkspaceTree(files: string[]): object"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#classNameFor",
+      "label": "Function",
+      "name": "classNameFor",
+      "signature": "classNameFor(path: string): string"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/code-editor/script-workspace.spec.ts",
+      "target": "/code-editor/script-workspace.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/script-workspace.spec.ts",
+      "target": "/code-editor/browser-compiler.service.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

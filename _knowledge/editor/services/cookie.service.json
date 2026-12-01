@@ -1,0 +1,51 @@
+{
+  "component": {
+    "name": "CookieService",
+    "source_path": "/editor/services/cookie.service.ts",
+    "doc_path": "/editor/services/cookie.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "CookieService provides a dedicated service layer for managing HTTP cookies client-side. It encapsulates logic to set, retrieve, and delete cookies by interacting directly with the browser's document.cookie API. This abstraction allows other application components to manage session tokens or user preferences without direct DOM knowledge. The service is designed to be injectable throughout the Angular application."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/cookie.service.ts#CookieService",
+      "label": "Class",
+      "name": "CookieService",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/cookie.service.ts#setCookie",
+      "label": "Method",
+      "name": "setCookie",
+      "signature": "setCookie(name: string, value: string, days?: number): void"
+    },
+    {
+      "id": "/editor/services/cookie.service.ts#getCookie",
+      "label": "Method",
+      "name": "getCookie",
+      "signature": "getCookie(name: string): string | null"
+    },
+    {
+      "id": "/editor/services/cookie.service.ts#deleteCookie",
+      "label": "Method",
+      "name": "deleteCookie",
+      "signature": "deleteCookie(name: string): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/cookie.service.ts",
+      "target": "/src/editor/services/cookie.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

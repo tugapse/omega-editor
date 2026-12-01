@@ -1,0 +1,55 @@
+{
+  "component": {
+    "name": "Raycast",
+    "source_path": "/editor/behaviours/scene-editor/raycast.ts",
+    "doc_path": "/editor/behaviours/scene-editor/raycast.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The Raycast class provides essential mathematical utilities for 3D scene interaction within the editor. It specializes in transforming 2D screen coordinates into normalized 3D world-space rays using camera and viewport matrices. Furthermore, it implements a standard algorithm to precisely calculate the intersection point between a defined ray and an infinite plane, handling parallel cases gracefully."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/raycast.ts#Raycast",
+      "label": "Class",
+      "name": "Raycast",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/raycast.ts#screenPointToRay",
+      "label": "Method",
+      "name": "screenPointToRay",
+      "signature": "screenPointToRay(camera: Camera, game: { webgl: WebGL2RenderingContext }, position: { x: number; y: number } = Mouse.mousePosition): vec3"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/raycast.ts#intersectRayWithPlane",
+      "label": "Method",
+      "name": "intersectRayWithPlane",
+      "signature": "intersectRayWithPlane(rayOrigin: vec3, rayDirection: vec3, planeOrigin: vec3, planeNormal: vec3): vec3 | null"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/raycast.ts",
+      "target": "/omega-game-engine/Camera.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/raycast.ts",
+      "target": "/omega-game-engine/CanvasViewport.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/raycast.ts",
+      "target": "/omega-game-engine/Mouse.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

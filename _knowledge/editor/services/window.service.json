@@ -1,0 +1,76 @@
+{
+  "component": {
+    "name": "WindowService",
+    "source_path": "/editor/services/window.service.ts",
+    "doc_path": "/editor/services/window.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "WindowService is a central state manager responsible for tracking and controlling the lifecycle of multiple application windows. It maintains observable streams for the current collection of windows and the ID of the active window. Key functionalities include opening new windows, focusing existing ones by updating their z-index, and closing windows based on component matching or ID. It uses RxJS BehaviorSubjects to manage mutable state reactively."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/window.service.ts#WindowService",
+      "label": "Class",
+      "name": "WindowService",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/window.service.ts#windows$",
+      "label": "Observable",
+      "name": "windows$",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/window.service.ts#activeWindowId$",
+      "label": "Observable",
+      "name": "activeWindowId$",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/window.service.ts#open",
+      "label": "Method",
+      "name": "open",
+      "signature": "open(config: Omit<WindowConfig, 'id' | 'zIndex'>): void"
+    },
+    {
+      "id": "/editor/services/window.service.ts#openOnce",
+      "label": "Method",
+      "name": "openOnce",
+      "signature": "openOnce(config: Omit<WindowConfig, 'id' | 'zIndex'>): void"
+    },
+    {
+      "id": "/editor/services/window.service.ts#closeByComponent",
+      "label": "Method",
+      "name": "closeByComponent",
+      "signature": "closeByComponent(component: unknown): void"
+    },
+    {
+      "id": "/editor/services/window.service.ts#focus",
+      "label": "Method",
+      "name": "focus",
+      "signature": "focus(id: string): void"
+    },
+    {
+      "id": "/editor/services/window.service.ts#close",
+      "label": "Method",
+      "name": "close",
+      "signature": "close(id: string): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/window.service.ts",
+      "target": "/editor/interfaces/window.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

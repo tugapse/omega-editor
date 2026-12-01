@@ -1,0 +1,145 @@
+{
+  "component": {
+    "name": "NewProjectDialog",
+    "source_path": "/app/components/home/project-dialogs/new-project-dialog.ts",
+    "doc_path": "/app/components/home/project-dialogs/new-project-dialog.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "NewProjectDialog is an Angular component responsible for presenting a UI dialog to allow users to define and initiate a new project. It manages local state for the project name, description, and template selection, utilizing Angular signals for reactivity. The component interacts with HomeService to handle the asynchronous creation of the project via its submit method, emitting results upon success or failure."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#NewProjectDialog",
+      "label": "Class",
+      "name": "NewProjectDialog",
+      "signature": "class NewProjectDialog implements OnInit, AfterViewInit"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#initialTemplate",
+      "label": "Input Signal",
+      "name": "initialTemplate",
+      "signature": "input<string | undefined>(undefined)"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#created",
+      "label": "Output Event",
+      "name": "created",
+      "signature": "output<{ project: ProjectResponse; openEditor: boolean }>()"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#closed",
+      "label": "Output Event",
+      "name": "closed",
+      "signature": "output<void>()"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#name",
+      "label": "Signal",
+      "name": "name",
+      "signature": "signal('')"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#description",
+      "label": "Signal",
+      "name": "description",
+      "signature": "signal('')"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#template",
+      "label": "Signal",
+      "name": "template",
+      "signature": "signal('empty')"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#openEditor",
+      "label": "Signal",
+      "name": "openEditor",
+      "signature": "signal(true)"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#busy",
+      "label": "Signal",
+      "name": "busy",
+      "signature": "signal(false)"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#apiError",
+      "label": "Signal",
+      "name": "apiError",
+      "signature": "signal<string | null>(null)"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#touched",
+      "label": "Signal",
+      "name": "touched",
+      "signature": "signal(false)"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#nameError",
+      "label": "Computed",
+      "name": "nameError",
+      "signature": "computed(() => projectNameError(this.name(), this.home.projects()))"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#constructor",
+      "label": "Constructor",
+      "name": "constructor",
+      "signature": "constructor()"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#ngAfterViewInit",
+      "label": "Method",
+      "name": "ngAfterViewInit",
+      "signature": "ngAfterViewInit(): void"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#submit",
+      "label": "Method",
+      "name": "submit",
+      "signature": "async submit(): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#close",
+      "label": "Method",
+      "name": "close",
+      "signature": "close(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/project-dialogs/new-project-dialog.ts",
+      "target": "/app/components/home/home.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/project-dialogs/new-project-dialog.ts",
+      "target": "/app/components/home/template-card.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-dialogs/new-project-dialog.ts",
+      "target": "/api/models/omega-api.models.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-dialogs/new-project-dialog.ts",
+      "target": "/app/components/home/home-utils.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/forms"
+    ],
+    "has_side_effects": true
+  }
+}

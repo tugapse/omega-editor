@@ -1,0 +1,64 @@
+{
+  "component": {
+    "name": "FileSystemService",
+    "source_path": "/editor/components/file-explorer/file-system.service.ts",
+    "doc_path": "/editor/components/file-explorer/file-system.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "FileSystemService manages the simulated file system interactions within the editor, acting as a service layer between the UI and the data structure. It exposes observables for directory contents and file retrieval, relying on a hardcoded MOCK_FILE_SYSTEM. Navigation and content reading are implemented as asynchronous operations using RxJS delays to mimic I/O latency. The service maintains state via a BehaviorSubject tracking the currently viewed directory."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#FileSystemService",
+      "label": "Class",
+      "name": "FileSystemService",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#currentDirectorySubject",
+      "label": "Variable",
+      "name": "currentDirectorySubject",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#currentDirectory$",
+      "label": "Variable",
+      "name": "currentDirectory$",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#navigateToDirectory",
+      "label": "Method",
+      "name": "navigateToDirectory",
+      "signature": "navigateToDirectory(path: string): void"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#getFileContent",
+      "label": "Method",
+      "name": "getFileContent",
+      "signature": "getFileContent(path: string): Observable<string>"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#findNodeByPath",
+      "label": "Method",
+      "name": "findNodeByPath",
+      "signature": "findNodeByPath(root: FileNode, path: string): FileNode | undefined"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/file-explorer/file-system.service.ts",
+      "target": "/editor/components/file-explorer/file-explorer.model.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}
