@@ -11,10 +11,15 @@ import {
   ClassMetadata,
   ClassType,
   TerrainBehaviour,
+  Transform,
 } from 'omega-game-engine';
 import { EditorService } from '@editor/services/editor.service';
 import { TreeNode } from './scene-node';
-import { TreeNodeComponent } from './tree-node/tree-node';
+import { AssetDrop, TreeNodeComponent } from './tree-node/tree-node';
+import { AssetPlacementService, isPlaceable } from '@editor/components/asset-explorer/asset-placement.service';
+import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
+import { OMEGA_ASSET_DRAG_TYPE } from '@editor/scene/texture-refs';
+import { draggedAsset } from '@editor/components/asset-explorer/asset-drag';
 import { AddBehaviourMenuComponent } from '../../components/add-behaviour-menu/add-behaviour-menu';
 import { PRIMITIVES, createPrimitiveEntity } from '@editor/scene/primitive-factory';
 import {
@@ -46,6 +51,8 @@ export class SceneTree {
     public sceneTreeService: SceneTreeService,
     private editorService: EditorService,
     private terrainDialog: TerrainDialogService,
+    private placement: AssetPlacementService,
+    private explorer: AssetsExplorerService,
   ) {
     this.editorService.onSceneUpdated.subscribe((scene) => {
       this.targetScene = scene;
@@ -94,6 +101,43 @@ export class SceneTree {
     this.prepareObjects();
   }
 
+  /** A prefab or model from the Asset Explorer dropped on an entity: placed inside it, or next to it. */
+  async handleAssetDropped(drop: AssetDrop<string>): Promise<void> {
+    const target = this.treeNodeMap[drop.targetNode.id];
+    if (!target) return;
+    const parent = drop.dropPosition === 'inside' ? target.transform : target.transform.parent;
+    await this.placeAsset(drop.assetId, parent ?? null);
+  }
+
+  onBodyDragOver(event: DragEvent): void {
+    if (event.dataTransfer?.types.includes(OMEGA_ASSET_DRAG_TYPE)) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'copy';
+    }
+  }
+
+  /** Dropped on empty space in the tree: placed at the top of the scene, in front of the camera. */
+  async onBodyDrop(event: DragEvent): Promise<void> {
+    const asset = draggedAsset(event);
+    if (!asset) return;
+    event.preventDefault();
+    await this.placeAsset(asset.id, undefined);
+  }
+
+  private async placeAsset(assetId: string, parent: Transform | null | undefined): Promise<void> {
+    const file = this.explorer.findFile(assetId);
+    if (!file || !isPlaceable(file)) {
+      this.explorer.notify('Only prefabs and 3D models can be dropped in the scene tree.', 'error');
+      return;
+    }
+    try {
+      await this.placement.place(file, parent);
+      if (!/\.prefab$/i.test(file.name)) await this.explorer.refresh();
+    } catch (err) {
+      this.explorer.notify(`Could not add ${file.name}: ${(err as Error).message}`, 'error');
+    }
+  }
+
   prepareObjects() {
     if (!this.scene) return;
     // Entities made at run time by others (a terrain's chunks) are not listed.
@@ -133,6 +177,7 @@ export class SceneTree {
         name: elm.name,
         id: elm.uuid,
         object: elm.uuid,
+        prefabUri: elm.prefabUri || undefined,
       };
       const child = childObjectsMap[elm.uuid];
       if (child?.length > 0) {
@@ -207,6 +252,12 @@ export class SceneTree {
       this.deleteEntityAndChildren(child);
     }
     this.scene.removeEntity(entity);
+  }
+
+  /** Double-click: select it and frame it in the viewport. */
+  onNodeFocused(node: TreeNode<string>) {
+    const entity = this.treeNodeMap[node.id];
+    if (entity) this.editorService.focusEntity(entity);
   }
 
   onNodeSelected(node: TreeNode<string>) {

@@ -2,7 +2,7 @@
 // edits, the presets, and a shaded preview of a relief from above. The relief
 // itself is the engine's (heightField).
 import {
-  BiomeOptions, BiomeOverride, cloneBiomeOptions, defaultBiomes, makeBiome, MAX_BIOMES, ReliefArea, reliefField, ReliefFieldOptions,
+  BiomeOptions, BiomeOverride, biomeWeightsFromBase, cloneBiomeOptions, defaultBiomes, makeBiome, MAX_BIOMES, ReliefArea, reliefField, ReliefFieldOptions,
   sampleField, TerrainBiome,
 } from 'omega-game-engine';
 
@@ -130,7 +130,12 @@ export interface ReliefPreview { rgba: Uint8ClampedArray; size: number; min: num
  * A size × size picture of a relief over `area` (north, −z, up): tinted by
  * height (green low, brown, grey, white high) and shaded from the north-west.
  */
-export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112, biomes: BiomeOptions | null = null, overrides: BiomeOverride[] = []): ReliefPreview {
+/**
+ * The relief from above, tinted by the biomes when there are some. `flat`:
+ * only the biomes' colours, no light and shade (their regions and fades read
+ * clearly).
+ */
+export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112, biomes: BiomeOptions | null = null, overrides: BiomeOverride[] = [], flat = false): ReliefPreview {
   const f = reliefField({ ...settings, biomes }, area, null, overrides);
   const field = sampleField(f.height, area, size);
   // With biomes each point is tinted by theirs.
@@ -154,7 +159,7 @@ export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size =
       const h = at(i, j), t = (h - min) / range;
       // Light from the north-west, slopes as steep as they are in metres.
       const dx = (at(i + 1, j) - at(i - 1, j)) / (2 * cell), dz = (at(i, j + 1) - at(i, j - 1)) / (2 * cell);
-      const shade = Math.min(Math.max(0.75 + (-dx - dz) * 0.6, 0.35), 1.25);
+      const shade = flat && tint ? 1 : Math.min(Math.max(0.75 + (-dx - dz) * 0.6, 0.35), 1.25);
       const [r, g, b] = tint ? tint(i, j) : t < 0.45 ? mix([62, 104, 48], [118, 132, 70], t / 0.45)
         : t < 0.75 ? mix([118, 132, 70], [124, 106, 84], (t - 0.45) / 0.3)
         : t < 0.9 ? mix([124, 106, 84], [140, 138, 134], (t - 0.75) / 0.15)
@@ -164,6 +169,24 @@ export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size =
     }
   }
   return { rgba, size, min, max };
+}
+
+/**
+ * The biomes along the height noise, lowest (left) to highest (right): each
+ * band in its colour, the fades between them as wide as `blend` makes them.
+ * RGBA, `width` × 1.
+ */
+export function biomeBar(biomes: BiomeOptions, width: number): Uint8ClampedArray {
+  const colors = biomes.biomes.map((b, k) => (b.color ?? BIOME_COLORS[k % BIOME_COLORS.length]).map((v) => v * 255));
+  const w = new Float32Array(MAX_BIOMES);
+  const out = new Uint8ClampedArray(width * 4);
+  for (let i = 0; i < width; i++) {
+    biomeWeightsFromBase(biomes, (i + 0.5) / width, w);
+    const c = [0, 0, 0];
+    colors.forEach((col, k) => { for (let q = 0; q < 3; q++) c[q] += col[q] * w[k]; });
+    out.set([c[0], c[1], c[2], 255], i * 4);
+  }
+  return out;
 }
 
 function mix(a: number[], b: number[], t: number): number[] {
@@ -190,11 +213,11 @@ export interface BiomeField {
 
 /** The base layer's numbers. */
 export const BIOME_FIELDS: BiomeField[] = [
-  { key: 'scale', label: 'Region size', hint: 'Metres across the height noise\'s large low and high regions', min: 300, max: 8000, step: 50, unit: 'm' },
-  { key: 'height', label: 'Noise height', hint: 'Height of the noise added to the relief, from its lowest to its highest regions (never clamped)', min: 0, max: 400, step: 1, unit: 'm' },
-  { key: 'offset', label: 'Offset', hint: 'Metres added to the whole relief', min: -150, max: 150, step: 1, unit: 'm' },
-  { key: 'blend', label: 'Blend', hint: 'How wide the fade between two biomes is', min: 0, max: 0.3, step: 0.01, percent: true },
-  { key: 'spread', label: 'Chunk spread', hint: 'How far a chunk\'s own biome fades out into its neighbours', min: 0, max: 256, step: 4, unit: 'm' },
+  { key: 'scale', label: 'Region size', hint: 'How big the biome regions are (metres across a low or high region): small makes many patches, large few wide areas. See the map below.', min: 300, max: 8000, step: 50, unit: 'm' },
+  { key: 'height', label: 'Noise height', hint: 'Also raises the high regions and lowers the low ones by up to this many metres in total, so mountains biomes sit higher (changes the relief)', min: 0, max: 400, step: 1, unit: 'm' },
+  { key: 'offset', label: 'Offset', hint: 'Moves the whole relief up or down (changes the relief, not the biomes)', min: -150, max: 150, step: 1, unit: 'm' },
+  { key: 'blend', label: 'Biome fade', hint: 'How gradually one biome turns into the next (its layers and plants mix over this share of the noise): 0% a hard edge, 30% a wide mix. See the bar and the map below.', min: 0, max: 0.3, step: 0.01, percent: true },
+  { key: 'spread', label: 'Chunk fade', hint: 'Chunks given a biome of their own (Chunks tab, biome brush): how far that biome reaches into the chunks around them', min: 0, max: 256, step: 4, unit: 'm' },
 ];
 
 /** The biomes a terrain starts with when they are turned on. */

@@ -1,0 +1,199 @@
+<div class="page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a routerLink="/home"><i class="fa-solid fa-arrow-left"></i> Projects</a>
+    <span>/</span>
+    <span class="current">{{ project().name }}</span>
+  </nav>
+
+  @if (archived()) {
+    <div class="banner">
+      <i class="fa-solid fa-box-archive"></i>
+      <span>This project is archived: it is hidden from your projects list.</span>
+      <button type="button" class="btn secondary" (click)="home.setArchived(project(), false)"><i class="fa-solid fa-box-open"></i> Unarchive</button>
+    </div>
+  }
+  @if (project().stats?.missingFiles) {
+    <div class="banner warn">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>The project lists {{ project().stats?.assetCount }} files, but its folder is gone from the server. Scenes will not open until the files are restored.</span>
+    </div>
+  }
+
+  <header class="head">
+    <app-project-thumb [project]="project()" class="head-thumb"></app-project-thumb>
+    <div class="titles">
+      @if (editingName()) {
+        <input
+          class="title-input"
+          [class.invalid]="nameError()"
+          [title]="nameError() ?? ''"
+          [ngModel]="nameText()"
+          (ngModelChange)="nameText.set($event)"
+          (keydown.enter)="commitName()"
+          (keydown.escape)="editingName.set(false)"
+          (blur)="commitName()"
+          maxlength="100"
+        />
+      } @else {
+        <h1 (dblclick)="startEditName()" (keydown.f2)="startEditName()" tabindex="0" title="Double-click to rename">
+          {{ project().name }}
+          <button type="button" class="ghost" title="Rename (F2)" (click)="startEditName()"><i class="fa-solid fa-pen"></i></button>
+        </h1>
+      }
+      @if (editingDescription()) {
+        <textarea
+          class="description-input"
+          rows="3"
+          maxlength="500"
+          placeholder="What is it about?"
+          [ngModel]="descriptionText()"
+          (ngModelChange)="descriptionText.set($event)"
+          (keydown)="onDescriptionKey($event)"
+          (blur)="commitDescription()"
+        ></textarea>
+        <small class="hint">Ctrl+Enter saves · Esc cancels</small>
+      } @else {
+        <p class="description" [class.placeholder]="!project().description" (click)="startEditDescription()" title="Click to edit">
+          {{ project().description || 'Add a description…' }}
+        </p>
+      }
+    </div>
+    <div class="head-actions">
+      <button type="button" class="btn primary" (click)="home.openInEditor(project())"><i class="fa-solid fa-play"></i> Open in editor</button>
+      <button type="button" class="btn secondary" (click)="home.openCodeEditor(project())"><i class="fa-solid fa-code"></i> Code editor</button>
+      <button type="button" class="btn secondary square" title="More" (click)="openProjectMenu($event)"><i class="fa-solid fa-ellipsis"></i></button>
+    </div>
+  </header>
+
+  <div class="columns">
+    <section class="scenes" aria-label="Scenes">
+      <div class="section-head">
+        <h2>Scenes @if (scenes().length) {<span class="count">{{ scenes().length }}</span>}</h2>
+        <button type="button" class="btn secondary" (click)="startNewScene()" [disabled]="sceneEdit() === 'new'"><i class="fa-solid fa-plus"></i> New scene</button>
+      </div>
+
+      @if (scenesError()) {
+        <div class="state">
+          <p><i class="fa-solid fa-triangle-exclamation"></i> {{ scenesError() }}</p>
+          <button type="button" class="btn secondary" (click)="loadScenes()"><i class="fa-solid fa-rotate"></i> Try again</button>
+        </div>
+      } @else if (scenesLoading() && !scenes().length) {
+        <div class="scene-grid">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="scene skeleton"><div class="pic"></div><div class="info"><span></span></div></div>
+          }
+        </div>
+      } @else {
+        <div class="scene-grid">
+          @for (scene of sortedScenes(); track scene.id) {
+            <div
+              class="scene"
+              tabindex="0"
+              role="button"
+              [class.busy]="busyScene() === scene.id"
+              [attr.aria-label]="'Open ' + sceneDisplayName(scene.filename)"
+              (dblclick)="home.openScene(project(), scene.id)"
+              (click)="sceneEdit() ? null : home.openScene(project(), scene.id)"
+              (contextmenu)="openSceneMenu(scene, $event)"
+              (keydown)="onSceneKey(scene, $event)"
+            >
+              <div class="pic">
+                <app-picture class="pic-img" [key]="'scene:' + scene.id" [version]="scene.thumbnailAt" [fetch]="sceneFetch(scene.id)">
+                  <i class="fa-solid fa-mountain-sun"></i>
+                </app-picture>
+                <span class="badges">
+                  @if (scene.id === startSceneId()) {
+                    <span class="badge start" title="The scene the game starts with"><i class="fa-solid fa-flag-checkered"></i> Start</span>
+                  }
+                  @if (scene.id === lastSceneId()) {
+                    <span class="badge" title="The scene Open in editor goes to">Last opened</span>
+                  }
+                </span>
+              </div>
+              <div class="info">
+                @if (sceneEdit() === scene.id) {
+                  <input
+                    class="scene-input"
+                    [class.invalid]="sceneError()"
+                    [title]="sceneError() ?? ''"
+                    [ngModel]="sceneText()"
+                    (ngModelChange)="sceneText.set($event)"
+                    (click)="$event.stopPropagation()"
+                    (dblclick)="$event.stopPropagation()"
+                    (keydown.enter)="commitSceneEdit()"
+                    (keydown.escape)="cancelSceneEdit()"
+                    (blur)="commitSceneEdit()"
+                  />
+                } @else {
+                  <strong [title]="scene.virtualPath">{{ sceneDisplayName(scene.filename) }}</strong>
+                }
+                <small>Edited {{ relativeTime(scene.updatedAt) }}</small>
+              </div>
+              <button type="button" class="more" title="More" (click)="openSceneMenu(scene, $event)"><i class="fa-solid fa-ellipsis"></i></button>
+            </div>
+          }
+
+          @if (sceneEdit() === 'new') {
+            <div class="scene new-scene">
+              <div class="pic"><i class="fa-solid fa-plus"></i></div>
+              <div class="info">
+                <input
+                  class="scene-input"
+                  [class.invalid]="sceneError()"
+                  [title]="sceneError() ?? ''"
+                  [ngModel]="sceneText()"
+                  (ngModelChange)="sceneText.set($event)"
+                  (keydown.enter)="commitSceneEdit()"
+                  (keydown.escape)="cancelSceneEdit()"
+                  (blur)="commitSceneEdit()"
+                />
+                <small [class.error]="sceneError()">{{ sceneError() ?? 'Enter creates it in Scenes/' }}</small>
+              </div>
+            </div>
+          } @else if (!scenes().length) {
+            <button type="button" class="scene empty-scene" (click)="startNewScene()">
+              <i class="fa-solid fa-plus"></i>
+              <span>No scenes yet. Create the first one.</span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <aside class="info-panel">
+      <h2>Details</h2>
+      <dl>
+        <dt>Created</dt>
+        <dd [title]="project().createdAt | date: 'medium'">{{ relativeTime(project().createdAt) }}</dd>
+        <dt>Modified</dt>
+        <dd [title]="project().updatedAt | date: 'medium'">{{ relativeTime(project().updatedAt) }}</dd>
+        <dt>Last opened</dt>
+        <dd [title]="project().lastOpenedAt ? (project().lastOpenedAt | date: 'medium') : ''">{{ project().lastOpenedAt ? relativeTime(project().lastOpenedAt) : 'Never' }}</dd>
+        @if (project().stats; as st) {
+          <dt>Files</dt>
+          <dd>{{ st.assetCount }}</dd>
+          <dt>Size</dt>
+          <dd>{{ formatBytes(st.sizeBytes) }}</dd>
+        }
+        @if (project().settings?.version) {
+          <dt>Version</dt>
+          <dd>{{ project().settings.version }}</dd>
+        }
+        @if (project().settings?.environment) {
+          <dt>Environment</dt>
+          <dd class="cap">{{ project().settings.environment }}</dd>
+        }
+      </dl>
+      <p class="tip"><i class="fa-solid fa-circle-info"></i> Files, folders and the trash are in the editor's <b>Assets</b> tab.</p>
+
+      <div class="danger-zone">
+        <h3>Danger zone</h3>
+        <button type="button" class="btn danger-outline" (click)="home.dialog.set({ kind: 'delete', project: project() })"><i class="fa-solid fa-trash"></i> Delete project…</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+@if (menu(); as m) {
+  <app-home-menu [items]="m.kind === 'project' ? projectMenu() : sceneMenu(m.scene!)" [x]="m.x" [y]="m.y" (picked)="onMenuPick($event)" (closed)="menu.set(null)"></app-home-menu>
+}

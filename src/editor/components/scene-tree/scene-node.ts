@@ -5,4 +5,6 @@ export interface TreeNode<T> {
   isClickable?: boolean;
   children?: TreeNode<T>[];
   object:T;
+  /** The entity was placed from a prefab (its prefabUri). */
+  prefabUri?: string;
 }

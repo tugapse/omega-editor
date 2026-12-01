@@ -71,6 +71,8 @@ export interface ProjectTemplate {
   name: string;
   description?: string;
   order: number;
+  /** It has a picture (GET /api/project-templates/{id}/preview). */
+  preview?: boolean;
 }
 
 /**
@@ -80,9 +82,12 @@ export interface ProjectTemplate {
 export interface UpdateProjectRequest {
   name?: string;
   description?: string;
+  status?: 'active' | 'archived';
   settings?: {
     environment?: 'development' | 'staging' | 'production';
     version?: string;
+    /** A scene's asset id; null clears it. */
+    startScene?: string | null;
   };
 }
 
@@ -92,8 +97,16 @@ export interface UpdateProjectRequest {
  */
 export interface UpdateAssetRequest {
   virtualPath?: string;
-  assetType?: 'code' | 'image' | 'audio' | 'text' | 'raw' | 'scene';
+  assetType?: AssetTypeName;
+  /** What to do when virtualPath is taken: fail (409, default) or rename ("x (1).png"). */
+  onConflict?: 'fail' | 'rename';
 }
+
+/** Asset types the API derives from the extension. */
+export type AssetTypeName = 'code' | 'image' | 'audio' | 'model' | 'font' | 'text' | 'raw' | 'scene';
+
+/** What an upload does when the path is taken: replace (keeps the id), rename ("x (1).png") or fail (409). */
+export type UploadConflictMode = 'replace' | 'rename' | 'fail';
 
 /**
  * Represents the payload for updating the text content of an asset.
@@ -138,9 +151,29 @@ export interface ProjectResponse {
   settings: {
     environment: 'development' | 'staging' | 'production';
     version: string;
+    /** The scene the game starts with (asset id). */
+    startScene?: string | null;
   };
   createdAt: string; // ISO-8601
+  /** Moves when the project or any of its files changes. */
   updatedAt: string; // ISO-8601
+  /** When the owner last opened a scene of it in the editor. */
+  lastOpenedAt?: string | null;
+  lastSceneId?: string | null;
+  /** That scene's file name ("Level 1.scene"); null when it is in the trash or gone. */
+  lastSceneName?: string | null;
+  stats?: ProjectStats;
+  /** The project's picture: a scene's thumbnail (start, last opened, or newest). */
+  thumbnail?: { assetId: string; updatedAt: string } | null;
+}
+
+/** Counted without the trash. */
+export interface ProjectStats {
+  sceneCount: number;
+  assetCount: number;
+  sizeBytes: number;
+  /** The project lists files but its folder is gone from the server. */
+  missingFiles: boolean;
 }
 
 /**
@@ -151,13 +184,20 @@ export interface AssetResponse {
   id: string; // UUID
   filename: string;
   virtualPath: string;
-  assetType: 'code' | 'image' | 'audio' | 'text' | 'raw' | 'scene';
+  assetType: AssetTypeName | string;
   mimeType: string;
   sizeBytes: number;
   sha256: string;
   previewUrl?: string;
   createdAt: string; // ISO-8601
   updatedAt: string; // ISO-8601
+  /** The row exists but the file is gone from storage. */
+  missing?: boolean;
+  /** Only for assets in the trash. */
+  deletedAt?: string;
+  originalPath?: string;
+  /** Scenes and prefabs: when their picture was taken (none: no picture). */
+  thumbnailAt?: string;
 }
 
 /**
@@ -169,6 +209,8 @@ export interface ProjectAssetIndexResponse {
   totalAssets: number;
   totalSizeBytes: number;
   assets: AssetResponse[];
+  /** Explicit folders (they may be empty); folders holding files are implied by the paths. */
+  folders?: string[];
 }
 
 /**

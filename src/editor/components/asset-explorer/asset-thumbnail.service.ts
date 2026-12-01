@@ -1,0 +1,112 @@
+import { inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { AssetService } from 'src/app/api/services/asset.service';
+
+/** Largest side of a thumbnail, in pixels. */
+const THUMB_SIZE = 160;
+/** Downloads running at once (big textures should not block the rest of the editor). */
+const CONCURRENCY = 3;
+/** Images larger than this are not thumbnailed (the icon is shown instead). */
+const MAX_BYTES = 40 * 1024 * 1024;
+
+interface ThumbRequest {
+  projectId: string;
+  id: string;
+  /** The image's hash, or when a scene's picture was taken. */
+  sha: string;
+  /** A scene's or prefab's saved picture instead of the file itself. */
+  picture: boolean;
+}
+
+/**
+ * Small previews of image assets for the Asset Explorer, made in the browser:
+ * the file is downloaded (with the JWT), scaled down on a canvas and kept as
+ * a blob URL. Keyed by asset id and content hash, so a replaced image gets a
+ * new thumbnail. `thumbs` is a signal the grid reads; asking for a thumbnail
+ * that is not ready yet queues it.
+ */
+@Injectable({ providedIn: 'root' })
+export class AssetThumbnailService {
+  private assets = inject(AssetService);
+
+  /** asset id → blob URL of its thumbnail. */
+  readonly thumbs = signal<ReadonlyMap<string, string>>(new Map());
+
+  private known = new Map<string, string>(); // id → sha the thumbnail was made from
+  private failed = new Set<string>(); // "id:sha"
+  private queue: ThumbRequest[] = [];
+  private running = 0;
+
+  /**
+   * Queues a thumbnail unless it is ready, queued or failed: of an image
+   * asset (`sha` its hash), or with `picture` the saved picture of a scene or
+   * prefab (`sha` when it was taken).
+   */
+  request(projectId: string, id: string, sha: string, size: number, picture = false): void {
+    const key = `${id}:${sha}`;
+    if (this.known.get(id) === sha || this.failed.has(key) || size > MAX_BYTES) return;
+    if (this.queue.some((r) => r.id === id && r.sha === sha)) return;
+    this.queue.push({ projectId, id, sha, picture });
+    this.pump();
+  }
+
+  /** Full-size object URL of an image asset (for the preview); the caller revokes it. */
+  async fullImageUrl(projectId: string, id: string): Promise<string> {
+    const blob = await firstValueFrom(this.assets.getRawAssetContent(projectId, id));
+    return URL.createObjectURL(blob);
+  }
+
+  /** Forgets every thumbnail (another project opened). */
+  clear(): void {
+    this.thumbs().forEach((url) => URL.revokeObjectURL(url));
+    this.thumbs.set(new Map());
+    this.known.clear();
+    this.failed.clear();
+    this.queue = [];
+  }
+
+  private pump(): void {
+    while (this.running < CONCURRENCY && this.queue.length) {
+      const next = this.queue.shift()!;
+      this.running++;
+      this.make(next).finally(() => {
+        this.running--;
+        this.pump();
+      });
+    }
+  }
+
+  private async make(req: ThumbRequest): Promise<void> {
+    try {
+      const blob = await firstValueFrom(
+        req.picture ? this.assets.getThumbnail(req.projectId, req.id) : this.assets.getRawAssetContent(req.projectId, req.id),
+      );
+      const url = await this.scale(blob);
+      const map = new Map(this.thumbs());
+      const old = map.get(req.id);
+      if (old) URL.revokeObjectURL(old);
+      map.set(req.id, url);
+      this.known.set(req.id, req.sha);
+      this.thumbs.set(map);
+    } catch {
+      this.failed.add(`${req.id}:${req.sha}`);
+    }
+  }
+
+  private async scale(blob: Blob): Promise<string> {
+    const bitmap = await createImageBitmap(blob);
+    const ratio = Math.min(1, THUMB_SIZE / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * ratio));
+    const h = Math.max(1, Math.round(bitmap.height * ratio));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d')!;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close();
+    const out = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!out) throw new Error('thumbnail failed');
+    return URL.createObjectURL(out);
+  }
+}

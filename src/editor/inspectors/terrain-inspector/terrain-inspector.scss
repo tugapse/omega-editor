@@ -52,6 +52,16 @@
     input { position: absolute; inset: 0; opacity: 0; cursor: pointer; } }
   .layer { border: var(--editor-panel-text-input-border); border-radius: 4px; margin: 4px 0; padding: 2px 4px;
     &.open { padding-bottom: 6px; } }
+  // A layer's settings: name | control | unit, every control the same width.
+  .layer-form { display: grid; grid-template-columns: 96px minmax(0, 1fr) 14px; gap: 4px 6px; align-items: center; padding: 4px 2px 2px;
+    .k { font-size: 12px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .u { font-size: 11px; opacity: 0.7; text-align: left; }
+    > input, > select, .range2 input { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; }
+    > input[type='text'], > select { text-align: left; }
+    .range2 { display: flex; align-items: center; gap: 4px; min-width: 0;
+      input { flex: 1 1 0; }
+      .dash { opacity: 0.6; flex: none; } }
+    .check-cell { display: flex; justify-content: flex-start; input { margin: 0; } } }
   .layer-head { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 3px 0;
     .name { flex: 1; } .tag { opacity: 0.6; font-size: 11px; }
     app-icon { opacity: 0.7; padding: 0 2px; &:hover { opacity: 1; } } }
@@ -78,7 +88,21 @@
   .hint.small { font-size: 11px; margin: 2px; }
   .biome-head { display: flex; align-items: center; justify-content: space-between;
     label { display: flex; align-items: center; gap: 4px; text-transform: none; letter-spacing: 0; font-size: 11px; opacity: 1; } }
-  .biome { border: var(--editor-panel-text-input-border); border-radius: 4px; margin: 4px 0; padding: 4px; }
+  .biome { border: var(--editor-panel-text-input-border); border-radius: 4px; margin: 4px 0; padding: 4px;
+    &.closed { padding-bottom: 2px; } }
+  .row.off { opacity: 0.5; }
+  .biome-visual { margin: 4px 2px 6px;
+    .biome-bar { display: block; width: 100%; height: 14px; border-radius: 3px; image-rendering: auto; }
+    .bar-ends { display: flex; justify-content: space-between; font-size: 10px; opacity: 0.55; margin: 1px 0 4px; }
+    .biome-map { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; background: rgba(0, 0, 0, 0.2); } }
+  .biome-top .chev { width: 18px; padding: 0; opacity: 0.75; }
+  .biome-summary { margin: 2px 0 0 22px; font-size: 11px; opacity: 0.6; cursor: pointer; }
+  .biomes-toggle { display: flex; align-items: center; gap: 6px; width: 100%; margin: 6px 0 2px; padding: 3px 4px; text-align: left;
+    background: none; border: none; color: inherit; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    .chev { width: 12px; opacity: 0.75; }
+    .count { font-size: 10px; font-weight: 600; padding: 0 6px; border-radius: 8px; border: var(--editor-panel-text-input-border); opacity: 0.8; } }
+  .biome-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px;
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; font-size: 11px; } }
   .biome-top { display: flex; align-items: center; gap: 4px;
     .name { flex: 1; min-width: 0; text-align: left; width: auto; }
     select { width: 92px; text-align: left; } }

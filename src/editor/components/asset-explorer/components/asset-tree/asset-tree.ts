@@ -1,32 +1,41 @@
-import { CommonModule } from '@angular/common';
-import {
-  Component,
-  ChangeDetectionStrategy,
-  input,
-  output,
-} from '@angular/core';
-import { IAsset } from '@editor/interfaces/asset.interface';
-import { Icon } from 'src/app/components/icon/icon';
-import { AssetIcons } from '../../icons';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { FolderNode } from '../../asset-paths';
+import { folderAcceptsDrag, hasDraggedEntries } from '../../asset-drag';
 
+/** The project's folders (no files): click to open a folder, the arrow to expand it, drop to move into it. */
 @Component({
   selector: 'app-asset-tree',
   standalone: true,
+  imports: [NgTemplateOutlet],
   templateUrl: './asset-tree.html',
   styleUrls: ['./asset-tree.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, Icon],
 })
 export class AssetTreeComponent {
-  treeData = input.required<IAsset | null>();
-  expandedNodes = input.required<Set<string>>();
-  selectedNodeId = input<string | null>(null);
+  tree = input.required<FolderNode>();
+  current = input<string | null>('');
+  expanded = input<ReadonlySet<string>>(new Set());
 
-  nodeClick = output<IAsset>();
-  contextMenu = output<{ e: MouseEvent; node: IAsset }>();
-  icons = AssetIcons;
+  open = output<string>();
+  toggle = output<string>();
+  menu = output<{ path: string; event: MouseEvent }>();
+  dropOnFolder = output<{ folder: string; event: DragEvent }>();
 
-  isExpanded(node: IAsset): boolean {
-    return this.expandedNodes().has(node.id || node.name);
+  readonly dropTarget = signal<string | null>(null);
+
+  onDragOver(event: DragEvent, path: string): void {
+    if (!event.dataTransfer || !folderAcceptsDrag(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = hasDraggedEntries(event) ? 'move' : 'copy';
+    this.dropTarget.set(path);
+  }
+
+  onDrop(event: DragEvent, path: string): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.dropTarget.set(null);
+    this.dropOnFolder.emit({ folder: path, event });
   }
 }

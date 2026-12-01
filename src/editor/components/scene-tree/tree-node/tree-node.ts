@@ -2,6 +2,15 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
 import { SceneEntity } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
 import { TreeNode } from '../scene-node';
+import { OMEGA_ASSET_DRAG_TYPE } from '@editor/scene/texture-refs';
+import { OMEGA_ENTITY_DRAG_TYPE } from '@editor/components/asset-explorer/asset-drag';
+
+/** An asset dropped on a tree node, and where relative to it. */
+export interface AssetDrop<T> {
+  assetId: string;
+  targetNode: TreeNode<T>;
+  dropPosition: 'above' | 'below' | 'inside';
+}
 
 @Component({
   selector: 'app-tree-node',
@@ -19,8 +28,12 @@ export class TreeNodeComponent<T> {
     targetNode: TreeNode<T>;
     dropPosition: 'above' | 'below' | 'inside';
   }>();
+  /** A prefab or model dragged from the Asset Explorer was dropped here. */
+  @Output() assetDropped = new EventEmitter<AssetDrop<T>>();
   @Output() visibilityChange = new EventEmitter<TreeNode<T>>();
   @Output() nodeSelected = new EventEmitter<TreeNode<T>>();
+  /** Double-clicked: the viewport frames it. */
+  @Output() nodeFocused = new EventEmitter<TreeNode<T>>();
   @Output() nodeDeleted = new EventEmitter<TreeNode<T>>();
 
   /** Collapsed state by node id; kept here because the tree is rebuilt on every scene change. */
@@ -62,7 +75,9 @@ export class TreeNodeComponent<T> {
   onDragStart(event: DragEvent): void {
     if (event.dataTransfer) {
       event.dataTransfer.setData('application/json', JSON.stringify(this.node));
-      event.dataTransfer.effectAllowed = 'move';
+      // Dropped on the Asset Explorer, the entity is saved as a prefab.
+      event.dataTransfer.setData(OMEGA_ENTITY_DRAG_TYPE, this.node.id);
+      event.dataTransfer.effectAllowed = 'copyMove';
     }
   }
 
@@ -96,16 +111,19 @@ export class TreeNodeComponent<T> {
     event.preventDefault();
     event.stopPropagation();
 
-    if (event.dataTransfer) {
+    const dropPosition = this.isDropAbove ? 'above' : this.isDropBelow ? 'below' : 'inside';
+    const assetJson = event.dataTransfer?.getData(OMEGA_ASSET_DRAG_TYPE);
+    if (assetJson) {
+      try {
+        this.assetDropped.emit({ assetId: JSON.parse(assetJson).id, targetNode: this.node, dropPosition });
+      } catch {
+        /* not an asset */
+      }
+    } else if (event.dataTransfer?.getData('application/json')) {
       const draggedNode = JSON.parse(
         event.dataTransfer.getData('application/json'),
       );
       if (draggedNode && draggedNode.id !== this.node.id) {
-        const dropPosition = this.isDropAbove
-          ? 'above'
-          : this.isDropBelow
-            ? 'below'
-            : 'inside';
         this.nodeDropped.emit({
           draggedNode,
           targetNode: this.node,
@@ -116,6 +134,10 @@ export class TreeNodeComponent<T> {
     this.isDropAbove = false;
     this.isDropBelow = false;
     this.isDropInside = false;
+  }
+
+  onChildAssetDropped(event: AssetDrop<T>): void {
+    this.assetDropped.emit(event);
   }
 
   onChildDropped(event: {
@@ -131,6 +153,13 @@ export class TreeNodeComponent<T> {
       console.debug('selected node', node);
       this.nodeSelected.emit(node);
     }
+  }
+
+  onDoubleClick(node: TreeNode<T>, event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.onNodeClick(node);
+    this.nodeFocused.emit(node);
   }
 
   onMouseUp(node: TreeNode<T>, event: any) {

@@ -13,7 +13,9 @@ import {
   CanvasViewport,
   Transform,
   SceneEntity,
+  prefabInstanceRoot,
 } from "omega-game-engine";
+import { Subscription } from "rxjs";
 import { AsyncPixelReader } from "./async-pixel-reader";
 import { GizmosBoxBehaviour } from "./gizmos-behaviour";
 
@@ -27,10 +29,14 @@ export class EntityPicker extends RendererBehaviour {
   width = 0;
   height = 0;
   boundingBehaviour!: GizmosBoxBehaviour;
-  lastClickedId = -1;
+  /** An icon drawn over the view (lights, cameras) at canvas pixels (x, y): it wins over meshes. */
+  iconAt?: (x: number, y: number) => SceneEntity | null;
   dontNeedControlToSelect = true;
 
   private reader?: AsyncPixelReader;
+  /** What is selected now (from anywhere: the viewport, the scene tree...). */
+  private current: SceneEntity | undefined;
+  private selection?: Subscription;
   /** The objects as they were when the pick was drawn (the index is into them). */
   private pickedFrom: SceneEntity[] = [];
   /** Where the left button last went down (canvas pixels), until a frame picks there. */
@@ -56,10 +62,12 @@ export class EntityPicker extends RendererBehaviour {
     );
     this.shader.initialize();
     this.mesh.meshData = new MeshData([]);
+    this.selection = sceneTreeService?.onEntitySelected.subscribe((e) => (this.current = e ?? undefined));
     (gl.canvas as HTMLCanvasElement).addEventListener?.("mousedown", this.onMouseDown);
   }
 
   override destroy(): void {
+    this.selection?.unsubscribe();
     (this._gl.canvas as HTMLCanvasElement).removeEventListener?.("mousedown", this.onMouseDown);
     this.reader?.destroy();
     super.destroy();
@@ -67,13 +75,20 @@ export class EntityPicker extends RendererBehaviour {
 
   override draw(): void {
     const pixel = this.reader?.poll();
-    if (pixel) this.applyPick(pixel[0]);
+    // The index is 24-bit: red is the low byte (the shader's encoding).
+    if (pixel) this.applyPick(pixel[0] + pixel[1] * 256 + pixel[2] * 65536);
 
     const press = this.press;
     if (!press) return;
     // A press the gizmo took, or too old (the picker was not drawn meanwhile), is dropped.
     if (this.boundingBehaviour?.mouseClaimed || performance.now() - press.at > 500) {
       this.press = null;
+      return;
+    }
+    const icon = this.iconAt?.(press.x, press.y);
+    if (icon) {
+      this.press = null;
+      if (this.canSelectEntity() && icon !== this.current) this.sceneTreeService.onEntitySelected.emit(icon);
       return;
     }
     if (this.renderAndGetSelected(press.x, press.y)) this.press = null;
@@ -84,23 +99,24 @@ export class EntityPicker extends RendererBehaviour {
     // The gizmo took the click meanwhile (its handle was under the mouse).
     if (this.boundingBehaviour?.mouseClaimed) return;
     const obs = this.pickedFrom;
-    if (id !== this.selectedEntityId) {
-      this.selectedEntityId = id;
-      this.boundingBehaviour?.setTargetEntity(id > 0 ? obs[id - 1] ?? null : null);
-    }
+    // The gizmo follows the selection (the editor sets it on onEntitySelected).
+    this.selectedEntityId = id;
     if (!this.canSelectEntity()) return;
-    this.lastClickedId = this.selectedEntityId;
     let selectedEntity = id > 0 ? obs[id - 1] : undefined;
     // A terrain's chunks are made by it: clicking one selects the terrain.
     if (selectedEntity?.transient) selectedEntity = selectedEntity.transform.parent?.parentEntity ?? undefined;
+    // A part of a prefab instance selects the instance first; once something
+    // of that instance is selected, clicks pick its parts (like Unity).
+    const instance = prefabInstanceRoot(selectedEntity);
+    if (instance && prefabInstanceRoot(this.current) !== instance) selectedEntity = instance;
+    if (selectedEntity === this.current) return;
     this.sceneTreeService.onEntitySelected.emit(selectedEntity);
   }
 
   private canSelectEntity(): boolean {
     return (
       (this.dontNeedControlToSelect || Keybord.keyDown["control"]) &&
-      !!this.sceneTreeService &&
-      this.selectedEntityId !== this.lastClickedId
+      !!this.sceneTreeService
     );
   }
 
@@ -116,6 +132,15 @@ export class EntityPicker extends RendererBehaviour {
 
     this.refreshTexture();
     this.startPass(this.renderTexture.glTexture!, this.width, this.height);
+    // Its own state, not what the last draw left: without the depth test the
+    // last object drawn (a terrain's chunks) would win over nearer ones, and
+    // blending would mix the ids.
+    const gl = this._gl;
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LESS);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.CULL_FACE);
 
     this._gl.clearColor(0, 0, 0, 0);
     this._gl.clear(this._gl.COLOR_BUFFER_BIT | this._gl.DEPTH_BUFFER_BIT);

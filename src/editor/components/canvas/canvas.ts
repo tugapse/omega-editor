@@ -54,6 +54,9 @@ export interface EngineStats {
 export class Canvas implements OnDestroy, AfterViewInit {
   @Output() onGlContextCreated = new EventEmitter<WebGL2RenderingContext>();
   @Output() stats = new EventEmitter<EngineStats>();
+  /** The viewport fills the editor (the panels are hidden). */
+  @Input() fullscreen = false;
+  @Output() toggleFullscreen = new EventEmitter<void>();
 
   @ViewChild("glCanvas") private glCanvas!: ElementRef<HTMLCanvasElement>;
 
@@ -88,6 +91,11 @@ export class Canvas implements OnDestroy, AfterViewInit {
 
   public transformSpace: TransformSpace = TransformSpace.Local;
   public TransformSpace = TransformSpace;
+
+  get viewMode() { return this.editorService.viewMode; }
+  get gameCameraMissing() { return this.editorService.gameCameraMissing; }
+  /** Adds a camera from the Game view's empty state. */
+  @Output() addCamera = new EventEmitter<void>();
 
   constructor(
     private editorService: EditorService,
@@ -178,6 +186,8 @@ export class Canvas implements OnDestroy, AfterViewInit {
       return;
     }
 
+    // The Scene or Game view's camera becomes the main one for this frame.
+    this.editorService.prepareFrame();
     const updateStart = performance.now();
     try {
       this.editorService.gameEngine?.update(delta);
@@ -251,7 +261,8 @@ export class Canvas implements OnDestroy, AfterViewInit {
       this.gl.clearColor(color.r, color.g, color.b, color.a);
       this.gl.clear(this.gl.COLOR_BUFFER_BIT | this.gl.DEPTH_BUFFER_BIT);
       try {
-        this.editorService.gameEngine?.render();
+        // Behind the Game view's "no camera" notice there is nothing to draw.
+        if (!this.gameCameraMissing()) this.editorService.gameEngine?.render();
       } catch (error) {
         console.log("Error on User code", error);
       }
@@ -375,6 +386,10 @@ export class Canvas implements OnDestroy, AfterViewInit {
       Camera.mainCamera.aspectRatio = displayWidth / displayHeight;
       Camera.mainCamera.updateProjectionMatrix();
     }
+  }
+
+  setViewMode(mode: "scene" | "game"): void {
+    this.editorService.setViewMode(mode);
   }
 
   setGizmoMode(mode: GizmoMode) {

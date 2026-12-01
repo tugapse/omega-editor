@@ -11,6 +11,7 @@
   (dragleave)="onDragLeave($event)"
   (drop)="onDrop($event)"
   (click)="onMouseUp(node, $event)"
+  (dblclick)="onDoubleClick(node, $event)"
 >
   <div class="tree-node-content">
     <span class="tree-node-toggle" [class.empty]="!hasChildren" (click)="hasChildren && toggleCollapsed($event)"
@@ -21,6 +22,9 @@
     </span>
     <app-icon [iconName]="node.icon"></app-icon>
     <div class="tree-node-name">{{ node.name }}</div>
+    @if (node.prefabUri) {
+      <span class="prefab-badge" title="Placed from a prefab"><i class="fa-solid fa-cubes"></i></span>
+    }
     <app-icon
       class="delete-icon"
       iconName="fa-xmark"
@@ -36,7 +40,9 @@
         [node]="childNode"
         [selectedNodeId]="selectedNodeId"
         (nodeSelected)="onNodeClick($event)"
+        (nodeFocused)="nodeFocused.emit($event)"
         (nodeDropped)="onChildDropped($event)"
+        (assetDropped)="onChildAssetDropped($event)"
         (nodeDeleted)="onChildDeleted($event)"
       />
     }

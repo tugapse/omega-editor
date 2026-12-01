@@ -1,4 +1,4 @@
-import { EventEmitter, inject, Injectable } from "@angular/core";
+import { EventEmitter, inject, Injectable, signal } from "@angular/core";
 import {
   DependencyManager,
   Camera,
@@ -8,6 +8,7 @@ import {
   EngineQuality,
   QualityOverrides,
   Scene,
+  SceneEntity,
 } from "omega-game-engine";
 import { BehaviorSubject } from "rxjs";
 import type { TerrainToolState } from "@editor/behaviours/scene-editor/terrain-edit.behaviour";
@@ -20,6 +21,10 @@ import { EditorResourceLoader } from "./editor-resource-loader.service";
 import { API_URL } from "src/app/api/api-url.token";
 import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
+import { vec3 } from "gl-matrix";
+import { entityRadius, focusPointDistance, focusPosition } from "../scene/camera-focus";
+import { gameViewCamera, makeMainCamera, ViewMode } from "../scene/game-view";
+import { EditorView, FRAME_DIRECTION, frameTarget, makeView, MAX_FRAME_RADIUS, sceneBounds } from "../scene/editor-view";
 
 @Injectable({ providedIn: "root" })
 export class EditorService {
@@ -155,6 +160,147 @@ export class EditorService {
     this._camera.addBehaviour(new CameraFlyBehaviour());
     Camera.setMainCamera(this._camera);
     this._camera.updateInEditor = true;
+  }
+
+  /** Scene: the editor camera and its tools. Game: what the scene's camera sees. */
+  public readonly viewMode = signal<ViewMode>("scene");
+  /** In the Game view, whether the scene has a camera to look through. */
+  public readonly gameCameraMissing = signal(false);
+
+  public setViewMode(mode: ViewMode): void {
+    if (this.viewMode() === mode) return;
+    this.viewMode.set(mode);
+    this.prepareFrame();
+  }
+
+  /**
+   * Before each frame: the camera the viewport draws through becomes
+   * Camera.mainCamera (shaders, LOD and the sky read it) and takes the
+   * canvas's aspect ratio. In the Game view without a scene camera the
+   * editor camera stays, behind the "no camera" notice.
+   */
+  public prepareFrame(): void {
+    const scene = this.currentScene;
+    let camera = this._camera;
+    let missing = false;
+    if (this.viewMode() === "game" && scene) {
+      const game = gameViewCamera(scene.objects, Camera.mainCamera, this._camera, scene.isRunning);
+      if (game) camera = game;
+      else missing = true;
+    }
+    if (this.gameCameraMissing() !== missing) this.gameCameraMissing.set(missing);
+    if (Camera.mainCamera !== camera) Camera.setMainCamera(camera);
+    const w = CanvasViewport.rendererWidth, h = CanvasViewport.rendererHeight;
+    if (w > 0 && h > 0 && Math.abs(camera.aspectRatio - w / h) > 1e-6) {
+      camera.aspectRatio = w / h;
+      camera.updateProjectionMatrix();
+    }
+  }
+
+  /**
+   * A camera where the editor camera is, marked as the scene's main one
+   * (the Game view's "Add Camera").
+   */
+  public addGameCamera(): Camera | null {
+    const scene = this.currentScene;
+    if (!scene) return null;
+    const camera = new Camera();
+    camera.name = this.uniqueName(scene, "Main Camera");
+    camera.fieldOfView = this._camera.fieldOfView;
+    const p = this._camera.transform.worldPosition;
+    camera.transform.setLocalPosition(p[0], p[1], p[2]);
+    const f = this._camera.transform.forward;
+    camera.transform.lookAt(vec3.add(vec3.create(), p, f));
+    scene.addEntity(camera);
+    makeMainCamera(scene.objects, camera);
+    this.onSceneUpdated.emit(scene);
+    this.prepareFrame();
+    return camera;
+  }
+
+  private uniqueName(scene: Scene, base: string): string {
+    const names = new Set(scene.objects.map((e) => e.name));
+    if (!names.has(base)) return base;
+    let i = 1;
+    while (names.has(`${base} (${i})`)) i++;
+    return `${base} (${i})`;
+  }
+
+  private focusFrame = 0;
+
+  /**
+   * Frames an entity (Unity's F): the camera slides, without turning, until
+   * the entity's origin is in the middle of the view, as far as its size needs.
+   */
+  public focusEntity(entity: SceneEntity | null | undefined): void {
+    const camera = this._camera;
+    if (!camera || !entity) return;
+    const target = vec3.clone(entity.transform.worldPosition);
+    this.slideCamera(focusPosition(target, camera.transform.forward, entityRadius(this.scene, entity), camera.fieldOfView));
+  }
+
+  /**
+   * Centres a point (a spot on the terrain) without turning: the camera
+   * slides along its view direction, keeping about the distance it had
+   * (between 8 and 80 m).
+   */
+  public focusPoint(point: vec3): void {
+    const camera = this._camera;
+    if (!camera) return;
+    const distance = focusPointDistance(vec3.distance(camera.transform.worldPosition, point));
+    const forward = vec3.normalize(vec3.create(), camera.transform.forward);
+    this.slideCamera(vec3.scaleAndAdd(vec3.create(), point, forward, -distance));
+  }
+
+  private slideCamera(to: vec3): void {
+    const camera = this._camera;
+    const from = vec3.clone(camera.transform.worldPosition);
+    cancelAnimationFrame(this.focusFrame);
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 250);
+      const k = 1 - Math.pow(1 - t, 3);
+      const p = vec3.lerp(vec3.create(), from, to, k);
+      camera.transform.setWorldPosition(p[0], p[1], p[2]);
+      if (t < 1) this.focusFrame = requestAnimationFrame(step);
+    };
+    this.focusFrame = requestAnimationFrame(step);
+  }
+
+  /** Where the editor's camera is and looks (to save with the scene). */
+  public currentView(): EditorView | null {
+    const camera = this._camera;
+    return camera ? makeView(camera.transform.worldPosition, camera.transform.forward) : null;
+  }
+
+  /** Puts the editor's camera at a saved view. */
+  public applyView(view: EditorView): void {
+    this.placeCamera(vec3.fromValues(...view.position), vec3.fromValues(...view.forward));
+  }
+
+  /**
+   * A scene opened with no saved view: the camera looks at everything it
+   * draws (from the front, a little above), as far as it needs to see it all.
+   * False when the scene draws nothing yet.
+   */
+  public frameScene(scene: Scene): boolean {
+    const camera = this._camera;
+    const bounds = sceneBounds(scene);
+    if (!camera || !bounds) return false;
+    // A big world is not shown whole (it would be tiny and in the fog): its middle, from nearby.
+    const radius = Math.min(bounds.radius, MAX_FRAME_RADIUS, camera.farPlane * 0.25);
+    const forward = vec3.normalize(vec3.create(), FRAME_DIRECTION);
+    this.placeCamera(focusPosition(frameTarget(scene, bounds.center), forward, radius, camera.fieldOfView), forward);
+    return true;
+  }
+
+  private placeCamera(position: vec3, forward: vec3): void {
+    const camera = this._camera;
+    cancelAnimationFrame(this.focusFrame);
+    camera.transform.setWorldPosition(position[0], position[1], position[2]);
+    camera.transform.lookAt(vec3.add(vec3.create(), position, forward));
+    // The fly controller keeps its own yaw and pitch: take them from the new direction.
+    camera.getBehaviour(CameraFlyBehaviour)?.initialize();
   }
 
   /** The settings window's camera options on the editor's camera (not a scene's). */

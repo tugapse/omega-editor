@@ -18,7 +18,7 @@ import {
   planHeightmapTerrain, rebuildTerrain,
 } from '@editor/scene/terrain-factory';
 import {
-  addBiome, BIOME_COLORS, BIOME_FIELDS, BiomeField, biomeHasLayer, formatReliefValue, matchingReliefPreset, RELIEF_GROUPS, RELIEF_PRESETS, ReliefField,
+  addBiome, BIOME_COLORS, BIOME_FIELDS, biomeBar, BiomeField, biomeHasLayer, formatReliefValue, matchingReliefPreset, RELIEF_GROUPS, RELIEF_PRESETS, ReliefField,
   reliefFrom, reliefPreview, ReliefSettings, removeBiome, sameBiomes, setBiome, startingBiomes, toggleBiomeLayer, withPreset,
 } from '@editor/scene/terrain-generator';
 
@@ -114,6 +114,21 @@ export class TerrainInspector implements OnInit, OnDestroy {
     if (this.previewEl) this.drawPreview();
   }
   private previewEl?: HTMLCanvasElement;
+  @ViewChild('biomeBar') set biomeBarCanvas(ref: ElementRef<HTMLCanvasElement> | undefined) {
+    this.biomeBarEl = ref?.nativeElement;
+    if (this.biomeBarEl) this.schedulePreview();
+  }
+  @ViewChild('biomeMap') set biomeMapCanvas(ref: ElementRef<HTMLCanvasElement> | undefined) {
+    this.biomeMapEl = ref?.nativeElement;
+    if (this.biomeMapEl) this.schedulePreview();
+  }
+  private biomeBarEl?: HTMLCanvasElement;
+  private biomeMapEl?: HTMLCanvasElement;
+
+  /** Some chunk has a biome of its own (the chunk fade does something). */
+  get hasChunkBiomes(): boolean {
+    return this.terrain.grid.biomeOverrides().length > 0;
+  }
   private previewFrame = 0;
   previewRange = '';
   readonly grassPresets = GRASS_PRESETS;
@@ -303,12 +318,55 @@ export class TerrainInspector implements OnInit, OnDestroy {
     return formatReliefValue({ ...f, key: 'scale' } as ReliefField, v);
   }
 
+  /** Biomes shown in full (the others show one line). */
+  private openBiomes = new Set<number>();
+
+  /** The biome list folded to one line of names (kept with the inspector's other folds). */
+  get biomeListOpen(): boolean {
+    return !this.isFolded('biomes');
+  }
+
+  toggleBiomeList(): void {
+    this.toggleFold('biomes');
+  }
+
+  isBiomeOpen(k: number): boolean {
+    return this.openBiomes.has(k);
+  }
+
+  toggleBiome(k: number): void {
+    const next = new Set(this.openBiomes);
+    if (!next.delete(k)) next.add(k);
+    this.openBiomes = next;
+  }
+
+  /** From the folded list: the list opens on that biome. */
+  openBiome(k: number): void {
+    if (!this.biomeListOpen) this.toggleBiomeList();
+    this.openBiomes = new Set([...this.openBiomes, k]);
+  }
+
+  /** "0–35% · trees 40% · grass 60%". */
+  biomeSummary(k: number): string {
+    const b = this.biomes?.biomes[k];
+    if (!b) return '';
+    const last = k === (this.biomes?.biomes.length ?? 0) - 1;
+    const range = `${(this.biomeFrom(k) * 100).toFixed(0)}–${last ? 100 : (b.upTo * 100).toFixed(0)}%`;
+    return `${range} · trees ${(b.trees * 100).toFixed(0)}% · grass ${(b.grass * 100).toFixed(0)}%`;
+  }
+
   addBiome(): void {
-    if (this.biomes) { this.biomes = addBiome(this.biomes); this.schedulePreview(); }
+    if (this.biomes) {
+      this.biomes = addBiome(this.biomes);
+      // The new one opens, ready to be set up.
+      this.openBiomes = new Set([...this.openBiomes, this.biomes.biomes.length - 1]);
+      this.schedulePreview();
+    }
   }
 
   removeBiome(k: number): void {
     if (!this.biomes) return;
+    this.openBiomes = new Set([...this.openBiomes].filter((i) => i !== k).map((i) => (i > k ? i - 1 : i)));
     this.biomes = removeBiome(this.biomes, k);
     if (this.biomeBrush !== null && this.biomeBrush >= this.biomes.biomes.length) this.biomeBrush = -1;
     this.schedulePreview();
@@ -370,11 +428,24 @@ export class TerrainInspector implements OnInit, OnDestroy {
 
   /** The relief from above over the chunks there are, as the generator would make it. */
   private drawPreview(): void {
+    if (!this.terrain.grid.count) return;
+    const area = gridArea(this.terrain.grid);
+    const overrides = this.terrain.grid.biomeOverrides();
     const c = this.previewEl;
-    if (!c || !this.terrain.grid.count) return;
-    const p = reliefPreview(this.relief, gridArea(this.terrain.grid), c.width, this.biomes, this.terrain.grid.biomeOverrides());
-    c.getContext('2d')?.putImageData(new ImageData(p.rgba as Uint8ClampedArray<ArrayBuffer>, p.size, p.size), 0, 0);
-    this.previewRange = `${p.min.toFixed(0)} to ${p.max.toFixed(0)} m`;
+    if (c) {
+      const p = reliefPreview(this.relief, area, c.width, this.biomes, overrides);
+      c.getContext('2d')?.putImageData(new ImageData(p.rgba as Uint8ClampedArray<ArrayBuffer>, p.size, p.size), 0, 0);
+      this.previewRange = `${p.min.toFixed(0)} to ${p.max.toFixed(0)} m`;
+    }
+    // Next to the biome sliders: the biomes alone, so their regions and fades show.
+    if (this.biomes && this.biomeMapEl) {
+      const m = reliefPreview(this.relief, area, this.biomeMapEl.width, this.biomes, overrides, true);
+      this.biomeMapEl.getContext('2d')?.putImageData(new ImageData(m.rgba as Uint8ClampedArray<ArrayBuffer>, m.size, m.size), 0, 0);
+    }
+    if (this.biomes && this.biomeBarEl) {
+      const bar = biomeBar(this.biomes, this.biomeBarEl.width);
+      this.biomeBarEl.getContext('2d')?.putImageData(new ImageData(bar as Uint8ClampedArray<ArrayBuffer>, this.biomeBarEl.width, 1), 0, 0);
+    }
     this.cdr.detectChanges();
   }
 

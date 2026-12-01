@@ -1,0 +1,126 @@
+<div class="backdrop" (mousedown)="$event.target === $event.currentTarget && cancel()">
+  <div class="dialog" role="dialog" aria-labelledby="upload-title" (keydown.escape)="cancel()">
+    <header>
+      <h3 id="upload-title">Upload files</h3>
+      <span class="dest">
+        <i class="fa-solid fa-folder"></i>
+        {{ folderLabel() || 'Project' }}{{ folder() ? '' : (sortByType() ? ' · sorted by type' : '') }}
+      </span>
+    </header>
+
+    <div class="body">
+      <omega-dropzone (filesDropped)="add($event)">
+        <div class="drop">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <p>Drop files here or <span class="link">choose files</span></p>
+        </div>
+      </omega-dropzone>
+
+      @if (atRoot()) {
+        <label class="option">
+          <input type="checkbox" [checked]="sortByType()" (change)="sortByType.set($any($event.target).checked)" [disabled]="running()" />
+          Put files in folders by type (images in Textures, models in Models, audio in Audio…)
+        </label>
+      }
+
+      @if (hasModels()) {
+        <label class="option">
+          <input type="checkbox" [checked]="importModels()" (change)="setImportModels($any($event.target).checked)" [disabled]="running()" />
+          Create a prefab for each 3D model (ready to place in scenes)
+        </label>
+      }
+
+      @if (conflicts().length > 1 && !running()) {
+        <div class="bulk">
+          {{ conflicts().length }} names are already in use. For all:
+          <button type="button" (click)="chooseAll('rename')">Keep both</button>
+          <button type="button" (click)="chooseAll('replace')">Replace</button>
+          <button type="button" (click)="chooseAll('skip')">Skip</button>
+        </div>
+      }
+
+      @if (rows().length) {
+        <ul class="rows">
+          @for (row of rows(); track row.id) {
+            <li class="row" [class]="row.state">
+              <i class="fa-solid type-icon" [class]="icon(typeOf(row.name))" [title]="label(typeOf(row.name))"></i>
+              <div class="main">
+                <div class="line">
+                  @if (row.state === 'ready' || row.state === 'error') {
+                    <input
+                      class="name"
+                      [value]="row.name"
+                      (change)="rename(row, $any($event.target).value)"
+                      [disabled]="running()"
+                      spellcheck="false"
+                    />
+                  } @else {
+                    <span class="name static">{{ row.name }}</span>
+                  }
+                  <span class="meta">{{ label(typeOf(row.name)) }} · {{ bytes(row.file.size) }}</span>
+                </div>
+                <div class="line small">
+                  @if (row.state === 'ready' && nameProblem(row.name); as problem) {
+                    <span class="error">{{ problem }}</span>
+                  } @else if (row.state === 'ready' && conflict(row)) {
+                    <span class="warn">Already in {{ destination(row) || 'the project root' }}:</span>
+                    <select [value]="row.choice" (change)="choose(row, $any($event.target).value)" [disabled]="running()">
+                      <option value="rename">Keep both</option>
+                      <option value="replace">Replace</option>
+                      <option value="skip">Skip</option>
+                    </select>
+                  } @else if (row.state === 'error') {
+                    <span class="error">{{ row.error }}</span>
+                  } @else if (row.state === 'skipped') {
+                    <span>Skipped</span>
+                  } @else {
+                    <span class="to">→ {{ destination(row) || 'project root' }}</span>
+                  }
+                </div>
+                @if (row.state === 'uploading' || row.state === 'done') {
+                  <div class="bar"><div class="fill" [style.width.%]="row.progress"></div></div>
+                }
+              </div>
+              <span class="status">
+                @switch (row.state) {
+                  @case ('done') {
+                    <i class="fa-solid fa-check"></i>
+                  }
+                  @case ('error') {
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                  }
+                  @case ('uploading') {
+                    {{ row.progress }}%
+                  }
+                  @default {
+                    @if (!running()) {
+                      <button type="button" class="remove" title="Remove from the list" (click)="remove(row)">
+                        <i class="fa-solid fa-xmark"></i>
+                      </button>
+                    }
+                  }
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <footer>
+      @if (done() && failed()) {
+        <span class="summary error">{{ failed() }} file{{ failed() > 1 ? 's' : '' }} could not be uploaded.</span>
+      }
+      <button type="button" class="btn secondary" (click)="cancel()" [disabled]="running()">{{ done() ? 'Close' : 'Cancel' }}</button>
+      <button type="button" class="btn primary" (click)="start()" [disabled]="running() || !pending().length || invalid()">
+        @if (running()) {
+          Uploading…
+        } @else if (done() && failed()) {
+          Retry {{ failed() }}
+        } @else {
+          Upload {{ pending().length || '' }}
+        }
+      </button>
+    </footer>
+  </div>
+</div>

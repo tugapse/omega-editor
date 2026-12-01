@@ -17,12 +17,31 @@
       <app-scene-tree [targetScene]="scene"></app-scene-tree>
     </div>
 
-    <div class="container" main>
+    <div class="container" main (dragover)="onViewportDragOver($event)" (drop)="onViewportDrop($event)">
+      @if (editingPrefab) {
+        <div class="prefab-banner">
+          <i class="fa-solid fa-cubes"></i>
+          <span>Editing prefab <b>{{ editingPrefab.name }}</b></span>
+          <button (click)="saveSceneToApi()" title="Ctrl+S">Save</button>
+          <button class="secondary" (click)="leavePrefabMode()">Back to scene</button>
+        </div>
+      }
+      @if (loadError) {
+        <div class="load-error">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <p>{{ loadError }}</p>
+          <button (click)="goHome()">Back to the project</button>
+        </div>
+      }
       <editor-canvas
         tabindex="0"
         class="canvas"
         (stats)="onFpsUpdated($event)"
         (onGlContextCreated)="onGlContextCreated($event)"
+        (dblclick)="onViewportDoubleClick($event)"
+        [fullscreen]="isFullScreen"
+        (toggleFullscreen)="toggleFullscreen()"
+        (addCamera)="addGameCamera()"
       ></editor-canvas>
     </div>
 
@@ -30,8 +49,8 @@
       <editor-inpector [targetEntity]="inspectorSelectedEntity"></editor-inpector>
     </div>
 
-    <div footer>
-      <editor-problems-panel></editor-problems-panel>
+    <div footer class="footer-host">
+      <editor-footer-panel></editor-footer-panel>
     </div>
   </workspace>
 

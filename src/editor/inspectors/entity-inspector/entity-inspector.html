@@ -1,5 +1,44 @@
 @if (entity) {
   <editor-inpector-toggle-panel [title]="'Entity: ' + entity.name">
+    @if (!_isScene && prefabRoot) {
+      {{ countOverrides() }}
+      <section class="prefab-box">
+        <div class="line-item prefab-line">
+          <span>Prefab</span>
+          <span class="prefab-name" [title]="prefabFile?.path ?? prefabRoot.prefabUri">
+            <i class="fa-solid fa-cubes"></i> {{ prefabFile?.name ?? 'missing prefab' }}
+          </span>
+          <button class="prefab-btn" (click)="showPrefab()" [disabled]="!prefabFile" title="Show it in the Asset Explorer">Show</button>
+        </div>
+        @if (prefabRoot !== entity) {
+          <div class="line-item prefab-line">
+            <span class="muted">Part of <b>{{ prefabRoot.name }}</b></span>
+            <button class="prefab-btn" (click)="selectInstanceRoot()">Select root</button>
+          </div>
+        }
+        @if (isLinked) {
+          <div class="line-item prefab-line">
+            <span class="muted">
+              @if (prefabOverrideCount === null) {
+                Linked
+              } @else if (prefabOverrideCount === 0) {
+                Linked · same as the prefab
+              } @else {
+                Linked · {{ prefabOverrideCount }} change{{ prefabOverrideCount === 1 ? '' : 's' }}
+              }
+            </span>
+            <button class="prefab-btn" (click)="revertPrefab()" [disabled]="prefabBusy" title="Drop this copy's changes (keeps where it is)">Revert</button>
+            <button class="prefab-btn" (click)="applyToPrefab()" [disabled]="prefabBusy" title="Write this copy's changes into the prefab">Apply to prefab</button>
+            <button class="prefab-btn" (click)="unlinkPrefab()" [disabled]="prefabBusy" title="Keep the entities, stop following the prefab">Unlink</button>
+          </div>
+        } @else {
+          <div class="line-item prefab-line">
+            <span class="muted">Not linked: a copy</span>
+            <button class="prefab-btn" (click)="unlinkPrefab()" title="Forget the prefab">Forget</button>
+          </div>
+        }
+      </section>
+    }
     @if (!_isScene) {
       <section class="line-item">
         <span>Update in Editor</span
@@ -71,6 +110,8 @@
       @for (behaviour of entity.behaviours; track behaviour) {
         @if (isTerrain(behaviour)) {
           <editor-terrain-inspector [terrain]="$any(behaviour)"></editor-terrain-inspector>
+        } @else if (isTerrainPart(behaviour)) {
+          <!-- shown in the terrain's inspector -->
         } @else if (isPhysics(behaviour)) {
           <editor-physics-inspector [behaviour]="$any(behaviour)"></editor-physics-inspector>
         } @else {

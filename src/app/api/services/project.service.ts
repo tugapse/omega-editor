@@ -87,6 +87,39 @@ export class ProjectService {
     );
   }
 
+  /** A copy of the project (new ids; the trash is not copied). */
+  duplicateProject(projectId: string, name?: string): Observable<ProjectResponse> {
+    return this.http.post<ProjectResponse>(`${this.projectsUrl}/${projectId}/duplicate`, name ? { name } : {});
+  }
+
+  /** The project as a zip (manifest.json, files/, thumbnails/). */
+  exportProject(projectId: string): Observable<Blob> {
+    return this.http.get(`${this.projectsUrl}/${projectId}/export`, { responseType: 'blob' });
+  }
+
+  /** A new project from a zip made by exportProject. */
+  importProject(file: File, name?: string): Observable<ProjectResponse> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    if (name) form.append('name', name);
+    return this.http.post<ProjectResponse>(`${this.projectsUrl}/import`, form);
+  }
+
+  /** A template's picture (when `preview` is true). */
+  getTemplatePreview(templateId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/project-templates/${templateId}/preview`, { responseType: 'blob' });
+  }
+
+  /** The project's picture (404 when none of its scenes has one). */
+  getThumbnail(projectId: string): Observable<Blob> {
+    return this.http.get(`${this.projectsUrl}/${projectId}/thumbnail`, { responseType: 'blob' });
+  }
+
+  /** Tells the API the editor opened this scene of the project ("Last opened", "Continue"). */
+  markOpened(projectId: string, sceneId: string): Observable<ProjectResponse> {
+    return this.http.post<ProjectResponse>(`${this.projectsUrl}/${projectId}/opened`, { sceneId });
+  }
+
   /**
    * Deletes a project and all associated assets.
    * Corresponds to DELETE /api/projects/{project_id}

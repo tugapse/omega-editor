@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api-url.token';
 import {
@@ -9,6 +9,7 @@ import {
   SceneData,
   UpdateAssetRequest,
   UpdateAssetTextRequest,
+  UploadConflictMode,
 } from '../models/omega-api.models';
 import { EngineAssetType } from '@editor/models/asset-types';
 
@@ -60,7 +61,34 @@ export class AssetService {
     file: File,
     virtualPath?: string,
     assetType?: string,
+    onConflict?: UploadConflictMode,
   ): Observable<AssetResponse> {
+    const url = `${this.baseUrl}/${projectId}/assets`;
+    return this.http.post<AssetResponse>(url, this.uploadForm(file, virtualPath, assetType, onConflict));
+  }
+
+  /**
+   * Same as uploadAsset, reporting progress: emits HttpEvents (upload
+   * progress, then the response with the AssetResponse body). The type comes
+   * from the file extension.
+   * @param fileName Name to store the file under (defaults to the file's own).
+   */
+  uploadAssetWithProgress(
+    projectId: string,
+    file: File,
+    folder: string,
+    onConflict: UploadConflictMode,
+    fileName = file.name,
+  ): Observable<HttpEvent<AssetResponse>> {
+    const url = `${this.baseUrl}/${projectId}/assets`;
+    const named = fileName === file.name ? file : new File([file], fileName, { type: file.type });
+    return this.http.post<AssetResponse>(url, this.uploadForm(named, folder ? `${folder}/` : '', undefined, onConflict), {
+      reportProgress: true,
+      observe: 'events',
+    });
+  }
+
+  private uploadForm(file: File, virtualPath?: string, assetType?: string, onConflict?: UploadConflictMode): FormData {
     const formData = new FormData();
     formData.append('file', file, file.name);
     if (virtualPath) {
@@ -69,8 +97,10 @@ export class AssetService {
     if (assetType) {
       formData.append('asset_type', assetType);
     }
-    const url = `${this.baseUrl}/${projectId}/assets`;
-    return this.http.post<AssetResponse>(url, formData);
+    if (onConflict) {
+      formData.append('on_conflict', onConflict);
+    }
+    return formData;
   }
 
   /**
@@ -97,9 +127,43 @@ export class AssetService {
    * @param projectId The ID of the project.
    * @param assetId The ID of the asset.
    */
-  deleteAsset(projectId: string, assetId: string): Observable<MessageResponse> {
+  deleteAsset(projectId: string, assetId: string, permanent = false): Observable<MessageResponse> {
     const url = `${this.baseUrl}/${projectId}/assets/${assetId}`;
-    return this.http.delete<MessageResponse>(url);
+    return this.http.delete<MessageResponse>(url, permanent ? { params: { permanent: '1' } } : {});
+  }
+
+  /** Assets in the project's trash (DELETE moves assets there). */
+  listTrash(projectId: string): Observable<{ assets: AssetResponse[] }> {
+    return this.http.get<{ assets: AssetResponse[] }>(`${this.baseUrl}/${projectId}/assets/trash`);
+  }
+
+  /** Takes an asset out of the trash (its old path, or "name (1).ext" when taken). */
+  restoreAsset(projectId: string, assetId: string): Observable<AssetResponse> {
+    return this.http.post<AssetResponse>(`${this.baseUrl}/${projectId}/assets/${assetId}/restore`, null);
+  }
+
+  emptyTrash(projectId: string): Observable<{ removed: number }> {
+    return this.http.delete<{ removed: number }>(`${this.baseUrl}/${projectId}/assets/trash`);
+  }
+
+  /** Text assets (scenes, materials…) that refer to the asset as asset://<id>. */
+  getAssetUsages(projectId: string, assetId: string): Observable<{ usages: AssetResponse[] }> {
+    return this.http.get<{ usages: AssetResponse[] }>(`${this.baseUrl}/${projectId}/assets/${assetId}/usages`);
+  }
+
+  /** Creates an empty folder. */
+  createFolder(projectId: string, path: string): Observable<{ path: string }> {
+    return this.http.post<{ path: string }>(`${this.baseUrl}/${projectId}/assets/folders`, { path });
+  }
+
+  /** Renames or moves a folder with everything in it (409 when the destination exists). */
+  moveFolder(projectId: string, from: string, to: string): Observable<{ path: string; moved: number }> {
+    return this.http.patch<{ path: string; moved: number }>(`${this.baseUrl}/${projectId}/assets/folders`, { from, to });
+  }
+
+  /** Moves the folder's files to the trash and removes the folder. */
+  deleteFolder(projectId: string, path: string): Observable<{ trashed: number }> {
+    return this.http.delete<{ trashed: number }>(`${this.baseUrl}/${projectId}/assets/folders`, { params: { path } });
   }
   /**
    * Streams the raw binary content of an asset.
@@ -122,6 +186,18 @@ export class AssetService {
   getTextAssetContent(projectId: string, assetId: string): Observable<string> {
     const url = `${this.baseUrl}/${projectId}/assets/${assetId}/text`;
     return this.http.get(url, { responseType: 'text' });
+  }
+
+  /** A scene's or prefab's picture (404 when it has none). */
+  getThumbnail(projectId: string, assetId: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${projectId}/assets/${assetId}/thumbnail`, { responseType: 'blob' });
+  }
+
+  /** Stores a scene's or prefab's picture (JPEG, PNG or WebP, up to 512 KB). */
+  saveThumbnail(projectId: string, assetId: string, image: Blob): Observable<{ thumbnailAt: string }> {
+    return this.http.put<{ thumbnailAt: string }>(`${this.baseUrl}/${projectId}/assets/${assetId}/thumbnail`, image, {
+      headers: { 'Content-Type': image.type || 'image/jpeg' },
+    });
   }
 
   /**

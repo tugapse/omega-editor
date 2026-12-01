@@ -1,5 +1,73 @@
 # Changelog
 
+## 0.9.0 (2026-12-01)
+
+### Added
+
+- **Light and camera icons in the Scene view.** Each light (directional, point, spot, ambient, tinted with its colour) and camera has an icon at its position. Clicking an icon selects it, ahead of the meshes behind. The selected one shows its reach: a camera's frustum, a directional light's rays, a spot light's cone, a point light's range. Inactive ones are faded, and icons are hidden in the Game view.
+- **Game view.** The viewport has Scene | Game tabs. Game shows what the scene's main camera sees, without gizmos, grid, picking or terrain tools. Play switches to Game, and Stop goes back to the tab that was open before.
+  - The main camera is the one marked "Main Camera" in its inspector (one per scene), else the first active camera that draws to the screen. It needs engine 6.10.0 (`Camera.isMain`, `Camera.findMain`).
+  - A scene without a camera shows "This scene has no camera" with **Add Camera**. The new camera is placed where the editor camera is and marked as main.
+  - The camera inspector no longer shows the aspect ratio, which follows the view.
+- **Projects hub (Home), redone.**
+  - `/home` lists your projects as tiles (or a list) with search (`/` focuses it), sort (last opened, name, created; remembered), and a **Continue** strip with the last scenes you opened (the editor reports each scene it opens). Click a project for its page, double-click or **Open** to go straight to the editor where you left off.
+  - Right-click or `⋯` on a project: Open in editor, Project page, Code editor, Rename (inline, F2), Delete… (type the project's name to confirm; it removes every file for good).
+  - **New project** dialog: name (checked against your projects), optional description, template cards, "Open in the editor"; Enter creates, Esc closes. A new account sees the templates as its first screen.
+  - `/home/:project`: the project's page (the URL keeps it on reload and Back) with the name and description edited in place, **Open in editor**, **Code editor**, details, and a danger zone. **Scenes** as cards, last opened first: open, new (named in place, never overwrites another), rename (F2), duplicate, move to the trash (Del, restorable in the Asset Explorer).
+  - Cards show scenes and size, **Files missing** when the project's folder is gone from the server, and "Opened…" from the server (any browser). **Archive** / Unarchive hides projects from the list (an **Archived** filter shows them). **Set as start scene** on a scene (badge); "Open in editor" goes to the last scene opened, else the start scene, else the newest. The project page shows files, size and when it was last opened. Needs the API's projects hub release.
+  - **Thumbnails**: saving a scene or a prefab takes a picture of the view (without gizmos or the grid) for the project and scene cards and the Asset Explorer tiles. The project's picture is its start scene's, else the last opened one's. Templates show a preview in the New project dialog.
+  - **Duplicate** a project (menus; "<name> copy"), **Export (.zip)** it, and **Import** a zip (button, or drop it on the projects page): copies keep their folders, thumbnails, settings and start scene, with their own asset ids.
+  - Loading placeholders, a "Try again" screen when the server cannot be reached (it used to stay on the loading overlay), a "not available" page for unknown projects, and toasts for every action.
+- **Asset Explorer, redone.** It docks in the bottom panel as an **Assets** tab next to the Console (View → Asset Explorer), and pops out into a window and back.
+  - Folder tree (folders only, the project's name at the root), breadcrumb, Up (Backspace), search over the whole project (Ctrl+F), tiles with **image thumbnails** or a sortable **list** (name, type, size, modified).
+  - One rule per gesture: click selects (Ctrl/Shift for several), double-click or Enter opens: folders, **scenes** (in the editor, after a warning about unsaved changes), **scripts** (in the code editor, on that file), **models** (placed in the scene), **images** (preview).
+  - Right-click on a file: Open, Show in folder, Rename (F2), Duplicate (Ctrl+D), Download, Copy reference (`asset://id`), Where is it used?, Move to trash (Del). On empty space and on folders: New folder / scene / script, Upload here, Refresh.
+  - **Inline rename** that keeps the extension; name checks before saving; a clash keeps you editing.
+  - **New** menu: empty folders, scenes (in Scenes at the root) and behaviour scripts (always under Scripts/; renaming a new script renames its class).
+  - **Drag and drop**: files onto folders (tiles, tree, breadcrumb) to move them, files from the desktop to upload, models onto the viewport.
+  - **Upload dialog**: files go to the folder you are in (at the root, optionally sorted into Textures/Models/Audio… by type), the type comes from the extension, a name in use asks Keep both / Replace / Skip (also for all), progress per file, failures listed and retried while the rest goes through.
+  - **Trash**: deleting moves files to the trash (with a warning listing the scenes that still use them); restore or delete for good, empty the trash.
+  - Details bar: type, size, date, path and how many files use the selection; files missing on the server are marked.
+- **Prefabs from models.** Uploading an FBX/DAE creates `<name>.prefab` next to it (option in the upload dialog, remembered). The import report lists meshes, materials, animations and **texture files that were not found** (pick a project image for each), with the import settings **Scale** and **Collider** (none, box, convex hull) and **Re-import** (the prefab keeps its id, so scenes stay linked).
+  - Right-click a model: **Import as prefab… (settings)**; empty space: **Create prefabs for 3D models** (those without one).
+  - Place a prefab by double-click, by dropping it on the viewport, or on the scene tree (inside or next to an entity; on empty space at the top). Double-clicking a model places its prefab (made first if needed).
+  - Drag an entity from the scene tree onto the Asset Explorer to **save it as a prefab** (the entity is linked to it).
+  - Entities placed from a prefab show a badge in the scene tree; the Inspector shows **Prefab: name** with **Show** (in the Asset Explorer) and **Unlink**.
+  - Placing models no longer copies their vertices into the scene (engine `meshUri`), so scenes stay small.
+- **Prefab mode.** Double-click a prefab (or right-click → Open prefab) to edit it alone, in a neutral scene with a light (not part of the prefab). A banner shows which prefab is open, with **Save** (also Ctrl+S) and **Back to scene** (the last scene opened in the project).
+- **Linked prefab instances.** Prefabs placed in a scene stay linked: when a prefab changes (prefab mode, re-import, Apply to prefab), scenes that use it update their copies when they open, keeping what each copy changed (values, added or removed entities and behaviours). The changes are stored with the scene when it is saved.
+  - Inspector, on any entity of a linked copy: **Linked · N changes** (where the copy sits does not count), **Revert** (back to the prefab, keeping where it is), **Apply to prefab** (writes the copy's changes into the prefab and updates the other copies in the scene), **Unlink**, and **Select root** from a child.
+- **The editor's camera remembers each scene's view.** Saving a scene stores where the camera is (`editorView` in the scene file, ignored by the engine), and leaving a scene or prefab remembers it in the browser even without saving; reopening it puts the camera back there (the newer of the two). A scene opened for the first time is framed: the camera looks at what it draws from the front and above (over a terrain, at the ground in its middle; big worlds from about 150 m), instead of starting at the origin.
+- Terrain inspector, biomes: a **bar** (the biomes from the noise's low to high regions, with their fades) and a **biome map** (flat colours over the chunks) right under the sliders, so Region size, Biome fade and Chunk fade show as you drag them. Clearer names and explanations ("Biome fade", "Chunk fade"; which settings only move the biomes and which change the relief); Chunk fade is disabled, with a note, while no chunk has a biome of its own.
+- Terrain inspector: at the biome limit (4), "+ Biome" stays visible, disabled, with a note on how to use new layers in the existing biomes (it used to vanish).
+- Terrain inspector: a layer's settings are laid out in aligned columns (name, field, unit), with height and slope ranges side by side.
+- Terrain inspector: the **biome list folds** (a "Biomes" header; folded, one line of coloured names, a click opens that biome) and **each biome folds** to its name and a summary ("0–35% · trees 35% · grass 100%"). A new biome opens unfolded.
+- **Viewport only**: a button at the right of the viewport's toolbar (and Shift+Space) hides the panels so the viewport fills the editor, and brings them back.
+- **Double-click in the viewport**: on a terrain, the camera slides (without turning) until the spot clicked is in the middle of the view, keeping about its distance (8–80 m); on an entity, it frames it like F. Not while a terrain tool uses the mouse.
+- **Focus (F)**: with an entity selected, F (or a double-click on it in the scene tree) slides the camera, without turning it, until the entity's origin is in the middle of the view, as far as its size needs.
+- Dropping a prefab or model on the viewport puts it where the mouse points: on the surface of the entity or terrain under it, else on the ground in front of the camera.
+- Clicking part of a prefab copy in the viewport selects the copy's root first; clicking again picks the part.
+- The editor shows an error with "Back to the project" when a scene cannot be opened (missing file, invalid JSON) instead of loading forever.
+
+### Fixed
+
+- A terrain's trees, grass, pebbles, outcrops and erosion were listed again as plain behaviours under the terrain's inspector (and offered in Add behaviour); they are handled only in the terrain's inspector now.
+- Dropping an asset could land on the inside of the sky box instead of the terrain behind it: the sky is ignored when finding what the mouse points at.
+- Clicking in the viewport selected the terrain instead of what was in front of it: the picking pass now uses its own depth test, and entity ids are no longer limited to 255 objects (scenes with terrains have many more).
+- Floating the Inspector collapsed the whole editor layout.
+- Uploads ignored the folder you were in (they went to `/<Type>/name`).
+- Renaming a folder or deleting it failed silently; renaming a file could drop its extension.
+- The bottom of the side panels and the footer were hidden under the window edge (the workspace was 100vh tall below the top bar).
+
+### Removed
+
+- The unused "create" menu of the old explorer (it made `.mat`/`.tex`/`.ent` files the engine does not read) and the empty `AssetsManager`.
+
+### Needs
+
+- omega-api-php 1.1.0: asset trash, folders, usages, conflict modes, the `prefab` type, project stats, thumbnails, duplicate and zip export/import.
+- omega-game-engine ^6.10.0: prefabs (`modelToPrefab`, `instantiatePrefab`, `prefabFromEntity`, `MeshRendererBehaviour.meshUri`), the 24-bit picker and `Camera.isMain`.
+
 ## 0.8.0 (2026-11-30)
 
 ### Added

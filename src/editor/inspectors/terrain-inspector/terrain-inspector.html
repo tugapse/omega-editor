@@ -98,20 +98,47 @@
             </label>
           </div>
           @if (biomes) {
-            <p class="hint small">The noise is added to the relief above. The biomes only read it (low to high) to pick the layers and plants of each region; they never change the height.</p>
+            <p class="hint small">A very large, smooth noise splits the terrain into regions, from its low ones to its high ones (the bar below). Each biome takes a stretch of it and picks the layers and plants there. <b>Region size</b>, <b>Biome fade</b> and <b>Chunk fade</b> only move the biomes; <b>Noise height</b> and <b>Offset</b> also change the relief.</p>
             @for (f of biomeFields; track f.key) {
-              <label class="row" [title]="f.hint">{{ f.label }}
-                <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="biomes[f.key]" (input)="setBiomeField(f, $event)">
-                <span>{{ formatBiomeField(f, biomes[f.key]) }}</span>
-              </label>
+              @if (f.key === 'spread' && !hasChunkBiomes) {
+                <label class="row off" [title]="f.hint">{{ f.label }}
+                  <input type="range" disabled [min]="f.min" [max]="f.max" [value]="biomes[f.key]">
+                  <span>—</span>
+                </label>
+                <p class="hint small">No chunk has a biome of its own. Give one in the Chunks tab (biome brush); this then sets how far it fades into its neighbours.</p>
+              } @else {
+                <label class="row" [title]="f.hint">{{ f.label }}
+                  <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="biomes[f.key]" (input)="setBiomeField(f, $event)">
+                  <span>{{ formatBiomeField(f, biomes[f.key]) }}</span>
+                </label>
+              }
             }
+            <div class="biome-visual">
+              <canvas #biomeBar class="biome-bar" width="256" height="1" title="The biomes along the height noise, lowest regions on the left: each in its colour, mixing where they fade"></canvas>
+              <div class="bar-ends"><span>low</span><span>high</span></div>
+              <canvas #biomeMap class="biome-map" width="224" height="224" title="Where each biome is over your chunks, from above (north up), with the fades"></canvas>
+            </div>
+            <button type="button" class="biomes-toggle" (click)="toggleBiomeList()" [attr.aria-expanded]="biomeListOpen" title="Show or hide the biomes">
+              <span class="chev">{{ biomeListOpen ? '▾' : '▸' }}</span> Biomes <span class="count">{{ biomes.biomes.length }}</span>
+            </button>
+            @if (!biomeListOpen) {
+              <div class="biome-chips">
+                @for (b of biomes.biomes; track $index; let k = $index) {
+                  <button type="button" class="chip" (click)="openBiome(k)" [title]="'Edit ' + b.name"><span class="dot-color" [style.background]="biomeColor(b, k)"></span>{{ b.name }}</button>
+                }
+              </div>
+            } @else {
             @for (b of biomes.biomes; track $index; let k = $index; let last = $last) {
-              <div class="biome">
+              <div class="biome" [class.closed]="!isBiomeOpen(k)">
                 <div class="biome-top">
+                  <button type="button" class="icon-btn chev" (click)="toggleBiome(k)" [attr.aria-expanded]="isBiomeOpen(k)" [title]="isBiomeOpen(k) ? 'Collapse' : 'Expand'">{{ isBiomeOpen(k) ? '▾' : '▸' }}</button>
                   <input type="color" class="swatch-input" [value]="biomeColor(b, k)" (input)="editBiome(k, { color: fromHex($any($event.target).value) })" title="Its colour on the preview and the chunk grid">
                   <input class="name" [value]="b.name" (change)="editBiome(k, { name: $any($event.target).value })">
                   <button class="icon-btn" (click)="removeBiome(k)" [disabled]="biomes.biomes.length <= 1" title="Remove this biome">✕</button>
                 </div>
+                @if (!isBiomeOpen(k)) {
+                  <p class="biome-summary" (click)="toggleBiome(k)">{{ biomeSummary(k) }}</p>
+                } @else {
                 @if (!last) {
                   <label class="row" title="Where it ends on the height noise, from its lowest (0%) to its highest (100%) regions">Up to
                     <input type="range" min="2" max="98" [value]="b.upTo * 100" (input)="setBiomeNumber(k, 'upTo', $event)">
@@ -132,9 +159,17 @@
                       [title]="i === 0 ? 'The base layer is under every biome' : l.name">{{ l.name }}</button>
                   }
                 </div>
+                }
               </div>
             }
-            @if (biomes.biomes.length < maxBiomes) { <div class="actions"><button (click)="addBiome()">+ Biome</button></div> }
+            <div class="actions">
+              <button (click)="addBiome()" [disabled]="biomes.biomes.length >= maxBiomes"
+                [title]="biomes.biomes.length >= maxBiomes ? 'A terrain has at most ' + maxBiomes + ' biomes' : 'Add a biome above the last one'">+ Biome</button>
+            </div>
+            @if (biomes.biomes.length >= maxBiomes) {
+              <p class="hint small">A terrain has at most {{ maxBiomes }} biomes. To use a new layer, switch it on in a biome's layer buttons; to split a region, change a biome's range.</p>
+            }
+            }
           }
           <div class="actions gen-actions">
             <button class="primary" (click)="generate()" title="Replaces every chunk's heights (undo with ↶)">Generate</button>
@@ -233,30 +268,42 @@
           <app-icon iconName="fa-trash" (click)="removeLayer(i); $event.stopPropagation()"></app-icon>
         </div>
         @if (openLayer === i) {
-          <label class="row">Name <input type="text" [value]="l.name" (change)="setName(l, $event)"></label>
-          <label class="row">Texture
+          <div class="layer-form">
+            <span class="k">Name</span>
+            <input type="text" [value]="l.name" (change)="setName(l, $event)"><span></span>
+            <span class="k">Texture</span>
             <select (change)="setGround(l, $event)">
               @for (g of grounds; track g.id) { <option [value]="g.id" [selected]="g.id === l.ground">{{ g.label }}</option> }
-            </select>
-          </label>
-          <label class="row">Tiling <input type="number" step="0.5" [value]="l.tiling" (change)="setLayerNumber(l, 'tiling', $event)"><span>m</span></label>
-          <label class="row">Bumpiness <input type="number" step="0.1" [value]="l.normalStrength" (change)="setLayerNumber(l, 'normalStrength', $event)"></label>
-          @if (i > 0) {
-            <label class="row check">Automatic rules <input type="checkbox" [checked]="l.auto" (change)="toggleAuto(l)"></label>
-            @if (l.auto) {
-              <div class="pair">Height
-                <input type="number" [value]="l.height[0]" (change)="setRange(l, 'height', 0, $event)">
-                <input type="number" [value]="l.height[1]" (change)="setRange(l, 'height', 1, $event)"><span>m</span>
-              </div>
-              <label class="row">Height blend <input type="number" [value]="l.heightBlend" (change)="setLayerNumber(l, 'heightBlend', $event)"><span>m</span></label>
-              <div class="pair">Slope
-                <input type="number" [value]="l.slope[0]" (change)="setRange(l, 'slope', 0, $event)">
-                <input type="number" [value]="l.slope[1]" (change)="setRange(l, 'slope', 1, $event)"><span>°</span>
-              </div>
-              <label class="row">Slope blend <input type="number" [value]="l.slopeBlend" (change)="setLayerNumber(l, 'slopeBlend', $event)"><span>°</span></label>
-              <label class="row">Edge noise <input type="number" [value]="l.noise" (change)="setLayerNumber(l, 'noise', $event)"><span>m</span></label>
+            </select><span></span>
+            <span class="k">Tiling</span>
+            <input type="number" step="0.5" [value]="l.tiling" (change)="setLayerNumber(l, 'tiling', $event)"><span class="u">m</span>
+            <span class="k">Bumpiness</span>
+            <input type="number" step="0.1" [value]="l.normalStrength" (change)="setLayerNumber(l, 'normalStrength', $event)"><span></span>
+            @if (i > 0) {
+              <span class="k">Automatic rules</span>
+              <span class="check-cell"><input type="checkbox" [checked]="l.auto" (change)="toggleAuto(l)"></span><span></span>
+              @if (l.auto) {
+                <span class="k" title="From – to">Height</span>
+                <span class="range2">
+                  <input type="number" [value]="l.height[0]" (change)="setRange(l, 'height', 0, $event)" title="From">
+                  <span class="dash">–</span>
+                  <input type="number" [value]="l.height[1]" (change)="setRange(l, 'height', 1, $event)" title="To">
+                </span><span class="u">m</span>
+                <span class="k">Height blend</span>
+                <input type="number" [value]="l.heightBlend" (change)="setLayerNumber(l, 'heightBlend', $event)"><span class="u">m</span>
+                <span class="k" title="From – to">Slope</span>
+                <span class="range2">
+                  <input type="number" [value]="l.slope[0]" (change)="setRange(l, 'slope', 0, $event)" title="From">
+                  <span class="dash">–</span>
+                  <input type="number" [value]="l.slope[1]" (change)="setRange(l, 'slope', 1, $event)" title="To">
+                </span><span class="u">°</span>
+                <span class="k">Slope blend</span>
+                <input type="number" [value]="l.slopeBlend" (change)="setLayerNumber(l, 'slopeBlend', $event)"><span class="u">°</span>
+                <span class="k">Edge noise</span>
+                <input type="number" [value]="l.noise" (change)="setLayerNumber(l, 'noise', $event)"><span class="u">m</span>
+              }
             }
-          }
+          </div>
         }
       </div>
     }

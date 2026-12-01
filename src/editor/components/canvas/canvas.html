@@ -1,6 +1,21 @@
 <canvas #glCanvas></canvas>
 
+@if (viewMode() === "game" && gameCameraMissing()) {
+  <div class="no-camera">
+    <i class="fa fa-video-slash"></i>
+    <strong>This scene has no camera</strong>
+    <span>The Game view shows what the scene's main camera sees.</span>
+    <button type="button" (click)="addCamera.emit()">Add Camera</button>
+    <small>It is placed where the editor camera is now.</small>
+  </div>
+}
+
 <div class="top-bar">
+  <div class="view-tabs" role="tablist">
+    <button type="button" role="tab" [class.on]="viewMode() === 'scene'" [attr.aria-selected]="viewMode() === 'scene'" (click)="setViewMode('scene')" title="The editor view, with its tools"><i class="fa fa-border-all"></i> Scene</button>
+    <button type="button" role="tab" [class.on]="viewMode() === 'game'" [attr.aria-selected]="viewMode() === 'game'" (click)="setViewMode('game')" title="What the scene's main camera sees"><i class="fa fa-gamepad"></i> Game</button>
+  </div>
+  @if (viewMode() === "scene") {
   <app-icon
     class="icon"
     iconName="fa-arrows-alt"
@@ -35,4 +50,16 @@
     title="Toggle Transform Space (4)"
     >{{ transformSpace }}</span
   >
+  }
+
+  <span class="spacer"></span>
+  <app-icon
+    class="icon"
+    [iconName]="fullscreen ? 'fa-compress' : 'fa-expand'"
+    [iconSize]="14"
+    (click)="toggleFullscreen.emit()"
+    [isButton]="true"
+    [isSelected]="fullscreen"
+    [title]="fullscreen ? 'Show the panels (Shift+Space)' : 'Viewport only (Shift+Space)'"
+  ></app-icon>
 </div>

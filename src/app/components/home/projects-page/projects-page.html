@@ -1,0 +1,217 @@
+<div class="page" (dragenter)="onDragEnter($event)" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
+  @if (dropping()) {
+    <div class="drop-overlay"><i class="fa-solid fa-file-zipper"></i> Drop an exported project (.zip) to import it</div>
+  }
+  <header class="toolbar">
+    <h1>
+      {{ home.showArchived() ? 'All projects' : 'Projects' }}
+      @if (home.projects().length) {<span class="count">{{ home.showArchived() ? home.projects().length : home.activeCount() }}</span>}
+    </h1>
+    <span class="spacer"></span>
+    @if (home.projects().length) {
+      <label class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" placeholder="Search projects" [ngModel]="home.query()" (ngModelChange)="home.query.set($event)" (keydown.escape)="home.query.set('')" aria-label="Search projects" />
+      </label>
+      <label class="sort">
+        <span>Sort</span>
+        <select [ngModel]="home.sort()" (ngModelChange)="home.setSort($event)" aria-label="Sort projects">
+          @for (s of sorts; track s.id) {
+            <option [value]="s.id">{{ s.label }}</option>
+          }
+        </select>
+      </label>
+      @if (home.archivedCount()) {
+        <button type="button" class="chip" [class.on]="home.showArchived()" (click)="home.showArchived.set(!home.showArchived())" [title]="home.showArchived() ? 'Hide archived projects' : 'Show archived projects'">
+          <i class="fa-solid fa-box-archive"></i> Archived <span>{{ home.archivedCount() }}</span>
+        </button>
+      }
+      <div class="segmented" role="group" aria-label="View">
+        <button type="button" [class.on]="home.view() === 'grid'" (click)="home.setView('grid')" title="Tiles"><i class="fa-solid fa-table-cells-large"></i></button>
+        <button type="button" [class.on]="home.view() === 'list'" (click)="home.setView('list')" title="List"><i class="fa-solid fa-list"></i></button>
+      </div>
+    }
+    <button type="button" class="btn secondary" (click)="importInput.click()" title="Import a project exported as .zip"><i class="fa-solid fa-file-import"></i> Import</button>
+    <input #importInput type="file" accept=".zip,application/zip" hidden (change)="onImportPicked($event)" />
+    <button type="button" class="btn primary" (click)="newProject()"><i class="fa-solid fa-plus"></i> New project</button>
+  </header>
+
+  @if (home.loadError()) {
+    <div class="state">
+      <i class="fa-solid fa-plug-circle-xmark"></i>
+      <h2>Could not load your projects</h2>
+      <p>{{ home.loadError() }}</p>
+      <button type="button" class="btn primary" (click)="home.load()"><i class="fa-solid fa-rotate"></i> Try again</button>
+    </div>
+  } @else if (home.loading() && !home.projects().length) {
+    <div class="grid">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="card skeleton"><div class="thumb"></div><div class="meta"><span></span><span></span></div></div>
+      }
+    </div>
+  } @else if (!home.projects().length) {
+    <div class="empty">
+      <i class="fa-solid fa-cubes hero-icon"></i>
+      <h2>Create your first project</h2>
+      <p>Pick a starting point. You can change everything afterwards.</p>
+      <div class="templates">
+        @for (t of home.templates(); track t.id) {
+          <button type="button" class="template" (click)="newProject(t.id)">
+            <app-template-card [template]="t"></app-template-card>
+          </button>
+        } @empty {
+          <button type="button" class="btn primary" (click)="newProject()"><i class="fa-solid fa-plus"></i> New project</button>
+        }
+      </div>
+    </div>
+  } @else {
+    @if (home.continueList().length && !home.query()) {
+      <section class="continue" aria-label="Continue where you left off">
+        <h2>Continue</h2>
+        <div class="continue-row">
+          @for (c of home.continueList(); track c.id) {
+            <button type="button" class="continue-card" (click)="home.openScene(c, c.lastSceneId!)" [title]="'Open ' + c.lastSceneName + ' in the editor'">
+              <app-project-thumb [project]="c" size="small"></app-project-thumb>
+              <span class="text">
+                <strong>{{ c.name }}</strong>
+                <small><i class="fa-solid fa-film"></i> {{ sceneName(c.lastSceneName) }} · {{ relativeTime(c.lastOpenedAt) }}</small>
+              </span>
+              <i class="fa-solid fa-play go"></i>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    @if (!home.visible().length) {
+      <div class="state small">
+        <i class="fa-solid" [class.fa-magnifying-glass]="home.query()" [class.fa-box-archive]="!home.query()"></i>
+        @if (home.query()) {
+          <p>No project matches “{{ home.query() }}”.</p>
+          <button type="button" class="btn secondary" (click)="home.query.set('')">Clear search</button>
+        } @else {
+          <p>All your projects are archived.</p>
+          <button type="button" class="btn secondary" (click)="home.showArchived.set(true)">Show archived</button>
+        }
+      </div>
+    } @else if (home.view() === 'grid') {
+      <div class="grid">
+        @for (p of home.visible(); track p.id) {
+          <div
+            class="card"
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="p.name"
+            (click)="open(p)"
+            (dblclick)="home.openInEditor(p)"
+            (contextmenu)="openMenu(p, $event)"
+            (keydown)="onCardKey(p, $event)"
+          >
+            <div class="thumb-wrap">
+              <app-project-thumb [project]="p"></app-project-thumb>
+              @if (p.stats?.missingFiles) {
+                <span class="flag warn" title="The project lists files, but its folder is gone from the server"><i class="fa-solid fa-triangle-exclamation"></i> Files missing</span>
+              } @else if (isArchived(p)) {
+                <span class="flag"><i class="fa-solid fa-box-archive"></i> Archived</span>
+              }
+            </div>
+            <div class="meta">
+              @if (renaming() === p.id) {
+                <input
+                  class="rename"
+                  [attr.data-rename]="p.id"
+                  [class.invalid]="renameError()"
+                  [title]="renameError() ?? ''"
+                  [ngModel]="renameText()"
+                  (ngModelChange)="renameText.set($event)"
+                  (click)="$event.stopPropagation()"
+                  (dblclick)="$event.stopPropagation()"
+                  (keydown.enter)="commitRename(p)"
+                  (keydown.escape)="cancelRename()"
+                  (blur)="commitRename(p)"
+                  maxlength="100"
+                />
+              } @else {
+                <strong class="name" [title]="p.name">{{ p.name }}</strong>
+              }
+              <small class="desc">{{ p.description || ' ' }}</small>
+              <small class="when">
+                <span><i class="fa-regular fa-clock"></i> {{ activity(p) }}</span>
+                @if (summary(p)) {
+                  <span>{{ summary(p) }}</span>
+                }
+              </small>
+            </div>
+            <div class="actions">
+              <button type="button" class="open" title="Open in the editor" (click)="$event.stopPropagation(); home.openInEditor(p)"><i class="fa-solid fa-play"></i> Open</button>
+              <button type="button" class="more" title="More" (click)="openMenu(p, $event)"><i class="fa-solid fa-ellipsis"></i></button>
+            </div>
+          </div>
+        }
+        <button type="button" class="card new" (click)="newProject()">
+          <i class="fa-solid fa-plus"></i>
+          <span>New project</span>
+        </button>
+      </div>
+    } @else {
+      <table class="list">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Scenes</th>
+            <th>Size</th>
+            <th>Last opened</th>
+            <th>Modified</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of home.visible(); track p.id) {
+            <tr tabindex="0" (click)="open(p)" (dblclick)="home.openInEditor(p)" (contextmenu)="openMenu(p, $event)" (keydown)="onCardKey(p, $event)">
+              <td><div class="name-cell">
+                <app-project-thumb [project]="p" size="tiny"></app-project-thumb>
+                @if (renaming() === p.id) {
+                  <input
+                    class="rename"
+                    [attr.data-rename]="p.id"
+                    [class.invalid]="renameError()"
+                    [title]="renameError() ?? ''"
+                    [ngModel]="renameText()"
+                    (ngModelChange)="renameText.set($event)"
+                    (click)="$event.stopPropagation()"
+                    (keydown.enter)="commitRename(p)"
+                    (keydown.escape)="cancelRename()"
+                    (blur)="commitRename(p)"
+                  />
+                } @else {
+                  <strong>{{ p.name }}</strong>
+                }
+                @if (p.stats?.missingFiles) {
+                  <i class="fa-solid fa-triangle-exclamation warn-icon" title="Files missing on the server"></i>
+                } @else if (isArchived(p)) {
+                  <span class="mini-flag">Archived</span>
+                }
+              </div></td>
+              <td class="desc">{{ p.description }}</td>
+              <td>{{ p.stats?.sceneCount ?? '—' }}</td>
+              <td>{{ p.stats ? formatBytes(p.stats.sizeBytes) : '—' }}</td>
+              <td>{{ p.lastOpenedAt ? relativeTime(p.lastOpenedAt) : '—' }}</td>
+              <td>{{ relativeTime(p.updatedAt) }}</td>
+              <td>{{ relativeTime(p.createdAt) }}</td>
+              <td class="row-actions">
+                <button type="button" title="Open in the editor" (click)="$event.stopPropagation(); home.openInEditor(p)"><i class="fa-solid fa-play"></i></button>
+                <button type="button" title="More" (click)="openMenu(p, $event)"><i class="fa-solid fa-ellipsis"></i></button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</div>
+
+@if (menu(); as m) {
+  <app-home-menu [items]="menuItems(m.project)" [x]="m.x" [y]="m.y" (picked)="onMenuPick($event)" (closed)="menu.set(null)"></app-home-menu>
+}

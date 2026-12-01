@@ -1,11 +1,30 @@
 import {
-  Component,
   ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
   input,
   output,
+  AfterViewInit,
+  signal,
 } from '@angular/core';
-import { IAsset } from '@editor/interfaces/asset.interface';
 
+export interface MenuAction {
+  id: string;
+  label: string;
+  icon?: string;
+  shortcut?: string;
+  danger?: boolean;
+  disabled?: boolean;
+  /** Draws a line above the item. */
+  separator?: boolean;
+}
+
+/**
+ * A context menu at (x, y) in its container. Kept inside the container's
+ * bounds; closes on Escape or a click elsewhere.
+ */
 @Component({
   selector: 'app-asset-context-menu',
   standalone: true,
@@ -13,28 +32,40 @@ import { IAsset } from '@editor/interfaces/asset.interface';
   styleUrls: ['./asset-context-menu.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AssetContextMenuComponent {
-  config = input.required<{
-    visible: boolean;
-    x: number;
-    y: number;
-    targetNode: IAsset | null;
-  }>();
+export class AssetContextMenuComponent implements AfterViewInit {
+  x = input.required<number>();
+  y = input.required<number>();
+  actions = input.required<MenuAction[]>();
 
-  rename = output<string>();
-  delete = output<IAsset>();
+  picked = output<string>();
+  closed = output<void>();
 
-  onRename() {
-    const node = this.config().targetNode;
-    if (!node) return;
-    const newName = prompt('Enter new name:', node.name);
-    if (newName) this.rename.emit(newName);
+  private el = inject(ElementRef<HTMLElement>);
+  readonly pos = signal({ left: 0, top: 0 });
+
+  ngAfterViewInit(): void {
+    const menu = this.el.nativeElement.firstElementChild as HTMLElement;
+    const box = (this.el.nativeElement.offsetParent as HTMLElement | null)?.getBoundingClientRect();
+    const w = menu.offsetWidth;
+    const h = menu.offsetHeight;
+    const maxX = (box?.width ?? window.innerWidth) - w - 4;
+    const maxY = (box?.height ?? window.innerHeight) - h - 4;
+    this.pos.set({ left: Math.max(4, Math.min(this.x(), maxX)), top: Math.max(4, Math.min(this.y(), maxY)) });
   }
 
-  onDelete() {
-    const node = this.config().targetNode;
-    if (node && confirm(`Are you sure you want to delete ${node.name}?`)) {
-      this.delete.emit(node);
-    }
+  @HostListener('document:mousedown', ['$event'])
+  onOutside(event: MouseEvent): void {
+    if (!this.el.nativeElement.contains(event.target as Node)) this.closed.emit();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closed.emit();
+  }
+
+  pick(action: MenuAction, event: MouseEvent): void {
+    event.stopPropagation();
+    if (action.disabled) return;
+    this.picked.emit(action.id);
   }
 }
