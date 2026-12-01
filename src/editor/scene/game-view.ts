@@ -24,3 +24,39 @@ export function makeMainCamera(objects: readonly SceneEntity[], camera: Camera):
     if (entity instanceof Camera) entity.isMain = entity === camera;
   }
 }
+
+/** The Game view's screen shapes: Free fills the viewport, the others letterbox. */
+export const GAME_ASPECTS = [
+  { id: 'free', label: 'Free', ratio: 0 },
+  { id: '16:9', label: '16:9', ratio: 16 / 9 },
+  { id: '16:10', label: '16:10', ratio: 16 / 10 },
+  { id: '4:3', label: '4:3', ratio: 4 / 3 },
+  { id: '1:1', label: '1:1', ratio: 1 },
+  { id: '9:16', label: '9:16 (portrait)', ratio: 9 / 16 },
+] as const;
+export type GameAspectId = (typeof GAME_ASPECTS)[number]['id'];
+
+/**
+ * The largest box of `ratio` (width / height) that fits in `width` × `height`,
+ * in whole pixels; the whole area for 0 (Free).
+ */
+export function fitAspect(width: number, height: number, ratio: number): { width: number; height: number } {
+  if (!(ratio > 0) || width <= 0 || height <= 0) return { width, height };
+  if (width / height > ratio) return { width: Math.max(1, Math.round(height * ratio)), height };
+  return { width, height: Math.max(1, Math.round(width / ratio)) };
+}
+
+const ASPECT_KEY = 'omega.gameAspect';
+
+export function readGameAspect(): GameAspectId {
+  try {
+    const v = localStorage.getItem(ASPECT_KEY);
+    return GAME_ASPECTS.some((a) => a.id === v) ? (v as GameAspectId) : 'free';
+  } catch {
+    return 'free';
+  }
+}
+
+export function storeGameAspect(id: GameAspectId): void {
+  try { localStorage.setItem(ASPECT_KEY, id); } catch { /* private window */ }
+}

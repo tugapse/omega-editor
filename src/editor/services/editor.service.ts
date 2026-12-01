@@ -10,7 +10,7 @@ import {
   Scene,
   SceneEntity,
 } from "omega-game-engine";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 import type { TerrainToolState } from "@editor/behaviours/scene-editor/terrain-edit.behaviour";
 import { GizmoMode } from "../behaviours/scene-editor/gizmo-mode.enum";
 import { TransformSpace } from "../behaviours/scene-editor/transform-space.enum";
@@ -53,6 +53,8 @@ export class EditorService {
     null,
   );
   public onUpdateFrame = new BehaviorSubject<number>(0);
+  /** Just before the scene renders (the canvas's GL context). */
+  public onBeforeRender = new Subject<WebGL2RenderingContext>();
 
   public gizmoMode = new BehaviorSubject<GizmoMode>(GizmoMode.Translate);
   /** The terrain tool picked in the terrain inspector (null: none, the mouse selects as usual). */

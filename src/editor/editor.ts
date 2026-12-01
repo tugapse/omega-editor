@@ -64,7 +64,8 @@ import { EditorFooterPanelComponent } from "./components/footer-panel/footer-pan
 import { vec2, vec3 } from "gl-matrix";
 import { dropPoint, raycastScene } from "./components/asset-explorer/drop-raycast";
 import { captureCanvas } from "./scene/thumbnail-capture";
-import type { ViewMode } from "./scene/game-view";
+import { GAME_ASPECTS, readGameAspect, type ViewMode } from "./scene/game-view";
+import { CameraPreview } from "./behaviours/scene-editor/camera-preview";
 import { newerView, readStoredView, storeView } from "./scene/editor-view";
 import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/asset-placement.service";
 import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
@@ -122,6 +123,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   protected terrainEditBehaviour?: TerrainEditBehaviour;
   protected colliderGizmo?: ColliderGizmo;
   protected sceneIcons?: SceneIcons;
+  protected cameraPreview?: CameraPreview;
   /** The physics of the scene while it plays (made on Play when the scene has physics, gone on Stop). */
   private physics: PhysicsWorld | null = null;
   /** Rapier, loaded the first time a scene with physics plays. */
@@ -441,6 +443,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.terrainEditBehaviour?.destroy();
     this.colliderGizmo?.destroy();
     this.sceneIcons?.destroy();
+    this.cameraPreview?.destroy();
     // Free the textures/meshes loaded for this view's WebGL context.
     if (this.gl) Resources.releaseContext(this.gl);
   }
@@ -568,6 +571,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       .pipe(takeUntil(this.destroy$))
       .subscribe(this.onUpdateFrame.bind(this));
 
+    this.editorService.onBeforeRender
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.onBeforeRender());
+
     this.editorService.onCanvasRequestResize
       .pipe(takeUntil(this.destroy$))
       .subscribe(this.onCanvasResize.bind(this));
@@ -585,6 +592,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       const picture = captureCanvas(this.gl.canvas);
       for (const resolve of this.thumbnailWaiters.splice(0)) picture.then(resolve, () => resolve(null));
     }
+    // The selected camera's picture (not in the thumbnail, taken just before).
+    this.cameraPreview?.end();
     // The Game view shows the game alone.
     if (this.inGameView) return;
     if (!this.terrainEditBehaviour?.mouseClaimed) {
@@ -637,6 +646,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.colliderGizmo = new ColliderGizmo(this.gl);
     this.sceneIcons?.destroy();
     this.sceneIcons = new SceneIcons(this.gl);
+    this.cameraPreview?.destroy();
+    this.cameraPreview = new CameraPreview(this.gl);
     this.editorPickerBehaviour.iconAt = (x, y) => this.sceneIcons?.entityAt(x, y) ?? null;
 
     if (this.settings) {
@@ -783,6 +794,13 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       this.toastMessage = null;
       this.cdr.detectChanges();
     }, 3000);
+  }
+
+  /** In the Scene view, a selected camera also draws its preview this frame. */
+  private onBeforeRender(): void {
+    if (this.inGameView || !this.cameraPreview || !this.gl) return;
+    const ratio = GAME_ASPECTS.find((a) => a.id === readGameAspect())?.ratio || this.gl.drawingBufferWidth / Math.max(this.gl.drawingBufferHeight, 1);
+    this.cameraPreview.begin(this.inspectorSelectedEntity, ratio);
   }
 
   /** The viewport shows the Game view (no editor tools). */
