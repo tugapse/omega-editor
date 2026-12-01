@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- The terrain inspector remembers which biomes were open, and the chunk biome brush, when it is closed and opened again.
+
 ### Changed
 
 - The move, rotate and scale gizmos keep the same size on screen (about 90 px) whatever the distance or the entity's scale, so far entities can be grabbed and moved.
