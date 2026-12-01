@@ -1,4 +1,4 @@
-import { EventEmitter, inject, Injectable } from "@angular/core";
+import { EventEmitter, inject, Injectable, signal } from "@angular/core";
 import {
   DependencyManager,
   Camera,
@@ -23,6 +23,7 @@ import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
 import { vec3 } from "gl-matrix";
 import { entityRadius, focusPointDistance, focusPosition } from "../scene/camera-focus";
+import { gameViewCamera, makeMainCamera, ViewMode } from "../scene/game-view";
 import { EditorView, FRAME_DIRECTION, frameTarget, makeView, MAX_FRAME_RADIUS, sceneBounds } from "../scene/editor-view";
 
 @Injectable({ providedIn: "root" })
@@ -159,6 +160,70 @@ export class EditorService {
     this._camera.addBehaviour(new CameraFlyBehaviour());
     Camera.setMainCamera(this._camera);
     this._camera.updateInEditor = true;
+  }
+
+  /** Scene: the editor camera and its tools. Game: what the scene's camera sees. */
+  public readonly viewMode = signal<ViewMode>("scene");
+  /** In the Game view, whether the scene has a camera to look through. */
+  public readonly gameCameraMissing = signal(false);
+
+  public setViewMode(mode: ViewMode): void {
+    if (this.viewMode() === mode) return;
+    this.viewMode.set(mode);
+    this.prepareFrame();
+  }
+
+  /**
+   * Before each frame: the camera the viewport draws through becomes
+   * Camera.mainCamera (shaders, LOD and the sky read it) and takes the
+   * canvas's aspect ratio. In the Game view without a scene camera the
+   * editor camera stays, behind the "no camera" notice.
+   */
+  public prepareFrame(): void {
+    const scene = this.currentScene;
+    let camera = this._camera;
+    let missing = false;
+    if (this.viewMode() === "game" && scene) {
+      const game = gameViewCamera(scene.objects, Camera.mainCamera, this._camera, scene.isRunning);
+      if (game) camera = game;
+      else missing = true;
+    }
+    if (this.gameCameraMissing() !== missing) this.gameCameraMissing.set(missing);
+    if (Camera.mainCamera !== camera) Camera.setMainCamera(camera);
+    const w = CanvasViewport.rendererWidth, h = CanvasViewport.rendererHeight;
+    if (w > 0 && h > 0 && Math.abs(camera.aspectRatio - w / h) > 1e-6) {
+      camera.aspectRatio = w / h;
+      camera.updateProjectionMatrix();
+    }
+  }
+
+  /**
+   * A camera where the editor camera is, marked as the scene's main one
+   * (the Game view's "Add Camera").
+   */
+  public addGameCamera(): Camera | null {
+    const scene = this.currentScene;
+    if (!scene) return null;
+    const camera = new Camera();
+    camera.name = this.uniqueName(scene, "Main Camera");
+    camera.fieldOfView = this._camera.fieldOfView;
+    const p = this._camera.transform.worldPosition;
+    camera.transform.setLocalPosition(p[0], p[1], p[2]);
+    const f = this._camera.transform.forward;
+    camera.transform.lookAt(vec3.add(vec3.create(), p, f));
+    scene.addEntity(camera);
+    makeMainCamera(scene.objects, camera);
+    this.onSceneUpdated.emit(scene);
+    this.prepareFrame();
+    return camera;
+  }
+
+  private uniqueName(scene: Scene, base: string): string {
+    const names = new Set(scene.objects.map((e) => e.name));
+    if (!names.has(base)) return base;
+    let i = 1;
+    while (names.has(`${base} (${i})`)) i++;
+    return `${base} (${i})`;
   }
 
   private focusFrame = 0;

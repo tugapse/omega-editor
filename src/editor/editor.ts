@@ -63,6 +63,7 @@ import { EditorFooterPanelComponent } from "./components/footer-panel/footer-pan
 import { vec2, vec3 } from "gl-matrix";
 import { dropPoint, raycastScene } from "./components/asset-explorer/drop-raycast";
 import { captureCanvas } from "./scene/thumbnail-capture";
+import type { ViewMode } from "./scene/game-view";
 import { newerView, readStoredView, storeView } from "./scene/editor-view";
 import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/asset-placement.service";
 import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
@@ -345,6 +346,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   async onViewportDrop(event: DragEvent): Promise<void> {
     const asset = draggedAsset(event);
     if (!asset) return;
+    if (this.inGameView) {
+      event.preventDefault();
+      this.explorer.notify("Switch to the Scene view to place assets.", "error");
+      return;
+    }
     event.preventDefault();
     const file = this.explorer.findFile(asset.id);
     if (!file || !isPlaceable(file)) {
@@ -365,7 +371,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
    * uses the mouse (sculpting, painting).
    */
   onViewportDoubleClick(event: MouseEvent): void {
-    if (event.button !== 0 || this.terrainEditBehaviour?.mouseClaimed || !this.scene) return;
+    if (event.button !== 0 || this.inGameView || this.terrainEditBehaviour?.mouseClaimed || !this.scene) return;
     const ray = this.mouseRay(event);
     if (!ray) return;
     const hit = raycastScene(this.scene, ray.origin, ray.direction);
@@ -463,6 +469,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       if (this.physics) this.physics.paused = false;
       return;
     }
+    this.viewBeforePlay = this.editorService.viewMode();
+    this.editorService.setViewMode("game");
     this.sceneState = SceneManager.creatSceneSnapshot(scene);
     // The world first: bodies and colliders join it when the scene initialises.
     await this.startPhysics(scene);
@@ -504,6 +512,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     if (scene.isRunning == false && this.isPaused == false) return;
     scene.isRunning = false;
     this.isPaused = false;
+    if (this.viewBeforePlay) this.editorService.setViewMode(this.viewBeforePlay);
+    this.viewBeforePlay = null;
     scene.destroy();
     // The world went with the scene's behaviours.
     this.physics = null;
@@ -567,10 +577,12 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
 
   private onRenderFrame(): void {
     // The scene is on the canvas, the editor's overlays are not yet: the moment for a picture.
-    if (this.thumbnailWaiters.length && this.gl) {
+    if (this.thumbnailWaiters.length && this.gl && !this.editorService.gameCameraMissing()) {
       const picture = captureCanvas(this.gl.canvas);
       for (const resolve of this.thumbnailWaiters.splice(0)) picture.then(resolve, () => resolve(null));
     }
+    // The Game view shows the game alone.
+    if (this.inGameView) return;
     if (!this.terrainEditBehaviour?.mouseClaimed) {
       this.gizmosBehaviour?.draw();
       this.editorPickerBehaviour?.draw();
@@ -579,6 +591,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   private onUpdateFrame(ellapsed: number): void {
+    if (this.inGameView !== this.wasGameView) this.onViewModeChanged(this.inGameView);
+    if (this.inGameView) return;
     this.terrainEditBehaviour?.updateEditor(ellapsed);
     if (!this.terrainEditBehaviour?.mouseClaimed) this.gizmosBehaviour?.updateEditor(ellapsed);
     this.editorPickerBehaviour?.update(ellapsed);
@@ -664,7 +678,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     const el = event.target as HTMLElement | null;
     if (el?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true'], .monaco-editor")) return;
-    if (!this.inspectorSelectedEntity || this.editorState.centralView() === "code") return;
+    if (!this.inspectorSelectedEntity || this.inGameView || this.editorState.centralView() === "code") return;
     event.preventDefault();
     this.editorService.focusEntity(this.inspectorSelectedEntity);
   }
@@ -761,6 +775,36 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       this.toastMessage = null;
       this.cdr.detectChanges();
     }, 3000);
+  }
+
+  /** The viewport shows the Game view (no editor tools). */
+  get inGameView(): boolean {
+    return this.editorService.viewMode() === "game";
+  }
+  private wasGameView = false;
+  /** The view mode before Play (Stop goes back to it). */
+  private viewBeforePlay: ViewMode | null = null;
+
+  /**
+   * Entering the Game view puts the editor's tools away: the terrain tool
+   * is dropped and the overlays (brush, colliders) are cleared.
+   */
+  private onViewModeChanged(game: boolean): void {
+    this.wasGameView = game;
+    if (game) {
+      if (this.editorService.terrainTool.value) this.editorService.terrainTool.next(null);
+      this.terrainEditBehaviour?.updateEditor(0);
+      this.colliderGizmo?.setTarget(null);
+      this.colliderGizmo?.update();
+    } else {
+      this.colliderGizmo?.setTarget(this.inspectorSelectedEntity ?? null);
+    }
+  }
+
+  /** The Game view's "Add Camera": a main camera where the editor camera is, selected. */
+  addGameCamera(): void {
+    const camera = this.editorService.addGameCamera();
+    if (camera) this.sceneTreeService.onEntitySelected.emit(camera);
   }
 
   toggleFullscreen(): void {

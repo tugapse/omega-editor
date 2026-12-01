@@ -18,6 +18,11 @@ import {
   ITargetProperty,
 } from '../object-inspector/object-inspector';
 
+/** Fields whose name alone does not read well as a label. */
+const LABELS: Record<string, string> = {
+  isMain: 'Main Camera',
+};
+
 @Component({
   selector: 'editor-default-inspector',
   imports: [
@@ -34,6 +39,11 @@ import {
 })
 export class DefaultInspector {
   @Input() item!: ITargetProperty;
+
+  /** The field's label: a readable name where one is set, else the key. */
+  get label(): string {
+    return LABELS[this.item.key] ?? this.item.key.capitalize();
+  }
   @Output() change = new EventEmitter<
     string | number | boolean | NumberRange | Color
   >();

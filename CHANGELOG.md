@@ -4,6 +4,10 @@
 
 ### Added
 
+- **Game view.** The viewport has Scene | Game tabs. Game shows what the scene's main camera sees, without gizmos, grid, picking or terrain tools. Play switches to Game, and Stop goes back to the tab that was open before.
+  - The main camera is the one marked "Main Camera" in its inspector (one per scene), else the first active camera that draws to the screen. It needs engine 6.10.0 (`Camera.isMain`, `Camera.findMain`).
+  - A scene without a camera shows "This scene has no camera" with **Add Camera**. The new camera is placed where the editor camera is and marked as main.
+  - The camera inspector no longer shows the aspect ratio, which follows the view.
 - **Projects hub (Home), redone.**
   - `/home` lists your projects as tiles (or a list) with search (`/` focuses it), sort (last opened, name, created; remembered), and a **Continue** strip with the last scenes you opened (the editor reports each scene it opens). Click a project for its page, double-click or **Open** to go straight to the editor where you left off.
   - Right-click or `⋯` on a project: Open in editor, Project page, Code editor, Rename (inline, F2), Delete… (type the project's name to confirm; it removes every file for good).
