@@ -1,0 +1,61 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.space {
+  border: 0;
+  background: transparent;
+  color: var(--editor-icon-button-color);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  &:hover { background: var(--editor-icon-button-hover-background); color: var(--editor-icon-button-hover-color); }
+  &:focus-visible { outline: none; box-shadow: var(--editor-focus-shadow); }
+}
+
+.view-tabs {
+  display: inline-flex;
+  margin-right: 8px;
+  border: var(--editor-panel-border);
+  border-radius: 6px;
+  overflow: hidden;
+  button {
+    border: 0;
+    background: var(--editor-icon-button-background, transparent);
+    color: var(--editor-icon-button-color);
+    font: inherit;
+    font-size: 12px;
+    padding: 3px 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    &:hover { background: var(--editor-icon-button-hover-background); color: var(--editor-icon-button-hover-color); }
+    &.on { background: var(--editor-icon-button-selected-background); color: var(--editor-icon-button-selected-color); }
+    &:focus-visible { outline: none; box-shadow: var(--editor-focus-shadow); }
+  }
+}
+
+.aspect {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  font-size: 12px;
+  color: var(--editor-icon-button-color);
+  select {
+    font: inherit;
+    font-size: 12px;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: var(--editor-panel-text-input-background);
+    color: var(--editor-panel-text-input-color);
+    border: var(--editor-panel-text-input-border);
+    &:focus-visible { outline: none; box-shadow: var(--editor-focus-shadow); }
+  }
+}

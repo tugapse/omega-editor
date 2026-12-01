@@ -23,7 +23,7 @@ import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
 import { vec3 } from "gl-matrix";
 import { entityRadius, focusPointDistance, focusPosition } from "../scene/camera-focus";
-import { gameViewCamera, makeMainCamera, ViewMode } from "../scene/game-view";
+import { GameAspectId, gameViewCamera, makeMainCamera, readGameAspect, storeGameAspect, ViewMode } from "../scene/game-view";
 import { EditorView, FRAME_DIRECTION, frameTarget, makeView, MAX_FRAME_RADIUS, sceneBounds } from "../scene/editor-view";
 
 @Injectable({ providedIn: "root" })
@@ -168,6 +168,14 @@ export class EditorService {
   public readonly viewMode = signal<ViewMode>("scene");
   /** In the Game view, whether the scene has a camera to look through. */
   public readonly gameCameraMissing = signal(false);
+
+  /** The Game view's screen shape (remembered in this browser). */
+  public readonly gameAspect = signal<GameAspectId>(readGameAspect());
+
+  public setGameAspect(id: GameAspectId): void {
+    this.gameAspect.set(id);
+    storeGameAspect(id);
+  }
 
   public setViewMode(mode: ViewMode): void {
     if (this.viewMode() === mode) return;
