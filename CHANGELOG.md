@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Light and camera icons in the Scene view.** Each light (directional, point, spot, ambient, tinted with its colour) and camera has an icon at its position. Clicking an icon selects it, ahead of the meshes behind. The selected one shows its reach: a camera's frustum, a directional light's rays, a spot light's cone, a point light's range. Inactive ones are faded, and icons are hidden in the Game view.
 - **Game view.** The viewport has Scene | Game tabs. Game shows what the scene's main camera sees, without gizmos, grid, picking or terrain tools. Play switches to Game, and Stop goes back to the tab that was open before.
   - The main camera is the one marked "Main Camera" in its inspector (one per scene), else the first active camera that draws to the screen. It needs engine 6.10.0 (`Camera.isMain`, `Camera.findMain`).
   - A scene without a camera shows "This scene has no camera" with **Add Camera**. The new camera is placed where the editor camera is and marked as main.

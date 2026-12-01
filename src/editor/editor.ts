@@ -16,6 +16,7 @@ import { takeUntil } from "rxjs/operators";
 import { AssetService } from "src/app/api/services/asset.service";
 import { ProjectService } from "src/app/api/services/project.service";
 import { EntityPicker as EditorEntityPicker } from "./behaviours/scene-editor/entitypick.behaviour";
+import { SceneIcons } from "./behaviours/scene-editor/scene-icons";
 import { GizmosBoxBehaviour } from "./behaviours/scene-editor/gizmos-behaviour";
 import { EditorGridBehaviour } from "./behaviours/scene-editor/grid-behaviour";
 import { TerrainEditBehaviour } from "./behaviours/scene-editor/terrain-edit.behaviour";
@@ -120,6 +121,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   protected editorPickerBehaviour!: EditorEntityPicker;
   protected terrainEditBehaviour?: TerrainEditBehaviour;
   protected colliderGizmo?: ColliderGizmo;
+  protected sceneIcons?: SceneIcons;
   /** The physics of the scene while it plays (made on Play when the scene has physics, gone on Stop). */
   private physics: PhysicsWorld | null = null;
   /** Rapier, loaded the first time a scene with physics plays. */
@@ -438,6 +440,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.editorService.gameEngine?.destroy();
     this.terrainEditBehaviour?.destroy();
     this.colliderGizmo?.destroy();
+    this.sceneIcons?.destroy();
     // Free the textures/meshes loaded for this view's WebGL context.
     if (this.gl) Resources.releaseContext(this.gl);
   }
@@ -529,6 +532,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.inspectorSelectedEntity = entity;
     this.gizmosBehaviour.setTargetEntity(entity);
     this.colliderGizmo?.setTarget(entity);
+    if (this.sceneIcons) this.sceneIcons.selected = entity ?? null;
   }
 
   protected subscribeEvents(): void {
@@ -598,6 +602,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.editorPickerBehaviour?.update(ellapsed);
     this.editorGridBehaviour?.update(ellapsed);
     this.colliderGizmo?.update();
+    this.sceneIcons?.update(this.scene);
   }
 
   onEditorSaveInStorage(): void {
@@ -630,6 +635,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.editorPickerBehaviour.boundingBehaviour = this.gizmosBehaviour;
     this.terrainEditBehaviour = new TerrainEditBehaviour(this.gl, this.editorService);
     this.colliderGizmo = new ColliderGizmo(this.gl);
+    this.sceneIcons?.destroy();
+    this.sceneIcons = new SceneIcons(this.gl);
+    this.editorPickerBehaviour.iconAt = (x, y) => this.sceneIcons?.entityAt(x, y) ?? null;
 
     if (this.settings) {
       this.updateEditorSettings(this.settings);
@@ -796,6 +804,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       this.terrainEditBehaviour?.updateEditor(0);
       this.colliderGizmo?.setTarget(null);
       this.colliderGizmo?.update();
+      this.sceneIcons?.clear();
     } else {
       this.colliderGizmo?.setTarget(this.inspectorSelectedEntity ?? null);
     }

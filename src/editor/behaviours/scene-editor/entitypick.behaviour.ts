@@ -29,6 +29,8 @@ export class EntityPicker extends RendererBehaviour {
   width = 0;
   height = 0;
   boundingBehaviour!: GizmosBoxBehaviour;
+  /** An icon drawn over the view (lights, cameras) at canvas pixels (x, y): it wins over meshes. */
+  iconAt?: (x: number, y: number) => SceneEntity | null;
   dontNeedControlToSelect = true;
 
   private reader?: AsyncPixelReader;
@@ -81,6 +83,12 @@ export class EntityPicker extends RendererBehaviour {
     // A press the gizmo took, or too old (the picker was not drawn meanwhile), is dropped.
     if (this.boundingBehaviour?.mouseClaimed || performance.now() - press.at > 500) {
       this.press = null;
+      return;
+    }
+    const icon = this.iconAt?.(press.x, press.y);
+    if (icon) {
+      this.press = null;
+      if (this.canSelectEntity() && icon !== this.current) this.sceneTreeService.onEntitySelected.emit(icon);
       return;
     }
     if (this.renderAndGetSelected(press.x, press.y)) this.press = null;
