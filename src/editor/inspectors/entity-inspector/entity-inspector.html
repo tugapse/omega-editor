@@ -110,6 +110,8 @@
       @for (behaviour of entity.behaviours; track behaviour) {
         @if (isTerrain(behaviour)) {
           <editor-terrain-inspector [terrain]="$any(behaviour)"></editor-terrain-inspector>
+        } @else if (isTerrainPart(behaviour)) {
+          <!-- shown in the terrain's inspector -->
         } @else if (isPhysics(behaviour)) {
           <editor-physics-inspector [behaviour]="$any(behaviour)"></editor-physics-inspector>
         } @else {
