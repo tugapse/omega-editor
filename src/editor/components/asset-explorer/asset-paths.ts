@@ -25,6 +25,8 @@ export interface FileEntry {
   /** Set in the trash view. */
   deletedAt?: string;
   originalPath?: string;
+  /** Scenes and prefabs: when their picture was taken. */
+  thumbnailAt?: string;
 }
 
 export interface FolderEntry {
@@ -57,6 +59,7 @@ export interface AssetLike {
   missing?: boolean;
   deletedAt?: string;
   originalPath?: string;
+  thumbnailAt?: string;
 }
 
 export type SortKey = 'name' | 'type' | 'size' | 'modified';
@@ -219,6 +222,7 @@ export function toFileEntry(asset: AssetLike): FileEntry {
     missing: asset.missing || undefined,
     deletedAt: asset.deletedAt,
     originalPath: asset.originalPath,
+    thumbnailAt: asset.thumbnailAt,
   };
 }
 

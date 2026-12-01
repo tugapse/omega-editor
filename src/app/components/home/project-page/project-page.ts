@@ -11,11 +11,14 @@ import { formatBytes } from '@editor/components/asset-explorer/asset-paths';
 import { isArchived, projectNameError, relativeTime, sceneDisplayName, sceneNameError } from '../home-utils';
 import { HomeMenu, HomeMenuItem } from '../project-dialogs/home-menu';
 import { ProjectThumb } from '../project-thumb';
+import { Picture } from '../picture';
+import { AssetService } from '../../../api/services/asset.service';
+import { Observable } from 'rxjs';
 
 /** One project: name and description edited in place, its scenes, info, delete. */
 @Component({
   selector: 'app-project-page',
-  imports: [FormsModule, DatePipe, RouterLink, HomeMenu, ProjectThumb],
+  imports: [FormsModule, DatePipe, RouterLink, HomeMenu, ProjectThumb, Picture],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './project-page.html',
   styleUrl: './project-page.scss',
@@ -23,6 +26,9 @@ import { ProjectThumb } from '../project-thumb';
 export class ProjectPage {
   readonly home = inject(HomeService);
   private confirmation = inject(ConfirmationService);
+  private assets = inject(AssetService);
+  /** One loader per scene, so the picture component sees the same function each time. */
+  private fetchers = new Map<string, () => Observable<Blob>>();
 
   readonly project = input.required<ProjectResponse>();
 
@@ -106,6 +112,15 @@ export class ProjectPage {
         this.loadScenes();
       });
     });
+  }
+
+  sceneFetch(sceneId: string): () => Observable<Blob> {
+    let f = this.fetchers.get(sceneId);
+    if (!f) {
+      f = () => this.assets.getThumbnail(this.project().id, sceneId);
+      this.fetchers.set(sceneId, f);
+    }
+    return f;
   }
 
   async loadScenes(): Promise<void> {

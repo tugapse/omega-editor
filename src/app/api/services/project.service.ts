@@ -87,6 +87,16 @@ export class ProjectService {
     );
   }
 
+  /** A template's picture (when `preview` is true). */
+  getTemplatePreview(templateId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/project-templates/${templateId}/preview`, { responseType: 'blob' });
+  }
+
+  /** The project's picture (404 when none of its scenes has one). */
+  getThumbnail(projectId: string): Observable<Blob> {
+    return this.http.get(`${this.projectsUrl}/${projectId}/thumbnail`, { responseType: 'blob' });
+  }
+
   /** Tells the API the editor opened this scene of the project ("Last opened", "Continue"). */
   markOpened(projectId: string, sceneId: string): Observable<ProjectResponse> {
     return this.http.post<ProjectResponse>(`${this.projectsUrl}/${projectId}/opened`, { sceneId });

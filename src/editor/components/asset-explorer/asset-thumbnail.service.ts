@@ -12,7 +12,10 @@ const MAX_BYTES = 40 * 1024 * 1024;
 interface ThumbRequest {
   projectId: string;
   id: string;
+  /** The image's hash, or when a scene's picture was taken. */
   sha: string;
+  /** A scene's or prefab's saved picture instead of the file itself. */
+  picture: boolean;
 }
 
 /**
@@ -34,12 +37,16 @@ export class AssetThumbnailService {
   private queue: ThumbRequest[] = [];
   private running = 0;
 
-  /** Queues a thumbnail for an image asset unless it is ready, queued or failed. */
-  request(projectId: string, id: string, sha: string, size: number): void {
+  /**
+   * Queues a thumbnail unless it is ready, queued or failed: of an image
+   * asset (`sha` its hash), or with `picture` the saved picture of a scene or
+   * prefab (`sha` when it was taken).
+   */
+  request(projectId: string, id: string, sha: string, size: number, picture = false): void {
     const key = `${id}:${sha}`;
     if (this.known.get(id) === sha || this.failed.has(key) || size > MAX_BYTES) return;
     if (this.queue.some((r) => r.id === id && r.sha === sha)) return;
-    this.queue.push({ projectId, id, sha });
+    this.queue.push({ projectId, id, sha, picture });
     this.pump();
   }
 
@@ -71,7 +78,9 @@ export class AssetThumbnailService {
 
   private async make(req: ThumbRequest): Promise<void> {
     try {
-      const blob = await firstValueFrom(this.assets.getRawAssetContent(req.projectId, req.id));
+      const blob = await firstValueFrom(
+        req.picture ? this.assets.getThumbnail(req.projectId, req.id) : this.assets.getRawAssetContent(req.projectId, req.id),
+      );
       const url = await this.scale(blob);
       const map = new Map(this.thumbs());
       const old = map.get(req.id);

@@ -24,11 +24,7 @@
         <div class="templates">
           @for (t of home.templates(); track t.id) {
             <button type="button" class="template" [class.selected]="template() === t.id" (click)="template.set(t.id)" (dblclick)="template.set(t.id); submit()">
-              <i class="fa-solid {{ icon(t.id) }}"></i>
-              <strong>{{ t.name }}</strong>
-              @if (t.description) {
-                <small>{{ t.description }}</small>
-              }
+              <app-template-card [template]="t"></app-template-card>
             </button>
           } @empty {
             <small class="muted">An empty project.</small>

@@ -277,7 +277,9 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   onThumbVisible(file: FileEntry): void {
     const id = this.svc.projectId();
-    if (id) this.thumbs.request(id, file.id, file.sha256, file.size);
+    if (!id) return;
+    if (file.type === 'image') this.thumbs.request(id, file.id, file.sha256, file.size);
+    else if (file.thumbnailAt) this.thumbs.request(id, file.id, file.thumbnailAt, 0, true);
   }
 
   // ----------------------------------------------------------------- preview

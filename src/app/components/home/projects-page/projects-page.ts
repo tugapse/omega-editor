@@ -6,13 +6,12 @@ import { formatBytes } from '@editor/components/asset-explorer/asset-paths';
 import { isArchived, lastActivity, projectNameError, ProjectSort, projectSummary, relativeTime, sceneDisplayName } from '../home-utils';
 import { HomeMenu, HomeMenuItem } from '../project-dialogs/home-menu';
 import { ProjectThumb } from '../project-thumb';
-
-const TEMPLATE_ICONS: Record<string, string> = { empty: 'fa-file', sample: 'fa-shapes', showcase: 'fa-wand-magic-sparkles' };
+import { TemplateCard } from '../template-card';
 
 /** The projects hub: continue strip, search, sort, grid or list of projects, empty state. */
 @Component({
   selector: 'app-projects-page',
-  imports: [FormsModule, HomeMenu, ProjectThumb],
+  imports: [FormsModule, HomeMenu, ProjectThumb, TemplateCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './projects-page.html',
   styleUrl: './projects-page.scss',
@@ -58,10 +57,6 @@ export class ProjectsPage {
 
   summary(project: ProjectResponse): string {
     return projectSummary(project, formatBytes);
-  }
-
-  templateIcon(id: string): string {
-    return TEMPLATE_ICONS[id] ?? 'fa-cube';
   }
 
   constructor() {

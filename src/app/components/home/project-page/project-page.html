@@ -98,7 +98,9 @@
               (keydown)="onSceneKey(scene, $event)"
             >
               <div class="pic">
-                <i class="fa-solid fa-mountain-sun"></i>
+                <app-picture class="pic-img" [key]="'scene:' + scene.id" [version]="scene.thumbnailAt" [fetch]="sceneFetch(scene.id)">
+                  <i class="fa-solid fa-mountain-sun"></i>
+                </app-picture>
                 <span class="badges">
                   @if (scene.id === startSceneId()) {
                     <span class="badge start" title="The scene the game starts with"><i class="fa-solid fa-flag-checkered"></i> Start</span>

@@ -1,16 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ProjectResponse } from '../../api/models/omega-api.models';
+import { ProjectService } from '../../api/services/project.service';
 import { projectHue, projectInitials } from './home-utils';
+import { Picture } from './picture';
 
 /**
- * A project's picture: its initials on a colour of its own (stable per
- * project) until scenes have thumbnails.
+ * A project's picture: a scene's thumbnail (taken when it is saved), else
+ * its initials on a colour of its own (stable per project).
  */
 @Component({
   selector: 'app-project-thumb',
+  imports: [Picture],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class]': 'size()' },
-  template: `<div class="thumb" [style.--hue]="hue()" aria-hidden="true"><span>{{ initials() }}</span></div>`,
+  template: `
+    <app-picture class="thumb" [style.--hue]="hue()" aria-hidden="true" [key]="'project:' + project().id" [version]="project().thumbnail?.updatedAt" [fetch]="fetch">
+      <span>{{ initials() }}</span>
+    </app-picture>
+  `,
   styles: `
     :host {
       display: block;
@@ -26,6 +33,11 @@ import { projectHue, projectInitials } from './home-utils';
       background:
         radial-gradient(circle at 75% 20%, hsla(var(--hue), 80%, 70%, 0.35), transparent 55%),
         linear-gradient(135deg, hsl(var(--hue), 45%, 26%), hsl(calc(var(--hue) + 40), 50%, 14%));
+    }
+    .thumb ::ng-deep img {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
     }
     .thumb::after {
       content: '';
@@ -68,7 +80,9 @@ import { projectHue, projectInitials } from './home-utils';
   `,
 })
 export class ProjectThumb {
+  private projects = inject(ProjectService);
   readonly project = input.required<ProjectResponse>();
+  readonly fetch = () => this.projects.getThumbnail(this.project().id);
   readonly size = input<'normal' | 'small' | 'tiny'>('normal');
   readonly hue = computed(() => projectHue(this.project().id));
   readonly initials = computed(() => projectInitials(this.project().name));
