@@ -7,16 +7,17 @@ import { AssetResponse, ProjectResponse, ProjectTemplate } from '../../api/model
 import { createDefaultScene } from '@editor/scene/default-scene';
 import { EngineAssetType } from '@editor/models/asset-types';
 import { errorMessage } from '@editor/components/asset-explorer/assets-explorer.service';
-import { forgetProject, readRecent, recordOpened, RecentOpen } from '../../services/recent-projects';
+import { UpdateProjectRequest } from '../../api/models/omega-api.models';
 import {
+  continueProjects,
   filterProjects,
   freeCopyName,
-  ProjectItem,
-  projectItems,
+  isArchived,
   ProjectSort,
   ProjectView,
   sceneDisplayName,
   sceneFileName,
+  sceneToOpen,
   sortProjects,
 } from './home-utils';
 
@@ -65,23 +66,18 @@ export class HomeService {
   /** Why the projects could not be listed (shown with Retry). */
   readonly loadError = signal<string | null>(null);
   readonly templates = signal<ProjectTemplate[]>([]);
-  readonly recent = signal<RecentOpen[]>(readRecent());
   readonly notice = signal<HomeNotice | null>(null);
   readonly dialog = signal<HomeDialog | null>(null);
 
   readonly query = signal('');
   readonly sort = signal<ProjectSort>(readPrefs().sort ?? 'recent');
   readonly view = signal<ProjectView>(readPrefs().view ?? 'grid');
+  readonly showArchived = signal(false);
 
-  readonly items = computed<ProjectItem[]>(() => projectItems(this.projects(), this.recent()));
-  readonly visible = computed(() => sortProjects(filterProjects(this.items(), this.query()), this.sort()));
-  /** The last projects opened here that still exist, newest first. */
-  readonly continueList = computed(() =>
-    this.recent()
-      .map((r) => ({ recent: r, project: this.projects().find((p) => p.id === r.projectId) }))
-      .filter((x): x is { recent: RecentOpen; project: ProjectResponse } => !!x.project)
-      .slice(0, 3),
-  );
+  readonly visible = computed(() => sortProjects(filterProjects(this.projects(), this.query(), this.showArchived()), this.sort()));
+  readonly archivedCount = computed(() => this.projects().filter(isArchived).length);
+  readonly activeCount = computed(() => this.projects().length - this.archivedCount());
+  readonly continueList = computed(() => continueProjects(this.projects()));
 
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -90,7 +86,6 @@ export class HomeService {
   async load(): Promise<void> {
     this.loading.set(true);
     this.loadError.set(null);
-    this.recent.set(readRecent());
     try {
       this.projects.set(await firstValueFrom(this.projectsApi.listProjects()));
     } catch (err) {
@@ -134,16 +129,13 @@ export class HomeService {
     return project;
   }
 
-  /** Saves a project's name and/or description; false (with a message) when it failed. */
-  async update(project: ProjectResponse, changes: { name?: string; description?: string }): Promise<boolean> {
+  /** Saves changes to a project (name, description, status, settings); false (with a message) when it failed. */
+  async update(project: ProjectResponse, changes: UpdateProjectRequest): Promise<boolean> {
     try {
       const saved = await firstValueFrom(
-        this.projectsApi.updateProject(project.id, {
-          name: changes.name?.trim() ?? project.name,
-          description: changes.description ?? project.description ?? undefined,
-        }),
+        this.projectsApi.updateProject(project.id, { ...changes, name: changes.name?.trim() }),
       );
-      this.projects.update((list) => list.map((p) => (p.id === saved.id ? { ...p, ...saved } : p)));
+      this.replace(saved);
       return true;
     } catch (err) {
       this.fail(err, `Could not save ${project.name}.`);
@@ -151,13 +143,40 @@ export class HomeService {
     }
   }
 
+  /** Archived projects are hidden from the list (shown with "Archived"). */
+  async setArchived(project: ProjectResponse, archived: boolean): Promise<void> {
+    if (await this.update(project, { status: archived ? 'archived' : 'active' })) {
+      this.notify(archived ? `Archived ${project.name}.` : `${project.name} is back in your projects.`);
+      // Nothing archived left: the filter's button is gone, so is the filter.
+      if (!this.archivedCount()) this.showArchived.set(false);
+    }
+  }
+
+  /** The scene the game starts with (null clears it). */
+  async setStartScene(project: ProjectResponse, sceneId: string | null, sceneName?: string): Promise<void> {
+    if (await this.update(project, { settings: { startScene: sceneId } })) {
+      this.notify(sceneId ? `${sceneName ?? 'The scene'} is now the start scene.` : 'No start scene.');
+    }
+  }
+
+  /** Reads one project again (its stats changed). */
+  async refresh(project: ProjectResponse): Promise<void> {
+    try {
+      this.replace(await firstValueFrom(this.projectsApi.getProjectById(project.id)));
+    } catch (err) {
+      console.warn('Could not refresh the project', err);
+    }
+  }
+
+  private replace(saved: ProjectResponse): void {
+    this.projects.update((list) => list.map((p) => (p.id === saved.id ? { ...p, ...saved } : p)));
+  }
+
   /** Deletes a project and all its files for good. */
   async remove(project: ProjectResponse): Promise<boolean> {
     try {
       await firstValueFrom(this.projectsApi.deleteProject(project.id));
       this.projects.update((list) => list.filter((p) => p.id !== project.id));
-      forgetProject(project.id);
-      this.recent.set(readRecent());
       this.notify(`Deleted ${project.name}.`);
       return true;
     } catch (err) {
@@ -176,25 +195,20 @@ export class HomeService {
     this.router.navigate(['/code', project.id]);
   }
 
-  /** `sceneName` (the file's) is what Continue shows. */
-  openScene(project: ProjectResponse, sceneId: string, sceneName?: string): void {
-    if (sceneName) this.recent.set(recordOpened(project.id, sceneId, sceneName));
+  openScene(project: ProjectResponse, sceneId: string): void {
     this.router.navigate(['/editor', project.id, sceneId]);
   }
 
   /**
-   * Opens the editor where you left off: the last scene opened here, else
-   * the most recently changed one; a project with no scene gets "Main Scene".
+   * Opens the editor where you left off: the last scene opened, else the
+   * start scene, else the most recently changed one; a project with no
+   * scene gets "Main Scene".
    */
   async openInEditor(project: ProjectResponse): Promise<void> {
     try {
       const scenes = await this.listScenes(project);
-      const last = this.recent().find((r) => r.projectId === project.id)?.sceneId;
-      const scene =
-        scenes.find((s) => s.id === last) ??
-        [...scenes].sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))[0] ??
-        (await this.createScene(project, 'Main Scene', []));
-      this.openScene(project, scene.id, sceneDisplayName(scene.filename));
+      const scene = sceneToOpen(project, scenes) ?? (await this.createScene(project, 'Main Scene', []));
+      this.openScene(project, scene.id);
     } catch (err) {
       this.fail(err, `Could not open ${project.name}.`);
     }

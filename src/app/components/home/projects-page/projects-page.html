@@ -1,6 +1,9 @@
 <div class="page">
   <header class="toolbar">
-    <h1>Projects @if (home.projects().length) {<span class="count">{{ home.projects().length }}</span>}</h1>
+    <h1>
+      {{ home.showArchived() ? 'All projects' : 'Projects' }}
+      @if (home.projects().length) {<span class="count">{{ home.showArchived() ? home.projects().length : home.activeCount() }}</span>}
+    </h1>
     <span class="spacer"></span>
     @if (home.projects().length) {
       <label class="search">
@@ -15,6 +18,11 @@
           }
         </select>
       </label>
+      @if (home.archivedCount()) {
+        <button type="button" class="chip" [class.on]="home.showArchived()" (click)="home.showArchived.set(!home.showArchived())" [title]="home.showArchived() ? 'Hide archived projects' : 'Show archived projects'">
+          <i class="fa-solid fa-box-archive"></i> Archived <span>{{ home.archivedCount() }}</span>
+        </button>
+      }
       <div class="segmented" role="group" aria-label="View">
         <button type="button" [class.on]="home.view() === 'grid'" (click)="home.setView('grid')" title="Tiles"><i class="fa-solid fa-table-cells-large"></i></button>
         <button type="button" [class.on]="home.view() === 'list'" (click)="home.setView('list')" title="List"><i class="fa-solid fa-list"></i></button>
@@ -60,12 +68,12 @@
       <section class="continue" aria-label="Continue where you left off">
         <h2>Continue</h2>
         <div class="continue-row">
-          @for (c of home.continueList(); track c.recent.projectId) {
-            <button type="button" class="continue-card" (click)="home.openScene(c.project, c.recent.sceneId)" [title]="'Open ' + c.recent.sceneName + ' in the editor'">
-              <app-project-thumb [project]="c.project" size="small"></app-project-thumb>
+          @for (c of home.continueList(); track c.id) {
+            <button type="button" class="continue-card" (click)="home.openScene(c, c.lastSceneId!)" [title]="'Open ' + c.lastSceneName + ' in the editor'">
+              <app-project-thumb [project]="c" size="small"></app-project-thumb>
               <span class="text">
-                <strong>{{ c.project.name }}</strong>
-                <small><i class="fa-solid fa-film"></i> {{ c.recent.sceneName || 'Last scene' }} · {{ relativeTime(c.recent.openedAt) }}</small>
+                <strong>{{ c.name }}</strong>
+                <small><i class="fa-solid fa-film"></i> {{ sceneName(c.lastSceneName) }} · {{ relativeTime(c.lastOpenedAt) }}</small>
               </span>
               <i class="fa-solid fa-play go"></i>
             </button>
@@ -76,49 +84,66 @@
 
     @if (!home.visible().length) {
       <div class="state small">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <p>No project matches “{{ home.query() }}”.</p>
-        <button type="button" class="btn secondary" (click)="home.query.set('')">Clear search</button>
+        <i class="fa-solid" [class.fa-magnifying-glass]="home.query()" [class.fa-box-archive]="!home.query()"></i>
+        @if (home.query()) {
+          <p>No project matches “{{ home.query() }}”.</p>
+          <button type="button" class="btn secondary" (click)="home.query.set('')">Clear search</button>
+        } @else {
+          <p>All your projects are archived.</p>
+          <button type="button" class="btn secondary" (click)="home.showArchived.set(true)">Show archived</button>
+        }
       </div>
     } @else if (home.view() === 'grid') {
       <div class="grid">
-        @for (item of home.visible(); track item.project.id) {
+        @for (p of home.visible(); track p.id) {
           <div
             class="card"
             tabindex="0"
             role="button"
-            [attr.aria-label]="item.project.name"
-            (click)="open(item.project)"
-            (dblclick)="home.openInEditor(item.project)"
-            (contextmenu)="openMenu(item.project, $event)"
-            (keydown)="onCardKey(item.project, $event)"
+            [attr.aria-label]="p.name"
+            (click)="open(p)"
+            (dblclick)="home.openInEditor(p)"
+            (contextmenu)="openMenu(p, $event)"
+            (keydown)="onCardKey(p, $event)"
           >
-            <app-project-thumb [project]="item.project"></app-project-thumb>
+            <div class="thumb-wrap">
+              <app-project-thumb [project]="p"></app-project-thumb>
+              @if (p.stats?.missingFiles) {
+                <span class="flag warn" title="The project lists files, but its folder is gone from the server"><i class="fa-solid fa-triangle-exclamation"></i> Files missing</span>
+              } @else if (isArchived(p)) {
+                <span class="flag"><i class="fa-solid fa-box-archive"></i> Archived</span>
+              }
+            </div>
             <div class="meta">
-              @if (renaming() === item.project.id) {
+              @if (renaming() === p.id) {
                 <input
                   class="rename"
-                  [attr.data-rename]="item.project.id"
+                  [attr.data-rename]="p.id"
                   [class.invalid]="renameError()"
                   [title]="renameError() ?? ''"
                   [ngModel]="renameText()"
                   (ngModelChange)="renameText.set($event)"
                   (click)="$event.stopPropagation()"
                   (dblclick)="$event.stopPropagation()"
-                  (keydown.enter)="commitRename(item.project)"
+                  (keydown.enter)="commitRename(p)"
                   (keydown.escape)="cancelRename()"
-                  (blur)="commitRename(item.project)"
+                  (blur)="commitRename(p)"
                   maxlength="100"
                 />
               } @else {
-                <strong class="name" [title]="item.project.name">{{ item.project.name }}</strong>
+                <strong class="name" [title]="p.name">{{ p.name }}</strong>
               }
-              <small class="desc">{{ item.project.description || ' ' }}</small>
-              <small class="when"><i class="fa-regular fa-clock"></i> {{ activity(item) }}</small>
+              <small class="desc">{{ p.description || ' ' }}</small>
+              <small class="when">
+                <span><i class="fa-regular fa-clock"></i> {{ activity(p) }}</span>
+                @if (summary(p)) {
+                  <span>{{ summary(p) }}</span>
+                }
+              </small>
             </div>
             <div class="actions">
-              <button type="button" class="open" title="Open in the editor" (click)="$event.stopPropagation(); home.openInEditor(item.project)"><i class="fa-solid fa-play"></i> Open</button>
-              <button type="button" class="more" title="More" (click)="openMenu(item.project, $event)"><i class="fa-solid fa-ellipsis"></i></button>
+              <button type="button" class="open" title="Open in the editor" (click)="$event.stopPropagation(); home.openInEditor(p)"><i class="fa-solid fa-play"></i> Open</button>
+              <button type="button" class="more" title="More" (click)="openMenu(p, $event)"><i class="fa-solid fa-ellipsis"></i></button>
             </div>
           </div>
         }
@@ -133,6 +158,8 @@
           <tr>
             <th>Name</th>
             <th>Description</th>
+            <th>Scenes</th>
+            <th>Size</th>
             <th>Last opened</th>
             <th>Modified</th>
             <th>Created</th>
@@ -140,34 +167,41 @@
           </tr>
         </thead>
         <tbody>
-          @for (item of home.visible(); track item.project.id) {
-            <tr tabindex="0" (click)="open(item.project)" (dblclick)="home.openInEditor(item.project)" (contextmenu)="openMenu(item.project, $event)" (keydown)="onCardKey(item.project, $event)">
+          @for (p of home.visible(); track p.id) {
+            <tr tabindex="0" (click)="open(p)" (dblclick)="home.openInEditor(p)" (contextmenu)="openMenu(p, $event)" (keydown)="onCardKey(p, $event)">
               <td><div class="name-cell">
-                <app-project-thumb [project]="item.project" size="tiny"></app-project-thumb>
-                @if (renaming() === item.project.id) {
+                <app-project-thumb [project]="p" size="tiny"></app-project-thumb>
+                @if (renaming() === p.id) {
                   <input
                     class="rename"
-                    [attr.data-rename]="item.project.id"
+                    [attr.data-rename]="p.id"
                     [class.invalid]="renameError()"
                     [title]="renameError() ?? ''"
                     [ngModel]="renameText()"
                     (ngModelChange)="renameText.set($event)"
                     (click)="$event.stopPropagation()"
-                    (keydown.enter)="commitRename(item.project)"
+                    (keydown.enter)="commitRename(p)"
                     (keydown.escape)="cancelRename()"
-                    (blur)="commitRename(item.project)"
+                    (blur)="commitRename(p)"
                   />
                 } @else {
-                  <strong>{{ item.project.name }}</strong>
+                  <strong>{{ p.name }}</strong>
+                }
+                @if (p.stats?.missingFiles) {
+                  <i class="fa-solid fa-triangle-exclamation warn-icon" title="Files missing on the server"></i>
+                } @else if (isArchived(p)) {
+                  <span class="mini-flag">Archived</span>
                 }
               </div></td>
-              <td class="desc">{{ item.project.description }}</td>
-              <td>{{ item.recent ? relativeTime(item.recent.openedAt) : '—' }}</td>
-              <td>{{ relativeTime(item.project.updatedAt) }}</td>
-              <td>{{ relativeTime(item.project.createdAt) }}</td>
+              <td class="desc">{{ p.description }}</td>
+              <td>{{ p.stats?.sceneCount ?? '—' }}</td>
+              <td>{{ p.stats ? formatBytes(p.stats.sizeBytes) : '—' }}</td>
+              <td>{{ p.lastOpenedAt ? relativeTime(p.lastOpenedAt) : '—' }}</td>
+              <td>{{ relativeTime(p.updatedAt) }}</td>
+              <td>{{ relativeTime(p.createdAt) }}</td>
               <td class="row-actions">
-                <button type="button" title="Open in the editor" (click)="$event.stopPropagation(); home.openInEditor(item.project)"><i class="fa-solid fa-play"></i></button>
-                <button type="button" title="More" (click)="openMenu(item.project, $event)"><i class="fa-solid fa-ellipsis"></i></button>
+                <button type="button" title="Open in the editor" (click)="$event.stopPropagation(); home.openInEditor(p)"><i class="fa-solid fa-play"></i></button>
+                <button type="button" title="More" (click)="openMenu(p, $event)"><i class="fa-solid fa-ellipsis"></i></button>
               </td>
             </tr>
           }
@@ -178,5 +212,5 @@
 </div>
 
 @if (menu(); as m) {
-  <app-home-menu [items]="menuItems" [x]="m.x" [y]="m.y" (picked)="onMenuPick($event)" (closed)="menu.set(null)"></app-home-menu>
+  <app-home-menu [items]="menuItems(m.project)" [x]="m.x" [y]="m.y" (picked)="onMenuPick($event)" (closed)="menu.set(null)"></app-home-menu>
 }

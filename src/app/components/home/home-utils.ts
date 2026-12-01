@@ -1,42 +1,64 @@
 import { ProjectResponse } from '../../api/models/omega-api.models';
-import { RecentOpen } from '../../services/recent-projects';
 
 export type ProjectSort = 'recent' | 'name' | 'created';
 export type ProjectView = 'grid' | 'list';
 
-/** A project with when it was last opened in this browser. */
-export interface ProjectItem {
-  project: ProjectResponse;
-  recent: RecentOpen | null;
+export function isArchived(project: ProjectResponse): boolean {
+  return project.status === 'archived';
 }
 
-export function projectItems(projects: ProjectResponse[], recent: RecentOpen[]): ProjectItem[] {
-  const byId = new Map(recent.map((r) => [r.projectId, r]));
-  return projects.map((project) => ({ project, recent: byId.get(project.id) ?? null }));
-}
-
-/** When the project was last touched: opened here, or modified. */
-export function lastActivity(item: ProjectItem): string {
-  const opened = item.recent?.openedAt ?? '';
-  const updated = item.project.updatedAt ?? '';
+/** When the project was last touched: opened in the editor, or modified. */
+export function lastActivity(project: ProjectResponse): string {
+  const opened = project.lastOpenedAt ?? '';
+  const updated = project.updatedAt ?? '';
   return opened > updated ? opened : updated;
 }
 
-export function filterProjects(items: ProjectItem[], query: string): ProjectItem[] {
+/** By name or description; archived projects only when asked for. */
+export function filterProjects(projects: ProjectResponse[], query: string, showArchived = false): ProjectResponse[] {
   const q = query.trim().toLowerCase();
-  if (!q) return items;
-  return items.filter(
-    ({ project }) => project.name.toLowerCase().includes(q) || (project.description ?? '').toLowerCase().includes(q),
+  return projects.filter(
+    (p) =>
+      (showArchived || !isArchived(p)) &&
+      (!q || p.name.toLowerCase().includes(q) || (p.description ?? '').toLowerCase().includes(q)),
   );
 }
 
-export function sortProjects(items: ProjectItem[], sort: ProjectSort): ProjectItem[] {
-  const byName = (a: ProjectItem, b: ProjectItem) =>
-    a.project.name.localeCompare(b.project.name, undefined, { sensitivity: 'base', numeric: true });
-  const copy = [...items];
+export function sortProjects(projects: ProjectResponse[], sort: ProjectSort): ProjectResponse[] {
+  const byName = (a: ProjectResponse, b: ProjectResponse) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
+  const copy = [...projects];
   if (sort === 'name') return copy.sort(byName);
-  if (sort === 'created') return copy.sort((a, b) => (b.project.createdAt ?? '').localeCompare(a.project.createdAt ?? '') || byName(a, b));
+  if (sort === 'created') return copy.sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '') || byName(a, b));
   return copy.sort((a, b) => lastActivity(b).localeCompare(lastActivity(a)) || byName(a, b));
+}
+
+/** The projects to continue: opened before, not archived, newest first. */
+export function continueProjects(projects: ProjectResponse[], max = 3): ProjectResponse[] {
+  return projects
+    .filter((p) => !!p.lastOpenedAt && !!p.lastSceneId && !!p.lastSceneName && !isArchived(p))
+    .sort((a, b) => (b.lastOpenedAt ?? '').localeCompare(a.lastOpenedAt ?? ''))
+    .slice(0, max);
+}
+
+/** "3 scenes · 12 MB", or "" when the API gave no stats. */
+export function projectSummary(project: ProjectResponse, formatBytes: (n: number) => string): string {
+  const s = project.stats;
+  if (!s) return '';
+  const scenes = `${s.sceneCount} scene${s.sceneCount === 1 ? '' : 's'}`;
+  return s.assetCount ? `${scenes} · ${formatBytes(s.sizeBytes)}` : scenes;
+}
+
+/**
+ * The scene "Open in editor" goes to: the last one opened, else the start
+ * scene, else the most recently changed one (null: the project has none).
+ */
+export function sceneToOpen<T extends { id: string; updatedAt?: string }>(project: ProjectResponse, scenes: T[]): T | null {
+  return (
+    scenes.find((s) => s.id === project.lastSceneId) ??
+    scenes.find((s) => s.id === project.settings?.startScene) ??
+    [...scenes].sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))[0] ??
+    null
+  );
 }
 
 /** "just now", "5 min ago", "3 h ago", "yesterday", "4 days ago", or the date. */

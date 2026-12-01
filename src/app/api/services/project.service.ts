@@ -87,6 +87,11 @@ export class ProjectService {
     );
   }
 
+  /** Tells the API the editor opened this scene of the project ("Last opened", "Continue"). */
+  markOpened(projectId: string, sceneId: string): Observable<ProjectResponse> {
+    return this.http.post<ProjectResponse>(`${this.projectsUrl}/${projectId}/opened`, { sceneId });
+  }
+
   /**
    * Deletes a project and all associated assets.
    * Corresponds to DELETE /api/projects/{project_id}

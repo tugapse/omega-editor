@@ -14,6 +14,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { AssetService } from "src/app/api/services/asset.service";
+import { ProjectService } from "src/app/api/services/project.service";
 import { EntityPicker as EditorEntityPicker } from "./behaviours/scene-editor/entitypick.behaviour";
 import { GizmosBoxBehaviour } from "./behaviours/scene-editor/gizmos-behaviour";
 import { EditorGridBehaviour } from "./behaviours/scene-editor/grid-behaviour";
@@ -60,7 +61,6 @@ import { EngineLogger } from "src/engine/logger";
 import { EditorFooterPanelComponent } from "./components/footer-panel/footer-panel";
 import { vec2, vec3 } from "gl-matrix";
 import { dropPoint } from "./components/asset-explorer/drop-raycast";
-import { recordOpened } from "src/app/services/recent-projects";
 import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/asset-placement.service";
 import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
@@ -124,6 +124,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   private toastTimeout: any;
   private settings!: EditorSettings;
   private destroy$ = new Subject<void>();
+  private projectService = inject(ProjectService);
 
   public get isLeftVisible() {
     return this.editorSettings.settings.workspace.showLeftpanel;
@@ -209,7 +210,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
             }
             Editor.rememberScene(projectId, sceneId);
             // The projects hub's "Continue" and "Open in editor" go back to it.
-            recordOpened(projectId, sceneId, typeof sceneData["name"] === "string" ? sceneData["name"] : "", new Date(), true);
+            this.projectService.markOpened(projectId, sceneId).subscribe({ error: (err) => console.warn("Could not record the opened scene", err) });
 
             SceneManager.loadScene(this.gl, sceneData)
               .then(async (scene) => {

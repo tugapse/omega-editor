@@ -1,10 +1,12 @@
 import { ProjectResponse } from '../../api/models/omega-api.models';
 import {
+  continueProjects,
   filterProjects,
+  projectSummary,
+  sceneToOpen,
   freeCopyName,
   lastActivity,
   projectInitials,
-  projectItems,
   projectNameError,
   relativeTime,
   sceneDisplayName,
@@ -22,18 +24,36 @@ describe('home-utils', () => {
   const b = project('b', 'beta', '2026-11-20T10:00:00Z', '2026-09-01T00:00:00Z');
   const c = project('c', 'Gamma', '2026-11-10T10:00:00Z', '2026-11-05T00:00:00Z');
 
-  it('sorts by last activity, counting projects opened here', () => {
-    const items = projectItems([a, b, c], [{ projectId: 'a', sceneId: 's', sceneName: 'Main', openedAt: '2026-11-29T00:00:00Z' }]);
-    expect(sortProjects(items, 'recent').map((i) => i.project.id)).toEqual(['a', 'b', 'c']);
-    expect(lastActivity(items[1])).toBe(b.updatedAt);
-    expect(sortProjects(items, 'name').map((i) => i.project.id)).toEqual(['a', 'b', 'c']);
-    expect(sortProjects(items, 'created').map((i) => i.project.id)).toEqual(['c', 'a', 'b']);
+  it('sorts by last activity, counting when a project was opened', () => {
+    const opened = { ...a, lastOpenedAt: '2026-11-29T00:00:00Z', lastSceneId: 's1', lastSceneName: 'Main.scene' };
+    expect(sortProjects([opened, b, c], 'recent').map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(lastActivity(b)).toBe(b.updatedAt);
+    expect(sortProjects([c, b, a], 'name').map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(sortProjects([a, b, c], 'created').map((p) => p.id)).toEqual(['c', 'a', 'b']);
+    expect(continueProjects([opened, b, { ...c, lastOpenedAt: '2026-11-30T00:00:00Z', lastSceneId: 's2', lastSceneName: 'X.scene', status: 'archived' }]).map((p) => p.id)).toEqual(['a']);
   });
 
-  it('filters by name and description', () => {
-    const items = projectItems([a, b, c], []);
-    expect(filterProjects(items, 'SHOOT').map((i) => i.project.id)).toEqual(['a']);
-    expect(filterProjects(items, '  ').length).toBe(3);
+  it('filters by name and description, archived only when asked', () => {
+    const archived = { ...c, status: 'archived' as const };
+    expect(filterProjects([a, b, archived], 'SHOOT').map((p) => p.id)).toEqual(['a']);
+    expect(filterProjects([a, b, archived], '  ').length).toBe(2);
+    expect(filterProjects([a, b, archived], '', true).length).toBe(3);
+  });
+
+  it('picks the scene to open and sums up a project', () => {
+    const scenes = [
+      { id: 's1', updatedAt: '2026-11-01' },
+      { id: 's2', updatedAt: '2026-11-05' },
+      { id: 's3', updatedAt: '2026-11-03' },
+    ];
+    expect(sceneToOpen(a, scenes)?.id).toBe('s2');
+    expect(sceneToOpen({ ...a, settings: { ...a.settings, startScene: 's3' } }, scenes)?.id).toBe('s3');
+    expect(sceneToOpen({ ...a, lastSceneId: 's1', settings: { ...a.settings, startScene: 's3' } }, scenes)?.id).toBe('s1');
+    expect(sceneToOpen(a, [])).toBeNull();
+    const fmt = (n: number) => `${n} B`;
+    expect(projectSummary(a, fmt)).toBe('');
+    expect(projectSummary({ ...a, stats: { sceneCount: 1, assetCount: 3, sizeBytes: 10, missingFiles: false } }, fmt)).toBe('1 scene · 10 B');
+    expect(projectSummary({ ...a, stats: { sceneCount: 0, assetCount: 0, sizeBytes: 0, missingFiles: false } }, fmt)).toBe('0 scenes');
   });
 
   it('checks project names', () => {
