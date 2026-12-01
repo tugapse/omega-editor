@@ -55,12 +55,13 @@ import {
   RapierBackend,
   RigidBodyBehaviour,
   TerrainBehaviour,
+  prefabInstanceRoot,
 } from "omega-game-engine";
 import { LoadingService } from "src/app/services/loading.service";
 import { EngineLogger } from "src/engine/logger";
 import { EditorFooterPanelComponent } from "./components/footer-panel/footer-panel";
 import { vec2, vec3 } from "gl-matrix";
-import { dropPoint } from "./components/asset-explorer/drop-raycast";
+import { dropPoint, raycastScene } from "./components/asset-explorer/drop-raycast";
 import { captureCanvas } from "./scene/thumbnail-capture";
 import { newerView, readStoredView, storeView } from "./scene/editor-view";
 import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/asset-placement.service";
@@ -359,19 +360,39 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   /**
+   * Double-click in the viewport: on a terrain, the camera centres the spot
+   * clicked; on an entity, it frames it (as F). Not while a terrain tool
+   * uses the mouse (sculpting, painting).
+   */
+  onViewportDoubleClick(event: MouseEvent): void {
+    if (event.button !== 0 || this.terrainEditBehaviour?.mouseClaimed || !this.scene) return;
+    const ray = this.mouseRay(event);
+    if (!ray) return;
+    const hit = raycastScene(this.scene, ray.origin, ray.direction);
+    if (!hit?.entity) return;
+    if (hit.entity.getBehaviour(TerrainBehaviour)) this.editorService.focusPoint(hit.point);
+    else this.editorService.focusEntity(prefabInstanceRoot(hit.entity) ?? hit.entity);
+  }
+
+  /** The world ray under the mouse (null before the canvas has a size). */
+  private mouseRay(event: MouseEvent): { origin: vec3; direction: vec3 } | null {
+    const camera = this.editorService.camera;
+    const canvas = this.gl?.canvas as HTMLCanvasElement | undefined;
+    if (!camera || !canvas) return null;
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    const ray = camera.screenToWorldRay(vec2.fromValues(event.clientX - r.x, event.clientY - r.y), r.width, r.height);
+    return vec3.length(ray.direction) ? ray : null;
+  }
+
+  /**
    * Where an asset dropped at the mouse goes: on the entity (or terrain)
    * under it, else on the ground in front of the camera.
    */
   private dropPointAt(event: DragEvent): vec3 | undefined {
-    const camera = this.editorService.camera;
-    const canvas = this.gl?.canvas as HTMLCanvasElement | undefined;
-    if (!camera || !canvas || !this.scene) return undefined;
-    const r = canvas.getBoundingClientRect();
-    if (!r.width || !r.height) return undefined;
-    const { origin, direction } = camera.screenToWorldRay(
-      vec2.fromValues(event.clientX - r.x, event.clientY - r.y), r.width, r.height);
-    if (!vec3.length(direction)) return undefined;
-    return dropPoint(this.scene, origin, direction).point;
+    const ray = this.mouseRay(event);
+    if (!ray || !this.scene) return undefined;
+    return dropPoint(this.scene, ray.origin, ray.direction).point;
   }
 
   /**

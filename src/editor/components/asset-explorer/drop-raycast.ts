@@ -1,5 +1,5 @@
 import { mat4, vec3 } from 'gl-matrix';
-import { RendererBehaviour, Scene, SceneEntity, TerrainBehaviour } from 'omega-game-engine';
+import { RendererBehaviour, Scene, SceneEntity, SkyboxRenderer, TerrainBehaviour } from 'omega-game-engine';
 
 /** Where a dropped asset lands: on what the ray met, or in front of the camera. */
 export interface DropPoint {
@@ -47,7 +47,8 @@ export function raycastScene(scene: Scene, origin: vec3, direction: vec3): DropP
     if (entity.transient) continue;
     const renderer = entity.getBehaviour(RendererBehaviour);
     const mesh = renderer?.mesh?.meshData;
-    if (!renderer || !mesh?.vertices?.length) continue;
+    // The sky is a box around everything: never what you point at.
+    if (!renderer || renderer instanceof SkyboxRenderer || !mesh?.vertices?.length) continue;
     const t = raycastMesh(mesh.vertices, mesh.indices, entity.transform.modelMatrix, origin, direction, bestT);
     if (t < bestT) {
       bestT = t;

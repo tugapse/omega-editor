@@ -38,3 +38,8 @@ export function focusPosition(target: vec3, forward: vec3, radius: number, field
   const f = vec3.normalize(vec3.create(), forward);
   return vec3.scaleAndAdd(vec3.create(), target, f, -distance);
 }
+
+/** How far the camera stays from a focused point: about where it was, between 8 and 80 m. */
+export function focusPointDistance(current: number): number {
+  return Math.min(80, Math.max(8, Number.isFinite(current) ? current : 20));
+}
