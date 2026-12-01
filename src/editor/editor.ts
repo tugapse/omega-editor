@@ -64,7 +64,7 @@ import { EditorFooterPanelComponent } from "./components/footer-panel/footer-pan
 import { vec2, vec3 } from "gl-matrix";
 import { dropPoint, raycastScene } from "./components/asset-explorer/drop-raycast";
 import { captureCanvas } from "./scene/thumbnail-capture";
-import { GAME_ASPECTS, readGameAspect, type ViewMode } from "./scene/game-view";
+import { GAME_ASPECTS, type ViewMode } from "./scene/game-view";
 import { CameraPreview } from "./behaviours/scene-editor/camera-preview";
 import { newerView, readStoredView, storeView } from "./scene/editor-view";
 import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/asset-placement.service";
@@ -799,7 +799,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   /** In the Scene view, a selected camera also draws its preview this frame. */
   private onBeforeRender(): void {
     if (this.inGameView || !this.cameraPreview || !this.gl) return;
-    const ratio = GAME_ASPECTS.find((a) => a.id === readGameAspect())?.ratio || this.gl.drawingBufferWidth / Math.max(this.gl.drawingBufferHeight, 1);
+    const ratio = GAME_ASPECTS.find((a) => a.id === this.editorService.gameAspect())?.ratio || this.gl.drawingBufferWidth / Math.max(this.gl.drawingBufferHeight, 1);
     this.cameraPreview.begin(this.inspectorSelectedEntity, ratio);
   }
 

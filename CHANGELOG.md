@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- The viewport's toolbar (Scene | Game, move/rotate/scale, space, screen shape, stats) moved into the editor's top bar, so the viewport uses the full height. Play stays centred. The top bar's fullscreen button shows its state, and the viewport's own fullscreen button is gone (Shift+Space still works).
+
 ### Added
 
 - **Game view screen shapes:** Free, 16:9, 16:10, 4:3, 1:1 and 9:16 (portrait), with black bars around. The choice is remembered. A stats button shows FPS and frame times.

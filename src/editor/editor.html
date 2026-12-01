@@ -4,6 +4,7 @@
   <editor-top-bar
     [scene]="scene"
     [isEditorPaused]="isPaused"
+    [fullscreen]="isFullScreen"
     (toggleFullscreen)="toggleFullscreen()"
     ><editor-main-menu></editor-main-menu>
   </editor-top-bar>
@@ -39,11 +40,7 @@
         (stats)="onFpsUpdated($event)"
         (onGlContextCreated)="onGlContextCreated($event)"
         (dblclick)="onViewportDoubleClick($event)"
-        [fullscreen]="isFullScreen"
-        (toggleFullscreen)="toggleFullscreen()"
         (addCamera)="addGameCamera()"
-        [statsVisible]="isEngineStatsVisible"
-        (toggleStats)="isEngineStatsVisible = !isEngineStatsVisible"
       ></editor-canvas>
     </div>
 
