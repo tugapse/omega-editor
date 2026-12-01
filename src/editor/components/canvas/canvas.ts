@@ -54,6 +54,9 @@ export interface EngineStats {
 export class Canvas implements OnDestroy, AfterViewInit {
   @Output() onGlContextCreated = new EventEmitter<WebGL2RenderingContext>();
   @Output() stats = new EventEmitter<EngineStats>();
+  /** The viewport fills the editor (the panels are hidden). */
+  @Input() fullscreen = false;
+  @Output() toggleFullscreen = new EventEmitter<void>();
 
   @ViewChild("glCanvas") private glCanvas!: ElementRef<HTMLCanvasElement>;
 

@@ -647,6 +647,16 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.stats = stats;
   }
 
+  /** Shift+Space: the viewport alone, or the panels back (as Unity's maximize). */
+  @HostListener("document:keydown.shift.space", ["$event"])
+  onFullscreenKey(event: Event): void {
+    const el = event.target as HTMLElement | null;
+    if (el?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true'], .monaco-editor")) return;
+    if (this.editorState.centralView() === "code") return;
+    event.preventDefault();
+    this.toggleFullscreen();
+  }
+
   /** F frames the selected entity (not while typing in a field). */
   @HostListener("document:keydown", ["$event"])
   onFocusKey(event: KeyboardEvent): void {

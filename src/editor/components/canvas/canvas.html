@@ -35,4 +35,15 @@
     title="Toggle Transform Space (4)"
     >{{ transformSpace }}</span
   >
+
+  <span class="spacer"></span>
+  <app-icon
+    class="icon"
+    [iconName]="fullscreen ? 'fa-compress' : 'fa-expand'"
+    [iconSize]="14"
+    (click)="toggleFullscreen.emit()"
+    [isButton]="true"
+    [isSelected]="fullscreen"
+    [title]="fullscreen ? 'Show the panels (Shift+Space)' : 'Viewport only (Shift+Space)'"
+  ></app-icon>
 </div>
