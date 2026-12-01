@@ -17,6 +17,11 @@ import {
   ClassMetadata,
   ClassType,
   TerrainBehaviour,
+  TerrainVegetationBehaviour,
+  TerrainGrassBehaviour,
+  TerrainPebblesBehaviour,
+  TerrainOutcropsBehaviour,
+  TerrainErosionBehaviour,
   ColliderBehaviour,
   RigidBodyBehaviour,
 } from 'omega-game-engine';
@@ -37,6 +42,11 @@ import { TransformInspector } from '../transform-inspector/transform-inspector';
 import { TextInputInspector } from '@editor/components/inspector-components/text-input-inspector/text-input-inspector';
 import { TerrainInspector } from '../terrain-inspector/terrain-inspector';
 import { PhysicsInspector } from '../physics-inspector/physics-inspector';
+
+/** Behaviours that belong to a terrain and are handled by its inspector. */
+const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, TerrainPebblesBehaviour, TerrainOutcropsBehaviour, TerrainErosionBehaviour];
+/** Their registered names (class names are minified in production builds). */
+const TERRAIN_PART_NAMES = new Set(['TerrainVegetationBehaviour', 'TerrainGrassBehaviour', 'TerrainPebblesBehaviour', 'TerrainOutcropsBehaviour', 'TerrainErosionBehaviour']);
 
 @Component({
   selector: 'editor-entity-inspector',
@@ -264,7 +274,7 @@ export class EntityInspector extends ObjectInspector {
       ClassType.EntityBehaviour,
       ClassType.RenderBehaviour,
     ]).filter(
-      (b) => b.name !== 'EntityBehaviour' && b.name !== 'RenderBehaviour',
+      (b) => b.name !== 'EntityBehaviour' && b.name !== 'RenderBehaviour' && !TERRAIN_PART_NAMES.has(b.name),
     ) as ClassMetadata[];
     this.isAddBehaviourMenuOpen = true;
   }
@@ -275,6 +285,15 @@ export class EntityInspector extends ObjectInspector {
 
   isTerrain(behaviour: EntityBehaviour): boolean {
     return behaviour instanceof TerrainBehaviour;
+  }
+
+  /**
+   * A terrain's companions (trees, grass, pebbles, outcrops, erosion) are
+   * edited, added and removed in the terrain's own inspector: not listed
+   * again as behaviours.
+   */
+  isTerrainPart(behaviour: EntityBehaviour): boolean {
+    return TERRAIN_PARTS.some((type) => behaviour instanceof type) && !!this.entity?.getBehaviour(TerrainBehaviour);
   }
 
   onBehaviourSelected(behaviour: ClassMetadata) {

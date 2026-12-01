@@ -41,6 +41,7 @@
 
 ### Fixed
 
+- A terrain's trees, grass, pebbles, outcrops and erosion were listed again as plain behaviours under the terrain's inspector (and offered in Add behaviour); they are handled only in the terrain's inspector now.
 - Dropping an asset could land on the inside of the sky box instead of the terrain behind it: the sky is ignored when finding what the mouse points at.
 - Clicking in the viewport selected the terrain instead of what was in front of it: the picking pass now uses its own depth test, and entity ids are no longer limited to 255 objects (scenes with terrains have many more).
 - Floating the Inspector collapsed the whole editor layout.
