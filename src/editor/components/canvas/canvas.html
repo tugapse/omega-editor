@@ -1,4 +1,6 @@
-<canvas #glCanvas></canvas>
+<div class="stage" #stage [class.letterbox]="letterboxed">
+  <canvas #glCanvas [style.width.px]="canvasSize?.width" [style.height.px]="canvasSize?.height"></canvas>
+</div>
 
 @if (viewMode() === "game" && gameCameraMissing()) {
   <div class="no-camera">
@@ -9,57 +11,3 @@
     <small>It is placed where the editor camera is now.</small>
   </div>
 }
-
-<div class="top-bar">
-  <div class="view-tabs" role="tablist">
-    <button type="button" role="tab" [class.on]="viewMode() === 'scene'" [attr.aria-selected]="viewMode() === 'scene'" (click)="setViewMode('scene')" title="The editor view, with its tools"><i class="fa fa-border-all"></i> Scene</button>
-    <button type="button" role="tab" [class.on]="viewMode() === 'game'" [attr.aria-selected]="viewMode() === 'game'" (click)="setViewMode('game')" title="What the scene's main camera sees"><i class="fa fa-gamepad"></i> Game</button>
-  </div>
-  @if (viewMode() === "scene") {
-  <app-icon
-    class="icon"
-    iconName="fa-arrows-alt"
-    [iconSize]="14"
-    (click)="setGizmoMode(GizmoMode.Translate)"
-    [isButton]="true"
-    [isSelected]="gizmoMode === GizmoMode.Translate"
-    title="Translate Gizmo (1)"
-  ></app-icon>
-  <app-icon
-    class="icon"
-    iconName="fa-sync-alt"
-    [iconSize]="14"
-    (click)="setGizmoMode(GizmoMode.Rotate)"
-    [isButton]="true"
-    [isSelected]="gizmoMode === GizmoMode.Rotate"
-    title="Rotate Gizmo ( 2)"
-  ></app-icon>
-  <app-icon
-    class="icon"
-    iconName="fa-expand-arrows-alt"
-    [iconSize]="14"
-    (click)="setGizmoMode(GizmoMode.Scale)"
-    [isButton]="true"
-    [isSelected]="gizmoMode === GizmoMode.Scale"
-    title="Scale Gizmo (3)"
-  ></app-icon>
-
-  <span
-    class="item"
-    (click)="toggleTransformSpace()"
-    title="Toggle Transform Space (4)"
-    >{{ transformSpace }}</span
-  >
-  }
-
-  <span class="spacer"></span>
-  <app-icon
-    class="icon"
-    [iconName]="fullscreen ? 'fa-compress' : 'fa-expand'"
-    [iconSize]="14"
-    (click)="toggleFullscreen.emit()"
-    [isButton]="true"
-    [isSelected]="fullscreen"
-    [title]="fullscreen ? 'Show the panels (Shift+Space)' : 'Viewport only (Shift+Space)'"
-  ></app-icon>
-</div>

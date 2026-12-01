@@ -1,0 +1,74 @@
+{
+  "component": {
+    "name": "ConeHelper",
+    "source_path": "/editor/behaviours/scene-editor/cone.helper.ts",
+    "doc_path": "/editor/behaviours/scene-editor/cone.helper.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "ConeHelper is a low-level geometry utility responsible for generating and managing the WebGL resources required to render a 3D cone primitive. It encapsulates the complex logic of creating vertex and index buffers based on specified geometric parameters like radius and height. The class provides a public draw method that utilizes a provided Shader object to execute the rendering pass by binding the pre-calculated GPU buffers."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/cone.helper.ts#ConeHelper",
+      "label": "Class",
+      "name": "ConeHelper",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/cone.helper.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(_gl: WebGL2RenderingContext)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/cone.helper.ts#createConeGeometry",
+      "label": "Function",
+      "name": "createConeGeometry",
+      "signature": "createConeGeometry(radius: number, height: number, segments: number): { vertices: number[], indices: number[] }"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/cone.helper.ts#draw",
+      "label": "Method",
+      "name": "draw",
+      "signature": "draw(shader: Shader): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/cone.helper.ts#vertexBuffer",
+      "label": "Variable",
+      "name": "vertexBuffer",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/cone.helper.ts#indexBuffer",
+      "label": "Variable",
+      "name": "indexBuffer",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/cone.helper.ts#indexCount",
+      "label": "Variable",
+      "name": "indexCount",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/cone.helper.ts",
+      "target": "/omega-game-engine/Shader.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/cone.helper.ts",
+      "target": "/omega-game-engine/Shader.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

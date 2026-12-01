@@ -1,0 +1,128 @@
+{
+  "component": {
+    "name": "EditorMainMenu",
+    "source_path": "/editor/components/editor-main-menu/editor-main-menu.ts",
+    "doc_path": "/editor/components/editor-main-menu/editor-main-menu.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "EditorMainMenu is the primary UI component responsible for rendering the application's main menu structure. It manages the display of predefined and customizable menu items, coordinating user interactions like toggling panels or opening specialized windows. It heavily relies on services like WindowService and EditorSettingsService to modify application state and trigger UI changes across the editor ecosystem."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#EditorMainMenu",
+      "label": "Class",
+      "name": "EditorMainMenu",
+      "signature": "constructor(windowService: WindowService, editorSettings: EditorSettingsService, editorStateService: EditorStateService, editorService: EditorService)"
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#items",
+      "label": "Input",
+      "name": "items",
+      "signature": "items: MenuItem[]"
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#menuItemClicked",
+      "label": "Output",
+      "name": "menuItemClicked",
+      "signature": "menuItemClicked: EventEmitter<MenuItem>"
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#displayItems",
+      "label": "Variable",
+      "name": "displayItems",
+      "signature": "displayItems: MenuItem[]"
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#createMenuItems",
+      "label": "Method",
+      "name": "createMenuItems",
+      "signature": "createMenuItems()"
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#onMenuItemClick",
+      "label": "Method",
+      "name": "onMenuItemClick",
+      "signature": "onMenuItemClick(menuItem: MenuItem)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/menu-item/menu-item.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/window.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/sound-mixer/sound-mixer.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/settings-window/settings-window.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/engine-quality-window/engine-quality-window.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor.settings.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/components/code-editor/editor/code-editor.component.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor-state.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor.settings.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/window.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor-state.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/services/editor.service.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

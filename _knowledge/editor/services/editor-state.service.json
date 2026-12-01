@@ -1,0 +1,128 @@
+{
+  "component": {
+    "name": "EditorStateService",
+    "source_path": "/editor/services/editor-state.service.ts",
+    "doc_path": "/editor/services/editor-state.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "EditorStateService is the centralized state management singleton for the editor application, utilizing Angular signals to maintain reactive global state. It manages critical data such as the active project, selected asset, and the list of currently opened files. The service provides explicit methods to manipulate these states, ensuring a single source of truth for UI components across the application."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/editor-state.service.ts#EditorStateService",
+      "label": "Class",
+      "name": "EditorStateService",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#activeProject",
+      "label": "Variable",
+      "name": "activeProject",
+      "signature": "signal<IProject | null>"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#selectedAsset",
+      "label": "Variable",
+      "name": "selectedAsset",
+      "signature": "signal<IAsset | null>"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#openedFiles",
+      "label": "Variable",
+      "name": "openedFiles",
+      "signature": "signal<IAsset[]>"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#isDirty",
+      "label": "Variable",
+      "name": "isDirty",
+      "signature": "signal<boolean>"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#centralView",
+      "label": "Variable",
+      "name": "centralView",
+      "signature": "signal<'canvas' | 'assets' | 'code'>"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#footerTab",
+      "label": "Variable",
+      "name": "footerTab",
+      "signature": "signal<'console' | 'assets' | null>"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#requestedScript",
+      "label": "Variable",
+      "name": "requestedScript",
+      "signature": "signal<string | null>"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#openScript",
+      "label": "Method",
+      "name": "openScript",
+      "signature": "openScript(scriptPath: string): void"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#setCentralView",
+      "label": "Method",
+      "name": "setCentralView",
+      "signature": "setCentralView(view: 'canvas' | 'assets' | 'code'): void"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#setActiveProject",
+      "label": "Method",
+      "name": "setActiveProject",
+      "signature": "setActiveProject(project: IProject | null): void"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#setSelectedAsset",
+      "label": "Method",
+      "name": "setSelectedAsset",
+      "signature": "setSelectedAsset(asset: IAsset | null): void"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#setOpenedFiles",
+      "label": "Method",
+      "name": "setOpenedFiles",
+      "signature": "setOpenedFiles(files: IAsset[]): void"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#addOpenedFile",
+      "label": "Method",
+      "name": "addOpenedFile",
+      "signature": "addOpenedFile(file: IAsset): void"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#removeOpenedFile",
+      "label": "Method",
+      "name": "removeOpenedFile",
+      "signature": "removeOpenedFile(file: IAsset): void"
+    },
+    {
+      "id": "/editor/services/editor-state.service.ts#setDirty",
+      "label": "Method",
+      "name": "setDirty",
+      "signature": "setDirty(isDirty: boolean): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/editor-state.service.ts",
+      "target": "/src/editor/interfaces/project.interface.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/services/editor-state.service.ts",
+      "target": "/src/editor/interfaces/asset.interface.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

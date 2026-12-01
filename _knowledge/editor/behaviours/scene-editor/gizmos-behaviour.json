@@ -1,0 +1,330 @@
+{
+  "component": {
+    "name": "GizmosBoxBehaviour",
+    "source_path": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+    "doc_path": "/editor/behaviours/scene-editor/gizmos-behaviour.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "GizmosBoxBehaviour is the core controller for rendering and managing 3D manipulation gizmos (Translate, Rotate, Scale) within the scene editor. It handles user interaction by performing GPU-based picking via AsyncPixelReader to determine which gizmo handle is hovered or active. The component manages state synchronization with EditorService, applying transformations to SceneEntity transforms while integrating terrain snapping and stitching during drag operations."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour",
+      "label": "Class",
+      "name": "GizmosBoxBehaviour",
+      "signature": "constructor(gl: WebGL2RenderingContext, editorService: EditorService)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#mouseClaimed",
+      "label": "Property",
+      "name": "mouseClaimed",
+      "signature": "boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#hoveredBoundingBoxColor",
+      "label": "Property",
+      "name": "hoveredBoundingBoxColor",
+      "signature": "Color"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#hoveredBoundingBoxLineWidth",
+      "label": "Property",
+      "name": "hoveredBoundingBoxLineWidth",
+      "signature": "number"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#hoveredBoundingBox",
+      "label": "Property",
+      "name": "hoveredBoundingBox",
+      "signature": "BoundingBox | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#hoveredEntity",
+      "label": "Property",
+      "name": "hoveredEntity",
+      "signature": "SceneEntity"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#setTargetEntity",
+      "label": "Method",
+      "name": "setTargetEntity",
+      "signature": "setTargetEntity(entity: SceneEntity | null)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#setHoveredEntity",
+      "label": "Method",
+      "name": "setHoveredEntity",
+      "signature": "setHoveredEntity(entity: SceneEntity | null)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#draw",
+      "label": "Method",
+      "name": "draw",
+      "signature": "draw()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#updateEditor",
+      "label": "Method",
+      "name": "updateEditor",
+      "signature": "updateEditor(elapsed: number)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#handleKeyboardInput",
+      "label": "Method",
+      "name": "handleKeyboardInput",
+      "signature": "handleKeyboardInput()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#drawGizmo",
+      "label": "Method",
+      "name": "drawGizmo",
+      "signature": "drawGizmo()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#drawTranslateGizmo",
+      "label": "Method",
+      "name": "drawTranslateGizmo",
+      "signature": "drawTranslateGizmo(gizmoTransform: mat4)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#drawScaleGizmo",
+      "label": "Method",
+      "name": "drawScaleGizmo",
+      "signature": "drawScaleGizmo(gizmoTransform: mat4)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#drawRotateGizmo",
+      "label": "Method",
+      "name": "drawRotateGizmo",
+      "signature": "drawRotateGizmo(gizmoTransform: mat4)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#handleGizmoInteraction",
+      "label": "Method",
+      "name": "handleGizmoInteraction",
+      "signature": "handleGizmoInteraction()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#applyHoveredHandle",
+      "label": "Method",
+      "name": "applyHoveredHandle",
+      "signature": "applyHoveredHandle(handleId: number)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#setDragStartPoint",
+      "label": "Method",
+      "name": "setDragStartPoint",
+      "signature": "setDragStartPoint()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#drawPickingGizmo",
+      "label": "Method",
+      "name": "drawPickingGizmo",
+      "signature": "drawPickingGizmo(gizmoTransform: mat4): number"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#dragTranslateEntity",
+      "label": "Method",
+      "name": "dragTranslateEntity",
+      "signature": "dragTranslateEntity()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#snapTerrain",
+      "label": "Method",
+      "name": "snapTerrain",
+      "signature": "snapTerrain(position: vec3)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#stitchDroppedTerrain",
+      "label": "Method",
+      "name": "stitchDroppedTerrain",
+      "signature": "stitchDroppedTerrain()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#dragScaleEntity",
+      "label": "Method",
+      "name": "dragScaleEntity",
+      "signature": "dragScaleEntity()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#dragRotateEntity",
+      "label": "Method",
+      "name": "dragRotateEntity",
+      "signature": "dragRotateEntity()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#updateGizmoTransform",
+      "label": "Method",
+      "name": "updateGizmoTransform",
+      "signature": "updateGizmoTransform()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#setMatrices",
+      "label": "Method",
+      "name": "setMatrices",
+      "signature": "setMatrices(transform: Transform, modelMatrix?: mat4, shader: Shader = this.shader!)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#drawBoundingBox",
+      "label": "Method",
+      "name": "drawBoundingBox",
+      "signature": "drawBoundingBox(boundingBox: BoundingBox, spacing = 0.1)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#refreshTexture",
+      "label": "Method",
+      "name": "refreshTexture",
+      "signature": "refreshTexture()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/renderer-behaviour.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/src/editor/services/editor.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/camera.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/scene-entity.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/bounding-box.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/transform.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/vector3.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/color.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/color-material.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/mesh-data.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/shader.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/texture.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/mouse.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/keyboard.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/src/editor/behaviours/scene-editor/async-pixel-reader.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/src/editor/behaviours/scene-editor/cone.helper.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/src/editor/behaviours/scene-editor/cube.helper.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/src/editor/behaviours/scene-editor/plane.helper.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/src/editor/behaviours/scene-editor/raycast.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/src/editor/behaviours/scene-editor/torus.helper.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/src/editor/behaviours/scene-editor/scale-box.helper.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/src/editor/behaviours/scene-editor/gizmo-mode.enum.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/src/editor/behaviours/scene-editor/transform-space.enum.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/shader-uniforms.enum.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/colors.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/cube-primitive.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/omega-game-engine/depth-function.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "target": "/src/scene/terrain-snap.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

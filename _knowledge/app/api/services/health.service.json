@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "HealthService",
+    "source_path": "/app/api/services/health.service.ts",
+    "doc_path": "/app/api/services/health.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "HealthService is a dedicated Angular service responsible for executing system health checks against a remote API endpoint. It utilizes dependency injection to access HttpClient and the configured API_URL. The primary method, checkHealth, performs an HTTP GET request to the /health endpoint, returning an Observable of HealthStatusResponse. It acts as the standardized interface for querying the operational status of the backend service."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/api/services/health.service.ts#HealthService",
+      "label": "Class",
+      "name": "HealthService",
+      "signature": "class HealthService"
+    },
+    {
+      "id": "/app/api/services/health.service.ts#checkHealth",
+      "label": "Method",
+      "name": "checkHealth",
+      "signature": "checkHealth(): Observable<HealthStatusResponse>"
+    },
+    {
+      "id": "/app/api/services/health.service.ts#http",
+      "label": "Variable",
+      "name": "http",
+      "signature": "private readonly http: HttpClient"
+    },
+    {
+      "id": "/app/api/services/health.service.ts#apiUrl",
+      "label": "Variable",
+      "name": "apiUrl",
+      "signature": "private readonly apiUrl: API_URL"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/api/services/health.service.ts",
+      "target": "/app/api/services/api-url.token.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/health.service.ts",
+      "target": "/app/api/models/omega-api.models.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/health.service.ts",
+      "target": "/app/api/services/health.service.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

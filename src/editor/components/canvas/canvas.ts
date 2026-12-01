@@ -1,7 +1,9 @@
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
+  effect,
   ElementRef,
   EventEmitter,
   Input,
@@ -11,8 +13,6 @@ import {
   Renderer2,
   ViewChild,
 } from "@angular/core";
-import { GizmoMode } from "@editor/behaviours/scene-editor/gizmo-mode.enum";
-import { TransformSpace } from "@editor/behaviours/scene-editor/transform-space.enum";
 import { EditorService } from "@editor/services/editor.service";
 import { EditorSettingsService } from "@editor/services/editor.settings";
 import {
@@ -25,10 +25,10 @@ import {
 } from "omega-game-engine";
 import { fromEvent, Subject } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
-import { Icon } from "src/app/components/icon/icon";
 import { GpuTimer } from "./gpu-timer";
 import { FrameStatsService } from "@editor/services/frame-stats.service";
 import { SceneStats, sceneStats } from "@editor/scene/scene-stats";
+import { fitAspect, GAME_ASPECTS } from "@editor/scene/game-view";
 
 export interface EngineStats {
   fps: number;
@@ -46,7 +46,7 @@ export interface EngineStats {
 
 @Component({
   selector: "editor-canvas",
-  imports: [Icon],
+  imports: [],
   templateUrl: "./canvas.html",
   styleUrl: "./canvas.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,11 +54,13 @@ export interface EngineStats {
 export class Canvas implements OnDestroy, AfterViewInit {
   @Output() onGlContextCreated = new EventEmitter<WebGL2RenderingContext>();
   @Output() stats = new EventEmitter<EngineStats>();
-  /** The viewport fills the editor (the panels are hidden). */
-  @Input() fullscreen = false;
-  @Output() toggleFullscreen = new EventEmitter<void>();
 
   @ViewChild("glCanvas") private glCanvas!: ElementRef<HTMLCanvasElement>;
+  @ViewChild("stage") private stage!: ElementRef<HTMLDivElement>;
+  /** The canvas's size in the Game view with a fixed shape (null: it fills the stage). */
+  canvasSize: { width: number; height: number } | null = null;
+  get letterboxed(): boolean { return !!this.canvasSize; }
+  private stageObserver?: ResizeObserver;
 
   public gl!: WebGL2RenderingContext | null;
 
@@ -86,11 +88,6 @@ export class Canvas implements OnDestroy, AfterViewInit {
   private destroy$ = new Subject<void>();
   private defaultClearColor = Colors.brown;
 
-  public gizmoMode: GizmoMode = GizmoMode.Translate;
-  public GizmoMode = GizmoMode;
-
-  public transformSpace: TransformSpace = TransformSpace.Local;
-  public TransformSpace = TransformSpace;
 
   get viewMode() { return this.editorService.viewMode; }
   get gameCameraMissing() { return this.editorService.gameCameraMissing; }
@@ -103,7 +100,14 @@ export class Canvas implements OnDestroy, AfterViewInit {
     private ngZone: NgZone,
     private renderer: Renderer2,
     private frameStats: FrameStatsService,
+    private cdr: ChangeDetectorRef,
   ) {
+    // Play switches to the Game view from elsewhere: the screen shape follows any switch.
+    effect(() => {
+      this.editorService.viewMode();
+      this.editorService.gameAspect();
+      queueMicrotask(() => this.fitStage());
+    });
     this.editorService.onCanvasRequestResize
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => this.resizeCanvas(true));
@@ -115,13 +119,6 @@ export class Canvas implements OnDestroy, AfterViewInit {
         this.initWebGL();
       });
 
-    this.editorService.gizmoMode.subscribe((mode) => {
-      this.gizmoMode = mode;
-    });
-
-    this.editorService.transformSpace.subscribe((space) => {
-      this.transformSpace = space;
-    });
   }
 
   ngAfterViewInit(): void {
@@ -142,6 +139,10 @@ export class Canvas implements OnDestroy, AfterViewInit {
       }
     });
     this.setupWindowEvents();
+    // The stage changes size with the panels and the window: the Game view's box follows.
+    this.stageObserver = new ResizeObserver(() => this.ngZone.run(() => this.fitStage()));
+    this.stageObserver.observe(this.stage.nativeElement);
+    this.fitStage();
 
     this.ngZone.runOutsideAngular(() => {
       this.animationFrameId = requestAnimationFrame(this.render.bind(this));
@@ -150,6 +151,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy(): void {
+    this.stageObserver?.disconnect();
     if (this.animationFrameId !== null) {
       cancelAnimationFrame(this.animationFrameId);
     }
@@ -262,7 +264,10 @@ export class Canvas implements OnDestroy, AfterViewInit {
       this.gl.clear(this.gl.COLOR_BUFFER_BIT | this.gl.DEPTH_BUFFER_BIT);
       try {
         // Behind the Game view's "no camera" notice there is nothing to draw.
-        if (!this.gameCameraMissing()) this.editorService.gameEngine?.render();
+        if (!this.gameCameraMissing()) {
+          this.editorService.onBeforeRender.next(this.gl);
+          this.editorService.gameEngine?.render();
+        }
       } catch (error) {
         console.log("Error on User code", error);
       }
@@ -388,19 +393,20 @@ export class Canvas implements OnDestroy, AfterViewInit {
     }
   }
 
-  setViewMode(mode: "scene" | "game"): void {
-    this.editorService.setViewMode(mode);
-  }
-
-  setGizmoMode(mode: GizmoMode) {
-    this.editorService.setGizmoMode(mode);
-  }
-
-  toggleTransformSpace() {
-    const newSpace =
-      this.transformSpace === TransformSpace.World
-        ? TransformSpace.Local
-        : TransformSpace.World;
-    this.editorService.setTransformSpace(newSpace);
+  /**
+   * In the Game view with a fixed shape, the canvas is the largest box of it
+   * that fits (black bars around); otherwise it fills the stage.
+   */
+  private fitStage(): void {
+    const stage = this.stage?.nativeElement;
+    if (!stage) return;
+    const ratio = this.viewMode() === "game" ? GAME_ASPECTS.find((a) => a.id === this.editorService.gameAspect())?.ratio ?? 0 : 0;
+    const next = ratio > 0 ? fitAspect(stage.clientWidth, stage.clientHeight, ratio) : null;
+    const same = next?.width === this.canvasSize?.width && next?.height === this.canvasSize?.height;
+    if (same) return;
+    this.canvasSize = next;
+    this.cdr.detectChanges();
+    this.resizeCanvas(true);
+    this.editorService.requestCanvasResize();
   }
 }

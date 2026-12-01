@@ -1,0 +1,239 @@
+{
+  "component": {
+    "name": "EntityPicker",
+    "source_path": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+    "doc_path": "/editor/behaviours/scene-editor/entitypick.behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "EntityPicker implements scene entity picking by rendering the entire scene into a texture, encoding each entity's index into its color. It uses AsyncPixelReader to asynchronously read this texture at the mouse coordinates to determine the selected entity. The component orchestrates this process via renderAndGetSelected, managing selection state through SceneTreeService and handling input via onMouseDown."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#EntityPicker",
+      "label": "Class",
+      "name": "EntityPicker",
+      "signature": "class EntityPicker extends RendererBehaviour"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#renderTexture",
+      "label": "Variable",
+      "name": "renderTexture",
+      "signature": "Texture"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#selectedEntityId",
+      "label": "Variable",
+      "name": "selectedEntityId",
+      "signature": "number"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#width",
+      "label": "Variable",
+      "name": "width",
+      "signature": "number"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#height",
+      "label": "Variable",
+      "name": "height",
+      "signature": "number"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#boundingBehaviour",
+      "label": "Variable",
+      "name": "boundingBehaviour",
+      "signature": "GizmosBoxBehaviour"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#iconAt",
+      "label": "Variable",
+      "name": "iconAt",
+      "signature": "(x: number, y: number) => SceneEntity | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#dontNeedControlToSelect",
+      "label": "Variable",
+      "name": "dontNeedControlToSelect",
+      "signature": "boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#reader",
+      "label": "Variable",
+      "name": "reader",
+      "signature": "AsyncPixelReader | undefined"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#current",
+      "label": "Variable",
+      "name": "current",
+      "signature": "SceneEntity | undefined"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#selection",
+      "label": "Variable",
+      "name": "selection",
+      "signature": "Subscription | undefined"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#pickedFrom",
+      "label": "Variable",
+      "name": "pickedFrom",
+      "signature": "SceneEntity[]"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#press",
+      "label": "Variable",
+      "name": "press",
+      "signature": "{ x: number; y: number; at: number } | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#onMouseDown",
+      "label": "Method",
+      "name": "onMouseDown",
+      "signature": "onMouseDown(e: MouseEvent): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(gl: WebGL2RenderingContext, sceneTreeService: SceneTreeService)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "destroy(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#draw",
+      "label": "Method",
+      "name": "draw",
+      "signature": "draw(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#applyPick",
+      "label": "Method",
+      "name": "applyPick",
+      "signature": "applyPick(id: number): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#canSelectEntity",
+      "label": "Method",
+      "name": "canSelectEntity",
+      "signature": "canSelectEntity(): boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#renderAndGetSelected",
+      "label": "Method",
+      "name": "renderAndGetSelected",
+      "signature": "renderAndGetSelected(x = Mouse.mousePosition.x, y = Mouse.mousePosition.y): boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#refreshTexture",
+      "label": "Method",
+      "name": "refreshTexture",
+      "signature": "refreshTexture(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#setMatrices",
+      "label": "Method",
+      "name": "setMatrices",
+      "signature": "setMatrices(transform: Transform): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/renderer-behaviour.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/editor/services/scene-tree.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/texture.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/shader.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/color-material.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/shader-sources.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/mesh-data.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/mouse.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/scene.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/keyboard.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/shader-uniforms-enum.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/canvas-viewport.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/transform.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/scene-entity.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/omega-game-engine/prefab-instance-root.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/src/editor/behaviours/scene-editor/async-pixel-reader.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/src/editor/behaviours/scene-editor/gizmos-behaviour.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

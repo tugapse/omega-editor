@@ -1,0 +1,235 @@
+{
+  "component": {
+    "name": "asset-paths.ts",
+    "source_path": "/editor/components/asset-explorer/asset-paths.ts",
+    "doc_path": "/editor/components/asset-explorer/asset-paths.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides comprehensive, pure functions for managing and transforming asset paths within the Asset Explorer view. Its core responsibility is data normalization, converting raw API responses (`AssetLike`) into structured UI representations (`FileEntry`, `FolderEntry`). It handles complex operations like building hierarchical folder trees, path manipulation, and implementing asset naming conventions to ensure data integrity for the explorer subsystem."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#FileEntry",
+      "label": "Interface",
+      "name": "FileEntry",
+      "signature": "interface FileEntry { kind: 'file'; id: string; name: string; path: string; folder: string; type: string; size: number; mimeType: string; sha256: string; updatedAt: string; missing?: boolean; deletedAt?: string; originalPath?: string; thumbnailAt?: string; }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#FolderEntry",
+      "label": "Interface",
+      "name": "FolderEntry",
+      "signature": "interface FolderEntry { kind: 'folder'; name: string; path: string; missing?: undefined; deletedAt?: undefined; }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#AssetEntry",
+      "label": "Type",
+      "name": "AssetEntry",
+      "signature": "type AssetEntry = FileEntry | FolderEntry;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#FolderNode",
+      "label": "Interface",
+      "name": "FolderNode",
+      "signature": "interface FolderNode { name: string; path: string; children: FolderNode[]; }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#AssetLike",
+      "label": "Interface",
+      "name": "AssetLike",
+      "signature": "interface AssetLike { id: string; filename: string; virtualPath: string; assetType: string; sizeBytes?: number; mimeType?: string; sha256?: string; updatedAt?: string; missing?: boolean; deletedAt?: string; originalPath?: string; thumbnailAt?: string; }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#SortKey",
+      "label": "Type",
+      "name": "SortKey",
+      "signature": "type SortKey = 'name' | 'type' | 'size' | 'modified';"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#GENERATED_FOLDER",
+      "label": "Variable",
+      "name": "GENERATED_FOLDER",
+      "signature": "export const GENERATED_FOLDER = 'Build';"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#TYPE_BY_EXTENSION",
+      "label": "Variable",
+      "name": "TYPE_BY_EXTENSION",
+      "signature": "const TYPE_BY_EXTENSION: Record<string, string> = { ... };"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#TYPE_LABELS",
+      "label": "Variable",
+      "name": "TYPE_LABELS",
+      "signature": "export const TYPE_LABELS: Record<string, string> = { ... };"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#TYPE_ICONS",
+      "label": "Variable",
+      "name": "TYPE_ICONS",
+      "signature": "export const TYPE_ICONS: Record<string, string> = { ... };"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#DEFAULT_FOLDERS",
+      "label": "Variable",
+      "name": "DEFAULT_FOLDERS",
+      "signature": "const DEFAULT_FOLDERS: Record<string, string> = { ... };"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#extensionOf",
+      "label": "Function",
+      "name": "extensionOf",
+      "signature": "export function extensionOf(name: string): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#assetTypeOf",
+      "label": "Function",
+      "name": "assetTypeOf",
+      "signature": "export function assetTypeOf(name: string): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#typeLabel",
+      "label": "Function",
+      "name": "typeLabel",
+      "signature": "export function typeLabel(type: string): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#typeIcon",
+      "label": "Function",
+      "name": "typeIcon",
+      "signature": "export function typeIcon(type: string): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#splitName",
+      "label": "Function",
+      "name": "splitName",
+      "signature": "export function splitName(name: string): { base: string; ext: string };"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#joinPath",
+      "label": "Function",
+      "name": "joinPath",
+      "signature": "export function joinPath(folder: string, name: string): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#parentPath",
+      "label": "Function",
+      "name": "parentPath",
+      "signature": "export function parentPath(path: string): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#baseName",
+      "label": "Function",
+      "name": "baseName",
+      "signature": "export function baseName(path: string): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#isInside",
+      "label": "Function",
+      "name": "isInside",
+      "signature": "export function isInside(path: string, folder: string): boolean;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#isGenerated",
+      "label": "Function",
+      "name": "isGenerated",
+      "signature": "export function isGenerated(path: string): boolean;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#nameError",
+      "label": "Function",
+      "name": "nameError",
+      "signature": "export function nameError(name: string): string | null;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#renamedName",
+      "label": "Function",
+      "name": "renamedName",
+      "signature": "export function renamedName(oldName: string, newBase: string, isFolder: boolean): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#freeName",
+      "label": "Function",
+      "name": "freeName",
+      "signature": "export function freeName(name: string, taken: Iterable<string>): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#uploadFolder",
+      "label": "Function",
+      "name": "uploadFolder",
+      "signature": "export function uploadFolder(currentFolder: string, fileName: string, sortAtRoot = true): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#toFileEntry",
+      "label": "Function",
+      "name": "toFileEntry",
+      "signature": "export function toFileEntry(asset: AssetLike): FileEntry;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#allFolderPaths",
+      "label": "Function",
+      "name": "allFolderPaths",
+      "signature": "export function allFolderPaths(files: Pick<FileEntry, 'path'>[], folders: string[] = []): Set<string>;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#buildFolderTree",
+      "label": "Function",
+      "name": "buildFolderTree",
+      "signature": "export function buildFolderTree(files: Pick<FileEntry, 'path'>[], folders: string[], rootName: string): FolderNode;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#entriesIn",
+      "label": "Function",
+      "name": "entriesIn",
+      "signature": "export function entriesIn(folder: string, files: FileEntry[], folderPaths: Set<string>): AssetEntry[];"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#searchEntries",
+      "label": "Function",
+      "name": "searchEntries",
+      "signature": "export function searchEntries(query: string, files: FileEntry[], folderPaths: Set<string>): AssetEntry[];"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#sortEntries",
+      "label": "Function",
+      "name": "sortEntries",
+      "signature": "export function sortEntries(entries: AssetEntry[], key: SortKey, desc = false): AssetEntry[];"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#entryKey",
+      "label": "Function",
+      "name": "entryKey",
+      "signature": "export function entryKey(entry: AssetEntry): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#breadcrumb",
+      "label": "Function",
+      "name": "breadcrumb",
+      "signature": "export function breadcrumb(folder: string, rootName: string): { name: string; path: string }[];"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#formatBytes",
+      "label": "Function",
+      "name": "formatBytes",
+      "signature": "export function formatBytes(bytes: number): string;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#formatDate",
+      "label": "Function",
+      "name": "formatDate",
+      "signature": "export function formatDate(iso: string): string;"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/asset-paths.ts",
+      "target": "/src/editor/components/asset-explorer/asset-paths.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

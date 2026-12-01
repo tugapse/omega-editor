@@ -10,7 +10,7 @@ import {
   Scene,
   SceneEntity,
 } from "omega-game-engine";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 import type { TerrainToolState } from "@editor/behaviours/scene-editor/terrain-edit.behaviour";
 import { GizmoMode } from "../behaviours/scene-editor/gizmo-mode.enum";
 import { TransformSpace } from "../behaviours/scene-editor/transform-space.enum";
@@ -23,7 +23,7 @@ import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
 import { vec3 } from "gl-matrix";
 import { entityRadius, focusPointDistance, focusPosition } from "../scene/camera-focus";
-import { gameViewCamera, makeMainCamera, ViewMode } from "../scene/game-view";
+import { GameAspectId, gameViewCamera, makeMainCamera, readGameAspect, storeGameAspect, ViewMode } from "../scene/game-view";
 import { EditorView, FRAME_DIRECTION, frameTarget, makeView, MAX_FRAME_RADIUS, sceneBounds } from "../scene/editor-view";
 
 @Injectable({ providedIn: "root" })
@@ -53,6 +53,8 @@ export class EditorService {
     null,
   );
   public onUpdateFrame = new BehaviorSubject<number>(0);
+  /** Just before the scene renders (the canvas's GL context). */
+  public onBeforeRender = new Subject<WebGL2RenderingContext>();
 
   public gizmoMode = new BehaviorSubject<GizmoMode>(GizmoMode.Translate);
   /** The terrain tool picked in the terrain inspector (null: none, the mouse selects as usual). */
@@ -166,6 +168,14 @@ export class EditorService {
   public readonly viewMode = signal<ViewMode>("scene");
   /** In the Game view, whether the scene has a camera to look through. */
   public readonly gameCameraMissing = signal(false);
+
+  /** The Game view's screen shape (remembered in this browser). */
+  public readonly gameAspect = signal<GameAspectId>(readGameAspect());
+
+  public setGameAspect(id: GameAspectId): void {
+    this.gameAspect.set(id);
+    storeGameAspect(id);
+  }
 
   public setViewMode(mode: ViewMode): void {
     if (this.viewMode() === mode) return;

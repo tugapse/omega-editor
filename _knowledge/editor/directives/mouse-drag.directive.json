@@ -1,0 +1,69 @@
+{
+  "component": {
+    "name": "DragHandleDirective",
+    "source_path": "/editor/directives/mouse-drag.directive.ts",
+    "doc_path": "/editor/directives/mouse-drag.directive.json",
+    "type": "directive"
+  },
+  "vector_memory": {
+    "semantic_summary": "DragHandleDirective implements granular drag-and-drop functionality by attaching global event listeners to the document. It manages the drag lifecycle from mousedown to mouseup, calculating movement based on configured drag modes ('horizontal', 'vertical', 'both'). It emits a structured DragEventData object upon movement exceeding a specified threshold, while also managing side effects like changing the body cursor and preventing text selection."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#DragMode",
+      "label": "Type",
+      "name": "DragMode",
+      "signature": "type DragMode = 'horizontal' | 'vertical' | 'both'"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#DragEventData",
+      "label": "Interface",
+      "name": "DragEventData",
+      "signature": "interface DragEventData { deltaX: number; deltaY: number; distanceX: number; distanceY: number; }"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#DragHandleDirective",
+      "label": "Class",
+      "name": "DragHandleDirective",
+      "signature": "class DragHandleDirective implements OnDestroy"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#onMouseDown",
+      "label": "Method",
+      "name": "onMouseDown",
+      "signature": "onMouseDown(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#onMouseMove",
+      "label": "Method",
+      "name": "onMouseMove",
+      "signature": "onMouseMove(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#onMouseUp",
+      "label": "Method",
+      "name": "onMouseUp",
+      "signature": "onMouseUp(): void"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "signature": "ngOnDestroy(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/directives/mouse-drag.directive.ts",
+      "target": "/src/editor/directives/mouse-drag.directive.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

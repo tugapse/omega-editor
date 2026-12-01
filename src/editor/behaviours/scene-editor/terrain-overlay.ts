@@ -9,16 +9,33 @@ import { Camera, CanvasViewport } from 'omega-game-engine';
  * drawn in CSS pixels.
  */
 export class TerrainOverlay {
+  /** Every overlay alive, so they can all be taken off the page at once. */
+  private static readonly live = new Set<TerrainOverlay>();
+
+  /**
+   * Takes every overlay's canvas off the page (the viewport is gone: the
+   * code view is open). Each comes back on its next frame.
+   */
+  static releaseAll(): void {
+    for (const overlay of TerrainOverlay.live) overlay.release();
+  }
+
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private readonly viewProj = mat4.create();
 
-  constructor(private gl: WebGL2RenderingContext) {}
+  constructor(private gl: WebGL2RenderingContext) {
+    TerrainOverlay.live.add(this);
+  }
 
   /** Starts a frame: matches the viewport and clears it (null when there is no viewport). */
   begin(): CanvasRenderingContext2D | null {
     const target = this.gl.canvas as HTMLCanvasElement;
-    if (!target?.getBoundingClientRect) return null;
+    // A viewport no longer on the page draws nothing over it.
+    if (!target?.getBoundingClientRect || !target.isConnected) {
+      this.release();
+      return null;
+    }
     if (!this.canvas) {
       this.canvas = document.createElement('canvas');
       Object.assign(this.canvas.style, { position: 'fixed', pointerEvents: 'none', zIndex: '1' });
@@ -53,9 +70,15 @@ export class TerrainOverlay {
     return [(c[0] / c[3] * 0.5 + 0.5) * CanvasViewport.rendererWidth, (0.5 - c[1] / c[3] * 0.5) * CanvasViewport.rendererHeight];
   }
 
-  destroy(): void {
+  /** Takes the canvas off the page (begin() puts a new one back). */
+  release(): void {
     this.canvas?.remove();
     this.canvas = null;
     this.ctx = null;
+  }
+
+  destroy(): void {
+    this.release();
+    TerrainOverlay.live.delete(this);
   }
 }

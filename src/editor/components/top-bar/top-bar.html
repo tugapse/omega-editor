@@ -5,6 +5,10 @@
         <app-icon iconName="fa-home"></app-icon> Back to Home</span
       >
       <ng-content></ng-content>
+      @if (editorState.centralView() === "canvas") {
+        <span class="toolbar-divider"></span>
+        <editor-viewport-toolbar></editor-viewport-toolbar>
+      }
       <!-- <span class="item" (click)="inspectCamera()">
         <app-icon iconName="fa-camera"></app-icon> Editor Camera</span
       > -->
@@ -47,10 +51,12 @@
     </div>
     <div class="right-menu">
       <app-icon
-        iconName="fa-maximize"
+        [iconName]="fullscreen ? 'fa-compress' : 'fa-maximize'"
         [isButton]="true"
+        [isSelected]="fullscreen"
         class="maximize"
         (click)="toggleFullscreen.emit()"
+        [title]="fullscreen ? 'Show the panels (Shift+Space)' : 'Viewport only (Shift+Space)'"
       ></app-icon>
 
       <editor-theme-selector></editor-theme-selector>

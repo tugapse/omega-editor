@@ -1,0 +1,81 @@
+{
+  "component": {
+    "name": "FrameStatsService",
+    "source_path": "/editor/services/frame-stats.service.ts",
+    "doc_path": "/editor/services/frame-stats.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "FrameStatsService is a dedicated service responsible for tracking and exposing performance metrics related to the editor canvas's rendering frame rate. It utilizes a fixed-size circular buffer to maintain a rolling history of frame durations and timestamps. It exposes a signal for the latest calculated averages and methods to retrieve recent frame data over specified time windows."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/frame-stats.service.ts#FrameStatsService",
+      "label": "Class",
+      "name": "FrameStatsService",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#capacity",
+      "label": "Variable",
+      "name": "capacity",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#ring",
+      "label": "Variable",
+      "name": "ring",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#stamps",
+      "label": "Variable",
+      "name": "stamps",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#head",
+      "label": "Variable",
+      "name": "head",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#count",
+      "label": "Variable",
+      "name": "count",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#latest",
+      "label": "Signal",
+      "name": "latest",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#push",
+      "label": "Method",
+      "name": "push",
+      "signature": "push(ms: number, now?: number): void"
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#recent",
+      "label": "Method",
+      "name": "recent",
+      "signature": "recent(seconds: number, now?: number): [number, number][]"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/frame-stats.service.ts",
+      "target": "/editor/components/canvas/canvas.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "performance.now()"
+    ],
+    "has_side_effects": false
+  }
+}

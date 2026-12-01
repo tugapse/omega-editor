@@ -13,10 +13,11 @@ import { UserService } from "../../../app/api/services/user.service";
 import { UserResponse } from "../../../app/api/models/omega-api.models";
 import { SceneTreeService } from "@editor/services/scene-tree.service";
 import { ThemeSelector } from "../theme-selector/theme-selector";
+import { ViewportToolbar } from "../viewport-toolbar/viewport-toolbar";
 
 @Component({
   selector: "editor-top-bar",
-  imports: [Icon, ThemeSelector],
+  imports: [Icon, ThemeSelector, ViewportToolbar],
   templateUrl: "./top-bar.html",
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./top-bar.scss",
@@ -24,6 +25,8 @@ import { ThemeSelector } from "../theme-selector/theme-selector";
 export class TopBar implements OnInit {
   @Input() scene!: Scene;
   @Input() isEditorPaused!: boolean;
+  /** The viewport fills the editor (the panels are hidden). */
+  @Input() fullscreen = false;
   @Output() toggleFullscreen = new EventEmitter();
 
   public user: UserResponse | undefined;

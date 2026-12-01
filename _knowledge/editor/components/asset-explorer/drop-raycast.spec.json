@@ -1,0 +1,93 @@
+{
+  "component": {
+    "name": "drop-raycast.spec.ts",
+    "source_path": "/editor/components/asset-explorer/drop-raycast.spec.ts",
+    "doc_path": "/editor/components/asset-explorer/drop-raycast.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a unit test suite designed to validate the geometric intersection and drop point calculation logic for the asset explorer. It specifically tests functions like rayTriangle and raycastMesh to ensure correct ray-triangle intersection and world-space distance measurement against transformed meshes. It also verifies the dropPoint utility's ability to find valid ground locations within a simulated scene context."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('drop-raycast', () => {})"
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('hits a triangle from either side', () => {})"
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('measures world distance through a moved, scaled mesh', () => {})"
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('falls back to the ground in front, or along the ray', () => {})"
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.spec.ts#quad",
+      "label": "Variable",
+      "name": "quad",
+      "signature": "const quad = [[-1, 0, -1], [1, 0, -1], [1, 0, 1], [-1, 0, 1]];"
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.spec.ts#quadIdx",
+      "label": "Variable",
+      "name": "quadIdx",
+      "signature": "const quadIdx = [0, 1, 2, 0, 2, 3];"
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.spec.ts#down",
+      "label": "Variable",
+      "name": "down",
+      "signature": "const down = vec3.fromValues(0, -1, 0);"
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.spec.ts#m",
+      "label": "Variable",
+      "name": "m",
+      "signature": "const m = mat4.fromRotationTranslationScale(mat4.create(), [0, 0, 0, 1], [10, 2, 0], [3, 3, 3]);"
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.spec.ts#scene",
+      "label": "Variable",
+      "name": "scene",
+      "signature": "const scene = { objects: [] } as any;"
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.spec.ts#p",
+      "label": "Variable",
+      "name": "p",
+      "signature": "const p = dropPoint(scene, vec3.fromValues(0, 4, 0), vec3.normalize(vec3.create(), [0, -1, 1]));"
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.spec.ts#up",
+      "label": "Variable",
+      "name": "up",
+      "signature": "const up = dropPoint(scene, vec3.fromValues(0, 4, 0), vec3.fromValues(0, 0, 1));"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/drop-raycast.spec.ts",
+      "target": "/src/editor/components/asset-explorer/drop-raycast.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "component": {
+    "name": "home-utils",
+    "source_path": "/app/components/home/home-utils.ts",
+    "doc_path": "/app/components/home/home-utils.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides core helper functions for processing project data retrieved from the API. It handles data transformation, including filtering, sorting, and generating concise summaries for project listings. Key responsibilities involve determining project status (archived), calculating relative time, and validating naming conventions for projects and scenes. It acts as a pure data processing layer for the application's UI components."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/home-utils.ts#ProjectSort",
+      "label": "Type",
+      "name": "ProjectSort",
+      "signature": " 'recent' | 'name' | 'created'"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#ProjectView",
+      "label": "Type",
+      "name": "ProjectView",
+      "signature": " 'grid' | 'list'"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#isArchived",
+      "label": "Function",
+      "name": "isArchived",
+      "signature": "isArchived(project: ProjectResponse): boolean"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#lastActivity",
+      "label": "Function",
+      "name": "lastActivity",
+      "signature": "lastActivity(project: ProjectResponse): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#filterProjects",
+      "label": "Function",
+      "name": "filterProjects",
+      "signature": "filterProjects(projects: ProjectResponse[], query: string, showArchived: boolean): ProjectResponse[]"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#sortProjects",
+      "label": "Function",
+      "name": "sortProjects",
+      "signature": "sortProjects(projects: ProjectResponse[], sort: ProjectSort): ProjectResponse[]"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#continueProjects",
+      "label": "Function",
+      "name": "continueProjects",
+      "signature": "continueProjects(projects: ProjectResponse[], max: number): ProjectResponse[]"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#projectSummary",
+      "label": "Function",
+      "name": "projectSummary",
+      "signature": "projectSummary(project: ProjectResponse, formatBytes: (n: number) => string): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#sceneToOpen",
+      "label": "Function",
+      "name": "sceneToOpen",
+      "signature": "sceneToOpen<T extends { id: string; updatedAt?: string }>(project: ProjectResponse, scenes: T[]): T | null"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#relativeTime",
+      "label": "Function",
+      "name": "relativeTime",
+      "signature": "relativeTime(iso: string | null | undefined, now: Date): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#projectNameError",
+      "label": "Function",
+      "name": "projectNameError",
+      "signature": "projectNameError(name: string, projects: ProjectResponse[], selfId?: string): string | null"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#sceneFileName",
+      "label": "Function",
+      "name": "sceneFileName",
+      "signature": "sceneFileName(name: string): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#sceneDisplayName",
+      "label": "Function",
+      "name": "sceneDisplayName",
+      "signature": "sceneDisplayName(fileName: string): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#sceneNameError",
+      "label": "Function",
+      "name": "sceneNameError",
+      "signature": "sceneNameError(name: string, taken: string[]): string | null"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#freeCopyName",
+      "label": "Function",
+      "name": "freeCopyName",
+      "signature": "freeCopyName(base: string, taken: string[]): string"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#projectHue",
+      "label": "Function",
+      "name": "projectHue",
+      "signature": "projectHue(id: string): number"
+    },
+    {
+      "id": "/app/components/home/home-utils.ts#projectInitials",
+      "label": "Function",
+      "name": "projectInitials",
+      "signature": "projectInitials(name: string): string"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/home-utils.ts",
+      "target": "/../../api/models/omega-api.models.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}
