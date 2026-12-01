@@ -1,0 +1,90 @@
+{
+  "component": {
+    "name": "asset-drag",
+    "source_path": "/editor/components/asset-explorer/asset-drag.ts",
+    "doc_path": "/editor/components/asset-explorer/asset-drag.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module manages the serialization and deserialization of drag-and-drop events within the editor's asset explorer. It provides functions to check for the presence of specific drag types, such as asset entries or scene entities. Its core responsibility is translating raw browser DragEvent data into structured types like AssetEntry and DraggedAsset, acting as a data bridge for editor interactions."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/asset-drag.ts#OMEGA_ENTRIES_DRAG_TYPE",
+      "label": "Variable",
+      "name": "OMEGA_ENTRIES_DRAG_TYPE",
+      "signature": "string"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-drag.ts#OMEGA_ENTITY_DRAG_TYPE",
+      "label": "Variable",
+      "name": "OMEGA_ENTITY_DRAG_TYPE",
+      "signature": "string"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-drag.ts#hasDraggedEntity",
+      "label": "Function",
+      "name": "hasDraggedEntity",
+      "signature": "hasDraggedEntity(event: DragEvent): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-drag.ts#draggedEntityId",
+      "label": "Function",
+      "name": "draggedEntityId",
+      "signature": "draggedEntityId(event: DragEvent): string | null"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-drag.ts#folderAcceptsDrag",
+      "label": "Function",
+      "name": "folderAcceptsDrag",
+      "signature": "folderAcceptsDrag(event: DragEvent): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-drag.ts#hasDraggedEntries",
+      "label": "Function",
+      "name": "hasDraggedEntries",
+      "signature": "hasDraggedEntries(event: DragEvent): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-drag.ts#hasDraggedFiles",
+      "label": "Function",
+      "name": "hasDraggedFiles",
+      "signature": "hasDraggedFiles(event: DragEvent): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-drag.ts#setDragData",
+      "label": "Function",
+      "name": "setDragData",
+      "signature": "setDragData(event: DragEvent, entries: AssetEntry[]): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-drag.ts#draggedKeys",
+      "label": "Function",
+      "name": "draggedKeys",
+      "signature": "draggedKeys(event: DragEvent): string[]"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-drag.ts#draggedAsset",
+      "label": "Function",
+      "name": "draggedAsset",
+      "signature": "draggedAsset(event: DragEvent): DraggedAsset | null"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/asset-drag.ts",
+      "target": "/editor/scene/texture-refs.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/asset-drag.ts",
+      "target": "/editor/components/asset-explorer/asset-paths.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

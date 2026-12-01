@@ -1,0 +1,91 @@
+{
+  "component": {
+    "name": "GpuTimer",
+    "source_path": "/editor/components/canvas/gpu-timer.ts",
+    "doc_path": "/editor/components/canvas/gpu-timer.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "GpuTimer is a utility class designed to profile GPU rendering performance by utilizing WebGL2's EXT_disjoint_timer_query_webgl2 extension. It manages a queue of WebGLQuery objects to asynchronously measure frame execution times without blocking the main rendering thread. The component provides methods to begin, end, and poll these queries, allowing for the calculation of average GPU time across multiple samples."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#GpuTimer",
+      "label": "Class",
+      "name": "GpuTimer",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#supported",
+      "label": "Getter",
+      "name": "supported",
+      "signature": "get supported(): boolean"
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#begin",
+      "label": "Method",
+      "name": "begin",
+      "signature": "begin(): void"
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#end",
+      "label": "Method",
+      "name": "end",
+      "signature": "end(): void"
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#poll",
+      "label": "Method",
+      "name": "poll",
+      "signature": "poll(): void"
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#takeAverage",
+      "label": "Method",
+      "name": "takeAverage",
+      "signature": "takeAverage(): number | null"
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#ext",
+      "label": "Variable",
+      "name": "ext",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#pending",
+      "label": "Variable",
+      "name": "pending",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#running",
+      "label": "Variable",
+      "name": "running",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#total",
+      "label": "Variable",
+      "name": "total",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#count",
+      "label": "Variable",
+      "name": "count",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/canvas/gpu-timer.ts",
+      "target": "/editor/components/canvas/gpu-timer.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

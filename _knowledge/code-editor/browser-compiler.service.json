@@ -1,0 +1,88 @@
+{
+  "component": {
+    "name": "BrowserCompilerService",
+    "source_path": "/code-editor/browser-compiler.service.ts",
+    "doc_path": "/code-editor/browser-compiler.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "BrowserCompilerService is the core compilation layer responsible for processing project scripts within a browser environment using esbuild-wasm. It manages the initialization of the large WebAssembly module on first use. Its primary function is to execute the `bundle` method, which compiles script contents against an entry point, integrating custom plugins to handle script resolution and global engine exports."
+  },
+  "graph_nodes": [
+    {
+      "id": "/code-editor/browser-compiler.service.ts#BundleProblem",
+      "label": "Interface",
+      "name": "BundleProblem",
+      "signature": "path: string | null, line: number, column: number, text: string"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#BundleResult",
+      "label": "Interface",
+      "name": "BundleResult",
+      "signature": "code: string | null, errors: BundleProblem[], warnings: BundleProblem[]"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#BrowserCompilerService",
+      "label": "Class",
+      "name": "BrowserCompilerService",
+      "signature": "constructor()"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#BrowserCompilerService.bundle",
+      "label": "Method",
+      "name": "bundle",
+      "signature": "bundle(files: Map<string, string>, entry: string): Promise<BundleResult>"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#BrowserCompilerService.load",
+      "label": "Method",
+      "name": "load",
+      "signature": "load(): Promise<Esbuild>"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#toProblem",
+      "label": "Function",
+      "name": "toProblem",
+      "signature": "toProblem(message: Message): BundleProblem"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#engineExportNames",
+      "label": "Function",
+      "name": "engineExportNames",
+      "signature": "engineExportNames(): string[]"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#resolveScript",
+      "label": "Function",
+      "name": "resolveScript",
+      "signature": "resolveScript(files: Map<string, string>, importer: string, spec: string): string | null"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#scriptsPlugin",
+      "label": "Function",
+      "name": "scriptsPlugin",
+      "signature": "scriptsPlugin(files: Map<string, string>): Plugin"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#engineGlobalPlugin",
+      "label": "Function",
+      "name": "engineGlobalPlugin",
+      "signature": "engineGlobalPlugin(exportNames: string[]): Plugin"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/code-editor/browser-compiler.service.ts",
+      "target": "/code-editor/browser-compiler.service.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "esbuild-wasm"
+    ],
+    "has_side_effects": true
+  }
+}

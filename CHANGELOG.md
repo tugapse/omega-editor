@@ -1,27 +1,21 @@
 # Changelog
 
-## Unreleased
-
-### Fixed
-
-- Light and camera icons, collider outlines and terrain tool drawings no longer stay on screen over the code editor.
-
-### Changed
-
-- The viewport's toolbar (Scene | Game, move/rotate/scale, space, screen shape, stats) moved into the editor's top bar, so the viewport uses the full height. Play stays centred. The top bar's fullscreen button shows its state, and the viewport's own fullscreen button is gone (Shift+Space still works).
+## 0.10.0 (2026-12-01)
 
 ### Added
 
 - **Game view screen shapes:** Free, 16:9, 16:10, 4:3, 1:1 and 9:16 (portrait), with black bars around. The choice is remembered. A stats button shows FPS and frame times.
 - **Camera preview:** with a camera selected in the Scene view, a small picture of what it sees appears in the bottom-right corner (in the Game view's shape). The camera draws into a render texture only for that frame, so nothing about it is saved.
 
+### Changed
+
+- The viewport's toolbar (Scene | Game, move/rotate/scale, space, screen shape, stats) moved into the editor's top bar, so the viewport uses the full height. Play stays centred. The top bar's fullscreen button shows its state, and the viewport's own fullscreen button is gone (Shift+Space still works).
+- The move, rotate and scale gizmos keep the same size on screen (about 90 px) whatever the distance or the entity's scale, so far entities can be grabbed and moved.
+
 ### Fixed
 
 - The terrain inspector remembers which biomes were open, and the chunk biome brush, when it is closed and opened again.
-
-### Changed
-
-- The move, rotate and scale gizmos keep the same size on screen (about 90 px) whatever the distance or the entity's scale, so far entities can be grabbed and moved.
+- Light and camera icons, collider outlines and terrain tool drawings no longer stay on screen over the code editor.
 
 ## 0.9.0 (2026-12-01)
 

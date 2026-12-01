@@ -1,0 +1,122 @@
+{
+  "component": {
+    "name": "scene-icons.spec.ts",
+    "source_path": "/editor/behaviours/scene-editor/scene-icons.spec.ts",
+    "doc_path": "/editor/behaviours/scene-editor/scene-icons.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a unit test suite validating scene icon logic within the editor. It tests functions like hasSceneIcon, iconAt, and frustumCorners against core engine types such as Camera, Light, and SceneEntity. The tests cover icon identification for specific engine components, proximity-based selection, camera frustum geometry, and color conversion via lightColor. It functions purely as a testing utility layer without external side effects."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('scene icons', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('lights and cameras get an icon, other entities do not', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('a click picks the nearest icon within reach', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('frustum corners sit in front of the camera, as wide as its field of view', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('lightColor', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('keeps the hue at full brightness', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#vec3",
+      "label": "Type",
+      "name": "vec3",
+      "signature": "vec3"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#Camera",
+      "label": "Class",
+      "name": "Camera",
+      "signature": "new Camera()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#Light",
+      "label": "Class",
+      "name": "Light",
+      "signature": "new Light('Ambient')"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#DirectionalLight",
+      "label": "Class",
+      "name": "DirectionalLight",
+      "signature": "new DirectionalLight('Sun')"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#SceneEntity",
+      "label": "Class",
+      "name": "SceneEntity",
+      "signature": "new SceneEntity('Box')"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#hasSceneIcon",
+      "label": "Function",
+      "name": "hasSceneIcon",
+      "signature": "hasSceneIcon(entity: SceneEntity): boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#iconAt",
+      "label": "Function",
+      "name": "iconAt",
+      "signature": "iconAt(icons: Array<{entity: SceneEntity, x: number, y: number}>, x: number, y: number): SceneEntity | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#frustumCorners",
+      "label": "Function",
+      "name": "frustumCorners",
+      "signature": "frustumCorners(camera: Camera, near: number, far: number): Array<vec3>"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#lightColor",
+      "label": "Function",
+      "name": "lightColor",
+      "signature": "lightColor(light: Light): string"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/scene-icons.spec.ts",
+      "target": "/omega-game-engine.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/scene-icons.spec.ts",
+      "target": "/./scene-icons",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "component": {
+    "name": "SceneIcons",
+    "source_path": "/editor/behaviours/scene-editor/scene-icons.ts",
+    "doc_path": "/editor/behaviours/scene-editor/scene-icons.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "SceneIcons is a rendering overlay service responsible for visualizing 3D entities like Cameras and Lights within the Scene Editor viewport. It projects world entities onto 2D screen space using TerrainOverlay, managing icon placement, selection state, and rendering visual indicators. It handles complex geometric projections, such as camera frustums and light cones, to show the influence of selected entities."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#PlacedIcon",
+      "label": "Interface",
+      "name": "PlacedIcon",
+      "signature": "interface PlacedIcon { entity: SceneEntity; x: number; y: number; }"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#ICON_HIT_RADIUS",
+      "label": "Variable",
+      "name": "ICON_HIT_RADIUS",
+      "signature": "const ICON_HIT_RADIUS = 16"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#iconAt",
+      "label": "Function",
+      "name": "iconAt",
+      "signature": "export function iconAt(icons: readonly PlacedIcon[], x: number, y: number, radius = ICON_HIT_RADIUS): SceneEntity | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#hasSceneIcon",
+      "label": "Function",
+      "name": "hasSceneIcon",
+      "signature": "export function hasSceneIcon(entity: SceneEntity): boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#frustumCorners",
+      "label": "Function",
+      "name": "frustumCorners",
+      "signature": "export function frustumCorners(camera: Camera, aspect: number, distance: number): vec3[]"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons",
+      "label": "Class",
+      "name": "SceneIcons",
+      "signature": "export class SceneIcons"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.entityAt",
+      "label": "Method",
+      "name": "entityAt",
+      "signature": "SceneIcons.entityAt(x: number, y: number): SceneEntity | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.update",
+      "label": "Method",
+      "name": "update",
+      "signature": "SceneIcons.update(scene: Scene | null | undefined): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.clear",
+      "label": "Method",
+      "name": "clear",
+      "signature": "SceneIcons.clear(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "SceneIcons.destroy(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#placeAll",
+      "label": "Method",
+      "name": "placeAll",
+      "signature": "private placeAll(entities: SceneEntity[]): PlacedIcon[]"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#drawIcon",
+      "label": "Method",
+      "name": "drawIcon",
+      "signature": "private drawIcon(ctx: CanvasRenderingContext2D, icon: PlacedIcon, selected: boolean, hover: boolean): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#drawReach",
+      "label": "Method",
+      "name": "drawReach",
+      "signature": "private drawReach(ctx: CanvasRenderingContext2D, entity: SceneEntity, eye: vec3 | undefined): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#line",
+      "label": "Method",
+      "name": "line",
+      "signature": "private line(ctx: CanvasRenderingContext2D, a: ArrayLike<number>, b: ArrayLike<number>): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#polyline",
+      "label": "Method",
+      "name": "polyline",
+      "signature": "private polyline(ctx: CanvasRenderingContext2D, points: ArrayLike<number>[]): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#dist",
+      "label": "Function",
+      "name": "dist",
+      "signature": "function dist(entity: SceneEntity, eye: vec3 | undefined): number"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#lightColor",
+      "label": "Function",
+      "name": "lightColor",
+      "signature": "export function lightColor(light: Light): string"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#drawCameraGlyph",
+      "label": "Function",
+      "name": "drawCameraGlyph",
+      "signature": "function drawCameraGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, main: boolean): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.ts#drawLightGlyph",
+      "label": "Function",
+      "name": "drawLightGlyph",
+      "signature": "function drawLightGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, light: Light): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/scene-icons.ts",
+      "target": "/omega-game-engine.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/scene-icons.ts",
+      "target": "/./terrain-overlay.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/scene-icons.ts",
+      "target": "/omega-game-engine.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

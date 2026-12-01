@@ -1,0 +1,81 @@
+{
+  "component": {
+    "name": "TerrainOverlay",
+    "source_path": "/editor/behaviours/scene-editor/terrain-overlay.ts",
+    "doc_path": "/editor/behaviours/scene-editor/terrain-overlay.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "TerrainOverlay manages a transparent 2D canvas overlaid on the main viewport for visualizing terrain editing feedback, such as ramps or cave nodes. It handles the critical projection of 3D world coordinates into 2D screen coordinates using the engine's camera matrices. The class manages its lifecycle by interacting with the DOM, ensuring proper canvas initialization, scaling, and cleanup via static registry methods."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay",
+      "label": "Class",
+      "name": "TerrainOverlay",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay.live",
+      "label": "Variable",
+      "name": "live",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#releaseAll",
+      "label": "Method",
+      "name": "releaseAll",
+      "signature": "static releaseAll(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private gl: WebGL2RenderingContext)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#begin",
+      "label": "Method",
+      "name": "begin",
+      "signature": "begin(): CanvasRenderingContext2D | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#pixelScale",
+      "label": "Getter",
+      "name": "pixelScale",
+      "signature": "get pixelScale(): number"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#project",
+      "label": "Method",
+      "name": "project",
+      "signature": "project(p: ArrayLike<number>): [number, number] | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#release",
+      "label": "Method",
+      "name": "release",
+      "signature": "release(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "destroy(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/terrain-overlay.ts",
+      "target": "/omega-game-engine.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

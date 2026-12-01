@@ -1,0 +1,96 @@
+{
+  "component": {
+    "name": "terrain-generator.spec",
+    "source_path": "/editor/scene/terrain-generator.spec.ts",
+    "doc_path": "/editor/scene/terrain-generator.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a comprehensive unit test suite designed to validate the functionality of the terrain-generator module. It rigorously tests data transformation logic, such as relief parsing via reliefFrom, and state mutation logic for biome manipulation functions like setBiome and toggleBiomeLayer. It ensures that terrain generation, preset application, and biome layering operate correctly by asserting expected outcomes against known inputs."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('terrain-generator', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('fills what a terrain saved with the defaults, ignoring junk', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('applies a preset keeping the seed, and recognises it', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('has a field for every number but the seed, inside every preset\\'s range', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('formats values as their fields show them', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('edits biomes keeping their edges in order and the last one at the top', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('toggles a biome\\'s layers, back to \\\"all\\\" when every one is on', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('tints the preview by biome', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('draws an opaque preview spanning the relief\\'s heights', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('resizes the brush with the wheel, at least a metre a notch, within its range', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('finds the free cells beside the chunks at the height of the rim, and the one a ray meets', () => {})"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/terrain-generator.spec.ts",
+      "target": "/src/editor/scene/terrain-generator.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-generator.spec.ts",
+      "target": "/src/editor/behaviours/scene-editor/terrain-edit.behaviour",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

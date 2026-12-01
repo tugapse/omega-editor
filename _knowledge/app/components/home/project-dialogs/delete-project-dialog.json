@@ -1,0 +1,93 @@
+{
+  "component": {
+    "name": "DeleteProjectDialog",
+    "source_path": "/app/components/home/project-dialogs/delete-project-dialog.ts",
+    "doc_path": "/app/components/home/project-dialogs/delete-project-dialog.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "DeleteProjectDialog is a presentation component responsible for orchestrating the safe deletion of a project. It enforces a strict confirmation workflow by requiring the user to type the exact project name into an input field, preventing accidental deletion. It utilizes HomeService to execute the asynchronous removal operation and emits 'deleted' or 'closed' events based on the outcome."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog",
+      "label": "Class",
+      "name": "DeleteProjectDialog",
+      "signature": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#project",
+      "label": "Input",
+      "name": "project",
+      "signature": "input.required<ProjectResponse>()"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#deleted",
+      "label": "Output",
+      "name": "deleted",
+      "signature": "output<void>()"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#closed",
+      "label": "Output",
+      "name": "closed",
+      "signature": "output<void>()"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#typed",
+      "label": "Signal",
+      "name": "typed",
+      "signature": "signal('')"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#busy",
+      "label": "Signal",
+      "name": "busy",
+      "signature": "signal(false)"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#ngAfterViewInit",
+      "label": "Method",
+      "name": "ngAfterViewInit",
+      "signature": "ngAfterViewInit(): void"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#matches",
+      "label": "Method",
+      "name": "matches",
+      "signature": "matches(): boolean"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#confirm",
+      "label": "Method",
+      "name": "confirm",
+      "signature": "async confirm(): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#close",
+      "label": "Method",
+      "name": "close",
+      "signature": "close(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/project-dialogs/delete-project-dialog.ts",
+      "target": "/../home.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/project-dialogs/delete-project-dialog.ts",
+      "target": "/../../../api/models/omega-api.models.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/forms"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "component": {
+    "name": "AssetPlacementService",
+    "source_path": "/editor/components/asset-explorer/asset-placement.service.ts",
+    "doc_path": "/editor/components/asset-explorer/asset-placement.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "AssetPlacementService manages the core logic for instantiating and placing assets (prefabs or models) into the editor scene. It acts as a bridge between the asset explorer and the scene management system, orchestrating asset loading via ModelImportService. The service handles complex placement scenarios, such as placing an asset in front of the camera or under a specified parent transform, while managing loading indicators throughout the process."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#isPlaceable",
+      "label": "Function",
+      "name": "isPlaceable",
+      "signature": "isPlaceable(file: Pick<FileEntry, 'name' | 'type'>): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#isPlaceableModel",
+      "label": "Function",
+      "name": "isPlaceableModel",
+      "signature": "isPlaceableModel(name: string): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#AssetPlacementService",
+      "label": "Class",
+      "name": "AssetPlacementService",
+      "signature": "AssetPlacementService()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#place",
+      "label": "Method",
+      "name": "place",
+      "signature": "place(file: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#placePrefab",
+      "label": "Method",
+      "name": "placePrefab",
+      "signature": "placePrefab(prefab: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#placeInFrontOfCamera",
+      "label": "Method",
+      "name": "placeInFrontOfCamera",
+      "signature": "placeInFrontOfCamera(root: SceneEntity): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/asset-placement.service.ts",
+      "target": "/src/app/services/loading.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/asset-placement.service.ts",
+      "target": "/editor/services/editor.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/asset-placement.service.ts",
+      "target": "/editor/services/scene-tree.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/asset-placement.service.ts",
+      "target": "/editor/components/asset-explorer/model-import.service.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

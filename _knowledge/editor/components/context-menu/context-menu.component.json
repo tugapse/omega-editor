@@ -1,0 +1,80 @@
+{
+  "component": {
+    "name": "ContextMenuComponent",
+    "source_path": "/editor/components/context-menu/context-menu.component.ts",
+    "doc_path": "/editor/components/context-menu/context-menu.component.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "ContextMenuComponent is a standalone Angular component responsible for rendering and managing the interactive context menu displayed upon user right-clicks. It encapsulates the menu's state, including visibility and position, using Angular signals. It handles user interaction by emitting an 'actionExecuted' event upon selection and automatically closes itself when a click occurs outside its boundaries."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuComponent",
+      "label": "Class",
+      "name": "ContextMenuComponent",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuState",
+      "label": "Interface",
+      "name": "ContextMenuState",
+      "signature": "isVisible: boolean; x: number; y: number; node: FileNode | null; actions: ContextMenuAction[]"
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#state",
+      "label": "Variable",
+      "name": "state",
+      "signature": "model.required<ContextMenuState>()"
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#actionExecuted",
+      "label": "Output",
+      "name": "actionExecuted",
+      "signature": "new EventEmitter<{ action: ContextMenuAction; node: FileNode }>()"
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private elementRef: ElementRef)"
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#onDocumentClick",
+      "label": "Method",
+      "name": "onDocumentClick",
+      "signature": "onDocumentClick(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#onActionClick",
+      "label": "Method",
+      "name": "onActionClick",
+      "signature": "onActionClick(event: MouseEvent, action: ContextMenuAction): void"
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#close",
+      "label": "Method",
+      "name": "close",
+      "signature": "private close(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/context-menu/context-menu.component.ts",
+      "target": "/editor/components/file-explorer/file-explorer.model.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/context-menu/context-menu.component.ts",
+      "target": "/editor/components/file-explorer/file-explorer.model.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

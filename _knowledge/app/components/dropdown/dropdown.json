@@ -1,0 +1,81 @@
+{
+  "component": {
+    "name": "DropdownComponent",
+    "source_path": "/app/components/dropdown/dropdown.ts",
+    "doc_path": "/app/components/dropdown/dropdown.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "DropdownComponent is an Angular presentation layer component responsible for rendering a selectable list of items. It manages its open/closed state and handles user selection events via an @Output emitter. Architecturally, it consumes item data via @Input properties and implements lifecycle hooks to manage global event listeners for closing the dropdown when clicking outside its bounds."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/dropdown/dropdown.ts#DropdownItem",
+      "label": "Interface",
+      "name": "DropdownItem",
+      "signature": "key: string; value: string|number;"
+    },
+    {
+      "id": "/app/components/dropdown/dropdown.ts#DropdownComponent",
+      "label": "Class",
+      "name": "DropdownComponent",
+      "signature": "class DropdownComponent implements OnInit, OnDestroy"
+    },
+    {
+      "id": "/app/components/dropdown/dropdown.ts#selectedItem",
+      "label": "Input",
+      "name": "selectedItem",
+      "signature": "selectedItem: DropdownItem | null = null;"
+    },
+    {
+      "id": "/app/components/dropdown/dropdown.ts#items",
+      "label": "Input",
+      "name": "items",
+      "signature": "items: DropdownItem[] = [];"
+    },
+    {
+      "id": "/app/components/dropdown/dropdown.ts#itemSelected",
+      "label": "Output",
+      "name": "itemSelected",
+      "signature": "itemSelected = new EventEmitter<DropdownItem>();"
+    },
+    {
+      "id": "/app/components/dropdown/dropdown.ts#toggleDropdown",
+      "label": "Method",
+      "name": "toggleDropdown",
+      "signature": "toggleDropdown(): void"
+    },
+    {
+      "id": "/app/components/dropdown/dropdown.ts#selectItem",
+      "label": "Method",
+      "name": "selectItem",
+      "signature": "selectItem(item: DropdownItem): void"
+    },
+    {
+      "id": "/app/components/dropdown/dropdown.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/app/components/dropdown/dropdown.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "signature": "ngOnDestroy(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/dropdown/dropdown.ts",
+      "target": "/app/components/dropdown/dropdown.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

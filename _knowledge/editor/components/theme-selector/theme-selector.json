@@ -1,0 +1,69 @@
+{
+  "component": {
+    "name": "ThemeSelector",
+    "source_path": "/editor/components/theme-selector/theme-selector.ts",
+    "doc_path": "/editor/components/theme-selector/theme-selector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "ThemeSelector is an Angular component responsible for managing and applying visual themes to the editor application. It initializes by reading the user's preferred theme from localStorage and applies the corresponding CSS class to the document body. It exposes an onItemSetected method to handle user selections from a dropdown, updating both the body class and persisting the choice in storage."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/theme-selector/theme-selector.ts#ThemeSelector",
+      "label": "Class",
+      "name": "ThemeSelector",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/theme-selector/theme-selector.ts#setTheme",
+      "label": "Method",
+      "name": "setTheme",
+      "signature": "setTheme(newThemeClass: string): void"
+    },
+    {
+      "id": "/editor/components/theme-selector/theme-selector.ts#onItemSetected",
+      "label": "Method",
+      "name": "onItemSetected",
+      "signature": "onItemSetected($event: DropdownItem): void"
+    },
+    {
+      "id": "/editor/components/theme-selector/theme-selector.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(@Inject(DOCUMENT) private document: Document): void"
+    },
+    {
+      "id": "/editor/components/theme-selector/theme-selector.ts#items",
+      "label": "Variable",
+      "name": "items",
+      "signature": "protected items: DropdownItem[]"
+    },
+    {
+      "id": "/editor/components/theme-selector/theme-selector.ts#selectedItem",
+      "label": "Variable",
+      "name": "selectedItem",
+      "signature": "protected selectedItem!: DropdownItem"
+    },
+    {
+      "id": "/editor/components/theme-selector/theme-selector.ts#data",
+      "label": "Variable",
+      "name": "data",
+      "signature": "protected data: Array<{code: string, title: string, descri: string}>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/theme-selector/theme-selector.ts",
+      "target": "/src/app/components/dropdown/dropdown.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

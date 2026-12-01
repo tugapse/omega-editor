@@ -1,0 +1,124 @@
+{
+  "component": {
+    "name": "UserService",
+    "source_path": "/app/api/services/user.service.ts",
+    "doc_path": "/app/api/services/user.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "UserService encapsulates all business logic for interacting with the authenticated user's profile and preferences via the backend API. It acts as a dedicated data access layer, abstracting HTTP communication details using HttpClient. It provides structured methods to retrieve and modify user state, such as getMe() and updatePreferences(). The service relies on dependency injection for HttpClient and the configured API_URL."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/api/services/user.service.ts#UserService",
+      "label": "Class",
+      "name": "UserService",
+      "signature": "class UserService"
+    },
+    {
+      "id": "/app/api/services/user.service.ts#http",
+      "label": "Variable",
+      "name": "http",
+      "signature": "private readonly http: HttpClient"
+    },
+    {
+      "id": "/app/api/services/user.service.ts#apiUrl",
+      "label": "Variable",
+      "name": "apiUrl",
+      "signature": "private readonly apiUrl: API_URL"
+    },
+    {
+      "id": "/app/api/services/user.service.ts#userUrl",
+      "label": "Variable",
+      "name": "userUrl",
+      "signature": "private readonly userUrl: string"
+    },
+    {
+      "id": "/app/api/services/user.service.ts#getMe",
+      "label": "Method",
+      "name": "getMe",
+      "signature": "getMe(): Observable<UserResponse>"
+    },
+    {
+      "id": "/app/api/services/user.service.ts#updateMe",
+      "label": "Method",
+      "name": "updateMe",
+      "signature": "updateMe(payload: UpdateUserRequest): Observable<UserResponse>"
+    },
+    {
+      "id": "/app/api/services/user.service.ts#getPreferences",
+      "label": "Method",
+      "name": "getPreferences",
+      "signature": "getPreferences(): Observable<UserPreferences>"
+    },
+    {
+      "id": "/app/api/services/user.service.ts#updatePreferences",
+      "label": "Method",
+      "name": "updatePreferences",
+      "signature": "updatePreferences(payload: UserPreferences): Observable<UserPreferences>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/api/services/user.service.ts",
+      "target": "/app/api/services/user.service.ts#UserService",
+      "relation": "contains"
+    },
+    {
+      "source": "/app/api/services/user.service.ts",
+      "target": "/app/api/services/user.service.ts#http",
+      "relation": "uses"
+    },
+    {
+      "source": "/app/api/services/user.service.ts",
+      "target": "/app/api/services/user.service.ts#apiUrl",
+      "relation": "uses"
+    },
+    {
+      "source": "/app/api/services/user.service.ts",
+      "target": "/app/api/services/user.service.ts#userUrl",
+      "relation": "uses"
+    },
+    {
+      "source": "/app/api/services/user.service.ts",
+      "target": "/app/api/services/user.service.ts#getMe",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/user.service.ts",
+      "target": "/app/api/services/user.service.ts#updateMe",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/user.service.ts",
+      "target": "/app/api/services/user.service.ts#getPreferences",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/user.service.ts",
+      "target": "/app/api/services/user.service.ts#updatePreferences",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/user.service.ts",
+      "target": "/app/models/omega-api.models.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/user.service.ts",
+      "target": "/app/api-url.token.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "API_URL"
+    ],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

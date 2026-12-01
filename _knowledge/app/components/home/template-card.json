@@ -1,0 +1,67 @@
+{
+  "component": {
+    "name": "TemplateCard",
+    "source_path": "/app/components/home/template-card.ts",
+    "doc_path": "/app/components/home/template-card.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "TemplateCard is an Angular presentation component responsible for visually rendering a project template summary. It accepts a ProjectTemplate via an input and uses computed signals to derive the correct icon based on the template ID. Its primary function is to display the template's name and description, while also exposing a 'fetch' method to retrieve asynchronous preview data via the injected ProjectService."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/template-card.ts#TemplateCard",
+      "label": "Class",
+      "name": "TemplateCard",
+      "signature": ""
+    },
+    {
+      "id": "/app/components/home/template-card.ts#template",
+      "label": "Input",
+      "name": "template",
+      "signature": "input.required<ProjectTemplate>()"
+    },
+    {
+      "id": "/app/components/home/template-card.ts#icon",
+      "label": "Computed",
+      "name": "icon",
+      "signature": "computed(() => TEMPLATE_ICONS[this.template().id] ?? 'fa-cube')"
+    },
+    {
+      "id": "/app/components/home/template-card.ts#fetch",
+      "label": "Function",
+      "name": "fetch",
+      "signature": "() => this.projects.getTemplatePreview(this.template().id)"
+    },
+    {
+      "id": "/app/components/home/template-card.ts#TEMPLATE_ICONS",
+      "label": "Variable",
+      "name": "TEMPLATE_ICONS",
+      "signature": "Record<string, string>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/template-card.ts",
+      "target": "/../../api/models/omega-api.models.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/template-card.ts",
+      "target": "/../../api/services/project.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/template-card.ts",
+      "target": "/./picture.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

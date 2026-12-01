@@ -1,0 +1,47 @@
+{
+  "component": {
+    "name": "gizmoScreenScale",
+    "source_path": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts",
+    "doc_path": "/editor/behaviours/scene-editor/gizmo-scale.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This script serves as a unit test suite validating the `gizmoScreenScale` function, which calculates the screen-space scaling factor for gizmos based on camera perspective and object distance. It verifies that the scale factor maintains consistent visual size across varying distances while adhering to specific baseline behaviors when camera context is null or zeroed. The tests confirm proportional scaling relative to distance and assert default return values of 1 under edge-case inputs."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts#camera",
+      "label": "Function",
+      "name": "camera",
+      "signature": "function camera(): Camera"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts#gizmoScreenScale",
+      "label": "Function",
+      "name": "gizmoScreenScale",
+      "signature": "gizmoScreenScale(c: Camera, pos: number[], dist: number): number"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts",
+      "target": "/omega-game-engine#Camera",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts",
+      "target": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GIZMO_SCREEN_PIXELS",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts",
+      "target": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#gizmoScreenScale",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

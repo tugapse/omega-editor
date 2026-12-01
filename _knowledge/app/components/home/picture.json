@@ -1,0 +1,64 @@
+{
+  "component": {
+    "name": "Picture",
+    "source_path": "/app/components/home/picture.ts",
+    "doc_path": "/app/components/home/picture.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The Picture component is a presentation layer UI element responsible for rendering an image based on a provided key and version. It utilizes Angular signals to manage the image source, querying the injected PictureCache service to resolve the URL. The component triggers asynchronous data loading via an effect when a version is specified, displaying the image if a URL is found or rendering custom content via ng-content otherwise."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/picture.ts#Picture",
+      "label": "Class",
+      "name": "Picture",
+      "signature": ""
+    },
+    {
+      "id": "/app/components/home/picture.ts#key",
+      "label": "Input",
+      "name": "key",
+      "signature": "input.required<string>()"
+    },
+    {
+      "id": "/app/components/home/picture.ts#version",
+      "label": "Input",
+      "name": "version",
+      "signature": "input<string | null | undefined>(null)"
+    },
+    {
+      "id": "/app/components/home/picture.ts#fetch",
+      "label": "Input",
+      "name": "fetch",
+      "signature": "input.required<() => Observable<Blob>>()"
+    },
+    {
+      "id": "/app/components/home/picture.ts#url",
+      "label": "Computed Signal",
+      "name": "url",
+      "signature": "computed(() => (this.version() ? this.cache.urls().get(this.key()) : undefined))"
+    },
+    {
+      "id": "/app/components/home/picture.ts#cache",
+      "label": "Variable",
+      "name": "cache",
+      "signature": "inject(PictureCache)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/picture.ts",
+      "target": "/../../services/picture-cache.service.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "component": {
+    "name": "ProjectsPage",
+    "source_path": "/app/components/home/projects-page/projects-page.ts",
+    "doc_path": "/app/components/home/projects-page/projects-page.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "ProjectsPage acts as the central UI controller for managing and displaying user projects within the home view. It handles core functionalities such as viewing, searching, sorting, and interacting with projects via context menus and keyboard shortcuts. It orchestrates state management for renaming and drag-and-drop operations, relying heavily on HomeService for data persistence and mutation."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#ProjectsPage",
+      "label": "Class",
+      "name": "ProjectsPage",
+      "signature": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#menuItems",
+      "label": "Method",
+      "name": "menuItems",
+      "signature": "menuItems(project: ProjectResponse): HomeMenuItem[]"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#sceneName",
+      "label": "Method",
+      "name": "sceneName",
+      "signature": "sceneName(fileName: string | null | undefined): string"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#summary",
+      "label": "Method",
+      "name": "summary",
+      "signature": "summary(project: ProjectResponse): string"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#activity",
+      "label": "Method",
+      "name": "activity",
+      "signature": "activity(project: ProjectResponse): string"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#open",
+      "label": "Method",
+      "name": "open",
+      "signature": "open(project: ProjectResponse): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#openMenu",
+      "label": "Method",
+      "name": "openMenu",
+      "signature": "openMenu(project: ProjectResponse, event: MouseEvent): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onMenuPick",
+      "label": "Method",
+      "name": "onMenuPick",
+      "signature": "onMenuPick(id: string): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#act",
+      "label": "Method",
+      "name": "act",
+      "signature": "act(id: string, project: ProjectResponse): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onCardKey",
+      "label": "Method",
+      "name": "onCardKey",
+      "signature": "onCardKey(project: ProjectResponse, event: KeyboardEvent): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#startRename",
+      "label": "Method",
+      "name": "startRename",
+      "signature": "startRename(project: ProjectResponse): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#commitRename",
+      "label": "Method",
+      "name": "commitRename",
+      "signature": "commitRename(project: ProjectResponse): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#cancelRename",
+      "label": "Method",
+      "name": "cancelRename",
+      "signature": "cancelRename(): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onImportPicked",
+      "label": "Method",
+      "name": "onImportPicked",
+      "signature": "onImportPicked(event: Event): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDragEnter",
+      "label": "Method",
+      "name": "onDragEnter",
+      "signature": "onDragEnter(event: DragEvent): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDragOver",
+      "label": "Method",
+      "name": "onDragOver",
+      "signature": "onDragOver(event: DragEvent): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDragLeave",
+      "label": "Method",
+      "name": "onDragLeave",
+      "signature": "onDragLeave(): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDrop",
+      "label": "Method",
+      "name": "onDrop",
+      "signature": "onDrop(event: DragEvent): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#newProject",
+      "label": "Method",
+      "name": "newProject",
+      "signature": "newProject(template?: string): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/app/components/home/home.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/app/components/home-utils.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/app/api/models/omega-api.models.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/app/components/project-thumb.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/app/components/template-card.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/app/components/project-dialogs/home-menu.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/forms"
+    ],
+    "has_side_effects": true
+  }
+}

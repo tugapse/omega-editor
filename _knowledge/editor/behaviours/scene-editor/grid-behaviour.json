@@ -1,0 +1,86 @@
+{
+  "component": {
+    "name": "EditorGridBehaviour",
+    "source_path": "/editor/behaviours/scene-editor/grid-behaviour.ts",
+    "doc_path": "/editor/behaviours/scene-editor/grid-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "EditorGridBehaviour is a specialized RendererBehaviour responsible for rendering a visual grid overlay within the scene editor. It manages the creation and drawing of horizontal and vertical lines using configured Shader and ColorMaterial primitives. Its core logic executes in the draw() method, ensuring the grid is rendered at the POST_SCENE layer for spatial reference. It interacts with WebGL context settings like lineWidth to define the grid's visual thickness."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#EditorGridBehaviour",
+      "label": "Class",
+      "name": "EditorGridBehaviour",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#gridColor",
+      "label": "Variable",
+      "name": "gridColor",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#gridLineWidt",
+      "label": "Variable",
+      "name": "gridLineWidt",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(gl: WebGL2RenderingContext)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#createMesh",
+      "label": "Method",
+      "name": "createMesh",
+      "signature": "protected createMesh()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#createGridVertices",
+      "label": "Method",
+      "name": "createGridVertices",
+      "signature": "protected createGridVertices()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#draw",
+      "label": "Method",
+      "name": "draw",
+      "signature": "override draw(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#drawVerticalLines",
+      "label": "Method",
+      "name": "drawVerticalLines",
+      "signature": "protected drawVerticalLines(count: number = 10)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#drawHorizontalLines",
+      "label": "Method",
+      "name": "drawHorizontalLines",
+      "signature": "protected drawHorizontalLines(count: number = 10)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/grid-behaviour.ts",
+      "target": "/omega-game-engine.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/grid-behaviour.ts",
+      "target": "/gl-matrix",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

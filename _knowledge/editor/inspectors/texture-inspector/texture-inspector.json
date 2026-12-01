@@ -1,0 +1,101 @@
+{
+  "component": {
+    "name": "TextureInspector",
+    "source_path": "/editor/inspectors/texture-inspector/texture-inspector.ts",
+    "doc_path": "/editor/inspectors/texture-inspector/texture-inspector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "TextureInspector is a specialized Angular component extending ObjectInspector to manage and display properties for Texture assets within the editor. It handles texture-specific parameters like minFilter, magFilter, wrapS, and wrapT, utilizing EnumInspector and DefaultInspector for UI rendering. Its core logic involves updating texture properties via setter methods and triggering resource rebuilds or canvas resizing upon user interaction."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#TextureInspector",
+      "label": "Class",
+      "name": "TextureInspector",
+      "signature": "extends ObjectInspector"
+    },
+    {
+      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#texture",
+      "label": "Getter",
+      "name": "texture",
+      "signature": "get texture(): Texture"
+    },
+    {
+      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#resourceLoader",
+      "label": "Variable",
+      "name": "resourceLoader",
+      "signature": "private resourceLoader = inject(EditorResourceLoader)"
+    },
+    {
+      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#previewUrl",
+      "label": "Getter",
+      "name": "previewUrl",
+      "signature": "get previewUrl(): string"
+    },
+    {
+      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor()"
+    },
+    {
+      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit()"
+    },
+    {
+      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#onDefaultChanged",
+      "label": "Method",
+      "name": "onDefaultChanged",
+      "signature": "onDefaultChanged(targetProperty: ITargetProperty, $event: string | number | boolean | NumberRange | Color)"
+    },
+    {
+      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#onTextureEnumChange",
+      "label": "Method",
+      "name": "onTextureEnumChange",
+      "signature": "onTextureEnumChange(key: \"wrap\" | \"filter\", menuItem: DropdownItem)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
+      "target": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
+      "target": "/editor/services/editor-resource-loader.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
+      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
+      "target": "/editor/inspectors/default-inspector/default-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
+      "target": "/editor/inspectors/enum-inspector/enum-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
+      "target": "/app/components/dropdown/dropdown.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

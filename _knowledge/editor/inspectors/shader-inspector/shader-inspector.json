@@ -1,0 +1,118 @@
+{
+  "component": {
+    "name": "ShaderInspector",
+    "source_path": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+    "doc_path": "/editor/inspectors/shader-inspector/shader-inspector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "ShaderInspector extends ObjectInspector to provide specialized UI for inspecting and modifying Shader assets within the editor. It manages the selection of fragment and vertex shader source files from predefined lists derived from ShaderSources. The component's core logic involves overriding loadProperties to display shader properties and utilizes setters to populate URI dropdowns, triggering recompilation upon selection change."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector",
+      "label": "Class",
+      "name": "ShaderInspector",
+      "signature": "extends ObjectInspector"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#_shader",
+      "label": "Variable",
+      "name": "_shader",
+      "signature": "Shader"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#_shaderFraList",
+      "label": "Variable",
+      "name": "_shaderFraList",
+      "signature": "DropdownItem[]"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#_shaderVertList",
+      "label": "Variable",
+      "name": "_shaderVertList",
+      "signature": "DropdownItem[]"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#selectedFrag",
+      "label": "Getter",
+      "name": "selectedFrag",
+      "signature": "get selectedFrag(): DropdownItem"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#selectedVert",
+      "label": "Getter",
+      "name": "selectedVert",
+      "signature": "get selectedVert(): DropdownItem"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#shader",
+      "label": "Getter/Setter",
+      "name": "shader",
+      "signature": "get shader(): Shader; set shader(value: Shader)"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor()"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#loadProperties",
+      "label": "Method",
+      "name": "loadProperties",
+      "signature": "protected override loadProperties(): void"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#onDefaultChanged",
+      "label": "Method",
+      "name": "onDefaultChanged",
+      "signature": "onDefaultChanged(item: ITargetProperty, value: string | number | boolean | NumberRange | Color): void"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#onShaderSelected",
+      "label": "Method",
+      "name": "onShaderSelected",
+      "signature": "onShaderSelected(shaderIndex: number, $event: DropdownItem): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+      "target": "/src/editor/object-inspector/object-inspector.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+      "target": "/src/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+      "target": "/omega-game-engine/omega-game-engine.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+      "target": "/src/editor/inspectors/default-inspector/default-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+      "target": "/src/editor/inspectors/material-inspector/material-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+      "target": "/src/app/components/dropdown/dropdown.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

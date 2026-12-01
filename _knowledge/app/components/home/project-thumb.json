@@ -1,0 +1,98 @@
+{
+  "component": {
+    "name": "ProjectThumb",
+    "source_path": "/app/components/home/project-thumb.ts",
+    "doc_path": "/app/components/home/project-thumb.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "ProjectThumb is a presentational Angular component responsible for rendering a visual thumbnail for a project. It dynamically displays either a saved image or a stylized initial based on project data. It consumes ProjectResponse input and uses computed properties to derive visual attributes like color hue and initials. It interacts with ProjectService to asynchronously fetch the actual thumbnail image when requested."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb",
+      "label": "Class",
+      "name": "ProjectThumb",
+      "signature": ""
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#project",
+      "label": "Input",
+      "name": "project",
+      "signature": "input.required<ProjectResponse>()"
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#fetch",
+      "label": "Function",
+      "name": "fetch",
+      "signature": "() => this.projects.getThumbnail(this.project().id)"
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#size",
+      "label": "Input",
+      "name": "size",
+      "signature": "input<'normal' | 'small' | 'tiny'>('normal')"
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#hue",
+      "label": "Computed",
+      "name": "hue",
+      "signature": "computed(() => projectHue(this.project().id))"
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#initials",
+      "label": "Computed",
+      "name": "initials",
+      "signature": "computed(() => projectInitials(this.project().name))"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/project-thumb.ts",
+      "target": "/../../api/models/omega-api.models.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-thumb.ts",
+      "target": "/../../api/services/project.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-thumb.ts",
+      "target": "/./home-utils",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-thumb.ts",
+      "target": "/./picture",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-thumb.ts",
+      "target": "/app/components/home/project-thumb.ts#projects",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/project-thumb.ts",
+      "target": "/app/components/home/project-thumb.ts#project",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/project-thumb.ts",
+      "target": "/app/components/home/project-thumb.ts#hue",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/project-thumb.ts",
+      "target": "/app/components/home/project-thumb.ts#initials",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "component": {
+    "name": "EditorFooterPanelComponent",
+    "source_path": "/editor/components/footer-panel/footer-panel.ts",
+    "doc_path": "/editor/components/footer-panel/footer-panel.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "EditorFooterPanelComponent is a standalone Angular component responsible for rendering the persistent footer panel, which hosts two primary views: the Console and the Asset Explorer. It manages the active tab state, defaulting to 'console' if no preference is found in the editor state. The component uses dependency injection to interact with EditorStateService and EditorSettingsService to persist user tab selections across sessions."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/footer-panel/footer-panel.ts#EditorFooterPanelComponent",
+      "label": "Class",
+      "name": "EditorFooterPanelComponent",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/footer-panel/footer-panel.ts#tab",
+      "label": "Computed Property",
+      "name": "tab",
+      "signature": "computed<FooterTab>()"
+    },
+    {
+      "id": "/editor/components/footer-panel/footer-panel.ts#select",
+      "label": "Method",
+      "name": "select",
+      "signature": "select(tab: FooterTab): void"
+    },
+    {
+      "id": "/editor/components/footer-panel/footer-panel.ts#settings",
+      "label": "Variable",
+      "name": "settings",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/footer-panel/footer-panel.ts#state",
+      "label": "Variable",
+      "name": "state",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/footer-panel/footer-panel.ts",
+      "target": "/src/editor/services/editor-state.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/footer-panel/footer-panel.ts",
+      "target": "/src/editor/services/editor.settings.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/footer-panel/footer-panel.ts",
+      "target": "/editor/components/problems-panel/problems-panel.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/footer-panel/footer-panel.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.component.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

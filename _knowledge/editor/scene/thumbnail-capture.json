@@ -1,0 +1,49 @@
+{
+  "component": {
+    "name": "thumbnail-capture",
+    "source_path": "/editor/scene/thumbnail-capture.ts",
+    "doc_path": "/editor/scene/thumbnail-capture.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides core functions for generating standardized JPEG thumbnails from rendered canvas elements. It calculates the precise cropping rectangle required to fit a source image into a fixed 16:9 aspect ratio (480x270) without distortion. The primary function, captureCanvas, handles the canvas manipulation, cropping, and asynchronous encoding into a JPEG Blob, acting as a low-level rendering output service."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/thumbnail-capture.ts#THUMBNAIL_WIDTH",
+      "label": "Variable",
+      "name": "THUMBNAIL_WIDTH",
+      "signature": "480"
+    },
+    {
+      "id": "/editor/scene/thumbnail-capture.ts#THUMBNAIL_HEIGHT",
+      "label": "Variable",
+      "name": "THUMBNAIL_HEIGHT",
+      "signature": "270"
+    },
+    {
+      "id": "/editor/scene/thumbnail-capture.ts#coverRect",
+      "label": "Function",
+      "name": "coverRect",
+      "signature": "coverRect(sourceWidth: number, sourceHeight: number, width = THUMBNAIL_WIDTH, height = THUMBNAIL_HEIGHT): { x: number; y: number; w: number; h: number }"
+    },
+    {
+      "id": "/editor/scene/thumbnail-capture.ts#captureCanvas",
+      "label": "Function",
+      "name": "captureCanvas",
+      "signature": "captureCanvas(source: HTMLCanvasElement | OffscreenCanvas): Promise<Blob | null>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/thumbnail-capture.ts",
+      "target": "/editor/scene/thumbnail-capture.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "component": {
+    "name": "camera-focus",
+    "source_path": "/editor/scene/camera-focus.ts",
+    "doc_path": "/editor/scene/camera-focus.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides core geometric calculations for 3D scene camera management. It features functions to determine the maximum bounding radius of an entity and its descendants within a scene, calculate the precise camera position needed to frame a target point given a field of view, and clamp the camera's distance for stable viewing. It relies on gl-matrix for vector operations and interfaces with Scene and SceneEntity types to perform spatial queries."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/camera-focus.ts#EMPTY_DISTANCE",
+      "label": "Variable",
+      "name": "EMPTY_DISTANCE",
+      "signature": "const EMPTY_DISTANCE = 8;"
+    },
+    {
+      "id": "/editor/scene/camera-focus.ts#MIN_DISTANCE",
+      "label": "Variable",
+      "name": "MIN_DISTANCE",
+      "signature": "const MIN_DISTANCE = 3;"
+    },
+    {
+      "id": "/editor/scene/camera-focus.ts#entityRadius",
+      "label": "Function",
+      "name": "entityRadius",
+      "signature": "export function entityRadius(scene: Scene | null | undefined, entity: SceneEntity): number"
+    },
+    {
+      "id": "/editor/scene/camera-focus.ts#isUnder",
+      "label": "Function",
+      "name": "isUnder",
+      "signature": "function isUnder(e: SceneEntity, root: SceneEntity): boolean"
+    },
+    {
+      "id": "/editor/scene/camera-focus.ts#focusPosition",
+      "label": "Function",
+      "name": "focusPosition",
+      "signature": "export function focusPosition(target: vec3, forward: vec3, radius: number, fieldOfView: number): vec3"
+    },
+    {
+      "id": "/editor/scene/camera-focus.ts#focusPointDistance",
+      "label": "Function",
+      "name": "focusPointDistance",
+      "signature": "export function focusPointDistance(current: number): number"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/camera-focus.ts",
+      "target": "/omega-game-engine/Scene.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/camera-focus.ts",
+      "target": "/omega-game-engine/SceneEntity.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/camera-focus.ts",
+      "target": "/gl-matrix",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

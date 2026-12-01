@@ -1,0 +1,337 @@
+{
+  "component": {
+    "name": "AssetService",
+    "source_path": "/app/api/services/asset.service.ts",
+    "doc_path": "/app/api/services/asset.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "AssetService acts as the dedicated data access layer for all asset management operations within the application. It abstracts HTTP communication, providing strongly typed methods to perform CRUD operations on project assets. It interacts with the remote API via HttpClient, handling file uploads, metadata updates, and content retrieval for various asset types."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/api/services/asset.service.ts#AssetService",
+      "label": "Class",
+      "name": "AssetService",
+      "signature": "class AssetService"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#listAssets",
+      "label": "Method",
+      "name": "listAssets",
+      "signature": "listAssets(projectId: string, type?: EngineAssetType, dir?: string): Observable<ProjectAssetIndexResponse>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#uploadAsset",
+      "label": "Method",
+      "name": "uploadAsset",
+      "signature": "uploadAsset(projectId: string, file: File, virtualPath?: string, assetType?: string, onConflict?: UploadConflictMode): Observable<AssetResponse>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#uploadAssetWithProgress",
+      "label": "Method",
+      "name": "uploadAssetWithProgress",
+      "signature": "uploadAssetWithProgress(projectId: string, file: File, folder: string, onConflict: UploadConflictMode, fileName?: string): Observable<HttpEvent<AssetResponse>>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#uploadForm",
+      "label": "Method",
+      "name": "uploadForm",
+      "signature": "uploadForm(file: File, virtualPath?: string, assetType?: string, onConflict?: UploadConflictMode): FormData"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#updateAsset",
+      "label": "Method",
+      "name": "updateAsset",
+      "signature": "updateAsset(projectId: string, assetId: string, payload: UpdateAssetRequest): Observable<AssetResponse>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#deleteAsset",
+      "label": "Method",
+      "name": "deleteAsset",
+      "signature": "deleteAsset(projectId: string, assetId: string, permanent: boolean): Observable<MessageResponse>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#listTrash",
+      "label": "Method",
+      "name": "listTrash",
+      "signature": "listTrash(projectId: string): Observable<{ assets: AssetResponse[] }>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#restoreAsset",
+      "label": "Method",
+      "name": "restoreAsset",
+      "signature": "restoreAsset(projectId: string, assetId: string): Observable<AssetResponse>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#emptyTrash",
+      "label": "Method",
+      "name": "emptyTrash",
+      "signature": "emptyTrash(projectId: string): Observable<{ removed: number }>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#getAssetUsages",
+      "label": "Method",
+      "name": "getAssetUsages",
+      "signature": "getAssetUsages(projectId: string, assetId: string): Observable<{ usages: AssetResponse[] }>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#createFolder",
+      "label": "Method",
+      "name": "createFolder",
+      "signature": "createFolder(projectId: string, path: string): Observable<{ path: string }>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#moveFolder",
+      "label": "Method",
+      "name": "moveFolder",
+      "signature": "moveFolder(projectId: string, from: string, to: string): Observable<{ path: string; moved: number }>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#deleteFolder",
+      "label": "Method",
+      "name": "deleteFolder",
+      "signature": "deleteFolder(projectId: string, path: string): Observable<{ trashed: number }>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#getRawAssetContent",
+      "label": "Method",
+      "name": "getRawAssetContent",
+      "signature": "getRawAssetContent(projectId: string, assetId: string): Observable<Blob>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#getTextAssetContent",
+      "label": "Method",
+      "name": "getTextAssetContent",
+      "signature": "getTextAssetContent(projectId: string, assetId: string): Observable<string>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#getThumbnail",
+      "label": "Method",
+      "name": "getThumbnail",
+      "signature": "getThumbnail(projectId: string, assetId: string): Observable<Blob>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#saveThumbnail",
+      "label": "Method",
+      "name": "saveThumbnail",
+      "signature": "saveThumbnail(projectId: string, assetId: string, image: Blob): Observable<{ thumbnailAt: string }>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#updateRawAssetContent",
+      "label": "Method",
+      "name": "updateRawAssetContent",
+      "signature": "updateRawAssetContent(projectId: string, assetId: string, payload: UpdateAssetTextRequest): Observable<AssetResponse>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#updateBinaryAssetContent",
+      "label": "Method",
+      "name": "updateBinaryAssetContent",
+      "signature": "updateBinaryAssetContent(projectId: string, assetId: string, file: File): Observable<AssetResponse>"
+    },
+    {
+      "id": "/app/api/services/asset.service.ts#saveSceneAsset",
+      "label": "Method",
+      "name": "saveSceneAsset",
+      "signature": "saveSceneAsset(projectId: string, assetId: string, sceneData: SceneData): Observable<AssetResponse>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#AssetService",
+      "relation": "defines"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#listAssets",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#uploadAsset",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#uploadAssetWithProgress",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#uploadForm",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#updateAsset",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#deleteAsset",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#listTrash",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#restoreAsset",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#emptyTrash",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#getAssetUsages",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#createFolder",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#moveFolder",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#deleteFolder",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#getRawAssetContent",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#getTextAssetContent",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#getThumbnail",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#saveThumbnail",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#updateRawAssetContent",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#updateBinaryAssetContent",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#saveSceneAsset",
+      "relation": "implements"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#http",
+      "relation": "uses"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#apiUrl",
+      "relation": "uses"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#baseUrl",
+      "relation": "uses"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#EngineAssetType",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#ProjectAssetIndexResponse",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#AssetResponse",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#MessageResponse",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#UpdateAssetRequest",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#UpdateAssetTextRequest",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#SceneData",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#UploadConflictMode",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#HttpClient",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#Observable",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#HttpEvent",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#HttpParams",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.ts#API_URL",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "API_URL"
+    ],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

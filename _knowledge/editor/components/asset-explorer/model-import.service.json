@@ -1,0 +1,92 @@
+{
+  "component": {
+    "name": "ModelImportService",
+    "source_path": "/editor/components/asset-explorer/model-import.service.ts",
+    "doc_path": "/editor/components/asset-explorer/model-import.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "ModelImportService manages the complete lifecycle of importing 3D model files (FBX, DAE) into the editor environment, converting them into reusable prefab assets. It interfaces with the game engine's model parsing logic (`modelToPrefab`) and handles asset persistence via AssetService. The service manages import settings, checks for existing prefabs, and controls automatic import behavior via localStorage."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/model-import.service.ts#isImportableModel",
+      "label": "Function",
+      "name": "isImportableModel",
+      "signature": "isImportableModel(name: string): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/model-import.service.ts#ModelImportReport",
+      "label": "Interface",
+      "name": "ModelImportReport",
+      "signature": "interface ModelImportReport { ... }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/model-import.service.ts#ModelImportService",
+      "label": "Class",
+      "name": "ModelImportService",
+      "signature": "class ModelImportService"
+    },
+    {
+      "id": "/editor/components/asset-explorer/model-import.service.ts#autoImport",
+      "label": "Getter/Setter",
+      "name": "autoImport",
+      "signature": "get autoImport(): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/model-import.service.ts#prefabFor",
+      "label": "Method",
+      "name": "prefabFor",
+      "signature": "prefabFor(model: FileEntry): Promise<FileEntry | null>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/model-import.service.ts#readPrefab",
+      "label": "Method",
+      "name": "readPrefab",
+      "signature": "readPrefab(prefab: FileEntry): Promise<PrefabData>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/model-import.service.ts#importModel",
+      "label": "Method",
+      "name": "importModel",
+      "signature": "importModel(model: FileEntry, settings?: PrefabImportSettings): Promise<ModelImportReport>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/model-import.service.ts#importModels",
+      "label": "Method",
+      "name": "importModels",
+      "signature": "importModels(models: FileEntry[]): Promise<ModelImportReport[]>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/model-import.service.ts#resolveProjectImage",
+      "label": "Method",
+      "name": "resolveProjectImage",
+      "signature": "resolveProjectImage(path: string): string | undefined"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/model-import.service.ts",
+      "target": "/src/app/api/services/asset.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/model-import.service.ts",
+      "target": "/src/editor/services/editor.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/model-import.service.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.service.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "localStorage"
+    ],
+    "has_side_effects": true
+  }
+}

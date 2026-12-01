@@ -1,0 +1,79 @@
+{
+  "component": {
+    "name": "PlanarQuadHelper",
+    "source_path": "/editor/behaviours/scene-editor/planar-quad.helper.ts",
+    "doc_path": "/editor/behaviours/scene-editor/planar-quad.helper.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "PlanarQuadHelper is a low-level rendering utility responsible for managing and drawing a fixed L-shaped quad bracket geometry within a 3D scene editor. It encapsulates the necessary WebGL resources, including vertex and index buffers, initialized during construction. The component exposes a 'draw' method that utilizes a provided Shader instance to execute the rendering pipeline using the pre-loaded GPU buffers."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/planar-quad.helper.ts#PlanarQuadHelper",
+      "label": "Class",
+      "name": "PlanarQuadHelper",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/planar-quad.helper.ts#init",
+      "label": "Method",
+      "name": "init",
+      "signature": "private init()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/planar-quad.helper.ts#draw",
+      "label": "Method",
+      "name": "draw",
+      "signature": "public draw(shader: Shader)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/planar-quad.helper.ts#gl",
+      "label": "Variable",
+      "name": "gl",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/planar-quad.helper.ts#positionBuffer",
+      "label": "Variable",
+      "name": "positionBuffer",
+      "signature": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/planar-quad.helper.ts#indexBuffer",
+      "label": "Variable",
+      "name": "indexBuffer",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/planar-quad.helper.ts",
+      "target": "/omega-game-engine#Shader",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/planar-quad.helper.ts",
+      "target": "/omega-game-engine#ShaderUniformsEnum",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/planar-quad.helper.ts",
+      "target": "/gl-matrix#mat4",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/behaviours/scene-editor/planar-quad.helper.ts",
+      "target": "/gl-matrix#vec3",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

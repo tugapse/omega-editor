@@ -1,0 +1,602 @@
+{
+  "component": {
+    "name": "TerrainInspector",
+    "source_path": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+    "doc_path": "/editor/inspectors/terrain-inspector/terrain-inspector.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "TerrainInspector is the primary UI controller for editing terrain properties, aggregating controls for sculpting, painting, layers, vegetation, caves, and chunk placement. It manages the complex state of the terrain editor session, translating user interactions into commands for the underlying TerrainBehaviour entity. It heavily relies on EditorService for broadcasting changes and uses a WeakMap for state persistence upon component destruction."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#TerrainInspector",
+      "label": "Class",
+      "name": "TerrainInspector",
+      "signature": "class TerrainInspector implements OnInit, OnDestroy"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#Tab",
+      "label": "Type",
+      "name": "Tab",
+      "signature": "type Tab = 'sculpt' | 'paint' | 'layers' | 'plants' | 'caves' | 'chunks'"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#InspectorMemory",
+      "label": "Interface",
+      "name": "InspectorMemory",
+      "signature": "interface InspectorMemory"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#hex",
+      "label": "Function",
+      "name": "hex",
+      "signature": "const hex = (c: [number, number, number]) => '#' + c.map((v) => Math.round(Math.min(Math.max(v, 0), 1) * 255).toString(16).padStart(2, '0')).join('');"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#fromHex",
+      "label": "Function",
+      "name": "fromHex",
+      "signature": "const fromHex = (h: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "signature": "ngOnDestroy(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#isFolded",
+      "label": "Method",
+      "name": "isFolded",
+      "signature": "isFolded(id: string): boolean"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleFold",
+      "label": "Method",
+      "name": "toggleFold",
+      "signature": "toggleFold(id: string): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setTab",
+      "label": "Method",
+      "name": "setTab",
+      "signature": "setTab(tab: Tab): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setTool",
+      "label": "Method",
+      "name": "setTool",
+      "signature": "setTool(tool: TerrainTool | null): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#publish",
+      "label": "Method",
+      "name": "publish",
+      "signature": "publish(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setStep",
+      "label": "Method",
+      "name": "setStep",
+      "signature": "setStep(e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setStamp",
+      "label": "Method",
+      "name": "setStamp",
+      "signature": "setStamp(shape: StampShape): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setBrush",
+      "label": "Method",
+      "name": "setBrush",
+      "signature": "setBrush(key: keyof BrushSettings, e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#pickLayer",
+      "label": "Method",
+      "name": "pickLayer",
+      "signature": "pickLayer(i: number): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#swatch",
+      "label": "Method",
+      "name": "swatch",
+      "signature": "swatch(kind: GroundKind): string"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#undo",
+      "label": "Method",
+      "name": "undo",
+      "signature": "undo(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#redo",
+      "label": "Method",
+      "name": "redo",
+      "signature": "redo(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#bake",
+      "label": "Method",
+      "name": "bake",
+      "signature": "bake(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#clearPainting",
+      "label": "Method",
+      "name": "clearPainting",
+      "signature": "clearPainting(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setRelief",
+      "label": "Method",
+      "name": "setRelief",
+      "signature": "setRelief(f: ReliefField, e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setSeed",
+      "label": "Method",
+      "name": "setSeed",
+      "signature": "setSeed(e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#randomSeed",
+      "label": "Method",
+      "name": "randomSeed",
+      "signature": "randomSeed(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#applyReliefPreset",
+      "label": "Method",
+      "name": "applyReliefPreset",
+      "signature": "applyReliefPreset(id: string): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#revertRelief",
+      "label": "Method",
+      "name": "revertRelief",
+      "signature": "revertRelief(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleBiomes",
+      "label": "Method",
+      "name": "toggleBiomes",
+      "signature": "toggleBiomes(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setBiomeField",
+      "label": "Method",
+      "name": "setBiomeField",
+      "signature": "setBiomeField(f: BiomeField, e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleBiomeList",
+      "label": "Method",
+      "name": "toggleBiomeList",
+      "signature": "toggleBiomeList(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#isBiomeOpen",
+      "label": "Method",
+      "name": "isBiomeOpen",
+      "signature": "isBiomeOpen(k: number): boolean"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleBiome",
+      "label": "Method",
+      "name": "toggleBiome",
+      "signature": "toggleBiome(k: number): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#openBiome",
+      "label": "Method",
+      "name": "openBiome",
+      "signature": "openBiome(k: number): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#addBiome",
+      "label": "Method",
+      "name": "addBiome",
+      "signature": "addBiome(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#removeBiome",
+      "label": "Method",
+      "name": "removeBiome",
+      "signature": "removeBiome(k: number): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#editBiome",
+      "label": "Method",
+      "name": "editBiome",
+      "signature": "editBiome(k: number, change: Partial<TerrainBiome>): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setBiomeNumber",
+      "label": "Method",
+      "name": "setBiomeNumber",
+      "signature": "setBiomeNumber(k: number, key: 'upTo' | 'trees' | 'grass', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleBiomeLayer",
+      "label": "Method",
+      "name": "toggleBiomeLayer",
+      "signature": "toggleBiomeLayer(k: number, layer: number): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#applyBiomeLooks",
+      "label": "Method",
+      "name": "applyBiomeLooks",
+      "signature": "applyBiomeLooks(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#generate",
+      "label": "Method",
+      "name": "generate",
+      "signature": "generate(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#layerChanged",
+      "label": "Method",
+      "name": "layerChanged",
+      "signature": "layerChanged(textures?: boolean): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setLayerNumber",
+      "label": "Method",
+      "name": "setLayerNumber",
+      "signature": "setLayerNumber(l: TerrainLayer, key: 'tiling' | 'normalStrength' | 'heightBlend' | 'slopeBlend' | 'noise', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setRange",
+      "label": "Method",
+      "name": "setRange",
+      "signature": "setRange(l: TerrainLayer, key: 'height' | 'slope', end: 0 | 1, e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setGround",
+      "label": "Method",
+      "name": "setGround",
+      "signature": "setGround(l: TerrainLayer, e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setName",
+      "label": "Method",
+      "name": "setName",
+      "signature": "setName(l: TerrainLayer, e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleAuto",
+      "label": "Method",
+      "name": "toggleAuto",
+      "signature": "toggleAuto(l: TerrainLayer): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#addLayer",
+      "label": "Method",
+      "name": "addLayer",
+      "signature": "addLayer(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#removeLayer",
+      "label": "Method",
+      "name": "removeLayer",
+      "signature": "removeLayer(i: number): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#moveLayer",
+      "label": "Method",
+      "name": "moveLayer",
+      "signature": "moveLayer(i: number, by: -1 | 1): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setMaterialNumber",
+      "label": "Method",
+      "name": "setMaterialNumber",
+      "signature": "setMaterialNumber(key: 'heightBlend' | 'macroVariation', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleTriplanar",
+      "label": "Method",
+      "name": "toggleTriplanar",
+      "signature": "toggleTriplanar(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleTrees",
+      "label": "Method",
+      "name": "toggleTrees",
+      "signature": "toggleTrees(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setTrees",
+      "label": "Method",
+      "name": "setTrees",
+      "signature": "setTrees(key: 'density' | 'woods' | 'open' | 'seed', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#togglePebbles",
+      "label": "Method",
+      "name": "togglePebbles",
+      "signature": "togglePebbles(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setPebbles",
+      "label": "Method",
+      "name": "setPebbles",
+      "signature": "setPebbles(key: 'density' | 'radius' | 'clusters' | 'maxSlope' | 'variation' | 'seed', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setPebbleSize",
+      "label": "Method",
+      "name": "setPebbleSize",
+      "signature": "setPebbleSize(end: 0 | 1, e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setPebbleColor",
+      "label": "Method",
+      "name": "setPebbleColor",
+      "signature": "setPebbleColor(e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#togglePebbleLayer",
+      "label": "Method",
+      "name": "togglePebbleLayer",
+      "signature": "togglePebbleLayer(i: number): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleOutcrops",
+      "label": "Method",
+      "name": "toggleOutcrops",
+      "signature": "toggleOutcrops(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setOutcrops",
+      "label": "Method",
+      "name": "setOutcrops",
+      "signature": "setOutcrops(key: 'density' | 'cell' | 'clusters' | 'sink' | 'seed' | 'radius', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setOutcropPair",
+      "label": "Method",
+      "name": "setOutcropPair",
+      "signature": "setOutcropPair(key: 'size' | 'slope', end: 0 | 1, e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleOutcropLayer",
+      "label": "Method",
+      "name": "toggleOutcropLayer",
+      "signature": "toggleOutcropLayer(i: number): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleOutcropTextures",
+      "label": "Method",
+      "name": "toggleOutcropTextures",
+      "signature": "toggleOutcropTextures(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setOutcropColor",
+      "label": "Method",
+      "name": "setOutcropColor",
+      "signature": "setOutcropColor(e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleGrass",
+      "label": "Method",
+      "name": "toggleGrass",
+      "signature": "toggleGrass(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setGrass",
+      "label": "Method",
+      "name": "setGrass",
+      "signature": "setGrass(key: 'density' | 'radius' | 'patches', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#addGrassKind",
+      "label": "Method",
+      "name": "addGrassKind",
+      "signature": "addGrassKind(preset: GrassKind): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#removeGrassKind",
+      "label": "Method",
+      "name": "removeGrassKind",
+      "signature": "removeGrassKind(i: number): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setKindNumber",
+      "label": "Method",
+      "name": "setKindNumber",
+      "signature": "setKindNumber(i: number, key: 'height' | 'width' | 'weight' | 'tipAmount', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setKindColor",
+      "label": "Method",
+      "name": "setKindColor",
+      "signature": "setKindColor(i: number, key: 'color' | 'tipColor', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setKindName",
+      "label": "Method",
+      "name": "setKindName",
+      "signature": "setKindName(i: number, e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setCaveMode",
+      "label": "Method",
+      "name": "setCaveMode",
+      "signature": "setCaveMode(mode: CaveMode): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setCaveKind",
+      "label": "Method",
+      "name": "setCaveKind",
+      "signature": "setCaveKind(kind: CaveNodeKind): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setCaveNode",
+      "label": "Method",
+      "name": "setCaveNode",
+      "signature": "setCaveNode(key: 'r' | 'depth', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setCaveRough",
+      "label": "Method",
+      "name": "setCaveRough",
+      "signature": "setCaveRough(e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setPitDepth",
+      "label": "Method",
+      "name": "setPitDepth",
+      "signature": "setPitDepth(e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#deleteCaveNode",
+      "label": "Method",
+      "name": "deleteCaveNode",
+      "signature": "deleteCaveNode(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#applyCave",
+      "label": "Method",
+      "name": "applyCave",
+      "signature": "applyCave(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#resetDraft",
+      "label": "Method",
+      "name": "resetDraft",
+      "signature": "resetDraft(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setBiomeBrush",
+      "label": "Method",
+      "name": "setBiomeBrush",
+      "signature": "setBiomeBrush(k: number | null): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#paintChunkBiome",
+      "label": "Method",
+      "name": "paintChunkBiome",
+      "signature": "paintChunkBiome(cx: number, cz: number): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#hoverCell",
+      "label": "Method",
+      "name": "hoverCell",
+      "signature": "hoverCell(c: { cx: number; cz: number; state: string } | null): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#cellClicked",
+      "label": "Method",
+      "name": "cellClicked",
+      "signature": "cellClicked(cell: { cx: number; cz: number; state: string }): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#exportPng",
+      "label": "Method",
+      "name": "exportPng",
+      "signature": "exportPng(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#exportRaw",
+      "label": "Method",
+      "name": "exportRaw",
+      "signature": "exportRaw(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#loadHeightmap",
+      "label": "Method",
+      "name": "loadHeightmap",
+      "signature": "loadHeightmap(e: Event): Promise<void>"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setHm",
+      "label": "Method",
+      "name": "setHm",
+      "signature": "setHm(key: 'width' | 'minHeight' | 'maxHeight', e: Event): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleHmSmooth",
+      "label": "Method",
+      "name": "toggleHmSmooth",
+      "signature": "toggleHmSmooth(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#createFromHeightmap",
+      "label": "Method",
+      "name": "createFromHeightmap",
+      "signature": "createFromHeightmap(): void"
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#applyHeightmap",
+      "label": "Method",
+      "name": "applyHeightmap",
+      "signature": "applyHeightmap(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+      "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+      "target": "/src/app/components/icon/icon.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+      "target": "/editor/services/editor.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+      "target": "/src/app/services/confirmation.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+      "target": "/omega-game-engine/terrain-edit.behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+      "target": "/omega-game-engine/omega-game-engine.d.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+      "target": "/editor/scene/terrain-factory.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+      "target": "/editor/scene/terrain-generator.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+      "target": "/omega-game-engine/terrain-edit.behaviour.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "document"
+    ],
+    "has_side_effects": true
+  }
+}
