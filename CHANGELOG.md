@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-12-01)
 
 ### Added
 
@@ -65,8 +65,8 @@
 
 ### Needs
 
-- omega-api-php with the asset trash, folders, usages, conflict modes and the `prefab` type (its next release).
-- omega-game-engine with prefabs (`modelToPrefab`, `instantiatePrefab`, `prefabFromEntity`, `MeshRendererBehaviour.meshUri`): its next minor (6.10.0). Locally `node_modules/omega-game-engine` is linked to the engine worktree until then.
+- omega-api-php 1.1.0: asset trash, folders, usages, conflict modes, the `prefab` type, project stats, thumbnails, duplicate and zip export/import.
+- omega-game-engine ^6.10.0: prefabs (`modelToPrefab`, `instantiatePrefab`, `prefabFromEntity`, `MeshRendererBehaviour.meshUri`), the 24-bit picker and `Camera.isMain`.
 
 ## 0.8.0 (2026-11-30)
 
