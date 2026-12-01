@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Light and camera icons, collider outlines and terrain tool drawings no longer stay on screen over the code editor.
+
 ### Changed
 
 - The viewport's toolbar (Scene | Game, move/rotate/scale, space, screen shape, stats) moved into the editor's top bar, so the viewport uses the full height. Play stays centred. The top bar's fullscreen button shows its state, and the viewport's own fullscreen button is gone (Shift+Space still works).
