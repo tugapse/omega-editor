@@ -37,6 +37,7 @@
 - Terrain inspector: at the biome limit (4), "+ Biome" stays visible, disabled, with a note on how to use new layers in the existing biomes (it used to vanish).
 - Terrain inspector: a layer's settings are laid out in aligned columns (name, field, unit), with height and slope ranges side by side.
 - Terrain inspector: the **biome list folds** (a "Biomes" header; folded, one line of coloured names, a click opens that biome) and **each biome folds** to its name and a summary ("0–35% · trees 35% · grass 100%"). A new biome opens unfolded.
+- **Viewport only**: a button at the right of the viewport's toolbar (and Shift+Space) hides the panels so the viewport fills the editor, and brings them back.
 - **Double-click in the viewport**: on a terrain, the camera slides (without turning) until the spot clicked is in the middle of the view, keeping about its distance (8–80 m); on an entity, it frames it like F. Not while a terrain tool uses the mouse.
 - **Focus (F)**: with an entity selected, F (or a double-click on it in the scene tree) slides the camera, without turning it, until the entity's origin is in the middle of the view, as far as its size needs.
 - Dropping a prefab or model on the viewport puts it where the mouse points: on the surface of the entity or terrain under it, else on the ground in front of the camera.
