@@ -52,6 +52,16 @@
     input { position: absolute; inset: 0; opacity: 0; cursor: pointer; } }
   .layer { border: var(--editor-panel-text-input-border); border-radius: 4px; margin: 4px 0; padding: 2px 4px;
     &.open { padding-bottom: 6px; } }
+  // A layer's settings: name | control | unit, every control the same width.
+  .layer-form { display: grid; grid-template-columns: 96px minmax(0, 1fr) 14px; gap: 4px 6px; align-items: center; padding: 4px 2px 2px;
+    .k { font-size: 12px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .u { font-size: 11px; opacity: 0.7; text-align: left; }
+    > input, > select, .range2 input { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; }
+    > input[type='text'], > select { text-align: left; }
+    .range2 { display: flex; align-items: center; gap: 4px; min-width: 0;
+      input { flex: 1 1 0; }
+      .dash { opacity: 0.6; flex: none; } }
+    .check-cell { display: flex; justify-content: flex-start; input { margin: 0; } } }
   .layer-head { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 3px 0;
     .name { flex: 1; } .tag { opacity: 0.6; font-size: 11px; }
     app-icon { opacity: 0.7; padding: 0 2px; &:hover { opacity: 1; } } }
