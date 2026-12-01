@@ -7,6 +7,7 @@ import { AssetResponse, ProjectResponse, ProjectTemplate } from '../../api/model
 import { createDefaultScene } from '@editor/scene/default-scene';
 import { EngineAssetType } from '@editor/models/asset-types';
 import { errorMessage } from '@editor/components/asset-explorer/assets-explorer.service';
+import { LoadingService } from '../../services/loading.service';
 import { UpdateProjectRequest } from '../../api/models/omega-api.models';
 import {
   continueProjects,
@@ -60,6 +61,7 @@ export class HomeService {
   private projectsApi = inject(ProjectService);
   private assets = inject(AssetService);
   private router = inject(Router);
+  private loadingOverlay = inject(LoadingService);
 
   readonly projects = signal<ProjectResponse[]>([]);
   readonly loading = signal(false);
@@ -182,6 +184,66 @@ export class HomeService {
     } catch (err) {
       this.fail(err, `Could not delete ${project.name}.`);
       return false;
+    }
+  }
+
+  /** A copy named "<name> copy" (or "<name> copy 2"…); opens nothing. */
+  async duplicate(project: ProjectResponse): Promise<ProjectResponse | null> {
+    const name = freeCopyName(`${project.name} copy`, this.projects().map((p) => p.name)).slice(0, 100);
+    this.loadingOverlay.show(`Duplicating ${project.name}…`);
+    try {
+      const copy = await firstValueFrom(this.projectsApi.duplicateProject(project.id, name));
+      this.projects.update((list) => [...list, copy]);
+      this.notify(`Created ${copy.name}.`);
+      return copy;
+    } catch (err) {
+      this.fail(err, `Could not duplicate ${project.name}.`);
+      return null;
+    } finally {
+      this.loadingOverlay.hide();
+    }
+  }
+
+  /** Downloads the project as "<slug>.omega.zip". */
+  async exportZip(project: ProjectResponse): Promise<void> {
+    this.loadingOverlay.show(`Packing ${project.name}…`);
+    try {
+      const blob = await firstValueFrom(this.projectsApi.exportProject(project.id));
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${project.slug || 'project'}.omega.zip`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      this.notify(`Exported ${project.name}.`);
+    } catch (err) {
+      this.fail(err, `Could not export ${project.name}.`);
+    } finally {
+      this.loadingOverlay.hide();
+    }
+  }
+
+  /** A new project from an exported zip; opens its page. */
+  async importZip(file: File): Promise<void> {
+    if (!/\.zip$/i.test(file.name)) {
+      this.notify('Import takes a project exported as .zip.', 'error');
+      return;
+    }
+    this.loadingOverlay.show(`Importing ${file.name}…`);
+    try {
+      const imported = await firstValueFrom(this.projectsApi.importProject(file));
+      const name = freeCopyName(imported.name, this.projects().map((p) => p.name));
+      let project = imported;
+      if (name !== imported.name) {
+        project = await firstValueFrom(this.projectsApi.updateProject(imported.id, { name })).catch(() => imported);
+      }
+      this.projects.update((list) => [...list, project]);
+      this.notify(`Imported ${project.name}.`);
+      this.openProjectPage(project);
+    } catch (err) {
+      this.fail(err, `Could not import ${file.name}.`);
+    } finally {
+      this.loadingOverlay.hide();
     }
   }
 
