@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The move, rotate and scale gizmos keep the same size on screen (about 90 px) whatever the distance or the entity's scale, so far entities can be grabbed and moved.
+
 ## 0.9.0 (2026-12-01)
 
 ### Added
