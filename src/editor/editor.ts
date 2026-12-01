@@ -8,6 +8,7 @@ import {
   OnInit,
   ChangeDetectionStrategy,
   inject,
+  effect,
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 
@@ -17,6 +18,7 @@ import { AssetService } from "src/app/api/services/asset.service";
 import { ProjectService } from "src/app/api/services/project.service";
 import { EntityPicker as EditorEntityPicker } from "./behaviours/scene-editor/entitypick.behaviour";
 import { SceneIcons } from "./behaviours/scene-editor/scene-icons";
+import { TerrainOverlay } from "./behaviours/scene-editor/terrain-overlay";
 import { GizmosBoxBehaviour } from "./behaviours/scene-editor/gizmos-behaviour";
 import { EditorGridBehaviour } from "./behaviours/scene-editor/grid-behaviour";
 import { TerrainEditBehaviour } from "./behaviours/scene-editor/terrain-edit.behaviour";
@@ -175,6 +177,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   ) {
     this.subscribeEvents();
     (window as any)["omegaEditor"] = this;
+    // The code view replaces the viewport: what was drawn over it goes too.
+    effect(() => {
+      if (this.editorState.centralView() !== "canvas") TerrainOverlay.releaseAll();
+    });
   }
 
   ngOnInit(): void {
@@ -642,6 +648,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       this.sceneTreeService,
     );
     this.editorPickerBehaviour.boundingBehaviour = this.gizmosBehaviour;
+    // A new viewport (back from the code view): the old tools and their overlays go.
+    this.terrainEditBehaviour?.destroy();
+    this.colliderGizmo?.destroy();
     this.terrainEditBehaviour = new TerrainEditBehaviour(this.gl, this.editorService);
     this.colliderGizmo = new ColliderGizmo(this.gl);
     this.sceneIcons?.destroy();
