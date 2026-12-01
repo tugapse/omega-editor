@@ -23,6 +23,7 @@ import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
 import { vec3 } from "gl-matrix";
 import { entityRadius, focusPosition } from "../scene/camera-focus";
+import { EditorView, FRAME_DIRECTION, frameTarget, makeView, MAX_FRAME_RADIUS, sceneBounds } from "../scene/editor-view";
 
 @Injectable({ providedIn: "root" })
 export class EditorService {
@@ -182,6 +183,42 @@ export class EditorService {
       if (t < 1) this.focusFrame = requestAnimationFrame(step);
     };
     this.focusFrame = requestAnimationFrame(step);
+  }
+
+  /** Where the editor's camera is and looks (to save with the scene). */
+  public currentView(): EditorView | null {
+    const camera = this._camera;
+    return camera ? makeView(camera.transform.worldPosition, camera.transform.forward) : null;
+  }
+
+  /** Puts the editor's camera at a saved view. */
+  public applyView(view: EditorView): void {
+    this.placeCamera(vec3.fromValues(...view.position), vec3.fromValues(...view.forward));
+  }
+
+  /**
+   * A scene opened with no saved view: the camera looks at everything it
+   * draws (from the front, a little above), as far as it needs to see it all.
+   * False when the scene draws nothing yet.
+   */
+  public frameScene(scene: Scene): boolean {
+    const camera = this._camera;
+    const bounds = sceneBounds(scene);
+    if (!camera || !bounds) return false;
+    // A big world is not shown whole (it would be tiny and in the fog): its middle, from nearby.
+    const radius = Math.min(bounds.radius, MAX_FRAME_RADIUS, camera.farPlane * 0.25);
+    const forward = vec3.normalize(vec3.create(), FRAME_DIRECTION);
+    this.placeCamera(focusPosition(frameTarget(scene, bounds.center), forward, radius, camera.fieldOfView), forward);
+    return true;
+  }
+
+  private placeCamera(position: vec3, forward: vec3): void {
+    const camera = this._camera;
+    cancelAnimationFrame(this.focusFrame);
+    camera.transform.setWorldPosition(position[0], position[1], position[2]);
+    camera.transform.lookAt(vec3.add(vec3.create(), position, forward));
+    // The fly controller keeps its own yaw and pitch: take them from the new direction.
+    camera.getBehaviour(CameraFlyBehaviour)?.initialize();
   }
 
   /** The settings window's camera options on the editor's camera (not a scene's). */

@@ -62,6 +62,7 @@ import { EditorFooterPanelComponent } from "./components/footer-panel/footer-pan
 import { vec2, vec3 } from "gl-matrix";
 import { dropPoint } from "./components/asset-explorer/drop-raycast";
 import { captureCanvas } from "./scene/thumbnail-capture";
+import { newerView, readStoredView, storeView } from "./scene/editor-view";
 import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/asset-placement.service";
 import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
@@ -128,6 +129,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   private projectService = inject(ProjectService);
   /** Saves waiting for the next frame's picture (taken before gizmos and the grid are drawn). */
   private thumbnailWaiters: ((picture: Blob | null) => void)[] = [];
+  /** The scene or prefab whose camera view is remembered. */
+  private viewAssetId: string | null = null;
 
   public get isLeftVisible() {
     return this.editorSettings.settings.workspace.showLeftpanel;
@@ -219,6 +222,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
               .then(async (scene) => {
                 this.editorService.loadScene(scene);
                 this.editorService.requestCanvasResize();
+                // Back where you were: the newer of the view saved with the scene and this browser's.
+                this.restoreView(sceneId, newerView(readStoredView(sceneId), sceneData["editorView"]));
                 // Prefabs edited since this scene was saved: bring their instances up to date.
                 const updated = await this.prefabLinks.refreshScene(scene);
                 if (updated) this.explorer.notify(`Updated ${updated} prefab instance${updated > 1 ? "s" : ""} from their prefabs.`);
@@ -274,6 +279,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.editingPrefab = { id: prefabId, name, data };
     this.editorService.loadScene(scene);
     this.editorService.requestCanvasResize();
+    this.restoreView(prefabId, readStoredView(prefabId));
     this.cdr.markForCheck();
   }
 
@@ -368,7 +374,38 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     return dropPoint(this.scene, origin, direction).point;
   }
 
+  /**
+   * Puts the camera at the saved view, or, with none, frames everything the
+   * scene draws (models and terrains may still be loading: tried a few times).
+   */
+  private restoreView(assetId: string, view: ReturnType<typeof newerView>): void {
+    this.viewAssetId = assetId;
+    if (view) {
+      this.editorService.applyView(view);
+      return;
+    }
+    let tries = 0;
+    const frame = () => {
+      if (this.viewAssetId !== assetId || !this.scene) return;
+      if (this.editorService.frameScene(this.scene) && tries >= 2) return;
+      if (++tries < 6) setTimeout(frame, 400);
+    };
+    frame();
+  }
+
+  /** Remembers in this browser where the camera is in the open scene or prefab. */
+  private rememberView(): void {
+    const view = this.editorService.currentView();
+    if (this.viewAssetId && view && !this.loadError) storeView(this.viewAssetId, view);
+  }
+
+  @HostListener("window:beforeunload")
+  onBeforeUnload(): void {
+    this.rememberView();
+  }
+
   ngOnDestroy(): void {
+    this.rememberView();
     this.destroy$.next();
     this.destroy$.complete();
     this.editorService.gameEngine?.destroy();
@@ -629,6 +666,12 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     // Prefab instances keep what they change from their prefab, so a newer prefab does not undo it.
     await this.prefabLinks.storeOverrides(this.scene);
     const sceneData = this.scene.toJsonObject();
+    // Where the editor's camera is: the scene reopens there (the engine ignores it).
+    const view = this.editorService.currentView();
+    if (view) {
+      sceneData["editorView"] = view;
+      storeView(project.scene, view);
+    }
 
     this.assetService
       .saveSceneAsset(project.id, project.scene, sceneData)
