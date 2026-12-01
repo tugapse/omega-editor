@@ -98,13 +98,26 @@
             </label>
           </div>
           @if (biomes) {
-            <p class="hint small">The noise is added to the relief above. The biomes only read it (low to high) to pick the layers and plants of each region; they never change the height.</p>
+            <p class="hint small">A very large, smooth noise splits the terrain into regions, from its low ones to its high ones (the bar below). Each biome takes a stretch of it and picks the layers and plants there. <b>Region size</b>, <b>Biome fade</b> and <b>Chunk fade</b> only move the biomes; <b>Noise height</b> and <b>Offset</b> also change the relief.</p>
             @for (f of biomeFields; track f.key) {
-              <label class="row" [title]="f.hint">{{ f.label }}
-                <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="biomes[f.key]" (input)="setBiomeField(f, $event)">
-                <span>{{ formatBiomeField(f, biomes[f.key]) }}</span>
-              </label>
+              @if (f.key === 'spread' && !hasChunkBiomes) {
+                <label class="row off" [title]="f.hint">{{ f.label }}
+                  <input type="range" disabled [min]="f.min" [max]="f.max" [value]="biomes[f.key]">
+                  <span>—</span>
+                </label>
+                <p class="hint small">No chunk has a biome of its own. Give one in the Chunks tab (biome brush); this then sets how far it fades into its neighbours.</p>
+              } @else {
+                <label class="row" [title]="f.hint">{{ f.label }}
+                  <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="biomes[f.key]" (input)="setBiomeField(f, $event)">
+                  <span>{{ formatBiomeField(f, biomes[f.key]) }}</span>
+                </label>
+              }
             }
+            <div class="biome-visual">
+              <canvas #biomeBar class="biome-bar" width="256" height="1" title="The biomes along the height noise, lowest regions on the left: each in its colour, mixing where they fade"></canvas>
+              <div class="bar-ends"><span>low</span><span>high</span></div>
+              <canvas #biomeMap class="biome-map" width="224" height="224" title="Where each biome is over your chunks, from above (north up), with the fades"></canvas>
+            </div>
             <button type="button" class="biomes-toggle" (click)="toggleBiomeList()" [attr.aria-expanded]="biomeListOpen" title="Show or hide the biomes">
               <span class="chev">{{ biomeListOpen ? '▾' : '▸' }}</span> Biomes <span class="count">{{ biomes.biomes.length }}</span>
             </button>
