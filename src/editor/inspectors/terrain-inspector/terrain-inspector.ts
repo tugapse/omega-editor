@@ -40,6 +40,10 @@ interface InspectorMemory {
   growRelief: boolean;
   plantMode: PlantPaintMode;
   folded: string[];
+  /** The biomes shown in full. */
+  openBiomes: number[];
+  /** The biome a click gives a chunk (Chunks tab). */
+  biomeBrush: number | null;
 }
 
 const memory = new WeakMap<TerrainBehaviour, InspectorMemory>();
@@ -159,6 +163,9 @@ export class TerrainInspector implements OnInit, OnDestroy {
       this.growRelief = m.growRelief;
       this.plantMode = m.plantMode;
       this.folded = new Set(m.folded);
+      const count = this.biomes?.biomes.length ?? 0;
+      this.openBiomes = new Set(m.openBiomes.filter((k) => k < count));
+      if (m.biomeBrush !== null && m.biomeBrush < this.terrainBiomes.length) this.setBiomeBrush(m.biomeBrush);
     } else if (this.terrain.relief) {
       this.relief = reliefFrom(this.terrain.relief);
       this.biomes = this.terrain.relief.biomes ? cloneBiomeOptions(this.terrain.relief.biomes) : null;
@@ -173,6 +180,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
     memory.set(this.terrain, {
       tab: this.tab, layer: this.layer, brush: { ...this.brush }, step: this.step, stampShape: this.stampShape,
       relief: { ...this.relief }, biomes: this.biomes ? cloneBiomeOptions(this.biomes) : null, growRelief: this.growRelief, plantMode: this.plantMode, folded: [...this.folded],
+      openBiomes: [...this.openBiomes], biomeBrush: this.biomeBrush,
     });
     if (this.editorService.terrainTool.value?.terrain === this.terrain) this.editorService.terrainTool.next(null);
   }
