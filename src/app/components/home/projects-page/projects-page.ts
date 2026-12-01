@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { ProjectResponse } from '../../../api/models/omega-api.models';
 import { HomeService } from '../home.service';
-import { lastActivity, ProjectItem, projectNameError, ProjectSort, relativeTime } from '../home-utils';
+import { formatBytes } from '@editor/components/asset-explorer/asset-paths';
+import { isArchived, lastActivity, projectNameError, ProjectSort, projectSummary, relativeTime, sceneDisplayName } from '../home-utils';
 import { HomeMenu, HomeMenuItem } from '../project-dialogs/home-menu';
 import { ProjectThumb } from '../project-thumb';
 
@@ -33,16 +34,31 @@ export class ProjectsPage {
     { id: 'created', label: 'Created' },
   ];
 
-  readonly menuItems: HomeMenuItem[] = [
-    { id: 'editor', label: 'Open in editor', icon: 'fa-cube' },
-    { id: 'page', label: 'Project page', icon: 'fa-folder-open' },
-    { id: 'code', label: 'Code editor', icon: 'fa-code' },
-    { id: 'rename', label: 'Rename', icon: 'fa-pen', separated: true, shortcut: 'F2' },
-    { id: 'delete', label: 'Delete…', icon: 'fa-trash', danger: true, separated: true, shortcut: 'Del' },
-  ];
+  menuItems(project: ProjectResponse): HomeMenuItem[] {
+    return [
+      { id: 'editor', label: 'Open in editor', icon: 'fa-cube' },
+      { id: 'page', label: 'Project page', icon: 'fa-folder-open' },
+      { id: 'code', label: 'Code editor', icon: 'fa-code' },
+      { id: 'rename', label: 'Rename', icon: 'fa-pen', separated: true, shortcut: 'F2' },
+      isArchived(project)
+        ? { id: 'unarchive', label: 'Unarchive', icon: 'fa-box-open' }
+        : { id: 'archive', label: 'Archive', icon: 'fa-box-archive' },
+      { id: 'delete', label: 'Delete…', icon: 'fa-trash', danger: true, separated: true, shortcut: 'Del' },
+    ];
+  }
 
   readonly relativeTime = relativeTime;
   readonly lastActivity = lastActivity;
+  readonly isArchived = isArchived;
+  readonly formatBytes = formatBytes;
+
+  sceneName(fileName: string | null | undefined): string {
+    return fileName ? sceneDisplayName(fileName) : 'Last scene';
+  }
+
+  summary(project: ProjectResponse): string {
+    return projectSummary(project, formatBytes);
+  }
 
   templateIcon(id: string): string {
     return TEMPLATE_ICONS[id] ?? 'fa-cube';
@@ -52,9 +68,9 @@ export class ProjectsPage {
     this.home.loadTemplates();
   }
 
-  activity(item: ProjectItem): string {
-    if (item.recent) return `Opened ${relativeTime(item.recent.openedAt)}`;
-    return `Modified ${relativeTime(item.project.updatedAt)}`;
+  activity(project: ProjectResponse): string {
+    if (project.lastOpenedAt && project.lastOpenedAt >= project.updatedAt) return `Opened ${relativeTime(project.lastOpenedAt)}`;
+    return `Modified ${relativeTime(project.updatedAt)}`;
   }
 
   open(project: ProjectResponse): void {
@@ -87,6 +103,12 @@ export class ProjectsPage {
         break;
       case 'rename':
         this.startRename(project);
+        break;
+      case 'archive':
+        this.home.setArchived(project, true);
+        break;
+      case 'unarchive':
+        this.home.setArchived(project, false);
         break;
       case 'delete':
         this.home.dialog.set({ kind: 'delete', project });

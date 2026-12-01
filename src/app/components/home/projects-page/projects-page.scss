@@ -108,6 +108,31 @@
   }
 }
 
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--editor-panel-color);
+  background: var(--editor-panel-text-input-background);
+  border: var(--editor-panel-text-input-border);
+
+  span {
+    font-weight: 600;
+    opacity: 0.8;
+  }
+
+  &.on {
+    color: #0f111a;
+    background: var(--editor-panel-H-color);
+    border-color: var(--editor-panel-H-color);
+  }
+}
+
 // ------------------------------------------------------------ continue
 
 .continue h2 {
@@ -223,8 +248,31 @@
   }
 
   .when {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
     opacity: 0.6;
     font-size: 11px;
+  }
+
+  .thumb-wrap {
+    position: relative;
+  }
+
+  .flag {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(10, 12, 20, 0.75);
+
+    &.warn {
+      color: #1a1205;
+      background: #e0b24f;
+    }
   }
 
   .actions {
@@ -357,6 +405,17 @@
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+
+  .warn-icon {
+    color: #e0b24f;
+  }
+
+  .mini-flag {
+    font-size: 10px;
+    padding: 1px 6px;
+    opacity: 0.7;
+    border: var(--editor-panel-text-input-border);
   }
 
   .desc {

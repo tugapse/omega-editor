@@ -80,9 +80,12 @@ export interface ProjectTemplate {
 export interface UpdateProjectRequest {
   name?: string;
   description?: string;
+  status?: 'active' | 'archived';
   settings?: {
     environment?: 'development' | 'staging' | 'production';
     version?: string;
+    /** A scene's asset id; null clears it. */
+    startScene?: string | null;
   };
 }
 
@@ -146,9 +149,27 @@ export interface ProjectResponse {
   settings: {
     environment: 'development' | 'staging' | 'production';
     version: string;
+    /** The scene the game starts with (asset id). */
+    startScene?: string | null;
   };
   createdAt: string; // ISO-8601
+  /** Moves when the project or any of its files changes. */
   updatedAt: string; // ISO-8601
+  /** When the owner last opened a scene of it in the editor. */
+  lastOpenedAt?: string | null;
+  lastSceneId?: string | null;
+  /** That scene's file name ("Level 1.scene"); null when it is in the trash or gone. */
+  lastSceneName?: string | null;
+  stats?: ProjectStats;
+}
+
+/** Counted without the trash. */
+export interface ProjectStats {
+  sceneCount: number;
+  assetCount: number;
+  sizeBytes: number;
+  /** The project lists files but its folder is gone from the server. */
+  missingFiles: boolean;
 }
 
 /**
