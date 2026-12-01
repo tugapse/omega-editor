@@ -1,6 +1,7 @@
 import {
   BoundingBox,
   Camera,
+  CameraType,
   CanvasViewport,
   Color,
   ColorMaterial,
@@ -292,18 +293,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._gl.lineWidth(3);
     this._gl.clear(this._gl.DEPTH_BUFFER_BIT);
 
-    if (this.transformSpace === TransformSpace.World) {
-      mat4.fromTranslation(
-        this._gizmoTransform,
-        this.selectedEntity.transform.worldPosition,
-      );
-    } else {
-      mat4.fromRotationTranslation(
-        this._gizmoTransform,
-        this.selectedEntity.transform.worldRotationQuat,
-        this.selectedEntity.transform.worldPosition,
-      );
-    }
+    this.updateGizmoTransform();
 
     switch (this.gizmoMode) {
       case 'translate':
@@ -719,18 +709,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       this._gl.clear(this._gl.COLOR_BUFFER_BIT | this._gl.DEPTH_BUFFER_BIT);
 
       this.pickingShader.use();
-      if (this.transformSpace === TransformSpace.World) {
-        mat4.fromTranslation(
-          this._gizmoTransform,
-          this.selectedEntity.transform.worldPosition,
-        );
-      } else {
-        mat4.fromRotationTranslation(
-          this._gizmoTransform,
-          this.selectedEntity.transform.worldRotationQuat,
-          this.selectedEntity.transform.worldPosition,
-        );
-      }
+      this.updateGizmoTransform();
 
       this.drawPickingGizmo(this._gizmoTransform);
       this.endPass();
@@ -1436,6 +1415,22 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   }
   protected override setCameraMatrices(): void {}
 
+  /**
+   * Where the gizmo is drawn (and picked): at the entity, turned with it in
+   * local space, and scaled so it keeps the same size on screen whatever the
+   * distance or the entity's scale, so far entities can be moved too.
+   */
+  private updateGizmoTransform(): void {
+    const t = this.selectedEntity.transform;
+    if (this.transformSpace === TransformSpace.World) {
+      mat4.fromTranslation(this._gizmoTransform, t.worldPosition);
+    } else {
+      mat4.fromRotationTranslation(this._gizmoTransform, t.worldRotationQuat, t.worldPosition);
+    }
+    const k = gizmoScreenScale(Camera.mainCamera, t.worldPosition, CanvasViewport.rendererHeight);
+    mat4.scale(this._gizmoTransform, this._gizmoTransform, [k, k, k]);
+  }
+
   setMatrices(
     transform: Transform,
     modelMatrix?: mat4,
@@ -1510,3 +1505,26 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
   }
 }
+
+/** How tall the gizmo's arms are on screen, in renderer pixels. */
+export const GIZMO_SCREEN_PIXELS = 90;
+
+/**
+ * The scale that makes a 1-unit gizmo at `position` GIZMO_SCREEN_PIXELS tall
+ * on a viewport `viewportHeight` pixels high (1 without a camera).
+ */
+export function gizmoScreenScale(camera: Camera | null | undefined, position: ArrayLike<number>, viewportHeight: number): number {
+  if (!camera || viewportHeight <= 0) return 1;
+  let worldHeight: number;
+  if (camera.cameraType === CameraType.ORTHOGRAPHIC) {
+    worldHeight = camera.orthoSize * 2;
+  } else {
+    const eye = camera.transform.worldPosition;
+    const f = camera.transform.forward;
+    // The depth along the view (not the straight distance), as the projection uses.
+    const depth = (position[0] - eye[0]) * f[0] + (position[1] - eye[1]) * f[1] + (position[2] - eye[2]) * f[2];
+    worldHeight = 2 * Math.max(depth, camera.nearPlane) * Math.tan((camera.fieldOfView * Math.PI) / 360);
+  }
+  return Math.max((worldHeight / viewportHeight) * GIZMO_SCREEN_PIXELS, 1e-4);
+}
+
