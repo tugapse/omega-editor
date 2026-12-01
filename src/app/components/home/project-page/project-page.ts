@@ -72,6 +72,8 @@ export class ProjectPage {
     return [
       { id: 'rename', label: 'Rename', icon: 'fa-pen', shortcut: 'F2' },
       { id: 'description', label: 'Edit description', icon: 'fa-align-left' },
+      { id: 'duplicate', label: 'Duplicate', icon: 'fa-clone', separated: true },
+      { id: 'export', label: 'Export (.zip)', icon: 'fa-file-zipper' },
       this.archived()
         ? { id: 'unarchive', label: 'Unarchive', icon: 'fa-box-open', separated: true }
         : { id: 'archive', label: 'Archive', icon: 'fa-box-archive', separated: true },
@@ -182,6 +184,12 @@ export class ProjectPage {
     else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) this.commitDescription();
   }
 
+  /** The copy opens, so it can be renamed right away. */
+  private async duplicateProject(): Promise<void> {
+    const copy = await this.home.duplicate(this.project());
+    if (copy) this.home.openProjectPage(copy);
+  }
+
   // ------------------------------------------------------------ menus
 
   openProjectMenu(event: MouseEvent): void {
@@ -203,6 +211,8 @@ export class ProjectPage {
     if (m.kind === 'project') {
       if (id === 'rename') this.startEditName();
       else if (id === 'description') this.startEditDescription();
+      else if (id === 'duplicate') this.duplicateProject();
+      else if (id === 'export') this.home.exportZip(this.project());
       else if (id === 'archive') this.home.setArchived(this.project(), true);
       else if (id === 'unarchive') this.home.setArchived(this.project(), false);
       else if (id === 'delete') this.home.dialog.set({ kind: 'delete', project: this.project() });

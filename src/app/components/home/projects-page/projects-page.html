@@ -1,4 +1,7 @@
-<div class="page">
+<div class="page" (dragenter)="onDragEnter($event)" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
+  @if (dropping()) {
+    <div class="drop-overlay"><i class="fa-solid fa-file-zipper"></i> Drop an exported project (.zip) to import it</div>
+  }
   <header class="toolbar">
     <h1>
       {{ home.showArchived() ? 'All projects' : 'Projects' }}
@@ -28,6 +31,8 @@
         <button type="button" [class.on]="home.view() === 'list'" (click)="home.setView('list')" title="List"><i class="fa-solid fa-list"></i></button>
       </div>
     }
+    <button type="button" class="btn secondary" (click)="importInput.click()" title="Import a project exported as .zip"><i class="fa-solid fa-file-import"></i> Import</button>
+    <input #importInput type="file" accept=".zip,application/zip" hidden (change)="onImportPicked($event)" />
     <button type="button" class="btn primary" (click)="newProject()"><i class="fa-solid fa-plus"></i> New project</button>
   </header>
 

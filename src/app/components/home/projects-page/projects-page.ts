@@ -39,6 +39,8 @@ export class ProjectsPage {
       { id: 'page', label: 'Project page', icon: 'fa-folder-open' },
       { id: 'code', label: 'Code editor', icon: 'fa-code' },
       { id: 'rename', label: 'Rename', icon: 'fa-pen', separated: true, shortcut: 'F2' },
+      { id: 'duplicate', label: 'Duplicate', icon: 'fa-clone' },
+      { id: 'export', label: 'Export (.zip)', icon: 'fa-file-zipper' },
       isArchived(project)
         ? { id: 'unarchive', label: 'Unarchive', icon: 'fa-box-open' }
         : { id: 'archive', label: 'Archive', icon: 'fa-box-archive' },
@@ -99,6 +101,12 @@ export class ProjectsPage {
       case 'rename':
         this.startRename(project);
         break;
+      case 'duplicate':
+        this.home.duplicate(project);
+        break;
+      case 'export':
+        this.home.exportZip(project);
+        break;
       case 'archive':
         this.home.setArchived(project, true);
         break;
@@ -151,6 +159,45 @@ export class ProjectsPage {
 
   cancelRename(): void {
     this.renaming.set(null);
+  }
+
+  /** A zip dragged from the desktop is imported as a project. */
+  readonly dropping = signal(false);
+  private dragDepth = 0;
+
+  onImportPicked(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) this.home.importZip(file);
+  }
+
+  onDragEnter(event: DragEvent): void {
+    if (!event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    this.dragDepth++;
+    this.dropping.set(true);
+  }
+
+  onDragOver(event: DragEvent): void {
+    if (!event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+  }
+
+  onDragLeave(): void {
+    if (--this.dragDepth <= 0) {
+      this.dragDepth = 0;
+      this.dropping.set(false);
+    }
+  }
+
+  onDrop(event: DragEvent): void {
+    if (!event.dataTransfer?.files.length) return;
+    event.preventDefault();
+    this.dragDepth = 0;
+    this.dropping.set(false);
+    this.home.importZip(event.dataTransfer.files[0]);
   }
 
   newProject(template?: string): void {
