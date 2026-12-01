@@ -33,6 +33,7 @@
 - **Linked prefab instances.** Prefabs placed in a scene stay linked: when a prefab changes (prefab mode, re-import, Apply to prefab), scenes that use it update their copies when they open, keeping what each copy changed (values, added or removed entities and behaviours). The changes are stored with the scene when it is saved.
   - Inspector, on any entity of a linked copy: **Linked · N changes** (where the copy sits does not count), **Revert** (back to the prefab, keeping where it is), **Apply to prefab** (writes the copy's changes into the prefab and updates the other copies in the scene), **Unlink**, and **Select root** from a child.
 - **The editor's camera remembers each scene's view.** Saving a scene stores where the camera is (`editorView` in the scene file, ignored by the engine), and leaving a scene or prefab remembers it in the browser even without saving; reopening it puts the camera back there (the newer of the two). A scene opened for the first time is framed: the camera looks at what it draws from the front and above (over a terrain, at the ground in its middle; big worlds from about 150 m), instead of starting at the origin.
+- **Double-click in the viewport**: on a terrain, the camera slides (without turning) until the spot clicked is in the middle of the view, keeping about its distance (8–80 m); on an entity, it frames it like F. Not while a terrain tool uses the mouse.
 - **Focus (F)**: with an entity selected, F (or a double-click on it in the scene tree) slides the camera, without turning it, until the entity's origin is in the middle of the view, as far as its size needs.
 - Dropping a prefab or model on the viewport puts it where the mouse points: on the surface of the entity or terrain under it, else on the ground in front of the camera.
 - Clicking part of a prefab copy in the viewport selects the copy's root first; clicking again picks the part.
@@ -40,6 +41,7 @@
 
 ### Fixed
 
+- Dropping an asset could land on the inside of the sky box instead of the terrain behind it: the sky is ignored when finding what the mouse points at.
 - Clicking in the viewport selected the terrain instead of what was in front of it: the picking pass now uses its own depth test, and entity ids are no longer limited to 255 objects (scenes with terrains have many more).
 - Floating the Inspector collapsed the whole editor layout.
 - Uploads ignored the folder you were in (they went to `/<Type>/name`).

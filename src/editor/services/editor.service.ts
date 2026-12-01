@@ -22,7 +22,7 @@ import { API_URL } from "src/app/api/api-url.token";
 import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
 import { vec3 } from "gl-matrix";
-import { entityRadius, focusPosition } from "../scene/camera-focus";
+import { entityRadius, focusPointDistance, focusPosition } from "../scene/camera-focus";
 import { EditorView, FRAME_DIRECTION, frameTarget, makeView, MAX_FRAME_RADIUS, sceneBounds } from "../scene/editor-view";
 
 @Injectable({ providedIn: "root" })
@@ -171,7 +171,24 @@ export class EditorService {
     const camera = this._camera;
     if (!camera || !entity) return;
     const target = vec3.clone(entity.transform.worldPosition);
-    const to = focusPosition(target, camera.transform.forward, entityRadius(this.scene, entity), camera.fieldOfView);
+    this.slideCamera(focusPosition(target, camera.transform.forward, entityRadius(this.scene, entity), camera.fieldOfView));
+  }
+
+  /**
+   * Centres a point (a spot on the terrain) without turning: the camera
+   * slides along its view direction, keeping about the distance it had
+   * (between 8 and 80 m).
+   */
+  public focusPoint(point: vec3): void {
+    const camera = this._camera;
+    if (!camera) return;
+    const distance = focusPointDistance(vec3.distance(camera.transform.worldPosition, point));
+    const forward = vec3.normalize(vec3.create(), camera.transform.forward);
+    this.slideCamera(vec3.scaleAndAdd(vec3.create(), point, forward, -distance));
+  }
+
+  private slideCamera(to: vec3): void {
+    const camera = this._camera;
     const from = vec3.clone(camera.transform.worldPosition);
     cancelAnimationFrame(this.focusFrame);
     const start = performance.now();
