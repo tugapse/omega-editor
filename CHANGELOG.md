@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- **Game view screen shapes:** Free, 16:9, 16:10, 4:3, 1:1 and 9:16 (portrait), with black bars around. The choice is remembered. A stats button shows FPS and frame times.
+- **Camera preview:** with a camera selected in the Scene view, a small picture of what it sees appears in the bottom-right corner (in the Game view's shape). The camera draws into a render texture only for that frame, so nothing about it is saved.
+
 ### Fixed
 
 - The terrain inspector remembers which biomes were open, and the chunk biome brush, when it is closed and opened again.

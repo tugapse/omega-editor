@@ -12,9 +12,18 @@
     z-index: 1;
     .spacer { flex: 1; }
   }
-  canvas {
+  .stage {
     width: 100%;
     height: calc(100% - 40px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    &.letterbox { background: #000; }
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
     display: block;
     border: none;
   }
@@ -70,6 +79,25 @@
     background: var(--editor-icon-button-selected-background);
     color: var(--editor-icon-button-selected-color);
     &:hover { filter: brightness(1.1); }
+    &:focus-visible { outline: none; box-shadow: var(--editor-focus-shadow); }
+  }
+}
+
+.aspect {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  font-size: 12px;
+  color: var(--editor-icon-button-color);
+  select {
+    font: inherit;
+    font-size: 12px;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: var(--editor-panel-text-input-background);
+    color: var(--editor-panel-text-input-color);
+    border: var(--editor-panel-text-input-border);
     &:focus-visible { outline: none; box-shadow: var(--editor-focus-shadow); }
   }
 }

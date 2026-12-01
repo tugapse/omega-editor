@@ -1,4 +1,6 @@
-<canvas #glCanvas></canvas>
+<div class="stage" #stage [class.letterbox]="letterboxed">
+  <canvas #glCanvas [style.width.px]="canvasSize?.width" [style.height.px]="canvasSize?.height"></canvas>
+</div>
 
 @if (viewMode() === "game" && gameCameraMissing()) {
   <div class="no-camera">
@@ -50,6 +52,26 @@
     title="Toggle Transform Space (4)"
     >{{ transformSpace }}</span
   >
+  }
+
+  @if (viewMode() === "game") {
+  <label class="aspect" title="The game screen's shape">
+    <i class="fa fa-tv"></i>
+    <select [value]="aspect" (change)="setAspect($any($event.target).value)" aria-label="Game screen shape">
+      @for (a of aspects; track a.id) {
+        <option [value]="a.id" [selected]="a.id === aspect">{{ a.label }}</option>
+      }
+    </select>
+  </label>
+  <app-icon
+    class="icon"
+    iconName="fa-chart-line"
+    [iconSize]="14"
+    (click)="toggleStats.emit()"
+    [isButton]="true"
+    [isSelected]="statsVisible"
+    [title]="statsVisible ? 'Hide the stats' : 'Show the stats (FPS, frame time)'"
+  ></app-icon>
   }
 
   <span class="spacer"></span>
