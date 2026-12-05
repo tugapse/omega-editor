@@ -1,0 +1,112 @@
+{
+  "component": {
+    "name": "OmegaLoggerPanelComponent",
+    "source_path": "/editor/components/problems-panel/problems-panel.ts",
+    "doc_path": "/editor/components/problems-panel/problems-panel.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary UI service for displaying and managing real-time log events within the editor interface. It subscribes to the EngineLogger to maintain a synchronized state of system messages, allowing users to view, filter, and interact with the log history. It implements lifecycle hooks to manage continuous log polling via setInterval and provides utility methods for log inspection, such as extracting summaries and stack traces."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent",
+      "label": "Class",
+      "name": "OmegaLoggerPanelComponent",
+      "signature": "class OmegaLoggerPanelComponent implements OnInit, OnDestroy"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit()"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "signature": "ngOnDestroy()"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#refreshLogs",
+      "label": "Method",
+      "name": "refreshLogs",
+      "signature": "private refreshLogs()"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#filteredLogs",
+      "label": "Getter",
+      "name": "filteredLogs",
+      "signature": "public get filteredLogs()"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#clearLogs",
+      "label": "Method",
+      "name": "clearLogs",
+      "signature": "public clearLogs()"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#toggleExpand",
+      "label": "Method",
+      "name": "toggleExpand",
+      "signature": "public toggleExpand(index: number)"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#hasStackTrace",
+      "label": "Method",
+      "name": "hasStackTrace",
+      "signature": "public hasStackTrace(message: string): boolean"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#getLogSummary",
+      "label": "Method",
+      "name": "getLogSummary",
+      "signature": "public getLogSummary(message: string): string"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#getStackTrace",
+      "label": "Method",
+      "name": "getStackTrace",
+      "signature": "public getStackTrace(message: string): string"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#logs",
+      "label": "Variable",
+      "name": "logs",
+      "signature": "public logs: LogEntry[] = []"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#selectedLevel",
+      "label": "Variable",
+      "name": "selectedLevel",
+      "signature": "public selectedLevel: string = \"all\""
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#expandedIndices",
+      "label": "Variable",
+      "name": "expandedIndices",
+      "signature": "public expandedIndices = new Set<number>()"
+    },
+    {
+      "id": "/editor/components/problems-panel/problems-panel.ts#pollInterval",
+      "label": "Variable",
+      "name": "pollInterval",
+      "signature": "private pollInterval: any"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/problems-panel/problems-panel.ts",
+      "target": "/engine/logger.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common"
+    ],
+    "has_side_effects": true
+  }
+}

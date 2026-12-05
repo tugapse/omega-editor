@@ -1,0 +1,232 @@
+{
+  "source_path": "/editor/components/top-bar/top-bar.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar",
+      "label": "Class",
+      "name": "TopBar",
+      "parent": "",
+      "signature": "export class TopBar implements OnInit",
+      "description": "Component that manages the editor's top-level controls and state presentation. It aggregates high-level controls for scene playback, view navigation, and user session management.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.user",
+      "label": "Property",
+      "name": "TopBar.user",
+      "parent": "TopBar",
+      "signature": "public user: UserResponse | undefined;",
+      "description": "Holds the data of the currently logged-in user, which is populated upon initialization if the user is authenticated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.constructor",
+      "label": "Constructor",
+      "name": "TopBar.constructor",
+      "parent": "TopBar",
+      "signature": "constructor(private editorService: EditorService, public editorState: EditorStateService, private authService: AuthService, private userService: UserService, private sceneTreeService: SceneTreeService, private router: Router)",
+      "description": "Initializes the TopBar component by injecting necessary services for state management, authentication, and routing.",
+      "params": {
+        "editorService": "Service responsible for scene manipulation",
+        "editorState": "Service managing the current editor view state",
+        "authService": "Service handling user authentication status",
+        "userService": "Service for retrieving user details",
+        "sceneTreeService": "Service managing the scene tree and entity selection",
+        "router": "Angular Router for navigation"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.ngOnInit",
+      "label": "Method",
+      "name": "TopBar.ngOnInit",
+      "parent": "TopBar",
+      "signature": "ngOnInit(): void",
+      "description": "Executes upon component initialization. It checks the authentication status and, if logged in, fetches the current user's details using UserService.getMe().",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "initiates network call via UserService.getMe() if logged in",
+      "calls": [
+        "UserService.getMe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.showAssets",
+      "label": "Method",
+      "name": "TopBar.showAssets",
+      "parent": "TopBar",
+      "signature": "showAssets()",
+      "description": "Sets the central editor view to the 'assets' panel by calling EditorStateService.setCentralView('assets').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorStateService.setCentralView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.isAssetsActive",
+      "label": "Method",
+      "name": "TopBar.isAssetsActive",
+      "parent": "TopBar",
+      "signature": "isAssetsActive(): boolean",
+      "description": "Checks the current state managed by EditorStateService to determine if the central editor view is set to 'assets'.",
+      "params": {},
+      "returns": "boolean indicating if the assets view is active",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorStateService.centralView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.onPlay",
+      "label": "Method",
+      "name": "TopBar.onPlay",
+      "parent": "TopBar",
+      "signature": "onPlay()",
+      "description": "Requests the EditorService to begin playing the currently active scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.requestScenePlay"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.onPause",
+      "label": "Method",
+      "name": "TopBar.onPause",
+      "parent": "TopBar",
+      "signature": "onPause()",
+      "description": "Requests the EditorService to pause the currently active scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.requestScenePause"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.onStop",
+      "label": "Method",
+      "name": "TopBar.onStop",
+      "parent": "TopBar",
+      "signature": "onStop()",
+      "description": "Requests the EditorService to halt the playback of the current scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.requestSceneStop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.onCodeEditor",
+      "label": "Method",
+      "name": "TopBar.onCodeEditor",
+      "parent": "TopBar",
+      "signature": "onCodeEditor()",
+      "description": "Sets the central editor view to the 'code' panel by calling EditorStateService.setCentralView('code').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorStateService.setCentralView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.isLoggedIn",
+      "label": "Method",
+      "name": "TopBar.isLoggedIn",
+      "parent": "TopBar",
+      "signature": "isLoggedIn(): boolean",
+      "description": "Checks the authentication status by calling AuthService.isLoggedIn() to determine if a user is currently authenticated.",
+      "params": {},
+      "returns": "boolean indicating login status",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AuthService.isLoggedIn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.onLogout",
+      "label": "Method",
+      "name": "TopBar.onLogout",
+      "parent": "TopBar",
+      "signature": "onLogout()",
+      "description": "Executes the logout sequence by calling AuthService.logout(). Upon successful completion, it clears the user property and navigates the router to the '/login' route.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates TopBar.user, triggers navigation via Router",
+      "calls": [
+        "AuthService.logout",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.inspectCamera",
+      "label": "Method",
+      "name": "TopBar.inspectCamera",
+      "parent": "TopBar",
+      "signature": "inspectCamera()",
+      "description": "Emits an event via SceneTreeService to select the editor's current camera entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTreeService.onEntitySelected.emit",
+        "EditorService.camera"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/top-bar/top-bar.ts#TopBar.goHome",
+      "label": "Method",
+      "name": "TopBar.goHome",
+      "parent": "TopBar",
+      "signature": "goHome()",
+      "description": "Navigates the application router to the designated home route ('/home').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "triggers navigation via Router",
+      "calls": [
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

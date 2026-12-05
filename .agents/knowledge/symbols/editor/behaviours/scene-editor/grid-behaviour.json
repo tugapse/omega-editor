@@ -1,0 +1,152 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/grid-behaviour.ts",
+  "symbols": [
+    {
+      "id": "src/editor/behaviours/scene-editor/grid-behaviour.ts#EditorGridBehaviour",
+      "label": "Class",
+      "name": "EditorGridBehaviour",
+      "parent": "",
+      "signature": "export class EditorGridBehaviour extends RendererBehaviour {",
+      "description": "Manages the creation and rendering of the editor grid overlay within the scene editor environment. It initializes shaders and meshes upon construction, setting itself to render in the POST_SCENE layer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes shaders, sets rendering properties, and sets the WebGL line width.",
+      "calls": [
+        "RendererBehaviour.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/grid-behaviour.ts#EditorGridBehaviour.gridColor",
+      "label": "Property",
+      "name": "EditorGridBehaviour.gridColor",
+      "parent": "EditorGridBehaviour",
+      "signature": "public gridColor: Color = new Color(0.31, 0.31, 0.48);",
+      "description": "Stores the color used for rendering the grid lines, initialized to a specific dark blue/gray color.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/grid-behaviour.ts#EditorGridBehaviour.gridLineWidt",
+      "label": "Property",
+      "name": "EditorGridBehaviour.gridLineWidt",
+      "parent": "EditorGridBehaviour",
+      "signature": "public gridLineWidt = 1.0;",
+      "description": "Defines the width of the grid lines to be drawn.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/grid-behaviour.ts#EditorGridBehaviour.constructor",
+      "label": "Constructor",
+      "name": "EditorGridBehaviour.constructor",
+      "parent": "EditorGridBehaviour",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Constructs the grid behaviour by initializing the base renderer behaviour, setting up the shader, and configuring rendering properties.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for drawing operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the shader, sets the render layer to POST_SCENE, and sets the WebGL line width to 10.0.",
+      "calls": [
+        "ColorMaterial.constructor",
+        "Shader.constructor",
+        "Shader.initialize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/grid-behaviour.ts#EditorGridBehaviour.createMesh",
+      "label": "Method",
+      "name": "EditorGridBehaviour.createMesh",
+      "parent": "EditorGridBehaviour",
+      "signature": "protected createMesh()",
+      "description": "Creates and initializes the internal Mesh object used by the behaviour for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates a new Mesh instance and assigns an empty MeshData array to it.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/grid-behaviour.ts#EditorGridBehaviour.createGridVertices",
+      "label": "Method",
+      "name": "EditorGridBehaviour.createGridVertices",
+      "parent": "EditorGridBehaviour",
+      "signature": "protected createGridVertices()",
+      "description": "Generates an array of 3D vertex coordinates for the grid, although it currently returns an empty array.",
+      "params": {},
+      "returns": "an array of vec3 coordinates",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/grid-behaviour.ts#EditorGridBehaviour.draw",
+      "label": "Method",
+      "name": "EditorGridBehaviour.draw",
+      "parent": "EditorGridBehaviour",
+      "signature": "override draw(): void",
+      "description": "Executes the drawing logic for the grid. It first checks if the shader is ready and if the behaviour is active; if not, it returns early. It ensures initialization has occurred before drawing the horizontal and vertical lines.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Uses the WebGL context to draw lines via the shader, and updates the shader's color.",
+      "calls": [
+        "EditorGridBehaviour.drawHorizontalLines",
+        "EditorGridBehaviour.drawVerticalLines",
+        "Shader.use",
+        "Shader.release"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/grid-behaviour.ts#EditorGridBehaviour.drawVerticalLines",
+      "label": "Method",
+      "name": "EditorGridBehaviour.drawVerticalLines",
+      "parent": "EditorGridBehaviour",
+      "signature": "protected drawVerticalLines(count: number = 10)",
+      "description": "Iterates from -count to +count to draw vertical lines across the rendering space. For each iteration, it calculates the start and end 3D points and calls drawLine.",
+      "params": {
+        "count": "The number of vertical lines to draw, defaults to 10"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls the internal drawLine method for each line segment.",
+      "calls": [
+        "EditorGridBehaviour.drawLine"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/grid-behaviour.ts#EditorGridBehaviour.drawHorizontalLines",
+      "label": "Method",
+      "name": "EditorGridBehaviour.drawHorizontalLines",
+      "parent": "EditorGridBehaviour",
+      "signature": "protected drawHorizontalLines(count: number = 10)",
+      "description": "Iterates from -count to +count to draw horizontal lines across the rendering space. For each iteration, it calculates the start and end 3D points and calls drawLine.",
+      "params": {
+        "count": "The number of horizontal lines to draw, defaults to 10"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls the internal drawLine method for each line segment.",
+      "calls": [
+        "EditorGridBehaviour.drawLine"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "component": {
+    "name": "MaterialInspector",
+    "source_path": "/editor/inspectors/material-inspector/material-inspector.ts",
+    "doc_path": "/editor/inspectors/material-inspector/material-inspector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "MaterialInspector is a specialized Angular component designed to provide an interactive UI for inspecting and modifying ColorMaterial instances within the editor. It manages material properties, including texture assignments, by integrating sub-components like TextureInspector and InpectorTogglePanel. Its core logic involves loading properties from the bound material, handling texture resource acquisition via Resources.for, and mutating the material's state upon user interaction."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#MaterialInspector",
+      "label": "Class",
+      "name": "MaterialInspector",
+      "signature": "extends ObjectInspector"
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#material",
+      "label": "Method",
+      "name": "material",
+      "signature": "set material(value: ColorMaterial)"
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#textureKeys",
+      "label": "Variable",
+      "name": "textureKeys",
+      "signature": "textureKeys: string[] = []"
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#textureOf",
+      "label": "Method",
+      "name": "textureOf",
+      "signature": "textureOf(key: string): Texture | null"
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#held",
+      "label": "Variable",
+      "name": "held",
+      "signature": "private static held = new WeakMap<object, Map<string, ResourceHandle<Texture>>>()"
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#onTextureSelected",
+      "label": "Method",
+      "name": "onTextureSelected",
+      "signature": "async onTextureSelected(key: string, choice: TextureChoice | null)"
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#onDefaultChanged",
+      "label": "Method",
+      "name": "onDefaultChanged",
+      "signature": "onDefaultChanged(item: ITargetProperty, value: string | number | boolean | NumberRange | Color)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/material-inspector/material-inspector.ts",
+      "target": "/editor/inspectors/material-inspector/material-inspector.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/material-inspector/material-inspector.ts",
+      "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/material-inspector/material-inspector.ts",
+      "target": "/editor/scene/texture-refs.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

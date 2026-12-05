@@ -1,0 +1,329 @@
+{
+  "source_path": "/editor/scene/terrain-factory.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#LoadedHeightmap",
+      "label": "Interface",
+      "name": "LoadedHeightmap",
+      "parent": "",
+      "signature": "export interface LoadedHeightmap { map: Heightmap; bits: 8 | 16; fileName: string; }",
+      "description": "Defines the structure for a heightmap loaded from a file, including the map data, bit depth, and original file name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#HeightmapTerrainOptions",
+      "label": "Interface",
+      "name": "HeightmapTerrainOptions",
+      "parent": "",
+      "signature": "export interface HeightmapTerrainOptions { width: number; minHeight: number; maxHeight: number; smooth: boolean; }",
+      "description": "Specifies parameters required to convert a heightmap into a terrain, including dimensions and height scaling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#HeightmapTerrainPlan",
+      "label": "Interface",
+      "name": "HeightmapTerrainPlan",
+      "parent": "",
+      "signature": "export interface HeightmapTerrainPlan { settings: TerrainSettings; chunksX: number; chunksZ: number; }",
+      "description": "Contains the resulting configuration plan for a heightmap terrain, detailing settings and chunk counts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#MAX_HEIGHTMAP_CHUNKS",
+      "label": "Constant",
+      "name": "MAX_HEIGHTMAP_CHUNKS",
+      "parent": "",
+      "signature": "export const MAX_HEIGHTMAP_CHUNKS = 64;",
+      "description": "The maximum number of chunks allowed for a heightmap terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#defaultHeightmapOptions",
+      "label": "Function",
+      "name": "defaultHeightmapOptions",
+      "parent": "",
+      "signature": "export function defaultHeightmapOptions(loaded: LoadedHeightmap): HeightmapTerrainOptions",
+      "description": "Calculates default terrain options based on a loaded heightmap, ensuring the width is at least 16 pixels if the map is larger.",
+      "params": {
+        "loaded": "The loaded heightmap data structure"
+      },
+      "returns": "HeightmapTerrainOptions object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#planHeightmapTerrain",
+      "label": "Function",
+      "name": "planHeightmapTerrain",
+      "parent": "",
+      "signature": "export function planHeightmapTerrain(map: Heightmap, options: HeightmapTerrainOptions): HeightmapTerrainPlan",
+      "description": "Determines the optimal chunk resolution (chunksX, chunksZ) for a heightmap by calculating aspect ratio and ensuring the total chunk count does not exceed MAX_HEIGHTMAP_CHUNKS.",
+      "params": {
+        "map": "The heightmap data",
+        "options": "The terrain conversion parameters"
+      },
+      "returns": "HeightmapTerrainPlan object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#heightmapGrid",
+      "label": "Function",
+      "name": "heightmapGrid",
+      "parent": "",
+      "signature": "export function heightmapGrid(loaded: LoadedHeightmap, options: HeightmapTerrainOptions): TerrainGrid",
+      "description": "Creates a TerrainGrid instance by applying the heightmap data to the grid structure and then widens the height range to allow for editing modifications.",
+      "params": {
+        "loaded": "The loaded heightmap data structure",
+        "options": "The terrain conversion parameters"
+      },
+      "returns": "TerrainGrid instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "planHeightmapTerrain",
+        "TerrainGrid.add",
+        "importHeightmap",
+        "smoothHeightmap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#NewTerrainOptions",
+      "label": "Interface",
+      "name": "NewTerrainOptions",
+      "parent": "",
+      "signature": "export interface NewTerrainOptions { chunkSize: number; resolution: number; chunksX: number; chunksZ: number; }",
+      "description": "Defines parameters for creating a procedurally flat terrain, including chunk size, resolution, and chunk counts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#NEW_TERRAIN_DEFAULT",
+      "label": "Constant",
+      "name": "NEW_TERRAIN_DEFAULT",
+      "parent": "",
+      "signature": "export const NEW_TERRAIN_DEFAULT: NewTerrainOptions = { chunkSize: 128, resolution: 128, chunksX: 2, chunksZ: 2 };",
+      "description": "Default configuration object for creating a new, flat terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#NEW_TERRAIN_CHUNK_SIZES",
+      "label": "Constant",
+      "name": "NEW_TERRAIN_CHUNK_SIZES",
+      "parent": "",
+      "signature": "export const NEW_TERRAIN_CHUNK_SIZES = [32, 64, 128, 256, 512];",
+      "description": "Array of supported chunk sizes for new terrain generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#NEW_TERRAIN_RESOLUTIONS",
+      "label": "Constant",
+      "name": "NEW_TERRAIN_RESOLUTIONS",
+      "parent": "",
+      "signature": "export const NEW_TERRAIN_RESOLUTIONS = [32, 64, 128, 256];",
+      "description": "Array of supported resolutions for new terrain generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#MAX_NEW_TERRAIN_SIDE",
+      "label": "Constant",
+      "name": "MAX_NEW_TERRAIN_SIDE",
+      "parent": "",
+      "signature": "export const MAX_NEW_TERRAIN_SIDE = 16;",
+      "description": "The maximum number of blocks allowed along one side of a new terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#MAX_NEW_TERRAIN_CHUNKS",
+      "label": "Constant",
+      "name": "MAX_NEW_TERRAIN_CHUNKS",
+      "parent": "",
+      "signature": "export const MAX_NEW_TERRAIN_CHUNKS = 128;",
+      "description": "The maximum total number of chunks allowed for a new terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#clampNewTerrain",
+      "label": "Function",
+      "name": "clampNewTerrain",
+      "parent": "",
+      "signature": "export function clampNewTerrain(o: NewTerrainOptions): NewTerrainOptions",
+      "description": "Validates and clamps input NewTerrainOptions against predefined maximum limits and ensures chunk sizes and resolutions match allowed discrete values.",
+      "params": {
+        "o": "The input terrain options"
+      },
+      "returns": "The clamped NewTerrainOptions object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#newTerrainGrid",
+      "label": "Function",
+      "name": "newTerrainGrid",
+      "parent": "",
+      "signature": "export function newTerrainGrid(options: NewTerrainOptions): TerrainGrid",
+      "description": "Constructs a TerrainGrid from a set of clamped procedural terrain options, initializing the grid structure with the specified chunk layout.",
+      "params": {
+        "options": "The procedural terrain options"
+      },
+      "returns": "TerrainGrid instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "clampNewTerrain",
+        "TerrainGrid.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#createTerrainEntity",
+      "label": "Function",
+      "name": "createTerrainEntity",
+      "parent": "",
+      "signature": "export function createTerrainEntity(gl: WebGL2RenderingContext, name: string, grid?: TerrainGrid): SceneEntity",
+      "description": "Instantiates a SceneEntity and attaches a TerrainBehaviour to it, using either a provided TerrainGrid or deriving settings from the context.",
+      "params": {
+        "gl": "The WebGL2RenderingContext",
+        "name": "The name for the entity",
+        "grid": "Optional TerrainGrid instance"
+      },
+      "returns": "SceneEntity instance",
+      "raises": [],
+      "side_effects": "interacts with the rendering context (WebGL2RenderingContext)",
+      "calls": [
+        "SceneEntity.instanciate",
+        "TerrainBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#rebuildTerrain",
+      "label": "Function",
+      "name": "rebuildTerrain",
+      "parent": "",
+      "signature": "export function rebuildTerrain(terrain: TerrainBehaviour, grid: TerrainGrid): void",
+      "description": "Replaces the existing block structure of a TerrainBehaviour with a new TerrainGrid, while preserving higher-level terrain properties like layers and painting rules.",
+      "params": {
+        "terrain": "The terrain behaviour instance",
+        "grid": "The new TerrainGrid to apply"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the TerrainBehaviour state (caves, history, grid)",
+      "calls": [
+        "TerrainGrid.all",
+        "TerrainGrid.remove",
+        "terrain.sync",
+        "terrain.history.clear",
+        "terrain.applyLod"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#loadHeightmapFile",
+      "label": "Function",
+      "name": "loadHeightmapFile",
+      "parent": "",
+      "signature": "export async function loadHeightmapFile(file: File): Promise<LoadedHeightmap>",
+      "description": "Asynchronously reads a local file, detecting if it is a 16-bit raw file or an image, and converts it into a LoadedHeightmap structure.",
+      "params": {
+        "file": "The File object provided by the caller"
+      },
+      "returns": "A promise resolving to a LoadedHeightmap object",
+      "raises": [
+        "Error when the loaded heightmap width is less than 2"
+      ],
+      "side_effects": "reads file contents from the filesystem via File object",
+      "calls": [
+        "rawToHeightmap",
+        "rgbaToHeightmap",
+        "createImageBitmap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#pickHeightmapFile",
+      "label": "Function",
+      "name": "pickHeightmapFile",
+      "parent": "",
+      "signature": "export function pickHeightmapFile(): Promise<File | null>",
+      "description": "Prompts the user via a file input dialog to select a heightmap file, resolving to the selected File object or null if the user cancels the selection.",
+      "params": {},
+      "returns": "A promise resolving to the selected File or null",
+      "raises": [],
+      "side_effects": "triggers a browser file input dialog",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/terrain-factory.ts#heightmapSources",
+      "label": "Variable",
+      "name": "heightmapSources",
+      "parent": "",
+      "signature": "export const heightmapSources = new WeakMap<TerrainBehaviour, { loaded: LoadedHeightmap; options: HeightmapTerrainOptions }>();",
+      "description": "Stores the heightmap and options associated with a TerrainBehaviour instance for inspection purposes during the session.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "maintains state across TerrainBehaviour instances",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

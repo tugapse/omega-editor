@@ -1,0 +1,84 @@
+{
+  "component": {
+    "name": "script-workspace.spec.ts",
+    "source_path": "/code-editor/script-workspace.spec.ts",
+    "doc_path": "/code-editor/script-workspace.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component functions as a comprehensive unit test suite for script asset management within the application workspace. It validates core logic related to identifying script assets, normalizing file paths, and constructing hierarchical workspace trees. The tests specifically assert the behavior of path resolution, class name derivation, and import resolution across various mock file structures."
+  },
+  "graph_nodes": [
+    {
+      "id": "/code-editor/script-workspace.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('script-workspace', () => {})"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('keeps only code under Scripts/', () => {})"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#expect",
+      "label": "Function",
+      "name": "expect",
+      "signature": "expect(isScriptAsset({ virtualPath: 'Scripts/main.ts' })).toBeTrue()"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#isScriptAsset",
+      "label": "Function",
+      "name": "isScriptAsset",
+      "signature": "isScriptAsset({ virtualPath: 'Scripts/main.ts' })"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#toScriptPath",
+      "label": "Function",
+      "name": "toScriptPath",
+      "signature": "toScriptPath('Scripts/a/b.ts')"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#normalizeScriptPath",
+      "label": "Function",
+      "name": "normalizeScriptPath",
+      "signature": "normalizeScriptPath('Player')"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#buildWorkspaceTree",
+      "label": "Function",
+      "name": "buildWorkspaceTree",
+      "signature": "buildWorkspaceTree(['main.ts', 'behaviours/z.ts', 'behaviours/a.ts', 'b.ts'])"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#classNameFor",
+      "label": "Function",
+      "name": "classNameFor",
+      "signature": "classNameFor('behaviours/player-input.ts')"
+    },
+    {
+      "id": "/code-editor/script-workspace.spec.ts#resolveScript",
+      "label": "Function",
+      "name": "resolveScript",
+      "signature": "resolveScript(files, 'main.ts', './behaviours/player')"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/code-editor/script-workspace.spec.ts",
+      "target": "/code-editor/script-workspace.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/script-workspace.spec.ts",
+      "target": "/code-editor/browser-compiler.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

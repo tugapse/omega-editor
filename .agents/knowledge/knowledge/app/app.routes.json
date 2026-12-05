@@ -1,0 +1,84 @@
+{
+  "component": {
+    "name": "app.routes.ts",
+    "source_path": "/app/app.routes.ts",
+    "doc_path": "/app/app.routes.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the application's primary routing configuration using Angular's Routes structure. It maps specific URL paths, such as '/login' and '/code/:project', to their respective UI components. It enforces access control for protected routes like 'home' and 'code/:project' by utilizing the 'authGuard'. The configuration includes redirects for the root path and a wildcard route for handling 404 errors."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/app.routes.ts#routes",
+      "label": "Variable",
+      "name": "routes",
+      "signature": "export const routes: Routes = [...]"
+    },
+    {
+      "id": "/app/app.routes.ts#LoginComponent",
+      "label": "Type",
+      "name": "LoginComponent",
+      "signature": "component: LoginComponent"
+    },
+    {
+      "id": "/app/app.routes.ts#RegisterComponent",
+      "label": "Type",
+      "name": "RegisterComponent",
+      "signature": "component: RegisterComponent"
+    },
+    {
+      "id": "/app/app.routes.ts#HomeComponent",
+      "label": "Type",
+      "name": "HomeComponent",
+      "signature": "component: HomeComponent"
+    },
+    {
+      "id": "/app/app.routes.ts#NotFoundComponent",
+      "label": "Type",
+      "name": "NotFoundComponent",
+      "signature": "component: NotFoundComponent"
+    },
+    {
+      "id": "/app/app.routes.ts#CodeWorkspaceComponent",
+      "label": "Type",
+      "name": "CodeWorkspaceComponent",
+      "signature": "component: CodeWorkspaceComponent"
+    },
+    {
+      "id": "/app/app.routes.ts#Editor",
+      "label": "Type",
+      "name": "Editor",
+      "signature": "component: Editor"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/app.routes.ts",
+      "target": "/app/app.routes.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.routes.ts",
+      "target": "/guards/auth.guard.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.routes.ts",
+      "target": "/editor/editor.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.routes.ts",
+      "target": "/code-editor/editor/code-editor.component.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/router"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "component": {
+    "name": "ModelImportDialogComponent",
+    "source_path": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts",
+    "doc_path": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, ModelImportDialogComponent, serves as the presentation layer for reviewing and modifying the results of a model import process. It manages internal draft settings for imported models, allowing users to adjust parameters like scaling, collider type, and texture assignments before finalization. It consumes import reports and emits events like 'reimport' or 'place' upon user confirmation, acting as a critical interface within the asset pipeline."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent",
+      "label": "Class",
+      "name": "ModelImportDialogComponent",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#reports",
+      "label": "Input",
+      "name": "reports",
+      "signature": "input.required<ModelImportReport[]>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#images",
+      "label": "Input",
+      "name": "images",
+      "signature": "input<FileEntry[]>([])"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#busy",
+      "label": "Input",
+      "name": "busy",
+      "signature": "input<string | null>(null)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#reimport",
+      "label": "Output",
+      "name": "reimport",
+      "signature": "output<{ report: ModelImportReport; settings: PrefabImportSettings }>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#place",
+      "label": "Output",
+      "name": "place",
+      "signature": "output<ModelImportReport>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#closed",
+      "label": "Output",
+      "name": "closed",
+      "signature": "output<void>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#draft",
+      "label": "Function",
+      "name": "draft",
+      "signature": "draft(report: ModelImportReport): Draft"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#edit",
+      "label": "Function",
+      "name": "edit",
+      "signature": "edit(report: ModelImportReport, change: Partial<Draft>): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#pickTexture",
+      "label": "Function",
+      "name": "pickTexture",
+      "signature": "pickTexture(report: ModelImportReport, path: string, uri: string): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#changed",
+      "label": "Function",
+      "name": "changed",
+      "signature": "changed(report: ModelImportReport): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#textureRows",
+      "label": "Function",
+      "name": "textureRows",
+      "signature": "textureRows(report: ModelImportReport): string[]"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#submit",
+      "label": "Function",
+      "name": "submit",
+      "signature": "submit(report: ModelImportReport): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#scaleValue",
+      "label": "Function",
+      "name": "scaleValue",
+      "signature": "scaleValue(event: Event): number"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts",
+      "target": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,626 @@
+{
+  "source_path": "/code-editor/editor/code-editor.component.ts",
+  "symbols": [
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#EditorTab",
+      "label": "Type",
+      "name": "EditorTab",
+      "parent": "",
+      "signature": "export interface EditorTab { file: FileContentResult; isDirty: boolean; model: any; listener: any; }",
+      "description": "Defines the structure for an open editor tab, containing file metadata, its dirty status, the associated Monaco editor model, and a content change listener.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#ToastMessage",
+      "label": "Type",
+      "name": "ToastMessage",
+      "parent": "",
+      "signature": "export interface ToastMessage { id: number; message: string; type: \"success\" | \"error\" | \"info\"; }",
+      "description": "Defines the structure for a transient notification message displayed to the user, including its ID, message content, and type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#CodeWorkspaceComponent",
+      "label": "Class",
+      "name": "CodeWorkspaceComponent",
+      "parent": "",
+      "signature": "@Component({ selector: \"app-omega-code-workspace\", standalone: true, imports: [CommonModule, Icon], templateUrl: \"./code-editor.component.html\", changeDetection: ChangeDetectionStrategy.Eager, styleUrls: [\"./code-editor.component.scss\"]}) export class CodeWorkspaceComponent implements AfterViewInit, OnInit, OnDestroy",
+      "description": "Manages the lifecycle, state, and functionality of the integrated code editor workspace. It orchestrates interactions between editor state management, file persistence, compilation services, and UI components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with network via AssetCodeService and BrowserCompilerService; handles browser events like contextmenu and beforeunload.",
+      "calls": [
+        "AssetCodeService.loadWorkspace",
+        "MonacoService.createEditor",
+        "EditorStateService.requestedScript",
+        "EditorStateService.activeProject",
+        "LoadingService.show",
+        "LoadingService.hide",
+        "MonacoService.loadDependencies",
+        "CodeWorkspaceComponent.showToast",
+        "CodeWorkspaceComponent.loadWorkspaceTree",
+        "CodeWorkspaceComponent.loadIntelliSenseDefinitions",
+        "CodeWorkspaceComponent.refreshTree",
+        "CodeWorkspaceComponent.openScript",
+        "CodeWorkspaceComponent.createNewTab",
+        "CodeWorkspaceComponent.selectTab",
+        "CodeWorkspaceComponent.closeTab",
+        "CodeWorkspaceComponent.forceCloseTab",
+        "CodeWorkspaceComponent.closeAllTabsWithoutCheck",
+        "CodeWorkspaceComponent.disposeWorkspaceModels",
+        "CodeWorkspaceComponent.hasUnsavedChanges",
+        "CodeWorkspaceComponent.triggerGoBack",
+        "CodeWorkspaceComponent.openContextMenu",
+        "CodeWorkspaceComponent.triggerCreateFileAtRoot",
+        "CodeWorkspaceComponent.triggerCreateFileInFolder",
+        "CodeWorkspaceComponent.createScript",
+        "CodeWorkspaceComponent.triggerDeleteNode",
+        "CodeWorkspaceComponent.triggerDeleteNodeFromMenu",
+        "CodeWorkspaceComponent.saveCurrentChanges",
+        "CodeWorkspaceComponent.executeWorkspaceCompilation",
+        "CodeWorkspaceComponent.calculatePadding"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#onGlobalContextMenu",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.onGlobalContextMenu",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "@HostListener(\"contextmenu\", [\"$event\"]) onGlobalContextMenu(event: MouseEvent): void",
+      "description": "Prevents the browser's default context menu behavior when a contextmenu event is detected anywhere on the document.",
+      "params": {
+        "event": "The mouse event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default browser action",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#closeContextMenu",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.closeContextMenu",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "@HostListener(\"document:click\") closeContextMenu(): void",
+      "description": "Closes the visible context menu when any click event occurs on the document body.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the component state to hide the context menu",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#unloadNotification",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.unloadNotification",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "@HostListener(\"window:beforeunload\", [\"$event\"]) unloadNotification(event: BeforeUnloadEvent): void",
+      "description": "Intercepts the window's beforeunload event to prompt the user if there are any unsaved changes in the current workspace.",
+      "params": {
+        "event": "The beforeunload event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents the browser from unloading if unsaved changes exist",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#constructor",
+      "label": "Constructor",
+      "name": "CodeWorkspaceComponent",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "constructor() { ... }",
+      "description": "Initializes the component by setting up reactive effects. One effect monitors for a requested script to open, and another monitors for the active project to load the entire workspace tree and definitions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers loading of workspace tree and definitions when the active project changes.",
+      "calls": [
+        "EditorStateService.requestedScript",
+        "MonacoService.isEditorReady",
+        "CodeWorkspaceComponent.openRequestedScript",
+        "CodeWorkspaceComponent.cdr.detectChanges",
+        "EditorStateService.activeProject",
+        "CodeWorkspaceComponent.closeAllTabsWithoutCheck",
+        "CodeWorkspaceComponent.disposeWorkspaceModels",
+        "MonacoService.setModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#ngOnInit",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.ngOnInit",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "ngOnInit(): void { ... }",
+      "description": "Initializes the component by showing a loading indicator and checking the route parameters. If a project ID is present in the route but differs from the active project, it sets the active project in the state service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the global loading state and potentially sets the active project via EditorStateService.",
+      "calls": [
+        "LoadingService.show",
+        "this.route.snapshot.paramMap.get",
+        "EditorStateService.activeProject",
+        "EditorStateService.setActiveProject",
+        "LoadingService.hide"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#ngAfterViewInit",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.ngAfterViewInit",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "ngAfterViewInit(): void { ... }",
+      "description": "Waits for the Monaco editor dependencies to load before initializing the Monaco instance, which then triggers a save of current changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the Monaco editor instance.",
+      "calls": [
+        "MonacoService.loadDependencies",
+        "CodeWorkspaceComponent.initMonacoInstance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#showToast",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.showToast",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "private showToast(message: string, type: \"success\" | \"error\" | \"info\" = \"info\"): void",
+      "description": "Displays a transient notification message to the user. It adds the message to the toasts signal and schedules its removal after a delay based on the message type.",
+      "params": {
+        "message": "The content of the notification",
+        "type": "The type of the notification, defaulting to 'info'"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal `toasts` signal and schedules a timeout.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#initMonacoInstance",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.initMonacoInstance",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "private initMonacoInstance(): void { ... }",
+      "description": "Creates the Monaco editor instance attached to the designated container element. Upon creation, it sets up a callback to save current changes and registers listeners for errors and warnings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the Monaco editor and registers content change listeners.",
+      "calls": [
+        "MonacoService.createEditor",
+        "CodeWorkspaceComponent.saveCurrentChanges",
+        "CodeWorkspaceComponent.errorCount = errors",
+        "CodeWorkspaceComponent.warningCount = warnings",
+        "CodeWorkspaceComponent.cdr.detectChanges",
+        "CodeWorkspaceComponent.loadWorkspaceTree",
+        "CodeWorkspaceComponent.loadIntelliSenseDefinitions"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#loadIntelliSenseDefinitions",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.loadIntelliSenseDefinitions",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public async loadIntelliSenseDefinitions(): Promise<void> { ... }",
+      "description": "Loads engine typings from the code service and updates the Monaco editor's IntelliSense definitions using a specific declaration file path.",
+      "params": {},
+      "returns": "A promise that resolves when definitions are loaded or fails if an error occurs",
+      "raises": [],
+      "side_effects": "Reads engine typings from the backend service and updates the Monaco editor state.",
+      "calls": [
+        "AssetCodeService.engineTypings",
+        "MonacoService.updateIntelliSenseDefinitions"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#loadWorkspaceTree",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.loadWorkspaceTree",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public async loadWorkspaceTree(): Promise<void> { ... }",
+      "description": "Loads the entire workspace structure and all associated script contents for the current project. It creates Monaco models for each script, refreshes the visual tree, and attempts to open the entry script if no tabs are open.",
+      "params": {},
+      "returns": "A promise that resolves when the workspace is loaded or fails if an error occurs",
+      "raises": [],
+      "side_effects": "Reads scripts from the backend, creates Monaco models, and updates the component's state.",
+      "calls": [
+        "AssetCodeService.loadWorkspace",
+        "MonacoService.createOrGetModel",
+        "CodeWorkspaceComponent.refreshTree",
+        "CodeWorkspaceComponent.openRequestedScript",
+        "CodeWorkspaceComponent.showToast"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#openRequestedScript",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.openRequestedScript",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "private openRequestedScript(): boolean { ... }",
+      "description": "Checks the editor state service for a requested script. If one is found and loaded, it opens that script and clears the request flag in the state service.",
+      "params": {},
+      "returns": "True if a script was found and opened, false otherwise",
+      "raises": [],
+      "side_effects": "Clears the requested script flag in EditorStateService.",
+      "calls": [
+        "EditorStateService.requestedScript",
+        "CodeWorkspaceComponent.openScript"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#refreshTree",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.refreshTree",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "private refreshTree(): void { ... }",
+      "description": "Rebuilds the workspace tree structure by calling buildWorkspaceTree with the paths of all currently loaded scripts and updates the component's view.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Updates the component's `rootNode` state.",
+      "calls": [
+        "buildWorkspaceTree"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#handleNodeClick",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.handleNodeClick",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public handleNodeClick(node: WorkspaceNode): void { ... }",
+      "description": "Opens a script associated with a clicked workspace node if the node is not a directory and a project is active. It finds the corresponding script and calls openScript.",
+      "params": {
+        "node": "The workspace node clicked"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Opens the selected script tab.",
+      "calls": [
+        "CodeWorkspaceComponent.openScript"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#openScript",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.openScript",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "private openScript(script: ScriptFile): void { ... }",
+      "description": "Opens a specific script file. If a tab for that file already exists, it selects it; otherwise, it creates a new tab for the script.",
+      "params": {
+        "script": "The script file object to open"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Adds a new tab to the list or changes the active tab.",
+      "calls": [
+        "CodeWorkspaceComponent.selectTab",
+        "CodeWorkspaceComponent.createNewTab"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#createNewTab",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.createNewTab",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "private createNewTab(fileResult: FileContentResult): void { ... }",
+      "description": "Creates a new editor tab for the given file content. It obtains or creates a Monaco model, sets up a content change listener to mark the tab as dirty, and adds the tab to the active list.",
+      "params": {
+        "fileResult": "The result containing file path, content, and language"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the `tabs` array and registers a content change listener on the Monaco model.",
+      "calls": [
+        "MonacoService.createOrGetModel",
+        "targetModel.onDidChangeContent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#selectTab",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.selectTab",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public selectTab(tab: EditorTab): void { ... }",
+      "description": "Sets the specified tab as the active tab and updates the Monaco editor view to display its corresponding model.",
+      "params": {
+        "tab": "The tab to be made active"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Updates the component's `activeTab` state and the Monaco editor view.",
+      "calls": [
+        "MonacoService.setModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#closeTab",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.closeTab",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public closeTab(event: MouseEvent, tabToClose: EditorTab): void { ... }",
+      "description": "Handles closing a specific tab. It first prompts the user if the tab has unsaved changes; if the user confirms, it proceeds to force close the tab.",
+      "params": {
+        "event": "The mouse event object"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "May trigger a confirmation dialog and subsequently remove the tab from the active list.",
+      "calls": [
+        "CodeWorkspaceComponent.forceCloseTab"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#forceCloseTab",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.forceCloseTab",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "private forceCloseTab(tabToClose: EditorTab): void { ... }",
+      "description": "Removes a tab from the workspace. If the tab was dirty, it reverts any unsaved edits back to the original file content before disposal. It then selects the next available tab or sets the active tab to null.",
+      "params": {
+        "tabToClose": "The tab object to be removed"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Disposes the model listener, removes the tab from the internal list, and potentially changes the active tab.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#closeAllTabsWithoutCheck",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.closeAllTabsWithoutCheck",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "private closeAllTabsWithoutCheck(): void { ... }",
+      "description": "Disposes of all Monaco model listeners and clears all open tabs in the workspace, typically called when the project context is lost.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Clears the internal `tabs` array and resets the active tab.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#disposeWorkspaceModels",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.disposeWorkspaceModels",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "private disposeWorkspaceModels(): void { ... }",
+      "description": "Disposes of all Monaco models associated with the currently loaded scripts and clears the internal script list.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Releases resources held by the Monaco editor for the loaded scripts.",
+      "calls": [
+        "MonacoService.disposeModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#hasUnsavedChanges",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.hasUnsavedChanges",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public hasUnsavedChanges(): boolean { ... }",
+      "description": "Checks if any tab within the workspace has been modified and is currently marked as dirty.",
+      "params": {},
+      "returns": "True if at least one tab is dirty, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#triggerGoBack",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.triggerGoBack",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public triggerGoBack(): void { ... }",
+      "description": "Navigates the user back to the main view ('canvas') if there are no unsaved changes. If changes exist, it prompts the user for confirmation before navigating.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Navigates the router and potentially prompts the user.",
+      "calls": [
+        "CodeWorkspaceComponent.hasUnsavedChanges",
+        "EditorStateService.centralView.set",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#openContextMenu",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.openContextMenu",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public openContextMenu(event: MouseEvent, node: WorkspaceNode): void { ... }",
+      "description": "Opens the context menu at the specified mouse coordinates for a given workspace node, storing the node reference.",
+      "params": {
+        "event": "The mouse event object",
+        "node": "The workspace node that triggered the context menu"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Sets the component's context menu visibility and coordinates.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#triggerCreateFileAtRoot",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.triggerCreateFileAtRoot",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public triggerCreateFileAtRoot(): void { ... }",
+      "description": "Prompts the user for a file name and initiates the creation of a new script file at the root level of the project.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Triggers a prompt dialog.",
+      "calls": [
+        "CodeWorkspaceComponent.createScript"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#triggerCreateFileInFolder",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.triggerCreateFileInFolder",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public triggerCreateFileInFolder(): void { ... }",
+      "description": "Prompts the user for a file name and initiates the creation of a new script file within the directory context of the currently selected workspace node.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Triggers a prompt dialog.",
+      "calls": [
+        "CodeWorkspaceComponent.createScript"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#createScript",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.createScript",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "private async createScript(input: string): Promise<void> { ... }",
+      "description": "Creates a new script file based on the provided input path. It normalizes the path, checks for existence, generates template content, saves the script via the code service, updates the local script list, and opens the new tab.",
+      "params": {
+        "input": "The desired path/name for the new script"
+      },
+      "returns": "A promise that resolves when the script is created or fails if an error occurs",
+      "raises": [],
+      "side_effects": "Interacts with AssetCodeService to persist the new file and updates the component's state.",
+      "calls": [
+        "normalizeScriptPath",
+        "scriptTemplate",
+        "AssetCodeService.createScript",
+        "MonacoService.createOrGetModel",
+        "CodeWorkspaceComponent.refreshTree",
+        "CodeWorkspaceComponent.openScript",
+        "CodeWorkspaceComponent.showToast"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#triggerDeleteNode",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.triggerDeleteNode",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public async triggerDeleteNode(event: MouseEvent | null, node: WorkspaceNode): Promise<void> { ... }",
+      "description": "Handles the deletion of a selected workspace node or its contained scripts. It first identifies all affected scripts, prompts for confirmation, and then deletes each script via the code service, closing corresponding tabs and refreshing the tree.",
+      "params": {
+        "event": "Optional mouse event to prevent propagation",
+        "node": "The workspace node to be deleted"
+      },
+      "returns": "A promise that resolves when deletion is complete or fails if an error occurs",
+      "raises": [],
+      "side_effects": "Deletes files via AssetCodeService and modifies the component's state (scripts, tabs).",
+      "calls": [
+        "AssetCodeService.deleteScript",
+        "CodeWorkspaceComponent.forceCloseTab",
+        "MonacoService.disposeModel",
+        "CodeWorkspaceComponent.refreshTree",
+        "CodeWorkspaceComponent.showToast"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#triggerDeleteNodeFromMenu",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.triggerDeleteNodeFromMenu",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public triggerDeleteNodeFromMenu(): void { ... }",
+      "description": "Triggers the deletion process for the currently selected context menu node by calling triggerDeleteNode with null event.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Initiates the deletion workflow.",
+      "calls": [
+        "CodeWorkspaceComponent.triggerDeleteNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#saveCurrentChanges",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.saveCurrentChanges",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public async saveCurrentChanges(): Promise<void> { ... }",
+      "description": "Iterates over all dirty tabs, saving their current content to the backend via AssetCodeService. If saving is successful for all, it triggers a full workspace compilation.",
+      "params": {},
+      "returns": "A promise that resolves after saving and compilation are attempted",
+      "raises": [],
+      "side_effects": "Writes content to the backend via AssetCodeService and updates the component's saving state.",
+      "calls": [
+        "CodeWorkspaceComponent.codeService.saveScript",
+        "CodeWorkspaceComponent.executeWorkspaceCompilation"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#executeWorkspaceCompilation",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.executeWorkspaceCompilation",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "private async executeWorkspaceCompilation(): Promise<void> { ... }",
+      "description": "Executes the full workspace compilation process. It first checks for type errors using Monaco's TS worker; if none, it bundles all scripts using the compiler service and saves the resulting bundle. It updates the compilation status and shows toasts.",
+      "params": {},
+      "returns": "A promise that resolves when compilation is finished or fails",
+      "raises": [],
+      "side_effects": "Performs network operations (type checking, bundling, publishing) and updates the compilation status.",
+      "calls": [
+        "MonacoService.typeErrors",
+        "CodeWorkspaceComponent.compiler.bundle",
+        "AssetCodeService.publishBundle",
+        "CodeWorkspaceComponent.showToast"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/code-editor/editor/code-editor.component.ts#calculatePadding",
+      "label": "Method",
+      "name": "CodeWorkspaceComponent.calculatePadding",
+      "parent": "CodeWorkspaceComponent",
+      "signature": "public calculatePadding(path: string): number { ... }",
+      "description": "Calculates the visual padding required for a file path based on its depth within the directory structure by counting path separators.",
+      "params": {
+        "path": "The file path string"
+      },
+      "returns": "The calculated padding value in pixels",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

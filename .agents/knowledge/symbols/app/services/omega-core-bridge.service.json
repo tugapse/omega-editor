@@ -1,0 +1,117 @@
+{
+  "source_path": "/app/services/omega-core-bridge.service.ts",
+  "symbols": [
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#OmegaEngineExports",
+      "label": "Type",
+      "name": "OmegaEngineExports",
+      "parent": "",
+      "signature": "export interface OmegaEngineExports { OmegaCore?: { EngineMath?: { CalculateTransform: (x: number, y: number, scale: number) => number; Ping: () => string; }; }; [key: string]: any; }",
+      "description": "Defines the structure for the exports retrieved from the .NET WebAssembly runtime, containing potential nested objects for core engine functionality.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#OmegaCoreBridgeService",
+      "label": "Class",
+      "name": "OmegaCoreBridgeService",
+      "parent": "",
+      "signature": "export class OmegaCoreBridgeService {",
+      "description": "Service that manages the connection and interaction with the .NET WebAssembly runtime, abstracting complex initialization and communication patterns.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#OmegaCoreBridgeService.dotNetExports",
+      "label": "Property",
+      "name": "OmegaCoreBridgeService.dotNetExports",
+      "parent": "OmegaCoreBridgeService",
+      "signature": "private dotNetExports: OmegaEngineExports | null = null;",
+      "description": "Stores the exports object retrieved from the initialized .NET runtime.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#OmegaCoreBridgeService.isInitialized",
+      "label": "Property",
+      "name": "OmegaCoreBridgeService.isInitialized",
+      "parent": "OmegaCoreBridgeService",
+      "signature": "private isInitialized = false;",
+      "description": "Tracks whether the .NET runtime has been successfully initialized.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#OmegaCoreBridgeService.initializeEngine",
+      "label": "Method",
+      "name": "OmegaCoreBridgeService.initializeEngine",
+      "parent": "OmegaCoreBridgeService",
+      "signature": "async initializeEngine(): Promise<OmegaEngineExports>",
+      "description": "Asynchronously initializes the .NET runtime by loading the necessary JavaScript module and configuring it. It attempts to retrieve exports from 'omega-engine-core.dll' and falls back to 'omega-engine-core' if the first attempt fails. Returns the loaded engine exports.",
+      "params": {},
+      "returns": "the OmegaEngineExports object",
+      "raises": [
+        "Error when initialization fails"
+      ],
+      "side_effects": "Loads external assets via import('/assets/wasm/dotnet.js'), logs initialization status to console, and mutates the internal state (dotNetExports, isInitialized).",
+      "calls": [
+        "import"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#OmegaCoreBridgeService.runTestCalculation",
+      "label": "Method",
+      "name": "OmegaCoreBridgeService.runTestCalculation",
+      "parent": "OmegaCoreBridgeService",
+      "signature": "async runTestCalculation(): Promise<any>",
+      "description": "Executes a predefined test calculation by first ensuring the engine is initialized. If the necessary EngineMath exports are present, it calls CalculateTransform with fixed values (10, 20, 2) and returns the result.",
+      "params": {},
+      "returns": "the result of the calculation, or the exports object if the math exports are missing",
+      "raises": [],
+      "side_effects": "Calls initializeEngine, logs execution status to console.",
+      "calls": [
+        "OmegaCoreBridgeService.initializeEngine"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#OmegaCoreBridgeService.calculateTransform",
+      "label": "Method",
+      "name": "OmegaCoreBridgeService.calculateTransform",
+      "parent": "OmegaCoreBridgeService",
+      "signature": "async calculateTransform(x: number, y: number, scale: number): Promise<number>",
+      "description": "Publicly exposes the engine's transformation calculation functionality. It ensures the engine is initialized and then calls the engine's CalculateTransform method with the provided parameters, throwing an error if the required exports are unavailable.",
+      "params": {
+        "x": "the first coordinate value",
+        "y": "the second coordinate value",
+        "scale": "the scaling factor"
+      },
+      "returns": "the result of the transformation calculation",
+      "raises": [
+        "Error when EngineMath exports are not available"
+      ],
+      "side_effects": "Calls initializeEngine, logs execution status to console.",
+      "calls": [
+        "OmegaCoreBridgeService.initializeEngine"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

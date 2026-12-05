@@ -1,0 +1,75 @@
+{
+  "component": {
+    "name": "MovableDirective",
+    "source_path": "/editor/directives/moveable.directive.ts",
+    "doc_path": "/editor/directives/moveable.directive.json",
+    "type": "directive"
+  },
+  "vector_memory": {
+    "semantic_summary": "MovableDirective is an Angular directive designed to enable drag and resize functionality on a host HTML element. It manages complex DOM interactions by listening to mouse events across the document, applying CSS transformations for movement and dimension changes. It abstracts low-level event handling, allowing consumers to define drag and resize handles via IDs. The directive automatically creates a default resize handle if none is specified, ensuring robust interactivity."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/directives/moveable.directive.ts#MovableDirective",
+      "label": "Class",
+      "name": "MovableDirective",
+      "signature": "export class MovableDirective implements OnInit, OnDestroy"
+    },
+    {
+      "id": "/editor/directives/moveable.directive.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/editor/directives/moveable.directive.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "signature": "ngOnDestroy(): void"
+    },
+    {
+      "id": "/editor/directives/moveable.directive.ts#onMouseDown",
+      "label": "Method",
+      "name": "onMouseDown",
+      "signature": "@HostListener('mousedown', ['$event']) onMouseDown(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/directives/moveable.directive.ts#onMouseMove",
+      "label": "Method",
+      "name": "onMouseMove",
+      "signature": "@HostListener('document:mousemove', ['$event']) onMouseMove(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/directives/moveable.directive.ts#onMouseUp",
+      "label": "Method",
+      "name": "onMouseUp",
+      "signature": "@HostListener('document:mouseup') onMouseUp(): void"
+    },
+    {
+      "id": "/editor/directives/moveable.directive.ts#onContextMenu",
+      "label": "Method",
+      "name": "onContextMenu",
+      "signature": "@HostListener('contextmenu', ['$event']) onContextMenu(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/directives/moveable.directive.ts#onHoverMouseMove",
+      "label": "Method",
+      "name": "onHoverMouseMove",
+      "signature": "@HostListener('mousemove', ['$event']) onHoverMouseMove(event: MouseEvent): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/directives/moveable.directive.ts",
+      "target": "/editor/directives/moveable.directive.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

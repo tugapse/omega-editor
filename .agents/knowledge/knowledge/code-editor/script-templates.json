@@ -1,0 +1,39 @@
+{
+  "component": {
+    "name": "script-templates",
+    "source_path": "/code-editor/script-templates.ts",
+    "doc_path": "/code-editor/script-templates.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component is responsible for generating standardized, boilerplate source code strings based on predefined script types ('game', 'behaviour', 'class'). It acts as a scaffolding mechanism within the code editor subsystem, abstracting the repetitive setup logic for various script structures. The function dynamically injects a provided class name into the appropriate template structure, which relies on imports from the 'omega-game-engine' module."
+  },
+  "graph_nodes": [
+    {
+      "id": "/code-editor/script-templates.ts#ScriptTemplate",
+      "label": "Type",
+      "name": "ScriptTemplate",
+      "signature": "type ScriptTemplate = 'game' | 'behaviour' | 'class'"
+    },
+    {
+      "id": "/code-editor/script-templates.ts#scriptTemplate",
+      "label": "Function",
+      "name": "scriptTemplate",
+      "signature": "scriptTemplate(template: ScriptTemplate, className: string): string"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/code-editor/script-templates.ts",
+      "target": "/code-editor/script-templates.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

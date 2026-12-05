@@ -1,0 +1,77 @@
+{
+  "source_path": "/app/services/loading.service.ts",
+  "symbols": [
+    {
+      "id": "/app/services/loading.service.ts#LoadingService",
+      "label": "Class",
+      "name": "LoadingService",
+      "parent": "",
+      "signature": "export class LoadingService {",
+      "description": "Service that manages the global visibility and associated message of a loading indicator across the application. It provides a centralized mechanism to signal when background operations are running, allowing other parts of the application to trigger the display and dismissal of the loading screen.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/loading.service.ts#LoadingService.visible",
+      "label": "Property",
+      "name": "LoadingService.visible",
+      "parent": "LoadingService",
+      "signature": "readonly visible = signal<boolean>(false);",
+      "description": "A reactive signal that indicates whether the loading indicator is currently displayed.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/loading.service.ts#LoadingService.message",
+      "label": "Property",
+      "name": "LoadingService.message",
+      "parent": "LoadingService",
+      "signature": "readonly message = signal<string>('Loading Workspace Environment...');",
+      "description": "A reactive signal holding the descriptive text shown on the loading screen.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/loading.service.ts#LoadingService.show",
+      "label": "Method",
+      "name": "LoadingService.show",
+      "parent": "LoadingService",
+      "signature": "show(displayMessage: string = 'Loading Workspace Environment...'): void",
+      "description": "Activates the global loading screen, setting the provided or default message. It updates the internal message signal with the provided text and sets the visibility signal to true.",
+      "params": {
+        "displayMessage": "Custom text to present below the spinner, defaults to 'Loading Workspace Environment...'"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/loading.service.ts#LoadingService.hide",
+      "label": "Method",
+      "name": "LoadingService.hide",
+      "parent": "LoadingService",
+      "signature": "hide(): void",
+      "description": "Deactivates the loading screen by setting the internal visibility signal to false, which restores input accessibility.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

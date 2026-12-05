@@ -1,0 +1,180 @@
+{
+  "source_path": "/editor/components/settings-window/settings-window.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#Section",
+      "label": "Type",
+      "name": "Section",
+      "parent": "",
+      "signature": "type Section = 'viewportCamera';",
+      "description": "Defines the possible string literals that can be used to identify a settings panel section within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#NumberKey",
+      "label": "Type",
+      "name": "NumberKey",
+      "parent": "",
+      "signature": "type NumberKey = { [K in keyof ViewportCameraSettings]: ViewportCameraSettings[K] extends number ? K : never }[keyof ViewportCameraSettings];",
+      "description": "A type derived from ViewportCameraSettings keys that are guaranteed to hold numeric values, used to constrain which camera properties can be edited numerically.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#NumberField",
+      "label": "Interface",
+      "name": "NumberField",
+      "parent": "",
+      "signature": "interface NumberField { key: NumberKey; label: string; hint: string; min: number; max: number; step: number; unit?: string; }",
+      "description": "Defines the structure for a single numeric setting field, including its key, display labels, and numerical constraints (min, max, step).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#SettingsWindow",
+      "label": "Class",
+      "name": "SettingsWindow",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-settings-window', imports: [NgTemplateOutlet], templateUrl: './settings-window.html', changeDetection: ChangeDetectionStrategy.Eager, styleUrl: './settings-window.scss' }) export class SettingsWindow {",
+      "description": "Manages the state and presentation of editor settings. It controls which settings panel is visible and handles user input to update and persist configuration values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (section) and interacts with EditorSettingsService to persist changes.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#SettingsWindow.constructor",
+      "label": "Constructor",
+      "name": "SettingsWindow.constructor",
+      "parent": "SettingsWindow",
+      "signature": "constructor(private settingsService: EditorSettingsService, private windows: WindowService) {}",
+      "description": "Initializes the SettingsWindow by injecting necessary services: EditorSettingsService for state management and WindowService for UI interactions.",
+      "params": {
+        "settingsService": "The service responsible for reading and applying editor settings.",
+        "windows": "The service responsible for managing modal windows."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#SettingsWindow.openEngineQuality",
+      "label": "Method",
+      "name": "SettingsWindow.openEngineQuality",
+      "parent": "SettingsWindow",
+      "signature": "openEngineQuality(): void",
+      "description": "Opens the dedicated engine quality settings window by calling the external window opening function, passing the injected WindowService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers the opening of an external UI window via WindowService.",
+      "calls": [
+        "openEngineQualityWindow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#SettingsWindow.camera",
+      "label": "Property",
+      "name": "SettingsWindow.camera",
+      "parent": "SettingsWindow",
+      "signature": "get camera(): ViewportCameraSettings {}",
+      "description": "Returns the current state of the viewport camera settings, which is read from the EditorSettingsService.",
+      "params": {},
+      "returns": "The current ViewportCameraSettings object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorSettingsService.settings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#SettingsWindow.value",
+      "label": "Method",
+      "name": "SettingsWindow.value",
+      "parent": "SettingsWindow",
+      "signature": "value(field: NumberField): number",
+      "description": "Retrieves the current numerical value for a specified setting field by accessing the camera settings object using the field's key.",
+      "params": {
+        "field": "An object defining the numeric field to look up."
+      },
+      "returns": "The current numeric value of the specified field.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#SettingsWindow.setNumber",
+      "label": "Method",
+      "name": "SettingsWindow.setNumber",
+      "parent": "SettingsWindow",
+      "signature": "setNumber(field: NumberField, e: Event): void",
+      "description": "Updates a numerical setting based on user input from an event. It validates that the input is a finite number, clamps the value between the field's defined min and max, updates the internal camera state, and persists the change.",
+      "params": {
+        "field": "The definition of the numeric field being modified.",
+        "e": "The DOM event triggered by the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the camera settings state and calls EditorSettingsService.apply() to persist the change.",
+      "calls": [
+        "EditorSettingsService.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#SettingsWindow.setButton",
+      "label": "Method",
+      "name": "SettingsWindow.setButton",
+      "parent": "SettingsWindow",
+      "signature": "setButton(key: 'lookButton' | 'panButton', e: Event): void",
+      "description": "Updates the selection for a camera control button. It enforces mutual exclusivity: if the selected value matches the other button's current value, the other button's value is updated to match the new selection, ensuring only one button is active.",
+      "params": {
+        "key": "The key ('lookButton' or 'panButton') of the button being updated.",
+        "e": "The DOM event triggered by the selection change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the camera settings state and calls EditorSettingsService.apply() to persist the change.",
+      "calls": [
+        "EditorSettingsService.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#SettingsWindow.resetCamera",
+      "label": "Method",
+      "name": "SettingsWindow.resetCamera",
+      "parent": "SettingsWindow",
+      "signature": "resetCamera(): void",
+      "description": "Resets all viewport camera settings back to the predefined default values specified in DEFAULT_VIEWPORT_CAMERA, and then persists this reset state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the camera settings state and calls EditorSettingsService.apply() to persist the change.",
+      "calls": [
+        "EditorSettingsService.apply"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "source_path": "/editor/components/canvas/gpu-timer.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/canvas/gpu-timer.ts#GpuTimer",
+      "label": "Class",
+      "name": "GpuTimer",
+      "parent": "",
+      "signature": "export class GpuTimer {",
+      "description": "Service that manages GPU timing queries using the WebGL2 EXT_disjoint_timer_query_webgl2 extension. It is designed to measure the time spent by the GPU executing rendering commands within a frame without blocking the main thread.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/canvas/gpu-timer.ts#GpuTimer.supported",
+      "label": "Property",
+      "name": "GpuTimer.supported",
+      "parent": "GpuTimer",
+      "signature": "get supported(): boolean {",
+      "description": "Returns a boolean indicating whether the necessary GPU timer extension is available on the WebGL2 context.",
+      "params": {},
+      "returns": "true if the extension is present, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/canvas/gpu-timer.ts#GpuTimer.begin",
+      "label": "Method",
+      "name": "GpuTimer.begin",
+      "parent": "GpuTimer",
+      "signature": "begin(): void {",
+      "description": "Starts timing for the current frame's GPU work. It only proceeds if the required extension is present, no timing is currently running, and fewer than four queries are pending.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "issues a query start command to the WebGL context",
+      "calls": [
+        "this.gl.createQuery",
+        "this.gl.beginQuery"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/canvas/gpu-timer.ts#GpuTimer.end",
+      "label": "Method",
+      "name": "GpuTimer.end",
+      "parent": "GpuTimer",
+      "signature": "end(): void {",
+      "description": "Stops the current timing measurement and queues the resulting query for asynchronous retrieval. It only executes if the extension is available and a query is currently running.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "issues a query end command to the WebGL context and adds the query to the pending list",
+      "calls": [
+        "this.gl.endQuery"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/canvas/gpu-timer.ts#GpuTimer.poll",
+      "label": "Method",
+      "name": "GpuTimer.poll",
+      "parent": "GpuTimer",
+      "signature": "poll(): void {",
+      "description": "Checks all pending queries to determine if their results are available. If a result is ready, it extracts the time in nanoseconds, converts it to milliseconds, updates the running total and count, and cleans up the query object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "reads query parameters from the WebGL context and deletes query objects",
+      "calls": [
+        "this.gl.getParameter",
+        "this.gl.getQueryParameter",
+        "this.gl.deleteQuery"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/canvas/gpu-timer.ts#GpuTimer.takeAverage",
+      "label": "Method",
+      "name": "GpuTimer.takeAverage",
+      "parent": "GpuTimer",
+      "signature": "takeAverage(): number | null {",
+      "description": "Calculates the average GPU time in milliseconds based on all recorded samples since the last call. After calculation, it resets both the total time and the sample count.",
+      "params": {},
+      "returns": "the calculated average time in milliseconds, or null if no samples have been recorded",
+      "raises": [],
+      "side_effects": "mutates the internal total and count state",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

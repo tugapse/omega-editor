@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "ContextMenuComponent",
+    "source_path": "/editor/components/context-menu/context-menu.component.ts",
+    "doc_path": "/editor/components/context-menu/context-menu.component.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the rendering and lifecycle of an application context menu. It encapsulates state regarding the menu's visibility, position, and the associated file node. Its primary role is to handle user interactions, such as clicks, to either dismiss the menu or emit an event detailing the selected action to parent components for further processing."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuState",
+      "label": "Interface",
+      "name": "ContextMenuState",
+      "signature": "interface ContextMenuState { isVisible: boolean; x: number; y: number; node: FileNode | null; actions: ContextMenuAction[]; }"
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuComponent",
+      "label": "Class",
+      "name": "ContextMenuComponent",
+      "signature": "export class ContextMenuComponent { readonly state = model.required<ContextMenuState>(); }"
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#actionExecuted",
+      "label": "Output",
+      "name": "actionExecuted",
+      "signature": "@Output() actionExecuted = new EventEmitter<{ action: ContextMenuAction; node: FileNode }>();"
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#onDocumentClick",
+      "label": "Method",
+      "name": "onDocumentClick",
+      "signature": "onDocumentClick(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#onActionClick",
+      "label": "Method",
+      "name": "onActionClick",
+      "signature": "onActionClick(event: MouseEvent, action: ContextMenuAction): void"
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#close",
+      "label": "Method",
+      "name": "close",
+      "signature": "private close(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/context-menu/context-menu.component.ts",
+      "target": "/editor/components/file-explorer/file-explorer.model.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "source_path": "/app/api/services/project.service.ts",
+  "symbols": [
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService",
+      "label": "Class",
+      "name": "ProjectService",
+      "parent": "",
+      "signature": "export class ProjectService {",
+      "description": "Service that encapsulates all client-side logic for interacting with the backend API regarding projects. It abstracts HTTP requests to perform CRUD operations on project entities using HttpClient and API_URL.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the network via HttpClient for all API calls.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.createProject",
+      "label": "Method",
+      "name": "ProjectService.createProject",
+      "parent": "ProjectService",
+      "signature": "createProject(payload: CreateProjectRequest): Observable<ProjectResponse>",
+      "description": "Creates a new project by sending a POST request to the project endpoint. It serializes the provided payload and returns an observable containing the resulting project response.",
+      "params": {
+        "payload": "The data structure containing the necessary information to create a new project."
+      },
+      "returns": "An observable emitting the ProjectResponse of the newly created project.",
+      "raises": [],
+      "side_effects": "Performs a POST request to the API.",
+      "calls": [
+        "this.http.post"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.listTemplates",
+      "label": "Method",
+      "name": "ProjectService.listTemplates",
+      "parent": "ProjectService",
+      "signature": "listTemplates(): Observable<ProjectTemplate[]>",
+      "description": "Fetches a list of available project templates by making a GET request to the dedicated template endpoint. It returns an observable array of ProjectTemplate objects.",
+      "params": {},
+      "returns": "An observable emitting an array of ProjectTemplate objects.",
+      "raises": [],
+      "side_effects": "Performs a GET request to the API.",
+      "calls": [
+        "this.http.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.listProjects",
+      "label": "Method",
+      "name": "ProjectService.listProjects",
+      "parent": "ProjectService",
+      "signature": "listProjects(): Observable<ProjectResponse[]>",
+      "description": "Retrieves an array of all projects accessible to the current user by making a GET request to the main projects endpoint. It returns an observable array of ProjectResponse objects.",
+      "params": {},
+      "returns": "An observable emitting an array of ProjectResponse objects.",
+      "raises": [],
+      "side_effects": "Performs a GET request to the API.",
+      "calls": [
+        "this.http.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.getProjectById",
+      "label": "Method",
+      "name": "ProjectService.getProjectById",
+      "parent": "ProjectService",
+      "signature": "getProjectById(projectId: string): Observable<ProjectResponse>",
+      "description": "Fetches the details of a single project by using its unique identifier. It constructs a GET request targeting the specific project ID and returns the project's response object.",
+      "params": {
+        "projectId": "The unique identifier (UUID) of the project to retrieve."
+      },
+      "returns": "An observable emitting the ProjectResponse for the specified project.",
+      "raises": [],
+      "side_effects": "Performs a GET request to the API.",
+      "calls": [
+        "this.http.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.getProjectAssets",
+      "label": "Method",
+      "name": "ProjectService.getProjectAssets",
+      "parent": "ProjectService",
+      "signature": "getProjectAssets(projectId: string): Observable<ProjectAssetIndexResponse>",
+      "description": "Retrieves the asset index metadata for a specified project by making a GET request to the project's assets endpoint. It returns an observable containing the ProjectAssetIndexResponse.",
+      "params": {
+        "projectId": "The unique identifier (UUID) of the project."
+      },
+      "returns": "An observable emitting the ProjectAssetIndexResponse for the project.",
+      "raises": [],
+      "side_effects": "Performs a GET request to the API.",
+      "calls": [
+        "this.http.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.updateProject",
+      "label": "Method",
+      "name": "ProjectService.updateProject",
+      "parent": "ProjectService",
+      "signature": "updateProject(projectId: string, payload: UpdateProjectRequest): Observable<ProjectResponse>",
+      "description": "Partially updates the metadata of an existing project by sending a PATCH request. It uses the provided project ID and payload to modify the project state and returns the updated project response.",
+      "params": {
+        "projectId": "The unique identifier (UUID) of the project to update.",
+        "payload": "The data structure containing the fields to be updated on the project."
+      },
+      "returns": "An observable emitting the ProjectResponse after the update.",
+      "raises": [],
+      "side_effects": "Performs a PATCH request to the API.",
+      "calls": [
+        "this.http.patch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.duplicateProject",
+      "label": "Method",
+      "name": "ProjectService.duplicateProject",
+      "parent": "ProjectService",
+      "signature": "duplicateProject(projectId: string, name?: string): Observable<ProjectResponse>",
+      "description": "Creates a copy of an existing project by sending a POST request to the duplicate endpoint. It accepts an optional name parameter to assign to the new copy, returning the new project's response.",
+      "params": {
+        "projectId": "The unique identifier (UUID) of the project to duplicate.",
+        "name": "Optional name to assign to the duplicated project."
+      },
+      "returns": "An observable emitting the ProjectResponse of the newly created duplicate project.",
+      "raises": [],
+      "side_effects": "Performs a POST request to the API.",
+      "calls": [
+        "this.http.post"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.exportProject",
+      "label": "Method",
+      "name": "ProjectService.exportProject",
+      "parent": "ProjectService",
+      "signature": "exportProject(projectId: string): Observable<Blob>",
+      "description": "Triggers an export of the project data by making a GET request to the export endpoint. The response is configured to be received as a Blob, representing the project as a zip file.",
+      "params": {
+        "projectId": "The unique identifier (UUID) of the project to export."
+      },
+      "returns": "An observable emitting a Blob containing the exported project data.",
+      "raises": [],
+      "side_effects": "Performs a GET request to the API, resulting in a file download.",
+      "calls": [
+        "this.http.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.importProject",
+      "label": "Method",
+      "name": "ProjectService.importProject",
+      "parent": "ProjectService",
+      "signature": "importProject(file: File, name?: string): Observable<ProjectResponse>",
+      "description": "Imports a project from a local file by constructing a FormData object containing the file and an optional name. It sends this data via a multipart/form-data POST request to the import endpoint, returning the resulting project response.",
+      "params": {
+        "file": "The local File object to import.",
+        "name": "Optional name to assign to the imported project."
+      },
+      "returns": "An observable emitting the ProjectResponse of the imported project.",
+      "raises": [],
+      "side_effects": "Constructs and sends a multipart/form-data request to the API.",
+      "calls": [
+        "this.http.post"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.getTemplatePreview",
+      "label": "Method",
+      "name": "ProjectService.getTemplatePreview",
+      "parent": "ProjectService",
+      "signature": "getTemplatePreview(templateId: string): Observable<Blob>",
+      "description": "Fetches a preview image for a given project template by making a GET request to the preview endpoint. The response is configured to be received as a Blob.",
+      "params": {
+        "templateId": "The unique identifier of the project template."
+      },
+      "returns": "An observable emitting a Blob containing the template preview image.",
+      "raises": [],
+      "side_effects": "Performs a GET request to the API.",
+      "calls": [
+        "this.http.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.getThumbnail",
+      "label": "Method",
+      "name": "ProjectService.getThumbnail",
+      "parent": "ProjectService",
+      "signature": "getThumbnail(projectId: string): Observable<Blob>",
+      "description": "Fetches the thumbnail image associated with a project by making a GET request to the thumbnail endpoint. It returns an observable emitting the image as a Blob.",
+      "params": {
+        "projectId": "The unique identifier (UUID) of the project."
+      },
+      "returns": "An observable emitting a Blob containing the project thumbnail.",
+      "raises": [],
+      "side_effects": "Performs a GET request to the API.",
+      "calls": [
+        "this.http.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.markOpened",
+      "label": "Method",
+      "name": "ProjectService.markOpened",
+      "parent": "ProjectService",
+      "signature": "markOpened(projectId: string, sceneId: string): Observable<ProjectResponse>",
+      "description": "Notifies the API that a specific scene within a project has been opened by sending a POST request to the opened endpoint. It returns an observable containing the updated project response.",
+      "params": {
+        "projectId": "The unique identifier (UUID) of the project.",
+        "sceneId": "The unique identifier of the scene within the project."
+      },
+      "returns": "An observable emitting the ProjectResponse after the scene is marked as opened.",
+      "raises": [],
+      "side_effects": "Performs a POST request to the API.",
+      "calls": [
+        "this.http.post"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.deleteProject",
+      "label": "Method",
+      "name": "ProjectService.deleteProject",
+      "parent": "ProjectService",
+      "signature": "deleteProject(projectId: string): Observable<MessageResponse>",
+      "description": "Permanently deletes a project and all its associated assets by sending a DELETE request to the project endpoint. It returns an observable containing the success message from the API.",
+      "params": {
+        "projectId": "The unique identifier (UUID) of the project to delete."
+      },
+      "returns": "An observable emitting the MessageResponse confirming the deletion.",
+      "raises": [],
+      "side_effects": "Performs a DELETE request to the API.",
+      "calls": [
+        "this.http.delete"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

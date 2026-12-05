@@ -1,0 +1,88 @@
+{
+  "component": {
+    "name": "AudioService",
+    "source_path": "/editor/services/audio.service.ts",
+    "doc_path": "/editor/services/audio.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "The AudioService acts as the centralized service layer for managing the entire audio processing pipeline. It encapsulates low-level interactions with the underlying audio engine, providing high-level access to core components like the engine, cache, clock, and voice factory. Its primary role is to initialize and manage the Web Audio context and associated nodes for sound generation and playback within the application."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/audio.service.ts#AudioService",
+      "label": "Class",
+      "name": "AudioService",
+      "signature": "export class AudioService"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#clockConfig",
+      "label": "Variable",
+      "name": "clockConfig",
+      "signature": "private clockConfig: ClockConfig = { bpm: 120, ticksPerBeat: 4, lookaheadMs: 500.0, overlapMs: 100.0 }"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#engine",
+      "label": "Property",
+      "name": "engine",
+      "signature": "public readonly engine = new AudioEngine()"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#cache",
+      "label": "Property",
+      "name": "cache",
+      "signature": "public readonly cache = new AudioCache(this.engine.getContext())"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#clock",
+      "label": "Property",
+      "name": "clock",
+      "signature": "public readonly clock = new SequencerClock(this.engine.getContext(), this.clockConfig)"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#factory",
+      "label": "Property",
+      "name": "factory",
+      "signature": "public readonly factory = new VoiceFactory(this.engine.getContext(), this.cache, this.engine.getSynthBus(), this.engine.getReverbBus(), this.engine.getDelayBus())"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#init",
+      "label": "Method",
+      "name": "init",
+      "signature": "public init(): void"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#getAudioContext",
+      "label": "Method",
+      "name": "getAudioContext",
+      "signature": "public getAudioContext(): AudioContext"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#getAnalyserNode",
+      "label": "Method",
+      "name": "getAnalyserNode",
+      "signature": "public getAnalyserNode(): AnalyserNode"
+    },
+    {
+      "id": "/editor/services/audio.service.ts#getMasterGainNode",
+      "label": "Method",
+      "name": "getMasterGainNode",
+      "signature": "public getMasterGainNode(): GainNode"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/audio.service.ts",
+      "target": "/editor/services/audio.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "source_path": "/editor/components/asset-explorer/asset-placement.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#isPlaceable",
+      "label": "Function",
+      "name": "isPlaceable",
+      "parent": "",
+      "signature": "export function isPlaceable(file: Pick<FileEntry, 'name' | 'type'>): boolean",
+      "description": "Determines if a given file entry is eligible for placement in the scene. It returns true if the file type is 'prefab', if the name ends with '.prefab', or if the name corresponds to an importable model.",
+      "params": {
+        "file": "A file entry containing name and type properties"
+      },
+      "returns": "boolean indicating placement eligibility",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "isImportableModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#isPlaceableModel",
+      "label": "Constant",
+      "name": "isPlaceableModel",
+      "parent": "",
+      "signature": "export const isPlaceableModel = (name: string) => isImportableModel(name)",
+      "description": "Checks if a given asset name corresponds to an importable model. This function is marked as deprecated, suggesting models should now be placed via their prefab.",
+      "params": {
+        "name": "The name of the asset to check"
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "isImportableModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#AssetPlacementService",
+      "label": "Class",
+      "name": "AssetPlacementService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class AssetPlacementService {",
+      "description": "Service that manages the process of placing assets into the scene. It coordinates interactions between scene management, loading, and asset import pipelines.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#AssetPlacementService.place",
+      "label": "Method",
+      "name": "AssetPlacementService.place",
+      "parent": "AssetPlacementService",
+      "signature": "async place(file: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null>",
+      "description": "Places a prefab or imports and places a model's prefab. If the file is a model, it first attempts to import it into a prefab format using ModelImportService. It then calls placePrefab to instantiate and place the resulting entity.",
+      "params": {
+        "file": "The asset file entry to place",
+        "parent": "Optional transform to place the entity under",
+        "at": "Optional world coordinates for placement"
+      },
+      "returns": "A Promise resolving to the resulting SceneEntity, or null if placement fails",
+      "raises": [
+        "Error if model import fails, with a readable message"
+      ],
+      "side_effects": "Mutates the scene graph via editorService.scene; emits scene update and selection events.",
+      "calls": [
+        "ModelImportService.prefabFor",
+        "ModelImportService.importModel",
+        "AssetPlacementService.placePrefab"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#AssetPlacementService.placePrefab",
+      "label": "Method",
+      "name": "AssetPlacementService.placePrefab",
+      "parent": "AssetPlacementService",
+      "signature": "async placePrefab(prefab: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null>",
+      "description": "Instantiates and places a known prefab into the scene. It reads the prefab data, instantiates the entity using the provided GL context and scene, and positions it either relative to a parent or in front of the camera if no parent is specified.",
+      "params": {
+        "prefab": "The prefab file entry to place",
+        "parent": "Optional transform to place the entity under",
+        "at": "Optional world coordinates for placement"
+      },
+      "returns": "A Promise resolving to the instantiated SceneEntity, or null if scene or GL context is missing",
+      "raises": [],
+      "side_effects": "Mutates the scene graph via editorService.scene; emits scene update and selection events; controls loading indicator visibility.",
+      "calls": [
+        "ModelImportService.readPrefab",
+        "instantiatePrefab",
+        "AssetPlacementService.placeInFrontOfCamera",
+        "EditorService.onSceneUpdated.emit",
+        "SceneTreeService.onEntitySelected.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-placement.service.ts#AssetPlacementService.placeInFrontOfCamera",
+      "label": "Method",
+      "name": "AssetPlacementService.placeInFrontOfCamera",
+      "parent": "AssetPlacementService",
+      "signature": "private placeInFrontOfCamera(root: SceneEntity): void",
+      "description": "Positions the given scene entity on the ground (y=0) at a distance of 4 meters directly in front of the editor camera. It calculates the necessary world position based on the camera's eye position and forward vector.",
+      "params": {
+        "root": "The SceneEntity whose position needs to be set"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the transform of the provided SceneEntity.",
+      "calls": [
+        "EditorService.camera.transform.worldPosition",
+        "EditorService.camera.transform.forward"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

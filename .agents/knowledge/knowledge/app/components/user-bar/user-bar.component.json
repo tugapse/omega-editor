@@ -1,0 +1,62 @@
+{
+  "component": {
+    "name": "UserBarComponent",
+    "source_path": "/app/components/user-bar/user-bar.component.ts",
+    "doc_path": "/app/components/user-bar/user-bar.component.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary UI element for displaying user-specific data within the application's navigation bar. It is responsible for managing the user session state by checking authentication status upon initialization. It fetches the user's profile via UserService and provides a mechanism to initiate logout, navigating the user to the login route upon successful sign-out."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/user-bar/user-bar.component.ts#UserBarComponent",
+      "label": "Class",
+      "name": "UserBarComponent",
+      "signature": "class UserBarComponent implements OnInit"
+    },
+    {
+      "id": "/app/components/user-bar/user-bar.component.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/app/components/user-bar/user-bar.component.ts#isLoggedIn",
+      "label": "Method",
+      "name": "isLoggedIn",
+      "signature": "isLoggedIn(): boolean"
+    },
+    {
+      "id": "/app/components/user-bar/user-bar.component.ts#onLogout",
+      "label": "Method",
+      "name": "onLogout",
+      "signature": "onLogout(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/user-bar/user-bar.component.ts",
+      "target": "/app/components/user-bar/auth.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/user-bar/user-bar.component.ts",
+      "target": "/app/components/user-bar/user.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/user-bar/user-bar.component.ts",
+      "target": "/editor/components/theme-selector/theme-selector.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router"
+    ],
+    "has_side_effects": true
+  }
+}

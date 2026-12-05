@@ -1,0 +1,133 @@
+{
+  "source_path": "/editor/scene/game-view.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/game-view.ts#ViewMode",
+      "label": "Type",
+      "name": "ViewMode",
+      "parent": "",
+      "signature": "export type ViewMode = 'scene' | 'game';",
+      "description": "Defines the possible viewing modes for the game view, distinguishing between the editor's tool viewport and the in-game camera view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/game-view.ts#gameViewCamera",
+      "label": "Function",
+      "name": "gameViewCamera",
+      "parent": "",
+      "signature": "export function gameViewCamera(objects: readonly SceneEntity[], current: Camera | null | undefined, editorCamera: Camera, running: boolean): Camera | null",
+      "description": "Determines the appropriate camera to use for rendering based on the game's running state and the provided cameras. It returns the current camera if the game is running, the camera is active, and it is not the editor camera, otherwise it finds the main camera among the scene entities.",
+      "params": {
+        "objects": "A read-only array of SceneEntity objects in the scene.",
+        "current": "The currently active Camera instance, or null/undefined.",
+        "editorCamera": "The camera used by the editor viewport.",
+        "running": "A boolean indicating if the game simulation is currently running."
+      },
+      "returns": "The active Camera instance, or null if none is determined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Camera.findMain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/game-view.ts#makeMainCamera",
+      "label": "Function",
+      "name": "makeMainCamera",
+      "parent": "",
+      "signature": "export function makeMainCamera(objects: readonly SceneEntity[], camera: Camera): void",
+      "description": "Marks a specified Camera instance as the scene's main camera by iterating over all scene entities and setting the `isMain` property on any Camera entity to true only for the provided camera.",
+      "params": {
+        "objects": "A read-only array of SceneEntity objects in the scene.",
+        "camera": "The Camera instance to be designated as the main camera."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/game-view.ts#GAME_ASPECTS",
+      "label": "Constant",
+      "name": "GAME_ASPECTS",
+      "parent": "",
+      "signature": "export const GAME_ASPECTS = [{ id: 'free', label: 'Free', ratio: 0 }, { id: '16:9', label: '16:9', ratio: 16 / 9 }, { id: '16:10', label: '16:10', ratio: 16 / 10 }, { id: '4:3', label: '4:3', ratio: 4 / 3 }, { id: '1:1', label: '1:1', ratio: 1 }, { id: '9:16', label: '9:16 (portrait)', ratio: 9 / 16 }] as const;",
+      "description": "An array defining standard aspect ratios supported by the game view, including a 'free' mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/game-view.ts#GameAspectId",
+      "label": "Type",
+      "name": "GameAspectId",
+      "parent": "",
+      "signature": "export type GameAspectId = (typeof GAME_ASPECTS)[number]['id'];",
+      "description": "A type alias representing the ID of a supported aspect ratio defined in GAME_ASPECTS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/game-view.ts#fitAspect",
+      "label": "Function",
+      "name": "fitAspect",
+      "parent": "",
+      "signature": "export function fitAspect(width: number, height: number, ratio: number): { width: number; height: number }",
+      "description": "Calculates the dimensions of the largest bounding box for a given aspect ratio that fits within specified width and height dimensions. If the ratio is zero or dimensions are non-positive, it returns the input dimensions.",
+      "params": {
+        "width": "The total width of the viewport.",
+        "height": "The total height of the viewport.",
+        "ratio": "The aspect ratio (width / height) to fit."
+      },
+      "returns": "An object containing the calculated width and height of the fitted aspect.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/game-view.ts#readGameAspect",
+      "label": "Function",
+      "name": "readGameAspect",
+      "parent": "",
+      "signature": "export function readGameAspect(): GameAspectId",
+      "description": "Retrieves the currently saved game aspect ID from local storage using the predefined key. It returns 'free' if local storage access fails or if the retrieved value does not match any defined aspect ID.",
+      "params": {},
+      "returns": "The saved GameAspectId, defaulting to 'free'.",
+      "raises": [],
+      "side_effects": "Reads from localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/game-view.ts#storeGameAspect",
+      "label": "Function",
+      "name": "storeGameAspect",
+      "parent": "",
+      "signature": "export function storeGameAspect(id: GameAspectId): void",
+      "description": "Saves a specified GameAspectId to local storage using the predefined key. It silently ignores any write errors that occur.",
+      "params": {
+        "id": "The GameAspectId to be saved."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes to localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

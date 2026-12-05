@@ -1,0 +1,52 @@
+{
+  "source_path": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector",
+      "label": "Class",
+      "name": "VectorInspector",
+      "parent": "",
+      "signature": "export class VectorInspector {",
+      "description": "Component that manages the display and modification of a vector input, allowing users to interact with vector components via input fields or a visual gizmo. It consumes vector data via @Input() properties and emits changes through the vectorChanged @Output().",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits vectorChanged event when vector data is modified.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector.onGizmoChanged",
+      "label": "Method",
+      "name": "VectorInspector.onGizmoChanged",
+      "parent": "VectorInspector",
+      "signature": "onGizmoChanged($event: { index: number; value: any })",
+      "description": "Handles changes originating from the vector gizmo. It updates the internal vector state at the specified index with the new value and emits the updated vector data.",
+      "params": {
+        "$event": "An object containing the index and the new value from the gizmo event."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal vector state and emits vectorChanged.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector.onVectorChanged",
+      "label": "Method",
+      "name": "VectorInspector.onVectorChanged",
+      "parent": "VectorInspector",
+      "signature": "onVectorChanged(index: number, value: any)",
+      "description": "Handles changes from standard input fields. It coerces the input value to a number, rounds it to three decimal places, updates the vector state, and emits the updated vector data.",
+      "params": {
+        "index": "The index of the vector component being changed.",
+        "value": "The new value from the input field."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal vector state and emits vectorChanged.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

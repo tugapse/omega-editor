@@ -1,0 +1,402 @@
+{
+  "component": {
+    "name": "Editor",
+    "source_path": "/editor/editor.ts",
+    "doc_path": "/editor/editor.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "The Editor component acts as the primary orchestrator for the application's editor interface, managing the lifecycle of scenes and prefabs within the editor environment. It aggregates various services, handling state transitions between loading, editing, and game modes. It coordinates UI interactions, asset placement, and rendering pipelines while persisting state to local storage or APIs."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/editor.ts#Editor",
+      "label": "Class",
+      "name": "Editor",
+      "signature": ""
+    },
+    {
+      "id": "/editor/editor.ts#isLeftVisible",
+      "label": "Getter",
+      "name": "isLeftVisible",
+      "signature": "get isLeftVisible(): boolean"
+    },
+    {
+      "id": "/editor/editor.ts#isRightVisible",
+      "label": "Getter",
+      "name": "isRightVisible",
+      "signature": "get isRightVisible(): boolean"
+    },
+    {
+      "id": "/editor/editor.ts#isFooterVisible",
+      "label": "Getter",
+      "name": "isFooterVisible",
+      "signature": "get isFooterVisible(): boolean"
+    },
+    {
+      "id": "/editor/editor.ts#isInspectorFloating",
+      "label": "Getter",
+      "name": "isInspectorFloating",
+      "signature": "get isInspectorFloating(): boolean"
+    },
+    {
+      "id": "/editor/editor.ts#isEngineStatsVisible",
+      "label": "Getter",
+      "name": "isEngineStatsVisible",
+      "signature": "get isEngineStatsVisible(): boolean"
+    },
+    {
+      "id": "/editor/editor.ts#isEngineStatsVisible",
+      "label": "Setter",
+      "name": "isEngineStatsVisible",
+      "signature": "set isEngineStatsVisible(value: boolean)"
+    },
+    {
+      "id": "/editor/editor.ts#onViewportDragOver",
+      "label": "Method",
+      "name": "onViewportDragOver",
+      "signature": "onViewportDragOver(event: DragEvent): void"
+    },
+    {
+      "id": "/editor/editor.ts#onViewportDrop",
+      "label": "Method",
+      "name": "onViewportDrop",
+      "signature": "onViewportDrop(event: DragEvent): Promise<void>"
+    },
+    {
+      "id": "/editor/editor.ts#onViewportDoubleClick",
+      "label": "Method",
+      "name": "onViewportDoubleClick",
+      "signature": "onViewportDoubleClick(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/editor.ts#onBeforeUnload",
+      "label": "Method",
+      "name": "onBeforeUnload",
+      "signature": "onBeforeUnload(): void"
+    },
+    {
+      "id": "/editor/editor.ts#onGlContextCreated",
+      "label": "Method",
+      "name": "onGlContextCreated",
+      "signature": "onGlContextCreated(gl: WebGL2RenderingContext): void"
+    },
+    {
+      "id": "/editor/editor.ts#onSceneLoaded",
+      "label": "Method",
+      "name": "onSceneLoaded",
+      "signature": "onSceneLoaded(scene: Scene): void"
+    },
+    {
+      "id": "/editor/editor.ts#onScenePlay",
+      "label": "Method",
+      "name": "onScenePlay",
+      "signature": "onScenePlay(scene: Scene): Promise<void>"
+    },
+    {
+      "id": "/editor/editor.ts#onScenePause",
+      "label": "Method",
+      "name": "onScenePause",
+      "signature": "onScenePause(scene: Scene): void"
+    },
+    {
+      "id": "/editor/editor.ts#onSceneStop",
+      "label": "Method",
+      "name": "onSceneStop",
+      "signature": "onSceneStop(scene: Scene): Promise<void>"
+    },
+    {
+      "id": "/editor/editor.ts#onSceneTreeEntitySelected",
+      "label": "Method",
+      "name": "onSceneTreeEntitySelected",
+      "signature": "onSceneTreeEntitySelected(entity: SceneEntity): void"
+    },
+    {
+      "id": "/editor/editor.ts#onEditorSaveInStorage",
+      "label": "Method",
+      "name": "onEditorSaveInStorage",
+      "signature": "onEditorSaveInStorage(): void"
+    },
+    {
+      "id": "/editor/editor.ts#loadFromStorage",
+      "label": "Method",
+      "name": "loadFromStorage",
+      "signature": "loadFromStorage(): void"
+    },
+    {
+      "id": "/editor/editor.ts#clearStorage",
+      "label": "Method",
+      "name": "clearStorage",
+      "signature": "clearStorage(): void"
+    },
+    {
+      "id": "/editor/editor.ts#onFpsUpdated",
+      "label": "Method",
+      "name": "onFpsUpdated",
+      "signature": "onFpsUpdated(stats: EngineStats): void"
+    },
+    {
+      "id": "/editor/editor.ts#onFullscreenKey",
+      "label": "Method",
+      "name": "onFullscreenKey",
+      "signature": "onFullscreenKey(event: Event): void"
+    },
+    {
+      "id": "/editor/editor.ts#onFocusKey",
+      "label": "Method",
+      "name": "onFocusKey",
+      "signature": "onFocusKey(event: KeyboardEvent): void"
+    },
+    {
+      "id": "/editor/editor.ts#onKeydownHandler",
+      "label": "Method",
+      "name": "onKeydownHandler",
+      "signature": "onKeydownHandler(event: Event): void"
+    },
+    {
+      "id": "/editor/editor.ts#handleEngineReloaded",
+      "label": "Method",
+      "name": "handleEngineReloaded",
+      "signature": "handleEngineReloaded(projectId: string, sceneId: string, engine: Engine | null): void"
+    },
+    {
+      "id": "/editor/editor.ts#rememberScene",
+      "label": "Method",
+      "name": "rememberScene",
+      "signature": "rememberScene(projectId: string, sceneId: string): void"
+    },
+    {
+      "id": "/editor/editor.ts#lastScene",
+      "label": "Method",
+      "name": "lastScene",
+      "signature": "lastScene(projectId: string): string | null"
+    },
+    {
+      "id": "/editor/editor.ts#openPrefabMode",
+      "label": "Method",
+      "name": "openPrefabMode",
+      "signature": "openPrefabMode(projectId: string, prefabId: string, data: PrefabData): Promise<void>"
+    },
+    {
+      "id": "/editor/editor.ts#leavePrefabMode",
+      "label": "Method",
+      "name": "leavePrefabMode",
+      "signature": "leavePrefabMode(): void"
+    },
+    {
+      "id": "/editor/editor.ts#savePrefab",
+      "label": "Method",
+      "name": "savePrefab",
+      "signature": "savePrefab(): void"
+    },
+    {
+      "id": "/editor/editor.ts#showLoadError",
+      "label": "Method",
+      "name": "showLoadError",
+      "signature": "showLoadError(message: string): void"
+    },
+    {
+      "id": "/editor/editor.ts#goHome",
+      "label": "Method",
+      "name": "goHome",
+      "signature": "goHome(): void"
+    },
+    {
+      "id": "/editor/editor.ts#mouseRay",
+      "label": "Method",
+      "name": "mouseRay",
+      "signature": "mouseRay(event: MouseEvent): { origin: vec3; direction: vec3 } | null"
+    },
+    {
+      "id": "/editor/editor.ts#dropPointAt",
+      "label": "Method",
+      "name": "dropPointAt",
+      "signature": "dropPointAt(event: DragEvent): vec3 | undefined"
+    },
+    {
+      "id": "/editor/editor.ts#restoreView",
+      "label": "Method",
+      "name": "restoreView",
+      "signature": "restoreView(assetId: string, view: ReturnType<typeof newerView>): void"
+    },
+    {
+      "id": "/editor/editor.ts#rememberView",
+      "label": "Method",
+      "name": "rememberView",
+      "signature": "rememberView(): void"
+    },
+    {
+      "id": "/editor/editor.ts#subscribeEvents",
+      "label": "Method",
+      "name": "subscribeEvents",
+      "signature": "subscribeEvents(): void"
+    },
+    {
+      "id": "/editor/editor.ts#onCanvasResize",
+      "label": "Method",
+      "name": "onCanvasResize",
+      "signature": "onCanvasResize(size: { width: number; height: number }): void"
+    },
+    {
+      "id": "/editor/editor.ts#onRenderFrame",
+      "label": "Method",
+      "name": "onRenderFrame",
+      "signature": "onRenderFrame(): void"
+    },
+    {
+      "id": "/editor/editor.ts#onUpdateFrame",
+      "label": "Method",
+      "name": "onUpdateFrame",
+      "signature": "onUpdateFrame(ellapsed: number): void"
+    },
+    {
+      "id": "/editor/editor.ts#createEditorBehaviours",
+      "label": "Method",
+      "name": "createEditorBehaviours",
+      "signature": "createEditorBehaviours(): void"
+    },
+    {
+      "id": "/editor/editor.ts#addEditorBehaviours",
+      "label": "Method",
+      "name": "addEditorBehaviours",
+      "signature": "addEditorBehaviours(): void"
+    },
+    {
+      "id": "/editor/editor.ts#updateEditorSettings",
+      "label": "Method",
+      "name": "updateEditorSettings",
+      "signature": "updateEditorSettings(newSettings: EditorSettings): void"
+    },
+    {
+      "id": "/editor/editor.ts#saveSceneToApi",
+      "label": "Method",
+      "name": "saveSceneToApi",
+      "signature": "saveSceneToApi(): Promise<void>"
+    },
+    {
+      "id": "/editor/editor.ts#nextFramePicture",
+      "label": "Method",
+      "name": "nextFramePicture",
+      "signature": "nextFramePicture(): Promise<Blob | null>"
+    },
+    {
+      "id": "/editor/editor.ts#saveThumbnail",
+      "label": "Method",
+      "name": "saveThumbnail",
+      "signature": "saveThumbnail(projectId: string, assetId: string): Promise<void>"
+    },
+    {
+      "id": "/editor/editor.ts#showToast",
+      "label": "Method",
+      "name": "showToast",
+      "signature": "showToast(message: string): void"
+    },
+    {
+      "id": "/editor/editor.ts#inGameView",
+      "label": "Property",
+      "name": "inGameView",
+      "signature": ""
+    },
+    {
+      "id": "/editor/editor.ts#wasGameView",
+      "label": "Variable",
+      "name": "wasGameView",
+      "signature": ""
+    },
+    {
+      "id": "/editor/editor.ts#viewBeforePlay",
+      "label": "Variable",
+      "name": "viewBeforePlay",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/api/services/project.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/services/confirmation.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/services/loading.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/code-editor/editor/code-editor.component.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/engine/logger.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/api/services/project.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/services/confirmation.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/services/loading.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/code-editor/editor/code-editor.component.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/api/services/project.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/services/confirmation.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/editor.ts",
+      "target": "/app/services/loading.service.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "gl-matrix",
+      "@angular/core",
+      "@angular/router",
+      "omega-game-engine",
+      "@dimforge/rapier3d-compat"
+    ],
+    "has_side_effects": true
+  }
+}

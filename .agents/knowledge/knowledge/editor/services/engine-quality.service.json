@@ -1,0 +1,116 @@
+{
+  "component": {
+    "name": "EngineQualityService",
+    "source_path": "/editor/services/engine-quality.service.ts",
+    "doc_path": "/editor/services/engine-quality.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "EngineQualityService acts as a crucial service layer managing rendering quality synchronization between the editor's live preview state and the persistent state of a loaded game scene. It provides methods to manipulate preview settings, apply predefined quality presets, and manage scene quality snapshots for reliable state restoration. This service bridges the gap between UI-driven preview adjustments and core engine scene data integrity."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/engine-quality.service.ts#EngineQualityService",
+      "label": "Class",
+      "name": "EngineQualityService",
+      "signature": ""
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#scene",
+      "label": "Getter",
+      "name": "scene",
+      "signature": "get scene(): Scene | null"
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#preview",
+      "label": "Getter",
+      "name": "preview",
+      "signature": "get preview(): QualityOverrides"
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#setPreview",
+      "label": "Method",
+      "name": "setPreview",
+      "signature": "setPreview<K extends keyof QualityOverrides>(key: K, value: QualityOverrides[K] | undefined): void"
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#applyPreviewPreset",
+      "label": "Method",
+      "name": "applyPreviewPreset",
+      "signature": "applyPreviewPreset(q: RenderQuality): void"
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#resetPreview",
+      "label": "Method",
+      "name": "resetPreview",
+      "signature": "resetPreview(): void"
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#copyPreviewToScene",
+      "label": "Method",
+      "name": "copyPreviewToScene",
+      "signature": "copyPreviewToScene(): void"
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#readScene",
+      "label": "Method",
+      "name": "readScene",
+      "signature": "readScene(): SceneQuality | null"
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#setScene",
+      "label": "Method",
+      "name": "setScene",
+      "signature": "setScene(key: SceneQualityKey, value: number | boolean): void"
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#applyScenePreset",
+      "label": "Method",
+      "name": "applyScenePreset",
+      "signature": "applyScenePreset(q: RenderQuality): void"
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#suggestedQuality",
+      "label": "Method",
+      "name": "suggestedQuality",
+      "signature": "suggestedQuality(): RenderQuality"
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#resetScene",
+      "label": "Method",
+      "name": "resetScene",
+      "signature": "resetScene(): void"
+    },
+    {
+      "id": "/editor/services/engine-quality.service.ts#snapshot",
+      "label": "Method",
+      "name": "snapshot",
+      "signature": "private snapshot(scene: Scene): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/engine-quality.service.ts",
+      "target": "/editor/services/editor.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/services/engine-quality.service.ts",
+      "target": "/editor/services/editor.settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/services/engine-quality.service.ts",
+      "target": "/editor/quality/quality-model.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

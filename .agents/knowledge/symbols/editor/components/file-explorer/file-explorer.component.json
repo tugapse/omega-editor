@@ -1,0 +1,165 @@
+{
+  "source_path": "/editor/components/file-explorer/file-explorer.component.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#FileExplorerComponent",
+      "label": "Class",
+      "name": "FileExplorerComponent",
+      "parent": "",
+      "signature": "export class FileExplorerComponent {",
+      "description": "Component responsible for rendering the file system structure in the application interface. It manages user interactions like clicks and context menu activations, and signals when a file's content needs to be loaded by interacting with the FileSystemService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits fileContentRequested event upon file click; interacts with FileSystemService to fetch data.",
+      "calls": [
+        "FileSystemService.getFileContent",
+        "FileSystemService.navigateToDirectory"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#FileExplorerComponent.fileContentRequested",
+      "label": "Property",
+      "name": "FileExplorerComponent.fileContentRequested",
+      "parent": "FileExplorerComponent",
+      "signature": "@Output() fileContentRequested = new EventEmitter<Observable<string>>();",
+      "description": "Emits an Observable<string> when a file node is clicked, signaling the need to load its content for downstream components to handle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits an event observable.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#FileExplorerComponent.directoryListing$",
+      "label": "Property",
+      "name": "FileExplorerComponent.directoryListing$",
+      "parent": "FileExplorerComponent",
+      "signature": "public directoryListing$: Observable<FileNode[]>;",
+      "description": "Provides an observable stream containing the current list of file nodes present in the active directory.",
+      "params": {},
+      "returns": "Observable<FileNode[]>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#FileExplorerComponent.activeFile",
+      "label": "Property",
+      "name": "FileExplorerComponent.activeFile",
+      "parent": "FileExplorerComponent",
+      "signature": "public activeFile: FileNode | null = null;",
+      "description": "Holds a reference to the file node that is currently selected by the user.",
+      "params": {},
+      "returns": "FileNode | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#FileExplorerComponent.contextMenuState",
+      "label": "Property",
+      "name": "FileExplorerComponent.contextMenuState",
+      "parent": "FileExplorerComponent",
+      "signature": "public contextMenuState = signal<ContextMenuState>({",
+      "description": "Manages the state of the context menu, including its visibility, position (x, y), the target node, and the available actions.",
+      "params": {},
+      "returns": "signal<ContextMenuState>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#FileExplorerComponent.constructor",
+      "label": "Constructor",
+      "name": "FileExplorerComponent.constructor",
+      "parent": "FileExplorerComponent",
+      "signature": "constructor(private fileSystemService: FileSystemService)",
+      "description": "Initializes the component by injecting the FileSystemService and setting the directoryListing$ observable to stream data from the service.",
+      "params": {
+        "fileSystemService": "The service responsible for file system operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FileSystemService.currentDirectory$"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#FileExplorerComponent.onNodeClick",
+      "label": "Method",
+      "name": "FileExplorerComponent.onNodeClick",
+      "parent": "FileExplorerComponent",
+      "signature": "onNodeClick(node: FileNode): void",
+      "description": "Handles a click event on a file node. If the node is a file, it sets it as the active file, fetches its content via the service, and emits the resulting content observable.",
+      "params": {
+        "node": "The FileNode object that was clicked"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Sets activeFile state; emits fileContentRequested event.",
+      "calls": [
+        "FileSystemService.getFileContent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#FileExplorerComponent.onNodeDoubleClick",
+      "label": "Method",
+      "name": "FileExplorerComponent.onNodeDoubleClick",
+      "parent": "FileExplorerComponent",
+      "signature": "onNodeDoubleClick(node: FileNode): void",
+      "description": "Handles a double-click event on a node. If the node is a directory, it clears the active file and instructs the FileSystemService to navigate to that directory.",
+      "params": {
+        "node": "The FileNode object that was double-clicked"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Sets activeFile to null; triggers directory navigation via FileSystemService.",
+      "calls": [
+        "FileSystemService.navigateToDirectory"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#FileExplorerComponent.onContextMenu",
+      "label": "Method",
+      "name": "FileExplorerComponent.onContextMenu",
+      "parent": "FileExplorerComponent",
+      "signature": "onContextMenu(event: MouseEvent, node: FileNode): void",
+      "description": "Prevents the default browser context menu from appearing and updates the component's contextMenuState signal to display the menu at the provided mouse coordinates, targeting the specified node.",
+      "params": {
+        "event": "The MouseEvent object from the context menu trigger",
+        "node": "The FileNode object associated with the context menu"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Updates the contextMenuState signal.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-explorer.component.ts#FileExplorerComponent.handleContextMenuAction",
+      "label": "Method",
+      "name": "FileExplorerComponent.handleContextMenuAction",
+      "parent": "FileExplorerComponent",
+      "signature": "handleContextMenuAction(event: { action: ContextMenuAction; node: FileNode }): void",
+      "description": "Logs the action ID and the associated node when a context menu action is selected. It currently contains a placeholder comment for future implementation of actions like delete or rename.",
+      "params": {
+        "event": "An object containing the selected ContextMenuAction and the target FileNode"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Logs to console.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

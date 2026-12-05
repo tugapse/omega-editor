@@ -1,0 +1,192 @@
+{
+  "source_path": "/editor/components/problems-panel/problems-panel.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#LogEntry",
+      "label": "Type",
+      "name": "LogEntry",
+      "parent": "",
+      "signature": "interface LogEntry { level: string; message: string; timestamp: number; }",
+      "description": "Defines the structure for a single log entry, containing its severity level, the associated message content, and the time it was recorded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent",
+      "label": "Class",
+      "name": "OmegaLoggerPanelComponent",
+      "parent": "",
+      "signature": "export class OmegaLoggerPanelComponent implements OnInit, OnDestroy",
+      "description": "Manages the state and rendering of the log panel component. It subscribes to log events, polls for updates, and provides methods to filter and manipulate the displayed log entries.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (logs, expandedIndices); interacts with EngineLogger to fetch and clear logs; uses setInterval for periodic updates.",
+      "calls": [
+        "EngineLogger.getLogs",
+        "EngineLogger.clear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent.constructor",
+      "label": "Constructor",
+      "name": "OmegaLoggerPanelComponent.constructor",
+      "parent": "OmegaLoggerPanelComponent",
+      "signature": "constructor(private cdr: ChangeDetectorRef) {}",
+      "description": "Initializes the component, injecting the ChangeDetectorRef to allow manual triggering of change detection when internal state is modified.",
+      "params": {
+        "cdr": "The ChangeDetectorRef used to notify Angular of state changes."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent.ngOnInit",
+      "label": "Method",
+      "name": "OmegaLoggerPanelComponent.ngOnInit",
+      "parent": "OmegaLoggerPanelComponent",
+      "signature": "ngOnInit() {}",
+      "description": "Executes upon component initialization. It first fetches the current logs and then sets up a recurring interval to poll for new logs every 250 milliseconds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Starts a recurring timer (setInterval) that calls refreshLogs periodically.",
+      "calls": [
+        "OmegaLoggerPanelComponent.refreshLogs"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent.ngOnDestroy",
+      "label": "Method",
+      "name": "OmegaLoggerPanelComponent.ngOnDestroy",
+      "parent": "OmegaLoggerPanelComponent",
+      "signature": "ngOnDestroy() {}",
+      "description": "Cleans up resources when the component is destroyed. It specifically clears the recurring interval timer to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears the internal pollInterval timer.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent.refreshLogs",
+      "label": "Method",
+      "name": "OmegaLoggerPanelComponent.refreshLogs",
+      "parent": "OmegaLoggerPanelComponent",
+      "signature": "private refreshLogs() {}",
+      "description": "Fetches the current list of logs from the EngineLogger. If the number of logs returned is different from the component's current log count, it updates the internal logs array and marks the component for change detection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads state from EngineLogger; mutates the internal 'logs' array; triggers change detection via cdr.markForCheck().",
+      "calls": [
+        "EngineLogger.getLogs"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent.filteredLogs",
+      "label": "Property",
+      "name": "OmegaLoggerPanelComponent.filteredLogs",
+      "parent": "OmegaLoggerPanelComponent",
+      "signature": "public get filteredLogs() {}",
+      "description": "Returns the array of logs, applying a filter based on the component's current 'selectedLevel'. If 'selectedLevel' is 'all', it returns the entire log array.",
+      "params": {},
+      "returns": "an array of LogEntry objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent.clearLogs",
+      "label": "Method",
+      "name": "OmegaLoggerPanelComponent.clearLogs",
+      "parent": "OmegaLoggerPanelComponent",
+      "signature": "public clearLogs() {}",
+      "description": "Clears all stored logs by calling the EngineLogger's clear method and resets the component's internal log array and expanded indices set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls EngineLogger.clear(); resets internal state.",
+      "calls": [
+        "EngineLogger.clear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent.toggleExpand",
+      "label": "Method",
+      "name": "OmegaLoggerPanelComponent.toggleExpand",
+      "parent": "OmegaLoggerPanelComponent",
+      "signature": "public toggleExpand(index: number) {}",
+      "description": "Toggles the expanded state for a specific log entry identified by its index. If the index is already marked as expanded, it is removed; otherwise, it is added.",
+      "params": {
+        "index": "The zero-based index of the log entry to toggle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'expandedIndices' set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent.hasStackTrace",
+      "label": "Method",
+      "name": "OmegaLoggerPanelComponent.hasStackTrace",
+      "parent": "OmegaLoggerPanelComponent",
+      "signature": "public hasStackTrace(message: string): boolean",
+      "description": "Checks if the provided log message string contains a signature indicating the presence of a stack trace, specifically looking for the pattern '\\n    at '.",
+      "params": {
+        "message": "The log message string to inspect."
+      },
+      "returns": "true if the message contains a stack trace signature, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent.getLogSummary",
+      "label": "Method",
+      "name": "OmegaLoggerPanelComponent.getLogSummary",
+      "parent": "OmegaLoggerPanelComponent",
+      "signature": "public getLogSummary(message: string): string",
+      "description": "Extracts the summary portion of a log message. It finds the first occurrence of the stack trace signature ('\\n    at ') and returns the substring preceding it; otherwise, it returns the entire message.",
+      "params": {
+        "message": "The log message string from which to extract the summary."
+      },
+      "returns": "the summary string of the log message.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/problems-panel/problems-panel.ts#OmegaLoggerPanelComponent.getStackTrace",
+      "label": "Method",
+      "name": "OmegaLoggerPanelComponent.getStackTrace",
+      "parent": "OmegaLoggerPanelComponent",
+      "signature": "public getStackTrace(message: string): string",
+      "description": "Extracts the full stack trace portion from a log message. It searches for the stack trace signature ('\\n    at ') and returns everything following it; if the signature is not found, it returns an empty string.",
+      "params": {
+        "message": "The log message string from which to extract the stack trace."
+      },
+      "returns": "the full stack trace string, or an empty string if none is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

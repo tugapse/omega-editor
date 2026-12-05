@@ -1,0 +1,157 @@
+{
+  "component": {
+    "name": "Canvas",
+    "source_path": "/editor/components/canvas/canvas.ts",
+    "doc_path": "/editor/components/canvas/canvas.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary rendering surface manager for the application's graphical viewport, hosting the HTML canvas element. It initializes and drives the continuous rendering loop using requestAnimationFrame, coordinating the game engine's update and render passes. It manages state synchronization with services like EditorService and reports detailed performance metrics via FrameStatsService."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas",
+      "label": "Class",
+      "name": "Canvas",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#onGlContextCreated",
+      "label": "Output Event",
+      "name": "onGlContextCreated",
+      "signature": "new EventEmitter<WebGL2RenderingContext>()"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#stats",
+      "label": "Output Event",
+      "name": "stats",
+      "signature": "new EventEmitter<EngineStats>()"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#addCamera",
+      "label": "Output Event",
+      "name": "addCamera",
+      "signature": "new EventEmitter<void>()"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#viewMode",
+      "label": "Getter",
+      "name": "viewMode",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#gameCameraMissing",
+      "label": "Getter",
+      "name": "gameCameraMissing",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#render",
+      "label": "Method",
+      "name": "render",
+      "signature": "render(timestamp: number): void"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#tickAngularAfterInput",
+      "label": "Method",
+      "name": "tickAngularAfterInput",
+      "signature": "tickAngularAfterInput(): void"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#trackBrowserOverhead",
+      "label": "Method",
+      "name": "trackBrowserOverhead",
+      "signature": "trackBrowserOverhead(): void"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#executeRenderPass",
+      "label": "Method",
+      "name": "executeRenderPass",
+      "signature": "executeRenderPass(): { render: number; editor: number }"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#emitAndResetStats",
+      "label": "Method",
+      "name": "emitAndResetStats",
+      "signature": "emitAndResetStats(timestamp: number): void"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#loopNextFrame",
+      "label": "Method",
+      "name": "loopNextFrame",
+      "signature": "loopNextFrame(): void"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#setupWindowEvents",
+      "label": "Method",
+      "name": "setupWindowEvents",
+      "signature": "setupWindowEvents(): void"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#initWebGL",
+      "label": "Method",
+      "name": "initWebGL",
+      "signature": "initWebGL(): Promise<void>"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#disposeWebGL",
+      "label": "Method",
+      "name": "disposeWebGL",
+      "signature": "disposeWebGL(): Promise<void>"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#resizeCanvas",
+      "label": "Method",
+      "name": "resizeCanvas",
+      "signature": "resizeCanvas(force?: boolean): void"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#updateCameraAspectRatio",
+      "label": "Method",
+      "name": "updateCameraAspectRatio",
+      "signature": "updateCameraAspectRatio(displayWidth: number, displayHeight: number): void"
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#fitStage",
+      "label": "Method",
+      "name": "fitStage",
+      "signature": "fitStage(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/canvas/canvas.ts",
+      "target": "/editor/services/editor.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/canvas/canvas.ts",
+      "target": "/editor/services/editor.settings.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/canvas/canvas.ts",
+      "target": "/editor/services/frame-stats.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/canvas/canvas.ts",
+      "target": "/editor/scene/scene-stats.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/canvas/canvas.ts",
+      "target": "/editor/scene/game-view.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "component": {
+    "name": "BrowserCompilerService",
+    "source_path": "/code-editor/browser-compiler.service.ts",
+    "doc_path": "/code-editor/browser-compiler.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is the core runtime utility for compiling project scripts within a browser environment using esbuild-wasm. It manages the compilation pipeline, taking script contents and an entry point to generate a single bundle. It integrates with the game engine by injecting global exports from the window object, effectively replacing older compilation mechanisms."
+  },
+  "graph_nodes": [
+    {
+      "id": "/code-editor/browser-compiler.service.ts#BundleProblem",
+      "label": "Interface",
+      "name": "BundleProblem",
+      "signature": "interface BundleProblem { path: string | null; line: number; column: number; text: string; }"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#BundleResult",
+      "label": "Interface",
+      "name": "BundleResult",
+      "signature": "interface BundleResult { code: string | null; errors: BundleProblem[]; warnings: BundleProblem[]; }"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#BrowserCompilerService",
+      "label": "Class",
+      "name": "BrowserCompilerService",
+      "signature": "class BrowserCompilerService"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#bundle",
+      "label": "Method",
+      "name": "bundle",
+      "signature": "async bundle(files: Map<string, string>, entry: string): Promise<BundleResult>"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#engineExportNames",
+      "label": "Function",
+      "name": "engineExportNames",
+      "signature": "export function engineExportNames(): string[]"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#resolveScript",
+      "label": "Function",
+      "name": "resolveScript",
+      "signature": "export function resolveScript(files: Map<string, string>, importer: string, spec: string): string | null"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#toProblem",
+      "label": "Function",
+      "name": "toProblem",
+      "signature": "function toProblem(message: Message): BundleProblem"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#scriptsPlugin",
+      "label": "Function",
+      "name": "scriptsPlugin",
+      "signature": "function scriptsPlugin(files: Map<string, string>): Plugin"
+    },
+    {
+      "id": "/code-editor/browser-compiler.service.ts#engineGlobalPlugin",
+      "label": "Function",
+      "name": "engineGlobalPlugin",
+      "signature": "function engineGlobalPlugin(exportNames: string[]): Plugin"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/code-editor/browser-compiler.service.ts",
+      "target": "/main.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "esbuild-wasm",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

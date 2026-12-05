@@ -1,0 +1,91 @@
+{
+  "component": {
+    "name": "dotnet-legacy",
+    "source_path": "/assets/wasm/dotnet-legacy.d.ts",
+    "doc_path": "/assets/wasm/dotnet-legacy.d.json",
+    "type": "interface"
+  },
+  "vector_memory": {
+    "semantic_summary": "This declaration file defines the foundational API contract for interacting with a legacy .NET runtime compiled to WebAssembly (Wasm). It establishes strongly-typed interfaces for memory management, such as ManagedPointer and NativePointer, and defines core managed object types like MonoObject and MonoString. It provides complex interfaces like WasmRoot and WasmRootBuffer to facilitate safe memory access and object lifecycle management across the JavaScript/TypeScript boundary."
+  },
+  "graph_nodes": [
+    {
+      "id": "/assets/wasm/dotnet-legacy.d.ts#ManagedPointer",
+      "label": "Interface",
+      "name": "ManagedPointer",
+      "signature": "declare interface ManagedPointer {}"
+    },
+    {
+      "id": "/assets/wasm/dotnet-legacy.d.ts#NativePointer",
+      "label": "Interface",
+      "name": "NativePointer",
+      "signature": "declare interface NativePointer {}"
+    },
+    {
+      "id": "/assets/wasm/dotnet-legacy.d.ts#VoidPtr",
+      "label": "Interface",
+      "name": "VoidPtr",
+      "signature": "declare interface VoidPtr extends NativePointer {}"
+    },
+    {
+      "id": "/assets/wasm/dotnet-legacy.d.ts#MonoObject",
+      "label": "Interface",
+      "name": "MonoObject",
+      "signature": "interface MonoObject extends ManagedPointer {}"
+    },
+    {
+      "id": "/assets/wasm/dotnet-legacy.d.ts#MonoString",
+      "label": "Interface",
+      "name": "MonoString",
+      "signature": "interface MonoString extends MonoObject {}"
+    },
+    {
+      "id": "/assets/wasm/dotnet-legacy.d.ts#MonoArray",
+      "label": "Interface",
+      "name": "MonoArray",
+      "signature": "interface MonoArray extends MonoObject {}"
+    },
+    {
+      "id": "/assets/wasm/dotnet-legacy.d.ts#MonoObjectRef",
+      "label": "Interface",
+      "name": "MonoObjectRef",
+      "signature": "interface MonoObjectRef extends ManagedPointer {}"
+    },
+    {
+      "id": "/assets/wasm/dotnet-legacy.d.ts#WasmRoot",
+      "label": "Interface",
+      "name": "WasmRoot",
+      "signature": "interface WasmRoot<T extends MonoObject> {}"
+    },
+    {
+      "id": "/assets/wasm/dotnet-legacy.d.ts#WasmRootBuffer",
+      "label": "Interface",
+      "name": "WasmRootBuffer",
+      "signature": "interface WasmRootBuffer {}"
+    },
+    {
+      "id": "/assets/wasm/dotnet-legacy.d.ts#BINDINGType",
+      "label": "Type",
+      "name": "BINDINGType",
+      "signature": "type BINDINGType = {}"
+    },
+    {
+      "id": "/assets/wasm/dotnet-legacy.d.ts#MONOType",
+      "label": "Type",
+      "name": "MONOType",
+      "signature": "type MONOType = {}"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/assets/wasm/dotnet-legacy.d.ts",
+      "target": "/main.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

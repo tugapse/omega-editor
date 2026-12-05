@@ -1,0 +1,51 @@
+{
+  "component": {
+    "name": "LoginComponent",
+    "source_path": "/app/components/login/login.ts",
+    "doc_path": "/app/components/login/login.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "LoginComponent is the primary presentation and control layer for user authentication within the application. It manages the login form state using ReactiveFormsModule, capturing username and password credentials. Its core responsibility is executing the login sequence by calling AuthService, providing user feedback via LoadingService, and managing navigation upon success or displaying errors upon failure."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/login/login.ts#LoginComponent",
+      "label": "Class",
+      "name": "LoginComponent",
+      "signature": "export class LoginComponent"
+    },
+    {
+      "id": "/app/components/login/login.ts#login",
+      "label": "Method",
+      "name": "login",
+      "signature": "public login(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/login/login.ts",
+      "target": "/app/components/login/auth.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/login/login.ts",
+      "target": "/app/services/loading.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/login/login.ts",
+      "target": "/app/components/login/background-visualization/background-visualization.component.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/forms",
+      "@angular/router"
+    ],
+    "has_side_effects": true
+  }
+}

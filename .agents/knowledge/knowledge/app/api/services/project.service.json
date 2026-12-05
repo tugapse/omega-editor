@@ -1,0 +1,115 @@
+{
+  "component": {
+    "name": "ProjectService",
+    "source_path": "/app/api/services/project.service.ts",
+    "doc_path": "/app/api/services/project.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "ProjectService is a dedicated service layer responsible for abstracting all client-side HTTP interactions related to project entities. It manages CRUD operations by consuming HttpClient and API configuration to communicate with backend project endpoints. Its primary role is to coordinate data flow, handling request serialization and response deserialization for project management tasks."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService",
+      "label": "Class",
+      "name": "ProjectService",
+      "signature": "class ProjectService"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#createProject",
+      "label": "Method",
+      "name": "createProject",
+      "signature": "createProject(payload: CreateProjectRequest): Observable<ProjectResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#listTemplates",
+      "label": "Method",
+      "name": "listTemplates",
+      "signature": "listTemplates(): Observable<ProjectTemplate[]>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#listProjects",
+      "label": "Method",
+      "name": "listProjects",
+      "signature": "listProjects(): Observable<ProjectResponse[]>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#getProjectById",
+      "label": "Method",
+      "name": "getProjectById",
+      "signature": "getProjectById(projectId: string): Observable<ProjectResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#getProjectAssets",
+      "label": "Method",
+      "name": "getProjectAssets",
+      "signature": "getProjectAssets(projectId: string): Observable<ProjectAssetIndexResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#updateProject",
+      "label": "Method",
+      "name": "updateProject",
+      "signature": "updateProject(projectId: string, payload: UpdateProjectRequest): Observable<ProjectResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#duplicateProject",
+      "label": "Method",
+      "name": "duplicateProject",
+      "signature": "duplicateProject(projectId: string, name?: string): Observable<ProjectResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#exportProject",
+      "label": "Method",
+      "name": "exportProject",
+      "signature": "exportProject(projectId: string): Observable<Blob>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#importProject",
+      "label": "Method",
+      "name": "importProject",
+      "signature": "importProject(file: File, name?: string): Observable<ProjectResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#getTemplatePreview",
+      "label": "Method",
+      "name": "getTemplatePreview",
+      "signature": "getTemplatePreview(templateId: string): Observable<Blob>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#getThumbnail",
+      "label": "Method",
+      "name": "getThumbnail",
+      "signature": "getThumbnail(projectId: string): Observable<Blob>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#markOpened",
+      "label": "Method",
+      "name": "markOpened",
+      "signature": "markOpened(projectId: string, sceneId: string): Observable<ProjectResponse>"
+    },
+    {
+      "id": "/app/api/services/project.service.ts#deleteProject",
+      "label": "Method",
+      "name": "deleteProject",
+      "signature": "deleteProject(projectId: string): Observable<MessageResponse>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/api/services/project.service.ts",
+      "target": "/app/api/services/project.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "API_URL"
+    ],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

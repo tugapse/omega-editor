@@ -1,0 +1,87 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/torus.helper.ts",
+  "symbols": [
+    {
+      "id": "src/editor/behaviours/scene-editor/torus.helper.ts#TorusHelper",
+      "label": "Class",
+      "name": "TorusHelper",
+      "parent": "",
+      "signature": "export class TorusHelper {",
+      "description": "Service that constructs a torus geometry, initializing its vertex and index buffers based on provided parameters. It encapsulates the complex mathematical process of calculating the vertices and indices required to define the surface of a torus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/torus.helper.ts#TorusHelper.constructor",
+      "label": "Constructor",
+      "name": "TorusHelper.constructor",
+      "parent": "TorusHelper",
+      "signature": "constructor(gl: WebGL2RenderingContext, radius = 1.0, tubeRadius = 0.02, radialSegments = 64, tubularSegments = 16)",
+      "description": "Constructs a new TorusHelper instance, storing the WebGL context and immediately calling init to generate the geometry buffers.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for buffer creation.",
+        "radius": "The major radius of the torus, defaulting to 1.0.",
+        "tubeRadius": "The minor radius of the torus, defaulting to 0.02.",
+        "radialSegments": "The number of segments around the torus cross-section, defaulting to 64.",
+        "tubularSegments": "The number of segments around the central circle, defaulting to 16."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes internal WebGL buffers by calling init.",
+      "calls": [
+        "TorusHelper.init"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/torus.helper.ts#TorusHelper.init",
+      "label": "Method",
+      "name": "TorusHelper.init",
+      "parent": "TorusHelper",
+      "signature": "private init(radius: number, tube: number, radialSegments: number, tubularSegments: number): void",
+      "description": "Calculates the 3D coordinates for vertices and the connectivity indices for triangles based on toroidal parametric equations. It then uploads these arrays to dedicated WebGL buffers (positionBuffer and indexBuffer).",
+      "params": {
+        "radius": "The major radius of the torus.",
+        "tube": "The minor radius of the torus.",
+        "radialSegments": "The number of segments around the torus cross-section.",
+        "tubularSegments": "The number of segments around the central circle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates WebGL buffers (positionBuffer and indexBuffer) using the provided WebGL context.",
+      "calls": [
+        "this.gl.createBuffer",
+        "this.gl.bindBuffer",
+        "this.gl.bufferData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/torus.helper.ts#TorusHelper.draw",
+      "label": "Method",
+      "name": "TorusHelper.draw",
+      "parent": "TorusHelper",
+      "signature": "public draw(shader: Shader): void",
+      "description": "Executes the rendering of the torus geometry using the provided shader program and the underlying WebGL context. It first checks if the shader program is valid before binding the geometry buffers and issuing the draw call.",
+      "params": {
+        "shader": "The Shader object containing the necessary program handle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the WebGL context to render geometry to the screen.",
+      "calls": [
+        "this.gl.getAttribLocation",
+        "this.gl.bindBuffer",
+        "this.gl.vertexAttribPointer",
+        "this.gl.enableVertexAttribArray",
+        "this.gl.drawElements",
+        "this.gl.disableVertexAttribArray"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

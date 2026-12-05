@@ -1,0 +1,199 @@
+{
+  "source_path": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+  "symbols": [
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector",
+      "label": "Class",
+      "name": "BehaviourInspector",
+      "parent": "",
+      "signature": "export class BehaviourInspector extends ObjectInspector {",
+      "description": "Service that manages and displays properties of an EntityBehaviour by extending ObjectInspector. It overrides property loading logic to specifically render properties based on predefined enum and boolean lists.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector._renderProperties",
+      "label": "Property",
+      "name": "_renderProperties",
+      "parent": "BehaviourInspector",
+      "signature": "_renderProperties: ITargetProperty[] = [];",
+      "description": "Internal array used to hold structured property data for rendering enum-related properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector._renderEnable",
+      "label": "Property",
+      "name": "_renderEnable",
+      "parent": "BehaviourInspector",
+      "signature": "_renderEnable: ITargetProperty[] = [];",
+      "description": "Internal array used to hold structured property data for rendering boolean-related properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.constructor",
+      "label": "Constructor",
+      "name": "BehaviourInspector.constructor",
+      "parent": "BehaviourInspector",
+      "signature": "constructor(private confirmationService: ConfirmationService) {",
+      "description": "Initializes the BehaviourInspector by calling the parent constructor and storing a reference to the ConfirmationService.",
+      "params": {
+        "confirmationService": "Service used to trigger confirmation dialogs for actions like removal."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.drawingEnums",
+      "label": "Property",
+      "name": "drawingEnums",
+      "parent": "BehaviourInspector",
+      "signature": "protected drawingEnums: { [key: string]: { key: string; value: number }[] } = {",
+      "description": "Defines mappings for rendering various rendering enums (like RenderLayer, CullFace). It iterates over enum keys to create structured objects containing the key name and its corresponding numeric value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.renderBooleans",
+      "label": "Property",
+      "name": "renderBooleans",
+      "parent": "BehaviourInspector",
+      "signature": "protected renderBooleans = [",
+      "description": "A list containing the names of properties on EntityBehaviour that should be rendered as boolean toggles within the inspector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.denyProperties",
+      "label": "Property",
+      "name": "denyProperties",
+      "parent": "BehaviourInspector",
+      "signature": "override denyProperties: string[] = [",
+      "description": "Specifies a list of properties that should be explicitly denied or hidden from standard property inspection, including internal enum keys and boolean flags.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.behaviour",
+      "label": "Property",
+      "name": "behaviour",
+      "parent": "BehaviourInspector",
+      "signature": "@Input() set behaviour(value: EntityBehaviour) {",
+      "description": "Sets the currently selected EntityBehaviour instance. When set, it updates the internal state and immediately calls loadProperties to refresh the inspector view.",
+      "params": {
+        "value": "The EntityBehaviour instance to be inspected."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal _selectedObject state and triggers property loading.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.behaviour",
+      "label": "Property",
+      "name": "behaviour",
+      "parent": "BehaviourInspector",
+      "signature": "get behaviour() {",
+      "description": "Retrieves the currently selected EntityBehaviour instance stored in the internal state.",
+      "params": {},
+      "returns": "The EntityBehaviour instance, or undefined if none is selected.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.loadProperties",
+      "label": "Method",
+      "name": "BehaviourInspector.loadProperties",
+      "parent": "BehaviourInspector",
+      "signature": "protected override loadProperties(): void {",
+      "description": "Loads and structures the properties for display. It first calls the parent's loadProperties, then iterates through drawingEnums to populate _renderProperties, and iterates through renderBooleans to populate _renderEnable.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.onEnumChanged",
+      "label": "Method",
+      "name": "BehaviourInspector.onEnumChanged",
+      "parent": "BehaviourInspector",
+      "signature": "onEnumChanged(item: ITargetProperty, $event: DropdownItem) {",
+      "description": "Handles changes made to an enum property within the inspector. It updates the corresponding property on the selected EntityBehaviour instance with the value selected from the dropdown event.",
+      "params": {
+        "item": "The ITargetProperty object representing the enum field.",
+        "$event": "The DropdownItem object containing the selected value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the EntityBehaviour instance.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.onDefaultChanged",
+      "label": "Method",
+      "name": "BehaviourInspector.onDefaultChanged",
+      "parent": "BehaviourInspector",
+      "signature": "onDefaultChanged(item: ITargetProperty, value: string | number | boolean | NumberRange | Color) {",
+      "description": "Handles changes made to standard properties (string, number, boolean, etc.). It first checks if the incoming value is an Event instance and returns early if true. Otherwise, it assigns the new value to the specified property on the behaviour instance.",
+      "params": {
+        "item": "The ITargetProperty object representing the field being changed.",
+        "value": "The new value for the property, which can be string, number, boolean, NumberRange, or Color."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the EntityBehaviour instance.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.onRemoveBehaviourRequested",
+      "label": "Method",
+      "name": "BehaviourInspector.onRemoveBehaviourRequested",
+      "parent": "BehaviourInspector",
+      "signature": "onRemoveBehaviourRequested() {",
+      "description": "Initiates the process to remove the associated behaviour. It calls ConfirmationService to show a dialog; if confirmed, it calls removeBehaviour on the behaviour's parent.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the ConfirmationService and mutates the parent entity's state by calling removeBehaviour.",
+      "calls": [
+        "ConfirmationService.confirm"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

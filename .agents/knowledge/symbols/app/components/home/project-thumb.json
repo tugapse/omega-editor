@@ -1,0 +1,111 @@
+{
+  "source_path": "/app/components/home/project-thumb.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb",
+      "label": "Class",
+      "name": "ProjectThumb",
+      "parent": "",
+      "signature": "export class ProjectThumb {",
+      "description": "Component class responsible for rendering project thumbnails. It derives visual properties like color hue and initials from the input project data and provides a method to fetch the project's thumbnail image.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectService.getThumbnail"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb.projects",
+      "label": "Property",
+      "name": "ProjectThumb.projects",
+      "parent": "ProjectThumb",
+      "signature": "private projects = inject(ProjectService);",
+      "description": "Injects the ProjectService dependency, which is used to interact with project-related services, such as fetching thumbnails.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb.project",
+      "label": "Property",
+      "name": "ProjectThumb.project",
+      "parent": "ProjectThumb",
+      "signature": "readonly project = input.required<ProjectResponse>();",
+      "description": "Accepts the required input containing the ProjectResponse object for the project that this component is rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb.fetch",
+      "label": "Method",
+      "name": "ProjectThumb.fetch",
+      "parent": "ProjectThumb",
+      "signature": "readonly fetch = () => this.projects.getThumbnail(this.project().id);",
+      "description": "Returns a function that retrieves the project's thumbnail image by calling the ProjectService.getThumbnail method using the project's ID.",
+      "params": {},
+      "returns": "a function that initiates the thumbnail fetch",
+      "raises": [],
+      "side_effects": "interacts with the network by calling ProjectService.getThumbnail",
+      "calls": [
+        "ProjectService.getThumbnail"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb.size",
+      "label": "Property",
+      "name": "ProjectThumb.size",
+      "parent": "ProjectThumb",
+      "signature": "readonly size = input<'normal' | 'small' | 'tiny'>('normal');",
+      "description": "Accepts an optional input defining the display size of the thumbnail, defaulting to 'normal'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb.hue",
+      "label": "Method",
+      "name": "ProjectThumb.hue",
+      "parent": "ProjectThumb",
+      "signature": "readonly hue = computed(() => projectHue(this.project().id));",
+      "description": "Computes the color hue value for styling based on the project's ID by calling projectHue.",
+      "params": {},
+      "returns": "the computed hue value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "projectHue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb.initials",
+      "label": "Method",
+      "name": "ProjectThumb.initials",
+      "parent": "ProjectThumb",
+      "signature": "readonly initials = computed(() => projectInitials(this.project().name));",
+      "description": "Computes the initials to display on a colored background based on the project's name by calling projectInitials.",
+      "params": {},
+      "returns": "the computed initials string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "projectInitials"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

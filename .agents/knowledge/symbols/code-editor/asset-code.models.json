@@ -1,0 +1,95 @@
+{
+  "source_path": "/code-editor/asset-code.models.ts",
+  "symbols": [
+    {
+      "id": "src/code-editor/asset-code.models.ts#CreateFileRequest",
+      "label": "Interface",
+      "name": "CreateFileRequest",
+      "parent": "",
+      "signature": "export interface CreateFileRequest { path: string; template: string; }",
+      "description": "Defines the structure for the data payload required when initiating the creation of a new code file within the system.",
+      "params": {
+        "path": "The relative path where the new file should be created",
+        "template": "The content template to use for the new file"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/asset-code.models.ts#UpdateFileContentRequest",
+      "label": "Interface",
+      "name": "UpdateFileContentRequest",
+      "parent": "",
+      "signature": "export interface UpdateFileContentRequest { path:string; content: string; }",
+      "description": "Defines the structure for the data payload used to modify the content of an already existing code file.",
+      "params": {
+        "path": "The relative path of the file whose content is to be updated",
+        "content": "The new string content to replace the existing file content with"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/asset-code.models.ts#WorkspaceNode",
+      "label": "Interface",
+      "name": "WorkspaceNode",
+      "parent": "",
+      "signature": "export interface WorkspaceNode { name: string; relativePath: string; isDirectory: boolean; children?: WorkspaceNode[]; }",
+      "description": "Represents a single node within the hierarchical structure of the file system being managed by the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/asset-code.models.ts#FileContentResult",
+      "label": "Interface",
+      "name": "FileContentResult",
+      "parent": "",
+      "signature": "export interface FileContentResult { path: string; content: string; language: string; }",
+      "description": "Encapsulates the outcome of a successful retrieval operation, providing the path, the retrieved content string, and the associated language identifier.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/asset-code.models.ts#CompileError",
+      "label": "Interface",
+      "name": "CompileError",
+      "parent": "",
+      "signature": "export interface CompileError { text: string; }",
+      "description": "Structures a single error encountered during a compilation process, holding the descriptive error message.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/asset-code.models.ts#CompileResult",
+      "label": "Interface",
+      "name": "CompileResult",
+      "parent": "",
+      "signature": "export interface CompileResult { success: boolean; message: string; code: string | null; errors: CompileError[] | null; }",
+      "description": "Represents the overall outcome of a compilation attempt, detailing its success status, a general status message, and an array of specific compilation errors if any.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

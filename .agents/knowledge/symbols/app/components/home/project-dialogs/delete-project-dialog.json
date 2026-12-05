@@ -1,0 +1,149 @@
+{
+  "source_path": "/app/components/home/project-dialogs/delete-project-dialog.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog",
+      "label": "Class",
+      "name": "DeleteProjectDialog",
+      "parent": "",
+      "signature": "export class DeleteProjectDialog implements AfterViewInit {",
+      "description": "Component that presents a confirmation dialog for deleting a project. It requires the user to type the exact project name to proceed, preventing accidental deletions. It uses HomeService to execute the actual deletion request and emits events upon completion or closure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the network via this.home.remove() and manipulates DOM focus upon initialization.",
+      "calls": [
+        "HomeService.remove"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog.project",
+      "label": "Property",
+      "name": "DeleteProjectDialog.project",
+      "parent": "DeleteProjectDialog",
+      "signature": "readonly project = input.required<ProjectResponse>();",
+      "description": "Input property that provides the ProjectResponse object representing the project slated for deletion.",
+      "params": {},
+      "returns": "ProjectResponse object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog.deleted",
+      "label": "Property",
+      "name": "DeleteProjectDialog.deleted",
+      "parent": "DeleteProjectDialog",
+      "signature": "readonly deleted = output<void>();",
+      "description": "Output event emitted when the project deletion process is successfully completed.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog.closed",
+      "label": "Property",
+      "name": "DeleteProjectDialog.closed",
+      "parent": "DeleteProjectDialog",
+      "signature": "readonly closed = output<void>();",
+      "description": "Output event emitted when the dialog is closed by the user, such as clicking cancel or closing the modal.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog.typed",
+      "label": "Property",
+      "name": "DeleteProjectDialog.typed",
+      "parent": "DeleteProjectDialog",
+      "signature": "readonly typed = signal('');",
+      "description": "A signal that holds the text input provided by the user during the confirmation process.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog.busy",
+      "label": "Property",
+      "name": "DeleteProjectDialog.busy",
+      "parent": "DeleteProjectDialog",
+      "signature": "readonly busy = signal(false);",
+      "description": "A signal indicating whether the project deletion operation is currently in progress.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog.ngAfterViewInit",
+      "label": "Method",
+      "name": "DeleteProjectDialog.ngAfterViewInit",
+      "parent": "DeleteProjectDialog",
+      "signature": "ngAfterViewInit(): void",
+      "description": "Executes after the component's view is initialized. It schedules a timeout to focus the confirmation input element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manipulates DOM focus via setTimeout.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog.matches",
+      "label": "Method",
+      "name": "DeleteProjectDialog.matches",
+      "parent": "DeleteProjectDialog",
+      "signature": "matches(): boolean",
+      "description": "Compares the user's current typed input against the project's name. It returns true only if both strings match exactly after trimming whitespace.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog.confirm",
+      "label": "Method",
+      "name": "DeleteProjectDialog.confirm",
+      "parent": "DeleteProjectDialog",
+      "signature": "async confirm(): Promise<void>",
+      "description": "Initiates the project deletion process if validation passes. It first checks if the typed input matches the project name and if no other operation is busy. It sets the busy state, calls HomeService.remove, and emits the 'deleted' event upon success, resetting the busy state.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Modifies the busy state signal and interacts with the network via HomeService.remove.",
+      "calls": [
+        "HomeService.remove"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog.close",
+      "label": "Method",
+      "name": "DeleteProjectDialog.close",
+      "parent": "DeleteProjectDialog",
+      "signature": "close(): void",
+      "description": "Closes the dialog and emits the 'closed' event, provided that no deletion operation is currently in progress.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

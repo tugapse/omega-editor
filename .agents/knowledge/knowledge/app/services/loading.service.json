@@ -1,0 +1,57 @@
+{
+  "component": {
+    "name": "LoadingService",
+    "source_path": "/app/services/loading.service.ts",
+    "doc_path": "/app/services/loading.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "The LoadingService is a core application service responsible for managing the global state of a loading indicator. It utilizes Angular Signals to maintain reactive state for visibility and associated messages. Its primary role is to provide a centralized API for other components to signal when background operations are active, ensuring UI feedback is consistent across the application."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/services/loading.service.ts#LoadingService",
+      "label": "Class",
+      "name": "LoadingService",
+      "signature": ""
+    },
+    {
+      "id": "/app/services/loading.service.ts#visible",
+      "label": "Variable",
+      "name": "visible",
+      "signature": "readonly visible = signal<boolean>(false)"
+    },
+    {
+      "id": "/app/services/loading.service.ts#message",
+      "label": "Variable",
+      "name": "message",
+      "signature": "readonly message = signal<string>('Loading Workspace Environment...')"
+    },
+    {
+      "id": "/app/services/loading.service.ts#show",
+      "label": "Method",
+      "name": "show",
+      "signature": "show(displayMessage: string = 'Loading Workspace Environment...'): void"
+    },
+    {
+      "id": "/app/services/loading.service.ts#hide",
+      "label": "Method",
+      "name": "hide",
+      "signature": "hide(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/services/loading.service.ts",
+      "target": "/app/services/loading.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "source_path": "/code-editor/script-workspace.spec.ts",
+  "symbols": [
+    {
+      "id": "src/code-editor/script-workspace.spec.ts#script-workspace",
+      "label": "Function",
+      "name": "script-workspace",
+      "parent": "",
+      "signature": "describe('script-workspace', () => { ... })",
+      "description": "Defines a test suite block to validate the functionality related to managing and resolving script assets within the application's workspace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-workspace.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('keeps only code under Scripts/', () => { ... })",
+      "description": "Executes a specific test case to assert that only code located under the 'Scripts/' directory is considered a script asset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "isScriptAsset",
+        "toScriptPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-workspace.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('normalizes typed names', () => { ... })",
+      "description": "Executes a specific test case to assert that various path strings are correctly normalized into a standardized format, handling whitespace and path separators.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "normalizeScriptPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-workspace.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('builds a sorted tree, folders first', () => { ... })",
+      "description": "Executes a specific test case to validate that the workspace tree is built in a specific order, prioritizing folders before files, and that children are correctly nested.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "buildWorkspaceTree"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-workspace.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('derives class names', () => { ... })",
+      "description": "Executes a specific test case to verify that class names are correctly derived from provided file paths according to established naming conventions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "classNameFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-workspace.spec.ts#resolveScript",
+      "label": "Function",
+      "name": "resolveScript",
+      "parent": "",
+      "signature": "describe('resolveScript', () => { ... })",
+      "description": "Defines a test suite block to validate the path resolution logic for script imports, ensuring correct handling of relative paths and file existence.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-workspace.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('resolves relative imports with and without extensions', () => { ... })",
+      "description": "Executes a specific test case to verify that the resolveScript function correctly finds target files, whether they include extensions or not, based on the provided file map.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "resolveScript"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-workspace.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('rejects missing files and paths above Scripts/', () => { ... })",
+      "description": "Executes a specific test case to confirm that resolveScript returns null when the requested file path does not exist or attempts to navigate outside the allowed script directory structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "resolveScript"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

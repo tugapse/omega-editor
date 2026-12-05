@@ -1,0 +1,117 @@
+{
+  "component": {
+    "name": "scene-icons.spec.ts",
+    "source_path": "/editor/behaviours/scene-editor/scene-icons.spec.ts",
+    "doc_path": "/editor/behaviours/scene-editor/scene-icons.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component functions as a unit test suite for scene icon logic, validating the behavior of functions like hasSceneIcon, iconAt, and frustumCorners. It ensures that specific entity types (Camera, Light) are correctly identified for icon representation and verifies geometric calculations related to camera frustums. The tests confirm the accuracy of scene interaction logic, such as nearest icon selection based on click coordinates."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('scene icons', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('lights and cameras get an icon, other entities do not', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('a click picks the nearest icon within reach', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('frustum corners sit in front of the camera, as wide as its field of view', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('lightColor', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('keeps the hue at full brightness', () => {})"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#vec3",
+      "label": "Variable",
+      "name": "vec3",
+      "signature": "vec3"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#Camera",
+      "label": "Type",
+      "name": "Camera",
+      "signature": "Camera"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#Light",
+      "label": "Type",
+      "name": "Light",
+      "signature": "Light"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#DirectionalLight",
+      "label": "Type",
+      "name": "DirectionalLight",
+      "signature": "DirectionalLight"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#SceneEntity",
+      "label": "Type",
+      "name": "SceneEntity",
+      "signature": "SceneEntity"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#frustumCorners",
+      "label": "Function",
+      "name": "frustumCorners",
+      "signature": "frustumCorners(camera, 2, 10)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#hasSceneIcon",
+      "label": "Function",
+      "name": "hasSceneIcon",
+      "signature": "hasSceneIcon(new Camera())"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#iconAt",
+      "label": "Function",
+      "name": "iconAt",
+      "signature": "iconAt(icons, 108, 101)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#lightColor",
+      "label": "Function",
+      "name": "lightColor",
+      "signature": "lightColor(light)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/scene-icons.spec.ts",
+      "target": "/editor/behaviours/scene-editor/scene-icons.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

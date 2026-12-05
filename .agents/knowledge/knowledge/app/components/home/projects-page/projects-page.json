@@ -1,0 +1,167 @@
+{
+  "component": {
+    "name": "ProjectsPage",
+    "source_path": "/app/components/home/projects-page/projects-page.ts",
+    "doc_path": "/app/components/home/projects-page/projects-page.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "ProjectsPage serves as the primary view controller for managing and displaying user projects within the application's home section. It handles the full lifecycle of project interaction, including viewing, searching, sorting, and executing actions like renaming, archiving, and deleting. The component manages complex UI state using Angular signals and delegates core business logic, such as project manipulation and file operations, to the injected HomeService. It integrates various sub-components to render the project list effectively."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#ProjectsPage",
+      "label": "Class",
+      "name": "ProjectsPage",
+      "signature": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#menuItems",
+      "label": "Function",
+      "name": "menuItems",
+      "signature": "menuItems(project: ProjectResponse): HomeMenuItem[]"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#sceneName",
+      "label": "Function",
+      "name": "sceneName",
+      "signature": "sceneName(fileName: string | null | undefined): string"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#summary",
+      "label": "Function",
+      "name": "summary",
+      "signature": "summary(project: ProjectResponse): string"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#activity",
+      "label": "Function",
+      "name": "activity",
+      "signature": "activity(project: ProjectResponse): string"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#open",
+      "label": "Function",
+      "name": "open",
+      "signature": "open(project: ProjectResponse): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#openMenu",
+      "label": "Function",
+      "name": "openMenu",
+      "signature": "openMenu(project: ProjectResponse, event: MouseEvent): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onMenuPick",
+      "label": "Function",
+      "name": "onMenuPick",
+      "signature": "onMenuPick(id: string): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#act",
+      "label": "Function",
+      "name": "act",
+      "signature": "act(id: string, project: ProjectResponse): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onCardKey",
+      "label": "Function",
+      "name": "onCardKey",
+      "signature": "onCardKey(project: ProjectResponse, event: KeyboardEvent): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#startRename",
+      "label": "Function",
+      "name": "startRename",
+      "signature": "startRename(project: ProjectResponse): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#commitRename",
+      "label": "Function",
+      "name": "commitRename",
+      "signature": "commitRename(project: ProjectResponse): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#cancelRename",
+      "label": "Function",
+      "name": "cancelRename",
+      "signature": "cancelRename(): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onImportPicked",
+      "label": "Function",
+      "name": "onImportPicked",
+      "signature": "onImportPicked(event: Event): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDragEnter",
+      "label": "Function",
+      "name": "onDragEnter",
+      "signature": "onDragEnter(event: DragEvent): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDragOver",
+      "label": "Function",
+      "name": "onDragOver",
+      "signature": "onDragOver(event: DragEvent): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDragLeave",
+      "label": "Function",
+      "name": "onDragLeave",
+      "signature": "onDragLeave(): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDrop",
+      "label": "Function",
+      "name": "onDrop",
+      "signature": "onDrop(event: DragEvent): void"
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#newProject",
+      "label": "Function",
+      "name": "newProject",
+      "signature": "newProject(template?: string): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/app/components/home/home.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/app/components/home/project-thumb/project-thumb.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/app/components/home/template-card/template-card.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/app/components/home/api/models/omega-api.models.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/app/components/home/project-dialogs/home-menu.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/projects-page/projects-page.ts",
+      "target": "/editor/components/asset-explorer/asset-paths.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/forms"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/raycast.ts",
+  "symbols": [
+    {
+      "id": "/editor/behaviours/scene-editor/raycast.ts#Raycast",
+      "label": "Class",
+      "name": "Raycast",
+      "parent": "",
+      "signature": "export class Raycast {",
+      "description": "Utility class that provides static methods for performing raycasting operations within the 3D scene environment. It is responsible for converting 2D screen coordinates into a 3D ray originating from the camera, and calculating the intersection point of that ray with a defined plane.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/raycast.ts#Raycast.screenPointToRay",
+      "label": "Method",
+      "name": "Raycast.screenPointToRay",
+      "parent": "Raycast",
+      "signature": "public static screenPointToRay(camera: Camera, game: { webgl: WebGL2RenderingContext }, position: { x: number; y: number } = Mouse.mousePosition): vec3",
+      "description": "Converts a 2D screen point into a normalized 3D ray direction vector originating from the camera. It transforms the 2D screen coordinates into clip-space, then uses the inverse projection and view matrices to transform these coordinates into world space, yielding the ray direction.",
+      "params": {
+        "camera": "The camera object used for projection and view transformations",
+        "game": "The game context containing the WebGL2RenderingContext",
+        "position": "The 2D screen coordinates (x, y) of the point, defaulting to Mouse.mousePosition"
+      },
+      "returns": "A normalized vec3 representing the ray direction vector.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat4.invert",
+        "vec4.transformMat4",
+        "mat4.invert",
+        "vec4.transformMat4",
+        "vec3.normalize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/raycast.ts#Raycast.intersectRayWithPlane",
+      "label": "Method",
+      "name": "Raycast.intersectRayWithPlane",
+      "parent": "Raycast",
+      "signature": "public static intersectRayWithPlane(rayOrigin: vec3, rayDirection: vec3, planeOrigin: vec3, planeNormal: vec3): vec3 | null",
+      "description": "Calculates the intersection point between a ray and a plane using the standard line-plane intersection formula. It checks if the ray is parallel to the plane; if so, it returns null, otherwise it computes and returns the intersection point.",
+      "params": {
+        "rayOrigin": "The origin point of the ray in world space",
+        "rayDirection": "The direction vector of the ray in world space",
+        "planeOrigin": "A point lying on the plane",
+        "planeNormal": "The normal vector defining the plane's orientation"
+      },
+      "returns": "The intersection point as a vec3, or null if the ray is parallel to the plane.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.dot",
+        "vec3.subtract",
+        "vec3.create",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

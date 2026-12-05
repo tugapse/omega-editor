@@ -1,0 +1,85 @@
+{
+  "component": {
+    "name": "SettingsWindow",
+    "source_path": "/editor/components/settings-window/settings-window.ts",
+    "doc_path": "/editor/components/settings-window/settings-window.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, SettingsWindow, serves as the primary UI controller for managing application configuration parameters within the editor. It encapsulates the logic for displaying and manipulating various settings sections, such as Viewport Camera properties, using structured data definitions like NumberField. It interacts critically with EditorSettingsService to persist state changes and WindowService to trigger related UI modals, ensuring configuration integrity through input validation and clamping."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#SettingsWindow",
+      "label": "Class",
+      "name": "SettingsWindow",
+      "signature": "export class SettingsWindow"
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#openEngineQuality",
+      "label": "Method",
+      "name": "openEngineQuality",
+      "signature": "openEngineQuality(): void"
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#camera",
+      "label": "Getter",
+      "name": "camera",
+      "signature": "get camera(): ViewportCameraSettings"
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#value",
+      "label": "Method",
+      "name": "value",
+      "signature": "value(field: NumberField): number"
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#setNumber",
+      "label": "Method",
+      "name": "setNumber",
+      "signature": "setNumber(field: NumberField, e: Event): void"
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#setButton",
+      "label": "Method",
+      "name": "setButton",
+      "signature": "setButton(key: 'lookButton' | 'panButton', e: Event): void"
+    },
+    {
+      "id": "/editor/components/settings-window/settings-window.ts#resetCamera",
+      "label": "Method",
+      "name": "resetCamera",
+      "signature": "resetCamera(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/settings-window/settings-window.ts",
+      "target": "/editor/services/editor.settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/settings-window/settings-window.ts",
+      "target": "/editor/services/window.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/settings-window/settings-window.ts",
+      "target": "/editor/interfaces/editor-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/settings-window/settings-window.ts",
+      "target": "/editor/components/settings-window/settings-window.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/common",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

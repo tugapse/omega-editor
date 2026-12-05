@@ -1,0 +1,81 @@
+{
+  "component": {
+    "name": "EditorResourceLoader",
+    "source_path": "/editor/services/editor-resource-loader.service.ts",
+    "doc_path": "/editor/services/editor-resource-loader.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service implements the ResourceLoader interface for the game engine, specializing in handling project assets identified by 'asset://<id>'. It intercepts resource requests to securely download project files (text, binary, images) via the AssetService using authenticated API calls. It manages UI previews by creating and revoking object URLs for loaded images, ensuring proper memory cleanup while maintaining the engine's standard loading path for non-project resources."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#EditorResourceLoader",
+      "label": "Class",
+      "name": "EditorResourceLoader",
+      "signature": "class EditorResourceLoader implements ResourceLoader"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#register",
+      "label": "Method",
+      "name": "register",
+      "signature": "register(): void"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#loadText",
+      "label": "Method",
+      "name": "loadText",
+      "signature": "loadText(uri: string): Promise<string>"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#loadBinary",
+      "label": "Method",
+      "name": "loadBinary",
+      "signature": "loadBinary(uri: string): Promise<ArrayBuffer>"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#loadImage",
+      "label": "Method",
+      "name": "loadImage",
+      "signature": "loadImage(uri: string): Promise<LoadedImage>"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#previewUrl",
+      "label": "Method",
+      "name": "previewUrl",
+      "signature": "previewUrl(uri: string | null | undefined): string | null"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#clearPreviews",
+      "label": "Method",
+      "name": "clearPreviews",
+      "signature": "clearPreviews(): void"
+    },
+    {
+      "id": "/editor/services/editor-resource-loader.service.ts#download",
+      "label": "Method",
+      "name": "download",
+      "signature": "download(assetId: string): Promise<Blob>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/editor-resource-loader.service.ts",
+      "target": "/editor/services/editor-state.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/services/editor-resource-loader.service.ts",
+      "target": "/app/api/services/asset.service.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

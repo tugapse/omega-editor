@@ -1,0 +1,115 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/cube.helper.ts",
+  "symbols": [
+    {
+      "id": "src/editor/behaviours/scene-editor/cube.helper.ts#CubeHelper",
+      "label": "Class",
+      "name": "CubeHelper",
+      "parent": "",
+      "signature": "export class CubeHelper {",
+      "description": "Manages the creation and rendering logic for a cube mesh. It initializes the mesh data by defining cube vertices and indices, and provides a method to render this geometry using a specified shader and transformation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes WebGL buffers for both the main and picking shaders.",
+      "calls": [
+        "CubeHelper.createMesh",
+        "CubeHelper.initialize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/cube.helper.ts#CubeHelper.constructor",
+      "label": "Constructor",
+      "name": "CubeHelper.constructor",
+      "parent": "CubeHelper",
+      "signature": "constructor(private _gl: WebGL2RenderingContext, private shader: Shader, private pickingShader: Shader)",
+      "description": "Constructs a CubeHelper instance, setting up the necessary mesh data and initializing the associated buffers for both the primary and picking shaders.",
+      "params": {
+        "_gl": "The WebGL2RenderingContext used for rendering.",
+        "shader": "The primary Shader used for rendering the cube.",
+        "pickingShader": "The Shader used specifically for picking operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls createMesh to generate geometry and initialize buffers via initialize().",
+      "calls": [
+        "CubeHelper.createMesh",
+        "CubeHelper.initialize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/cube.helper.ts#CubeHelper.initialize",
+      "label": "Method",
+      "name": "CubeHelper.initialize",
+      "parent": "CubeHelper",
+      "signature": "private initialize()",
+      "description": "Initializes the vertex and index buffers for the cube mesh on the provided WebGL context for both the main and picking shaders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the WebGL context to upload mesh data to GPU buffers.",
+      "calls": [
+        "Shader.initBuffers",
+        "Shader.initBuffers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/cube.helper.ts#CubeHelper.bind",
+      "label": "Method",
+      "name": "CubeHelper.bind",
+      "parent": "CubeHelper",
+      "signature": "private bind(shader: Shader)",
+      "description": "Binds the necessary vertex and index buffers associated with the cube's mesh data to the specified shader.",
+      "params": {
+        "shader": "The Shader whose buffers need to be bound."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Shader.bindBuffers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/cube.helper.ts#CubeHelper.createMesh",
+      "label": "Method",
+      "name": "CubeHelper.createMesh",
+      "parent": "CubeHelper",
+      "signature": "private createMesh(size = 0.2): void",
+      "description": "Generates the geometric data for a cube by defining its vertices and indices. It calculates the vertices based on the provided size, creating a standard cube shape, and stores this data in a new MeshData object.",
+      "params": {
+        "size": "The side length of the cube (defaults to 0.2)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates the internal mesh object with vertex and index data.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/cube.helper.ts#CubeHelper.draw",
+      "label": "Method",
+      "name": "CubeHelper.draw",
+      "parent": "CubeHelper",
+      "signature": "public draw(transformMatrix: mat4, color: Color, shader: Shader)",
+      "description": "Renders the cube mesh using the provided transformation matrix, color, and shader. It first checks for a valid shader program, then binds the mesh buffers, sets the material color, and finally executes the drawElements command on the WebGL context.",
+      "params": {
+        "transformMatrix": "The 4x4 matrix used to transform the cube in the scene.",
+        "color": "The Color object defining the cube's color.",
+        "shader": "The Shader instance to use for rendering."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Performs drawing operations on the WebGL context.",
+      "calls": [
+        "Shader.use",
+        "CubeHelper.bind"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

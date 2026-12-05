@@ -1,0 +1,260 @@
+{
+  "source_path": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#Draft",
+      "label": "Type",
+      "name": "Draft",
+      "parent": "",
+      "signature": "interface Draft { scale: number; collider: 'none' | 'box' | 'convexHull'; textureMap: { [path: string]: string }; }",
+      "description": "Defines the structure for draft settings, holding user-modifiable parameters for an imported model.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent",
+      "label": "Class",
+      "name": "ModelImportDialogComponent",
+      "parent": "",
+      "signature": "export class ModelImportDialogComponent { ... }",
+      "description": "Manages the state and interaction logic for reviewing and modifying model import results within the dialog component. It consumes reports and emits events when changes are finalized.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits events upon user interaction",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.reports",
+      "label": "Property",
+      "name": "ModelImportDialogComponent.reports",
+      "parent": "ModelImportDialogComponent",
+      "signature": "reports = input.required<ModelImportReport[]>()",
+      "description": "Provides the required array of ModelImportReport objects containing the initial results of model imports.",
+      "params": {},
+      "returns": "ModelImportReport[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.images",
+      "label": "Property",
+      "name": "ModelImportDialogComponent.images",
+      "parent": "ModelImportDialogComponent",
+      "signature": "images = input<FileEntry[]>([])",
+      "description": "Provides an optional array of FileEntry objects, which are used as sources for selecting missing textures.",
+      "params": {},
+      "returns": "FileEntry[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.busy",
+      "label": "Property",
+      "name": "ModelImportDialogComponent.busy",
+      "parent": "ModelImportDialogComponent",
+      "signature": "busy = input<string | null>(null)",
+      "description": "Provides an optional string indicating the current loading or busy state of the component.",
+      "params": {},
+      "returns": "string | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.reimport",
+      "label": "Property",
+      "name": "ModelImportDialogComponent.reimport",
+      "parent": "ModelImportDialogComponent",
+      "signature": "reimport = output<{ report: ModelImportReport; settings: PrefabImportSettings }>()",
+      "description": "Emits an event when the user confirms changes and requests a re-import using the modified settings.",
+      "params": {},
+      "returns": "{ report: ModelImportReport; settings: PrefabImportSettings }",
+      "raises": [],
+      "side_effects": "emits an event",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.place",
+      "label": "Property",
+      "name": "ModelImportDialogComponent.place",
+      "parent": "ModelImportDialogComponent",
+      "signature": "place = output<ModelImportReport>()",
+      "description": "Emits an event when the user confirms the current settings and finalizes the placement of the model.",
+      "params": {},
+      "returns": "ModelImportReport",
+      "raises": [],
+      "side_effects": "emits an event",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.closed",
+      "label": "Property",
+      "name": "ModelImportDialogComponent.closed",
+      "parent": "ModelImportDialogComponent",
+      "signature": "closed = output<void>()",
+      "description": "Emits an event when the dialog component is closed by the user.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "emits an event",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.drafts",
+      "label": "Property",
+      "name": "ModelImportDialogComponent.drafts",
+      "parent": "ModelImportDialogComponent",
+      "signature": "private drafts = signal<Map<string, Draft>>(new Map())",
+      "description": "Maintains an internal, reactive map storing the current draft settings for each model ID being reviewed.",
+      "params": {},
+      "returns": "Map<string, Draft>",
+      "raises": [],
+      "side_effects": "mutates internal state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.failed",
+      "label": "Property",
+      "name": "ModelImportDialogComponent.failed",
+      "parent": "ModelImportDialogComponent",
+      "signature": "readonly failed = computed(() => this.reports().filter((r) => r.error).length)",
+      "description": "Computes and returns the count of models from the input reports that have an error flag set.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.draft",
+      "label": "Method",
+      "name": "ModelImportDialogComponent.draft",
+      "parent": "ModelImportDialogComponent",
+      "signature": "draft(report: ModelImportReport): Draft",
+      "description": "Retrieves the draft settings for a given report, or creates a new draft based on the original report's settings if no draft exists.",
+      "params": {
+        "report": "The ModelImportReport for which to retrieve or create the draft settings."
+      },
+      "returns": "Draft",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.edit",
+      "label": "Method",
+      "name": "ModelImportDialogComponent.edit",
+      "parent": "ModelImportDialogComponent",
+      "signature": "edit(report: ModelImportReport, change: Partial<Draft>): void",
+      "description": "Updates the draft settings for a specific model by merging new changes onto the existing draft.",
+      "params": {
+        "report": "The ModelImportReport associated with the model being edited.",
+        "change": "A partial object containing the specific draft fields to modify."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (drafts map)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.pickTexture",
+      "label": "Method",
+      "name": "ModelImportDialogComponent.pickTexture",
+      "parent": "ModelImportDialogComponent",
+      "signature": "pickTexture(report: ModelImportReport, path: string, uri: string): void",
+      "description": "Updates the texture map within the draft settings for a model, either by assigning a new URI or removing an existing mapping.",
+      "params": {
+        "report": "The ModelImportReport associated with the model.",
+        "path": "The path key of the texture to be mapped.",
+        "uri": "The URI of the project image to assign as the texture."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (drafts map)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.changed",
+      "label": "Method",
+      "name": "ModelImportDialogComponent.changed",
+      "parent": "ModelImportDialogComponent",
+      "signature": "changed(report: ModelImportReport): boolean",
+      "description": "Compares the current draft settings against the original imported settings to determine if any user modifications have been made.",
+      "params": {
+        "report": "The ModelImportReport to check for differences."
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.textureRows",
+      "label": "Method",
+      "name": "ModelImportDialogComponent.textureRows",
+      "parent": "ModelImportDialogComponent",
+      "signature": "textureRows(report: ModelImportReport): string[]",
+      "description": "Returns a unique list of texture paths that are either missing from the original import or have been manually added/modified in the draft.",
+      "params": {
+        "report": "The ModelImportReport to analyze for texture rows."
+      },
+      "returns": "string[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.submit",
+      "label": "Method",
+      "name": "ModelImportDialogComponent.submit",
+      "parent": "ModelImportDialogComponent",
+      "signature": "submit(report: ModelImportReport): void",
+      "description": "Compiles the current draft settings into a PrefabImportSettings object, omitting defaults, and emits the reimport event. It also cleans up the draft state for the submitted report.",
+      "params": {
+        "report": "The ModelImportReport whose settings are being submitted."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits reimport event, mutates internal state (drafts map)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/import-dialog/model-import-dialog.ts#ModelImportDialogComponent.scaleValue",
+      "label": "Method",
+      "name": "ModelImportDialogComponent.scaleValue",
+      "parent": "ModelImportDialogComponent",
+      "signature": "scaleValue(event: Event): number",
+      "description": "Parses an HTML input event to extract a numeric value, ensuring the returned value is finite and positive, otherwise defaults to 1.",
+      "params": {
+        "event": "The DOM event triggered by the input change."
+      },
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

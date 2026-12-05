@@ -1,0 +1,317 @@
+{
+  "source_path": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog",
+      "label": "Class",
+      "name": "NewTerrainDialog",
+      "parent": "",
+      "signature": "export class NewTerrainDialog {",
+      "description": "Manages the state and interaction for the new terrain creation dialog. It initializes state using defaults and uses an effect hook to update options when the dialog service requests configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the injected TerrainDialogService to request and respond to dialog state, and listens to global keyboard events via @HostListener.",
+      "calls": [
+        "TerrainDialogService.request",
+        "TerrainDialogService.respond"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.open",
+      "label": "Property",
+      "name": "NewTerrainDialog.open",
+      "parent": "NewTerrainDialog",
+      "signature": "readonly open = computed(() => this.dialog.request() !== null);",
+      "description": "Computes whether the dialog is currently open by checking if the dialog service has requested a configuration.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainDialogService.request"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.options",
+      "label": "Property",
+      "name": "NewTerrainDialog.options",
+      "parent": "NewTerrainDialog",
+      "signature": "readonly options = signal<NewTerrainOptions>({ ...NEW_TERRAIN_DEFAULT });",
+      "description": "Holds the current configuration options for the new terrain, initialized with default values from NEW_TERRAIN_DEFAULT.",
+      "params": {},
+      "returns": "NewTerrainOptions",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.chunkSizes",
+      "label": "Property",
+      "name": "NewTerrainDialog.chunkSizes",
+      "parent": "NewTerrainDialog",
+      "signature": "readonly chunkSizes = NEW_TERRAIN_CHUNK_SIZES;",
+      "description": "Provides a read-only array containing predefined chunk size options.",
+      "params": {},
+      "returns": "Array",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.resolutions",
+      "label": "Property",
+      "name": "NewTerrainDialog.resolutions",
+      "parent": "NewTerrainDialog",
+      "signature": "readonly resolutions = NEW_TERRAIN_RESOLUTIONS;",
+      "description": "Provides a read-only array containing predefined resolution options.",
+      "params": {},
+      "returns": "Array",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.maxSide",
+      "label": "Property",
+      "name": "NewTerrainDialog.maxSide",
+      "parent": "NewTerrainDialog",
+      "signature": "readonly maxSide = MAX_NEW_TERRAIN_SIDE;",
+      "description": "Exposes the maximum allowed side dimension for the terrain, defined by MAX_NEW_TERRAIN_SIDE.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.maxChunks",
+      "label": "Property",
+      "name": "NewTerrainDialog.maxChunks",
+      "parent": "NewTerrainDialog",
+      "signature": "readonly maxChunks = MAX_NEW_TERRAIN_CHUNKS;",
+      "description": "Exposes the maximum allowed number of terrain chunks, defined by MAX_NEW_TERRAIN_CHUNKS.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.width",
+      "label": "Property",
+      "name": "NewTerrainDialog.width",
+      "parent": "NewTerrainDialog",
+      "signature": "readonly width = computed(() => this.options().chunkSize * this.options().chunksX);",
+      "description": "Calculates the total width of the terrain by multiplying the chunk size by the number of chunks along the X-axis.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.depth",
+      "label": "Property",
+      "name": "NewTerrainDialog.depth",
+      "parent": "NewTerrainDialog",
+      "signature": "readonly depth = computed(() => this.options().chunkSize * this.options().chunksZ);",
+      "description": "Calculates the total depth of the terrain by multiplying the chunk size by the number of chunks along the Z-axis.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.count",
+      "label": "Property",
+      "name": "NewTerrainDialog.count",
+      "parent": "NewTerrainDialog",
+      "signature": "readonly count = computed(() => this.options().chunksX * this.options().chunksZ);",
+      "description": "Calculates the total number of chunks by multiplying the number of chunks along the X and Z axes.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.spacing",
+      "label": "Property",
+      "name": "NewTerrainDialog.spacing",
+      "parent": "NewTerrainDialog",
+      "signature": "readonly spacing = computed(() => this.options().chunkSize / this.options().resolution);",
+      "description": "Calculates the spacing between chunks by dividing the chunk size by the resolution.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.heavy",
+      "label": "Property",
+      "name": "NewTerrainDialog.heavy",
+      "parent": "NewTerrainDialog",
+      "signature": "readonly heavy = computed(() => this.count() * (this.options().resolution / 128) ** 2 > 64);",
+      "description": "Determines if the terrain configuration is considered 'heavy' by checking if the calculated value exceeds 64.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.constructor",
+      "label": "Constructor",
+      "name": "NewTerrainDialog",
+      "parent": "NewTerrainDialog",
+      "signature": "constructor() {",
+      "description": "Initializes the component by setting up an effect that watches the dialog service request. If a request is received, it updates the component's options state using clampNewTerrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's state (options) based on external service calls.",
+      "calls": [
+        "TerrainDialogService.request",
+        "clampNewTerrain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.set",
+      "label": "Method",
+      "name": "NewTerrainDialog.set",
+      "parent": "NewTerrainDialog",
+      "signature": "set(key: keyof NewTerrainOptions, e: Event): void {",
+      "description": "Updates a specific terrain option based on an input event. It first parses the event value as a number and then clamps the new configuration before setting the state.",
+      "params": {
+        "key": "The key of the terrain option to update",
+        "e": "The input event object"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the component's state (options) by applying clamping logic.",
+      "calls": [
+        "clampNewTerrain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.pick",
+      "label": "Method",
+      "name": "NewTerrainDialog.pick",
+      "parent": "NewTerrainDialog",
+      "signature": "pick(x: number, z: number): void {",
+      "description": "Sets the chunksX and chunksZ options based on provided grid coordinates (x and z). The resulting configuration is clamped before updating the state.",
+      "params": {
+        "x": "The X coordinate from the grid picker",
+        "z": "The Z coordinate from the grid picker"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the component's state (options) by applying clamping logic.",
+      "calls": [
+        "clampNewTerrain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.range",
+      "label": "Method",
+      "name": "NewTerrainDialog.range",
+      "parent": "NewTerrainDialog",
+      "signature": "range(n: number): number[] {",
+      "description": "Generates and returns an array containing sequential numbers starting from 1 up to the provided number n.",
+      "params": {
+        "n": "The upper bound for the sequence"
+      },
+      "returns": "An array of numbers",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.formatMetres",
+      "label": "Method",
+      "name": "NewTerrainDialog.formatMetres",
+      "parent": "NewTerrainDialog",
+      "signature": "formatMetres(m: number): string {",
+      "description": "Converts a numeric value representing meters into a human-readable string format, displaying kilometers if the value is 1000 or greater, otherwise showing meters.",
+      "params": {
+        "m": "The numeric value in meters"
+      },
+      "returns": "A formatted string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.create",
+      "label": "Method",
+      "name": "NewTerrainDialog.create",
+      "parent": "NewTerrainDialog",
+      "signature": "create(): void {",
+      "description": "Submits the current terrain options to the dialog service for terrain creation. The options are clamped before being sent.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Sends the final configuration to the TerrainDialogService.",
+      "calls": [
+        "TerrainDialogService.respond",
+        "clampNewTerrain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.cancel",
+      "label": "Method",
+      "name": "NewTerrainDialog.cancel",
+      "parent": "NewTerrainDialog",
+      "signature": "cancel(): void {",
+      "description": "Closes the dialog by responding to the dialog service with a null value.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Sends a null response to the TerrainDialogService.",
+      "calls": [
+        "TerrainDialogService.respond"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog.onKey",
+      "label": "Method",
+      "name": "NewTerrainDialog.onKey",
+      "parent": "NewTerrainDialog",
+      "signature": "onKey(e: KeyboardEvent): void {",
+      "description": "Handles global keyboard events. If the 'Escape' key is pressed, it calls cancel(). If 'Enter' is pressed and the target is not a select element, it calls create().",
+      "params": {
+        "e": "The KeyboardEvent object"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Triggers dialog cancellation or creation based on key presses.",
+      "calls": [
+        "NewTerrainDialog.cancel",
+        "NewTerrainDialog.create"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

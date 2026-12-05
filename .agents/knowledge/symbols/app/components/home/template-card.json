@@ -1,0 +1,91 @@
+{
+  "source_path": "/app/components/home/template-card.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/template-card.ts#TEMPLATE_ICONS",
+      "label": "Constant",
+      "name": "TEMPLATE_ICONS",
+      "parent": "",
+      "signature": "const TEMPLATE_ICONS: Record<string, string> = { empty: 'fa-file', sample: 'fa-shapes', showcase: 'fa-wand-magic-sparkles' };",
+      "description": "A static map that associates specific template IDs with their corresponding icon class strings for display.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-card.ts#TemplateCard",
+      "label": "Class",
+      "name": "TemplateCard",
+      "parent": "",
+      "signature": "export class TemplateCard {",
+      "description": "A presentation component responsible for rendering a visual card representation of a specific project template. It consumes a ProjectTemplate input and uses ProjectService to fetch template previews.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-card.ts#TemplateCard.projects",
+      "label": "Property",
+      "name": "TemplateCard.projects",
+      "parent": "TemplateCard",
+      "signature": "private projects = inject(ProjectService);",
+      "description": "Injects an instance of ProjectService, which is used to interact with backend services like fetching template previews.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-card.ts#TemplateCard.template",
+      "label": "Property",
+      "name": "TemplateCard.template",
+      "parent": "TemplateCard",
+      "signature": "readonly template = input.required<ProjectTemplate>();",
+      "description": "Provides the required input data for the component, which is a ProjectTemplate object that dictates what is rendered on the card.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-card.ts#TemplateCard.icon",
+      "label": "Method",
+      "name": "TemplateCard.icon",
+      "parent": "TemplateCard",
+      "signature": "readonly icon = computed(() => TEMPLATE_ICONS[this.template().id] ?? 'fa-cube');",
+      "description": "Computes and returns the appropriate icon class string based on the ID of the input template. It defaults to 'fa-cube' if the ID is not found in the predefined map.",
+      "params": {},
+      "returns": "the icon class string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-card.ts#TemplateCard.fetch",
+      "label": "Method",
+      "name": "TemplateCard.fetch",
+      "parent": "TemplateCard",
+      "signature": "readonly fetch = () => this.projects.getTemplatePreview(this.template().id);",
+      "description": "Returns a function that initiates a request to fetch the preview data for the current template. This function calls ProjectService.getTemplatePreview using the template's ID.",
+      "params": {},
+      "returns": "a function that performs the preview fetch",
+      "raises": [],
+      "side_effects": "initiates a network call via ProjectService",
+      "calls": [
+        "ProjectService.getTemplatePreview"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

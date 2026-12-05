@@ -1,0 +1,76 @@
+{
+  "source_path": "/editor/scene/scene-stats.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/scene-stats.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('scene-stats', () => { ... })",
+      "description": "Defines a test suite named 'scene-stats' to group related tests for scene statistics utilities.",
+      "params": {
+        "name": "The name of the test suite (string)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Executes the provided callback function containing test cases.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/scene-stats.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('counts nothing without a scene', () => { ... })",
+      "description": "Defines an individual test case within the 'scene-stats' suite. This specific test asserts that calling sceneStats with null results in zero triangles.",
+      "params": {
+        "name": "The description of the test case (string)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Executes the provided callback function containing assertions.",
+      "calls": [
+        "sceneStats"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/scene-stats.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('counts entities, meshes, triangles and instances, leaving inactive ones out', () => { ... })",
+      "description": "Defines a test case that verifies scene statistics calculation by simulating various entities. It checks that only active, non-transient entities contribute to the final counts.",
+      "params": {
+        "name": "The description of the test case (string)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and manipulates mock Scene and SceneEntity objects to test logic.",
+      "calls": [
+        "SceneEntity.instanciate",
+        "sceneStats"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/scene-stats.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('writes large counts short', () => { ... })",
+      "description": "Defines a test case to validate the compactCount utility by asserting specific string representations for large integer inputs.",
+      "params": {
+        "name": "The description of the test case (string)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "None.",
+      "calls": [
+        "compactCount"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

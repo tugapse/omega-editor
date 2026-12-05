@@ -1,0 +1,96 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/circle.helper.ts",
+  "symbols": [
+    {
+      "id": "src/editor/behaviours/scene-editor/circle.helper.ts#CircleHelper",
+      "label": "Class",
+      "name": "CircleHelper",
+      "parent": "",
+      "signature": "export class CircleHelper {",
+      "description": "Service that manages the geometry buffers required to render a circle primitive. It encapsulates the creation of vertex and index buffers, abstracting low-level WebGL buffer management.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and manages WebGL buffers (vertexBuffer and indexBuffer) using the provided WebGL2RenderingContext.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/circle.helper.ts#CircleHelper.constructor",
+      "label": "Constructor",
+      "name": "CircleHelper.constructor",
+      "parent": "CircleHelper",
+      "signature": "constructor(private _gl: WebGL2RenderingContext)",
+      "description": "Constructs the helper by generating the circle's vertices and indices, and then allocating and populating the necessary WebGL buffers.",
+      "params": {
+        "_gl": "The WebGL2RenderingContext used for buffer creation and manipulation"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates WebGL buffers (vertexBuffer, indexBuffer) and populates them with geometry data.",
+      "calls": [
+        "CircleHelper.createCircleGeometry"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/circle.helper.ts#CircleHelper.createCircleGeometry",
+      "label": "Method",
+      "name": "CircleHelper.createCircleGeometry",
+      "parent": "CircleHelper",
+      "signature": "private createCircleGeometry(radius = 1.0, segments = 64)",
+      "description": "Generates the raw vertex and index data required to define a circle. It iterates based on the segment count to calculate coordinates for the specified radius.",
+      "params": {
+        "radius": "The radius of the circle (default 1.0)",
+        "segments": "The number of segments to approximate the circle (default 64)"
+      },
+      "returns": "An object containing arrays for vertices and indices",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/circle.helper.ts#CircleHelper.draw",
+      "label": "Method",
+      "name": "CircleHelper.draw",
+      "parent": "CircleHelper",
+      "signature": "public draw(shader: Shader, pointSize: number = 1.0, asPoints: boolean = false)",
+      "description": "Renders the stored circle geometry using the provided shader. It first checks for a valid shader program, then binds the buffers, sets necessary attributes and uniforms, and executes the draw call as either a line loop or as individual points.",
+      "params": {
+        "shader": "The Shader object used for rendering",
+        "pointSize": "The size of points to render (default 1.0)",
+        "asPoints": "A boolean determining if the geometry should be drawn as individual points instead of a line loop (default false)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Binds and draws WebGL buffers, potentially modifying the rendering state via the shader.",
+      "calls": [
+        "Shader.use",
+        "shader.loadDataIntoShader",
+        "this._gl.getAttribLocation",
+        "this._gl.bindBuffer",
+        "this._gl.vertexAttribPointer",
+        "this._gl.enableVertexAttribArray",
+        "this._gl.drawElements"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/circle.helper.ts#CircleHelper.destroy",
+      "label": "Method",
+      "name": "CircleHelper.destroy",
+      "parent": "CircleHelper",
+      "signature": "public destroy()",
+      "description": "Releases the underlying WebGL resources associated with the circle geometry. It explicitly deletes both the vertex and index buffers to prevent memory leaks in the WebGL context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes WebGL buffers (vertexBuffer and indexBuffer) from the context.",
+      "calls": [
+        "this._gl.deleteBuffer"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

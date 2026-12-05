@@ -1,0 +1,95 @@
+{
+  "component": {
+    "name": "TransformInspector",
+    "source_path": "/editor/inspectors/transform-inspector/transform-inspector.ts",
+    "doc_path": "/editor/inspectors/transform-inspector/transform-inspector.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "The TransformInspector component serves as the UI layer for manipulating the spatial properties (position, rotation, scale) of a SceneEntity within the editor. It manages user input, translating interactions into direct modifications of the bound Transform object. It utilizes confirmation services to guard state mutations, such as resetting the entity's transform to identity values."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector",
+      "label": "Class",
+      "name": "TransformInspector",
+      "signature": ""
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#onSpanDrag",
+      "label": "Function",
+      "name": "onSpanDrag",
+      "signature": "onSpanDrag(side: number, index: number, $event: DragEventData)"
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#performAction",
+      "label": "Function",
+      "name": "performAction",
+      "signature": "performAction(index: number, x: number, y: number, z: number)"
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#onPositionChanged",
+      "label": "Function",
+      "name": "onPositionChanged",
+      "signature": "onPositionChanged(index: number, event: Event)"
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#onRotationChanged",
+      "label": "Function",
+      "name": "onRotationChanged",
+      "signature": "onRotationChanged(index: number, event: Event)"
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#onScaleChanged",
+      "label": "Function",
+      "name": "onScaleChanged",
+      "signature": "onScaleChanged(index: number, event: Event)"
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#onReset",
+      "label": "Function",
+      "name": "onReset",
+      "signature": "onReset()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/transform-inspector/transform-inspector.ts",
+      "target": "/editor/inspectors/transform-inspector/transform-inspector.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/transform-inspector/transform-inspector.ts",
+      "target": "/editor/directives/mouse-drag.directive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/transform-inspector/transform-inspector.ts",
+      "target": "/editor/inspectors/transform-inspector/inpector-toggle-panel.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/transform-inspector/transform-inspector.ts",
+      "target": "/app/services/confirmation.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/transform-inspector/transform-inspector.ts",
+      "target": "/app/components/icon/icon.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/transform-inspector/transform-inspector.ts",
+      "target": "/engine/logger.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "component": {
+    "name": "ThemeSelector",
+    "source_path": "/editor/components/theme-selector/theme-selector.ts",
+    "doc_path": "/editor/components/theme-selector/theme-selector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The ThemeSelector component manages the application's visual theming by providing a UI mechanism to select and apply CSS classes to the global document body. It initializes by checking localStorage for a saved theme, defaulting if none is found. It utilizes DropdownComponent for presentation and directly manipulates document.body.className, persisting user choices via localStorage."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/theme-selector/theme-selector.ts#ThemeSelector",
+      "label": "Class",
+      "name": "ThemeSelector",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/theme-selector/theme-selector.ts#setTheme",
+      "label": "Method",
+      "name": "setTheme",
+      "signature": "setTheme(newThemeClass: string)"
+    },
+    {
+      "id": "/editor/components/theme-selector/theme-selector.ts#onItemSetected",
+      "label": "Method",
+      "name": "onItemSetected",
+      "signature": "onItemSetected($event: DropdownItem)"
+    },
+    {
+      "id": "/editor/components/theme-selector/theme-selector.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(@Inject(DOCUMENT) private document: Document)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/theme-selector/theme-selector.ts",
+      "target": "/app/components/dropdown/dropdown.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

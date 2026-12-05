@@ -1,0 +1,319 @@
+{
+  "component": {
+    "name": "EntityInspector",
+    "source_path": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+    "doc_path": "/editor/inspectors/entity-inspector/entity-inspector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The EntityInspector class provides a comprehensive UI panel for inspecting and manipulating SceneEntity properties within the editor. It inherits from ObjectInspector and manages entity state by integrating specialized inspectors for different data types. It heavily relies on EditorStateService and PrefabLinkService to handle state persistence, prefab linking, and canvas resizing during property modifications."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector",
+      "label": "Class",
+      "name": "EntityInspector",
+      "signature": "extends ObjectInspector"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#excludeProperties",
+      "label": "Variable",
+      "name": "excludeProperties",
+      "signature": "[]"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#explorer",
+      "label": "Variable",
+      "name": "explorer",
+      "signature": "inject(AssetsExplorerService)"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#editorState",
+      "label": "Variable",
+      "name": "editorState",
+      "signature": "inject(EditorStateService)"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#links",
+      "label": "Variable",
+      "name": "links",
+      "signature": "inject(PrefabLinkService)"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#cdrPrefab",
+      "label": "Variable",
+      "name": "cdrPrefab",
+      "signature": "inject(ChangeDetectorRef)"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#prefabOverrideCount",
+      "label": "Variable",
+      "name": "prefabOverrideCount",
+      "signature": "number | null"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#prefabBusy",
+      "label": "Variable",
+      "name": "prefabBusy",
+      "signature": "boolean"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#countedFor",
+      "label": "Variable",
+      "name": "countedFor",
+      "signature": "SceneEntity | null"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#instanceRoot",
+      "label": "Getter",
+      "name": "instanceRoot",
+      "signature": "get instanceRoot(): SceneEntity | null"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#prefabRoot",
+      "label": "Getter",
+      "name": "prefabRoot",
+      "signature": "get prefabRoot(): SceneEntity | null"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#isLinked",
+      "label": "Getter",
+      "name": "isLinked",
+      "signature": "get isLinked(): boolean"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#prefabFile",
+      "label": "Getter",
+      "name": "prefabFile",
+      "signature": "get prefabFile(): FileEntry | null"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#countOverrides",
+      "label": "Method",
+      "name": "countOverrides",
+      "signature": "countOverrides(): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#showPrefab",
+      "label": "Method",
+      "name": "showPrefab",
+      "signature": "showPrefab(): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#selectInstanceRoot",
+      "label": "Method",
+      "name": "selectInstanceRoot",
+      "signature": "selectInstanceRoot(): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#revertPrefab",
+      "label": "Method",
+      "name": "revertPrefab",
+      "signature": "async revertPrefab(): Promise<void>"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#applyToPrefab",
+      "label": "Method",
+      "name": "applyToPrefab",
+      "signature": "async applyToPrefab(): Promise<void>"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#unlinkPrefab",
+      "label": "Method",
+      "name": "unlinkPrefab",
+      "signature": "unlinkPrefab(): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#run",
+      "label": "Method",
+      "name": "run",
+      "signature": "private async run(action: () => Promise<unknown>): Promise<void>"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#prepareProperties",
+      "label": "Method",
+      "name": "prepareProperties",
+      "signature": "private prepareProperties(entity: SceneEntity)"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#targetEntity",
+      "label": "Input",
+      "name": "targetEntity",
+      "signature": "set targetEntity(entity: SceneEntity)"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#onDefaultChange",
+      "label": "Method",
+      "name": "onDefaultChange",
+      "signature": "onDefaultChange(): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#onNameChanged",
+      "label": "Method",
+      "name": "onNameChanged",
+      "signature": "onNameChanged(value: any): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#onTagChanged",
+      "label": "Method",
+      "name": "onTagChanged",
+      "signature": "onTagChanged(value: any): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#onValueChanged",
+      "label": "Method",
+      "name": "onValueChanged",
+      "signature": "override onValueChanged(entityProperty: any, value: string | number | boolean): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#onColorChanged",
+      "label": "Method",
+      "name": "onColorChanged",
+      "signature": "override onColorChanged(entityProperty: ITargetObject, value: Color): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#mapProperty",
+      "label": "Method",
+      "name": "mapProperty",
+      "signature": "private mapProperty(entity: SceneEntity, key: string): ITargetProperty"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#isPropertyValid",
+      "label": "Method",
+      "name": "isPropertyValid",
+      "signature": "protected override isPropertyValid(key: string): boolean"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#onAddBehaviourRequested",
+      "label": "Method",
+      "name": "onAddBehaviourRequested",
+      "signature": "onAddBehaviourRequested(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#isPhysics",
+      "label": "Method",
+      "name": "isPhysics",
+      "signature": "isPhysics(behaviour: EntityBehaviour): boolean"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#isTerrain",
+      "label": "Method",
+      "name": "isTerrain",
+      "signature": "isTerrain(behaviour: EntityBehaviour): boolean"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#isTerrainPart",
+      "label": "Method",
+      "name": "isTerrainPart",
+      "signature": "isTerrainPart(behaviour: EntityBehaviour): boolean"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#onBehaviourSelected",
+      "label": "Method",
+      "name": "onBehaviourSelected",
+      "signature": "onBehaviourSelected(behaviour: ClassMetadata): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#onEnumChange",
+      "label": "Method",
+      "name": "onEnumChange",
+      "signature": "override onEnumChange(key: string, menuItem: DropdownItem): void"
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#onDefaultChanged",
+      "label": "Method",
+      "name": "onDefaultChanged",
+      "signature": "onDefaultChanged(item: ITargetProperty, value: string | number | boolean | NumberRange | Color): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/components/asset-explorer/prefab-link.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/services/editor-state.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/transform-inspector/transform-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/physics-inspector/physics-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/default-inspector/default-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/app/components/dropdown/dropdown.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/app/components/icon/icon.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/app/components/toggle/toggle.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/components/asset-explorer/add-behaviour-menu/add-behaviour-menu.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/scene/game-view.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

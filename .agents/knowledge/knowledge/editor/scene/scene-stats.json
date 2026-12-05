@@ -1,0 +1,51 @@
+{
+  "component": {
+    "name": "scene-stats",
+    "source_path": "/editor/scene/scene-stats.ts",
+    "doc_path": "/editor/scene/scene-stats.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides utility functions to calculate and aggregate performance metrics for a game scene, intended for display in an Engine Stats panel. The primary function, sceneStats, iterates over scene objects to count entities, meshes, triangles, instances, lights, and terrain chunks. It operates as a read-only monitor, consuming the state from a Scene object without causing side effects."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/scene-stats.ts#SceneStats",
+      "label": "Type",
+      "name": "SceneStats",
+      "signature": "interface SceneStats { entities: number; allEntities: number; meshes: number; triangles: number; instances: number; lights: number; terrainChunks: number; }"
+    },
+    {
+      "id": "/editor/scene/scene-stats.ts#sceneStats",
+      "label": "Function",
+      "name": "sceneStats",
+      "signature": "export function sceneStats(scene: Scene | null | undefined): SceneStats"
+    },
+    {
+      "id": "/editor/scene/scene-stats.ts#compactCount",
+      "label": "Function",
+      "name": "compactCount",
+      "signature": "export function compactCount(n: number): string"
+    },
+    {
+      "id": "/editor/scene/scene-stats.ts#TRIANGLES",
+      "label": "Variable",
+      "name": "TRIANGLES",
+      "signature": "const TRIANGLES = 0x0004;"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/scene-stats.ts",
+      "target": "/omega-game-engine.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

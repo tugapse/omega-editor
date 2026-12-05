@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "TorusHelper",
+    "source_path": "/editor/behaviours/scene-editor/torus.helper.ts",
+    "doc_path": "/editor/behaviours/scene-editor/torus.helper.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "TorusHelper is a low-level geometry utility class responsible for generating the vertex and index buffers required to define a torus shape in 3D space. It calculates these coordinates using toroidal parametric equations based on provided radii and segment counts. Its primary function is to initialize these buffers using WebGL2RenderingContext and subsequently render the geometry via a provided Shader object."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/torus.helper.ts#TorusHelper",
+      "label": "Class",
+      "name": "TorusHelper",
+      "signature": "constructor(gl: WebGL2RenderingContext, radius = 1.0, tubeRadius = 0.02, radialSegments = 64, tubularSegments = 16)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/torus.helper.ts#init",
+      "label": "Method",
+      "name": "init",
+      "signature": "private init(radius: number, tube: number, radialSegments: number, tubularSegments: number)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/torus.helper.ts#draw",
+      "label": "Method",
+      "name": "draw",
+      "signature": "public draw(shader: Shader)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/torus.helper.ts",
+      "target": "/editor/behaviours/scene-editor/torus.helper.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

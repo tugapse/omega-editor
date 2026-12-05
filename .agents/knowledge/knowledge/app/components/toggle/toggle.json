@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "Toggle",
+    "source_path": "/app/components/toggle/toggle.ts",
+    "doc_path": "/app/components/toggle/toggle.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "The Toggle component serves as a reusable UI element designed to manage and emit binary state changes, functioning as a presentation layer in the application. It accepts an initial boolean state via the @Input() 'active' property. State changes are communicated externally to parent components through the @Output() 'change' event emitter. It utilizes Angular's Eager ChangeDetectionStrategy for immediate state updates."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/toggle/toggle.ts#Toggle",
+      "label": "Class",
+      "name": "Toggle",
+      "signature": "export class Toggle"
+    },
+    {
+      "id": "/app/components/toggle/toggle.ts#change",
+      "label": "Output",
+      "name": "change",
+      "signature": "@Output() change = new EventEmitter<boolean>()"
+    },
+    {
+      "id": "/app/components/toggle/toggle.ts#active",
+      "label": "Input",
+      "name": "active",
+      "signature": "@Input() active = false"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/toggle/toggle.ts",
+      "target": "/app/components/toggle/toggle.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

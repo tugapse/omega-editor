@@ -1,0 +1,306 @@
+{
+  "component": {
+    "name": "AssetsExplorerService",
+    "source_path": "/editor/components/asset-explorer/assets-explorer.service.ts",
+    "doc_path": "/editor/components/asset-explorer/assets-explorer.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "AssetsExplorerService is the core state management service for the Asset Explorer panel, abstracting complex asynchronous asset operations. It manages the view state, file listings, folder hierarchies, and user interactions like renaming and deletion. It mediates between UI components and backend services, while persisting user preferences via localStorage and integrating with the global editor state."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#ViewMode",
+      "label": "Type",
+      "name": "ViewMode",
+      "signature": "type ViewMode = 'grid' | 'list';"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#Notice",
+      "label": "Interface",
+      "name": "Notice",
+      "signature": "interface Notice { text: string; type: 'info' | 'error'; }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#AssetsExplorerService",
+      "label": "Class",
+      "name": "AssetsExplorerService",
+      "signature": "class AssetsExplorerService { ... }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#errorMessage",
+      "label": "Function",
+      "name": "errorMessage",
+      "signature": "export function errorMessage(err: unknown, fallback: string): string"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#readPrefs",
+      "label": "Function",
+      "name": "readPrefs",
+      "signature": "function readPrefs(): { view?: ViewMode; sort?: SortKey; desc?: boolean }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#setProject",
+      "label": "Function",
+      "name": "setProject",
+      "signature": "private setProject(id: string | null): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#refresh",
+      "label": "Function",
+      "name": "refresh",
+      "signature": "async refresh(): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#navigate",
+      "label": "Function",
+      "name": "navigate",
+      "signature": "navigate(folder: string): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#up",
+      "label": "Function",
+      "name": "up",
+      "signature": "up(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#toggleExpanded",
+      "label": "Function",
+      "name": "toggleExpanded",
+      "signature": "toggleExpanded(path: string): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#setTrashView",
+      "label": "Function",
+      "name": "setTrashView",
+      "signature": "setTrashView(on: boolean): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#setSort",
+      "label": "Function",
+      "name": "setSort",
+      "signature": "setSort(key: SortKey): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#clearSelection",
+      "label": "Function",
+      "name": "clearSelection",
+      "signature": "clearSelection(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#select",
+      "label": "Function",
+      "name": "select",
+      "signature": "select(key: string): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#clickSelect",
+      "label": "Function",
+      "name": "clickSelect",
+      "signature": "clickSelect(entry: AssetEntry, ctrl: boolean, shift: boolean): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#selectAll",
+      "label": "Function",
+      "name": "selectAll",
+      "signature": "selectAll(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#moveSelection",
+      "label": "Function",
+      "name": "moveSelection",
+      "signature": "moveSelection(delta: number, extend: boolean): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#notify",
+      "label": "Function",
+      "name": "notify",
+      "signature": "notify(text: string, type: Notice['type'] = 'info'): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#fail",
+      "label": "Function",
+      "name": "fail",
+      "signature": "private fail(err: unknown, fallback: string): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#isLocked",
+      "label": "Function",
+      "name": "isLocked",
+      "signature": "isLocked(entry: AssetEntry): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#findFile",
+      "label": "Function",
+      "name": "findFile",
+      "signature": "findFile(id: string): FileEntry | undefined"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#namesIn",
+      "label": "Function",
+      "name": "namesIn",
+      "signature": "namesIn(folder: string): string[]"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#rename",
+      "label": "Function",
+      "name": "rename",
+      "signature": "async rename(entry: AssetEntry, newBase: string): Promise<boolean>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#move",
+      "label": "Function",
+      "name": "move",
+      "signature": "async move(entries: AssetEntry[], folder: string): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#trashEntries",
+      "label": "Function",
+      "name": "trashEntries",
+      "signature": "async trashEntries(entries: AssetEntry[]): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#restore",
+      "label": "Function",
+      "name": "restore",
+      "signature": "async restore(entries: AssetEntry[]): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#deletePermanently",
+      "label": "Function",
+      "name": "deletePermanently",
+      "signature": "async deletePermanently(entries: AssetEntry[]): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#emptyTrash",
+      "label": "Function",
+      "name": "emptyTrash",
+      "signature": "async emptyTrash(): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#newFolder",
+      "label": "Function",
+      "name": "newFolder",
+      "signature": "async newFolder(): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#newScene",
+      "label": "Function",
+      "name": "newScene",
+      "signature": "async newScene(): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#newScript",
+      "label": "Function",
+      "name": "newScript",
+      "signature": "async newScript(): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#createFile",
+      "label": "Function",
+      "name": "createFile",
+      "signature": "private async createFile(file: File, folder: string, type: string): Promise<AssetResponse | null>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#duplicate",
+      "label": "Function",
+      "name": "duplicate",
+      "signature": "async duplicate(entry: FileEntry): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#download",
+      "label": "Function",
+      "name": "download",
+      "signature": "async download(entry: FileEntry): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#copyReference",
+      "label": "Function",
+      "name": "copyReference",
+      "signature": "async copyReference(entry: FileEntry): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#loadUsages",
+      "label": "Function",
+      "name": "loadUsages",
+      "signature": "async loadUsages(file: FileEntry): Promise<FileEntry[]>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#openScene",
+      "label": "Function",
+      "name": "openScene",
+      "signature": "async openScene(entry: FileEntry): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#openScript",
+      "label": "Function",
+      "name": "openScript",
+      "signature": "openScript(entry: FileEntry): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-explorer.service.ts#ask",
+      "label": "Function",
+      "name": "ask",
+      "signature": "ask(title: string, message: string, confirmText: string): Promise<boolean>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.service.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.service.ts",
+      "target": "/app/api/services/project.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.service.ts",
+      "target": "/app/services/confirmation.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.service.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.service.ts",
+      "target": "/app/api/models/omega-api.models.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.service.ts",
+      "target": "/editor/scene/default-scene.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.service.ts",
+      "target": "/code-editor/script-workspace.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.service.ts",
+      "target": "/code-editor/script-templates.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/assets-explorer.service.ts",
+      "target": "/../../services/editor-state.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "omega.assetExplorer"
+    ],
+    "external_dependencies": [
+      "rxjs",
+      "localStorage",
+      "window",
+      "navigator.clipboard"
+    ],
+    "has_side_effects": true
+  }
+}

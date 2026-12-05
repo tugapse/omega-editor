@@ -1,0 +1,115 @@
+{
+  "source_path": "/app/services/picture-cache.service.ts",
+  "symbols": [
+    {
+      "id": "app/services/picture-cache.service.ts#PictureCache",
+      "label": "Class",
+      "name": "PictureCache",
+      "parent": "",
+      "signature": "export class PictureCache {",
+      "description": "Service that manages and caches image assets requiring JWT authentication by storing them as blob URLs. It ensures the most recent version of a requested picture is downloaded and displayed while handling concurrent requests and version updates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (urls, versions, pending, failed sets/maps) and interacts with browser URL object via URL.createObjectURL and URL.revokeObjectURL.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/services/picture-cache.service.ts#PictureCache.urls",
+      "label": "Property",
+      "name": "PictureCache.urls",
+      "parent": "PictureCache",
+      "signature": "readonly urls = signal<ReadonlyMap<string, string>>(new Map());",
+      "description": "A signal holding a map where keys correspond to picture identifiers and values are their associated blob URLs.",
+      "params": {},
+      "returns": "ReadonlyMap<string, string>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/services/picture-cache.service.ts#PictureCache.versions",
+      "label": "Property",
+      "name": "PictureCache.versions",
+      "parent": "PictureCache",
+      "signature": "private versions = new Map<string, string>();",
+      "description": "Internal map tracking the specific version associated with each picture key.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/services/picture-cache.service.ts#PictureCache.pending",
+      "label": "Property",
+      "name": "PictureCache.pending",
+      "parent": "PictureCache",
+      "signature": "private pending = new Set<string>();",
+      "description": "Internal set tracking picture tags that are currently undergoing a download process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/services/picture-cache.service.ts#PictureCache.failed",
+      "label": "Property",
+      "name": "PictureCache.failed",
+      "parent": "PictureCache",
+      "signature": "private failed = new Set<string>();",
+      "description": "Internal set tracking picture tags that have failed a download attempt.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/services/picture-cache.service.ts#PictureCache.load",
+      "label": "Method",
+      "name": "PictureCache.load",
+      "parent": "PictureCache",
+      "signature": "load(key: string, version: string, fetch: () => Observable<Blob>): void",
+      "description": "Initiates the download and caching of a picture identified by key and version. It only proceeds if the requested version is not already cached, pending, or previously failed. Upon success, it revokes the old URL, creates a new blob URL, updates the internal map, and sets the version.",
+      "params": {
+        "key": "The identifier for the picture",
+        "version": "The specific version tag of the picture",
+        "fetch": "A function returning an Observable that fetches the Blob data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (pending, versions, urls) and interacts with browser URL object via URL.createObjectURL and URL.revokeObjectURL.",
+      "calls": [
+        "firstValueFrom",
+        "URL.createObjectURL",
+        "URL.revokeObjectURL"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/services/picture-cache.service.ts#PictureCache.forget",
+      "label": "Method",
+      "name": "PictureCache.forget",
+      "parent": "PictureCache",
+      "signature": "forget(key: string): void",
+      "description": "Removes a picture from the cache, revoking its associated blob URL and clearing its version tracking. It checks if a URL exists before attempting to revoke it.",
+      "params": {
+        "key": "The identifier of the picture to forget"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (urls, versions) and interacts with browser URL object via URL.revokeObjectURL.",
+      "calls": [
+        "URL.revokeObjectURL"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

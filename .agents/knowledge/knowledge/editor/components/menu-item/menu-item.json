@@ -1,0 +1,94 @@
+{
+  "component": {
+    "name": "MenuItemComponent",
+    "source_path": "/editor/components/menu-item/menu-item.ts",
+    "doc_path": "/editor/components/menu-item/menu-item.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, MenuItemComponent, is a presentation component responsible for rendering a single, interactive menu item within a UI structure. It manages the visibility state of sub-menus using Angular Signals, specifically handling hover events to control display. It consumes MenuItem data via inputs and emits a click event upon user selection, ensuring proper hierarchical interaction logic."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/menu-item/menu-item.ts#MenuItem",
+      "label": "Type",
+      "name": "MenuItem",
+      "signature": "interface MenuItem { id: string; label: string; items?: MenuItem[]; }"
+    },
+    {
+      "id": "/editor/components/menu-item/menu-item.ts#MenuItemComponent",
+      "label": "Class",
+      "name": "MenuItemComponent",
+      "signature": "export class MenuItemComponent { ... }"
+    },
+    {
+      "id": "/editor/components/menu-item/menu-item.ts#item",
+      "label": "Input",
+      "name": "item",
+      "signature": "input.required<MenuItem>()"
+    },
+    {
+      "id": "/editor/components/menu-item/menu-item.ts#isRoot",
+      "label": "Input",
+      "name": "isRoot",
+      "signature": "input<boolean>(false)"
+    },
+    {
+      "id": "/editor/components/menu-item/menu-item.ts#onItemClick",
+      "label": "Output",
+      "name": "onItemClick",
+      "signature": "output<MenuItem>()"
+    },
+    {
+      "id": "/editor/components/menu-item/menu-item.ts#isOpen",
+      "label": "Variable",
+      "name": "isOpen",
+      "signature": "signal<boolean>(false)"
+    },
+    {
+      "id": "/editor/components/menu-item/menu-item.ts#leaveTimeout",
+      "label": "Variable",
+      "name": "leaveTimeout",
+      "signature": "private leaveTimeout: any = null;"
+    },
+    {
+      "id": "/editor/components/menu-item/menu-item.ts#_debounceTime",
+      "label": "Variable",
+      "name": "_debounceTime",
+      "signature": "private readonly _debounceTime = 250;"
+    },
+    {
+      "id": "/editor/components/menu-item/menu-item.ts#onMouseEnter",
+      "label": "Method",
+      "name": "onMouseEnter",
+      "signature": "onMouseEnter()"
+    },
+    {
+      "id": "/editor/components/menu-item/menu-item.ts#onMouseLeave",
+      "label": "Method",
+      "name": "onMouseLeave",
+      "signature": "onMouseLeave()"
+    },
+    {
+      "id": "/editor/components/menu-item/menu-item.ts#onItemClickHandler",
+      "label": "Method",
+      "name": "onItemClickHandler",
+      "signature": "onItemClickHandler(clickedItem: MenuItem)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/menu-item/menu-item.ts",
+      "target": "/editor/components/menu-item/menu-item.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "component": {
+    "name": "ColorInspector",
+    "source_path": "/editor/inspectors/color-inspector/color-inspector.ts",
+    "doc_path": "/editor/inspectors/color-inspector/color-inspector.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a specialized UI inspector within the editor, managing the display and modification of a selected color value. It consumes a Color object via an input and emits changes via an output event. Its core logic includes calculating a high-contrast text color using the YIQ formula based on the background color's luminance, ensuring accessibility in the UI layer."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector",
+      "label": "Class",
+      "name": "ColorInspector",
+      "signature": "export class ColorInspector implements OnInit"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#textColor",
+      "label": "Getter",
+      "name": "textColor",
+      "signature": "get textColor(): string"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#onColorChanged",
+      "label": "Method",
+      "name": "onColorChanged",
+      "signature": "onColorChanged($event: { rgba: { r: number; g: number; b: number; a: number }; hex: string; })"
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#updateLocalStrings",
+      "label": "Method",
+      "name": "updateLocalStrings",
+      "signature": "private updateLocalStrings(r: number, g: number, b: number, a: number): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/color-inspector/color-inspector.ts",
+      "target": "/app/components/color-picker/color-picker.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/color-inspector/color-inspector.ts",
+      "target": "/editor/inspectors/color-inspector/color-inspector.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

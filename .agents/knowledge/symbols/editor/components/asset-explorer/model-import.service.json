@@ -1,0 +1,207 @@
+{
+  "source_path": "/editor/components/asset-explorer/model-import.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#IMPORTABLE_MODEL",
+      "label": "Constant",
+      "name": "IMPORTABLE_MODEL",
+      "parent": "",
+      "signature": "IMPORTABLE_MODEL = /\\.(fbx|dae)$/i",
+      "description": "A regular expression used to identify file names that are importable 3D models, specifically those ending in .fbx or .dae (case-insensitive).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#isImportableModel",
+      "label": "Function",
+      "name": "isImportableModel",
+      "parent": "",
+      "signature": "isImportableModel(name: string): boolean",
+      "description": "Checks if the provided file name matches the pattern for importable 3D models (FBX or DAE) using the IMPORTABLE_MODEL regex.",
+      "params": {
+        "name": "The file name to check"
+      },
+      "returns": "true if the name matches the importable model pattern, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#ModelImportReport",
+      "label": "Interface",
+      "name": "ModelImportReport",
+      "parent": "",
+      "signature": "interface ModelImportReport { model: FileEntry; prefab: { id: string; path: string } | null; settings: PrefabImportSettings; missingTextures: string[]; meshCount: number; materialCount: number; clipCount: number; reimported: boolean; error?: string; }",
+      "description": "A structure detailing the complete results of a model import operation. It captures references to the resulting prefab, import settings, counts of components, and any encountered errors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#AUTO_IMPORT_KEY",
+      "label": "Constant",
+      "name": "AUTO_IMPORT_KEY",
+      "parent": "",
+      "signature": "const AUTO_IMPORT_KEY = 'omega.assetExplorer.autoImportModels';",
+      "description": "The key used in localStorage to store the user preference for automatic model importing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#ModelImportService",
+      "label": "Class",
+      "name": "ModelImportService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class ModelImportService { ... }",
+      "description": "Service that manages the entire lifecycle of importing 3D model files (FBX, DAE) into the application's asset system. It interfaces with the game engine's model parsing and persists the resulting prefab asset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#ModelImportService.autoImport",
+      "label": "Property",
+      "name": "ModelImportService.autoImport",
+      "parent": "ModelImportService",
+      "signature": "get autoImport(): boolean { ... }",
+      "description": "Gets whether uploads of models should automatically create their prefab, reading this preference from localStorage. It defaults to true if localStorage access fails.",
+      "params": {},
+      "returns": "true if auto-import is enabled, otherwise false.",
+      "raises": [],
+      "side_effects": "reads from localStorage",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#ModelImportService.set autoImport",
+      "label": "Property",
+      "name": "ModelImportService.set autoImport",
+      "parent": "ModelImportService",
+      "signature": "set autoImport(on: boolean) { ... }",
+      "description": "Sets the preference for whether model uploads should automatically create their prefab, writing the boolean value to localStorage.",
+      "params": {
+        "on": "The boolean value to set for auto-import"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "writes to localStorage",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#ModelImportService.prefabFor",
+      "label": "Method",
+      "name": "ModelImportService.prefabFor",
+      "parent": "ModelImportService",
+      "signature": "async prefabFor(model: FileEntry): Promise<FileEntry | null>",
+      "description": "Attempts to find an existing prefab asset associated with a given model file entry. It checks usages, filters for prefab types, and attempts to find a match based on expected file paths.",
+      "params": {
+        "model": "The FileEntry representing the model file"
+      },
+      "returns": "The FileEntry of the matching prefab, or null if none is found.",
+      "raises": [],
+      "side_effects": "calls AssetsExplorerService.loadUsages and AssetsExplorerService.findFile",
+      "calls": [
+        "AssetsExplorerService.loadUsages",
+        "AssetsExplorerService.findFile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#ModelImportService.readPrefab",
+      "label": "Method",
+      "name": "ModelImportService.readPrefab",
+      "parent": "ModelImportService",
+      "signature": "async readPrefab(prefab: FileEntry): Promise<PrefabData>",
+      "description": "Reads and parses the content of a specific prefab asset file entry. It first verifies that a project is open and then retrieves the asset content via AssetService.",
+      "params": {
+        "prefab": "The FileEntry of the prefab asset to read"
+      },
+      "returns": "The parsed PrefabData object.",
+      "raises": [
+        "Error when no project is open",
+        "Error if the prefab content is not valid prefab data"
+      ],
+      "side_effects": "calls AssetService.getTextAssetContent",
+      "calls": [
+        "AssetService.getTextAssetContent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#ModelImportService.importModel",
+      "label": "Method",
+      "name": "ModelImportService.importModel",
+      "parent": "ModelImportService",
+      "signature": "async importModel(model: FileEntry, settings?: PrefabImportSettings): Promise<ModelImportReport>",
+      "description": "Imports a single model, either creating a new prefab or updating an existing one. It first checks for existing prefabs; if found and no settings are provided, it reads the existing prefab's settings. It then uses modelToPrefab to convert the model, updating the existing asset or uploading a new one.",
+      "params": {
+        "model": "The FileEntry of the model to import",
+        "settings": "Optional settings that override existing prefab settings"
+      },
+      "returns": "A ModelImportReport detailing the outcome of the import.",
+      "raises": [],
+      "side_effects": "calls AssetService.updateRawAssetContent, AssetService.uploadAsset, console.error",
+      "calls": [
+        "ModelImportService.prefabFor",
+        "ModelImportService.readPrefab",
+        "modelToPrefab",
+        "AssetService.updateRawAssetContent",
+        "AssetService.uploadAsset",
+        "ModelImportService.resolveProjectImage"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#ModelImportService.importModels",
+      "label": "Method",
+      "name": "ModelImportService.importModels",
+      "parent": "ModelImportService",
+      "signature": "async importModels(models: FileEntry[]): Promise<ModelImportReport[]>",
+      "description": "Imports an array of models sequentially. It iterates over the provided list, calling importModel for each model and collecting the resulting reports.",
+      "params": {
+        "models": "An array of FileEntry objects to be imported"
+      },
+      "returns": "A promise resolving to an array of ModelImportReport objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelImportService.importModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/model-import.service.ts#ModelImportService.resolveProjectImage",
+      "label": "Method",
+      "name": "ModelImportService.resolveProjectImage",
+      "parent": "ModelImportService",
+      "signature": "resolveProjectImage(path: string): string | undefined",
+      "description": "Locates a corresponding project image asset for a given texture path. It normalizes the path, finds matching files in the explorer, and prioritizes the match whose folder path also matches the texture path.",
+      "params": {
+        "path": "The texture path to resolve"
+      },
+      "returns": "The asset URI string if a match is found, otherwise undefined.",
+      "raises": [],
+      "side_effects": "calls AssetsExplorerService.files",
+      "calls": [
+        "AssetsExplorerService.files"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "component": {
+    "name": "terrain-generator.spec.ts",
+    "source_path": "/editor/scene/terrain-generator.spec.ts",
+    "doc_path": "/editor/scene/terrain-generator.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a unit test suite designed to validate the functionality of the terrain-generator module and associated terrain utilities. It rigorously tests relief calculation methods, preset application logic, biome manipulation, and preview rendering against defined standards. Its role is purely quality assurance, ensuring terrain generation logic is sound before engine integration."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('terrain-generator', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('fills what a terrain saved with the defaults, ignoring junk', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('applies a preset keeping the seed, and recognises it', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('has a field for every number but the seed, inside every preset\\'s range', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('formats values as their fields show them', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('edits biomes keeping their edges in order and the last one at the top', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('toggles a biome\\'s layers, back to \\'all\\' when every one is on', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('tints the preview by biome', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('draws an opaque preview spanning the relief\\'s heights', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('resizes the brush with the wheel, at least a metre a notch, within its range', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('finds the free cells beside the chunks at the height of the rim, and the one a ray meets', () => {})"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#reliefFrom",
+      "label": "Function",
+      "name": "reliefFrom",
+      "signature": "reliefFrom(null)"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#withPreset",
+      "label": "Function",
+      "name": "withPreset",
+      "signature": "withPreset({ ...RELIEF_DEFAULT, seed: 77 }, 'mountains')"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#matchingReliefPreset",
+      "label": "Function",
+      "name": "matchingReliefPreset",
+      "signature": "matchingReliefPreset(r)"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#formatReliefValue",
+      "label": "Function",
+      "name": "formatReliefValue",
+      "signature": "formatReliefValue(scale, 256)"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#startingBiomes",
+      "label": "Function",
+      "name": "startingBiomes",
+      "signature": "startingBiomes()"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#setBiome",
+      "label": "Function",
+      "name": "setBiome",
+      "signature": "setBiome(b, 1, { upTo: 0.1 })"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#addBiome",
+      "label": "Function",
+      "name": "addBiome",
+      "signature": "addBiome(b)"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#removeBiome",
+      "label": "Function",
+      "name": "removeBiome",
+      "signature": "removeBiome(b, 3)"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#sameBiomes",
+      "label": "Function",
+      "name": "sameBiomes",
+      "signature": "sameBiomes(b, JSON.parse(JSON.stringify(b)))"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#biomeHasLayer",
+      "label": "Function",
+      "name": "biomeHasLayer",
+      "signature": "biomeHasLayer(b.biomes[0], 2)"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#toggleBiomeLayer",
+      "label": "Function",
+      "name": "toggleBiomeLayer",
+      "signature": "toggleBiomeLayer(b, 0, 2, 4)"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#reliefPreview",
+      "label": "Function",
+      "name": "reliefPreview",
+      "signature": "reliefPreview({ ...RELIEF_DEFAULT }, area, 16, biomes)"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#wheelBrushSize",
+      "label": "Function",
+      "name": "wheelBrushSize",
+      "signature": "wheelBrushSize(10, 1)"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#freeCells",
+      "label": "Function",
+      "name": "freeCells",
+      "signature": "freeCells(t)"
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#freeCellOnRay",
+      "label": "Function",
+      "name": "freeCellOnRay",
+      "signature": "freeCellOnRay(cells, [-32, 100, 32], [0, -1, 0])"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/terrain-generator.spec.ts",
+      "target": "/editor/scene/terrain-generator.spec.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/terrain-generator.spec.ts",
+      "target": "/editor/behaviours/scene-editor/terrain-edit.behaviour.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

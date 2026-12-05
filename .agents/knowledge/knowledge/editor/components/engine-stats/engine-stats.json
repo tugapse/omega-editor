@@ -1,0 +1,68 @@
+{
+  "component": {
+    "name": "EngineStatsComponent",
+    "source_path": "/editor/components/engine-stats/engine-stats.ts",
+    "doc_path": "/editor/components/engine-stats/engine-stats.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a presentation layer within the editor interface, dedicated to displaying real-time performance statistics. It consumes performance data structured by the EngineStats interface, which details metrics like FPS, frame times, and rendering durations. It manages its lifecycle by emitting a closeRequested event, allowing parent controllers to handle UI dismissal."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#EngineStats",
+      "label": "Type",
+      "name": "EngineStats",
+      "signature": "interface EngineStats { fps: number; frameTimeMs: number; updateTimeMs: number; renderTimeMs: number; editorTimeMs: number; gpuTimeMs: number | null; browserTimeMs: number; scene?: SceneStats; }"
+    },
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#EngineStatsComponent",
+      "label": "Class",
+      "name": "EngineStatsComponent",
+      "signature": "export class EngineStatsComponent { @Input() stats: EngineStats | null = null; @Output() closeRequested = new EventEmitter<void>(); readonly compact = compactCount; }"
+    },
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#stats",
+      "label": "Input",
+      "name": "stats",
+      "signature": "@Input() stats: EngineStats | null = null;"
+    },
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#closeRequested",
+      "label": "Output",
+      "name": "closeRequested",
+      "signature": "@Output() closeRequested = new EventEmitter<void>();"
+    },
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#compact",
+      "label": "Variable",
+      "name": "compact",
+      "signature": "readonly compact = compactCount;"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/engine-stats/engine-stats.ts",
+      "target": "/editor/directives/moveable.directive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/engine-stats/engine-stats.ts",
+      "target": "/app/components/icon/icon.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/engine-stats/engine-stats.ts",
+      "target": "/editor/scene/scene-stats.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common"
+    ],
+    "has_side_effects": true
+  }
+}

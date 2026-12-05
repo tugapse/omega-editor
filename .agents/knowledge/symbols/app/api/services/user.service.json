@@ -1,0 +1,87 @@
+{
+  "source_path": "/app/api/services/user.service.ts",
+  "symbols": [
+    {
+      "id": "app/api/services/user.service.ts#UserService",
+      "label": "Class",
+      "name": "UserService",
+      "parent": "",
+      "signature": "export class UserService {",
+      "description": "Service that abstracts and manages all interactions with the backend API related to the currently authenticated user. It provides a clean interface for fetching, updating, and retrieving user data like profile details and preferences by executing HTTP requests against the configured API endpoint.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the network via HttpClient to make external API calls.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/api/services/user.service.ts#UserService.getMe",
+      "label": "Method",
+      "name": "UserService.getMe",
+      "parent": "UserService",
+      "signature": "getMe(): Observable<UserResponse>",
+      "description": "Retrieves the authenticated user's profile by making a GET request to the configured user endpoint. It returns an Observable containing the user's profile data.",
+      "params": {},
+      "returns": "Observable<UserResponse>",
+      "raises": [],
+      "side_effects": "Makes an HTTP GET request to the backend API.",
+      "calls": [
+        "HttpClient.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/api/services/user.service.ts#UserService.updateMe",
+      "label": "Method",
+      "name": "UserService.updateMe",
+      "parent": "UserService",
+      "signature": "updateMe(payload: UpdateUserRequest): Observable<UserResponse>",
+      "description": "Partially updates the user's profile by sending a PATCH request to the user endpoint. It accepts an UpdateUserRequest payload and returns an Observable of the updated user response.",
+      "params": {
+        "payload": "The fields to update"
+      },
+      "returns": "Observable<UserResponse>",
+      "raises": [],
+      "side_effects": "Makes an HTTP PATCH request to the backend API.",
+      "calls": [
+        "HttpClient.patch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/api/services/user.service.ts#UserService.getPreferences",
+      "label": "Method",
+      "name": "UserService.getPreferences",
+      "parent": "UserService",
+      "signature": "getPreferences(): Observable<UserPreferences>",
+      "description": "Retrieves the user's current preferences by making a GET request to the preferences endpoint. It returns an Observable containing the user's preferences.",
+      "params": {},
+      "returns": "Observable<UserPreferences>",
+      "raises": [],
+      "side_effects": "Makes an HTTP GET request to the backend API.",
+      "calls": [
+        "HttpClient.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/api/services/user.service.ts#UserService.updatePreferences",
+      "label": "Method",
+      "name": "UserService.updatePreferences",
+      "parent": "UserService",
+      "signature": "updatePreferences(payload: UserPreferences): Observable<UserPreferences>",
+      "description": "Fully replaces the user's preferences by sending a PUT request to the preferences endpoint. It accepts a UserPreferences payload and returns an Observable of the updated preferences.",
+      "params": {
+        "payload": "The complete new preferences object"
+      },
+      "returns": "Observable<UserPreferences>",
+      "raises": [],
+      "side_effects": "Makes an HTTP PUT request to the backend API.",
+      "calls": [
+        "HttpClient.put"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

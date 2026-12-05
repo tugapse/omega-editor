@@ -1,0 +1,60 @@
+{
+  "component": {
+    "name": "EditorFooterPanelComponent",
+    "source_path": "/editor/components/footer-panel/footer-panel.ts",
+    "doc_path": "/editor/components/footer-panel/footer-panel.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component renders the editor's bottom panel as a tabbed interface, allowing users to switch between a Console view and an Assets Explorer view. It manages the active tab state by reading initial preferences from EditorSettingsService and persisting user selections via EditorStateService. It acts as a presentation controller, integrating specific UI components based on the selected tab."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/footer-panel/footer-panel.ts#EditorFooterPanelComponent",
+      "label": "Class",
+      "name": "EditorFooterPanelComponent",
+      "signature": "export class EditorFooterPanelComponent"
+    },
+    {
+      "id": "/editor/components/footer-panel/footer-panel.ts#tab",
+      "label": "Computed Property",
+      "name": "tab",
+      "signature": "readonly tab = computed<FooterTab>(() => this.state.footerTab() ?? 'console')"
+    },
+    {
+      "id": "/editor/components/footer-panel/footer-panel.ts#select",
+      "label": "Method",
+      "name": "select",
+      "signature": "select(tab: FooterTab): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/footer-panel/footer-panel.ts",
+      "target": "/editor/components/footer-panel/editor-state.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/footer-panel/footer-panel.ts",
+      "target": "/editor/components/footer-panel/editor.settings.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/footer-panel/footer-panel.ts",
+      "target": "/editor/components/footer-panel/problems-panel/problems-panel.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/footer-panel/footer-panel.ts",
+      "target": "/editor/components/footer-panel/asset-explorer/assets-explorer.component.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

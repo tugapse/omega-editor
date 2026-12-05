@@ -1,0 +1,74 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/cone.helper.ts",
+  "symbols": [
+    {
+      "id": "src/editor/behaviours/scene-editor/cone.helper.ts#ConeHelper",
+      "label": "Class",
+      "name": "ConeHelper",
+      "parent": "",
+      "signature": "export class ConeHelper {",
+      "description": "Manages the geometric buffers required to render a cone primitive in a 3D scene. It initializes WebGL buffers for vertex positions and triangle indices based on provided dimensions upon construction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates WebGL buffers (vertexBuffer and indexBuffer) in GPU memory.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/cone.helper.ts#ConeHelper.constructor",
+      "label": "Constructor",
+      "name": "ConeHelper.constructor",
+      "parent": "ConeHelper",
+      "signature": "constructor(private _gl: WebGL2RenderingContext)",
+      "description": "Initializes the cone geometry buffers by first generating the necessary vertices and indices via createConeGeometry. It then uploads this data into dedicated WebGL buffers for vertex and element arrays.",
+      "params": {
+        "_gl": "The WebGL2RenderingContext used for buffer creation and data uploading"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates WebGLBuffer objects and uploads vertex and index data to the GPU.",
+      "calls": [
+        "ConeHelper.createConeGeometry"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/cone.helper.ts#ConeHelper.createConeGeometry",
+      "label": "Method",
+      "name": "ConeHelper.createConeGeometry",
+      "parent": "ConeHelper",
+      "signature": "private createConeGeometry(radius = 0.1, height = 0.3, segments = 16)",
+      "description": "Calculates the geometric data for a cone, generating an array of vertices and an array of indices. It constructs the cone by defining a tip vertex, a circular base defined by segments, and connecting these points to form triangular faces.",
+      "params": {
+        "radius": "The radius of the cone base, defaults to 0.1",
+        "height": "The height of the cone, defaults to 0.3",
+        "segments": "The number of segments around the cone base, defaults to 16"
+      },
+      "returns": "An object containing the 'vertices' (number[]) and 'indices' (number[]) arrays.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/cone.helper.ts#ConeHelper.draw",
+      "label": "Method",
+      "name": "ConeHelper.draw",
+      "parent": "ConeHelper",
+      "signature": "public draw(shader: Shader)",
+      "description": "Executes the rendering pipeline for the cone using the provided shader. It binds the cone's vertex and index buffers, sets up the vertex attribute pointers for position data, and issues a drawElements call to render the geometry.",
+      "params": {
+        "shader": "The Shader object used to manage the rendering pipeline"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the WebGL context to draw geometry to the screen.",
+      "calls": [
+        "Shader.use",
+        "Shader.loadDataIntoShader"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

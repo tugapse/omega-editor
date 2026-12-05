@@ -1,0 +1,46 @@
+{
+  "component": {
+    "name": "AssetsUploadTriggerService",
+    "source_path": "/editor/components/asset-explorer/assets-upload-triger.service.ts",
+    "doc_path": "/editor/components/asset-explorer/assets-upload-triger.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the programmatic lifecycle of the asset upload dialog within the application. It abstracts the UI interaction by providing a method to trigger the dialog, allowing external components to initiate file uploads without direct knowledge of the dialog's internal state. It dynamically creates and attaches the dialog component to the DOM, managing its state via RxJS observables to emit a final upload summary upon completion or closure."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/assets-upload-triger.service.ts#AssetsUploadTriggerService",
+      "label": "Class",
+      "name": "AssetsUploadTriggerService",
+      "signature": "class AssetsUploadTriggerService"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-upload-triger.service.ts#UploadDialogOptions",
+      "label": "Interface",
+      "name": "UploadDialogOptions",
+      "signature": "interface UploadDialogOptions"
+    },
+    {
+      "id": "/editor/components/asset-explorer/assets-upload-triger.service.ts#openUploadDialog",
+      "label": "Method",
+      "name": "openUploadDialog",
+      "signature": "openUploadDialog(options: UploadDialogOptions): Observable<UploadSummary>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/assets-upload-triger.service.ts",
+      "target": "/editor/components/asset-explorer/assets-upload-triger.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

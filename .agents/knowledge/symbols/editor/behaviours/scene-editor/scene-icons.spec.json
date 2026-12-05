@@ -1,0 +1,118 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/scene-icons.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('scene icons', () => { ... })",
+      "description": "Groups related unit tests together under the 'scene icons' suite. This function acts as a test suite container for assertions.",
+      "params": {
+        "description": "A string describing the test suite.",
+        "fn": "The function containing the tests."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('lights and cameras get an icon, other entities do not', () => { ... })",
+      "description": "Defines a single test case within a test suite. This specific test verifies that only Camera and Light entities are considered candidates for scene icons, while generic SceneEntity does not.",
+      "params": {
+        "description": "A string describing the specific test case.",
+        "fn": "The function containing the assertions for this test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "hasSceneIcon"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('a click picks the nearest icon within reach', () => { ... })",
+      "description": "Defines a single test case to verify that the iconAt function correctly identifies the closest icon based on provided coordinates. It tests scenarios where the nearest icon is found, the farthest icon is found, and no icon is within range.",
+      "params": {
+        "description": "A string describing the specific test case.",
+        "fn": "The function containing the assertions for this test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "iconAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('frustum corners sit in front of the camera, as wide as its field of view', () => { ... })",
+      "description": "Defines a single test case to mathematically verify the geometric properties of a camera's frustum corners. It checks that the corners are positioned correctly relative to the camera's forward vector and that the distances between corners match expected values based on FOV and aspect ratio.",
+      "params": {
+        "description": "A string describing the specific test case.",
+        "fn": "The function containing the assertions for this test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "frustumCorners",
+        "vec3.add",
+        "vec3.scale",
+        "vec3.distance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('lightColor', () => { ... })",
+      "description": "Groups related unit tests together under the 'lightColor' suite. This function acts as a test suite container for assertions.",
+      "params": {
+        "description": "A string describing the test suite.",
+        "fn": "The function containing the tests."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scene-icons.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('keeps the hue at full brightness', () => { ... })",
+      "description": "Defines a single test case to verify the behavior of lightColor when processing a light's color. It checks that the function returns the expected RGB string for specific input colors, including full brightness and black.",
+      "params": {
+        "description": "A string describing the specific test case.",
+        "fn": "The function containing the assertions for this test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "lightColor"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

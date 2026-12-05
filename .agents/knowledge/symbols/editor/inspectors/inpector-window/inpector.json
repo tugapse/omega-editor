@@ -1,0 +1,151 @@
+{
+  "source_path": "/editor/inspectors/inpector-window/inpector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.ts#FLOAT_WIDTH",
+      "label": "Constant",
+      "name": "FLOAT_WIDTH",
+      "parent": "",
+      "signature": "const FLOAT_WIDTH = 340;",
+      "description": "Defines the fixed width (340 units) for the floating Inspector window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.ts#FLOAT_MARGIN",
+      "label": "Constant",
+      "name": "FLOAT_MARGIN",
+      "parent": "",
+      "signature": "const FLOAT_MARGIN = 16;",
+      "description": "Defines the margin (16 units) to be used when calculating the initial X position of the floating Inspector window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.ts#FLOAT_TOP",
+      "label": "Constant",
+      "name": "FLOAT_TOP",
+      "parent": "",
+      "signature": "const FLOAT_TOP = 56;",
+      "description": "Defines the fixed top position (56 units) for the floating Inspector window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.ts#EditorInpector",
+      "label": "Class",
+      "name": "EditorInpector",
+      "parent": "",
+      "signature": "export class EditorInpector {",
+      "description": "Manages the inspector's display state and content presentation within the editor environment. It determines whether the inspector is docked in the right panel or rendered as a movable, resizable floating window, and coordinates UI updates based on the selected entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.ts#EditorInpector.targetEntity",
+      "label": "Property",
+      "name": "EditorInpector.targetEntity",
+      "parent": "EditorInpector",
+      "signature": "@Input() targetEntity!: SceneEntity;",
+      "description": "Holds the SceneEntity object whose properties are intended to be inspected by the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.ts#EditorInpector.floating",
+      "label": "Property",
+      "name": "EditorInpector.floating",
+      "parent": "EditorInpector",
+      "signature": "@Input() floating = false;",
+      "description": "A boolean flag that dictates the rendering mode of the inspector, specifying if it should appear as a floating window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.ts#EditorInpector.floatX",
+      "label": "Property",
+      "name": "EditorInpector.floatX",
+      "parent": "EditorInpector",
+      "signature": "readonly floatX = Math.max(0, window.innerWidth - FLOAT_WIDTH - FLOAT_MARGIN);",
+      "description": "Calculates and stores the initial X coordinate for the floating Inspector window, ensuring it does not go below zero.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.ts#EditorInpector.floatY",
+      "label": "Property",
+      "name": "EditorInpector.floatY",
+      "parent": "EditorInpector",
+      "signature": "readonly floatY = FLOAT_TOP;",
+      "description": "Stores the fixed Y coordinate for the floating Inspector window, based on the defined constant.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.ts#EditorInpector.constructor",
+      "label": "Constructor",
+      "name": "EditorInpector.constructor",
+      "parent": "EditorInpector",
+      "signature": "constructor(private editorService: EditorService, private editorSettings: EditorSettingsService);",
+      "description": "Initializes the EditorInpector by injecting necessary services: EditorService for canvas resizing and EditorSettingsService for managing application state.",
+      "params": {
+        "editorService": "The service responsible for editor operations, including canvas resizing.",
+        "editorSettings": "The service responsible for reading and saving editor configuration settings."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.ts#EditorInpector.toggleFloating",
+      "label": "Method",
+      "name": "EditorInpector.toggleFloating",
+      "parent": "EditorInpector",
+      "signature": "toggleFloating()",
+      "description": "Toggles the internal state of the inspector's floating mode. It flips the 'inspectorFloating' flag in the workspace settings, ensures the right panel is visible if switching to docked mode, saves the new configuration, and requests a canvas resize after a short delay.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the workspace settings object within EditorSettingsService and calls EditorSettingsService.saveSettings().",
+      "calls": [
+        "EditorSettingsService.saveSettings",
+        "EditorService.requestCanvasResize"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

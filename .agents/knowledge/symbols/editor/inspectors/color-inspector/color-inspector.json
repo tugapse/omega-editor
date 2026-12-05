@@ -1,0 +1,215 @@
+{
+  "source_path": "/editor/inspectors/color-inspector/color-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector",
+      "label": "Class",
+      "name": "ColorInspector",
+      "parent": "",
+      "signature": "export class ColorInspector implements OnInit",
+      "description": "Component that provides a UI element for selecting and inspecting color values. It manages internal state based on input color data and emits changes when the color selection is modified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.label",
+      "label": "Property",
+      "name": "ColorInspector.label",
+      "parent": "ColorInspector",
+      "signature": "@Input() label: string = 'Color inspector'",
+      "description": "The descriptive label displayed for the color inspector component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.selectedColor",
+      "label": "Property",
+      "name": "ColorInspector.selectedColor",
+      "parent": "ColorInspector",
+      "signature": "@Input() selectedColor = new Color()",
+      "description": "The current Color object whose properties are being inspected and edited.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.colorChange",
+      "label": "Property",
+      "name": "ColorInspector.colorChange",
+      "parent": "ColorInspector",
+      "signature": "@Output() colorChange = new EventEmitter<Color>()",
+      "description": "An event emitter that fires the updated Color object whenever a change occurs within the inspector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.r",
+      "label": "Property",
+      "name": "ColorInspector.r",
+      "parent": "ColorInspector",
+      "signature": "r: string = ''",
+      "description": "Stores the current red component value as a string representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.g",
+      "label": "Property",
+      "name": "ColorInspector.g",
+      "parent": "ColorInspector",
+      "signature": "g: string = ''",
+      "description": "Stores the current green component value as a string representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.b",
+      "label": "Property",
+      "name": "ColorInspector.b",
+      "parent": "ColorInspector",
+      "signature": "b: string = ''",
+      "description": "Stores the current blue component value as a string representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.a",
+      "label": "Property",
+      "name": "ColorInspector.a",
+      "parent": "ColorInspector",
+      "signature": "a: string = ''",
+      "description": "Stores the current alpha component value as a string representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.colorRgbaString",
+      "label": "Property",
+      "name": "ColorInspector.colorRgbaString",
+      "parent": "ColorInspector",
+      "signature": "colorRgbaString = ''",
+      "description": "Stores the color value in RGBA string format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.constructor",
+      "label": "Constructor",
+      "name": "ColorInspector.constructor",
+      "parent": "ColorInspector",
+      "signature": "constructor(private changeDetector: ChangeDetectorRef)",
+      "description": "Initializes the component, injecting the ChangeDetectorRef service.",
+      "params": {
+        "changeDetector": "The Angular ChangeDetectorRef service"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.ngOnInit",
+      "label": "Method",
+      "name": "ColorInspector.ngOnInit",
+      "parent": "ColorInspector",
+      "signature": "ngOnInit()",
+      "description": "Initializes the component by calling updateLocalStrings to populate internal string representations from the initial selectedColor input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ColorInspector.updateLocalStrings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.textColor",
+      "label": "Method",
+      "name": "ColorInspector.textColor",
+      "parent": "ColorInspector",
+      "signature": "get textColor(): string",
+      "description": "Calculates and returns the appropriate text color based on the luminance of the selectedColor background using the YIQ formula. It defaults to '#ffffff' if selectedColor is null or undefined.",
+      "params": {},
+      "returns": "A string representing the calculated text color ('#111827' or '#f9fafb')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.onColorChanged",
+      "label": "Method",
+      "name": "ColorInspector.onColorChanged",
+      "parent": "ColorInspector",
+      "signature": "onColorChanged($event: { rgba: { r: number; g: number; b: number; a: number }; hex: string })",
+      "description": "Handles the event emitted by the color picker, updating the internal state strings (r, g, b, a) with the new RGBA values and then emitting the updated Color object via colorChange.",
+      "params": {
+        "$event": "An object containing the rgba and hex values from the color picker event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state of selectedColor and emits an event.",
+      "calls": [
+        "ColorInspector.updateLocalStrings",
+        "ColorInspector.colorChange.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/color-inspector/color-inspector.ts#ColorInspector.updateLocalStrings",
+      "label": "Method",
+      "name": "ColorInspector.updateLocalStrings",
+      "parent": "ColorInspector",
+      "signature": "private updateLocalStrings(r: number, g: number, b: number, a: number): void",
+      "description": "Updates the internal string properties (r, g, b, a) of the component by formatting the provided numeric color components to two decimal places.",
+      "params": {
+        "r": "The red component value",
+        "g": "The green component value",
+        "b": "The blue component value",
+        "a": "The alpha component value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

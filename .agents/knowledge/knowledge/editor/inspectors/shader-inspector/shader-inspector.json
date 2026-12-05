@@ -1,0 +1,92 @@
+{
+  "component": {
+    "name": "ShaderInspector",
+    "source_path": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+    "doc_path": "/editor/inspectors/shader-inspector/shader-inspector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "ShaderInspector is a specialized class extending ObjectInspector, designed to provide a dedicated UI interface for inspecting and modifying Shader objects within the editor. It manages shader properties, specifically handling the selection and application of fragment and vertex shader sources via dropdowns. Its core logic involves loading properties from the bound Shader instance and triggering a recompilation upon shader source selection."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector",
+      "label": "Class",
+      "name": "ShaderInspector",
+      "signature": "extends ObjectInspector"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#selectedFrag",
+      "label": "Getter",
+      "name": "selectedFrag",
+      "signature": "get selectedFrag()"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#selectedVert",
+      "label": "Getter",
+      "name": "selectedVert",
+      "signature": "get selectedVert()"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#shader",
+      "label": "Getter",
+      "name": "shader",
+      "signature": "get shader()"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#shader",
+      "label": "Setter",
+      "name": "shader",
+      "signature": "@Input() set shader(value: Shader)"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#constructor",
+      "label": "Function",
+      "name": "constructor",
+      "signature": "constructor()"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#loadProperties",
+      "label": "Method",
+      "name": "loadProperties",
+      "signature": "protected override loadProperties(): void"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#onDefaultChanged",
+      "label": "Method",
+      "name": "onDefaultChanged",
+      "signature": "onDefaultChanged(item: ITargetProperty, value: string | number | boolean | NumberRange | Color)"
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#onShaderSelected",
+      "label": "Method",
+      "name": "onShaderSelected",
+      "signature": "onShaderSelected(shaderIndex: number, $event: DropdownItem)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+      "target": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+      "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+      "target": "/app/components/dropdown/dropdown.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

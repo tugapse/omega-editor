@@ -1,0 +1,81 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/plane.helper.ts",
+  "symbols": [
+    {
+      "id": "/editor/behaviours/scene-editor/plane.helper.ts#PlaneHelper",
+      "label": "Class",
+      "name": "PlaneHelper",
+      "parent": "",
+      "signature": "export class PlaneHelper {",
+      "description": "Service that manages the geometry and rendering buffers for a structured plane. It initializes by constructing a 3x3 grid of vertices and populating index arrays for both solid rendering and structural lines, uploading these to WebGL buffers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and uploads GPU resources (WebGLBuffers) to the context provided during construction.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/plane.helper.ts#PlaneHelper.constructor",
+      "label": "Constructor",
+      "name": "PlaneHelper.constructor",
+      "parent": "PlaneHelper",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Initializes the PlaneHelper instance by storing the WebGL2RenderingContext and immediately calling the internal initialization method to set up all necessary geometry buffers.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for all buffer operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Stores the gl context and calls PlaneHelper.init().",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/plane.helper.ts#PlaneHelper.init",
+      "label": "Method",
+      "name": "PlaneHelper.init",
+      "parent": "PlaneHelper",
+      "signature": "private init() {",
+      "description": "Constructs the geometric data for the plane by creating a 3x3 grid of vertices. It then calculates two sets of indices: one for solid quads (rendered as triangles) and one for structural lines. Finally, it uploads these vertex and index arrays to dedicated WebGLBuffer objects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates three WebGLBuffer objects (positionBuffer, indexBuffer, lineIndexBuffer) using the provided gl context.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/plane.helper.ts#PlaneHelper.drawSolid",
+      "label": "Method",
+      "name": "PlaneHelper.drawSolid",
+      "parent": "PlaneHelper",
+      "signature": "public drawSolid(shader: Shader) {",
+      "description": "Renders the fully filled surface of the plane using the stored triangle indices. It first checks if the shader program is available and if the position attribute location is valid before binding the position and index buffers and executing the drawElements call for triangles.",
+      "params": {
+        "shader": "The Shader object containing the rendering program"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Binds and uses WebGL buffers, executing gl.drawElements to render the solid surface.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/plane.helper.ts#PlaneHelper.drawLines",
+      "label": "Method",
+      "name": "PlaneHelper.drawLines",
+      "parent": "PlaneHelper",
+      "signature": "public drawLines(shader: Shader) {",
+      "description": "Renders the internal structural grid lines of the plane using the stored line indices. Similar to drawSolid, it validates the shader and attribute location before binding the position and line index buffers and executing the drawElements call for lines.",
+      "params": {
+        "shader": "The Shader object containing the rendering program"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Binds and uses WebGL buffers, executing gl.drawElements to render the structural lines.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

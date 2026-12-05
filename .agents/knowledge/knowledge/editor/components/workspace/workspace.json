@@ -1,0 +1,134 @@
+{
+  "component": {
+    "name": "WorkspaceComponent",
+    "source_path": "/editor/components/workspace/workspace.ts",
+    "doc_path": "/editor/components/workspace/workspace.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the dynamic layout and resizability of the main application workspace, controlling the dimensions of side panels and the footer area. It acts as a presentation controller, capturing mouse events to calculate dimensional changes in real-time. Upon mouse release, it notifies the EditorService to finalize the canvas resize, ensuring the underlying editor view adapts to the new layout."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/workspace/workspace.ts#WorkspaceComponent",
+      "label": "Class",
+      "name": "WorkspaceComponent",
+      "signature": "export class WorkspaceComponent"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#showLeft",
+      "label": "Input",
+      "name": "showLeft",
+      "signature": "@Input() showLeft = true;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#showRight",
+      "label": "Input",
+      "name": "showRight",
+      "signature": "@Input() showRight = true;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#showFooter",
+      "label": "Input",
+      "name": "showFooter",
+      "signature": "@Input() showFooter = true;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#leftWidth",
+      "label": "Variable",
+      "name": "leftWidth",
+      "signature": "leftWidth = 250;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#rightWidth",
+      "label": "Variable",
+      "name": "rightWidth",
+      "signature": "rightWidth = 340;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#footerHeight",
+      "label": "Variable",
+      "name": "footerHeight",
+      "signature": "footerHeight = 240;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#resizing",
+      "label": "Variable",
+      "name": "resizing",
+      "signature": "private resizing: 'left' | 'right' | 'footer' | null = null;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#startX",
+      "label": "Variable",
+      "name": "startX",
+      "signature": "private startX = 0;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#startY",
+      "label": "Variable",
+      "name": "startY",
+      "signature": "private startY = 0;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#startLeftWidth",
+      "label": "Variable",
+      "name": "startLeftWidth",
+      "signature": "private startLeftWidth = 0;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#startRightWidth",
+      "label": "Variable",
+      "name": "startRightWidth",
+      "signature": "private startRightWidth = 0;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#startFooterHeight",
+      "label": "Variable",
+      "name": "startFooterHeight",
+      "signature": "private startFooterHeight = 0;"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private editorService: EditorService) {}"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#startResize",
+      "label": "Method",
+      "name": "startResize",
+      "signature": "startResize(panel: 'left' | 'right' | 'footer', event: MouseEvent)"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#onMouseMove",
+      "label": "Method",
+      "name": "onMouseMove",
+      "signature": "@HostListener('document:mousemove', ['$event']) onMouseMove(event: MouseEvent)"
+    },
+    {
+      "id": "/editor/components/workspace/workspace.ts#onMouseUp",
+      "label": "Method",
+      "name": "onMouseUp",
+      "signature": "@HostListener('document:mouseup') onMouseUp()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/workspace/workspace.ts",
+      "target": "/editor/services/editor.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/workspace/workspace.ts",
+      "target": "/editor/services/editor.service.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "component": {
+    "name": "AssetThumbnailService",
+    "source_path": "/editor/components/asset-explorer/asset-thumbnail.service.ts",
+    "doc_path": "/editor/components/asset-explorer/asset-thumbnail.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for generating browser-rendered thumbnails for image assets within the Asset Explorer. It manages a request queue, fetching raw asset content via AssetService, and scaling the images using the HTML Canvas API to create blob URLs. It maintains state regarding known and failed thumbnails, ensuring data integrity by using content hashes for uniqueness."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService",
+      "label": "Class",
+      "name": "AssetThumbnailService",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#thumbs",
+      "label": "Property",
+      "name": "thumbs",
+      "signature": "readonly signal<ReadonlyMap<string, string>>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#known",
+      "label": "Property",
+      "name": "known",
+      "signature": "private Map<string, string>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#failed",
+      "label": "Property",
+      "name": "failed",
+      "signature": "private Set<string>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#queue",
+      "label": "Property",
+      "name": "queue",
+      "signature": "private ThumbRequest[]"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#running",
+      "label": "Property",
+      "name": "running",
+      "signature": "private number"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#request",
+      "label": "Method",
+      "name": "request",
+      "signature": "request(projectId: string, id: string, sha: string, size: number, picture = false): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#fullImageUrl",
+      "label": "Method",
+      "name": "fullImageUrl",
+      "signature": "fullImageUrl(projectId: string, id: string): Promise<string>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#clear",
+      "label": "Method",
+      "name": "clear",
+      "signature": "clear(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#pump",
+      "label": "Method",
+      "name": "pump",
+      "signature": "pump(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#make",
+      "label": "Method",
+      "name": "make",
+      "signature": "make(req: ThumbRequest): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#scale",
+      "label": "Method",
+      "name": "scale",
+      "signature": "scale(blob: Blob): Promise<string>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/asset-thumbnail.service.ts",
+      "target": "/app/api/services/asset.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

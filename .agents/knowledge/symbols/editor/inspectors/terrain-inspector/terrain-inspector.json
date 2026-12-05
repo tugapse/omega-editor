@@ -1,0 +1,766 @@
+{
+  "source_path": "/editor/inspectors/terrain-inspector/terrain-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#Tab",
+      "label": "Type",
+      "name": "Tab",
+      "parent": "",
+      "signature": "type Tab = 'sculpt' | 'paint' | 'layers' | 'plants' | 'caves' | 'chunks';",
+      "description": "Defines the possible active editing modes within the terrain inspector panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#GROUND_NAMES",
+      "label": "Variable",
+      "name": "GROUND_NAMES",
+      "parent": "",
+      "signature": "const GROUND_NAMES: Record<GroundKind, string> = { ... };",
+      "description": "Maps terrain ground kinds to their corresponding display names.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#InspectorMemory",
+      "label": "Interface",
+      "name": "InspectorMemory",
+      "parent": "",
+      "signature": "interface InspectorMemory { ... }",
+      "description": "Stores the state of the terrain inspector when it is closed, including active tab, brush settings, and generator parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#memory",
+      "label": "Variable",
+      "name": "memory",
+      "parent": "",
+      "signature": "const memory = new WeakMap<TerrainBehaviour, InspectorMemory>();",
+      "description": "A WeakMap used to persist the InspectorMemory state associated with a specific TerrainBehaviour instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#hex",
+      "label": "Function",
+      "name": "hex",
+      "parent": "",
+      "signature": "const hex = (c: [number, number, number]) => '#' + c.map((v) => Math.round(Math.min(Math.max(v, 0), 1) * 255).toString(16).padStart(2, '0')).join('');",
+      "description": "Converts an RGB color array [r, g, b] (normalized 0-1) into a hexadecimal color string (#RRGGBB).",
+      "params": {
+        "c": "An RGB color array [number, number, number] where values are between 0 and 1."
+      },
+      "returns": "A hexadecimal color string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#fromHex",
+      "label": "Function",
+      "name": "fromHex",
+      "parent": "",
+      "signature": "const fromHex = (h: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];",
+      "description": "Converts a hexadecimal color string into a normalized RGB array [r, g, b] (0-1).",
+      "params": {
+        "h": "A hexadecimal color string."
+      },
+      "returns": "A normalized RGB color array [number, number, number].",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#TerrainInspector",
+      "label": "Class",
+      "name": "TerrainInspector",
+      "parent": "",
+      "signature": "@Component({ ... }) export class TerrainInspector implements OnInit, OnDestroy { ... }",
+      "description": "Manages the state and controls for editing a TerrainBehaviour, acting as a controller/view model for the terrain instance. It exposes granular controls for sculpting, painting, layering, biomes, caves, chunks, and heightmap manipulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the TerrainBehaviour instance via its inputs and methods; interacts with the DOM for preview rendering.",
+      "calls": [
+        "EditorService.terrainTool.next",
+        "this.cdr.detectChanges",
+        "cancelAnimationFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#TerrainInspector.previewEl",
+      "label": "Property",
+      "name": "previewEl",
+      "parent": "TerrainInspector",
+      "signature": "private previewEl?: HTMLCanvasElement;",
+      "description": "Reference to the HTMLCanvasElement used for rendering the terrain preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#biomeBarEl",
+      "label": "Property",
+      "name": "biomeBarEl",
+      "parent": "TerrainInspector",
+      "signature": "private biomeBarEl?: HTMLCanvasElement;",
+      "description": "Reference to the HTMLCanvasElement used for rendering the biome bar preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#biomeMapEl",
+      "label": "Property",
+      "name": "biomeMapEl",
+      "parent": "TerrainInspector",
+      "signature": "private biomeMapEl?: HTMLCanvasElement;",
+      "description": "Reference to the HTMLCanvasElement used for rendering the biome map preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#hasChunkBiomes",
+      "label": "Property",
+      "name": "hasChunkBiomes",
+      "parent": "TerrainInspector",
+      "signature": "get hasChunkBiomes(): boolean { return this.terrain.grid.biomeOverrides().length > 0; }",
+      "description": "Checks if the terrain has any biome overrides applied to individual chunks.",
+      "params": {},
+      "returns": "True if there are biome overrides, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainBehaviour.grid.biomeOverrides"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#previewFrame",
+      "label": "Variable",
+      "name": "previewFrame",
+      "parent": "TerrainInspector",
+      "signature": "private previewFrame = 0;",
+      "description": "A frame counter used to manage the asynchronous preview rendering loop via requestAnimationFrame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#previewRange",
+      "label": "Variable",
+      "name": "previewRange",
+      "parent": "TerrainInspector",
+      "signature": "previewRange = '';",
+      "description": "Stores the calculated range of height values displayed in the terrain preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#hex",
+      "label": "Property",
+      "name": "hex",
+      "parent": "TerrainInspector",
+      "signature": "readonly hex = hex;",
+      "description": "A reference to the utility function for converting RGB to hex color.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#fromHex",
+      "label": "Property",
+      "name": "fromHex",
+      "parent": "TerrainInspector",
+      "signature": "readonly fromHex = fromHex;",
+      "description": "A reference to the utility function for converting hex to RGB color.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#grounds",
+      "label": "Property",
+      "name": "grounds",
+      "parent": "TerrainInspector",
+      "signature": "readonly grounds = GROUND_KINDS.map((k) => ({ id: k, label: GROUND_NAMES[k] }));",
+      "description": "An array mapping all defined ground kinds to their IDs and display labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#maxLayers",
+      "label": "Property",
+      "name": "maxLayers",
+      "parent": "TerrainInspector",
+      "signature": "readonly maxLayers = MAX_TERRAIN_LAYERS;",
+      "description": "A constant representing the maximum number of terrain layers allowed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#swatches",
+      "label": "Variable",
+      "name": "swatches",
+      "parent": "TerrainInspector",
+      "signature": "private swatches = new Map<string, string>();",
+      "description": "A map used to cache the generated URL for visual swatches of different ground kinds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#sub",
+      "label": "Variable",
+      "name": "sub",
+      "parent": "TerrainInspector",
+      "signature": "private sub?: Subscription;",
+      "description": "A subscription object used to listen for terrain history change events from the editor service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#constructor",
+      "label": "Constructor",
+      "name": "TerrainInspector",
+      "parent": "TerrainInspector",
+      "signature": "constructor(private editorService: EditorService, private confirmation: ConfirmationService, private cdr: ChangeDetectorRef) { ... }",
+      "description": "Initializes the inspector, setting up the initial cave state and subscribing to terrain history changes.",
+      "params": {
+        "editorService": "Service providing editor state and events.",
+        "confirmation": "Service used to prompt the user for destructive actions.",
+        "cdr": "ChangeDetectorRef used to manually trigger change detection."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to editorService.terrainHistoryChanged; initializes the cave state.",
+      "calls": [
+        "ConfirmationService.confirm"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "parent": "TerrainInspector",
+      "signature": "ngOnInit(): void { ... }",
+      "description": "Performs initialization logic: loads heightmap data if available, restores state from memory if present, or initializes from the terrain object. It also subscribes to terrain history changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to editorService.terrainHistoryChanged; reads and potentially modifies the component's state based on terrain or memory.",
+      "calls": [
+        "heightmapSources.get",
+        "cloneBiomeOptions",
+        "this.editorService.terrainHistoryChanged.subscribe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "parent": "TerrainInspector",
+      "signature": "ngOnDestroy(): void { ... }",
+      "description": "Cleans up resources by unsubscribing from events and saving the current inspector state into the memory map associated with the terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Unsubscribes from editorService.terrainHistoryChanged; saves current state to the WeakMap memory.",
+      "calls": [
+        "cancelAnimationFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#isFolded",
+      "label": "Method",
+      "name": "isFolded",
+      "parent": "TerrainInspector",
+      "signature": "isFolded(id: string): boolean { return this.folded.has(id); }",
+      "description": "Checks if a specific section ID is currently marked as folded in the inspector.",
+      "params": {
+        "id": "The identifier of the section to check."
+      },
+      "returns": "True if the section is folded, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleFold",
+      "label": "Method",
+      "name": "toggleFold",
+      "parent": "TerrainInspector",
+      "signature": "toggleFold(id: string): void { ... }",
+      "description": "Toggles the folded state of a specified section ID by adding it to or removing it from the internal folded set.",
+      "params": {
+        "id": "The identifier of the section to toggle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'folded' Set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#material",
+      "label": "Property",
+      "name": "material",
+      "parent": "TerrainInspector",
+      "signature": "get material() { return this.terrain.material; }",
+      "description": "Returns the material object associated with the terrain, which contains layer and material properties.",
+      "params": {},
+      "returns": "The terrain's material object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#layers",
+      "label": "Property",
+      "name": "layers",
+      "parent": "TerrainInspector",
+      "signature": "get layers(): TerrainLayer[] { return this.terrain.material.layers; }",
+      "description": "Retrieves the array of TerrainLayer objects that constitute the terrain's material stack.",
+      "params": {},
+      "returns": "An array of TerrainLayer objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#settings",
+      "label": "Property",
+      "name": "settings",
+      "parent": "TerrainInspector",
+      "signature": "get settings() { return this.terrain.settings; }",
+      "description": "Returns the general settings object for the terrain.",
+      "params": {},
+      "returns": "The terrain's settings object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setTab",
+      "label": "Method",
+      "name": "setTab",
+      "parent": "TerrainInspector",
+      "signature": "setTab(tab: Tab): void { ... }",
+      "description": "Switches the active editing tab within the inspector. If the tab is 'chunks', it sets the tool to 'chunks'; otherwise, it clears the tool.",
+      "params": {
+        "tab": "The target editing tab."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'tab' state and 'tool' state; calls publish() to notify the editor service.",
+      "calls": [
+        "this.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setTool",
+      "label": "Method",
+      "name": "setTool",
+      "parent": "TerrainInspector",
+      "signature": "setTool(tool: TerrainTool | null): void { ... }",
+      "description": "Sets or clears the active editing tool for the viewport. If the tool is set to the current tool, it is cleared.",
+      "params": {
+        "tool": "The TerrainTool to set, or null to clear the tool."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'tool' state; calls publish() to notify the editor service.",
+      "calls": [
+        "this.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#publish",
+      "label": "Method",
+      "name": "publish",
+      "parent": "TerrainInspector",
+      "signature": "publish(): void { ... }",
+      "description": "Notifies the editor service about the current state of the inspector, passing details like the active tool, layer, brush settings, and cave state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls editorService.terrainTool.next with the current state.",
+      "calls": [
+        "this.editorService.terrainTool.next"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setStep",
+      "label": "Method",
+      "name": "setStep",
+      "parent": "TerrainInspector",
+      "signature": "setStep(e: Event): void { ... }",
+      "description": "Updates the terrain step size by reading the value from the provided HTML input element and then publishes the change.",
+      "params": {
+        "e": "The event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'step' state; calls publish() to notify the editor service.",
+      "calls": [
+        "this.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setStamp",
+      "label": "Method",
+      "name": "setStamp",
+      "parent": "TerrainInspector",
+      "signature": "setStamp(shape: StampShape): void { ... }",
+      "description": "Sets the shape used for stamping operations and publishes the change.",
+      "params": {
+        "shape": "The StampShape to apply."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'stampShape' state; calls publish() to notify the editor service.",
+      "calls": [
+        "this.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setBrush",
+      "label": "Method",
+      "name": "setBrush",
+      "parent": "TerrainInspector",
+      "signature": "setBrush(key: keyof BrushSettings, e: Event): void { ... }",
+      "description": "Updates a specific parameter within the brush settings object based on the value from the provided HTML input element, scaling the value appropriately for 'radius'.",
+      "params": {
+        "key": "The key of the BrushSettings to update (e.g., 'radius', 'strength').",
+        "e": "The event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'brush' state; calls publish() to notify the editor service.",
+      "calls": [
+        "this.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#pickLayer",
+      "label": "Method",
+      "name": "pickLayer",
+      "parent": "TerrainInspector",
+      "signature": "pickLayer(i: number): void { ... }",
+      "description": "Selects a specific terrain layer by index. If the current tool is not 'paint', it switches the tool to 'paint' before publishing the change.",
+      "params": {
+        "i": "The index of the terrain layer to select."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'layer' state and potentially 'tool' state; calls publish() to notify the editor service.",
+      "calls": [
+        "this.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#swatch",
+      "label": "Method",
+      "name": "swatch",
+      "parent": "TerrainInspector",
+      "signature": "swatch(kind: GroundKind): string { ... }",
+      "description": "Retrieves the URL for a visual swatch of a specific ground kind. If the swatch is not cached, it generates a temporary canvas image from the cached ground texture and stores the URL.",
+      "params": {
+        "kind": "The GroundKind whose swatch is requested."
+      },
+      "returns": "The URL string pointing to the ground kind's visual swatch.",
+      "raises": [],
+      "side_effects": "Mutates the internal 'swatches' Map by generating and caching image URLs.",
+      "calls": [
+        "cachedGroundTexture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#undo",
+      "label": "Method",
+      "name": "undo",
+      "parent": "TerrainInspector",
+      "signature": "undo(): void { this.terrain.undo(); }",
+      "description": "Executes the terrain's undo operation, reverting the terrain state by one step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the terrain's history state.",
+      "calls": [
+        "TerrainBehaviour.undo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#redo",
+      "label": "Method",
+      "name": "redo",
+      "parent": "TerrainInspector",
+      "signature": "redo(): void { this.terrain.redo(); }",
+      "description": "Executes the terrain's redo operation, reapplying the last undone state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the terrain's history state.",
+      "calls": [
+        "TerrainBehaviour.redo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#bake",
+      "label": "Method",
+      "name": "bake",
+      "parent": "TerrainInspector",
+      "signature": "bake(): void { this.terrain.bakeRules(); }",
+      "description": "Applies all terrain rules to finalize the terrain state, effectively baking the current configuration into the terrain data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the terrain's state by applying rules.",
+      "calls": [
+        "TerrainBehaviour.bakeRules"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#clearPainting",
+      "label": "Method",
+      "name": "clearPainting",
+      "parent": "TerrainInspector",
+      "signature": "clearPainting(): void { this.terrain.clearPainting(); }",
+      "description": "Clears any active painting operations that have been applied to the terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the terrain's painting state.",
+      "calls": [
+        "TerrainBehaviour.clearPainting"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#reliefPreset",
+      "label": "Property",
+      "name": "reliefPreset",
+      "parent": "TerrainInspector",
+      "signature": "get reliefPreset(): string | null { return matchingReliefPreset(this.relief); }",
+      "description": "Returns a string identifier for the currently active relief preset, if one matches the current relief settings.",
+      "params": {},
+      "returns": "The matching relief preset ID string, or null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "matchingReliefPreset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#reliefChanged",
+      "label": "Property",
+      "name": "reliefChanged",
+      "parent": "TerrainInspector",
+      "signature": "get reliefChanged(): boolean { ... }",
+      "description": "Determines if the current relief settings differ from the last generated terrain relief or if biome settings have changed.",
+      "params": {},
+      "returns": "True if the relief or biome settings have changed, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "sameBiomes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setRelief",
+      "label": "Method",
+      "name": "setRelief",
+      "parent": "TerrainInspector",
+      "signature": "setRelief(f: ReliefField, e: Event): void { ... }",
+      "description": "Updates a specific relief parameter (like seed or slope) based on user input from an event, rounding the value if the step size is 1 or greater.",
+      "params": {
+        "f": "The ReliefField defining which parameter to set.",
+        "e": "The event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'relief' state; calls schedulePreview() to update the preview.",
+      "calls": [
+        "this.schedulePreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#setSeed",
+      "label": "Method",
+      "name": "setSeed",
+      "parent": "TerrainInspector",
+      "signature": "setSeed(e: Event): void { ... }",
+      "description": "Sets the random seed for terrain generation based on user input, provided the input value is a finite number, and triggers a preview update.",
+      "params": {
+        "e": "The event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'relief' state; calls schedulePreview() to update the preview.",
+      "calls": [
+        "this.schedulePreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#randomSeed",
+      "label": "Method",
+      "name": "randomSeed",
+      "parent": "TerrainInspector",
+      "signature": "randomSeed(): void { ... }",
+      "description": "Generates a new random seed (between 0 and 99999) and applies it to the current relief settings, triggering a preview update.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'relief' state; calls schedulePreview() to update the preview.",
+      "calls": [
+        "this.schedulePreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#applyReliefPreset",
+      "label": "Method",
+      "name": "applyReliefPreset",
+      "parent": "TerrainInspector",
+      "signature": "applyReliefPreset(id: string): void { ... }",
+      "description": "Applies a predefined relief configuration to the current relief settings using the provided ID, and schedules a preview update.",
+      "params": {
+        "id": "The ID of the relief preset to apply."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'relief' state; calls schedulePreview() to update the preview.",
+      "calls": [
+        "withPreset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#revertRelief",
+      "label": "Method",
+      "name": "revertRelief",
+      "parent": "TerrainInspector",
+      "signature": "revertRelief(): void { ... }",
+      "description": "Reverts the terrain relief settings back to the state stored in the terrain object, and restores the biome options from the terrain's relief.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'relief' and 'biomes' state; calls schedulePreview() to update the preview.",
+      "calls": [
+        "reliefFrom",
+        "cloneBiomeOptions"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#reliefOptions",
+      "label": "Method",
+      "name": "reliefOptions",
+      "parent": "TerrainInspector",
+      "signature": "private reliefOptions(): ReliefFieldOptions { ... }",
+      "description": "Constructs and returns the complete set of relief options required by the terrain engine, merging current relief settings with biome options if they exist.",
+      "params": {},
+      "returns": "An object conforming to ReliefFieldOptions.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "cloneBiomeOptions"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.ts#toggleBiomes",
+      "label": "Method",
+      "name": "toggleBiomes",
+      "parent": "TerrainInspector",
+      "signature": "toggleBiomes(): void { ... }",
+      "description": "Toggles the visibility and generation of biomes. If biomes are currently off, it initializes them using startingBiomes(); otherwise, it sets the biome state to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's 'biomes' state; calls schedulePreview() to update the preview.",
+      "calls": [
+        "startingBiomes"
+      ],
+      "docstring_drift": ""
+    }]}

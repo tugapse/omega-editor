@@ -1,0 +1,157 @@
+{
+  "source_path": "/engine/logger.ts",
+  "symbols": [
+    {
+      "id": "/engine/logger.ts#EngineLogger",
+      "label": "Class",
+      "name": "EngineLogger",
+      "parent": "",
+      "signature": "export class EngineLogger {",
+      "description": "Service that provides a centralized, singleton logging mechanism. It captures, formats, and manages application events, storing them internally up to a configured limit of 1000 entries. It acts as a facade over the internal log storage, providing static access points for logging calls.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state (this.logs) and interacts with standard console output streams (console.log, console.debug, console.error).",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/engine/logger.ts#EngineLogger.getInstance",
+      "label": "Method",
+      "name": "EngineLogger.getInstance",
+      "parent": "EngineLogger",
+      "signature": "private static getInstance(): EngineLogger",
+      "description": "Returns the single instance of the EngineLogger class, ensuring that only one instance exists throughout the application lifecycle.",
+      "params": {},
+      "returns": "the singleton instance of EngineLogger",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/engine/logger.ts#EngineLogger.sanitizeStack",
+      "label": "Method",
+      "name": "EngineLogger.sanitizeStack",
+      "parent": "EngineLogger",
+      "signature": "private static sanitizeStack(stack?: string): string",
+      "description": "Cleans up a provided stack trace string by removing content enclosed in parentheses, such as URLs or module paths, and returns the sanitized string.",
+      "params": {
+        "stack": "The stack trace string to be sanitized"
+      },
+      "returns": "the sanitized stack trace string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/engine/logger.ts#EngineLogger.log",
+      "label": "Method",
+      "name": "EngineLogger.log",
+      "parent": "EngineLogger",
+      "signature": "public static log(message: string, ...optionalParams: unknown[]): void",
+      "description": "Logs a general message by first retrieving the singleton instance, storing the log entry internally, and then outputting the message and parameters to the console.",
+      "params": {
+        "message": "The primary message content to log",
+        "optionalParams": "An array of optional parameters to include with the message"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal log state and writes to console.log.",
+      "calls": [
+        "EngineLogger.getInstance",
+        "EngineLogger.store"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/engine/logger.ts#EngineLogger.debug",
+      "label": "Method",
+      "name": "EngineLogger.debug",
+      "parent": "EngineLogger",
+      "signature": "public static debug(message: string, ...optionalParams: unknown[]): void",
+      "description": "Logs a debug message by retrieving the singleton instance, storing the log entry internally, and outputting the message and parameters to the console.",
+      "params": {
+        "message": "The primary message content to log",
+        "optionalParams": "An array of optional parameters to include with the message"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal log state and writes to console.debug.",
+      "calls": [
+        "EngineLogger.getInstance",
+        "EngineLogger.store"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/engine/logger.ts#EngineLogger.error",
+      "label": "Method",
+      "name": "EngineLogger.error",
+      "parent": "EngineLogger",
+      "signature": "public static error(message: string, ...optionalParams: unknown[]): void",
+      "description": "Logs an error message by retrieving the singleton instance, storing the log entry internally, and outputting the message and parameters to the console.",
+      "params": {
+        "message": "The primary error message content",
+        "optionalParams": "An array of optional parameters, which may include Error objects"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal log state and writes to console.error.",
+      "calls": [
+        "EngineLogger.getInstance",
+        "EngineLogger.store"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/engine/logger.ts#EngineLogger.store",
+      "label": "Method",
+      "name": "EngineLogger.store",
+      "parent": "EngineLogger",
+      "signature": "private store(level: string, message: string, params: unknown[]): void",
+      "description": "Processes and stores a log entry. It formats parameters, converting Errors to message/stack trace format, and stringifying objects. If the log count exceeds the maximum capacity (1000), the oldest entry is removed.",
+      "params": {
+        "level": "The severity level of the log (e.g., 'log', 'error')",
+        "message": "The primary message content",
+        "params": "The array of optional parameters passed with the log"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal logs array by pushing a new entry and potentially shifting the oldest entry.",
+      "calls": [
+        "EngineLogger.sanitizeStack"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/engine/logger.ts#EngineLogger.getLogs",
+      "label": "Method",
+      "name": "EngineLogger.getLogs",
+      "parent": "EngineLogger",
+      "signature": "public static getLogs()",
+      "description": "Returns the current internal array containing all stored log entries.",
+      "params": {},
+      "returns": "the array of stored log entries",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/engine/logger.ts#EngineLogger.clear",
+      "label": "Method",
+      "name": "EngineLogger.clear",
+      "parent": "EngineLogger",
+      "signature": "public static clear()",
+      "description": "Resets the internal log history by setting the logs array to an empty array.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal logs array.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

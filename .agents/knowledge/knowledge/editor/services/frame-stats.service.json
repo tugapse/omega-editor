@@ -1,0 +1,81 @@
+{
+  "component": {
+    "name": "FrameStatsService",
+    "source_path": "/editor/services/frame-stats.service.ts",
+    "doc_path": "/editor/services/frame-stats.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the collection and retrieval of performance metrics, specifically frame timing data from the application canvas. It utilizes a fixed-size circular buffer implemented with Float32Array and Float64Array to store frame durations and timestamps. It provides methods to push new frame data and query historical statistics within a specified time window, decoupling performance tracking from rendering logic."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/frame-stats.service.ts#FrameStatsService",
+      "label": "Class",
+      "name": "FrameStatsService",
+      "signature": "class FrameStatsService"
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#capacity",
+      "label": "Variable",
+      "name": "capacity",
+      "signature": "readonly capacity = 600"
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#ring",
+      "label": "Variable",
+      "name": "ring",
+      "signature": "private readonly ring = new Float32Array(this.capacity)"
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#stamps",
+      "label": "Variable",
+      "name": "stamps",
+      "signature": "private readonly stamps = new Float64Array(this.capacity)"
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#head",
+      "label": "Variable",
+      "name": "head",
+      "signature": "private head = 0"
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#count",
+      "label": "Variable",
+      "name": "count",
+      "signature": "private count = 0"
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#latest",
+      "label": "Variable",
+      "name": "latest",
+      "signature": "readonly latest = signal<EngineStats | null>(null)"
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#push",
+      "label": "Method",
+      "name": "push",
+      "signature": "push(ms: number, now = performance.now()): void"
+    },
+    {
+      "id": "/editor/services/frame-stats.service.ts#recent",
+      "label": "Method",
+      "name": "recent",
+      "signature": "recent(seconds: number, now = performance.now()): [number, number][]"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/frame-stats.service.ts",
+      "target": "/editor/components/canvas/canvas.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

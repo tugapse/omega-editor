@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "EnumInspector",
+    "source_path": "/editor/inspectors/enum-inspector/enum-inspector.ts",
+    "doc_path": "/editor/inspectors/enum-inspector/enum-inspector.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "The EnumInspector component serves as a specialized UI element within the editor suite, designed to allow users to select a value from a predefined set of enumerated options. It wraps the DropdownComponent, managing the display and selection state based on an external numerical input bound via the 'selected' setter. Its core logic involves finding the corresponding DropdownItem within the provided items array based on the input value."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/enum-inspector/enum-inspector.ts#EnumInspector",
+      "label": "Class",
+      "name": "EnumInspector",
+      "signature": "export class EnumInspector"
+    },
+    {
+      "id": "/editor/inspectors/enum-inspector/enum-inspector.ts#label",
+      "label": "Input",
+      "name": "label",
+      "signature": "@Input({ required: true }) label: string = ''"
+    },
+    {
+      "id": "/editor/inspectors/enum-inspector/enum-inspector.ts#items",
+      "label": "Input",
+      "name": "items",
+      "signature": "@Input() items: DropdownItem[] = []"
+    },
+    {
+      "id": "/editor/inspectors/enum-inspector/enum-inspector.ts#selected",
+      "label": "Input/Setter",
+      "name": "selected",
+      "signature": "@Input() set selected(value:number)"
+    },
+    {
+      "id": "/editor/inspectors/enum-inspector/enum-inspector.ts#_selected",
+      "label": "Variable",
+      "name": "_selected",
+      "signature": "_selected!: DropdownItem;"
+    },
+    {
+      "id": "/editor/inspectors/enum-inspector/enum-inspector.ts#change",
+      "label": "Output",
+      "name": "change",
+      "signature": "@Output() change = new EventEmitter<DropdownItem>()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/enum-inspector/enum-inspector.ts",
+      "target": "/app/components/dropdown/dropdown.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}
