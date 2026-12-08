@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.2 (2026-12-08)
+
+### Changed
+
+- With an empty `apiUrl` the editor calls the API at `<base href>api`, so a build for a sub-path (`--base-href /omega/`) needs no other change. At the root it is `/api`, as before.
+- README and comments point to the open-source API, [`tugapse/omega-api`](https://github.com/tugapse/omega-api), with a Self-hosting section (one server for the API and the editor, at the root or under a sub-path). `scripts/dev.sh` looks for the API in `../omega-api` (`OMEGA_API_DIR` to change it).
+- API docs (TypeDoc) regenerated.
+
 ## 0.10.1 (2026-12-08)
 
 ### Fixed

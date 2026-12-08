@@ -5,7 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../api/services/auth.service';
 
 
-/** Username rules; keep in sync with UserCreateDto in omega-api-cs. */
+/** Username and password rules; keep in sync with the API's AuthController (register). */
 export const USERNAME_PATTERN = /^[a-zA-Z0-9_]+$/;
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 30;
@@ -77,8 +77,8 @@ export class RegisterComponent {
   }
 
   /**
-   * Turns an API error into readable messages. Handles ASP.NET validation
-   * problems ({ errors: { Field: [msg] } }), { detail } / { message } bodies
+   * Turns an API error into readable messages. Handles validation errors
+   * ({ errors: { Field: [msg] } }), { detail } / { message } bodies
    * and an unreachable API.
    */
   private extractErrors(err: HttpErrorResponse): string[] {
