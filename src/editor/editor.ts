@@ -77,6 +77,7 @@ import { PrefabLinkService } from "./components/asset-explorer/prefab-link.servi
 import { createDefaultScene } from "./scene/default-scene";
 import { ConfirmationService } from "src/app/services/confirmation.service";
 import { EditorSettings } from "./interfaces/editor-settings";
+import { appUrl } from "src/app/app-url";
 
 @Component({
   selector: "app-editor",
@@ -304,7 +305,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       .subscribe((ok) => {
         if (!ok) return;
         const last = Editor.lastScene(project.id);
-        if (last && last !== project.scene) window.location.assign(`/editor/${project.id}/${last}`);
+        if (last && last !== project.scene) window.location.assign(appUrl(`editor/${project.id}/${last}`));
         else this.router.navigate(["/home", project.id]);
       });
   }

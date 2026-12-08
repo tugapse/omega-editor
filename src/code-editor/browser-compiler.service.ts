@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { Message, Plugin } from 'esbuild-wasm';
+import { appUrl } from 'src/app/app-url';
 
 /** One problem reported by esbuild, with the script path relative to Scripts/. */
 export interface BundleProblem {
@@ -66,7 +67,7 @@ export class BrowserCompilerService {
       this.esbuild = import('esbuild-wasm').then(async (mod) => {
         // CommonJS package: the API is on `default` once bundled.
         const esbuild: Esbuild = (mod as any).default ?? mod;
-        await esbuild.initialize({ wasmURL: '/assets/esbuild/esbuild.wasm', worker: true });
+        await esbuild.initialize({ wasmURL: appUrl('assets/esbuild/esbuild.wasm'), worker: true });
         return esbuild;
       });
       this.esbuild.catch(() => (this.esbuild = null));

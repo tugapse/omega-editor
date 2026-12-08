@@ -1,4 +1,5 @@
 import { Injectable } from "@angular/core";
+import { appUrl } from "../app-url";
 
 export interface OmegaEngineExports {
   OmegaCore?: {
@@ -23,7 +24,7 @@ export class OmegaCoreBridgeService {
     }
 
     try {
-      const dotnetScriptUrl = "/assets/wasm/dotnet.js";
+      const dotnetScriptUrl = appUrl("assets/wasm/dotnet.js");
 
       // @ts-ignore
       const dotnetModule: any = await import(
@@ -53,7 +54,7 @@ export class OmegaCoreBridgeService {
         })
         .withResourceLoader(
           (type: string, name: string, defaultUri: string) => {
-            return `/assets/wasm/${name}`;
+            return appUrl(`assets/wasm/${name}`);
           },
         )
         .create();
