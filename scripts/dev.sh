@@ -5,14 +5,14 @@
 #   scripts/dev.sh prod     production build of the editor, served with the API -> http://localhost:8080
 #   scripts/dev.sh stop     stops the API containers
 #
-# Needs docker (with compose) and node. The API is the omega-api-php repo next to
-# this one (override with OMEGA_API_DIR). Data: SQLite in omega-api-php/var/data.db,
+# Needs docker (with compose) and node. The API is the omega-api repo next to
+# this one (override with OMEGA_API_DIR). Data: SQLite in omega-api/var/data.db,
 # project files in ~/omega-storage (override with OMEGA_STORAGE).
 # Ctrl+C stops ng serve and the API; KEEP_API=1 leaves the API running.
 set -euo pipefail
 
 EDITOR_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-API_DIR="${OMEGA_API_DIR:-$EDITOR_DIR/../omega-api-php}"
+API_DIR="${OMEGA_API_DIR:-$EDITOR_DIR/../omega-api}"
 DIST="$EDITOR_DIR/dist/omega-editor/browser"
 MODE="${1:-serve}"
 
