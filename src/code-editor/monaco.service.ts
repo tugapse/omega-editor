@@ -1,4 +1,5 @@
 import { Injectable, inject, NgZone } from '@angular/core';
+import { appUrl } from 'src/app/app-url';
 
 @Injectable({
   providedIn: 'root',
@@ -196,9 +197,9 @@ export class MonacoService {
 
     const loaderScript = document.createElement('script');
     loaderScript.type = 'text/javascript';
-    loaderScript.src = '/assets/monaco/vs/loader.js';
+    loaderScript.src = appUrl('assets/monaco/vs/loader.js');
     loaderScript.onload = () => {
-      (window as any).require.config({ paths: { vs: '/assets/monaco/vs' } });
+      (window as any).require.config({ paths: { vs: appUrl('assets/monaco/vs') } });
       this.ngZone.run(() => {
         (window as any).require(['vs/editor/editor.main'], () => {
           onReady();

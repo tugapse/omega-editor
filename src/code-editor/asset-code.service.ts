@@ -11,6 +11,7 @@ import {
   toScriptPath,
 } from './script-workspace';
 import { scriptTemplate } from './script-templates';
+import { appUrl } from 'src/app/app-url';
 
 /** A user script: a code asset under Scripts/, with its path relative to that folder. */
 export interface ScriptFile {
@@ -64,7 +65,7 @@ export class AssetCodeService {
 
   /** The engine's single-file typings, shipped with the editor build so they match the engine that runs. */
   engineTypings(): Promise<string> {
-    return firstValueFrom(this.http.get('/assets/engine/omega-game-engine.d.ts', { responseType: 'text' }));
+    return firstValueFrom(this.http.get(appUrl('assets/engine/omega-game-engine.d.ts'), { responseType: 'text' }));
   }
 
   /** Saves the compiled bundle as Build/scripts.js (an upload to an existing path replaces it). */

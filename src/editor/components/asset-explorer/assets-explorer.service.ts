@@ -30,6 +30,7 @@ import {
   sortEntries,
   toFileEntry,
 } from './asset-paths';
+import { appUrl } from 'src/app/app-url';
 
 export type ViewMode = 'grid' | 'list';
 
@@ -619,7 +620,7 @@ export class AssetsExplorerService {
       prefab ? 'Open prefab' : 'Open scene',
     );
     // A full page load gives the new scene a clean engine and WebGL context.
-    if (ok) window.location.assign(`/editor/${project.id}/${entry.id}`);
+    if (ok) window.location.assign(appUrl(`editor/${project.id}/${entry.id}`));
   }
 
   /** Opens a script in the code editor. */
