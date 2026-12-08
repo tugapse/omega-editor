@@ -19,19 +19,17 @@ The editor is one of three pieces. Locally it needs two processes, the editor an
 
 | Piece | Repository | Stack | Local port | Role |
 | :--- | :--- | :--- | :--- | :--- |
-| **Omega Editor** (this repo) | [`tugapse/omega-editor`](https://github.com/tugapse/omega-editor) | Angular 20, Monaco, esbuild-wasm | `4200` | UI, inspectors, scene management, code editor; compiles user scripts in the browser |
-| **Omega API** | [`tugapse/omega-api-php`](https://github.com/tugapse/omega-api-php) (private) | Symfony 7.4, Doctrine (SQLite/MariaDB), JWT | `8080` | Auth, users, projects, assets |
+| **Omega Editor** (this repo) | [`tugapse/omega-editor`](https://github.com/tugapse/omega-editor) | Angular 22, Monaco, esbuild-wasm | `4200` | UI, inspectors, scene management, code editor; compiles user scripts in the browser |
+| **Omega API** | [`tugapse/omega-api`](https://github.com/tugapse/omega-api) (MIT) | Symfony 7.4, Doctrine (SQLite/MariaDB), JWT | `8080` | Auth, users, projects, assets |
 | **Omega Engine** | npm [`omega-game-engine`](https://www.npmjs.com/package/omega-game-engine) | TypeScript, WebGL, Rapier | – | Rendering, ECS and physics core |
-
-> `omega-api-cs` (ASP.NET) and `omega-code-service` (Node) were replaced by `omega-api-php` and in-browser compilation.
 
 ### How the pieces talk
 
 ```
-Browser ──► Omega Editor   (one origin: /  = editor build,  /api = the API)
+Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api = the API)
                │  HTTP + JWT (Authorization: Bearer …)
                ▼
-            Omega API  ── SQLite (local) / MariaDB (production)
+            Omega API  ── SQLite, or MySQL/MariaDB
                │
                ▼
      storage root: {OMEGA_PROJECTS_STORAGE_ROOT}/{userId}/projects/{projectId}/
@@ -39,7 +37,7 @@ Browser ──► Omega Editor   (one origin: /  = editor build,  /api = the API
                       └── Build/     scripts.js, compiled in the browser
 ```
 
-* The editor **only ever talks to the API**, on its own origin under `/api`.
+* The editor **only ever talks to the API**, on its own origin under `/api` (or `<base>/api` when it is served under a sub-path, see Self-hosting below).
 * Scripts are ordinary project assets. The editor type-checks them with Monaco, bundles them with esbuild-wasm and saves the result as the asset `Build/scripts.js`.
 
 ## ✨ Key Features
@@ -76,7 +74,7 @@ Browser ──► Omega Editor   (one origin: /  = editor build,  /api = the API
 
 ## 🚀 Getting Started
 
-The editor needs one backend: [omega-api-php](https://github.com/tugapse/omega-api-php) (private). User scripts compile in the browser, so there is no code service.
+The editor needs one backend: [omega-api](https://github.com/tugapse/omega-api) (open source, MIT). User scripts compile in the browser, so there is no code service.
 
 ### Prerequisites
 
@@ -89,7 +87,7 @@ The editor needs one backend: [omega-api-php](https://github.com/tugapse/omega-a
 
 ```bash
 mkdir omega && cd omega
-git clone https://github.com/tugapse/omega-api-php.git
+git clone https://github.com/tugapse/omega-api.git
 git clone https://github.com/tugapse/omega-editor.git
 ```
 
@@ -109,7 +107,7 @@ The script installs what is missing (`npm ci`, `composer install`), starts the A
 | `scripts/dev.sh stop` | Stops the API containers |
 | `KEEP_API=1 scripts/dev.sh` | Leaves the API running after Ctrl+C |
 
-Local data: SQLite in `omega-api-php/var/data.db`, project files in `~/omega-storage`. Check the API with `curl http://localhost:8080/api/health`.
+Local data: SQLite in `omega-api/var/data.db`, project files in `~/omega-storage`. Check the API with `curl http://localhost:8080/api/health`.
 
 ---
 
@@ -117,41 +115,47 @@ Local data: SQLite in `omega-api-php/var/data.db`, project files in `~/omega-sto
 
 | Where | Setting | Default |
 | :--- | :--- | :--- |
-| `src/environment.ts` | `apiUrl`: empty, so the editor calls `/api` on its own origin | `''` |
+| `src/environment.ts` | `apiUrl`: empty, so the editor calls `<base href>api` on its own origin (`/api` at the root) | `''` |
 | `proxy.conf.mjs` / env `OMEGA_API` | Where `ng serve` forwards `/api` | `http://localhost:8080` |
-| env `OMEGA_API_DIR` | Where `scripts/dev.sh` finds the API | `../omega-api-php` |
+| env `OMEGA_API_DIR` | Where `scripts/dev.sh` finds the API | `../omega-api` |
 | env `OMEGA_STORAGE` | Project files for the local API | `~/omega-storage` |
 
 The API's own settings (`DATABASE_URL`, `JWT_SECRET`, storage root) are in its README.
 
 ---
 
+## 🖥️ Self-hosting
+
+The API repository has scripts that install the API and serve this editor from one Debian or Raspberry Pi OS server (php-fpm + nginx), at the root or under a sub-path such as `/omega/`: see [`deploy/server/README.md`](https://github.com/tugapse/omega-api/blob/master/deploy/server/README.md) there.
+
+For a sub-path, build the editor with the same base path; asset URLs, links and the API address (`<base>/api`) follow it:
+
+```bash
+npx ng build --base-href /omega/
+```
+
+---
+
 ## 🚢 Deploy (production)
 
-Production is https://editor.omegagameengine.com (Hostinger shared hosting). The editor and the API are separate repositories, each with its own pipeline (`.github/workflows/deploy-hostinger.yml`):
+Production is https://editor.omegagameengine.com (Hostinger shared hosting). This repository deploys the editor with its own pipeline (`.github/workflows/deploy-hostinger.yml`): every push to `master` runs `ng build` and copies the build to the site folder. The API is deployed separately.
 
-| Repo | Trigger | What it deploys |
-| :--- | :--- | :--- |
-| `omega-editor` | push to `master` | `ng build`, then the build is copied to the site folder |
-| `omega-api-php` | push to `master` | tests, then the API code, `composer install`, migrations |
+Pushes to `develop` deploy nothing. The usual path is a git-flow release: merging `release/x.y.z` into `master` and pushing deploys it. If an editor feature needs a new API route, release the API first.
 
-Pushes to `develop` deploy nothing. The usual path is a git-flow release: merging `release/x.y.z` into `master` and pushing deploys that repo. If an editor feature needs a new API route, release the API first.
-
-To run a pipeline again without new code (after a failure, or to republish `master`):
+To run the pipeline again without new code (after a failure, or to republish `master`):
 
 ```bash
 gh workflow run deploy-hostinger.yml --repo tugapse/omega-editor --ref master
-gh workflow run deploy-hostinger.yml --repo tugapse/omega-api-php --ref master
 ```
 
-or GitHub → the repo → **Actions** → "Deploy to Hostinger" → **Run workflow**. To follow a run:
+or GitHub → **Actions** → "Deploy to Hostinger" → **Run workflow**. To follow a run:
 
 ```bash
 gh run list --repo tugapse/omega-editor --limit 3
 gh run watch --repo tugapse/omega-editor
 ```
 
-The pipelines need the repository secrets `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` and `SSH_KNOWN_HOSTS`. Manual deploys and the server layout are in `omega-api-php/deploy/hostinger/README.md`.
+The pipeline needs the repository secrets `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` and `SSH_KNOWN_HOSTS`.
 
 ---
 
