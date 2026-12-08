@@ -1,0 +1,764 @@
+{
+  "source_path": "/editor/editor.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/editor.ts#Editor",
+      "label": "Class",
+      "name": "Editor",
+      "parent": "",
+      "signature": "export class Editor implements OnDestroy, AfterViewInit, OnInit",
+      "description": "Service that orchestrates the entire application editor interface, managing the lifecycle of a scene or prefab. It handles loading, saving, rendering, and user interaction by aggregating various editor behaviors and services.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state, interacts with sessionStorage, and triggers UI updates via Angular change detection.",
+      "calls": [
+        "AssetService.getTextAssetContent",
+        "ProjectService.markOpened",
+        "SceneManager.loadScene",
+        "PrefabLinkService.refreshScene",
+        "EditorService.loadScene",
+        "EditorService.requestCanvasResize",
+        "Editor.rememberScene",
+        "Editor.lastScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.isLeftVisible",
+      "label": "Property",
+      "name": "Editor.isLeftVisible",
+      "parent": "Editor",
+      "signature": "public get isLeftVisible() { return this.editorSettings.settings.workspace.showLeftpanel; }",
+      "description": "Returns true if the left panel is visible based on the current editor settings.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.isRightVisible",
+      "label": "Property",
+      "name": "Editor.isRightVisible",
+      "parent": "Editor",
+      "signature": "public get isRightVisible() { return this.editorSettings.settings.workspace.showRightpanel; }",
+      "description": "Returns true if the right panel is visible based on the current editor settings.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.isFooterVisible",
+      "label": "Property",
+      "name": "Editor.isFooterVisible",
+      "parent": "Editor",
+      "signature": "public get isFooterVisible() { return this.editorSettings.settings.workspace.showFooter; }",
+      "description": "Returns true if the footer panel is visible based on the current editor settings.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.isInspectorFloating",
+      "label": "Property",
+      "name": "Editor.isInspectorFloating",
+      "parent": "Editor",
+      "signature": "public get isInspectorFloating() { return !!this.editorSettings.settings.workspace.inspectorFloating; }",
+      "description": "Returns true if the inspector panel is set to float mode based on current editor settings.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.isEngineStatsVisible",
+      "label": "Property",
+      "name": "Editor.isEngineStatsVisible",
+      "parent": "Editor",
+      "signature": "public get isEngineStatsVisible() { return this.editorSettings.settings.viewport.isEngineStatsVisible; }",
+      "description": "Returns true if engine statistics are visible in the viewport.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.isEngineStatsVisible=set",
+      "label": "Property",
+      "name": "Editor.isEngineStatsVisible",
+      "parent": "Editor",
+      "signature": "public set isEngineStatsVisible(value: boolean) { this.editorSettings.settings.viewport.isEngineStatsVisible = value; this.editorSettings.saveSettings(); }",
+      "description": "Sets the visibility of engine statistics and triggers a settings save.",
+      "params": {
+        "value": "the new visibility state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates editor settings and triggers a settings save.",
+      "calls": [
+        "EditorSettingsService.saveSettings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.constructor",
+      "label": "Constructor",
+      "name": "Editor.constructor",
+      "parent": "Editor",
+      "signature": "constructor(protected editorService: EditorService, protected sceneTreeService: SceneTreeService, protected editorSettings: EditorSettingsService, protected editorState: EditorStateService, protected windowService: WindowService, protected assetService: AssetService, protected route: ActivatedRoute, protected router: Router, protected cdr: ChangeDetectorRef, protected loadingservice: LoadingService, protected engineQuality: EngineQualityService)",
+      "description": "Initializes the editor component by subscribing to various state and event streams from dependent services. It also sets a global reference to the editor instance on the window object.",
+      "params": {
+        "editorService": "Service managing editor state and rendering.",
+        "sceneTreeService": "Service managing the scene tree structure.",
+        "editorSettings": "Service managing user preferences.",
+        "editorState": "Service managing the active editor state.",
+        "windowService": "Service managing window-related operations.",
+        "assetService": "Service for asset persistence and retrieval.",
+        "route": "Angular ActivatedRoute for route parameter access.",
+        "router": "Angular Router for navigation.",
+        "cdr": "ChangeDetectorRef for manual change detection.",
+        "loadingservice": "Service controlling loading indicators.",
+        "engineQuality": "Service tracking engine quality settings."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to multiple observable streams; sets a global property 'omegaEditor' on the window object.",
+      "calls": [
+        "EditorStateService.centralView",
+        "TerrainOverlay.releaseAll"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.ngOnInit",
+      "label": "Method",
+      "name": "Editor.ngOnInit",
+      "parent": "Editor",
+      "signature": "ngOnInit(): void",
+      "description": "Initiates the editor by displaying the loading indicator, signaling the start of the editor's initialization process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers the loading service to become visible.",
+      "calls": [
+        "LoadingService.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.ngAfterViewInit",
+      "label": "Method",
+      "name": "Editor.ngAfterViewInit",
+      "parent": "Editor",
+      "signature": "ngAfterViewInit(): void",
+      "description": "Checks the current route parameters for project and scene IDs. If both are present, it sets the active project and initiates the engine reload process to load the specified scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Navigates to an invalid project page if parameters are missing; initiates asynchronous loading procedures.",
+      "calls": [
+        "EditorStateService.setActiveProject",
+        "EditorService.reloadEngineRuntime",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.handleEngineReloaded",
+      "label": "Method",
+      "name": "Editor.handleEngineReloaded",
+      "parent": "Editor",
+      "signature": "handleEngineReloaded(projectId: string, sceneId: string, engine: Engine | null): void",
+      "description": "Processes the result of the engine reload. It attempts to fetch the scene content; if it's prefab data, it enters prefab mode. Otherwise, it loads the scene, restores the view, and updates prefab links.",
+      "params": {
+        "projectId": "The ID of the active project.",
+        "sceneId": "The ID of the scene to load.",
+        "engine": "The loaded game engine instance, or null."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads scene content from storage; updates project state; loads the scene into the engine; updates UI state.",
+      "calls": [
+        "AssetService.getTextAssetContent",
+        "isPrefabData",
+        "Editor.openPrefabMode",
+        "EngineLogger.error",
+        "Editor.showLoadError",
+        "Editor.rememberScene",
+        "ProjectService.markOpened",
+        "SceneManager.loadScene",
+        "EditorService.loadScene",
+        "EditorService.requestCanvasResize",
+        "Editor.restoreView",
+        "PrefabLinkService.refreshScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.rememberScene",
+      "label": "Method",
+      "name": "Editor.rememberScene",
+      "parent": "Editor",
+      "signature": "private static rememberScene(projectId: string, sceneId: string): void",
+      "description": "Persists the currently opened scene ID for a given project ID into the browser's session storage, allowing the user to return to it later.",
+      "params": {
+        "projectId": "The ID of the project.",
+        "sceneId": "The ID of the scene."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes to sessionStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.lastScene",
+      "label": "Method",
+      "name": "Editor.lastScene",
+      "parent": "Editor",
+      "signature": "private static lastScene(projectId: string): string | null",
+      "description": "Retrieves the last known scene ID for a specific project from the browser's session storage.",
+      "params": {
+        "projectId": "The ID of the project."
+      },
+      "returns": "string | null",
+      "raises": [],
+      "side_effects": "Reads from sessionStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.openPrefabMode",
+      "label": "Method",
+      "name": "Editor.openPrefabMode",
+      "parent": "Editor",
+      "signature": "private async openPrefabMode(projectId: string, prefabId: string, data: PrefabData): Promise<void>",
+      "description": "Enters prefab editing mode by creating a default scene, loading the prefab into it, and setting the editor state to focus on the prefab instance.",
+      "params": {
+        "projectId": "The ID of the project.",
+        "prefabId": "The ID of the prefab to edit.",
+        "data": "The prefab data structure."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Creates and loads a temporary scene; sets the internal editingPrefab state.",
+      "calls": [
+        "createDefaultScene",
+        "SceneManager.loadScene",
+        "instantiatePrefab",
+        "Editor.restoreView",
+        "ChangeDetectorRef.markForCheck"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.leavePrefabMode",
+      "label": "Method",
+      "name": "Editor.leavePrefabMode",
+      "parent": "Editor",
+      "signature": "leavePrefabMode(): void",
+      "description": "Exits prefab editing mode. It prompts the user for confirmation, and if confirmed, navigates back to the last saved scene of the project or the project home page.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers a confirmation dialog; potentially navigates the browser window.",
+      "calls": [
+        "EditorStateService.activeProject",
+        "ConfirmationService.confirm",
+        "window.location.assign",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.savePrefab",
+      "label": "Method",
+      "name": "Editor.savePrefab",
+      "parent": "Editor",
+      "signature": "private savePrefab(): void",
+      "description": "Saves the current state of the prefab being edited back to the asset service. It finds the root entity, converts it to prefab data, and updates the asset content.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the asset content in storage; changes the internal editingPrefab state.",
+      "calls": [
+        "EditorStateService.activeProject",
+        "AssetService.updateRawAssetContent",
+        "Editor.showToast",
+        "Editor.saveThumbnail"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.showLoadError",
+      "label": "Method",
+      "name": "Editor.showLoadError",
+      "parent": "Editor",
+      "signature": "private showLoadError(message: string): void",
+      "description": "Sets the internal load error state and hides the loading indicator, making the error message visible to the user.",
+      "params": {
+        "message": "The error message to display."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the loadError state; hides the loading service indicator.",
+      "calls": [
+        "LoadingService.hide",
+        "ChangeDetectorRef.markForCheck"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.goHome",
+      "label": "Method",
+      "name": "Editor.goHome",
+      "parent": "Editor",
+      "signature": "goHome(): void",
+      "description": "Navigates the user back to the home page of the active project or the main home page if no project is active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers navigation via the router.",
+      "calls": [
+        "EditorStateService.activeProject",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onViewportDragOver",
+      "label": "Method",
+      "name": "Editor.onViewportDragOver",
+      "parent": "Editor",
+      "signature": "onViewportDragOver(event: DragEvent): void",
+      "description": "Prevents default browser behavior when an asset drag event enters the viewport if the asset type matches the designated drag type.",
+      "params": {
+        "event": "The drag event object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the dataTransfer object of the event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onViewportDrop",
+      "label": "Method",
+      "name": "Editor.onViewportDrop",
+      "parent": "Editor",
+      "signature": "async onViewportDrop(event: DragEvent): Promise<void>",
+      "description": "Handles asset drop events on the viewport. It validates the asset, checks if the editor is in game view, and attempts to place the asset at the calculated drop point.",
+      "params": {
+        "event": "The drag event object."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Places an asset into the scene; refreshes the asset explorer if a prefab is placed.",
+      "calls": [
+        "AssetsExplorerService.findFile",
+        "AssetPlacementService.isPlaceable",
+        "AssetPlacementService.place",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onViewportDoubleClick",
+      "label": "Method",
+      "name": "Editor.onViewportDoubleClick",
+      "parent": "Editor",
+      "signature": "onViewportDoubleClick(event: MouseEvent): void",
+      "description": "Handles double-click events on the viewport. If the click hits a terrain entity, it focuses the camera on that point; otherwise, it focuses the selected entity.",
+      "params": {
+        "event": "The mouse event object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.mouseRay",
+        "raycastScene",
+        "EditorService.focusPoint",
+        "EditorService.focusEntity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.mouseRay",
+      "label": "Method",
+      "name": "Editor.mouseRay",
+      "parent": "Editor",
+      "signature": "private mouseRay(event: MouseEvent): { origin: vec3; direction: vec3 } | null",
+      "description": "Calculates the world-space ray originating from the mouse coordinates on the canvas, using the editor's camera.",
+      "params": {
+        "event": "The mouse event object."
+      },
+      "returns": "{ origin: vec3; direction: vec3 } | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.dropPointAt",
+      "label": "Method",
+      "name": "Editor.dropPointAt",
+      "parent": "Editor",
+      "signature": "private dropPointAt(event: DragEvent): vec3 | undefined",
+      "description": "Determines the precise 3D world coordinate where an asset dropped at the mouse location should be placed, falling back to a point in front of the camera if no entity is underneath.",
+      "params": {
+        "event": "The drag event object."
+      },
+      "returns": "vec3 | undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Editor.mouseRay",
+        "dropPoint"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.restoreView",
+      "label": "Method",
+      "name": "Editor.restoreView",
+      "parent": "Editor",
+      "signature": "private restoreView(assetId: string, view: ReturnType<typeof newerView>): void",
+      "description": "Restores the camera view to a previously saved state associated with a specific asset ID. If no view is provided, it attempts to frame the entire scene over several frames.",
+      "params": {
+        "assetId": "The ID of the asset whose view should be restored.",
+        "view": "The view state object returned by newerView."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal view asset ID; may schedule multiple frame updates to achieve framing.",
+      "calls": [
+        "EditorService.applyView",
+        "Editor.frameScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.rememberView",
+      "label": "Method",
+      "name": "Editor.rememberView",
+      "parent": "Editor",
+      "signature": "private rememberView(): void",
+      "description": "Saves the current camera view state to the browser's session storage, associating it with the currently active view asset ID, provided no load error is present.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes the current view state to sessionStorage.",
+      "calls": [
+        "EditorService.currentView",
+        "storeView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onBeforeUnload",
+      "label": "Method",
+      "name": "Editor.onBeforeUnload",
+      "parent": "Editor",
+      "signature": "@HostListener(\"window:beforeunload\") onBeforeUnload(): void",
+      "description": "Captures and saves the current camera view state just before the browser window is unloaded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes the current view state to sessionStorage.",
+      "calls": [
+        "Editor.rememberView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.ngOnDestroy",
+      "label": "Method",
+      "name": "Editor.ngOnDestroy",
+      "parent": "Editor",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up all resources when the component is destroyed. This includes saving the final view state, unsubscribing from events, and releasing WebGL context resources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers resource cleanup for various behaviors and the rendering context.",
+      "calls": [
+        "Editor.rememberView",
+        "EditorService.gameEngine.destroy",
+        "TerrainEditBehaviour.destroy",
+        "ColliderGizmo.destroy",
+        "SceneIcons.destroy",
+        "CameraPreview.destroy",
+        "Resources.releaseContext"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onGlContextCreated",
+      "label": "Method",
+      "name": "Editor.onGlContextCreated",
+      "parent": "Editor",
+      "signature": "onGlContextCreated(gl: WebGL2RenderingContext): void",
+      "description": "Initializes the editor's rendering context by storing the WebGL2 context. It then notifies the editor service and creates all necessary editor behaviors.",
+      "params": {
+        "gl": "The WebGL2 rendering context."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Stores the GL context; triggers the creation of editor behaviors.",
+      "calls": [
+        "EditorService.onRenderingContextCreated.emit",
+        "Editor.createEditorBehaviours"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onSceneLoaded",
+      "label": "Method",
+      "name": "Editor.onSceneLoaded",
+      "parent": "Editor",
+      "signature": "protected onSceneLoaded(scene: Scene): void",
+      "description": "Handles the successful loading of a scene. It destroys any existing scene, sets the new scene, configures its rendering context, enables edit mode, and initializes all editor behaviors.",
+      "params": {
+        "scene": "The loaded Scene object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Replaces the current scene object; configures the scene for editing; initializes editor behaviors.",
+      "calls": [
+        "Scene.destroy",
+        "Scene.setGlRenderingContext",
+        "Scene.addBehaviour",
+        "EditorService.requestCanvasResize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onScenePlay",
+      "label": "Method",
+      "name": "Editor.onScenePlay",
+      "parent": "Editor",
+      "signature": "protected async onScenePlay(scene: Scene): Promise<void>",
+      "description": "Handles the transition into game mode. It saves the current view mode, sets the view mode to 'game', captures a scene snapshot, starts the physics simulation if required, and initializes the scene.",
+      "params": {
+        "scene": "The scene object being played."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Changes the editor's view mode; initializes physics simulation; sets the scene to running.",
+      "calls": [
+        "EditorService.viewMode",
+        "EditorService.setViewMode",
+        "SceneManager.creatSceneSnapshot",
+        "Editor.startPhysics",
+        "Scene.initialize",
+        "EditorService.requestCanvasResize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.startPhysics",
+      "label": "Method",
+      "name": "Editor.startPhysics",
+      "parent": "Editor",
+      "signature": "private async startPhysics(scene: Scene): Promise<void>",
+      "description": "Initializes the physics world if the scene contains any entities with rigid body, collider, or terrain behaviors. It attempts to load the large Rapier backend asynchronously.",
+      "params": {
+        "scene": "The scene object to check for physics components."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Initializes the PhysicsWorld; sets the static Rapier backend promise; adds the physics behaviour to the scene.",
+      "calls": [
+        "Editor.rapier",
+        "RapierBackend.load",
+        "new PhysicsWorld",
+        "PhysicsWorld.main",
+        "Scene.addBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onScenePause",
+      "label": "Method",
+      "name": "Editor.onScenePause",
+      "parent": "Editor",
+      "signature": "protected onScenePause(scene: Scene): void",
+      "description": "Handles the pause event. It sets the scene's running state to false and the internal pause flag to true, pausing the physics simulation if one exists.",
+      "params": {
+        "scene": "The scene object being paused."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Changes the scene's running state and the internal pause state; pauses the physics world.",
+      "calls": [
+        "PhysicsWorld.paused"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onSceneStop",
+      "label": "Method",
+      "name": "Editor.onSceneStop",
+      "parent": "Editor",
+      "signature": "protected async onSceneStop(scene: Scene): Promise<void>",
+      "description": "Handles the scene stop event. It stops the scene, restores the previous view mode, destroys the current scene, and attempts to load the previously saved scene state if one exists.",
+      "params": {
+        "scene": "The scene object being stopped."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Destroys the scene; resets the physics world; potentially loads a new scene state from memory.",
+      "calls": [
+        "LoadingService.show",
+        "EditorService.setViewMode",
+        "Scene.destroy",
+        "SceneManager.loadScene",
+        "EditorService.loadScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onSceneTreeEntitySelected",
+      "label": "Method",
+      "name": "Editor.onSceneTreeEntitySelected",
+      "parent": "Editor",
+      "signature": "protected onSceneTreeEntitySelected(entity: SceneEntity): void",
+      "description": "Updates the inspector and gizmos when a specific entity is selected from the scene tree. It sets the target for the gizmos and icons.",
+      "params": {
+        "entity": "The SceneEntity selected from the tree."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the state of the gizmos, collider gizmo, and scene icons.",
+      "calls": [
+        "GizmosBoxBehaviour.setTargetEntity",
+        "ColliderGizmo.setTarget",
+        "SceneIcons.selected"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.subscribeEvents",
+      "label": "Method",
+      "name": "Editor.subscribeEvents",
+      "parent": "Editor",
+      "signature": "protected subscribeEvents(): void",
+      "description": "Sets up all necessary event subscriptions for the editor component. It listens to changes in scene selection, scene lifecycle events, settings changes, and rendering/update frames.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Establishes multiple reactive subscriptions to various services.",
+      "calls": [
+        "SceneTreeService.onEntitySelected",
+        "EditorService.onSceneLoaded",
+        "EditorService.onScenePlay",
+        "EditorService.onScenePause",
+        "EditorService.onSceneStop",
+        "EditorSettingsService.onSettingsChanged",
+        "EditorService.onRenderFrame",
+        "EditorService.onUpdateFrame",
+        "EditorService.onBeforeRender",
+        "EditorService.onCanvasRequestResize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onCanvasResize",
+      "label": "Method",
+      "name": "Editor.onCanvasResize",
+      "parent": "Editor",
+      "signature": "private onCanvasResize(size: { width: number; height: number })",
+      "description": "Resizes the scene's rendering pipeline to match the new dimensions provided by the canvas, ensuring correct rendering proportions.",
+      "params": {
+        "size": "An object containing the new width and height."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls the resize method on the scene's render pipeline.",
+      "calls": [
+        "Scene.renderPipeline.resize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onRenderFrame",
+      "label": "Method",
+      "name": "Editor.onRenderFrame",
+      "parent": "Editor",
+      "signature": "private onRenderFrame(): void",
+      "description": "Executes logic for rendering frames. It captures a thumbnail if waiters are active, draws editor overlays (gizmos, picker, grid) unless in game view or terrain editing is active, and ends the camera preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Captures a canvas image; draws editor overlays on the canvas.",
+      "calls": [
+        "captureCanvas",
+        "CameraPreview.end",
+        "GizmosBoxBehaviour.draw",
+        "EditorEntityPicker.draw",
+        "EditorGridBehaviour.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onUpdateFrame",
+      "label": "Method",
+      "name": "Editor.onUpdateFrame",
+      "parent": "Editor",
+      "signature": "private onUpdateFrame(ellapsed: number): void",
+      "description": "Updates the editor state for each frame. It checks for view mode changes, updates terrain editing tools, gizmos, the entity picker, and the grid.",
+      "params": {
+        "ellapsed": "The time elapsed since the last frame."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the state of various editor behaviors.",
+      "calls": [
+        "Editor.onViewModeChanged",
+        "TerrainEditBehaviour.updateEditor",
+        "GizmosBoxBehaviour.updateEditor",
+        "EditorEntityPicker.update",
+        "EditorGridBehaviour.update",
+        "ColliderGizmo.update",
+        "SceneIcons.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.onEditorSaveInStorage",
+      "label": "Method",
+      "name": "Editor.onEditorSaveInStorage",
+      "parent": "Editor",
+      "signature": "onEditorSaveInStorage(): void",
+      "description": "Saves the current scene's state to the browser's session storage under the key 'omg_scene' after serializing the scene object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes the scene JSON data to sessionStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/editor.ts#Editor.loadFromStorage",
+      "label": "Method",
+      "name": "Editor.loadFromStorage",
+      "parent": "Editor",
+      "signature": "loadFromStorage(): void",
+      "description": "Retrieves scene data from sessionStorage. If data is found, it loads it into the editor state and clears the storage entry.",
+      "params": {}
+    }
+  ]
+}

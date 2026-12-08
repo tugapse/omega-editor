@@ -1,0 +1,139 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/collider-gizmo.ts",
+  "symbols": [
+    {
+      "id": "src/editor/behaviours/scene-editor/collider-gizmo.ts#ColliderGizmo",
+      "label": "Class",
+      "name": "ColliderGizmo",
+      "parent": "",
+      "signature": "export class ColliderGizmo {",
+      "description": "Manages the drawing and updating of collider gizmos for a target entity. It initializes a TerrainOverlay to handle 3D to 2D projection and maintains a reference to the target SceneEntity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes a TerrainOverlay instance using the provided WebGL2RenderingContext.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/collider-gizmo.ts#ColliderGizmo.constructor",
+      "label": "Constructor",
+      "name": "ColliderGizmo.constructor",
+      "parent": "ColliderGizmo",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Constructs a new ColliderGizmo instance, setting up the necessary TerrainOverlay for rendering projections.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and stores a new TerrainOverlay instance.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/collider-gizmo.ts#ColliderGizmo.setTarget",
+      "label": "Method",
+      "name": "ColliderGizmo.setTarget",
+      "parent": "ColliderGizmo",
+      "signature": "setTarget(entity: SceneEntity | null): void",
+      "description": "Sets the SceneEntity whose colliders the gizmo should visualize. This updates the internal target reference.",
+      "params": {
+        "entity": "The SceneEntity to target for collider visualization, or null."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'target' state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/collider-gizmo.ts#ColliderGizmo.update",
+      "label": "Method",
+      "name": "ColliderGizmo.update",
+      "parent": "ColliderGizmo",
+      "signature": "update(): void",
+      "description": "Triggers the visualization process by first collecting all relevant colliders from the target entity and its descendants. It then iterates through them, transforms their coordinates into world space, and projects them onto the 2D viewport using the TerrainOverlay.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the rendering system via TerrainOverlay to draw lines onto the viewport context; reads transformation data from SceneEntity objects.",
+      "calls": [
+        "ColliderGizmo.collect",
+        "TerrainOverlay.begin",
+        "TerrainOverlay.project"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/collider-gizmo.ts#ColliderGizmo.collect",
+      "label": "Method",
+      "name": "ColliderGizmo.collect",
+      "parent": "ColliderGizmo",
+      "signature": "private collect(): ColliderBehaviour[]",
+      "description": "Recursively traverses the target entity and its descendants to gather all associated ColliderBehaviour instances. It returns an empty array if the target entity is null or not present in the scene.",
+      "params": {},
+      "returns": "An array of ColliderBehaviour instances found under the target entity.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/collider-gizmo.ts#ColliderGizmo.destroy",
+      "label": "Method",
+      "name": "ColliderGizmo.destroy",
+      "parent": "ColliderGizmo",
+      "signature": "destroy(): void",
+      "description": "Cleans up resources associated with the gizmo, specifically by calling destroy on the internal TerrainOverlay instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls TerrainOverlay.destroy().",
+      "calls": [
+        "TerrainOverlay.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/collider-gizmo.ts#circle",
+      "label": "Function",
+      "name": "circle",
+      "parent": "",
+      "signature": "function circle(c: [number, number, number], a: number, b: number, r: number, from = 0, to = Math.PI * 2, n = 32): Line",
+      "description": "Generates a series of 3D points forming a circle in a specified plane (defined by axes a and b) around a center point c. It iterates 'n' times to create the vertices for the circle.",
+      "params": {
+        "c": "The center point [x, y, z] of the circle.",
+        "a": "The index (0, 1, or 2) corresponding to the first axis of the plane.",
+        "b": "The index (0, 1, or 2) corresponding to the second axis of the plane.",
+        "r": "The radius of the circle.",
+        "from": "The starting angle for the circle sweep (default 0).",
+        "to": "The ending angle for the circle sweep (default 2*PI).",
+        "n": "The number of segments/points to generate (default 32)."
+      },
+      "returns": "An array of 3D points (Line) representing the circle's vertices.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/collider-gizmo.ts#shapeLines",
+      "label": "Function",
+      "name": "shapeLines",
+      "parent": "",
+      "signature": "export function shapeLines(shape: ColliderShape): Line[]",
+      "description": "Calculates the wireframe line segments for a given ColliderShape based on its type. It returns an array of lines, where each line is an array of 3D points defining the shape's edges.",
+      "params": {
+        "shape": "The ColliderShape object whose wireframes are to be calculated."
+      },
+      "returns": "An array of Line arrays, representing the edges of the shape.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "circle"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

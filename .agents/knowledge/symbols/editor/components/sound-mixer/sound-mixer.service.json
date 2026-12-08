@@ -1,0 +1,325 @@
+{
+  "source_path": "/editor/components/sound-mixer/sound-mixer.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService",
+      "label": "Class",
+      "name": "SoundMixerPlaybackService",
+      "parent": "",
+      "signature": "export class SoundMixerPlaybackService {",
+      "description": "Service that manages the playback, sequencing, and rendering of musical patterns. It abstracts complex audio engine interactions, allowing users to trigger, pause, seek, and export sequences of synthesized notes by translating abstract musical data into time-based audio events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (playback status, active nodes, playback time) and interacts with the underlying audio engine provided by AudioService.",
+      "calls": [
+        "AudioService.init",
+        "AudioService.engine",
+        "AudioService.cache",
+        "AudioService.clock",
+        "AudioService.factory"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.sequence",
+      "label": "Property",
+      "name": "sequence",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly sequence = signal<SynthNote[]>([])",
+      "description": "Exposes the current sequence of notes being played as an Angular Signal, allowing UI components to read the active musical pattern.",
+      "params": {},
+      "returns": "Signal<SynthNote[]>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.isPlaying",
+      "label": "Property",
+      "name": "isPlaying",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly isPlaying = signal(false)",
+      "description": "Exposes a boolean Signal indicating whether the audio playback is currently active.",
+      "params": {},
+      "returns": "Signal<boolean>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.isPaused",
+      "label": "Property",
+      "name": "isPaused",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly isPaused = signal(false)",
+      "description": "Exposes a boolean Signal indicating whether the audio playback is currently paused.",
+      "params": {},
+      "returns": "Signal<boolean>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.isExporting",
+      "label": "Property",
+      "name": "isExporting",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly isExporting = signal(false)",
+      "description": "Exposes a boolean Signal indicating whether the audio export process is currently running.",
+      "params": {},
+      "returns": "Signal<boolean>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.playbackTime",
+      "label": "Property",
+      "name": "playbackTime",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly playbackTime = signal(0)",
+      "description": "Exposes the current playback time in seconds as an Angular Signal.",
+      "params": {},
+      "returns": "Signal<number>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.totalDuration",
+      "label": "Property",
+      "name": "totalDuration",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly totalDuration = computed(() => {",
+      "description": "Calculates the maximum duration of the current sequence by finding the latest end time among all notes.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.initAudio",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.initAudio",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private initAudio() {",
+      "description": "Initializes the core audio components by calling AudioService.init() and retrieving the AudioEngine, AudioCache, SequencerClock, and VoiceFactory instances from the AudioService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state by assigning initialized audio engine components.",
+      "calls": [
+        "AudioService.init",
+        "AudioService.engine",
+        "AudioService.cache",
+        "AudioService.clock",
+        "AudioService.factory"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.previewPreset",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.previewPreset",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "previewPreset(preset: SynthPreset) {",
+      "description": "Initializes the audio context and triggers a single note preview based on the provided SynthPreset. It either triggers a noise voice or a standard synth voice depending on the preset's waveform.",
+      "params": {
+        "preset": "The preset defining the note characteristics, including waveform and duration."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Adds the triggered audio node to the activeNodes list and sets up a listener to disconnect it upon completion.",
+      "calls": [
+        "SoundMixerPlaybackService.initAudio",
+        "VoiceFactory.triggerNoiseVoice",
+        "VoiceFactory.triggerSynthVoice"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.playSequence",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.playSequence",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "playSequence(onFrameUpdate: (time: number) => void) {",
+      "description": "Starts playback of the current sequence if it is not empty and is not already playing or paused. It sets up the sequencer clock, calculates the starting step, and begins the animation loop to drive playback.",
+      "params": {
+        "onFrameUpdate": "A callback function executed on every frame update, receiving the current playback time."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets isPlaying to true, sets isPaused to false, starts the SequencerClock, and initiates the playhead animation loop.",
+      "calls": [
+        "SoundMixerPlaybackService.initAudio",
+        "SequencerClock.setBpm",
+        "SequencerClock.start",
+        "SoundMixerPlaybackService.animatePlayhead"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.pauseSequence",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.pauseSequence",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "pauseSequence() {",
+      "description": "Pauses the current playback if it is active and not already paused. It calculates the elapsed time since playback started and updates the playbackTime signal accordingly before cleaning up active audio nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets isPaused to true, updates playbackTime, and calls cleanupActivePlayback.",
+      "calls": [
+        "SoundMixerPlaybackService.cleanupActivePlayback"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.stopSequence",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.stopSequence",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "stopSequence() {",
+      "description": "Halts all playback, resetting the playback time to zero and setting both isPlaying and isPaused signals to false. It ensures all active audio nodes are stopped and cleaned up.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets isPlaying and isPaused to false, resets playbackTime, and calls cleanupActivePlayback.",
+      "calls": [
+        "SoundMixerPlaybackService.cleanupActivePlayback"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.seekTo",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.seekTo",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "seekTo(time: number, onFrameUpdate: (time: number) => void) {",
+      "description": "Jumps the playback position to a specified time. If playback was active before seeking, it resets the state and immediately restarts playback from the new time.",
+      "params": {
+        "time": "The target playback time in seconds.",
+        "onFrameUpdate": "A callback function executed on every frame update, receiving the current playback time."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Cleans up any existing playback, sets playbackTime, and conditionally restarts the sequence.",
+      "calls": [
+        "SoundMixerPlaybackService.cleanupActivePlayback",
+        "SoundMixerPlaybackService.playSequence"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.cleanupActivePlayback",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.cleanupActivePlayback",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private cleanupActivePlayback() {",
+      "description": "Stops the SequencerClock if it exists, stops all currently active audio nodes, and cancels the playhead animation frame request to halt all ongoing audio events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Stops the clock and cancels animation loops.",
+      "calls": [
+        "SequencerClock.stop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.animatePlayhead",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.animatePlayhead",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private animatePlayhead(startTime: number, onFrameUpdate: (time: number) => void) {",
+      "description": "Recursively requests animation frames to update the playback position. It calculates the current position based on the start time and elapsed time, stopping the sequence if the duration is exceeded.",
+      "params": {
+        "startTime": "The global audio context start time.",
+        "onFrameUpdate": "A callback function executed on every frame update, receiving the current playback time."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the playheadAnimationId and updates the playbackTime signal.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.exportWav",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.exportWav",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "async exportWav() {",
+      "description": "Renders the entire sequence offline into an AudioBuffer using an OfflineAudioContext. It constructs a complex audio graph including compressor, reverb, and delay, converts the resulting buffer to a WAV Blob, and triggers a browser download.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Creates and manipulates an OfflineAudioContext, generates an AudioBuffer, and triggers a file download via browser APIs.",
+      "calls": [
+        "AudioCache.new",
+        "VoiceFactory.triggerNoiseVoice",
+        "VoiceFactory.triggerSynthVoice",
+        "SoundMixerPlaybackService.getReverbIR",
+        "SoundMixerPlaybackService.audioBufferToWav"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.getReverbIR",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.getReverbIR",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private getReverbIR(ctx: BaseAudioContext): AudioBuffer {",
+      "description": "Generates a synthetic Impulse Response (IR) buffer for use in the convolver node. It creates a buffer and populates it with random decaying values based on the context's sample rate.",
+      "params": {
+        "ctx": "The base audio context."
+      },
+      "returns": "AudioBuffer",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.audioBufferToWav",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.audioBufferToWav",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private audioBufferToWav(abuffer: AudioBuffer) {",
+      "description": "Converts an AudioBuffer into a WAV Blob format. It manually constructs the WAV header and samples the audio data, scaling values to fit 16-bit PCM format.",
+      "params": {
+        "abuffer": "The AudioBuffer containing the rendered audio data."
+      },
+      "returns": "Blob",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.loadDemoSong",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.loadDemoSong",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "loadDemoSong(type: string, presets: SynthPreset[], targetDuration: number = 8.0) {",
+      "description": "Loads a predefined musical pattern based on the provided type ('techno', 'synthwave', etc.). It constructs a base sequence of notes, potentially loops it to meet the target duration, and fine-tunes the frequencies before setting the sequence state.",
+      "params": {
+        "type": "The musical genre identifier (e.g., 'techno').",
+        "presets": "An array of SynthPreset objects defining available instrument sounds.",
+        "targetDuration": "The desired total duration of the sequence in seconds, defaulting to 8.0."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the sequence signal by setting it to the newly generated musical pattern.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

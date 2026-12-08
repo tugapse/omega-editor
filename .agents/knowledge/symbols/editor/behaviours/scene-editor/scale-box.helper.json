@@ -1,0 +1,65 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/scale-box.helper.ts",
+  "symbols": [
+    {
+      "id": "/editor/behaviours/scene-editor/scale-box.helper.ts#ScaleBoxHelper",
+      "label": "Class",
+      "name": "ScaleBoxHelper",
+      "parent": "",
+      "signature": "export class ScaleBoxHelper {",
+      "description": "Service that manages the geometry and rendering of a standardized, centered cube used as a visual aid for scaling operations. It initializes the necessary WebGL buffers for the cube upon construction and provides a method to draw it using a provided shader program.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and manipulates GPU buffers (positionBuffer and indexBuffer) within the WebGL rendering context.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scale-box.helper.ts#ScaleBoxHelper.constructor",
+      "label": "Constructor",
+      "name": "ScaleBoxHelper.constructor",
+      "parent": "ScaleBoxHelper",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Initializes the ScaleBoxHelper instance by storing the WebGL2RenderingContext and immediately calling the internal init method to set up the cube geometry buffers.",
+      "params": {
+        "gl": "The WebGL2RenderingContext required for rendering operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes internal state and calls ScaleBoxHelper.init.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scale-box.helper.ts#ScaleBoxHelper.init",
+      "label": "Method",
+      "name": "ScaleBoxHelper.init",
+      "parent": "ScaleBoxHelper",
+      "signature": "private init() {",
+      "description": "Initializes the cube geometry by hardcoding the vertices and indices for a unit cube. It then uploads this data to the positionBuffer and indexBuffer using the provided WebGL2RenderingContext.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates the positionBuffer and indexBuffer on the GPU.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/scale-box.helper.ts#ScaleBoxHelper.draw",
+      "label": "Method",
+      "name": "ScaleBoxHelper.draw",
+      "parent": "ScaleBoxHelper",
+      "signature": "public draw(shader: Shader) {",
+      "description": "Renders the internal cube geometry using the provided Shader object. It first checks if the shader program is valid and if the position attribute location is available before binding buffers and issuing the drawElements call.",
+      "params": {
+        "shader": "The Shader object containing rendering information"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the WebGL context to bind buffers and execute gl.drawElements.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

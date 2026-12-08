@@ -1,0 +1,78 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/async-pixel-reader.ts",
+  "symbols": [
+    {
+      "id": "src/editor/behaviours/scene-editor/async-pixel-reader.ts#AsyncPixelReader",
+      "label": "Class",
+      "name": "AsyncPixelReader",
+      "parent": "",
+      "signature": "export class AsyncPixelReader {",
+      "description": "Service that manages asynchronous pixel reading from a framebuffer to prevent rendering pipeline stalls. It utilizes a WebGL pixel buffer and a synchronization fence to queue read requests on the GPU without blocking the main thread.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (buffer, fence) and interacts heavily with the WebGL rendering context (gl).",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/async-pixel-reader.ts#AsyncPixelReader.busy",
+      "label": "Property",
+      "name": "AsyncPixelReader.busy",
+      "parent": "AsyncPixelReader",
+      "signature": "get busy(): boolean",
+      "description": "Returns a boolean indicating if an asynchronous read request is currently pending on the GPU, which is true if a synchronization fence exists.",
+      "params": {},
+      "returns": "true if a fence is set, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/async-pixel-reader.ts#AsyncPixelReader.request",
+      "label": "Method",
+      "name": "AsyncPixelReader.request",
+      "parent": "AsyncPixelReader",
+      "signature": "request(x: number, y: number): boolean",
+      "description": "Initiates an asynchronous request to read a single pixel at coordinates (x, y). If no buffer exists, it creates one and configures it. It then executes gl.readPixels and sets a synchronization fence, returning true if the request was successfully queued.",
+      "params": {
+        "x": "The x-coordinate of the pixel to read",
+        "y": "The y-coordinate of the pixel to read"
+      },
+      "returns": "true if the request was successfully queued, false if the reader is already busy",
+      "raises": [],
+      "side_effects": "Creates or reuses a WebGLBuffer, binds buffers, executes gl.readPixels, and creates a WebGLSync fence.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/async-pixel-reader.ts#AsyncPixelReader.poll",
+      "label": "Method",
+      "name": "AsyncPixelReader.poll",
+      "parent": "AsyncPixelReader",
+      "signature": "poll(): Uint8Array | null",
+      "description": "Attempts to retrieve the pixel data if the asynchronous read has completed. It checks the fence status; if signaled, it retrieves the data using gl.getBufferSubData and deletes the fence, otherwise, it returns null without blocking.",
+      "params": {},
+      "returns": "the RGBA pixel data as a Uint8Array, or null if the data is not yet available",
+      "raises": [],
+      "side_effects": "Deletes the synchronization fence and retrieves data into the internal pixel array.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/async-pixel-reader.ts#AsyncPixelReader.destroy",
+      "label": "Method",
+      "name": "AsyncPixelReader.destroy",
+      "parent": "AsyncPixelReader",
+      "signature": "destroy(): void",
+      "description": "Cleans up all associated WebGL resources, specifically deleting the synchronization fence and the pixel buffer to free GPU memory.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls gl.deleteSync and gl.deleteBuffer on internal resources.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

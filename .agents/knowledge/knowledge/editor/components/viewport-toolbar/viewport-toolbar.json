@@ -1,0 +1,99 @@
+{
+  "component": {
+    "name": "ViewportToolbar",
+    "source_path": "/editor/components/viewport-toolbar/viewport-toolbar.ts",
+    "doc_path": "/editor/components/viewport-toolbar/viewport-toolbar.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "ViewportToolbar is a presentation component responsible for rendering the top toolbar in the editor viewport. It aggregates user controls for managing editor presentation, such as switching between Scene and Game views, and configuring view-specific settings like gizmo modes and aspect ratios. It interacts with EditorService and EditorSettingsService to read current state and apply user-initiated configuration changes."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/viewport-toolbar/viewport-toolbar.ts#ViewportToolbar",
+      "label": "Class",
+      "name": "ViewportToolbar",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/viewport-toolbar/viewport-toolbar.ts#setViewMode",
+      "label": "Method",
+      "name": "setViewMode",
+      "signature": "setViewMode(mode: ViewMode): void"
+    },
+    {
+      "id": "/editor/components/viewport-toolbar/viewport-toolbar.ts#setGizmoMode",
+      "label": "Method",
+      "name": "setGizmoMode",
+      "signature": "setGizmoMode(mode: GizmoMode): void"
+    },
+    {
+      "id": "/editor/components/viewport-toolbar/viewport-toolbar.ts#toggleTransformSpace",
+      "label": "Method",
+      "name": "toggleTransformSpace",
+      "signature": "toggleTransformSpace(): void"
+    },
+    {
+      "id": "/editor/components/viewport-toolbar/viewport-toolbar.ts#setAspect",
+      "label": "Method",
+      "name": "setAspect",
+      "signature": "setAspect(id: GameAspectId): void"
+    },
+    {
+      "id": "/editor/components/viewport-toolbar/viewport-toolbar.ts#toggleStats",
+      "label": "Method",
+      "name": "toggleStats",
+      "signature": "toggleStats(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/viewport-toolbar/viewport-toolbar.ts",
+      "target": "/editor/services/editor.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/viewport-toolbar/viewport-toolbar.ts",
+      "target": "/editor/services/editor.settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/viewport-toolbar/viewport-toolbar.ts",
+      "target": "/editor/behaviours/scene-editor/gizmo-mode.enum.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/viewport-toolbar/viewport-toolbar.ts",
+      "target": "/editor/behaviours/scene-editor/transform-space.enum.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/viewport-toolbar/viewport-toolbar.ts",
+      "target": "/editor/scene/game-view.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/viewport-toolbar/viewport-toolbar.ts",
+      "target": "/app/components/icon/icon.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/viewport-toolbar/viewport-toolbar.ts",
+      "target": "/editor/services/editor.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/viewport-toolbar/viewport-toolbar.ts",
+      "target": "/editor/services/editor.settings.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/core/rxjs-interop"
+    ],
+    "has_side_effects": true
+  }
+}

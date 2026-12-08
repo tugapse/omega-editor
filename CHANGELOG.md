@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.1 (2026-12-08)
+
+### Fixed
+
+- The editor works when served under a sub-path (for example `/omega/`, with `--base-href /omega/`): the .NET runtime, Monaco, esbuild, the engine and its typings, and links between editor pages are resolved against the page's base address instead of the server's root.
+- Windows (Settings and the others) open on plain HTTP hosts other than localhost, such as a server on the local network: ids no longer need `crypto.randomUUID()`, which browsers only offer on HTTPS.
+
+### Changed
+
+- Static assets moved from `src/assets` to `assets` at the project root.
+
 ## 0.10.0 (2026-12-01)
 
 ### Added

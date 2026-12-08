@@ -1,0 +1,60 @@
+{
+  "component": {
+    "name": "AsyncPixelReader",
+    "source_path": "/editor/behaviours/scene-editor/async-pixel-reader.ts",
+    "doc_path": "/editor/behaviours/scene-editor/async-pixel-reader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "AsyncPixelReader is a specialized utility class designed to mitigate rendering pipeline stalls by asynchronously reading single pixels from a bound framebuffer. It manages WebGL resources, including a pixel buffer and a synchronization fence, to allow the main thread to proceed while the GPU processes the read request. The component provides non-blocking methods to queue requests and poll for completed pixel data, ensuring efficient interaction with the rendering context."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#AsyncPixelReader",
+      "label": "Class",
+      "name": "AsyncPixelReader",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#busy",
+      "label": "Getter",
+      "name": "busy",
+      "signature": "get busy(): boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#request",
+      "label": "Method",
+      "name": "request",
+      "signature": "request(x: number, y: number): boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#poll",
+      "label": "Method",
+      "name": "poll",
+      "signature": "poll(): Uint8Array | null"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/async-pixel-reader.ts#destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "destroy(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/async-pixel-reader.ts",
+      "target": "/editor/behaviours/scene-editor/async-pixel-reader.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLBuffer",
+      "WebGLSync",
+      "Uint8Array"
+    ],
+    "has_side_effects": true
+  }
+}

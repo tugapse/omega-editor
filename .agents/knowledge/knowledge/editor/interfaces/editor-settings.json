@@ -1,0 +1,57 @@
+{
+  "component": {
+    "name": "EditorSettings",
+    "source_path": "/editor/interfaces/editor-settings.ts",
+    "doc_path": "/editor/interfaces/editor-settings.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the comprehensive configuration structure for the entire editor environment, managing settings related to UI layout, rendering colors, and viewport behavior. It centralizes state management for persistent and transient editor configurations, such as camera parameters and visual overrides. The class handles serialization and deserialization, ensuring configuration integrity by migrating viewport quality settings during loading."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/interfaces/editor-settings.ts#ViewportCameraSettings",
+      "label": "Interface",
+      "name": "ViewportCameraSettings",
+      "signature": "interface ViewportCameraSettings {"
+    },
+    {
+      "id": "/editor/interfaces/editor-settings.ts#DEFAULT_VIEWPORT_CAMERA",
+      "label": "Variable",
+      "name": "DEFAULT_VIEWPORT_CAMERA",
+      "signature": "export const DEFAULT_VIEWPORT_CAMERA: ViewportCameraSettings = {"
+    },
+    {
+      "id": "/editor/interfaces/editor-settings.ts#EditorSettings",
+      "label": "Class",
+      "name": "EditorSettings",
+      "signature": "export class EditorSettings extends JsonSerializable {"
+    },
+    {
+      "id": "/editor/interfaces/editor-settings.ts#toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "signature": "override toJsonObject(): JsonSerializedData"
+    },
+    {
+      "id": "/editor/interfaces/editor-settings.ts#fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/interfaces/editor-settings.ts",
+      "target": "/editor/quality/quality-model.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "source_path": "/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts#AddBehaviourMenuComponent",
+      "label": "Class",
+      "name": "AddBehaviourMenuComponent",
+      "parent": "",
+      "signature": "export class AddBehaviourMenuComponent extends SearchableMenuComponent",
+      "description": "Component that presents a searchable, selectable list of available behaviors to the user within the editor interface. It wraps SearchableMenuComponent to specifically handle metadata related to game engine behaviors, filtering and displaying ClassMetadata objects based on user input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts#AddBehaviourMenuComponent.behaviours",
+      "label": "Property",
+      "name": "AddBehaviourMenuComponent.behaviours",
+      "parent": "AddBehaviourMenuComponent",
+      "signature": "@Input() behaviours: ClassMetadata[] = []",
+      "description": "Input property that receives an array of ClassMetadata objects representing the available behaviors to be displayed in the menu.",
+      "params": {
+        "behaviours": "An array of ClassMetadata objects representing the available behaviors to be displayed in the menu."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts#AddBehaviourMenuComponent.behaviourSelected",
+      "label": "Property",
+      "name": "AddBehaviourMenuComponent.behaviourSelected",
+      "parent": "AddBehaviourMenuComponent",
+      "signature": "@Output() behaviourSelected = new EventEmitter<ClassMetadata>()",
+      "description": "Output event emitter that fires when a user selects a ClassMetadata object from the menu.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/add-scene-entity-menu/add-scene-entity-menu.ts#AddBehaviourMenuComponent.filteredBehaviours",
+      "label": "Property",
+      "name": "AddBehaviourMenuComponent.filteredBehaviours",
+      "parent": "AddBehaviourMenuComponent",
+      "signature": "get filteredBehaviours(): ClassMetadata[]",
+      "description": "Dynamically filters the input behaviours array based on the current search query. It returns all behaviours if no search query is present, otherwise, it filters the list to include only those whose name, description, or type matches the query.",
+      "params": {},
+      "returns": "an array of ClassMetadata objects matching the search criteria",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

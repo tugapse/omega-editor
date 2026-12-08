@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "ProjectThumb",
+    "source_path": "/app/components/home/project-thumb.ts",
+    "doc_path": "/app/components/home/project-thumb.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "ProjectThumb is an Angular component responsible for rendering visual previews of projects. It dynamically displays either a fetched thumbnail image or stylized initials based on the provided project data. It utilizes computed properties to derive visual styling, such as color hue and initials, ensuring a consistent presentation layer for project summaries within the application interface."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb",
+      "label": "Class",
+      "name": "ProjectThumb",
+      "signature": "export class ProjectThumb {"
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#project",
+      "label": "Input",
+      "name": "project",
+      "signature": "readonly project = input.required<ProjectResponse>()"
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#fetch",
+      "label": "Function",
+      "name": "fetch",
+      "signature": "readonly fetch = () => this.projects.getThumbnail(this.project().id)"
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#size",
+      "label": "Input",
+      "name": "size",
+      "signature": "readonly size = input<'normal' | 'small' | 'tiny'>('normal')"
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#hue",
+      "label": "Function",
+      "name": "hue",
+      "signature": "readonly hue = computed(() => projectHue(this.project().id))"
+    },
+    {
+      "id": "/app/components/home/project-thumb.ts#initials",
+      "label": "Function",
+      "name": "initials",
+      "signature": "readonly initials = computed(() => projectInitials(this.project().name))"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/project-thumb.ts",
+      "target": "/app/components/home/project-thumb.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

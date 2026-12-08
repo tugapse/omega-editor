@@ -1,0 +1,141 @@
+{
+  "component": {
+    "name": "MonacoService",
+    "source_path": "/code-editor/monaco.service.ts",
+    "doc_path": "/code-editor/monaco.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "MonacoService acts as a high-level wrapper for integrating the Monaco Code Editor into the application. It manages the entire lifecycle, from asynchronously loading the editor dependencies to initializing the editor instance with custom themes and language features. Its core responsibility is providing a clean, injectable API for interacting with editor state, such as setting models, retrieving content, and managing diagnostic markers for various file types, including custom GLSL support."
+  },
+  "graph_nodes": [
+    {
+      "id": "/code-editor/monaco.service.ts#MonacoService",
+      "label": "Class",
+      "name": "MonacoService",
+      "signature": "class MonacoService"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#loadDependencies",
+      "label": "Function",
+      "name": "loadDependencies",
+      "signature": "loadDependencies(onReady: () => void): void"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#createEditor",
+      "label": "Function",
+      "name": "createEditor",
+      "signature": "createEditor(container: HTMLElement, onSave: () => void, onMarkerChange: (errors: number, warnings: number) => void): any"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#setModel",
+      "label": "Function",
+      "name": "setModel",
+      "signature": "setModel(model: any): void"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#getModelValue",
+      "label": "Function",
+      "name": "getModelValue",
+      "signature": "getModelValue(): string"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#clearAllModelMarkers",
+      "label": "Function",
+      "name": "clearAllModelMarkers",
+      "signature": "clearAllModelMarkers(source: string): void"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#setModelMarkers",
+      "label": "Function",
+      "name": "setModelMarkers",
+      "signature": "setModelMarkers(source: string, errorMarkers: any[]): void"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#createOrGetModel",
+      "label": "Function",
+      "name": "createOrGetModel",
+      "signature": "createOrGetModel(path: string, content: string, language: string): any"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#updateIntelliSenseDefinitions",
+      "label": "Function",
+      "name": "updateIntelliSenseDefinitions",
+      "signature": "updateIntelliSenseDefinitions(filePath: string, declarationContent: string): void"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#setMarkersFor",
+      "label": "Function",
+      "name": "setMarkersFor",
+      "signature": "setMarkersFor(path: string, source: string, markers: any[]): void"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#disposeModel",
+      "label": "Function",
+      "name": "disposeModel",
+      "signature": "disposeModel(path: string): void"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#typeErrors",
+      "label": "Function",
+      "name": "typeErrors",
+      "signature": "typeErrors(paths: string[]): Promise<{ path: string; line: number; column: number; text: string }[]>"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#isEditorReady",
+      "label": "Function",
+      "name": "isEditorReady",
+      "signature": "isEditorReady(): boolean"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#disposeEditor",
+      "label": "Function",
+      "name": "disposeEditor",
+      "signature": "disposeEditor(): void"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#SHADER_FUNCTIONS",
+      "label": "Variable",
+      "name": "SHADER_FUNCTIONS",
+      "signature": "private static readonly SHADER_FUNCTIONS: { [key: string]: string }"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#NATIVE_GLSL_BUILTINS",
+      "label": "Variable",
+      "name": "NATIVE_GLSL_BUILTINS",
+      "signature": "private static readonly NATIVE_GLSL_BUILTINS: Array<{ label: string, insert: string, detail: string, desc: string }>"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#ngZone",
+      "label": "Variable",
+      "name": "ngZone",
+      "signature": "private ngZone: NgZone"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#editorInstance",
+      "label": "Variable",
+      "name": "editorInstance",
+      "signature": "private editorInstance: any"
+    },
+    {
+      "id": "/code-editor/monaco.service.ts#extraLibs",
+      "label": "Variable",
+      "name": "extraLibs",
+      "signature": "private extraLibs: Map<string, any>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/code-editor/monaco.service.ts",
+      "target": "/editor/editor.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

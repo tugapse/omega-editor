@@ -1,0 +1,365 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/scene-icons.ts",
+  "symbols": [
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#PlacedIcon",
+      "label": "Type",
+      "name": "PlacedIcon",
+      "parent": "",
+      "signature": "export interface PlacedIcon { entity: SceneEntity; x: number; y: number; }",
+      "description": "Defines the structure for an icon displayed on screen during rendering. It holds a reference to the associated SceneEntity and its calculated 2D screen coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#ICON_HIT_RADIUS",
+      "label": "Constant",
+      "name": "ICON_HIT_RADIUS",
+      "parent": "",
+      "signature": "export const ICON_HIT_RADIUS = 16;",
+      "description": "Defines the maximum radius, measured in renderer pixels, within which a mouse click must fall to successfully select an icon.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#iconAt",
+      "label": "Function",
+      "name": "iconAt",
+      "parent": "",
+      "signature": "export function iconAt(icons: readonly PlacedIcon[], x: number, y: number, radius = ICON_HIT_RADIUS): SceneEntity | null",
+      "description": "Finds the nearest SceneEntity among a list of icons that falls within a specified radius of a given screen coordinate. It uses a squared distance check for efficiency.",
+      "params": {
+        "icons": "The list of icons to search through",
+        "x": "The x-coordinate of the click in screen space",
+        "y": "The y-coordinate of the click in screen space",
+        "radius": "The maximum radius for the click to register (defaults to ICON_HIT_RADIUS)"
+      },
+      "returns": "the SceneEntity corresponding to the closest icon, or null if none are within range",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#hasSceneIcon",
+      "label": "Function",
+      "name": "hasSceneIcon",
+      "parent": "",
+      "signature": "export function hasSceneIcon(entity: SceneEntity): boolean",
+      "description": "Checks if a given SceneEntity is eligible for icon rendering in the scene view. It returns true if the entity is an instance of Light or Camera.",
+      "params": {
+        "entity": "The SceneEntity to check"
+      },
+      "returns": "true if the entity is a Light or Camera, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#frustumCorners",
+      "label": "Function",
+      "name": "frustumCorners",
+      "parent": "",
+      "signature": "export function frustumCorners(camera: Camera, aspect: number, distance: number): vec3[]",
+      "description": "Calculates the four world-space corner points defining a camera's view frustum at a specified distance. The corners are returned in a specific order (top-left, top-right, bottom-right, bottom-left).",
+      "params": {
+        "camera": "The Camera object whose frustum is being calculated",
+        "aspect": "The aspect ratio of the view",
+        "distance": "The distance along the camera's forward vector to calculate the corners"
+      },
+      "returns": "an array of four vec3 objects representing the frustum corners",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons",
+      "label": "Class",
+      "name": "SceneIcons",
+      "parent": "",
+      "signature": "export class SceneIcons {",
+      "description": "Manages the rendering, updating, and interaction logic for all scene icons overlaid on the Scene view. It integrates with TerrainOverlay to project 3D world coordinates to 2D screen space and handles drawing entity reach indicators.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (icons, shown, selected) and interacts with the rendering context via TerrainOverlay.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.constructor",
+      "label": "Constructor",
+      "name": "SceneIcons.constructor",
+      "parent": "SceneIcons",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Initializes the SceneIcons service by creating an instance of TerrainOverlay, which is necessary for projecting 3D world coordinates onto 2D screen space.",
+      "params": {
+        "gl": "The WebGL2RenderingContext required for the overlay"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates a TerrainOverlay instance.",
+      "calls": [
+        "TerrainOverlay.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.entityAt",
+      "label": "Method",
+      "name": "SceneIcons.entityAt",
+      "parent": "SceneIcons",
+      "signature": "entityAt(x: number, y: number): SceneEntity | null",
+      "description": "Returns the SceneEntity corresponding to the given pixel coordinates (x, y) if the icon overlay is currently active. Otherwise, it returns null.",
+      "params": {
+        "x": "The x-coordinate in the viewport",
+        "y": "The y-coordinate in the viewport"
+      },
+      "returns": "the SceneEntity found at the coordinates, or null if icons are not shown or no entity is present",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "iconAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.update",
+      "label": "Method",
+      "name": "SceneIcons.update",
+      "parent": "SceneIcons",
+      "signature": "update(scene: Scene | null | undefined): void",
+      "description": "Refreshes the list of icons based on the current scene state. It projects all relevant entities, draws the icons, and renders the reach indicators for the currently selected entity if one exists.",
+      "params": {
+        "scene": "The Scene object, which may be null or undefined"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (icons, shown, selected); draws to the rendering context via TerrainOverlay.",
+      "calls": [
+        "hasSceneIcon",
+        "this.placeAll",
+        "iconAt",
+        "this.drawReach",
+        "this.drawIcon"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.clear",
+      "label": "Method",
+      "name": "SceneIcons.clear",
+      "parent": "SceneIcons",
+      "signature": "clear(): void",
+      "description": "Clears all tracked icons and explicitly hides the icon overlay by setting the internal 'shown' state to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears the internal icons array and hides the overlay.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.destroy",
+      "label": "Method",
+      "name": "SceneIcons.destroy",
+      "parent": "SceneIcons",
+      "signature": "destroy(): void",
+      "description": "Cleans up all resources held by the internal TerrainOverlay instance to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls destroy on the TerrainOverlay.",
+      "calls": [
+        "this.overlay.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.placeAll",
+      "label": "Method",
+      "name": "SceneIcons.placeAll",
+      "parent": "SceneIcons",
+      "signature": "private placeAll(entities: SceneEntity[]): PlacedIcon[]",
+      "description": "Iterates over a list of scene entities, projects their world positions onto 2D screen coordinates using the overlay, and filters out entities that fall outside the visible viewport area.",
+      "params": {
+        "entities": "An array of SceneEntity objects"
+      },
+      "returns": "an array of PlacedIcon objects representing entities within the view",
+      "raises": [],
+      "side_effects": "Populates the internal 'icons' array.",
+      "calls": [
+        "this.overlay.project"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.drawIcon",
+      "label": "Method",
+      "name": "SceneIcons.drawIcon",
+      "parent": "SceneIcons",
+      "signature": "private drawIcon(ctx: CanvasRenderingContext2D, icon: PlacedIcon, selected: boolean, hover: boolean): void",
+      "description": "Draws the visual representation of a single icon onto the provided 2D rendering context. It adjusts the icon's size and stroke based on whether it is selected or hovered over, and calls specific glyph drawing functions based on the entity type.",
+      "params": {
+        "ctx": "The CanvasRenderingContext2D used for drawing",
+        "icon": "The PlacedIcon object containing position and entity",
+        "selected": "Boolean indicating if this icon is the currently selected entity",
+        "hover": "Boolean indicating if this icon is currently under the mouse cursor"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws shapes and lines onto the provided canvas context.",
+      "calls": [
+        "drawCameraGlyph",
+        "drawLightGlyph"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.drawReach",
+      "label": "Method",
+      "name": "SceneIcons.drawReach",
+      "parent": "SceneIcons",
+      "signature": "private drawReach(ctx: CanvasRenderingContext2D, entity: SceneEntity, eye: vec3 | undefined): void",
+      "description": "Draws the visual representation of the selected entity's influence (reach) onto the canvas. This logic varies significantly based on whether the entity is a Camera (drawing a frustum), DirectionalLight (drawing parallel rays), SpotLight (drawing a cone), or PointLight (drawing a sphere-like pattern).",
+      "params": {
+        "ctx": "The CanvasRenderingContext2D for drawing reach indicators",
+        "entity": "The SceneEntity whose reach is being visualized",
+        "eye": "The world position of the main camera's eye point"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws shapes and lines onto the provided canvas context.",
+      "calls": [
+        "this.line",
+        "this.polyline",
+        "frustumCorners",
+        "vec3.lerp",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.line",
+      "label": "Method",
+      "name": "SceneIcons.line",
+      "parent": "SceneIcons",
+      "signature": "private line(ctx: CanvasRenderingContext2D, a: ArrayLike<number>, b: ArrayLike<number>): void",
+      "description": "Draws a single line segment between two world points after projecting them onto screen space using the overlay.",
+      "params": {
+        "ctx": "The CanvasRenderingContext2D",
+        "a": "The first point (world coordinates)",
+        "b": "The second point (world coordinates)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws a line onto the canvas context.",
+      "calls": [
+        "this.polyline"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#SceneIcons.polyline",
+      "label": "Method",
+      "name": "SceneIcons.polyline",
+      "parent": "SceneIcons",
+      "signature": "private polyline(ctx: CanvasRenderingContext2D, points: ArrayLike<number>[]): void",
+      "description": "Draws a series of connected line segments (a polyline) between world points. It filters out any points that project outside the viewable area.",
+      "params": {
+        "ctx": "The CanvasRenderingContext2D",
+        "points": "An array of world points"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws a polyline onto the canvas context.",
+      "calls": [
+        "this.overlay.project"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#dist",
+      "label": "Function",
+      "name": "dist",
+      "parent": "",
+      "signature": "function dist(entity: SceneEntity, eye: vec3 | undefined): number",
+      "description": "Calculates the distance between a scene entity's world position and a given eye point. If the eye point is undefined, it returns 0.",
+      "params": {
+        "entity": "The SceneEntity whose position is measured",
+        "eye": "The eye point (vec3) from which distance is measured, or undefined"
+      },
+      "returns": "the calculated distance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.distance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#lightColor",
+      "label": "Function",
+      "name": "lightColor",
+      "parent": "",
+      "signature": "export function lightColor(light: Light): string",
+      "description": "Calculates the RGB color string representation for a Light object based on its color property. If no color is defined, it defaults to a specific yellow color.",
+      "params": {
+        "light": "The Light object"
+      },
+      "returns": "a CSS rgb color string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#drawCameraGlyph",
+      "label": "Function",
+      "name": "drawCameraGlyph",
+      "parent": "",
+      "signature": "function drawCameraGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, main: boolean): void",
+      "description": "Draws a stylized glyph representing a camera icon onto the canvas context. The appearance (color) changes if the camera is designated as the main camera.",
+      "params": {
+        "ctx": "The CanvasRenderingContext2D",
+        "x": "The x-coordinate for glyph centering",
+        "y": "The y-coordinate for glyph centering",
+        "main": "Boolean indicating if this is the primary camera"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws shapes onto the canvas context.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/behaviours/scene-editor/scene-icons.ts#drawLightGlyph",
+      "label": "Function",
+      "name": "drawLightGlyph",
+      "parent": "",
+      "signature": "function drawLightGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, light: Light): void",
+      "description": "Draws a visual glyph representing a light source onto the canvas. The specific shape drawn (disc, rays, cone, or bulb) depends on whether the light is Directional, Spot, or Point.",
+      "params": {
+        "ctx": "The CanvasRenderingContext2D",
+        "x": "The x-coordinate for glyph centering",
+        "y": "The y-coordinate for glyph centering",
+        "light": "The Light object to render the glyph for"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws shapes onto the canvas context.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "component": {
+    "name": "terrain-factory",
+    "source_path": "/editor/scene/terrain-factory.ts",
+    "doc_path": "/editor/scene/terrain-factory.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a factory service for generating terrain geometry within the scene management layer. It handles two primary generation paths: procedural terrain creation using defined options, and heightmap-based terrain generation from loaded files. It translates raw height data into structured TerrainGrid objects and instantiates SceneEntity components, managing complex configuration and file I/O operations."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/terrain-factory.ts#LoadedHeightmap",
+      "label": "Interface",
+      "name": "LoadedHeightmap",
+      "signature": "interface LoadedHeightmap {"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#HeightmapTerrainOptions",
+      "label": "Interface",
+      "name": "HeightmapTerrainOptions",
+      "signature": "interface HeightmapTerrainOptions {"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#HeightmapTerrainPlan",
+      "label": "Interface",
+      "name": "HeightmapTerrainPlan",
+      "signature": "interface HeightmapTerrainPlan {"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#defaultHeightmapOptions",
+      "label": "Function",
+      "name": "defaultHeightmapOptions",
+      "signature": "defaultHeightmapOptions(loaded: LoadedHeightmap): HeightmapTerrainOptions"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#planHeightmapTerrain",
+      "label": "Function",
+      "name": "planHeightmapTerrain",
+      "signature": "planHeightmapTerrain(map: Heightmap, options: HeightmapTerrainOptions): HeightmapTerrainPlan"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#heightmapGrid",
+      "label": "Function",
+      "name": "heightmapGrid",
+      "signature": "heightmapGrid(loaded: LoadedHeightmap, options: HeightmapTerrainOptions): TerrainGrid"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#NewTerrainOptions",
+      "label": "Interface",
+      "name": "NewTerrainOptions",
+      "signature": "interface NewTerrainOptions {"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#clampNewTerrain",
+      "label": "Function",
+      "name": "clampNewTerrain",
+      "signature": "clampNewTerrain(o: NewTerrainOptions): NewTerrainOptions"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#newTerrainGrid",
+      "label": "Function",
+      "name": "newTerrainGrid",
+      "signature": "newTerrainGrid(options: NewTerrainOptions): TerrainGrid"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#createTerrainEntity",
+      "label": "Function",
+      "name": "createTerrainEntity",
+      "signature": "createTerrainEntity(gl: WebGL2RenderingContext, name: string, grid?: TerrainGrid): SceneEntity"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#rebuildTerrain",
+      "label": "Function",
+      "name": "rebuildTerrain",
+      "signature": "rebuildTerrain(terrain: TerrainBehaviour, grid: TerrainGrid): void"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#loadHeightmapFile",
+      "label": "Function",
+      "name": "loadHeightmapFile",
+      "signature": "loadHeightmapFile(file: File): Promise<LoadedHeightmap>"
+    },
+    {
+      "id": "/editor/scene/terrain-factory.ts#pickHeightmapFile",
+      "label": "Function",
+      "name": "pickHeightmapFile",
+      "signature": "pickHeightmapFile(): Promise<File | null>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/terrain-factory.ts",
+      "target": "/omega-game-engine.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "File",
+      "Uint8Array",
+      "WebGL2RenderingContext"
+    ],
+    "has_side_effects": true
+  }
+}

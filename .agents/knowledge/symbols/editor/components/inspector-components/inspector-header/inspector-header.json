@@ -1,0 +1,110 @@
+{
+  "source_path": "/editor/components/inspector-components/inspector-header/inspector-header.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader",
+      "label": "Class",
+      "name": "InspectorHeader",
+      "parent": "",
+      "signature": "export class InspectorHeader {",
+      "description": "Component that renders the header section of the Inspector panel. It displays contextual information, such as the selected entity, and manages the panel's state regarding whether it is floating or docked.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.entity",
+      "label": "Property",
+      "name": "InspectorHeader.entity",
+      "parent": "InspectorHeader",
+      "signature": "@Input() entity!: SceneEntity | null;",
+      "description": "Receives the SceneEntity object that is currently selected within the editor context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.windowTitle",
+      "label": "Property",
+      "name": "InspectorHeader.windowTitle",
+      "parent": "InspectorHeader",
+      "signature": "@Input() windowTitle = 'Inspector';",
+      "description": "Receives the title string to be displayed in the inspector window, defaulting to 'Inspector'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.floating",
+      "label": "Property",
+      "name": "InspectorHeader.floating",
+      "parent": "InspectorHeader",
+      "signature": "@Input() floating = false;",
+      "description": "Receives a boolean value indicating the current state of the inspector panel, specifically whether it is floating.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.toggleFloating",
+      "label": "Property",
+      "name": "InspectorHeader.toggleFloating",
+      "parent": "InspectorHeader",
+      "signature": "@Output() toggleFloating = new EventEmitter<void>();",
+      "description": "Emits a signal when the user interacts with the control that toggles the inspector's floating state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.constructor",
+      "label": "Constructor",
+      "name": "InspectorHeader.constructor",
+      "parent": "InspectorHeader",
+      "signature": "constructor(private readonly editorService: EditorService, private readonly sceneTreeService: SceneTreeService)",
+      "description": "Initializes the InspectorHeader component by injecting necessary services for state management and interaction.",
+      "params": {
+        "editorService": "The service responsible for managing editor state.",
+        "sceneTreeService": "The service responsible for managing the scene tree state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.onClose",
+      "label": "Method",
+      "name": "InspectorHeader.onClose",
+      "parent": "InspectorHeader",
+      "signature": "onClose()",
+      "description": "Closes the inspector by first emitting an event to deselect the current entity in the scene tree. It then requests the editor to save its current state and schedules a canvas resize operation after a short delay.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits events to SceneTreeService and EditorService; schedules a canvas resize.",
+      "calls": [
+        "SceneTreeService.onEntitySelected.emit",
+        "EditorService.onEditorSaveStateRequest.emit",
+        "EditorService.requestCanvasResize"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

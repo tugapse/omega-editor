@@ -1,0 +1,99 @@
+{
+  "component": {
+    "name": "DragHandleDirective",
+    "source_path": "/editor/directives/mouse-drag.directive.ts",
+    "doc_path": "/editor/directives/mouse-drag.directive.json",
+    "type": "directive"
+  },
+  "vector_memory": {
+    "semantic_summary": "This directive implements native drag-and-drop functionality by capturing mouse events on a host element. It manages drag state, calculates movement deltas, and emits a DragEventData object when movement exceeds a configured threshold. It interacts with the global document body to manage cursor styles and prevent text selection during the drag operation, ensuring proper cleanup via lifecycle hooks."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#DragMode",
+      "label": "Type",
+      "name": "DragMode",
+      "signature": "type DragMode = 'horizontal' | 'vertical' | 'both'"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#DragEventData",
+      "label": "Interface",
+      "name": "DragEventData",
+      "signature": "interface DragEventData { deltaX: number; deltaY: number; distanceX: number; distanceY: number; }"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#DragHandleDirective",
+      "label": "Class",
+      "name": "DragHandleDirective",
+      "signature": "class DragHandleDirective implements OnDestroy"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#movementThreshold",
+      "label": "Input",
+      "name": "movementThreshold",
+      "signature": "@Input() movementThreshold: number = 0;"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#scale",
+      "label": "Input",
+      "name": "scale",
+      "signature": "@Input() scale: number = 0.8;"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#dragMode",
+      "label": "Input",
+      "name": "dragMode",
+      "signature": "@Input() dragMode: DragMode = 'horizontal';"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#dragCursor",
+      "label": "Input",
+      "name": "dragCursor",
+      "signature": "@Input() dragCursor: string = 'grabbing';"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#drag",
+      "label": "Output",
+      "name": "drag",
+      "signature": "@Output() drag = new EventEmitter<DragEventData>();"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#onMouseDown",
+      "label": "Method",
+      "name": "onMouseDown",
+      "signature": "@HostListener('mousedown', ['$event']) onMouseDown(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#onMouseMove",
+      "label": "Method",
+      "name": "onMouseMove",
+      "signature": "onMouseMove(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#onMouseUp",
+      "label": "Method",
+      "name": "onMouseUp",
+      "signature": "onMouseUp(): void"
+    },
+    {
+      "id": "/editor/directives/mouse-drag.directive.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "signature": "ngOnDestroy(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/directives/mouse-drag.directive.ts",
+      "target": "/editor/directives/mouse-drag.directive.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

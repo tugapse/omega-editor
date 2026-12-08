@@ -1,0 +1,59 @@
+{
+  "source_path": "/editor/components/asset-explorer/assets-upload-triger.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/asset-explorer/assets-upload-triger.service.ts#UploadDialogOptions",
+      "label": "Type",
+      "name": "UploadDialogOptions",
+      "parent": "",
+      "signature": "export interface UploadDialogOptions { projectId: string; folder: string; folderLabel: string; namesIn: (folder: string) => string[]; files?: File[]; }",
+      "description": "Defines the configuration required to open the upload dialog, specifying project ID, folder details, and file selection logic.",
+      "params": {
+        "projectId": "The ID of the project.",
+        "folder": "The folder path.",
+        "folderLabel": "The label for the folder.",
+        "namesIn": "A function that returns an array of names based on the folder path.",
+        "files": "Optional array of File objects to be uploaded initially."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/assets-upload-triger.service.ts#AssetsUploadTriggerService",
+      "label": "Class",
+      "name": "AssetsUploadTriggerService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class AssetsUploadTriggerService { ... }",
+      "description": "Service that manages the lifecycle and presentation of the asset upload dialog. It abstracts the complexity of dynamically creating, attaching, and managing the dialog component instance to initiate file uploads.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/assets-upload-triger.service.ts#AssetsUploadTriggerService.openUploadDialog",
+      "label": "Method",
+      "name": "AssetsUploadTriggerService.openUploadDialog",
+      "parent": "AssetsUploadTriggerService",
+      "signature": "openUploadDialog(options: UploadDialogOptions): Observable<UploadSummary>",
+      "description": "Opens the upload dialog by creating and attaching the AssetUploadDialogComponent. If a dialog is already open, it merges new files into the existing instance. It returns an Observable that emits the UploadSummary upon successful completion or completes when the dialog closes.",
+      "params": {
+        "options": "Configuration object defining upload parameters."
+      },
+      "returns": "An Observable that emits the UploadSummary upon completion.",
+      "raises": [],
+      "side_effects": "Dynamically creates and attaches the AssetUploadDialogComponent to the document body. Detaches and destroys the component upon closure.",
+      "calls": [
+        "createComponent",
+        "appRef.attachView",
+        "appRef.detachView"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

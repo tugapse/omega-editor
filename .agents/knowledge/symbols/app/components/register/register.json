@@ -1,0 +1,154 @@
+{
+  "source_path": "/app/components/register/register.ts",
+  "symbols": [
+    {
+      "id": "/app/components/register/register.ts#USERNAME_PATTERN",
+      "label": "Constant",
+      "name": "USERNAME_PATTERN",
+      "parent": "",
+      "signature": "export const USERNAME_PATTERN = /^[a-zA-Z0-9_]+$/;",
+      "description": "A regular expression used to validate usernames, ensuring they consist only of alphanumeric characters and underscores.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/register/register.ts#USERNAME_MIN",
+      "label": "Constant",
+      "name": "USERNAME_MIN",
+      "parent": "",
+      "signature": "export const USERNAME_MIN = 3;",
+      "description": "The minimum required length for a username.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/register/register.ts#USERNAME_MAX",
+      "label": "Constant",
+      "name": "USERNAME_MAX",
+      "parent": "",
+      "signature": "export const USERNAME_MAX = 30;",
+      "description": "The maximum allowed length for a username.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/register/register.ts#PASSWORD_MIN",
+      "label": "Constant",
+      "name": "PASSWORD_MIN",
+      "parent": "",
+      "signature": "export const PASSWORD_MIN = 6;",
+      "description": "The minimum required length for a password.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/register/register.ts#PASSWORD_MAX",
+      "label": "Constant",
+      "name": "PASSWORD_MAX",
+      "parent": "",
+      "signature": "export const PASSWORD_MAX = 72;",
+      "description": "The maximum allowed length for a password.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/register/register.ts#RegisterComponent",
+      "label": "Class",
+      "name": "RegisterComponent",
+      "parent": "",
+      "signature": "export class RegisterComponent {",
+      "description": "Component that manages the user registration form state and submission logic. It initializes a FormGroup with validation rules for username, email, and password, and handles the submission process via AuthService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state signals (registerError, registerSuccess, submitting) and interacts with the Router to navigate on success.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/register/register.ts#RegisterComponent.constructor",
+      "label": "Constructor",
+      "name": "RegisterComponent.constructor",
+      "parent": "RegisterComponent",
+      "signature": "constructor() {",
+      "description": "Initializes the component by creating a FormGroup using FormBuilder, setting up validation rules for username, email, and password.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the component's reactive form state.",
+      "calls": [
+        "FormBuilder.group"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/register/register.ts#RegisterComponent.showError",
+      "label": "Method",
+      "name": "RegisterComponent.showError",
+      "parent": "RegisterComponent",
+      "signature": "showError(field: string): boolean {",
+      "description": "Checks if a specified form field is invalid and has been interacted with by the user. It returns true if the control exists, is invalid, and is either dirty or touched.",
+      "params": {
+        "field": "The name of the form field to check"
+      },
+      "returns": "A boolean indicating if the field is invalid and interacted with",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/register/register.ts#RegisterComponent.register",
+      "label": "Method",
+      "name": "RegisterComponent.register",
+      "parent": "RegisterComponent",
+      "signature": "register() {",
+      "description": "Executes the registration process by first validating the form and checking if a submission is already in progress. If valid, it calls AuthService.register; upon success, it sets a success message and schedules a redirect; on failure, it calls extractErrors to parse the error response.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state signals (submitting, registerError, registerSuccess) and calls Router.navigate upon success.",
+      "calls": [
+        "AuthService.register",
+        "this.extractErrors"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/register/register.ts#RegisterComponent.extractErrors",
+      "label": "Method",
+      "name": "RegisterComponent.extractErrors",
+      "parent": "RegisterComponent",
+      "signature": "private extractErrors(err: HttpErrorResponse): string[] {",
+      "description": "Transforms an HttpErrorResponse into an array of user-friendly error messages. It specifically handles network failures (status 0), structured validation errors from the body, or general detail/message fields.",
+      "params": {
+        "err": "The HttpErrorResponse object received from the API call"
+      },
+      "returns": "An array of strings containing readable error messages",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

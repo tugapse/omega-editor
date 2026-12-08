@@ -1,0 +1,81 @@
+{
+  "component": {
+    "name": "editor-view.spec.ts",
+    "source_path": "/editor/scene/editor-view.spec.ts",
+    "doc_path": "/editor/scene/editor-view.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component functions as a unit test suite for the editor-view module, validating the instantiation and core logic of view objects. It specifically tests the `makeView` function to ensure correct property assignment, such as the `forward` vector, and verifies the `isEditorView` predicate. Furthermore, it rigorously tests the `newerView` function to confirm temporal precedence logic, correctly identifying the newer view between two provided instances."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/editor-view.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('editor-view', () => {})"
+    },
+    {
+      "id": "/editor/scene/editor-view.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('makes and checks views', () => {})"
+    },
+    {
+      "id": "/editor/scene/editor-view.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('picks the newer view', () => {})"
+    },
+    {
+      "id": "/editor/scene/editor-view.spec.ts#makeView",
+      "label": "Function",
+      "name": "makeView",
+      "signature": "makeView([1, 2, 3], [0, 0, -5], new Date('2026-12-01T10:00:00Z'))"
+    },
+    {
+      "id": "/editor/scene/editor-view.spec.ts#isEditorView",
+      "label": "Function",
+      "name": "isEditorView",
+      "signature": "isEditorView(v)"
+    },
+    {
+      "id": "/editor/scene/editor-view.spec.ts#newerView",
+      "label": "Function",
+      "name": "newerView",
+      "signature": "newerView(old, fresh)"
+    },
+    {
+      "id": "/editor/scene/editor-view.spec.ts#v",
+      "label": "Variable",
+      "name": "v",
+      "signature": "const v = makeView([1, 2, 3], [0, 0, -5], new Date('2026-12-01T10:00:00Z'));"
+    },
+    {
+      "id": "/editor/scene/editor-view.spec.ts#old",
+      "label": "Variable",
+      "name": "old",
+      "signature": "const old = makeView([0, 0, 0], [0, 0, 1], new Date('2026-12-01T10:00:00Z'));"
+    },
+    {
+      "id": "/editor/scene/editor-view.spec.ts#fresh",
+      "label": "Variable",
+      "name": "fresh",
+      "signature": "const fresh = makeView([5, 0, 0], [0, 0, 1], new Date('2026-12-01T11:00:00Z'));"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/editor-view.spec.ts",
+      "target": "/editor/scene/editor-view.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "jest"
+    ],
+    "has_side_effects": false
+  }
+}

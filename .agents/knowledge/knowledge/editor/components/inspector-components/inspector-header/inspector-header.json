@@ -1,0 +1,94 @@
+{
+  "component": {
+    "name": "InspectorHeader",
+    "source_path": "/editor/components/inspector-components/inspector-header/inspector-header.ts",
+    "doc_path": "/editor/components/inspector-components/inspector-header/inspector-header.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "The InspectorHeader component is a presentation layer UI element responsible for rendering the header of the Inspector panel. It manages the panel's state, specifically its floating or docked status, via input properties. Its primary responsibility is to provide controls for closing the inspector and triggering state persistence actions by interacting with core editor services. It orchestrates entity deselection, state saving requests, and canvas resizing upon closure."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader",
+      "label": "Class",
+      "name": "InspectorHeader",
+      "signature": "export class InspectorHeader"
+    },
+    {
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#entity",
+      "label": "Variable",
+      "name": "entity",
+      "signature": "@Input() entity!: SceneEntity | null;"
+    },
+    {
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#windowTitle",
+      "label": "Variable",
+      "name": "windowTitle",
+      "signature": "@Input() windowTitle = 'Inspector';"
+    },
+    {
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#floating",
+      "label": "Variable",
+      "name": "floating",
+      "signature": "@Input() floating = false;"
+    },
+    {
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#toggleFloating",
+      "label": "Variable",
+      "name": "toggleFloating",
+      "signature": "@Output() toggleFloating = new EventEmitter<void>();"
+    },
+    {
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private readonly editorService: EditorService, private readonly sceneTreeService: SceneTreeService)"
+    },
+    {
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#onClose",
+      "label": "Method",
+      "name": "onClose",
+      "signature": "onClose()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/inspector-components/inspector-header/inspector-header.ts",
+      "target": "/editor/services/editor.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/inspector-components/inspector-header/inspector-header.ts",
+      "target": "/editor/services/scene-tree.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/inspector-components/inspector-header/inspector-header.ts",
+      "target": "/app/components/icon/icon.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/inspector-components/inspector-header/inspector-header.ts",
+      "target": "/app/components/toggle/toggle.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/inspector-components/inspector-header/inspector-header.ts",
+      "target": "/editor/services/editor.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/inspector-components/inspector-header/inspector-header.ts",
+      "target": "/editor/services/scene-tree.service.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "source_path": "/editor/scene/editor-view.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/editor-view.ts#EditorView",
+      "label": "Interface",
+      "name": "EditorView",
+      "parent": "",
+      "signature": "export interface EditorView { position: [number, number, number]; forward: [number, number, number]; at: string; }",
+      "description": "Defines the structure for a camera view, containing its position, normalized forward direction, and a timestamp string in ISO-8601 format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#isEditorView",
+      "label": "Function",
+      "name": "isEditorView",
+      "parent": "",
+      "signature": "export function isEditorView(value: unknown): value is EditorView",
+      "description": "Checks if a given value conforms to the structure of an EditorView. It verifies the presence of the object, that position and forward are arrays of three finite numbers, and that 'at' is a string and the forward vector has a magnitude greater than 1e-6.",
+      "params": {
+        "value": "The value to check"
+      },
+      "returns": "true if the value is a valid EditorView, otherwise false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#makeView",
+      "label": "Function",
+      "name": "makeView",
+      "parent": "",
+      "signature": "export function makeView(position: ArrayLike<number>, forward: ArrayLike<number>, now = new Date()): EditorView",
+      "description": "Constructs a new EditorView object from raw position and forward direction arrays. It normalizes the provided forward vector using vec3.normalize before creating the view, and sets the timestamp to the current time if 'now' is not provided.",
+      "params": {
+        "position": "Array-like structure representing the camera position",
+        "forward": "Array-like structure representing the camera forward direction",
+        "now": "The date to use for the timestamp (defaults to current time)"
+      },
+      "returns": "A new EditorView instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.normalize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#newerView",
+      "label": "Function",
+      "name": "newerView",
+      "parent": "",
+      "signature": "export function newerView(a: unknown, b: unknown): EditorView | null",
+      "description": "Compares two potential EditorView instances, returning the one with the most recent timestamp ('at'). If only one input is valid, it returns that one; otherwise, it returns null.",
+      "params": {
+        "a": "The first potential view",
+        "b": "The second potential view"
+      },
+      "returns": "The EditorView with the latest timestamp, or the first valid view if only one is present, or null if neither is valid",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "isEditorView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#readStoredView",
+      "label": "Function",
+      "name": "readStoredView",
+      "parent": "",
+      "signature": "export function readStoredView(sceneId: string): EditorView | null",
+      "description": "Retrieves a previously saved EditorView associated with a specific scene ID from the browser's localStorage. It attempts to parse the stored JSON; if parsing fails or the retrieved value is not a valid EditorView, it returns null.",
+      "params": {
+        "sceneId": "The unique identifier for the scene"
+      },
+      "returns": "The stored EditorView, or null if not found or invalid",
+      "raises": [],
+      "side_effects": "reads from localStorage",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#storeView",
+      "label": "Function",
+      "name": "storeView",
+      "parent": "",
+      "signature": "export function storeView(sceneId: string, view: EditorView): void",
+      "description": "Saves the provided EditorView object for a specific scene ID into the browser's localStorage. It suppresses any errors that occur during the storage operation.",
+      "params": {
+        "sceneId": "The unique identifier for the scene",
+        "view": "The EditorView object to save"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "writes to localStorage",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#sceneBounds",
+      "label": "Function",
+      "name": "sceneBounds",
+      "parent": "",
+      "signature": "export function sceneBounds(scene: Scene): { center: vec3; radius: number } | null",
+      "description": "Calculates the smallest bounding sphere that encompasses all non-skybox objects within a given Scene. It iterates over scene objects, checks their renderer bounds, and computes the overall minimum and maximum extents to derive the sphere's center and radius.",
+      "params": {
+        "scene": "The Scene object containing the objects to bound"
+      },
+      "returns": "An object containing the sphere's center (vec3) and radius, or null if no objects have bounds",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "entity.getBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#MAX_FRAME_RADIUS",
+      "label": "Constant",
+      "name": "MAX_FRAME_RADIUS",
+      "parent": "",
+      "signature": "export const MAX_FRAME_RADIUS = 150;",
+      "description": "A constant defining the maximum radius (in meters) that a single initial view is allowed to cover.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#frameTarget",
+      "label": "Function",
+      "name": "frameTarget",
+      "parent": "",
+      "signature": "export function frameTarget(scene: Scene, center: vec3): vec3",
+      "description": "Determines the optimal target point for a camera view within a scene, prioritizing the terrain ground height at the given center coordinates. It iterates through scene objects, checking for terrain behavior, and returns the ground height if available; otherwise, it returns the input center point.",
+      "params": {
+        "scene": "The Scene object to check for terrain data",
+        "center": "The center point coordinates (vec3) to calculate the target for"
+      },
+      "returns": "The optimal target point (vec3)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "entity.getBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#FRAME_DIRECTION",
+      "label": "Constant",
+      "name": "FRAME_DIRECTION",
+      "parent": "",
+      "signature": "export const FRAME_DIRECTION: [number, number, number] = [0, -0.5, -0.866];",
+      "description": "A constant defining the default camera direction vector, intended for viewing the scene from the front and slightly above.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

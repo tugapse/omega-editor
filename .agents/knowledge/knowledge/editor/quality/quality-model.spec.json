@@ -1,0 +1,109 @@
+{
+  "component": {
+    "name": "quality-model.spec",
+    "source_path": "/editor/quality/quality-model.spec.ts",
+    "doc_path": "/editor/quality/quality-model.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a comprehensive test suite written in TypeScript, utilizing Jest/Jasmine, to validate the quality modeling and management logic. It specifically tests how scene quality presets, terrain configurations, and engine settings synchronize across various engine components. It verifies behaviors like preset application, reading/writing quality values across multiple terrains, and state persistence via localStorage."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/quality/quality-model.spec.ts#terrainScene",
+      "label": "Function",
+      "name": "terrainScene",
+      "signature": "function terrainScene(): { scene: Scene; terrains: TerrainBehaviour[]; grass: TerrainGrassBehaviour[]; trees: TerrainVegetationBehaviour[] }"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#previewPreset",
+      "label": "Function",
+      "name": "previewPreset",
+      "signature": "previewPreset(RenderQuality: RenderQuality): object"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#matchingPreview",
+      "label": "Function",
+      "name": "matchingPreview",
+      "signature": "matchingPreview(preview: object): RenderQuality | null"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#matchingScene",
+      "label": "Function",
+      "name": "matchingScene",
+      "signature": "matchingScene(quality: object): RenderQuality | null"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#readSceneQuality",
+      "label": "Function",
+      "name": "readSceneQuality",
+      "signature": "readSceneQuality(scene: Scene): object"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#writeSceneQuality",
+      "label": "Function",
+      "name": "writeSceneQuality",
+      "signature": "writeSceneQuality(scene: Scene, key: string, value: any): void"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#copyPreviewToScene",
+      "label": "Function",
+      "name": "copyPreviewToScene",
+      "signature": "copyPreviewToScene(scene: Scene, preview: object): void"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#migrateViewportQuality",
+      "label": "Function",
+      "name": "migrateViewportQuality",
+      "signature": "migrateViewportQuality(quality: object): object"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe(name: string, fn: () => void): void"
+    },
+    {
+      "id": "/editor/quality/quality-model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it(name: string, fn: () => void): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/editor/services/editor.settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/editor/services/engine-quality.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/editor/components/engine-quality-window/engine-quality-window.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/editor/interfaces/editor-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.spec.ts",
+      "target": "/editor/services/editor.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/core/testing",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

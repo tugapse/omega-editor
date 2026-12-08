@@ -1,0 +1,79 @@
+{
+  "component": {
+    "name": "UserService",
+    "source_path": "/app/api/services/user.service.ts",
+    "doc_path": "/app/api/services/user.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "The UserService acts as the dedicated service layer for managing all interactions with the backend API concerning the authenticated user. It abstracts HTTP requests, providing methods to fetch user profiles, update partial profiles, retrieve preferences, and fully replace user preferences. It relies on HttpClient to execute specific RESTful operations (GET, PATCH, PUT) against user endpoints."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/api/services/user.service.ts#UserService",
+      "label": "Class",
+      "name": "UserService",
+      "signature": ""
+    },
+    {
+      "id": "/app/api/services/user.service.ts#getMe",
+      "label": "Method",
+      "name": "getMe",
+      "signature": "getMe(): Observable<UserResponse>"
+    },
+    {
+      "id": "/app/api/services/user.service.ts#updateMe",
+      "label": "Method",
+      "name": "updateMe",
+      "signature": "updateMe(payload: UpdateUserRequest): Observable<UserResponse>"
+    },
+    {
+      "id": "/app/api/services/user.service.ts#getPreferences",
+      "label": "Method",
+      "name": "getPreferences",
+      "signature": "getPreferences(): Observable<UserPreferences>"
+    },
+    {
+      "id": "/app/api/services/user.service.ts#updatePreferences",
+      "label": "Method",
+      "name": "updatePreferences",
+      "signature": "updatePreferences(payload: UserPreferences): Observable<UserPreferences>"
+    },
+    {
+      "id": "/app/api/services/user.service.ts#http",
+      "label": "Variable",
+      "name": "http",
+      "signature": ""
+    },
+    {
+      "id": "/app/api/services/user.service.ts#apiUrl",
+      "label": "Variable",
+      "name": "apiUrl",
+      "signature": ""
+    },
+    {
+      "id": "/app/api/services/user.service.ts#userUrl",
+      "label": "Variable",
+      "name": "userUrl",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/api/services/user.service.ts",
+      "target": "/app/api/services/user.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "API_URL"
+    ],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

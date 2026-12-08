@@ -1,0 +1,61 @@
+{
+  "component": {
+    "name": "GpuTimer",
+    "source_path": "/editor/components/canvas/gpu-timer.ts",
+    "doc_path": "/editor/components/canvas/gpu-timer.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "GpuTimer is a specialized utility class designed to profile GPU rendering performance using WebGL2's EXT_disjoint_timer_query_webgl2 extension. It manages the lifecycle of timing queries, allowing the application to initiate timing before GPU work and poll results asynchronously later. Its core responsibility is to accurately measure and calculate the average time spent by the GPU on rendering commands within a frame, abstracting complex WebGL state management."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#GpuTimer",
+      "label": "Class",
+      "name": "GpuTimer",
+      "signature": "constructor(gl: WebGL2RenderingContext)"
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#supported",
+      "label": "Property",
+      "name": "supported",
+      "signature": "get supported(): boolean"
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#begin",
+      "label": "Method",
+      "name": "begin",
+      "signature": "begin(): void"
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#end",
+      "label": "Method",
+      "name": "end",
+      "signature": "end(): void"
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#poll",
+      "label": "Method",
+      "name": "poll",
+      "signature": "poll(): void"
+    },
+    {
+      "id": "/editor/components/canvas/gpu-timer.ts#takeAverage",
+      "label": "Method",
+      "name": "takeAverage",
+      "signature": "takeAverage(): number | null"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/canvas/gpu-timer.ts",
+      "target": "/editor/components/canvas/gpu-timer.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

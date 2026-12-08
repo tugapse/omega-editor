@@ -1,0 +1,64 @@
+{
+  "component": {
+    "name": "DeleteProjectDialog",
+    "source_path": "/app/components/home/project-dialogs/delete-project-dialog.ts",
+    "doc_path": "/app/components/home/project-dialogs/delete-project-dialog.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a confirmation dialog for permanently deleting a project within the application's home view. It enforces a strict security measure by requiring the user to manually type the exact project name to proceed with the deletion. It utilizes the injected HomeService to execute the asynchronous removal request and emits 'deleted' or 'closed' events based on the outcome."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#DeleteProjectDialog",
+      "label": "Class",
+      "name": "DeleteProjectDialog",
+      "signature": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#matches",
+      "label": "Function",
+      "name": "matches",
+      "signature": "matches(): boolean"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#confirm",
+      "label": "Function",
+      "name": "confirm",
+      "signature": "async confirm(): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#close",
+      "label": "Function",
+      "name": "close",
+      "signature": "close(): void"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#typed",
+      "label": "Variable",
+      "name": "typed",
+      "signature": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/delete-project-dialog.ts#busy",
+      "label": "Variable",
+      "name": "busy",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/project-dialogs/delete-project-dialog.ts",
+      "target": "/app/components/home/home.service.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/forms"
+    ],
+    "has_side_effects": true
+  }
+}

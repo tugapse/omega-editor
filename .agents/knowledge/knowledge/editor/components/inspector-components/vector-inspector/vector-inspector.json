@@ -1,0 +1,98 @@
+{
+  "component": {
+    "name": "VectorInspector",
+    "source_path": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts",
+    "doc_path": "/editor/components/inspector-components/vector-inspector/vector-inspector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The VectorInspector component provides a UI interface for inspecting and modifying vector data (Vector2, Vector3, or Vector4) within an editor panel. It manages internal states like gizmo mode and collapse status, consuming vector data via @Input() properties. Changes are propagated externally via the vectorChanged @Output(), with specific handlers ensuring input values are correctly typed and rounded to three decimal places before emission."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector",
+      "label": "Class",
+      "name": "VectorInspector",
+      "signature": "export class VectorInspector"
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#isGizmoMode",
+      "label": "Variable",
+      "name": "isGizmoMode",
+      "signature": "isGizmoMode: boolean = false"
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#showGizmo",
+      "label": "Variable",
+      "name": "showGizmo",
+      "signature": "showGizmo: boolean = false"
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#collapsed",
+      "label": "Variable",
+      "name": "collapsed",
+      "signature": "collapsed: boolean = true"
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#vectorKeys",
+      "label": "Input",
+      "name": "vectorKeys",
+      "signature": "@Input() vectorKeys = ['x', 'y', 'z', 'w']"
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#vector",
+      "label": "Input",
+      "name": "vector",
+      "signature": "@Input() vector!: Vector4 | Vector3 | Vector2"
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#label",
+      "label": "Input",
+      "name": "label",
+      "signature": "@Input() label: string = 'No title'"
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#scale",
+      "label": "Input",
+      "name": "scale",
+      "signature": "@Input() scale: number = 0.1"
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#vectorChanged",
+      "label": "Output",
+      "name": "vectorChanged",
+      "signature": "@Output() vectorChanged = new EventEmitter<Vector4 | Vector3 | Vector2>()"
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#onGizmoChanged",
+      "label": "Method",
+      "name": "onGizmoChanged",
+      "signature": "onGizmoChanged($event: { index: number; value: any })"
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#onVectorChanged",
+      "label": "Method",
+      "name": "onVectorChanged",
+      "signature": "onVectorChanged(index: number, value: any)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts",
+      "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts",
+      "target": "/app/components/icon/icon.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

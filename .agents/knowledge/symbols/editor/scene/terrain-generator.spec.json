@@ -1,0 +1,219 @@
+{
+  "source_path": "/editor/scene/terrain-generator.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('terrain-generator', () => { ... })",
+      "description": "Groups related unit tests for the terrain-generator module. It executes the provided callback function containing multiple 'it' blocks.",
+      "params": {
+        "terrain-generator": "The string identifier for the test suite."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('fills what a terrain saved with the defaults, ignoring junk', () => { ... })",
+      "description": "Defines a single test case within the 'describe' block. This specific test verifies that calling reliefFrom with null input returns the default relief configuration, and correctly parses specific properties from a partially defined relief object.",
+      "params": {
+        "fills what a terrain saved with the defaults, ignoring junk": "The string description of the test case.",
+        "() => { ... }": "The callback function containing assertions for the test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "reliefFrom"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('applies a preset keeping the seed, and recognises it', () => { ... })",
+      "description": "Defines a test case to ensure that applying a predefined relief preset using withPreset correctly overrides parameters while preserving the seed value. It also verifies that matchingReliefPreset correctly identifies the applied preset.",
+      "params": {
+        "applies a preset keeping the seed, and recognises it": "The string description of the test case.",
+        "() => { ... }": "The callback function containing assertions for the test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "withPreset",
+        "matchingReliefPreset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('has a field for every number but the seed, inside every preset's range', () => { ... })",
+      "description": "Tests the structural integrity of the terrain presets by iterating through all defined relief presets and checking that every field defined in RELIEF_GROUPS (excluding 'seed') falls within the specified minimum and maximum range for that preset.",
+      "params": {
+        "has a field for every number but the seed, inside every preset's range": "The string description of the test case.",
+        "() => { ... }": "The callback function containing assertions for the test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('formats values as their fields show them', () => { ... })",
+      "description": "Validates the value formatting utility by testing how formatReliefValue converts raw numerical inputs into specific string representations based on the field type (scale, ridges, curve).",
+      "params": {
+        "formats values as their fields show them": "The string description of the test case.",
+        "() => { ... }": "The callback function containing assertions for the test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "formatReliefValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('edits biomes keeping their edges in order and the last one at the top', () => { ... })",
+      "description": "Tests the biome manipulation functions (setBiome, addBiome, removeBiome) to ensure that biome boundaries are maintained in sequential order and that the total number of biomes remains consistent after modifications, while also verifying biome content.",
+      "params": {
+        "edits biomes keeping their edges in order and the last one at the top": "The string description of the test case.",
+        "() => { ... }": "The callback function containing assertions for the test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "startingBiomes",
+        "setBiome",
+        "addBiome",
+        "removeBiome",
+        "sameBiomes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('toggles a biome's layers, back to \"all\" when every one is on', () => { ... })",
+      "description": "Verifies the toggleBiomeLayer functionality by checking that layers are correctly added and removed from a biome's layer list. It also confirms that toggling a biome with all layers active results in the layers property being undefined.",
+      "params": {
+        "toggles a biome's layers, back to \"all\" when every one is on": "The string description of the test case.",
+        "() => { ... }": "The callback function containing assertions for the test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "startingBiomes",
+        "toggleBiomeLayer",
+        "biomeHasLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('tints the preview by biome', () => { ... })",
+      "description": "Tests the reliefPreview function to ensure that when biomes are assigned colors, the resulting RGBA preview data reflects those assigned colors, specifically checking the green channel.",
+      "params": {
+        "tints the preview by biome": "The string description of the test case.",
+        "() => { ... }": "The callback function containing assertions for the test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "reliefPreview",
+        "startingBiomes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('draws an opaque preview spanning the relief's heights', () => { ... })",
+      "description": "Validates the reliefPreview function by checking the dimensions and opacity of the generated RGBA data. It ensures the output array size is correct and that the alpha channel is set to 255 (opaque) across the entire preview.",
+      "params": {
+        "draws an opaque preview spanning the relief's heights": "The string description of the test case.",
+        "() => { ... }": "The callback function containing assertions for the test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "reliefPreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('resizes the brush with the wheel, at least a metre a notch, within its range', () => { ... })",
+      "description": "Tests the wheelBrushSize utility function with various inputs to confirm it correctly calculates the resulting brush size based on the provided parameters, covering positive, negative, and boundary conditions.",
+      "params": {
+        "resizes the brush with the wheel, at least a metre a notch, within its range": "The string description of the test case.",
+        "() => { ... }": "The callback function containing assertions for the test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "wheelBrushSize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-generator.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('finds the free cells beside the chunks at the height of the rim, and the one a ray meets', () => { ... })",
+      "description": "Tests the terrain interaction logic by first initializing a TerrainBehaviour object, then calling freeCells to identify adjacent empty cells. Finally, it uses freeCellOnRay to simulate raycasting from a specific point to determine the first cell intersected by the ray, verifying the hit point and distance.",
+      "params": {
+        "finds the free cells beside the chunks at the height of the rim, and the one a ray meets": "The string description of the test case.",
+        "() => { ... }": "The callback function containing assertions for the test."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainBehaviour",
+        "freeCells",
+        "freeCellOnRay"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

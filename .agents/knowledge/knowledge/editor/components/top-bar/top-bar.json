@@ -1,0 +1,177 @@
+{
+  "component": {
+    "name": "TopBar",
+    "source_path": "/editor/components/top-bar/top-bar.ts",
+    "doc_path": "/editor/components/top-bar/top-bar.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "The TopBar component functions as the primary control panel for the editor interface, aggregating high-level controls for scene playback, view navigation (Assets/Code), and user session management. It acts as a controller, managing state transitions by interacting with EditorService and EditorStateService. It handles user authentication lifecycle events, including logging out and fetching user details."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#TopBar",
+      "label": "Class",
+      "name": "TopBar",
+      "signature": "class TopBar implements OnInit"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#scene",
+      "label": "Variable",
+      "name": "scene",
+      "signature": "@Input() scene!: Scene;"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#isEditorPaused",
+      "label": "Variable",
+      "name": "isEditorPaused",
+      "signature": "@Input() isEditorPaused!: boolean;"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#fullscreen",
+      "label": "Variable",
+      "name": "fullscreen",
+      "signature": "@Input() fullscreen = false;"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#toggleFullscreen",
+      "label": "Variable",
+      "name": "toggleFullscreen",
+      "signature": "@Output() toggleFullscreen = new EventEmitter();"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#user",
+      "label": "Variable",
+      "name": "user",
+      "signature": "public user: UserResponse | undefined;"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private editorService: EditorService, public editorState: EditorStateService, private authService: AuthService, private userService: UserService, private sceneTreeService: SceneTreeService, private router: Router)"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#showAssets",
+      "label": "Method",
+      "name": "showAssets",
+      "signature": "showAssets()"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#isAssetsActive",
+      "label": "Method",
+      "name": "isAssetsActive",
+      "signature": "isAssetsActive(): boolean"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#onPlay",
+      "label": "Method",
+      "name": "onPlay",
+      "signature": "onPlay()"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#onPause",
+      "label": "Method",
+      "name": "onPause",
+      "signature": "onPause()"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#onStop",
+      "label": "Method",
+      "name": "onStop",
+      "signature": "onStop()"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#onCodeEditor",
+      "label": "Method",
+      "name": "onCodeEditor",
+      "signature": "onCodeEditor()"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#isLoggedIn",
+      "label": "Method",
+      "name": "isLoggedIn",
+      "signature": "isLoggedIn(): boolean"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#onLogout",
+      "label": "Method",
+      "name": "onLogout",
+      "signature": "onLogout()"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#inspectCamera",
+      "label": "Method",
+      "name": "inspectCamera",
+      "signature": "inspectCamera()"
+    },
+    {
+      "id": "/editor/components/top-bar/top-bar.ts#goHome",
+      "label": "Method",
+      "name": "goHome",
+      "signature": "goHome()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/top-bar/top-bar.ts",
+      "target": "/editor/services/editor.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/top-bar/top-bar.ts",
+      "target": "/editor/services/editor-state.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/top-bar/top-bar.ts",
+      "target": "/app/api/services/auth.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/top-bar/top-bar.ts",
+      "target": "/app/api/services/user.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/top-bar/top-bar.ts",
+      "target": "/editor/services/scene-tree.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/top-bar/top-bar.ts",
+      "target": "/app/api/models/omega-api.models.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/components/top-bar/top-bar.ts",
+      "target": "/app/components/icon/icon.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/top-bar/top-bar.ts",
+      "target": "/editor/behaviours/scene-editor/gizmo-mode.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/top-bar/top-bar.ts",
+      "target": "/editor/behaviours/scene-editor/transform-space.enum.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

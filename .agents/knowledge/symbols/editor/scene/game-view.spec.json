@@ -1,0 +1,126 @@
+{
+  "source_path": "/editor/scene/game-view.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/game-view.spec.ts#cam",
+      "label": "Function",
+      "name": "cam",
+      "parent": "",
+      "signature": "function cam(name: string, isMain = false): Camera",
+      "description": "Creates and configures a new Camera instance. It sets the provided name and optionally sets the camera as the main camera.",
+      "params": {
+        "name": "The name to assign to the camera",
+        "isMain": "A boolean indicating if this camera should be designated as the main camera (defaults to false)"
+      },
+      "returns": "A configured Camera object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/game-view.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('game view', () => { ... })",
+      "description": "Defines a test suite block for the 'game view' context within the testing framework.",
+      "params": {
+        "name": "The name of the test suite",
+        "callback": "The function containing the tests for this suite"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/game-view.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('uses the scene main camera', () => { ... })",
+      "description": "Defines an individual test case within a test suite. This specific test verifies that the correct camera is selected based on the provided arguments.",
+      "params": {
+        "name": "A description of the test case",
+        "callback": "The function containing the assertions for this test"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/game-view.spec.ts#expect",
+      "label": "Function",
+      "name": "expect",
+      "parent": "",
+      "signature": "expect(gameViewCamera([a, b], editor, editor, false)).toBe(b)",
+      "description": "Asserts an expected condition against a value. This is used throughout the tests to verify the return values of gameViewCamera and fitAspect.",
+      "params": {
+        "value": "The value or result to be tested"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/game-view.spec.ts#gameViewCamera",
+      "label": "Function",
+      "name": "gameViewCamera",
+      "parent": "",
+      "signature": "gameViewCamera([a, b], editor, editor, false)",
+      "description": "Determines the active camera within the game view context. It checks for a main camera, handles cases where no camera is present, and manages camera state changes based on provided flags.",
+      "params": {
+        "cameras": "An array of available cameras",
+        "sceneCamera": "The camera associated with the scene",
+        "editorCamera": "The camera associated with the editor",
+        "isPlaying": "A flag indicating if the game is currently playing"
+      },
+      "returns": "The active Camera object, or null if no camera is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/game-view.spec.ts#makeMainCamera",
+      "label": "Function",
+      "name": "makeMainCamera",
+      "parent": "",
+      "signature": "makeMainCamera([a, b, new SceneEntity('Box')], b)",
+      "description": "Sets one of the provided cameras as the main camera. It iterates through the cameras and updates the 'isMain' property of the designated camera.",
+      "params": {
+        "cameras": "An array of cameras and scene entities",
+        "cameraToMakeMain": "The specific camera instance to be set as main"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/game-view.spec.ts#fitAspect",
+      "label": "Function",
+      "name": "fitAspect",
+      "parent": "",
+      "signature": "fitAspect(800, 600, 0)",
+      "description": "Calculates the resulting dimensions based on a given viewport size and aspect ratio. It determines whether the fit should be 'Free' (filling the area) or constrained by aspect ratio.",
+      "params": {
+        "width": "The total available width",
+        "height": "The total available height",
+        "aspectRatio": "The target aspect ratio for fitting"
+      },
+      "returns": "An object containing the calculated {width, height}",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

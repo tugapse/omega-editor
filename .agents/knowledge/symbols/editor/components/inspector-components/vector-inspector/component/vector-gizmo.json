@@ -1,0 +1,169 @@
+{
+  "source_path": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts#EditorVectorGizmoComponent",
+      "label": "Class",
+      "name": "EditorVectorGizmoComponent",
+      "parent": "",
+      "signature": "export class EditorVectorGizmoComponent implements AfterViewInit, OnChanges",
+      "description": "Component that renders an interactive 2D gizmo on an HTML Canvas to allow users to manipulate 3D vector properties (X, Y, Z). It reads initial state from @Input() properties and emits changes via the @Output() valueChange event.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the DOM (Canvas element) for rendering and event listening; emits events which constitute external state mutation relative to the component's parent.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts#EditorVectorGizmoComponent.x",
+      "label": "Property",
+      "name": "EditorVectorGizmoComponent.x",
+      "parent": "EditorVectorGizmoComponent",
+      "signature": "@Input() x: number = 0;",
+      "description": "The initial X coordinate value for the gizmo, used to set the starting position for manipulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts#EditorVectorGizmoComponent.y",
+      "label": "Property",
+      "name": "EditorVectorGizmoComponent.y",
+      "parent": "EditorVectorGizmoComponent",
+      "signature": "@Input() y: number = 0;",
+      "description": "The initial Y coordinate value for the gizmo, used to set the starting position for manipulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts#EditorVectorGizmoComponent.z",
+      "label": "Property",
+      "name": "EditorVectorGizmoComponent.z",
+      "parent": "EditorVectorGizmoComponent",
+      "signature": "@Input() z: number = 0;",
+      "description": "The initial Z coordinate value for the gizmo, which controls the rotation of the manipulable line segment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts#EditorVectorGizmoComponent.valueChange",
+      "label": "Property",
+      "name": "EditorVectorGizmoComponent.valueChange",
+      "parent": "EditorVectorGizmoComponent",
+      "signature": "@Output() valueChange = new EventEmitter<{ index: number, value: number }>();",
+      "description": "Emits an event containing the index and new value whenever a manipulation (drag) occurs on the gizmo.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits an event to the parent component.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts#EditorVectorGizmoComponent.ngAfterViewInit",
+      "label": "Method",
+      "name": "EditorVectorGizmoComponent.ngAfterViewInit",
+      "parent": "EditorVectorGizmoComponent",
+      "signature": "ngAfterViewInit()",
+      "description": "Initializes the 2D rendering context upon view initialization and immediately draws the gizmo.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Retrieves the 2D rendering context from the canvas element.",
+      "calls": [
+        "EditorVectorGizmoComponent.drawGizmo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts#EditorVectorGizmoComponent.ngOnChanges",
+      "label": "Method",
+      "name": "EditorVectorGizmoComponent.ngOnChanges",
+      "parent": "EditorVectorGizmoComponent",
+      "signature": "ngOnChanges()",
+      "description": "Redraws the gizmo whenever any of the component's input properties change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorVectorGizmoComponent.drawGizmo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts#EditorVectorGizmoComponent.onMouseDown",
+      "label": "Method",
+      "name": "EditorVectorGizmoComponent.onMouseDown",
+      "parent": "EditorVectorGizmoComponent",
+      "signature": "onMouseDown(event: MouseEvent)",
+      "description": "Determines the interaction mode ('trackball' or 'roll') based on where the mouse clicks within the canvas. It sets the dragging state and records the initial mouse position.",
+      "params": {
+        "event": "The mouse event object from the canvas click."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets internal state variables: isDragging, dragMode, lastMouse.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts#EditorVectorGizmoComponent.onMouseMove",
+      "label": "Method",
+      "name": "EditorVectorGizmoComponent.onMouseMove",
+      "parent": "EditorVectorGizmoComponent",
+      "signature": "@HostListener('window:mousemove', ['$event']) onMouseMove(event: MouseEvent)",
+      "description": "Updates the vector values based on mouse movement if dragging is active. If in 'trackball' mode, it updates X and Y; if in 'roll' mode, it calculates the change in angle to update Z.",
+      "params": {
+        "event": "The window mouse event object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits valueChange events for X, Y, or Z; updates internal state (lastMouse).",
+      "calls": [
+        "EditorVectorGizmoComponent.valueChange.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts#EditorVectorGizmoComponent.onMouseUp",
+      "label": "Method",
+      "name": "EditorVectorGizmoComponent.onMouseUp",
+      "parent": "EditorVectorGizmoComponent",
+      "signature": "@HostListener('window:mouseup') onMouseUp()",
+      "description": "Stops the dragging interaction by resetting the isDragging state and clearing the dragMode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets internal state variables: isDragging and dragMode.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/component/vector-gizmo.ts#EditorVectorGizmoComponent.drawGizmo",
+      "label": "Method",
+      "name": "EditorVectorGizmoComponent.drawGizmo",
+      "parent": "EditorVectorGizmoComponent",
+      "signature": "private drawGizmo()",
+      "description": "Renders the visual representation of the gizmo onto the canvas. It draws two concentric circles and a manipulable line segment whose rotation is determined by the component's Z input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas context by drawing shapes and lines.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "source_path": "/editor/components/window/window.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow",
+      "label": "Class",
+      "name": "AssetExplorerWindow",
+      "parent": "",
+      "signature": "export class AssetExplorerWindow {",
+      "description": "Component that renders the window UI in the editor interface. It acts as a container for displaying child components based on configuration inputs and manages its state using the WindowService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow.windowId",
+      "label": "Property",
+      "name": "AssetExplorerWindow.windowId",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() windowId!: string;",
+      "description": "The unique identifier assigned to this specific window instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow.windowtitle",
+      "label": "Property",
+      "name": "AssetExplorerWindow.windowtitle",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() windowtitle = '';",
+      "description": "The text string that will be displayed as the title of the window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow.windowIconName",
+      "label": "Property",
+      "name": "AssetExplorerWindow.windowIconName",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() windowIconName = '';",
+      "description": "The name used to select the icon that will be displayed on the window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow.windowFooter",
+      "label": "Property",
+      "name": "AssetExplorerWindow.windowFooter",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() windowFooter = '';",
+      "description": "Content or configuration data provided for the window's footer area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow.childComponentType",
+      "label": "Property",
+      "name": "AssetExplorerWindow.childComponentType",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() childComponentType!: Type<any>;",
+      "description": "The Angular Type object specifying which component should be rendered inside this window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow.childInputs",
+      "label": "Property",
+      "name": "AssetExplorerWindow.childInputs",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() childInputs?: Record<string, unknown>;",
+      "description": "A map containing inputs that are passed down to the component rendered inside the window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow.isActive",
+      "label": "Property",
+      "name": "AssetExplorerWindow.isActive",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() isActive = false;",
+      "description": "A boolean flag indicating the current active status of the window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow.isMaximized",
+      "label": "Property",
+      "name": "AssetExplorerWindow.isMaximized",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() isMaximized = false;",
+      "description": "A boolean flag indicating whether the window is currently in a maximized state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow.constructor",
+      "label": "Constructor",
+      "name": "AssetExplorerWindow.constructor",
+      "parent": "AssetExplorerWindow",
+      "signature": "constructor(private windowService: WindowService) {}",
+      "description": "Initializes the component by injecting the WindowService, which is used to manage window lifecycle events.",
+      "params": {
+        "windowService": "The service responsible for managing window state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow.onWindowClick",
+      "label": "Method",
+      "name": "AssetExplorerWindow.onWindowClick",
+      "parent": "AssetExplorerWindow",
+      "signature": "@HostListener('mousedown') onWindowClick() {}",
+      "description": "Captures a mousedown event on the host element. When triggered, it calls the WindowService to focus the window using the window's ID.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "triggers WindowService.focus()",
+      "calls": [
+        "WindowService.focus"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/window/window.ts#AssetExplorerWindow.closeWindow",
+      "label": "Method",
+      "name": "AssetExplorerWindow.closeWindow",
+      "parent": "AssetExplorerWindow",
+      "signature": "closeWindow() {}",
+      "description": "Triggers the window service to close the window associated with this component instance by calling the service's close method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "triggers WindowService.close()",
+      "calls": [
+        "WindowService.close"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

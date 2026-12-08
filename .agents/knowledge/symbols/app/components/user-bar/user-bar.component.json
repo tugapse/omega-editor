@@ -1,0 +1,93 @@
+{
+  "source_path": "/app/components/user-bar/user-bar.component.ts",
+  "symbols": [
+    {
+      "id": "/app/components/user-bar/user-bar.component.ts#UserBarComponent",
+      "label": "Class",
+      "name": "UserBarComponent",
+      "parent": "",
+      "signature": "export class UserBarComponent implements OnInit",
+      "description": "Component that manages the display and state of the user bar, handling login status checks and logout procedures. It initializes by checking authentication status and fetching user data if logged in.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads authentication status and user data from injected services; navigates the router upon logout.",
+      "calls": [
+        "AuthService.isLoggedIn",
+        "UserService.getMe",
+        "AuthService.logout",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/user-bar/user-bar.component.ts#UserBarComponent.constructor",
+      "label": "Constructor",
+      "name": "UserBarComponent.constructor",
+      "parent": "UserBarComponent",
+      "signature": "constructor(private authService: AuthService, private userService: UserService, private router: Router)",
+      "description": "Initializes the component by injecting necessary services: AuthService, UserService, and Router.",
+      "params": {
+        "authService": "Service responsible for authentication state management",
+        "userService": "Service responsible for fetching user profile data",
+        "router": "Router service for programmatic navigation"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/user-bar/user-bar.component.ts#UserBarComponent.ngOnInit",
+      "label": "Method",
+      "name": "UserBarComponent.ngOnInit",
+      "parent": "UserBarComponent",
+      "signature": "ngOnInit(): void",
+      "description": "Executes upon component initialization. It checks if the user is logged in; if true, it subscribes to UserService.getMe() to fetch the user data and updates the internal 'user' property. If the API call fails, it triggers a logout via AuthService.logout().",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initiates network requests via UserService.getMe() and AuthService.logout(), potentially updating the component's 'user' state.",
+      "calls": [
+        "UserBarComponent.isLoggedIn",
+        "UserService.getMe",
+        "AuthService.logout"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/user-bar/user-bar.component.ts#UserBarComponent.isLoggedIn",
+      "label": "Method",
+      "name": "UserBarComponent.isLoggedIn",
+      "parent": "UserBarComponent",
+      "signature": "isLoggedIn(): boolean",
+      "description": "Checks the current authentication status by calling the isLoggedIn method on the injected AuthService. It returns true if the user is authenticated, and false otherwise.",
+      "params": {},
+      "returns": "boolean indicating the current authentication status",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AuthService.isLoggedIn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/user-bar/user-bar.component.ts#UserBarComponent.onLogout",
+      "label": "Method",
+      "name": "UserBarComponent.onLogout",
+      "parent": "UserBarComponent",
+      "signature": "onLogout(): void",
+      "description": "Initiates the logout process by calling AuthService.logout(). Upon successful subscription completion, it sets the internal 'user' property to undefined and programmatically navigates the user to the '/login' route using the Router.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers network logout via AuthService.logout(), modifies the component's 'user' state, and navigates the application view.",
+      "calls": [
+        "AuthService.logout",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

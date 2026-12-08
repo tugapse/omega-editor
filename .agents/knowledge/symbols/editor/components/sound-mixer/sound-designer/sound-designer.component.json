@@ -1,0 +1,216 @@
+{
+  "source_path": "/editor/components/sound-mixer/sound-designer/sound-designer.component.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent",
+      "label": "Class",
+      "name": "SoundDesignerComponent",
+      "parent": "",
+      "signature": "export class SoundDesignerComponent implements OnChanges {",
+      "description": "Manages the state and UI for editing a synthesizer preset. It consumes an input SynthPreset and emits the finalized or previewed SynthPreset via output events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.preset",
+      "label": "Property",
+      "name": "SoundDesignerComponent.preset",
+      "parent": "SoundDesignerComponent",
+      "signature": "@Input({ required: true }) preset!: SynthPreset;",
+      "description": "The initial SynthPreset object that the component receives to be edited.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.title",
+      "label": "Property",
+      "name": "SoundDesignerComponent.title",
+      "parent": "SoundDesignerComponent",
+      "signature": "@Input({ required: true }) title!: string;",
+      "description": "The title string displayed within the designer modal interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.isEditingTimelineNote",
+      "label": "Property",
+      "name": "SoundDesignerComponent.isEditingTimelineNote",
+      "parent": "SoundDesignerComponent",
+      "signature": "@Input() isEditingTimelineNote = false;",
+      "description": "A boolean flag indicating whether the sound designer is currently being used in the context of editing a timeline note.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.isEditingPreset",
+      "label": "Property",
+      "name": "SoundDesignerComponent.isEditingPreset",
+      "parent": "SoundDesignerComponent",
+      "signature": "@Input() isEditingPreset = false;",
+      "description": "A boolean flag indicating whether the sound designer is being used for editing a standalone synthesizer preset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.presetColors",
+      "label": "Property",
+      "name": "SoundDesignerComponent.presetColors",
+      "parent": "SoundDesignerComponent",
+      "signature": "@Input() presetColors: string[] = [];",
+      "description": "An array containing color strings that are used to provide visual selection options in the color palette.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.save",
+      "label": "Property",
+      "name": "SoundDesignerComponent.save",
+      "parent": "SoundDesignerComponent",
+      "signature": "@Output() save = new EventEmitter<SynthPreset>();",
+      "description": "Emits the finalized SynthPreset object when the user explicitly clicks the save button.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.close",
+      "label": "Property",
+      "name": "SoundDesignerComponent.close",
+      "parent": "SoundDesignerComponent",
+      "signature": "@Output() close = new EventEmitter<void>();",
+      "description": "Emits an event signal when the user chooses to close the designer modal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.preview",
+      "label": "Property",
+      "name": "SoundDesignerComponent.preview",
+      "parent": "SoundDesignerComponent",
+      "signature": "@Output() preview = new EventEmitter<SynthPreset>();",
+      "description": "Emits the current draft SynthPreset object when the user chooses to preview the sound.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.designerDraft",
+      "label": "Property",
+      "name": "SoundDesignerComponent.designerDraft",
+      "parent": "SoundDesignerComponent",
+      "signature": "designerDraft = signal<SynthPreset>(this.preset);",
+      "description": "Maintains a mutable, reactive copy of the input SynthPreset, which tracks all user modifications during the editing session.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.ngOnChanges",
+      "label": "Method",
+      "name": "SoundDesignerComponent.ngOnChanges",
+      "parent": "SoundDesignerComponent",
+      "signature": "ngOnChanges(changes: SimpleChanges): void",
+      "description": "Implements the OnChanges lifecycle hook to synchronize the internal draft state whenever the external 'preset' input property changes.",
+      "params": {
+        "changes": "An object containing changes to input properties."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal designerDraft signal state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.updateDraft",
+      "label": "Method",
+      "name": "SoundDesignerComponent.updateDraft",
+      "parent": "SoundDesignerComponent",
+      "signature": "updateDraft(key: keyof SynthPreset, event: Event)",
+      "description": "Updates a specific field in the draft preset when a text input element changes. It extracts the new value from the event target and passes it to updateDraftValue.",
+      "params": {
+        "key": "The key of the SynthPreset property to update.",
+        "event": "The DOM event triggered by the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal designerDraft signal state",
+      "calls": [
+        "SoundDesignerComponent.updateDraftValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.updateDraftNumber",
+      "label": "Method",
+      "name": "SoundDesignerComponent.updateDraftNumber",
+      "parent": "SoundDesignerComponent",
+      "signature": "updateDraftNumber(key: keyof SynthPreset, event: Event)",
+      "description": "Updates a specific numerical field in the draft preset when a range input element changes. It converts the event target value to a number before updating the draft.",
+      "params": {
+        "key": "The key of the SynthPreset property to update.",
+        "event": "The DOM event triggered by the range input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal designerDraft signal state",
+      "calls": [
+        "SoundDesignerComponent.updateDraftValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-designer/sound-designer.component.ts#SoundDesignerComponent.updateDraftValue",
+      "label": "Method",
+      "name": "SoundDesignerComponent.updateDraftValue",
+      "parent": "SoundDesignerComponent",
+      "signature": "updateDraftValue(key: keyof SynthPreset, value: any)",
+      "description": "Updates a specified property within the internal designerDraft signal by creating a new object that merges the provided key-value pair with the existing draft state.",
+      "params": {
+        "key": "The property key of the SynthPreset to modify.",
+        "value": "The new value to assign to that property."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal designerDraft signal state",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

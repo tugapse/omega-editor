@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "EditorSettingsService",
+    "source_path": "/editor/services/editor.settings.ts",
+    "doc_path": "/editor/services/editor.settings.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the application's editor configuration settings, acting as a singleton provider. It is responsible for persisting settings by reading from and writing to the browser's local storage using a specific key. It exposes a reactive stream, `onSettingsChanged`, allowing other components to subscribe to state changes after settings are applied or saved."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/editor.settings.ts#EditorSettingsService",
+      "label": "Class",
+      "name": "EditorSettingsService",
+      "signature": "class EditorSettingsService"
+    },
+    {
+      "id": "/editor/services/editor.settings.ts#settings",
+      "label": "Getter",
+      "name": "settings",
+      "signature": "public get settings(): EditorSettings"
+    },
+    {
+      "id": "/editor/services/editor.settings.ts#onSettingsChanged",
+      "label": "Variable",
+      "name": "onSettingsChanged",
+      "signature": "public onSettingsChanged: BehaviorSubject<EditorSettings>"
+    },
+    {
+      "id": "/editor/services/editor.settings.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor()"
+    },
+    {
+      "id": "/editor/services/editor.settings.ts#apply",
+      "label": "Method",
+      "name": "apply",
+      "signature": "public apply()"
+    },
+    {
+      "id": "/editor/services/editor.settings.ts#saveSettings",
+      "label": "Method",
+      "name": "saveSettings",
+      "signature": "public saveSettings()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/editor.settings.ts",
+      "target": "/editor/interfaces/editor-settings.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

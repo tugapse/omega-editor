@@ -1,0 +1,130 @@
+{
+  "source_path": "/editor/components/file-explorer/file-system.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#MOCK_FILE_SYSTEM",
+      "label": "Variable",
+      "name": "MOCK_FILE_SYSTEM",
+      "parent": "",
+      "signature": "const MOCK_FILE_SYSTEM: FileNode = { ... }",
+      "description": "A hardcoded mock data structure representing the entire file system hierarchy used by the service for simulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#FileSystemService",
+      "label": "Class",
+      "name": "FileSystemService",
+      "parent": "",
+      "signature": "export class FileSystemService { ... }",
+      "description": "Service that simulates and manages the file system structure within the application environment. It provides observable streams for directory contents and methods to retrieve file contents based on a hardcoded mock data structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#FileSystemService.currentDirectorySubject",
+      "label": "Property",
+      "name": "FileSystemService.currentDirectorySubject",
+      "parent": "FileSystemService",
+      "signature": "private currentDirectorySubject = new BehaviorSubject<FileNode[]>([]);",
+      "description": "A private BehaviorSubject that holds and emits the array of FileNodes representing the contents of the currently viewed directory.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#FileSystemService.currentDirectory$",
+      "label": "Property",
+      "name": "FileSystemService.currentDirectory$",
+      "parent": "FileSystemService",
+      "signature": "public currentDirectory$: Observable<FileNode[]> = this.currentDirectorySubject.asObservable();",
+      "description": "An observable stream that emits the contents of the directory currently being viewed.",
+      "params": {},
+      "returns": "Observable<FileNode[]>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#FileSystemService.constructor",
+      "label": "Constructor",
+      "name": "FileSystemService.constructor",
+      "parent": "FileSystemService",
+      "signature": "constructor() { ... }",
+      "description": "Initializes the service by immediately calling navigateToDirectory('/') to set the initial view to the root directory.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state via navigateToDirectory",
+      "calls": [
+        "FileSystemService.navigateToDirectory"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#FileSystemService.navigateToDirectory",
+      "label": "Method",
+      "name": "FileSystemService.navigateToDirectory",
+      "parent": "FileSystemService",
+      "signature": "navigateToDirectory(path: string): void",
+      "description": "Updates the current directory stream by simulating asynchronous navigation to the specified path within the mock file system. It uses RxJS operators to introduce a 100ms delay before updating the subject.",
+      "params": {
+        "path": "The path of the directory to navigate to."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state by calling currentDirectorySubject.next(), simulates asynchronous latency",
+      "calls": [
+        "FileSystemService.findNodeByPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#FileSystemService.getFileContent",
+      "label": "Method",
+      "name": "FileSystemService.getFileContent",
+      "parent": "FileSystemService",
+      "signature": "getFileContent(path: string): Observable<string>",
+      "description": "Retrieves the simulated content of a file located at the given path. It looks up the node in the mock system; if it's a file, it returns a mock content string; otherwise, it returns a 'File not found' message, all wrapped in a 50ms delay.",
+      "params": {
+        "path": "The path of the file to read."
+      },
+      "returns": "Observable<string>",
+      "raises": [],
+      "side_effects": "simulates asynchronous file read latency",
+      "calls": [
+        "FileSystemService.findNodeByPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#FileSystemService.findNodeByPath",
+      "label": "Method",
+      "name": "FileSystemService.findNodeByPath",
+      "parent": "FileSystemService",
+      "signature": "private findNodeByPath(root: FileNode, path: string): FileNode | undefined",
+      "description": "Recursively searches the mock file system structure starting from the root node to locate a node matching the provided path.",
+      "params": {
+        "root": "The starting FileNode for the search.",
+        "path": "The target path to find."
+      },
+      "returns": "FileNode | undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

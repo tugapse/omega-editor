@@ -1,0 +1,87 @@
+{
+  "component": {
+    "name": "OmegaDropzoneComponent",
+    "source_path": "/editor/components/asset-explorer/components/omega-dropzone.component.ts",
+    "doc_path": "/editor/components/asset-explorer/components/omega-dropzone.component.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements an interactive dropzone UI element designed to ingest files via drag-and-drop or native file selection. It manages DOM events like dragover, dragleave, and drop to capture File objects. Its core function is to emit an array of captured File objects through the 'filesDropped' output, serving as a primary file ingestion gateway within the asset explorer view."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#OmegaDropzoneComponent",
+      "label": "Class",
+      "name": "OmegaDropzoneComponent",
+      "signature": "export class OmegaDropzoneComponent"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#filesDropped",
+      "label": "Output",
+      "name": "filesDropped",
+      "signature": "output<File[]>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#isDragging",
+      "label": "Signal",
+      "name": "isDragging",
+      "signature": "readonly isDragging = signal<boolean>(false)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#fileInput",
+      "label": "Variable",
+      "name": "fileInput",
+      "signature": "private fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput')"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#onDragOver",
+      "label": "Method",
+      "name": "onDragOver",
+      "signature": "onDragOver(event: DragEvent)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#onDragLeave",
+      "label": "Method",
+      "name": "onDragLeave",
+      "signature": "onDragLeave(event: DragEvent)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#onDrop",
+      "label": "Method",
+      "name": "onDrop",
+      "signature": "onDrop(event: DragEvent)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#triggerFilePicker",
+      "label": "Method",
+      "name": "triggerFilePicker",
+      "signature": "triggerFilePicker()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#onFileSelected",
+      "label": "Method",
+      "name": "onFileSelected",
+      "signature": "onFileSelected(event: Event)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#emitFileList",
+      "label": "Method",
+      "name": "emitFileList",
+      "signature": "private emitFileList(fileList: FileList)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/components/omega-dropzone.component.ts",
+      "target": "/editor/components/asset-explorer/components/omega-dropzone.component.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

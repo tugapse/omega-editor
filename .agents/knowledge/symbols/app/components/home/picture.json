@@ -1,0 +1,96 @@
+{
+  "source_path": "/app/components/home/picture.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/picture.ts#Picture",
+      "label": "Class",
+      "name": "Picture",
+      "parent": "",
+      "signature": "export class Picture {",
+      "description": "Component that displays an image based on a provided key and version, managing its loading state. It uses Angular signals to derive the image URL and triggers the cache loading effect when a version is specified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the external state managed by PictureCache to load image data.",
+      "calls": [
+        "PictureCache.urls",
+        "PictureCache.load"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/picture.ts#Picture.key",
+      "label": "Property",
+      "name": "Picture.key",
+      "parent": "Picture",
+      "signature": "readonly key = input.required<string>()",
+      "description": "Identifies the picture, which must be provided as a required string input.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/picture.ts#Picture.version",
+      "label": "Property",
+      "name": "Picture.version",
+      "parent": "Picture",
+      "signature": "readonly version = input<string | null | undefined>(null)",
+      "description": "Represents the version of the picture to load, which is optional and defaults to null or undefined.",
+      "params": {},
+      "returns": "string | null | undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/picture.ts#Picture.fetch",
+      "label": "Property",
+      "name": "Picture.fetch",
+      "parent": "Picture",
+      "signature": "readonly fetch = input.required<() => Observable<Blob>>()",
+      "description": "Provides a required function that returns an Observable of a Blob, used by the component to fetch image data.",
+      "params": {},
+      "returns": "() => Observable<Blob>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/picture.ts#Picture.url",
+      "label": "Property",
+      "name": "Picture.url",
+      "parent": "Picture",
+      "signature": "readonly url = computed(() => (this.version() ? this.cache.urls().get(this.key()) : undefined))",
+      "description": "Computes the URL for the image. It returns the URL stored in the cache if a version is provided; otherwise, it returns undefined.",
+      "params": {},
+      "returns": "string | undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PictureCache.urls"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/picture.ts#Picture.constructor",
+      "label": "Constructor",
+      "name": "Picture.constructor",
+      "parent": "Picture",
+      "signature": "constructor() {",
+      "description": "Initializes the component by setting up an effect that monitors changes to the key, version, and fetch inputs. When a version is present, it triggers the cache loading process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PictureCache.load"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

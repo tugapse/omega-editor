@@ -1,0 +1,61 @@
+{
+  "component": {
+    "name": "asset-code.models",
+    "source_path": "/code-editor/asset-code.models.ts",
+    "doc_path": "/code-editor/asset-code.models.json",
+    "type": "model"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines a set of TypeScript interfaces that serve as strict data contracts for file operations and code compilation within the asset editor. It structures payloads for creating and updating files, and defines the expected results for file content retrieval and compilation processes. These models ensure type safety across the service layer boundaries by formalizing data structures like WorkspaceNode and CompileResult."
+  },
+  "graph_nodes": [
+    {
+      "id": "/code-editor/asset-code.models.ts#CreateFileRequest",
+      "label": "Interface",
+      "name": "CreateFileRequest",
+      "signature": "export interface CreateFileRequest { path: string; template: string; }"
+    },
+    {
+      "id": "/code-editor/asset-code.models.ts#UpdateFileContentRequest",
+      "label": "Interface",
+      "name": "UpdateFileContentRequest",
+      "signature": "export interface UpdateFileContentRequest { path:string; content: string; }"
+    },
+    {
+      "id": "/code-editor/asset-code.models.ts#WorkspaceNode",
+      "label": "Interface",
+      "name": "WorkspaceNode",
+      "signature": "export interface WorkspaceNode { name: string; relativePath: string; isDirectory: boolean; children?: WorkspaceNode[]; }"
+    },
+    {
+      "id": "/code-editor/asset-code.models.ts#FileContentResult",
+      "label": "Interface",
+      "name": "FileContentResult",
+      "signature": "export interface FileContentResult { path: string; content: string; language: string; }"
+    },
+    {
+      "id": "/code-editor/asset-code.models.ts#CompileError",
+      "label": "Interface",
+      "name": "CompileError",
+      "signature": "export interface CompileError { text: string; }"
+    },
+    {
+      "id": "/code-editor/asset-code.models.ts#CompileResult",
+      "label": "Interface",
+      "name": "CompileResult",
+      "signature": "export interface CompileResult { success: boolean; message: string; code: string | null; errors: CompileError[] | null; }"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/code-editor/asset-code.models.ts",
+      "target": "/code-editor/asset-code.models.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

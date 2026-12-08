@@ -1,0 +1,87 @@
+{
+  "source_path": "/app/components/login/login.ts",
+  "symbols": [
+    {
+      "id": "/app/components/login/login.ts#LoginComponent",
+      "label": "Class",
+      "name": "LoginComponent",
+      "parent": "",
+      "signature": "export class LoginComponent {",
+      "description": "Component responsible for handling user authentication via the login form. It manages the state of the login form and initiates the authentication process when the user submits the form.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state of loginError signal and interacts with AuthService and Router.",
+      "calls": [
+        "AuthService.login",
+        "LoadingService.show",
+        "LoadingService.hide",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/login/login.ts#LoginComponent.loginForm",
+      "label": "Property",
+      "name": "LoginComponent.loginForm",
+      "parent": "LoginComponent",
+      "signature": "public loginForm: FormGroup;",
+      "description": "Holds the reactive form structure for the login process, containing fields for username and password.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/login/login.ts#LoginComponent.loginError",
+      "label": "Property",
+      "name": "LoginComponent.loginError",
+      "parent": "LoginComponent",
+      "signature": "public loginError = signal<string | null>(null);",
+      "description": "A signal that stores any error message encountered during the login attempt, which is displayed to the user upon failure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the signal when an error occurs.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/login/login.ts#LoginComponent.constructor",
+      "label": "Constructor",
+      "name": "LoginComponent.constructor",
+      "parent": "LoginComponent",
+      "signature": "constructor() {",
+      "description": "Initializes the LoginComponent by creating and populating the loginForm FormGroup with required validators for username and password.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the internal loginForm state.",
+      "calls": [
+        "FormBuilder.group"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/login/login.ts#LoginComponent.login",
+      "label": "Method",
+      "name": "LoginComponent.login",
+      "parent": "LoginComponent",
+      "signature": "public login(): void {",
+      "description": "Submits the login form by first checking its validity. If valid, it shows a loading state, calls the authentication service to log in, and handles the resulting observable stream to either navigate to the home route on success or set an error message on failure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the loading state via LoadingService, updates the loginError signal, and navigates the application state via Router.",
+      "calls": [
+        "LoadingService.show",
+        "AuthService.login",
+        "LoadingService.hide",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

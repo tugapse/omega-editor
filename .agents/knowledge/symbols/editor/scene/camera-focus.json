@@ -1,0 +1,109 @@
+{
+  "source_path": "/editor/scene/camera-focus.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/scene/camera-focus.ts#EMPTY_DISTANCE",
+      "label": "Constant",
+      "name": "EMPTY_DISTANCE",
+      "parent": "",
+      "signature": "const EMPTY_DISTANCE = 8;",
+      "description": "Defines the default distance used when an entity has no visible geometry, such as an empty object or a light source.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/camera-focus.ts#MIN_DISTANCE",
+      "label": "Constant",
+      "name": "MIN_DISTANCE",
+      "parent": "",
+      "signature": "const MIN_DISTANCE = 3;",
+      "description": "Sets the minimum allowed distance for camera focusing calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/camera-focus.ts#entityRadius",
+      "label": "Function",
+      "name": "entityRadius",
+      "parent": "",
+      "signature": "export function entityRadius(scene: Scene | null | undefined, entity: SceneEntity): number",
+      "description": "Calculates the maximum required radius needed to encompass an entity and all its descendants within the scene. It iterates through relevant scene objects, checks their world bounds against the entity's origin, and returns the maximum distance found.",
+      "params": {
+        "scene": "The scene object, which may be null or undefined.",
+        "entity": "The entity for which the radius is being calculated."
+      },
+      "returns": "The maximum required radius (number).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.create",
+        "vec3.distance",
+        "e.getBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/camera-focus.ts#isUnder",
+      "label": "Function",
+      "name": "isUnder",
+      "parent": "",
+      "signature": "function isUnder(e: SceneEntity, root: SceneEntity): boolean",
+      "description": "Determines if a given entity 'e' is a descendant of the 'root' entity by traversing up the parent chain.",
+      "params": {
+        "e": "The entity to check.",
+        "root": "The root entity against which 'e' is checked."
+      },
+      "returns": "True if 'e' is under 'root', false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/camera-focus.ts#focusPosition",
+      "label": "Function",
+      "name": "focusPosition",
+      "parent": "",
+      "signature": "export function focusPosition(target: vec3, forward: vec3, radius: number, fieldOfView: number): vec3",
+      "description": "Determines the world position for the camera such that it frames a target point. It calculates the necessary distance based on the target's radius and the camera's field of view, then positions the camera along the view direction vector.",
+      "params": {
+        "target": "The target point in world coordinates.",
+        "forward": "The direction vector the camera should look along.",
+        "radius": "The effective radius of the target entity.",
+        "fieldOfView": "The camera's field of view in degrees."
+      },
+      "returns": "The calculated world position for the camera (vec3).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.normalize",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/camera-focus.ts#focusPointDistance",
+      "label": "Function",
+      "name": "focusPointDistance",
+      "parent": "",
+      "signature": "export function focusPointDistance(current: number): number",
+      "description": "Clamps and adjusts the camera's distance from a focused point. It ensures the resulting distance is between 8m and 80m, defaulting to 20 if the input value is not finite.",
+      "params": {
+        "current": "The current distance value to be clamped."
+      },
+      "returns": "The clamped distance (number).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

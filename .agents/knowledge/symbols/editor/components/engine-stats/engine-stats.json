@@ -1,0 +1,77 @@
+{
+  "source_path": "/editor/components/engine-stats/engine-stats.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#EngineStats",
+      "label": "Type",
+      "name": "EngineStats",
+      "parent": "",
+      "signature": "export interface EngineStats { fps: number; frameTimeMs: number; updateTimeMs: number; renderTimeMs: number; editorTimeMs: number; gpuTimeMs: number | null; browserTimeMs: number; scene?: SceneStats; }",
+      "description": "Defines the structure for performance metrics used by the component. It encapsulates various timing measurements like FPS, frame time, and rendering durations, along with scene data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#EngineStatsComponent",
+      "label": "Class",
+      "name": "EngineStatsComponent",
+      "parent": "",
+      "signature": "export class EngineStatsComponent { ... }",
+      "description": "Component that renders the statistics panel for the editor environment. It binds to performance data provided via the 'stats' input and emits an event when it needs to be dismissed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the closeRequested event when user interaction triggers dismissal.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#EngineStatsComponent.stats",
+      "label": "Property",
+      "name": "EngineStatsComponent.stats",
+      "parent": "EngineStatsComponent",
+      "signature": "@Input() stats: EngineStats | null = null;",
+      "description": "Accepts the performance data object from the parent component. This object must conform to the EngineStats interface and contains all real-time metrics.",
+      "params": {
+        "stats": "The performance statistics object, defaults to null"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#EngineStatsComponent.closeRequested",
+      "label": "Property",
+      "name": "EngineStatsComponent.closeRequested",
+      "parent": "EngineStatsComponent",
+      "signature": "@Output() closeRequested = new EventEmitter<void>();",
+      "description": "An output event emitter that signals to the parent controller that the statistics component should be closed or dismissed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits an event when the component is instructed to close.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#EngineStatsComponent.compact",
+      "label": "Property",
+      "name": "EngineStatsComponent.compact",
+      "parent": "EngineStatsComponent",
+      "signature": "readonly compact = compactCount;",
+      "description": "Provides access to the compactCount utility function. This utility is used internally by the component to render condensed versions of the statistics.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

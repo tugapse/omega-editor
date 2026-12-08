@@ -1,0 +1,39 @@
+{
+  "component": {
+    "name": "procedural-primitives.ts",
+    "source_path": "/editor/scene/procedural-primitives.ts",
+    "doc_path": "/editor/scene/procedural-primitives.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a geometry generation utility, providing implementations for complex 3D primitives like Cylinders and Tori that are not native to the core engine. It procedurally calculates the necessary vertex, normal, UV, and index data for these shapes. It extends the base MeshData class to create concrete, renderable mesh structures for scene definition."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/procedural-primitives.ts#CylinderPrimitive",
+      "label": "Class",
+      "name": "CylinderPrimitive",
+      "signature": "constructor(radius = 0.5, height = 2, slices = 32)"
+    },
+    {
+      "id": "/editor/scene/procedural-primitives.ts#TorusPrimitive",
+      "label": "Class",
+      "name": "TorusPrimitive",
+      "signature": "constructor(radius = 1, tubeRadius = 0.3, radialSegments = 48, tubularSegments = 24)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/procedural-primitives.ts",
+      "target": "/omega-game-engine.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

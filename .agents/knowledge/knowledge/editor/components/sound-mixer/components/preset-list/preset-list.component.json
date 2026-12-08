@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "PresetListComponent",
+    "source_path": "/editor/components/sound-mixer/components/preset-list/preset-list.component.ts",
+    "doc_path": "/editor/components/sound-mixer/components/preset-list/preset-list.component.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "PresetListComponent is a presentation layer Angular component responsible for rendering a user interface list of synthesizer presets. It consumes an array of SynthPreset objects via an input and manages user interactions by emitting events like 'add', 'edit', 'preview', and 'dragStart'. Its primary role is to display preset metadata (name, waveform, frequency) and facilitate preset management actions within the sound mixer module."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/sound-mixer/components/preset-list/preset-list.component.ts#PresetListComponent",
+      "label": "Class",
+      "name": "PresetListComponent",
+      "signature": "export class PresetListComponent"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/preset-list/preset-list.component.ts#presets",
+      "label": "Input",
+      "name": "presets",
+      "signature": "presets = input.required<SynthPreset[]>()"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/preset-list/preset-list.component.ts#add",
+      "label": "Output",
+      "name": "add",
+      "signature": "add = output<void>()"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/preset-list/preset-list.component.ts#edit",
+      "label": "Output",
+      "name": "edit",
+      "signature": "edit = output<SynthPreset>()"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/preset-list/preset-list.component.ts#preview",
+      "label": "Output",
+      "name": "preview",
+      "signature": "preview = output<SynthPreset>()"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/preset-list/preset-list.component.ts#dragStart",
+      "label": "Output",
+      "name": "dragStart",
+      "signature": "dragStart = output<{ event: DragEvent, preset: SynthPreset }>()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/sound-mixer/components/preset-list/preset-list.component.ts",
+      "target": "/editor/models/synth.types.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

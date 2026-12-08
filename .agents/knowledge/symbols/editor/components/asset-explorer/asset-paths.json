@@ -1,0 +1,558 @@
+{
+  "source_path": "/editor/components/asset-explorer/asset-paths.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#FileEntry",
+      "label": "Interface",
+      "name": "FileEntry",
+      "parent": "",
+      "signature": "export interface FileEntry { kind: 'file'; id: string; name: string; path: string; folder: string; type: string; size: number; mimeType: string; sha256: string; updatedAt: string; missing?: boolean; deletedAt?: string; originalPath?: string; thumbnailAt?: string; }",
+      "description": "Represents a single file as displayed in the explorer, containing metadata such as path, size, and type. It includes fields for tracking its state, such as whether it is missing or deleted.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#FolderEntry",
+      "label": "Interface",
+      "name": "FolderEntry",
+      "parent": "",
+      "signature": "export interface FolderEntry { kind: 'folder'; name: string; path: string; missing?: undefined; deletedAt?: undefined; }",
+      "description": "Represents a directory within the explorer, containing only name and path information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#AssetEntry",
+      "label": "Type",
+      "name": "AssetEntry",
+      "parent": "",
+      "signature": "export type AssetEntry = FileEntry | FolderEntry;",
+      "description": "A union type that represents either a FileEntry or a FolderEntry, allowing for unified handling of assets in the explorer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#FolderNode",
+      "label": "Interface",
+      "name": "FolderNode",
+      "parent": "",
+      "signature": "export interface FolderNode { name: string; path: string; children: FolderNode[]; }",
+      "description": "Defines the structure for a hierarchical tree node, containing a name, path, and an array of its child nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#AssetLike",
+      "label": "Interface",
+      "name": "AssetLike",
+      "parent": "",
+      "signature": "export interface AssetLike { id: string; filename: string; virtualPath: string; assetType: string; sizeBytes?: number; mimeType?: string; sha256?: string; updatedAt?: string; missing?: boolean; deletedAt?: string; originalPath?: string; thumbnailAt?: string; }",
+      "description": "A minimal shape mirroring the API's asset response structure required by the explorer, used as input for conversion functions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#SortKey",
+      "label": "Type",
+      "name": "SortKey",
+      "parent": "",
+      "signature": "export type SortKey = 'name' | 'type' | 'size' | 'modified';",
+      "description": "Defines the permissible keys that can be used for sorting asset entries, including 'name', 'type', 'size', and 'modified'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#GENERATED_FOLDER",
+      "label": "Constant",
+      "name": "GENERATED_FOLDER",
+      "parent": "",
+      "signature": "export const GENERATED_FOLDER = 'Build';",
+      "description": "A string constant representing the folder name designated for editor-generated files, such as compiled scripts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#TYPE_LABELS",
+      "label": "Constant",
+      "name": "TYPE_LABELS",
+      "parent": "",
+      "signature": "export const TYPE_LABELS: Record<string, string> = { scene: 'Scene', prefab: 'Prefab', image: 'Image', code: 'Script', audio: 'Audio', model: '3D model', font: 'Font', text: 'Text', raw: 'File', folder: 'Folder', };",
+      "description": "A map that translates standardized asset type strings into human-readable labels suitable for UI display.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#TYPE_ICONS",
+      "label": "Constant",
+      "name": "TYPE_ICONS",
+      "parent": "",
+      "signature": "export const TYPE_ICONS: Record<string, string> = { scene: 'fa-film', prefab: 'fa-cubes', image: 'fa-image', code: 'fa-file-code', audio: 'fa-headphones', model: 'fa-cube', font: 'fa-font', text: 'fa-file-lines', raw: 'fa-file', folder: 'fa-folder', };",
+      "description": "A map that associates standardized asset type strings with their corresponding Font Awesome icon class names for UI rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#extensionOf",
+      "label": "Function",
+      "name": "extensionOf",
+      "parent": "",
+      "signature": "export function extensionOf(name: string): string",
+      "description": "Extracts the file extension from a given filename string by finding the last dot. It returns an empty string if no dot is found or if the dot is the first character.",
+      "params": {
+        "name": "The filename string from which to extract the extension."
+      },
+      "returns": "The file extension in lowercase, or an empty string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#assetTypeOf",
+      "label": "Function",
+      "name": "assetTypeOf",
+      "parent": "",
+      "signature": "export function assetTypeOf(name: string): string",
+      "description": "Determines the standardized asset type string by looking up the file's extension in a predefined map. If the extension is not found, it defaults to 'raw'.",
+      "params": {
+        "name": "The filename string whose type needs to be determined."
+      },
+      "returns": "The standardized asset type string (e.g., 'image', 'code'), or 'raw'.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#typeLabel",
+      "label": "Function",
+      "name": "typeLabel",
+      "parent": "",
+      "signature": "export function typeLabel(type: string): string",
+      "description": "Retrieves the user-friendly label for a given asset type string by looking it up in the TYPE_LABELS map. It defaults to 'File' if the type is unknown.",
+      "params": {
+        "type": "The asset type string."
+      },
+      "returns": "The human-readable label for the asset type.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#typeIcon",
+      "label": "Function",
+      "name": "typeIcon",
+      "parent": "",
+      "signature": "export function typeIcon(type: string): string",
+      "description": "Retrieves the icon class name for a given asset type string by looking it up in the TYPE_ICONS map. It defaults to the 'fa-file' icon if the type is unknown.",
+      "params": {
+        "type": "The asset type string."
+      },
+      "returns": "The corresponding Font Awesome icon class name.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#splitName",
+      "label": "Function",
+      "name": "splitName",
+      "parent": "",
+      "signature": "export function splitName(name: string): { base: string; ext: string }",
+      "description": "Splits a filename into its base name and its extension based on the last dot. If no dot is found or it's the first character, the entire name is treated as the base name with an empty extension.",
+      "params": {
+        "name": "The filename string to split."
+      },
+      "returns": "An object containing the 'base' name and the 'ext'ension.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#joinPath",
+      "label": "Function",
+      "name": "joinPath",
+      "parent": "",
+      "signature": "export function joinPath(folder: string, name: string): string",
+      "description": "Concatenates a folder path and a file name. If the provided folder path is empty, it returns only the file name.",
+      "params": {
+        "folder": "The directory path."
+      },
+      "returns": "The combined path string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#parentPath",
+      "label": "Function",
+      "name": "parentPath",
+      "parent": "",
+      "signature": "export function parentPath(path: string): string",
+      "description": "Returns the directory path immediately containing the given path by finding the last path separator. Returns an empty string if no separator is found.",
+      "params": {
+        "path": "The full path of the file or folder."
+      },
+      "returns": "The parent directory path.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#baseName",
+      "label": "Function",
+      "name": "baseName",
+      "parent": "",
+      "signature": "export function baseName(path: string): string",
+      "description": "Extracts the final component (file or folder name) from a full path by taking the substring after the last path separator.",
+      "params": {
+        "path": "The full path."
+      },
+      "returns": "The name of the final component.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#isInside",
+      "label": "Function",
+      "name": "isInside",
+      "parent": "",
+      "signature": "export function isInside(path: string, folder: string): boolean",
+      "description": "Checks if a given path is either the specified folder itself or if it is located within that folder structure. It returns true if the folder is empty or if the path starts with the folder path followed by a slash.",
+      "params": {
+        "path": "The path to check.",
+        "folder": "The folder path to check against."
+      },
+      "returns": "True if the path is inside or is the folder, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#isGenerated",
+      "label": "Function",
+      "name": "isGenerated",
+      "parent": "",
+      "signature": "export function isGenerated(path: string): boolean",
+      "description": "Checks if a given path falls within the editor's designated generated folder ('Build'). It also ensures the path is not the root path ('').",
+      "params": {
+        "path": "The path to check."
+      },
+      "returns": "True if the path is inside the generated folder.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "isInside"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#nameError",
+      "label": "Function",
+      "name": "nameError",
+      "parent": "",
+      "signature": "export function nameError(name: string): string | null",
+      "description": "Validates a name string against a set of disallowed characters and patterns. It returns a descriptive error message if validation fails, or null if the name is valid.",
+      "params": {
+        "name": "The name string to validate."
+      },
+      "returns": "An error message string or null if the name is valid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#renamedName",
+      "label": "Function",
+      "name": "renamedName",
+      "parent": "",
+      "signature": "export function renamedName(oldName: string, newBase: string, isFolder: boolean): string",
+      "description": "Calculates the resulting name after a rename operation. If the entry is a folder, it returns the new base name; otherwise, it preserves the original extension.",
+      "params": {
+        "oldName": "The original name of the file or folder.",
+        "newBase": "The base name provided by the user for the rename operation.",
+        "isFolder": "A boolean indicating if the entry being renamed is a folder."
+      },
+      "returns": "The resulting name string after the rename operation.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "splitName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#freeName",
+      "label": "Function",
+      "name": "freeName",
+      "parent": "",
+      "signature": "export function freeName(name: string, taken: Iterable<string>): string",
+      "description": "Generates a unique name by appending numeric suffixes (e.g., (1), (2)) if the initial name is already present in the provided set of taken names. It checks names case-insensitively.",
+      "params": {
+        "name": "The initial name to check for uniqueness.",
+        "taken": "An iterable collection of names already in use."
+      },
+      "returns": "A unique name string that is not present in the taken set.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "splitName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#uploadFolder",
+      "label": "Function",
+      "name": "uploadFolder",
+      "parent": "",
+      "signature": "export function uploadFolder(currentFolder: string, fileName: string, sortAtRoot = true): string",
+      "description": "Determines the correct destination folder for an uploaded file. If the current folder is specified or if root sorting is disabled, it uses the current folder; otherwise, it uses the default folder associated with the file's type.",
+      "params": {
+        "currentFolder": "The current folder path context.",
+        "fileName": "The name of the file being uploaded.",
+        "sortAtRoot": "A boolean indicating whether to use default folders when uploading at the root."
+      },
+      "returns": "The determined destination folder path.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "assetTypeOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#toFileEntry",
+      "label": "Function",
+      "name": "toFileEntry",
+      "parent": "",
+      "signature": "export function toFileEntry(asset: AssetLike): FileEntry",
+      "description": "Converts an AssetLike API response object into the internal FileEntry structure. It derives the folder path from the original path if available, otherwise, it uses the virtual path.",
+      "params": {
+        "asset": "The AssetLike object received from the API."
+      },
+      "returns": "A fully formed FileEntry object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "baseName",
+        "parentPath",
+        "assetTypeOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#allFolderPaths",
+      "label": "Function",
+      "name": "allFolderPaths",
+      "parent": "",
+      "signature": "export function allFolderPaths(files: Pick<FileEntry, 'path'>[], folders: string[] = []): Set<string>",
+      "description": "Calculates a set containing all unique folder paths implied by a list of file paths, combined with any explicitly provided folder paths. It traverses up the directory tree for each file path.",
+      "params": {
+        "files": "An array of file entries containing only their paths.",
+        "folders": "An array of explicit folder paths to include."
+      },
+      "returns": "A Set containing all unique folder paths.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "parentPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#buildFolderTree",
+      "label": "Function",
+      "name": "buildFolderTree",
+      "parent": "",
+      "signature": "export function buildFolderTree(files: Pick<FileEntry, 'path'>[], folders: string[], rootName: string): FolderNode",
+      "description": "Constructs the complete, sorted FolderNode tree structure from lists of files and folders. It first determines all necessary paths, sorts them, and then iteratively builds the hierarchy, finally sorting children by name.",
+      "params": {
+        "files": "An array of file entries containing only their paths.",
+        "folders": "An array of explicit folder paths.",
+        "rootName": "The name to assign to the root node."
+      },
+      "returns": "The root FolderNode representing the entire project structure.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "allFolderPaths",
+        "baseName",
+        "parentPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#entriesIn",
+      "label": "Function",
+      "name": "entriesIn",
+      "parent": "",
+      "signature": "export function entriesIn(folder: string, files: FileEntry[], folderPaths: Set<string>): AssetEntry[]",
+      "description": "Retrieves all AssetEntry objects (both files and subfolders) that are directly contained within a specified folder path. It filters files whose parent path matches the target folder and includes subfolders found in the provided folder path set.",
+      "params": {
+        "folder": "The path of the folder to inspect.",
+        "files": "An array of all file entries in the project.",
+        "folderPaths": "A set of all known folder paths."
+      },
+      "returns": "An array of AssetEntry objects directly inside the specified folder.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "baseName",
+        "parentPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#searchEntries",
+      "label": "Function",
+      "name": "searchEntries",
+      "parent": "",
+      "signature": "export function searchEntries(query: string, files: FileEntry[], folderPaths: Set<string>): AssetEntry[]",
+      "description": "Filters and returns all AssetEntry objects (files and folders) whose name contains the given query string, performing a case-insensitive search. It first filters folders based on their base name and then filters files based on their name.",
+      "params": {
+        "query": "The search string.",
+        "files": "An array of all file entries.",
+        "folderPaths": "A set of all known folder paths."
+      },
+      "returns": "An array of AssetEntry objects matching the query.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "baseName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#sortEntries",
+      "label": "Function",
+      "name": "sortEntries",
+      "parent": "",
+      "signature": "export function sortEntries(entries: AssetEntry[], key: SortKey, desc = false): AssetEntry[]",
+      "description": "Sorts a list of AssetEntry objects based on the specified SortKey. It prioritizes folders before files, and the sorting logic differs based on the key ('type', 'size', 'modified') or defaults to name comparison.",
+      "params": {
+        "entries": "The list of asset entries to sort.",
+        "key": "The key used for sorting ('name', 'type', 'size', or 'modified').",
+        "desc": "If true, the sorting order is reversed (descending)."
+      },
+      "returns": "A new array of sorted AssetEntry objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "typeLabel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#entryKey",
+      "label": "Function",
+      "name": "entryKey",
+      "parent": "",
+      "signature": "export function entryKey(entry: AssetEntry): string",
+      "description": "Generates a unique key string for an asset entry. It uses the entry's ID for files and prepends 'folder:' to the path for folders.",
+      "params": {
+        "entry": "The asset entry (file or folder)."
+      },
+      "returns": "A unique string key for the entry.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#breadcrumb",
+      "label": "Function",
+      "name": "breadcrumb",
+      "parent": "",
+      "signature": "export function breadcrumb(folder: string, rootName: string): { name: string; path: string }[]",
+      "description": "Generates an array of path segments representing the navigational path to a given folder. It starts with the root name and sequentially builds up to the target folder path.",
+      "params": {
+        "folder": "The path of the target folder.",
+        "rootName": "The name of the project root."
+      },
+      "returns": "An array of objects, each containing a segment's name and path.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "joinPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#formatBytes",
+      "label": "Function",
+      "name": "formatBytes",
+      "parent": "",
+      "signature": "export function formatBytes(bytes: number): string",
+      "description": "Converts a raw byte count number into a human-readable string using standard binary prefixes (B, KB, MB, GB). It handles null or zero input by returning '0 B'.",
+      "params": {
+        "bytes": "The raw byte count number."
+      },
+      "returns": "A formatted string representing the byte size.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/asset-paths.ts#formatDate",
+      "label": "Function",
+      "name": "formatDate",
+      "parent": "",
+      "signature": "export function formatDate(iso: string): string",
+      "description": "Converts an ISO date string into a localized, readable date and time string using the browser's locale settings. If the input string is invalid, it returns the original string.",
+      "params": {
+        "iso": "The ISO date string."
+      },
+      "returns": "A localized date and time string, or the original ISO string if parsing fails.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

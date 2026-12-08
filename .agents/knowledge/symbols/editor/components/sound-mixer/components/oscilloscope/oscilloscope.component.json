@@ -1,0 +1,129 @@
+{
+  "source_path": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent",
+      "label": "Class",
+      "name": "OscilloscopeComponent",
+      "parent": "",
+      "signature": "export class OscilloscopeComponent implements AfterViewInit, OnDestroy",
+      "description": "Component responsible for visualizing audio data in real-time using an HTML Canvas element. It renders an oscilloscope trace by continuously drawing the time-domain waveform obtained from an injected AudioService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Listens to the global 'resize' event and interacts with the DOM to draw on the canvas.",
+      "calls": [
+        "AudioService.getAnalyserNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.constructor",
+      "label": "Constructor",
+      "name": "OscilloscopeComponent.constructor",
+      "parent": "OscilloscopeComponent",
+      "signature": "constructor()",
+      "description": "Initializes the component by setting up a listener for the window resize event.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches a listener to the global 'resize' event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.ngAfterViewInit",
+      "label": "Method",
+      "name": "OscilloscopeComponent.ngAfterViewInit",
+      "parent": "OscilloscopeComponent",
+      "signature": "ngAfterViewInit()",
+      "description": "Executes after the component's view has been initialized. It initializes the analyser node, resizes the canvas to fit its parent, and starts the continuous drawing loop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the analyser and starts the rendering loop.",
+      "calls": [
+        "OscilloscopeComponent.initAnalyser",
+        "OscilloscopeComponent.resizeCanvas",
+        "OscilloscopeComponent.start"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.ngOnDestroy",
+      "label": "Method",
+      "name": "OscilloscopeComponent.ngOnDestroy",
+      "parent": "OscilloscopeComponent",
+      "signature": "ngOnDestroy()",
+      "description": "Cleans up resources when the component is destroyed. It cancels the animation frame request and removes the window resize event listener.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Cancels the animation loop and removes event listeners.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.initAnalyser",
+      "label": "Method",
+      "name": "OscilloscopeComponent.initAnalyser",
+      "parent": "OscilloscopeComponent",
+      "signature": "private initAnalyser()",
+      "description": "Attempts to retrieve the AnalyserNode from the audio service. It first checks if the service exposes an 'engine' object, otherwise it calls a specific method on the service to get the node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioService.engine.getAnalyser"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.resizeCanvas",
+      "label": "Method",
+      "name": "OscilloscopeComponent.resizeCanvas",
+      "parent": "OscilloscopeComponent",
+      "signature": "private resizeCanvas()",
+      "description": "Adjusts the dimensions of the canvas element to match the dimensions of its parent element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the width and height properties of the canvas element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.start",
+      "label": "Method",
+      "name": "OscilloscopeComponent.start",
+      "parent": "OscilloscopeComponent",
+      "signature": "private start()",
+      "description": "Initiates the real-time drawing loop. It retrieves the 2D context, determines canvas colors from computed styles, and begins calling 'draw' via requestAnimationFrame. The draw function continuously fetches time-domain data from the analyser and renders the waveform onto the canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Performs continuous DOM manipulation (drawing) and relies on requestAnimationFrame for timing.",
+      "calls": [
+        "OscilloscopeComponent.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.draw",
+      "label": "Method",
+      "name": "OscilloscopeComponent.draw",
+      "parent": "OscilloscopeComponent",
+      "signature": "draw()",
+      "description": "Executes a single frame of the oscilloscope visualization. It requests the next frame via requestAnimationFrame, retrieves the current time-domain data from the analyser, clears the canvas, and then iterates over the data points to draw a connected line representing the waveform.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas element by drawing pixels and lines.",
+      "calls": [
+        "AnalyserNode.getByteTimeDomainData"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

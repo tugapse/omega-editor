@@ -1,0 +1,69 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/planar-quad.helper.ts",
+  "symbols": [
+    {
+      "id": "/editor/behaviours/scene-editor/planar-quad.helper.ts#PlanarQuadHelper",
+      "label": "Class",
+      "name": "PlanarQuadHelper",
+      "parent": "",
+      "signature": "export class PlanarQuadHelper {",
+      "description": "Manages the geometry data required to render a solid L-shaped quad bracket. It initializes the necessary vertex and index buffers on the GPU upon construction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates WebGLBuffer objects (position and index buffers) on the GPU during initialization.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/planar-quad.helper.ts#PlanarQuadHelper.constructor",
+      "label": "Constructor",
+      "name": "PlanarQuadHelper.constructor",
+      "parent": "PlanarQuadHelper",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Initializes the PlanarQuadHelper instance by storing the WebGL2RenderingContext and immediately calling the internal init method to set up geometry buffers.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for GPU buffer operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Stores the provided WebGL2RenderingContext and calls PlanarQuadHelper.init.",
+      "calls": [
+        "PlanarQuadHelper.init"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/planar-quad.helper.ts#PlanarQuadHelper.init",
+      "label": "Method",
+      "name": "PlanarQuadHelper.init",
+      "parent": "PlanarQuadHelper",
+      "signature": "private init() {",
+      "description": "Hardcodes the vertex coordinates and triangle indices defining an L-shaped quad bracket. It then creates and populates WebGLBuffer objects for both positions and indices on the GPU.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts directly with the WebGL2RenderingContext to create, bind, and buffer vertex and index data to the GPU.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/planar-quad.helper.ts#PlanarQuadHelper.draw",
+      "label": "Method",
+      "name": "PlanarQuadHelper.draw",
+      "parent": "PlanarQuadHelper",
+      "signature": "public draw(shader: Shader) {",
+      "description": "Renders the stored L-shaped quad geometry using the provided shader object. It first checks if the shader program is valid and if the position attribute location is available before executing the draw call.",
+      "params": {
+        "shader": "The Shader object used for rendering the geometry"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Binds the position and index buffers and executes gl.drawElements to render geometry to the rendering context.",
+      "calls": [
+        "this.gl.getAttribLocation"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

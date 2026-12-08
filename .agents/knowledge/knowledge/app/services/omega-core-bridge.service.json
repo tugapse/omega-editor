@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "OmegaCoreBridgeService",
+    "source_path": "/app/services/omega-core-bridge.service.ts",
+    "doc_path": "/app/services/omega-core-bridge.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service acts as a critical bridge layer, mediating communication between a TypeScript application environment and a compiled .NET WebAssembly runtime. Its primary function is managing the complex asynchronous initialization of the .NET runtime, including loading specific assemblies like 'omega-engine-core.dll'. It exposes high-level methods, such as 'calculateTransform', allowing the application to execute computational logic directly from the external C# engine without direct knowledge of the WASM loading mechanism."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#OmegaCoreBridgeService",
+      "label": "Class",
+      "name": "OmegaCoreBridgeService",
+      "signature": ""
+    },
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#initializeEngine",
+      "label": "Method",
+      "name": "initializeEngine",
+      "signature": "async initializeEngine(): Promise<OmegaEngineExports>"
+    },
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#runTestCalculation",
+      "label": "Method",
+      "name": "runTestCalculation",
+      "signature": "async runTestCalculation(): Promise<any>"
+    },
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#calculateTransform",
+      "label": "Method",
+      "name": "calculateTransform",
+      "signature": "async calculateTransform(x: number, y: number, scale: number): Promise<number>"
+    },
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#dotNetExports",
+      "label": "Variable",
+      "name": "dotNetExports",
+      "signature": ""
+    },
+    {
+      "id": "/app/services/omega-core-bridge.service.ts#isInitialized",
+      "label": "Variable",
+      "name": "isInitialized",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/services/omega-core-bridge.service.ts",
+      "target": "/app/services/omega-core-bridge.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

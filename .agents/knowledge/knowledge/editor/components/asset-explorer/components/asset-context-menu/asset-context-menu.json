@@ -1,0 +1,105 @@
+{
+  "component": {
+    "name": "AssetContextMenuComponent",
+    "source_path": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts",
+    "doc_path": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component renders and manages an interactive context menu within the editor UI, displaying predefined actions for an asset. It calculates its position relative to its container bounds upon initialization to ensure visibility. It handles user interaction by emitting 'picked' events upon action selection or 'closed' events when the menu is dismissed by clicking outside or pressing Escape."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#MenuAction",
+      "label": "Interface",
+      "name": "MenuAction",
+      "signature": "interface MenuAction { id: string; label: string; icon?: string; shortcut?: string; danger?: boolean; disabled?: boolean; separator?: boolean; }"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#AssetContextMenuComponent",
+      "label": "Class",
+      "name": "AssetContextMenuComponent",
+      "signature": "export class AssetContextMenuComponent implements AfterViewInit"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#x",
+      "label": "Input",
+      "name": "x",
+      "signature": "x = input.required<number>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#y",
+      "label": "Input",
+      "name": "y",
+      "signature": "y = input.required<number>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#actions",
+      "label": "Input",
+      "name": "actions",
+      "signature": "actions = input.required<MenuAction[]>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#picked",
+      "label": "Output",
+      "name": "picked",
+      "signature": "picked = output<string>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#closed",
+      "label": "Output",
+      "name": "closed",
+      "signature": "closed = output<void>()"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#el",
+      "label": "Variable",
+      "name": "el",
+      "signature": "private el = inject(ElementRef<HTMLElement>)"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#pos",
+      "label": "Variable",
+      "name": "pos",
+      "signature": "readonly pos = signal({ left: 0, top: 0 })"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#ngAfterViewInit",
+      "label": "Method",
+      "name": "ngAfterViewInit",
+      "signature": "ngAfterViewInit(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#onOutside",
+      "label": "Method",
+      "name": "onOutside",
+      "signature": "@HostListener('document:mousedown', ['$event']) onOutside(event: MouseEvent): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#onEscape",
+      "label": "Method",
+      "name": "onEscape",
+      "signature": "@HostListener('document:keydown.escape') onEscape(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts#pick",
+      "label": "Method",
+      "name": "pick",
+      "signature": "pick(action: MenuAction, event: MouseEvent): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.ts",
+      "target": "/editor/components/asset-explorer/components/asset-context-menu/asset-context-menu.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

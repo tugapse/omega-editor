@@ -1,0 +1,74 @@
+{
+  "source_path": "/editor/scene/primitive-factory.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/primitive-factory.ts#PrimitiveDefinition",
+      "label": "Interface",
+      "name": "PrimitiveDefinition",
+      "parent": "",
+      "signature": "export interface PrimitiveDefinition { name: string; description: string; meshData: () => MeshData; }",
+      "description": "Defines the structure required for a primitive that the editor can add to a scene. It specifies the display name, a description, and a function that is responsible for building the geometric mesh data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/primitive-factory.ts#PRIMITIVES",
+      "label": "Variable",
+      "name": "PRIMITIVES",
+      "parent": "",
+      "signature": "export const PRIMITIVES: PrimitiveDefinition[] = [...]",
+      "description": "A constant array containing pre-configured instances of PrimitiveDefinition objects. Each entry defines a specific geometric shape available for scene creation, such as Cube, Sphere, or Torus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/primitive-factory.ts#capsuleProfile",
+      "label": "Function",
+      "name": "capsuleProfile",
+      "parent": "",
+      "signature": "function capsuleProfile(halfHeight: number, radius: number, steps = 8): [number, number][][]",
+      "description": "Calculates the profile points required for generating a capsule shape via lathe generation. It generates two sets of points: one for the main body and one for the caps, based on the provided half-height and radius.",
+      "params": {
+        "halfHeight": "The half-height of the capsule.",
+        "radius": "The radius of the capsule caps.",
+        "steps": "The number of steps to use for profile calculation, defaults to 8."
+      },
+      "returns": "An array of coordinate pairs representing the capsule profile points.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/primitive-factory.ts#createPrimitiveEntity",
+      "label": "Function",
+      "name": "createPrimitiveEntity",
+      "parent": "",
+      "signature": "export async function createPrimitiveEntity(gl: WebGL2RenderingContext, primitive: PrimitiveDefinition, entityName: string): Promise<SceneEntity>",
+      "description": "Asynchronously constructs a complete, renderable SceneEntity based on a provided PrimitiveDefinition. It initializes the entity, generates the mesh data, creates a LitMaterial using a white texture, and attaches a MeshRendererBehaviour to the entity.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations.",
+        "primitive": "The PrimitiveDefinition specifying the shape to create.",
+        "entityName": "The desired name for the resulting SceneEntity."
+      },
+      "returns": "A Promise resolving to the fully constructed SceneEntity.",
+      "raises": [],
+      "side_effects": "Interacts with the rendering context (gl) to load textures via Resources.for(gl).getTexture() and mutates the SceneEntity by adding a MeshRendererBehaviour.",
+      "calls": [
+        "SceneEntity.instanciate",
+        "Resources.for(gl).getTexture",
+        "new LitShader(gl, material)",
+        "entity.addBehaviour"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

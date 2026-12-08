@@ -1,0 +1,75 @@
+{
+  "component": {
+    "name": "ToastService",
+    "source_path": "/editor/services/toastr.service.ts",
+    "doc_path": "/editor/services/toastr.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the lifecycle and display of transient notification messages (toasts) within the application. It utilizes an Angular signal to maintain a reactive list of active toasts, allowing other components to trigger alerts programmatically. The core logic involves adding a toast via the 'show' method and scheduling its automatic removal using setTimeout after a specified duration."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/toastr.service.ts#ToastMessage",
+      "label": "Type",
+      "name": "ToastMessage",
+      "signature": "interface ToastMessage { id: number; message: string; type: 'success' | 'error' | 'info'; }"
+    },
+    {
+      "id": "/editor/services/toastr.service.ts#ToastService",
+      "label": "Class",
+      "name": "ToastService",
+      "signature": "export class ToastService { ... }"
+    },
+    {
+      "id": "/editor/services/toastr.service.ts#toasts",
+      "label": "Variable",
+      "name": "toasts",
+      "signature": "public toasts = signal<ToastMessage[]>([]);"
+    },
+    {
+      "id": "/editor/services/toastr.service.ts#nextId",
+      "label": "Variable",
+      "name": "nextId",
+      "signature": "private nextId = 0;"
+    },
+    {
+      "id": "/editor/services/toastr.service.ts#show",
+      "label": "Method",
+      "name": "show",
+      "signature": "public show(message: string, type: 'success' | 'error' | 'info' = 'info', duration: number = 4000): void"
+    },
+    {
+      "id": "/editor/services/toastr.service.ts#success",
+      "label": "Method",
+      "name": "success",
+      "signature": "public success(msg: string): void"
+    },
+    {
+      "id": "/editor/services/toastr.service.ts#error",
+      "label": "Method",
+      "name": "error",
+      "signature": "public error(msg: string): void"
+    },
+    {
+      "id": "/editor/services/toastr.service.ts#info",
+      "label": "Method",
+      "name": "info",
+      "signature": "public info(msg: string): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/toastr.service.ts",
+      "target": "/editor/services/toastr.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

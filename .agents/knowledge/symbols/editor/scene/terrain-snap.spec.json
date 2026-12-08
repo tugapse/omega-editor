@@ -1,0 +1,90 @@
+{
+  "source_path": "/editor/scene/terrain-snap.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/terrain-snap.spec.ts#box",
+      "label": "Function",
+      "name": "box",
+      "signature": "const box = (x0: number, z0: number, x1: number, z1: number) => ({ x0, z0, x1, z1 });",
+      "description": "Creates a simple object representing a rectangular area defined by two corner points (x0, z0) and (x1, z1).",
+      "params": {
+        "x0": "The starting X coordinate.",
+        "z0": "The starting Z coordinate.",
+        "x1": "The ending X coordinate.",
+        "z1": "The ending Z coordinate."
+      },
+      "returns": "An object containing the coordinates {x0, z0, x1, z1}.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-snap.spec.ts#gl",
+      "label": "Variable",
+      "name": "gl",
+      "signature": "const gl = {} as WebGL2RenderingContext;",
+      "description": "A mock object representing the WebGL2RenderingContext, used for testing purposes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-snap.spec.ts#terrainEntity",
+      "label": "Function",
+      "name": "terrainEntity",
+      "signature": "function terrainEntity(name: string, x: number, height: (x: number) => number): SceneEntity",
+      "description": "Constructs a SceneEntity and attaches a TerrainBehaviour to it, initializing the terrain grid based on a provided height function. It sets the entity's local position to the specified X coordinate.",
+      "params": {
+        "name": "The name to assign to the SceneEntity.",
+        "x": "The initial X position for the entity.",
+        "height": "A function that calculates the terrain height based on the X coordinate."
+      },
+      "returns": "A fully configured SceneEntity instance.",
+      "raises": [],
+      "side_effects": "Instantiates SceneEntity and TerrainBehaviour, modifies the entity's transform and behaviour state.",
+      "calls": [
+        "SceneEntity.instanciate",
+        "TerrainBehaviour",
+        "t.grid.add",
+        "e.addBehaviour",
+        "e.transform.setLocalPosition",
+        "e.transform.updateMatrices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-snap.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('terrain-snap', () => { ... });",
+      "description": "Defines a test suite named 'terrain-snap' to group related tests.",
+      "params": {
+        "terrain-snap": "The name of the test suite."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-snap.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('puts the first terrain with its middle chunk (or the one nearest the middle) centred on the origin', () => { ... });",
+      "description": "Executes a single test case to verify that the first terrain chunk is centered correctly on the origin, or the nearest point if exact centering is not possible.",
+      "params": {
+        "puts the first terrain with its middle chunk (or the one nearest the middle) centred on the origin": "The description of the test case."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

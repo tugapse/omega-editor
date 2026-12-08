@@ -1,0 +1,158 @@
+{
+  "source_path": "/editor/components/asset-explorer/drop-raycast.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.ts#DropPoint",
+      "label": "Type",
+      "name": "DropPoint",
+      "parent": "",
+      "signature": "export interface DropPoint { point: vec3; entity: SceneEntity | null; }",
+      "description": "Defines the result of a raycast operation, containing the world point of impact and the entity that was hit during the intersection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.ts#GROUND_MAX",
+      "label": "Constant",
+      "name": "GROUND_MAX",
+      "parent": "",
+      "signature": "const GROUND_MAX = 50;",
+      "description": "A constant defining the maximum distance along the ray where the system will attempt to place an asset on the ground plane (Y=0).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.ts#AIR_DISTANCE",
+      "label": "Constant",
+      "name": "AIR_DISTANCE",
+      "parent": "",
+      "signature": "const AIR_DISTANCE = 5;",
+      "description": "A constant defining the default distance along the ray where an asset will be placed if no surface hit is found and the ray is not pointing downwards.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.ts#dropPoint",
+      "label": "Function",
+      "name": "dropPoint",
+      "parent": "",
+      "signature": "export function dropPoint(scene: Scene, origin: vec3, direction: vec3): DropPoint",
+      "description": "Calculates the final placement point for a dropped asset by first attempting a scene-wide raycast. If no hit is found, it checks if the ray is pointing downwards to calculate an intersection with the ground plane (Y=0) within a defined range; otherwise, it defaults to a fixed distance along the ray.",
+      "params": {
+        "scene": "The scene object containing all entities and geometry.",
+        "origin": "The starting point of the ray in world coordinates.",
+        "direction": "The direction vector of the ray."
+      },
+      "returns": "A DropPoint object containing the calculated world point and the entity hit, or null if no hit occurred.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "raycastScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.ts#raycastScene",
+      "label": "Function",
+      "name": "raycastScene",
+      "parent": "",
+      "signature": "export function raycastScene(scene: Scene, origin: vec3, direction: vec3): DropPoint | null",
+      "description": "Iterates through all objects in the scene to find the nearest intersection point along the ray. It checks for intersections with terrains first, and if none are found, it checks individual meshes by transforming the ray into model space and testing against the mesh's bounding volume and triangles.",
+      "params": {
+        "scene": "The scene object to query for intersections.",
+        "origin": "The ray's origin point in world space.",
+        "direction": "The ray's direction vector."
+      },
+      "returns": "The DropPoint of the nearest hit, or null if no entity intersects the ray within the search bounds.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainBehaviour.raycast",
+        "raycastMesh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.ts#raycastMesh",
+      "label": "Function",
+      "name": "raycastMesh",
+      "parent": "",
+      "signature": "export function raycastMesh(vertices: ArrayLike<number>[], indices: ArrayLike<number> | undefined, model: mat4, origin: vec3, direction: vec3, maxT = Infinity): number",
+      "description": "Performs ray-mesh intersection testing by transforming the ray into the mesh's local space using the inverse model matrix. It first checks if the ray intersects the mesh's bounding volume before iterating over all triangles to find the closest intersection distance.",
+      "params": {
+        "vertices": "Array-like structure containing the mesh vertices.",
+        "indices": "Array-like structure containing the mesh indices, optional.",
+        "model": "The model matrix transforming the mesh from local to world space.",
+        "origin": "The ray origin in world space.",
+        "direction": "The ray direction in world space.",
+        "maxT": "The maximum distance along the ray to check for intersection (default Infinity)."
+      },
+      "returns": "The world distance along the ray to the nearest triangle intersection, or Infinity if no intersection occurs within the bounds.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat4.invert",
+        "vec3.transformMat4",
+        "hitsBounds",
+        "rayTriangle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.ts#hitsBounds",
+      "label": "Function",
+      "name": "hitsBounds",
+      "parent": "",
+      "signature": "function hitsBounds(vertices: ArrayLike<number>[], o: vec3, d: vec3, maxT: number): boolean",
+      "description": "Determines whether the ray intersects the bounding sphere of the mesh before the specified maximum distance (maxT). It calculates the center and radius of the bounding sphere from the vertex data and checks the ray's closest approach to this sphere.",
+      "params": {
+        "vertices": "Array-like structure containing the mesh vertices.",
+        "o": "The ray origin in mesh space.",
+        "d": "The ray direction in mesh space.",
+        "maxT": "The maximum distance along the ray to check."
+      },
+      "returns": "True if the ray intersects the bounding sphere within maxT, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.fromValues",
+        "vec3.dot",
+        "vec3.scaleAndAdd",
+        "vec3.length"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/drop-raycast.ts#rayTriangle",
+      "label": "Function",
+      "name": "rayTriangle",
+      "parent": "",
+      "signature": "export function rayTriangle(o: vec3, d: vec3, a: ArrayLike<number>, b: ArrayLike<number>, c: ArrayLike<number>): number",
+      "description": "Implements the Möller–Trumbore algorithm to calculate the intersection distance of a ray with a single triangle defined by three vertices (a, b, c). It returns the distance along the ray if the intersection is valid (within the triangle boundaries), or Infinity otherwise.",
+      "params": {
+        "o": "The ray origin in the triangle's space.",
+        "d": "The ray direction in the triangle's space.",
+        "a": "The first vertex of the triangle.",
+        "b": "The second vertex of the triangle.",
+        "c": "The third vertex of the triangle."
+      },
+      "returns": "The distance along the ray to the intersection, or Infinity if no valid intersection is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

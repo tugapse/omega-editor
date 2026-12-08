@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "thumbnail-capture",
+    "source_path": "/editor/scene/thumbnail-capture.ts",
+    "doc_path": "/editor/scene/thumbnail-capture.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides core functions for generating standardized thumbnail images from rendering canvases, specifically targeting a 16:9 aspect ratio. It calculates the optimal cropping region (`coverRect`) to ensure the target area is fully covered without distortion. The `captureCanvas` function then performs the actual capture, drawing the calculated crop onto a new canvas, and encoding the result as a JPEG Blob, relying on browser DOM APIs."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/thumbnail-capture.ts#THUMBNAIL_WIDTH",
+      "label": "Variable",
+      "name": "THUMBNAIL_WIDTH",
+      "signature": "export const THUMBNAIL_WIDTH = 480;"
+    },
+    {
+      "id": "/editor/scene/thumbnail-capture.ts#THUMBNAIL_HEIGHT",
+      "label": "Variable",
+      "name": "THUMBNAIL_HEIGHT",
+      "signature": "export const THUMBNAIL_HEIGHT = 270;"
+    },
+    {
+      "id": "/editor/scene/thumbnail-capture.ts#coverRect",
+      "label": "Function",
+      "name": "coverRect",
+      "signature": "export function coverRect(sourceWidth: number, sourceHeight: number, width = THUMBNAIL_WIDTH, height = THUMBNAIL_HEIGHT): { x: number; y: number; w: number; h: number }"
+    },
+    {
+      "id": "/editor/scene/thumbnail-capture.ts#captureCanvas",
+      "label": "Function",
+      "name": "captureCanvas",
+      "signature": "export function captureCanvas(source: HTMLCanvasElement | OffscreenCanvas): Promise<Blob | null>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/thumbnail-capture.ts",
+      "target": "/editor/scene/thumbnail-capture.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "HTMLCanvasElement",
+      "OffscreenCanvas",
+      "Blob"
+    ],
+    "has_side_effects": true
+  }
+}

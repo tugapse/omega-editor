@@ -1,0 +1,287 @@
+{
+  "source_path": "/editor/components/scene-tree/tree-node/tree-node.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#AssetDrop",
+      "label": "Type",
+      "name": "AssetDrop",
+      "parent": "",
+      "signature": "export interface AssetDrop<T> { assetId: string; targetNode: TreeNode<T>; dropPosition: 'above' | 'below' | 'inside'; }",
+      "description": "Defines the structure for an asset dropped onto a tree node, containing the asset's ID, the specific target node, and the relative position of the drop.",
+      "params": {
+        "T": "Type parameter for the node's generic type"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent",
+      "label": "Class",
+      "name": "TreeNodeComponent",
+      "parent": "",
+      "signature": "@Component({ selector: 'app-tree-node', imports: [Icon], templateUrl: './tree-node.html', changeDetection: ChangeDetectionStrategy.Eager, styleUrl: './tree-node.scss' }) export class TreeNodeComponent<T> {",
+      "description": "Manages the rendering and interaction logic for a single tree node within the scene hierarchy. It receives node data via an input and emits various events for selection, dropping, and deletion.",
+      "params": {
+        "T": "Type parameter for the node's generic type"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits events that trigger state changes in parent components, which may involve filesystem or network interactions. Uses console.debug for logging.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.hasChildren",
+      "label": "Method",
+      "name": "TreeNodeComponent.hasChildren",
+      "parent": "TreeNodeComponent",
+      "signature": "get hasChildren(): boolean { return !!this.node.children?.length; }",
+      "description": "Determines if the current node possesses any children by checking the length of its children array.",
+      "params": {},
+      "returns": "boolean indicating if the node has children",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.collapsed",
+      "label": "Method",
+      "name": "TreeNodeComponent.collapsed",
+      "parent": "TreeNodeComponent",
+      "signature": "get collapsed(): boolean { const stored = TreeNodeComponent.collapsedById.get(this.node.id); return stored ?? TreeNodeComponent.descendants(this.node) > TreeNodeComponent.AUTO_COLLAPSE_DESCENDANTS; }",
+      "description": "Calculates the collapsed state of the node. It first checks a static map for a stored state; otherwise, it determines collapse based on whether the node has more descendants than AUTO_COLLAPSE_DESCENDANTS.",
+      "params": {},
+      "returns": "boolean indicating if the node is collapsed",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeNodeComponent.descendants"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.toggleCollapsed",
+      "label": "Method",
+      "name": "TreeNodeComponent.toggleCollapsed",
+      "parent": "TreeNodeComponent",
+      "signature": "toggleCollapsed(event: MouseEvent): void { event.stopPropagation(); TreeNodeComponent.collapsedById.set(this.node.id, !this.collapsed); }",
+      "description": "Toggles the collapsed state of the node by updating the static collapsedById map. It stops the propagation of the mouse event.",
+      "params": {
+        "event": "The mouse event triggering the toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the static TreeNodeComponent.collapsedById map.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.descendants",
+      "label": "Method",
+      "name": "TreeNodeComponent.descendants",
+      "parent": "TreeNodeComponent",
+      "signature": "private static descendants(node: TreeNode<unknown>): number { return (node.children ?? []).reduce((n, c) => n + 1 + TreeNodeComponent.descendants(c), 0); }",
+      "description": "Recursively counts the total number of descendants for a given node. It sums 1 (for the child) plus the descendants of each child.",
+      "params": {
+        "node": "The TreeNode to start counting descendants from"
+      },
+      "returns": "the total number of descendants",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeNodeComponent.descendants"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.onDeleteClick",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDeleteClick",
+      "parent": "TreeNodeComponent",
+      "signature": "onDeleteClick(node: TreeNode<T>, event: MouseEvent) { event.stopPropagation(); this.nodeDeleted.emit(node); }",
+      "description": "Emits the nodeDeleted event when the delete button is clicked for a specific node. It prevents the event from bubbling up.",
+      "params": {
+        "node": "The TreeNode to be deleted",
+        "event": "The mouse event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the nodeDeleted event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.onChildDeleted",
+      "label": "Method",
+      "name": "TreeNodeComponent.onChildDeleted",
+      "parent": "TreeNodeComponent",
+      "signature": "onChildDeleted(node: TreeNode<T>) { this.nodeDeleted.emit(node); }",
+      "description": "Emits the nodeDeleted event when a child node is deleted. It passes the deleted node to the event emitter.",
+      "params": {
+        "node": "The TreeNode that was deleted"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the nodeDeleted event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.onDragStart",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDragStart",
+      "parent": "TreeNodeComponent",
+      "signature": "onDragStart(event: DragEvent): void { if (event.dataTransfer) { event.dataTransfer.setData('application/json', JSON.stringify(this.node)); // Dropped on the Asset Explorer, the entity is saved as a prefab. event.dataTransfer.setData(OMEGA_ENTITY_DRAG_TYPE, this.node.id); event.dataTransfer.effectAllowed = 'copyMove'; } }",
+      "description": "Initializes the drag operation for the node. It sets the node's JSON representation and its ID into the dataTransfer object, allowing it to be dragged as either a node or a prefab.",
+      "params": {
+        "event": "The drag event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the dataTransfer object, setting data types and effect allowed.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.onDragOver",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDragOver",
+      "parent": "TreeNodeComponent",
+      "signature": "onDragOver(event: DragEvent): void { event.preventDefault(); event.stopPropagation(); // Measure the node row itself, not the icon/label under the pointer. const rect = (event.currentTarget as HTMLElement).getBoundingClientRect(); const y = event.clientY - rect.top; this.isDropAbove = false; this.isDropBelow = false; this.isDropInside = false; if (y < rect.height / 3) { this.isDropAbove = true; } else if (y > (rect.height / 3) * 2) { this.isDropBelow = true; } else { this.isDropInside = true; } }",
+      "description": "Determines the drop position relative to the node based on the mouse's vertical position within the node's bounding box. It sets internal flags (isDropAbove, isDropBelow, isDropInside) accordingly.",
+      "params": {
+        "event": "The drag event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's internal state flags (isDropAbove, isDropBelow, isDropInside).",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.onDragLeave",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDragLeave",
+      "parent": "TreeNodeComponent",
+      "signature": "onDragLeave(event: DragEvent): void { this.isDropAbove = false; this.isDropBelow = false; this.isDropInside = false; }",
+      "description": "Resets the drop position indicators (isDropAbove, isDropBelow, isDropInside) when the drag leaves the node area.",
+      "params": {
+        "event": "The drag event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets internal state flags.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.onDrop",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDrop",
+      "parent": "TreeNodeComponent",
+      "signature": "onDrop(event: DragEvent): void { event.preventDefault(); event.stopPropagation(); const dropPosition = this.isDropAbove ? 'above' : this.isDropBelow ? 'below' : 'inside'; const assetJson = event.dataTransfer?.getData(OMEGA_ASSET_DRAG_TYPE); if (assetJson) { try { this.assetDropped.emit({ assetId: JSON.parse(assetJson).id, targetNode: this.node, dropPosition }); } catch { /* not an asset */ } } else if (event.dataTransfer?.getData('application/json')) { const draggedNode = JSON.parse( event.dataTransfer.getData('application/json'), ); if (draggedNode && draggedNode.id !== this.node.id) { this.nodeDropped.emit({ draggedNode, targetNode: this.node, dropPosition, }); } } this.isDropAbove = false; this.isDropBelow = false; this.isDropInside = false; }",
+      "description": "Handles the drop event, determining the drop position (above, below, or inside). It attempts to parse data from the dataTransfer object: if it contains an asset ID, it emits assetDropped; otherwise, if it contains JSON, it emits nodeDropped, provided the dragged node is not the target node.",
+      "params": {
+        "event": "The drag event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits nodeDropped or assetDropped events. Parses JSON data from the event.",
+      "calls": [
+        "TreeNodeComponent.assetDropped.emit",
+        "TreeNodeComponent.nodeDropped.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.onChildAssetDropped",
+      "label": "Method",
+      "name": "TreeNodeComponent.onChildAssetDropped",
+      "parent": "TreeNodeComponent",
+      "signature": "onChildAssetDropped(event: AssetDrop<T>): void { this.assetDropped.emit(event); }",
+      "description": "Forwards an AssetDrop event received from a child to the component's own assetDropped emitter.",
+      "params": {
+        "event": "The AssetDrop event containing asset information"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the assetDropped event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.onChildDropped",
+      "label": "Method",
+      "name": "TreeNodeComponent.onChildDropped",
+      "parent": "TreeNodeComponent",
+      "signature": "onChildDropped(event: { draggedNode: TreeNode<T>; targetNode: TreeNode<T>; dropPosition: 'above' | 'below' | 'inside'; }): void { this.nodeDropped.emit(event); }",
+      "description": "Forwards a node drop event received from a child to the component's own nodeDropped emitter.",
+      "params": {
+        "event": "The drop event containing dragged and target nodes and position"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the nodeDropped event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.onNodeClick",
+      "label": "Method",
+      "name": "TreeNodeComponent.onNodeClick",
+      "parent": "TreeNodeComponent",
+      "signature": "onNodeClick(node: TreeNode<T>) { if (node && node.id != this.selectedNodeId) { console.debug('selected node', node); this.nodeSelected.emit(node); } }",
+      "description": "Emits the nodeSelected event if the clicked node is valid and its ID differs from the currently selected node ID. It logs the selection action.",
+      "params": {
+        "node": "The TreeNode that was clicked"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the nodeSelected event and calls console.debug.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.onDoubleClick",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDoubleClick",
+      "parent": "TreeNodeComponent",
+      "signature": "onDoubleClick(node: TreeNode<T>, event: MouseEvent) { event.preventDefault(); event.stopPropagation(); this.onNodeClick(node); this.nodeFocused.emit(node); }",
+      "description": "Handles a double-click event on a node. It first calls onNodeClick to handle selection, then emits the nodeFocused event to typically focus the viewport on that node.",
+      "params": {
+        "node": "The TreeNode that was double-clicked",
+        "event": "The mouse event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the nodeFocused event.",
+      "calls": [
+        "TreeNodeComponent.onNodeClick"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-node/tree-node.ts#TreeNodeComponent.onMouseUp",
+      "label": "Method",
+      "name": "TreeNodeComponent.onMouseUp",
+      "parent": "TreeNodeComponent",
+      "signature": "onMouseUp(node: TreeNode<T>, event: any) { console.debug('Node mouse up', node); this.onNodeClick(node); event.preventDefault(); event.stopPropagation(); }",
+      "description": "Handles the mouse up event for a node. It logs the event and triggers the nodeSelected event via onNodeClick, preventing default and propagation.",
+      "params": {
+        "node": "The TreeNode associated with the mouse up event",
+        "event": "The mouse event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls console.debug and triggers nodeSelected event.",
+      "calls": [
+        "TreeNodeComponent.onNodeClick"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "source_path": "/editor/inspectors/texture-slot/texture-slot.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot",
+      "label": "Class",
+      "name": "TextureSlot",
+      "parent": "",
+      "signature": "export class TextureSlot {",
+      "description": "Manages the UI component for selecting a texture, displaying a thumbnail and name. It allows selection via a dialog or by dropping an asset, emitting the chosen texture or null upon finalization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state regarding dialog visibility, search query, and loaded texture lists. Interacts with external services to fetch assets and generate previews.",
+      "calls": [
+        "AssetService.listAssets",
+        "EditorResourceLoader.previewUrl"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.isEmpty",
+      "label": "Property",
+      "name": "TextureSlot.isEmpty",
+      "parent": "TextureSlot",
+      "signature": "get isEmpty(): boolean",
+      "description": "Determines if the currently assigned texture is missing or if its display name resolves to 'None'.",
+      "params": {},
+      "returns": "true if no texture URI is present or if the displayed name is 'None'",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.previewUrl",
+      "label": "Property",
+      "name": "TextureSlot.previewUrl",
+      "parent": "TextureSlot",
+      "signature": "get previewUrl(): string | null",
+      "description": "Returns the URL required to render the thumbnail preview for the current texture. If no texture is assigned, it returns the URL for the missing texture placeholder.",
+      "params": {},
+      "returns": "the URL for the thumbnail preview, or the missing texture placeholder URL",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorResourceLoader.previewUrl"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.displayName",
+      "label": "Property",
+      "name": "TextureSlot.displayName",
+      "parent": "TextureSlot",
+      "signature": "get displayName(): string",
+      "description": "Retrieves a user-friendly name for the texture. It attempts to resolve asset IDs (prefixed with 'asset://') to their actual filenames using cached names; otherwise, it returns the name derived from the texture URI.",
+      "params": {},
+      "returns": "the user-friendly name of the texture",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.filtered",
+      "label": "Method",
+      "name": "TextureSlot.filtered",
+      "parent": "TextureSlot",
+      "signature": "filtered(list: TextureChoice[]): TextureChoice[]",
+      "description": "Filters a provided list of texture choices based on the current search query held by the component. If the search query is empty, the original list is returned.",
+      "params": {
+        "list": "The list of TextureChoice objects to filter"
+      },
+      "returns": "a filtered array of TextureChoice objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.toggle",
+      "label": "Method",
+      "name": "TextureSlot.toggle",
+      "parent": "TextureSlot",
+      "signature": "toggle(event: MouseEvent)",
+      "description": "Toggles the visibility of the texture selection dialog. If the dialog is already open, it closes it. If closed, it sets the search query to empty, opens the dialog, and initiates loading of both project and camera textures.",
+      "params": {
+        "event": "The mouse event triggering the toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Changes the component's internal `isOpen` state and triggers asset loading via `loadProjectTextures` and `loadCameraTextures`.",
+      "calls": [
+        "TextureSlot.loadProjectTextures",
+        "TextureSlot.loadCameraTextures"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.choose",
+      "label": "Method",
+      "name": "TextureSlot.choose",
+      "parent": "TextureSlot",
+      "signature": "choose(choice: TextureChoice | null, event?: MouseEvent)",
+      "description": "Closes the texture selection dialog and emits the final chosen texture choice. The optional event parameter is stopped from propagating.",
+      "params": {
+        "choice": "The TextureChoice object selected, or null if none was chosen",
+        "event": "Optional mouse event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the `textureSelected` event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.close",
+      "label": "Method",
+      "name": "TextureSlot.close",
+      "parent": "TextureSlot",
+      "signature": "@HostListener('document:click') close()",
+      "description": "Closes the texture selection dialog when a click event occurs anywhere on the document.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Changes the component's internal `isOpen` state to false.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.onDragOver",
+      "label": "Method",
+      "name": "TextureSlot.onDragOver",
+      "parent": "TextureSlot",
+      "signature": "onDragOver(event: DragEvent)",
+      "description": "Handles the drag-over event to visually indicate that the component is a valid drop target for assets. It prevents default behavior and sets the internal `isDragOver` state to true if the dragged data type matches the expected asset type.",
+      "params": {
+        "event": "The drag event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal `isDragOver` state to true.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.onDragLeave",
+      "label": "Method",
+      "name": "TextureSlot.onDragLeave",
+      "parent": "TextureSlot",
+      "signature": "onDragLeave()",
+      "description": "Handles the drag-leave event by resetting the visual state, setting the internal `isDragOver` state to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal `isDragOver` state to false.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.onDrop",
+      "label": "Method",
+      "name": "TextureSlot.onDrop",
+      "parent": "TextureSlot",
+      "signature": "onDrop(event: DragEvent)",
+      "description": "Handles the asset drop event. It first resets the drag-over state, retrieves the raw data, validates if the dropped item is a texture asset, and if so, caches its name and calls `choose` to select it.",
+      "params": {
+        "event": "The drag event object containing the dropped data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets `isDragOver` to false. Calls `TextureSlot.rememberNames` to cache the asset name. Calls `TextureSlot.choose` to finalize selection.",
+      "calls": [
+        "TextureSlot.rememberNames",
+        "TextureSlot.choose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.loadProjectTextures",
+      "label": "Method",
+      "name": "TextureSlot.loadProjectTextures",
+      "parent": "TextureSlot",
+      "signature": "private loadProjectTextures()",
+      "description": "Fetches all assets belonging to the active project via the AssetService. It filters these assets to include only textures, caches their names, and populates the `projectTextures` signal. It sets `isLoading` to true before the call and false upon completion or error.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `AssetService.listAssets` which performs network I/O. Mutates `isLoading` and `projectTextures` signals.",
+      "calls": [
+        "AssetService.listAssets",
+        "TextureSlot.rememberNames"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.loadCameraTextures",
+      "label": "Method",
+      "name": "TextureSlot.loadCameraTextures",
+      "parent": "TextureSlot",
+      "signature": "private loadCameraTextures()",
+      "description": "Scans the objects in the editor scene to find any `Camera` instances that possess a `targetTexture`. It collects these textures, generates their corresponding preview URIs, and populates the `cameraTextures` signal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads the editor scene state via `EditorService.scene`. Mutates `cameraTextures` signal.",
+      "calls": [
+        "EditorService.scene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.loadAssetNames",
+      "label": "Method",
+      "name": "TextureSlot.loadAssetNames",
+      "parent": "TextureSlot",
+      "signature": "private loadAssetNames()",
+      "description": "Loads and caches the names of all assets within the active project. It only proceeds if an active project ID is available and if the current project ID differs from the one already cached. It uses `AssetService.listAssets` to fetch data and updates the static `assetNames` map.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `AssetService.listAssets` (network I/O). Mutates the static `assetNames` map and `namesProjectId`.",
+      "calls": [
+        "AssetService.listAssets",
+        "TextureSlot.rememberNames"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-slot/texture-slot.ts#TextureSlot.rememberNames",
+      "label": "Method",
+      "name": "TextureSlot.rememberNames",
+      "parent": "TextureSlot",
+      "signature": "private static rememberNames(entries: [string, string][])",
+      "description": "Updates the static cache of asset names. It merges the provided array of [id, name] pairs into the existing `assetNames` map.",
+      "params": {
+        "entries": "An array of [assetId, assetName] tuples"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the static `assetNames` signal.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

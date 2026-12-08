@@ -1,0 +1,166 @@
+{
+  "source_path": "/editor/components/asset-explorer/asset-drag.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/asset-explorer/asset-drag.ts#OMEGA_ENTRIES_DRAG_TYPE",
+      "label": "Constant",
+      "name": "OMEGA_ENTRIES_DRAG_TYPE",
+      "parent": "",
+      "signature": "export const OMEGA_ENTRIES_DRAG_TYPE = 'application/x-omega-asset-entries';",
+      "description": "Defines the MIME type used to carry keys of explorer entries when performing a drag operation, typically for moving items between folders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/asset-drag.ts#OMEGA_ENTITY_DRAG_TYPE",
+      "label": "Constant",
+      "name": "OMEGA_ENTITY_DRAG_TYPE",
+      "parent": "",
+      "signature": "export const OMEGA_ENTITY_DRAG_TYPE = 'application/x-omega-entity';",
+      "description": "Defines the MIME type used to carry a scene entity's UUID when it is dragged from the scene tree, indicating intent to create a prefab.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/asset-drag.ts#hasDraggedEntity",
+      "label": "Function",
+      "name": "hasDraggedEntity",
+      "parent": "",
+      "signature": "export function hasDraggedEntity(event: DragEvent): boolean",
+      "description": "Checks if the provided drag event contains data specifically representing a scene entity by inspecting the dataTransfer types.",
+      "params": {
+        "event": "The browser DragEvent object"
+      },
+      "returns": "true if the drag event includes OMEGA_ENTITY_DRAG_TYPE, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/asset-drag.ts#draggedEntityId",
+      "label": "Function",
+      "name": "draggedEntityId",
+      "parent": "",
+      "signature": "export function draggedEntityId(event: DragEvent): string | null",
+      "description": "Retrieves the UUID of the scene entity from the drag event's dataTransfer object, returning null if no entity data is present.",
+      "params": {
+        "event": "The browser DragEvent object"
+      },
+      "returns": "The UUID string of the dragged entity, or null if not found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/asset-drag.ts#folderAcceptsDrag",
+      "label": "Function",
+      "name": "folderAcceptsDrag",
+      "parent": "",
+      "signature": "export function folderAcceptsDrag(event: DragEvent): boolean",
+      "description": "Determines if the current folder context is capable of accepting a drag operation by checking for the presence of entries, files, or scene entities in the drag event.",
+      "params": {
+        "event": "The browser DragEvent object"
+      },
+      "returns": "true if the drag event contains data for entries, files, or entities, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "hasDraggedEntries",
+        "hasDraggedFiles",
+        "hasDraggedEntity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/asset-drag.ts#hasDraggedEntries",
+      "label": "Function",
+      "name": "hasDraggedEntries",
+      "parent": "",
+      "signature": "export function hasDraggedEntries(event: DragEvent): boolean",
+      "description": "Checks if the drag event contains data representing explorer entries by looking for the OMEGA_ENTRIES_DRAG_TYPE in the dataTransfer types.",
+      "params": {
+        "event": "The browser DragEvent object"
+      },
+      "returns": "true if the drag event includes OMEGA_ENTRIES_DRAG_TYPE, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/asset-drag.ts#hasDraggedFiles",
+      "label": "Function",
+      "name": "hasDraggedFiles",
+      "parent": "",
+      "signature": "export function hasDraggedFiles(event: DragEvent): boolean",
+      "description": "Checks if the drag event contains data representing files originating from the user's local system by checking for the 'Files' type.",
+      "params": {
+        "event": "The browser DragEvent object"
+      },
+      "returns": "true if the drag event includes the 'Files' type, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/asset-drag.ts#setDragData",
+      "label": "Function",
+      "name": "setDragData",
+      "parent": "",
+      "signature": "export function setDragData(event: DragEvent, entries: AssetEntry[]): void",
+      "description": "Populates the event's dataTransfer object with necessary data for drag operations. It serializes entry keys for internal moves and, if only one file is provided, serializes a full DraggedAsset payload.",
+      "params": {
+        "event": "The browser DragEvent object, used to access dataTransfer",
+        "entries": "An array of AssetEntry objects to be serialized into the drag data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the event.dataTransfer object by setting MIME type data and setting effectAllowed.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/asset-drag.ts#draggedKeys",
+      "label": "Function",
+      "name": "draggedKeys",
+      "parent": "",
+      "signature": "export function draggedKeys(event: DragEvent): string[]",
+      "description": "Parses the dataTransfer object to retrieve the array of entry keys that were dragged. It safely handles JSON parsing errors by returning an empty array.",
+      "params": {
+        "event": "The browser DragEvent object containing the drag data"
+      },
+      "returns": "An array of string keys representing the dragged entries, or an empty array if parsing fails or data is missing.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/asset-explorer/asset-drag.ts#draggedAsset",
+      "label": "Function",
+      "name": "draggedAsset",
+      "parent": "",
+      "signature": "export function draggedAsset(event: DragEvent): DraggedAsset | null",
+      "description": "Parses the dataTransfer object to extract the specific DraggedAsset payload, which is used when a single file is dragged. It returns null if the data is missing or cannot be parsed.",
+      "params": {
+        "event": "The browser DragEvent object containing the drag data"
+      },
+      "returns": "The DraggedAsset object if a single file was dragged, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "component": {
+    "name": "AssetUploadDialogComponent",
+    "source_path": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts",
+    "doc_path": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the UI and logic for batch file uploads within an asset explorer context. It handles file selection, tracks progress, and resolves naming conflicts (rename, replace, skip) against existing files in a target folder. It orchestrates asset transfer via AssetService and determines if uploaded models should be registered as prefabs using ModelImportService."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent",
+      "label": "Class",
+      "name": "AssetUploadDialogComponent",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#UploadSummary",
+      "label": "Interface",
+      "name": "UploadSummary",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#rows",
+      "label": "Signal",
+      "name": "rows",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#sortByType",
+      "label": "Signal",
+      "name": "sortByType",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#running",
+      "label": "Signal",
+      "name": "running",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#done",
+      "label": "Signal",
+      "name": "done",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#importModels",
+      "label": "Signal",
+      "name": "importModels",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#hasModels",
+      "label": "Computed",
+      "name": "hasModels",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#atRoot",
+      "label": "Computed",
+      "name": "atRoot",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#pending",
+      "label": "Computed",
+      "name": "pending",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#conflicts",
+      "label": "Computed",
+      "name": "conflicts",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#invalid",
+      "label": "Computed",
+      "name": "invalid",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#failed",
+      "label": "Computed",
+      "name": "failed",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#icon",
+      "label": "Property",
+      "name": "icon",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#label",
+      "label": "Property",
+      "name": "label",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#bytes",
+      "label": "Property",
+      "name": "bytes",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#typeOf",
+      "label": "Property",
+      "name": "typeOf",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#nameProblem",
+      "label": "Property",
+      "name": "nameProblem",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#add",
+      "label": "Method",
+      "name": "add",
+      "signature": "add(files: File[]): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#remove",
+      "label": "Method",
+      "name": "remove",
+      "signature": "remove(row: UploadRow): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#rename",
+      "label": "Method",
+      "name": "rename",
+      "signature": "rename(row: UploadRow, name: string): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#choose",
+      "label": "Method",
+      "name": "choose",
+      "signature": "choose(row: UploadRow, choice: ConflictChoice): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#chooseAll",
+      "label": "Method",
+      "name": "chooseAll",
+      "signature": "chooseAll(choice: ConflictChoice): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#destination",
+      "label": "Method",
+      "name": "destination",
+      "signature": "destination(row: UploadRow): string"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#conflict",
+      "label": "Method",
+      "name": "conflict",
+      "signature": "conflict(row: UploadRow): boolean"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#start",
+      "label": "Method",
+      "name": "start",
+      "signature": "start(): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#uploadOne",
+      "label": "Method",
+      "name": "uploadOne",
+      "signature": "uploadOne(row: UploadRow): Promise<string | null>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#patch",
+      "label": "Method",
+      "name": "patch",
+      "signature": "patch(row: UploadRow, changes: Partial<UploadRow>): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#setImportModels",
+      "label": "Method",
+      "name": "setImportModels",
+      "signature": "setImportModels(on: boolean): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#cancel",
+      "label": "Method",
+      "name": "cancel",
+      "signature": "cancel(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts",
+      "target": "/editor/components/asset-explorer/components/upload-dialog/omega-dropzone.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts",
+      "target": "/app/api/models/omega-api.models.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts",
+      "target": "/editor/components/asset-explorer/components/upload-dialog/asset-paths.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts",
+      "target": "/editor/components/asset-explorer/components/upload-dialog/assets-explorer.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts",
+      "target": "/editor/components/asset-explorer/components/upload-dialog/model-import.service.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http"
+    ],
+    "has_side_effects": true
+  }
+}

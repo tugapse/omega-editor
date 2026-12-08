@@ -1,0 +1,442 @@
+{
+  "source_path": "/editor/components/canvas/canvas.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/canvas/canvas.ts#EngineStats",
+      "label": "Type",
+      "name": "EngineStats",
+      "parent": "",
+      "signature": "export interface EngineStats { fps: number; frameTimeMs: number; updateTimeMs: number; renderTimeMs: number; editorTimeMs: number; gpuTimeMs: number | null; browserTimeMs: number; scene?: SceneStats; }",
+      "description": "Defines the structure for detailed performance statistics collected during each frame update. It aggregates metrics such as frame rate, time spent in update, render, and editor logic, along with GPU and browser overhead times.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas",
+      "label": "Class",
+      "name": "Canvas",
+      "parent": "",
+      "signature": "export class Canvas implements OnDestroy, AfterViewInit",
+      "description": "Component that hosts and manages the primary rendering surface (the `<canvas>` element). It initializes and drives the rendering loop for the underlying game engine, handling frame updates, rendering passes, and performance statistics collection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manages the WebGL context, interacts with the DOM via Renderer2, and runs a continuous animation frame loop.",
+      "calls": [
+        "EditorService.viewMode",
+        "EditorService.gameAspect",
+        "this.fitStage",
+        "this.editorService.onCanvasRequestResize",
+        "this.editorService.onCanvasRequestReset",
+        "this.initWebGL",
+        "this.ngZone.runOutsideAngular",
+        "fromEvent",
+        "this.setupWindowEvents",
+        "this.resizeCanvas",
+        "this.render",
+        "this.tickAngularAfterInput",
+        "this.trackBrowserOverhead",
+        "this.executeRenderPass",
+        "this.emitAndResetStats",
+        "this.loopNextFrame",
+        "this.editorService.gameEngine?.initialize",
+        "this.editorService.gameEngine?.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.onGlContextCreated",
+      "label": "Method",
+      "name": "Canvas.onGlContextCreated",
+      "parent": "Canvas",
+      "signature": "@Output() onGlContextCreated = new EventEmitter<WebGL2RenderingContext>();",
+      "description": "Emits an event when the WebGL2 rendering context has been successfully created on the canvas element.",
+      "params": {},
+      "returns": "EventEmitter<WebGL2RenderingContext>",
+      "raises": [],
+      "side_effects": "Emits an event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.stats",
+      "label": "Method",
+      "name": "Canvas.stats",
+      "parent": "Canvas",
+      "signature": "@Output() stats = new EventEmitter<EngineStats>();",
+      "description": "Emits an event on every frame update containing detailed EngineStats about FPS, rendering times, etc.",
+      "params": {},
+      "returns": "EventEmitter<EngineStats>",
+      "raises": [],
+      "side_effects": "Emits an event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.addCamera",
+      "label": "Method",
+      "name": "Canvas.addCamera",
+      "parent": "Canvas",
+      "signature": "@Output() addCamera = new EventEmitter<void>();",
+      "description": "Emits an event to signal the addition of a camera from the Game view's empty state.",
+      "params": {},
+      "returns": "EventEmitter<void>",
+      "raises": [],
+      "side_effects": "Emits an event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.viewMode",
+      "label": "Property",
+      "name": "Canvas.viewMode",
+      "parent": "Canvas",
+      "signature": "get viewMode() { return this.editorService.viewMode; }",
+      "description": "Returns the current view mode as managed by the EditorService.",
+      "params": {},
+      "returns": "the current view mode",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.viewMode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.gameCameraMissing",
+      "label": "Property",
+      "name": "Canvas.gameCameraMissing",
+      "parent": "Canvas",
+      "signature": "get gameCameraMissing() { return this.editorService.gameCameraMissing; }",
+      "description": "Returns a boolean indicating whether the game camera is missing, as determined by the EditorService.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.gameCameraMissing"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.constructor",
+      "label": "Constructor",
+      "name": "Canvas.constructor",
+      "parent": "Canvas",
+      "signature": "constructor(private editorService: EditorService, private editorSettings: EditorSettingsService, private ngZone: NgZone, private renderer: Renderer2, private frameStats: FrameStatsService, private cdr: ChangeDetectorRef)",
+      "description": "Initializes the Canvas component by injecting necessary services for state management, rendering, and change detection. It sets up subscriptions to service events to handle canvas resizing and reset requests.",
+      "params": {
+        "editorService": "Service managing core editor state.",
+        "editorSettings": "Service holding editor configuration settings.",
+        "ngZone": "Angular zone for managing change detection context.",
+        "renderer": "Angular Renderer2 for DOM manipulation.",
+        "frameStats": "Service responsible for collecting and reporting frame statistics.",
+        "cdr": "ChangeDetectorRef used to manually trigger change detection."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to EditorService events to trigger canvas resizing and WebGL initialization/disposal.",
+      "calls": [
+        "EditorService.onCanvasRequestResize",
+        "EditorService.onCanvasRequestReset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.ngAfterViewInit",
+      "label": "Method",
+      "name": "Canvas.ngAfterViewInit",
+      "parent": "Canvas",
+      "signature": "ngAfterViewInit(): void",
+      "description": "Performs initialization tasks after the component's view has been initialized. It initializes the WebGL context, sets up event listeners for mouse/keyboard input outside Angular's zone, sets up a ResizeObserver for the stage, and starts the main rendering loop via requestAnimationFrame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes WebGL, registers event listeners on the canvas and window, and starts the animation frame loop.",
+      "calls": [
+        "this.initWebGL",
+        "this.ngZone.runOutsideAngular",
+        "fromEvent",
+        "this.setupWindowEvents",
+        "new ResizeObserver",
+        "this.fitStage",
+        "requestAnimationFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.ngOnDestroy",
+      "label": "Method",
+      "name": "Canvas.ngOnDestroy",
+      "parent": "Canvas",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources when the component is destroyed. It disconnects the ResizeObserver, cancels the animation frame request, destroys the game engine, and completes the internal Subject used for managing subscriptions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Stops the rendering loop, destroys the game engine, and cleans up event listeners.",
+      "calls": [
+        "this.stageObserver?.disconnect",
+        "cancelAnimationFrame",
+        "this.editorService.gameEngine?.destroy",
+        "this.destroy$.next",
+        "this.destroy$.complete"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.shouldRender",
+      "label": "Method",
+      "name": "Canvas.shouldRender",
+      "parent": "Canvas",
+      "signature": "public shouldRender(): boolean",
+      "description": "Determines if the canvas should proceed with rendering for the current frame. It returns true only if both the game engine's tab is active and the window is focused.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.gameEngine?.isTabActive",
+        "EditorService.gameEngine?.isWindowFocused"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.render",
+      "label": "Method",
+      "name": "Canvas.render",
+      "parent": "Canvas",
+      "signature": "public render(timestamp: number): void",
+      "description": "Executes the main rendering loop logic for a given timestamp. It tracks browser overhead, calculates the time delta, checks if rendering is necessary, advances the simulation via the game engine, executes the render pass, and emits frame statistics if a full second has passed.",
+      "params": {
+        "timestamp": "The high-resolution timestamp provided by requestAnimationFrame."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates internal timing metrics, calls the game engine update/render methods, and emits frame stats.",
+      "calls": [
+        "this.trackBrowserOverhead",
+        "this.shouldRender",
+        "this.editorService.prepareFrame",
+        "this.editorService.gameEngine?.update",
+        "this.executeRenderPass",
+        "this.editorService.onUpdateFrame.next",
+        "this.tickAngularAfterInput",
+        "this.loopNextFrame",
+        "this.frameStats.push",
+        "this.emitAndResetStats"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.tickAngularAfterInput",
+      "label": "Method",
+      "name": "Canvas.tickAngularAfterInput",
+      "parent": "Canvas",
+      "signature": "private tickAngularAfterInput(): void",
+      "description": "Manages when Angular change detection runs after user input events. It checks if enough time has passed since the last input event and the last Angular tick before scheduling a change detection cycle within the Angular zone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers Angular change detection via ngZone.run().",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.trackBrowserOverhead",
+      "label": "Method",
+      "name": "Canvas.trackBrowserOverhead",
+      "parent": "Canvas",
+      "signature": "private trackBrowserOverhead(): void",
+      "description": "Tracks the overhead introduced by the browser's requestAnimationFrame mechanism. It accumulates the time difference between the current and the last frame's RAF end time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal counters for browser time and frame count.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.executeRenderPass",
+      "label": "Method",
+      "name": "Canvas.executeRenderPass",
+      "parent": "Canvas",
+      "signature": "private executeRenderPass(): { render: number; editor: number }",
+      "description": "Performs the actual rendering sequence: clearing the canvas, executing the game engine's render method if a camera is present, and emitting frame events. It measures the time taken for both the GPU rendering and the editor's frame event handling.",
+      "params": {},
+      "returns": "{ render: number; editor: number }",
+      "raises": [],
+      "side_effects": "Interacts with the WebGL context (gl), modifies canvas dimensions, and emits rendering events.",
+      "calls": [
+        "this.gpuTimer.poll",
+        "this.gpuTimer.begin",
+        "this.gpuTimer.end",
+        "this.editorSettings.settings.viewportClearColor",
+        "this.gl.clearColor",
+        "this.gl.clear",
+        "this.editorService.onBeforeRender.next",
+        "this.editorService.gameEngine?.render",
+        "this.editorService.onRenderFrame.next"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.emitAndResetStats",
+      "label": "Method",
+      "name": "Canvas.emitAndResetStats",
+      "parent": "Canvas",
+      "signature": "private emitAndResetStats(timestamp: number): void",
+      "description": "Calculates and emits aggregated frame statistics every second. It computes FPS, average frame/update/render times, and GPU/browser overhead, then resets all accumulated counters for the next reporting interval.",
+      "params": {
+        "timestamp": "The current timestamp used to determine the elapsed time for the reporting interval."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the stats event and updates the latest frame stats in the FrameStatsService.",
+      "calls": [
+        "this.ngZone.run",
+        "sceneStats",
+        "this.stats.emit",
+        "this.frameStats.latest.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.loopNextFrame",
+      "label": "Method",
+      "name": "Canvas.loopNextFrame",
+      "parent": "Canvas",
+      "signature": "private loopNextFrame(): void",
+      "description": "Schedules the next frame render using requestAnimationFrame. It also records the end time of the current frame's RAF cycle to track browser overhead.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Schedules the next call to this.render() via requestAnimationFrame and updates the last RAF end time.",
+      "calls": [
+        "cleanLastFrame",
+        "requestAnimationFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.setupWindowEvents",
+      "label": "Method",
+      "name": "Canvas.setupWindowEvents",
+      "parent": "Canvas",
+      "signature": "private setupWindowEvents(): void",
+      "description": "Sets up global and canvas-specific event listeners outside of Angular's change detection zone. It listens for window resize events (debounced) and prevents context menu events on the canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Registers listeners on the global window object and the canvas element.",
+      "calls": [
+        "fromEvent",
+        "debounceTime",
+        "takeUntil"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.initWebGL",
+      "label": "Method",
+      "name": "Canvas.initWebGL",
+      "parent": "Canvas",
+      "signature": "private async initWebGL(): Promise<void>",
+      "description": "Initializes the WebGL2 rendering context for the canvas element. If successful, it emits the context creation event and triggers a canvas resize; otherwise, it logs an error.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Obtains the WebGL2 context from the canvas element and emits an event upon success.",
+      "calls": [
+        "this.canvasElement.getContext",
+        "this.onGlContextCreated.emit",
+        "this.resizeCanvas"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.disposeWebGL",
+      "label": "Method",
+      "name": "Canvas.disposeWebGL",
+      "parent": "Canvas",
+      "signature": "private async disposeWebGL(): Promise<void>",
+      "description": "Cleans up the WebGL context by setting the canvas dimensions to zero using the Renderer2. It also emits an event signaling that the context has been disposed.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Modifies the canvas element's attributes and emits an event.",
+      "calls": [
+        "this.renderer.setAttribute",
+        "this.onGlContextCreated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.resizeCanvas",
+      "label": "Method",
+      "name": "Canvas.resizeCanvas",
+      "parent": "Canvas",
+      "signature": "private resizeCanvas(force = false): void",
+      "description": "Resizes the canvas element and updates its internal viewport settings based on the current client dimensions of the canvas element. If forced or dimensions have changed, it updates the viewport and notifies the GameView of the new aspect ratio.",
+      "params": {
+        "force": "Boolean flag to force a resize, ignoring current dimensions."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the canvas element's width and height attributes and updates the WebGL viewport.",
+      "calls": [
+        "this.renderer.setAttribute",
+        "this.gl?.viewport",
+        "CanvasViewport.rendererWidth",
+        "CanvasViewport.rendererHeight",
+        "this.updateCameraAspectRatio"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.updateCameraAspectRatio",
+      "label": "Method",
+      "name": "Canvas.updateCameraAspectRatio",
+      "parent": "Canvas",
+      "signature": "private updateCameraAspectRatio(displayWidth: number, displayHeight: number): void",
+      "description": "Updates the aspect ratio of the main camera in the Game view to match the current canvas display dimensions, ensuring the projection matrix is correctly recalculated.",
+      "params": {
+        "displayWidth": "The current width of the display area.",
+        "displayHeight": "The current height of the display area."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the aspect ratio property of Camera.mainCamera and calls its updateProjectionMatrix method.",
+      "calls": [
+        "Camera.mainCamera.aspectRatio",
+        "Camera.mainCamera.updateProjectionMatrix"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/canvas/canvas.ts#Canvas.fitStage",
+      "label": "Method",
+      "name": "Canvas.fitStage",
+      "parent": "Canvas",
+      "signature": "private fitStage(): void",
+      "description": "Calculates the appropriate size for the canvas within the stage element. If the view mode is 'game', it uses a fixed aspect ratio to determine the largest fitting box; otherwise, it defaults to filling the stage. It updates the internal canvas size and triggers a resize.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates canvasSize, triggers change detection, and calls resizeCanvas and requests a canvas resize from the EditorService.",
+      "calls": [
+        "this.viewMode",
+        "GAME_ASPECTS.find",
+        "fitAspect",
+        "this.cdr.detectChanges",
+        "this.resizeCanvas",
+        "this.editorService.requestCanvasResize"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

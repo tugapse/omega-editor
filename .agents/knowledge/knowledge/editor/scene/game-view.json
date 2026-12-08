@@ -1,0 +1,75 @@
+{
+  "component": {
+    "name": "game-view",
+    "source_path": "/editor/scene/game-view.ts",
+    "doc_path": "/editor/scene/game-view.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module manages the visual presentation modes within the editor, distinguishing between the editor's tool viewport and the in-game camera view. It provides utility functions for camera selection, such as determining the active camera based on runtime state. Furthermore, it handles aspect ratio calculations and persistence, allowing users to save and load preferred display ratios via local storage."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/game-view.ts#ViewMode",
+      "label": "Type",
+      "name": "ViewMode",
+      "signature": "type ViewMode = 'scene' | 'game';"
+    },
+    {
+      "id": "/editor/scene/game-view.ts#gameViewCamera",
+      "label": "Function",
+      "name": "gameViewCamera",
+      "signature": "gameViewCamera(objects: readonly SceneEntity[], current: Camera | null | undefined, editorCamera: Camera, running: boolean): Camera | null"
+    },
+    {
+      "id": "/editor/scene/game-view.ts#makeMainCamera",
+      "label": "Function",
+      "name": "makeMainCamera",
+      "signature": "makeMainCamera(objects: readonly SceneEntity[], camera: Camera): void"
+    },
+    {
+      "id": "/editor/scene/game-view.ts#GAME_ASPECTS",
+      "label": "Constant",
+      "name": "GAME_ASPECTS",
+      "signature": "const GAME_ASPECTS = [...]"
+    },
+    {
+      "id": "/editor/scene/game-view.ts#GameAspectId",
+      "label": "Type",
+      "name": "GameAspectId",
+      "signature": "type GameAspectId = (typeof GAME_ASPECTS)[number]['id']"
+    },
+    {
+      "id": "/editor/scene/game-view.ts#fitAspect",
+      "label": "Function",
+      "name": "fitAspect",
+      "signature": "fitAspect(width: number, height: number, ratio: number): { width: number; height: number }"
+    },
+    {
+      "id": "/editor/scene/game-view.ts#readGameAspect",
+      "label": "Function",
+      "name": "readGameAspect",
+      "signature": "readGameAspect(): GameAspectId"
+    },
+    {
+      "id": "/editor/scene/game-view.ts#storeGameAspect",
+      "label": "Function",
+      "name": "storeGameAspect",
+      "signature": "storeGameAspect(id: GameAspectId): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/game-view.ts",
+      "target": "/editor/scene/game-view.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

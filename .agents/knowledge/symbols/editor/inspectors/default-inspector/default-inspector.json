@@ -1,0 +1,173 @@
+{
+  "source_path": "/editor/inspectors/default-inspector/default-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/default-inspector/default-inspector.ts#LABELS",
+      "label": "Constant",
+      "name": "LABELS",
+      "parent": "",
+      "signature": "const LABELS: Record<string, string> = { isMain: 'Main Camera' };",
+      "description": "A constant map used to provide human-readable labels for specific property keys that do not read well when used as keys alone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/default-inspector/default-inspector.ts#DefaultInspector",
+      "label": "Class",
+      "name": "DefaultInspector",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-default-inspector', imports: [ TextInputInspector, BooleanInspector, ColorInspector, VectorInspector, EnumInspector, NumberRangeInspector ], templateUrl: './default-inspector.html', changeDetection: ChangeDetectionStrategy.Eager, styleUrl: './default-inspector.scss' }) export class DefaultInspector {",
+      "description": "Manages the display and modification of a single target property within the editor interface. It dynamically renders the appropriate input component based on the property's data type, coordinating updates via its change output.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the ITargetObject passed via the item input and emits events via the change output.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/default-inspector/default-inspector.ts#DefaultInspector.label",
+      "label": "Property",
+      "name": "DefaultInspector.label",
+      "parent": "DefaultInspector",
+      "signature": "get label(): string { return LABELS[this.item.key] ?? this.item.key.capitalize(); }",
+      "description": "Returns a human-readable label for the property. It first checks the LABELS map; otherwise, it defaults to the property's key after capitalizing it.",
+      "params": {},
+      "returns": "the property's label string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/default-inspector/default-inspector.ts#DefaultInspector.change",
+      "label": "Property",
+      "name": "DefaultInspector.change",
+      "parent": "DefaultInspector",
+      "signature": "@Output() change = new EventEmitter< string | number | boolean | NumberRange | Color >();",
+      "description": "Emits the new value of the property after it has been modified by the user interface.",
+      "params": {},
+      "returns": "the new property value (string, number, boolean, NumberRange, or Color)",
+      "raises": [],
+      "side_effects": "Emits an event to notify external listeners of a value change.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/default-inspector/default-inspector.ts#DefaultInspector.onValueChanged",
+      "label": "Method",
+      "name": "DefaultInspector.onValueChanged",
+      "parent": "DefaultInspector",
+      "signature": "onValueChanged(property: ITargetObject, value: string | number | boolean | NumberRange): void",
+      "description": "Handles changes for string, number, or boolean properties. It updates the underlying target object's value and emits the change event.",
+      "params": {
+        "property": "The target object whose property is being modified",
+        "value": "The new value received from the input component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the ITargetObject and emits the change event.",
+      "calls": [
+        "_onPropertyChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/default-inspector/default-inspector.ts#DefaultInspector.onVectorChanged",
+      "label": "Method",
+      "name": "DefaultInspector.onVectorChanged",
+      "parent": "DefaultInspector",
+      "signature": "onVectorChanged(property: ITargetObject, value: Vector4 | Vector3 | Vector2): void",
+      "description": "Handles changes for vector properties (Vector2, Vector3, Vector4). It updates the underlying target object's value and emits the change event.",
+      "params": {
+        "property": "The target object whose property is being modified",
+        "value": "The new vector value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the ITargetObject and emits the change event.",
+      "calls": [
+        "_onPropertyChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/default-inspector/default-inspector.ts#DefaultInspector.onColorChanged",
+      "label": "Method",
+      "name": "DefaultInspector.onColorChanged",
+      "parent": "DefaultInspector",
+      "signature": "onColorChanged(property: ITargetObject, value: Color): void",
+      "description": "Handles changes for color properties. It updates the underlying target object's value and emits the change event.",
+      "params": {
+        "property": "The target object whose property is being modified",
+        "value": "The new color value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the ITargetObject and emits the change event.",
+      "calls": [
+        "_onPropertyChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/default-inspector/default-inspector.ts#DefaultInspector.onEnumChange",
+      "label": "Method",
+      "name": "DefaultInspector.onEnumChange",
+      "parent": "DefaultInspector",
+      "signature": "protected onEnumChange(key: string, menuItem: DropdownItem): void",
+      "description": "Handles selection changes for enum properties. It updates the target object's value using the selected menu item's value and emits the change event.",
+      "params": {
+        "key": "The property key being changed",
+        "menuItem": "The selected dropdown item"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the ITargetObject and emits the change event.",
+      "calls": [
+        "_onPropertyChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/default-inspector/default-inspector.ts#DefaultInspector.onRangeChange",
+      "label": "Method",
+      "name": "DefaultInspector.onRangeChange",
+      "parent": "DefaultInspector",
+      "signature": "protected onRangeChange(item: ITargetProperty, $event: NumberRange): void",
+      "description": "Handles changes for number range properties. It updates the target property's value using the new range value and emits the change event.",
+      "params": {
+        "item": "The property definition being modified",
+        "$event": "The new value from the number range input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the ITargetProperty and emits the change event.",
+      "calls": [
+        "_onPropertyChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/default-inspector/default-inspector.ts#DefaultInspector._onPropertyChanged",
+      "label": "Method",
+      "name": "DefaultInspector._onPropertyChanged",
+      "parent": "DefaultInspector",
+      "signature": "private _onPropertyChanged(propertyKey: string, value: any): void",
+      "description": "Abstracts the process of updating the target object's value and emitting the change event. It explicitly ignores any incoming events that are instances of the Event class.",
+      "params": {
+        "propertyKey": "The key of the property to update",
+        "value": "The new value to assign to the property"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the ITargetProperty by setting its value and emits a change event.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

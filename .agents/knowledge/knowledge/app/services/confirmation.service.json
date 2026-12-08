@@ -1,0 +1,69 @@
+{
+  "component": {
+    "name": "ConfirmationService",
+    "source_path": "/app/services/confirmation.service.ts",
+    "doc_path": "/app/services/confirmation.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the lifecycle of user confirmation dialogues within the application, acting as a centralized state manager. It exposes an observable stream for the current request details and provides methods to initiate a prompt and subsequently report the user's boolean decision. It relies on RxJS Subjects to handle asynchronous state changes, ensuring only one active confirmation stream is processed at a time."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/services/confirmation.service.ts#ConfirmationRequest",
+      "label": "Type",
+      "name": "ConfirmationRequest",
+      "signature": "interface ConfirmationRequest { title: string; message: string; confirmText?: string; cancelText?: string; }"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#ConfirmationService",
+      "label": "Class",
+      "name": "ConfirmationService",
+      "signature": "class ConfirmationService"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#confirmationRequestSubject",
+      "label": "Variable",
+      "name": "confirmationRequestSubject",
+      "signature": "private confirmationRequestSubject = new Subject<ConfirmationRequest>()"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#currentResultSubject",
+      "label": "Variable",
+      "name": "currentResultSubject",
+      "signature": "private currentResultSubject: Subject<boolean> | null = null"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#confirmationRequest$",
+      "label": "Variable",
+      "name": "confirmationRequest$",
+      "signature": "public confirmationRequest$ = this.confirmationRequestSubject.asObservable()"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#confirm",
+      "label": "Method",
+      "name": "confirm",
+      "signature": "public confirm(request: ConfirmationRequest): Observable<boolean>"
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#respond",
+      "label": "Method",
+      "name": "respond",
+      "signature": "public respond(result: boolean): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/services/confirmation.service.ts",
+      "target": "/app/services/confirmation.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": false
+  }
+}

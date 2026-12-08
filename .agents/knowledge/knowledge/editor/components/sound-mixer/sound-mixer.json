@@ -1,0 +1,173 @@
+{
+  "component": {
+    "name": "SoundMixerComponent",
+    "source_path": "/editor/components/sound-mixer/sound-mixer.ts",
+    "doc_path": "/editor/components/sound-mixer/sound-mixer.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "SoundMixerComponent serves as the primary controller and UI orchestrator for the application's sound design and sequencing environment. It manages the visual timeline, allowing users to create, edit, and manipulate musical notes via drag-and-drop interactions. It orchestrates audio playback through the injected SoundMixerPlaybackService and aggregates specialized views like PresetListComponent and OscilloscopeComponent to provide a comprehensive audio editing workflow."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#SoundMixerComponent",
+      "label": "Class",
+      "name": "SoundMixerComponent",
+      "signature": "class SoundMixerComponent implements AfterViewInit, OnDestroy"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#pixelsPerSecond",
+      "label": "Variable",
+      "name": "pixelsPerSecond",
+      "signature": "readonly pixelsPerSecond = signal(150);"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#trackHeight",
+      "label": "Variable",
+      "name": "trackHeight",
+      "signature": "readonly trackHeight = 72;"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#rulerHeight",
+      "label": "Variable",
+      "name": "rulerHeight",
+      "signature": "readonly rulerHeight = 32;"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#trackHeaderWidth",
+      "label": "Variable",
+      "name": "trackHeaderWidth",
+      "signature": "readonly trackHeaderWidth = 96;"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#numTracks",
+      "label": "Variable",
+      "name": "numTracks",
+      "signature": "readonly numTracks = 5;"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#snapResolution",
+      "label": "Variable",
+      "name": "snapResolution",
+      "signature": "readonly snapResolution = 0.1;"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#tracks",
+      "label": "Variable",
+      "name": "tracks",
+      "signature": "tracks = Array.from({ length: this.numTracks }, (_, i) => ({ id: i }));"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#trackFrequencies",
+      "label": "Variable",
+      "name": "trackFrequencies",
+      "signature": "readonly trackFrequencies = [880.00, 440.00, 220.00, 110.00, 55.00];"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#presetColors",
+      "label": "Variable",
+      "name": "presetColors",
+      "signature": "readonly presetColors = ['bg-rose-500 border-rose-400', ...];"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#presets",
+      "label": "Variable",
+      "name": "presets",
+      "signature": "presets = signal<SynthPreset[]>([...]);"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#isDesignerOpen",
+      "label": "Variable",
+      "name": "isDesignerOpen",
+      "signature": "isDesignerOpen = signal(false);"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#editingPresetId",
+      "label": "Variable",
+      "name": "editingPresetId",
+      "signature": "editingPresetId = signal<string | null>(null);"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#editingTimelineNoteId",
+      "label": "Variable",
+      "name": "editingTimelineNoteId",
+      "signature": "editingTimelineNoteId = signal<string | null>(null);"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#designerDraft",
+      "label": "Variable",
+      "name": "designerDraft",
+      "signature": "designerDraft = signal<SynthPreset>(this.getDefaultPreset());"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#dragIndicator",
+      "label": "Variable",
+      "name": "dragIndicator",
+      "signature": "readonly dragIndicator = signal<{ left: number; top: number; width: number } | null>(null);"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#designerTitle",
+      "label": "Variable",
+      "name": "designerTitle",
+      "signature": "designerTitle = computed(() => {...});"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#dragPayload",
+      "label": "Variable",
+      "name": "dragPayload",
+      "signature": "private dragPayload: { type: 'new' | 'existing', data: any } | null = null;"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#dragOffsetX",
+      "label": "Variable",
+      "name": "dragOffsetX",
+      "signature": "private dragOffsetX = 0;"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#timelineWidth",
+      "label": "Variable",
+      "name": "timelineWidth",
+      "signature": "timelineWidth = computed(() => {...});"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.ts#rulerTicks",
+      "label": "Variable",
+      "name": "rulerTicks",
+      "signature": "rulerTicks = computed(() => {...});"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/sound-mixer/sound-mixer.ts",
+      "target": "/editor/components/sound-mixer/preset-list/preset-list.component.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/sound-mixer/sound-mixer.ts",
+      "target": "/editor/components/sound-mixer/oscilloscope/oscilloscope.component.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/sound-mixer/sound-mixer.ts",
+      "target": "/editor/components/sound-mixer/sound-designer/sound-designer.component.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/sound-mixer/sound-mixer.ts",
+      "target": "/app/components/icon/icon.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/sound-mixer/sound-mixer.ts",
+      "target": "/editor/components/sound-mixer/sound-mixer.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "source_path": "/app/api/services/health.service.ts",
+  "symbols": [
+    {
+      "id": "/app/api/services/health.service.ts#HealthService",
+      "label": "Class",
+      "name": "HealthService",
+      "parent": "",
+      "signature": "export class HealthService {",
+      "description": "Service that provides a standardized interface to check the operational status of the backend system. It encapsulates the HTTP request logic needed to query the system's health endpoint using the injected HttpClient.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/health.service.ts#HealthService.checkHealth",
+      "label": "Method",
+      "name": "HealthService.checkHealth",
+      "parent": "HealthService",
+      "signature": "checkHealth(): Observable<HealthStatusResponse>",
+      "description": "Executes a GET request to the /health endpoint of the configured API URL. It constructs the full URL by concatenating the base API_URL with '/health' and returns an Observable containing the HealthStatusResponse upon success.",
+      "params": {},
+      "returns": "an Observable containing the HealthStatusResponse",
+      "raises": [],
+      "side_effects": "makes an HTTP GET request to the configured API endpoint",
+      "calls": [
+        "HttpClient.get"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

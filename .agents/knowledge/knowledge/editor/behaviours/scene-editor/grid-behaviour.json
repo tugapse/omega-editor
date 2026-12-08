@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "EditorGridBehaviour",
+    "source_path": "/editor/behaviours/scene-editor/grid-behaviour.ts",
+    "doc_path": "/editor/behaviours/scene-editor/grid-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "EditorGridBehaviour is a specialized RendererBehaviour responsible for overlaying a visual grid onto the scene editor viewport. It manages the initialization of shaders and meshes to render intersecting horizontal and vertical lines. Its primary role is providing a persistent, non-interactive spatial reference framework, executing its drawing logic specifically in the POST_SCENE rendering layer."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#EditorGridBehaviour",
+      "label": "Class",
+      "name": "EditorGridBehaviour",
+      "signature": "constructor(gl: WebGL2RenderingContext)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#createMesh",
+      "label": "Method",
+      "name": "createMesh",
+      "signature": "protected createMesh()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#createGridVertices",
+      "label": "Method",
+      "name": "createGridVertices",
+      "signature": "protected createGridVertices()"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#draw",
+      "label": "Method",
+      "name": "draw",
+      "signature": "override draw(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#drawVerticalLines",
+      "label": "Method",
+      "name": "drawVerticalLines",
+      "signature": "protected drawVerticalLines(count: number = 10)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/grid-behaviour.ts#drawHorizontalLines",
+      "label": "Method",
+      "name": "drawHorizontalLines",
+      "signature": "protected drawHorizontalLines(count: number = 10)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/grid-behaviour.ts",
+      "target": "/editor/behaviours/scene-editor/grid-behaviour.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

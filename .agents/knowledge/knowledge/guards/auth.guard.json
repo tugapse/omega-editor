@@ -1,0 +1,51 @@
+{
+  "component": {
+    "name": "authGuard",
+    "source_path": "/guards/auth.guard.ts",
+    "doc_path": "/guards/auth.guard.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the `authGuard`, a route guard function implementing the `CanActivateFn` interface for Angular routing. Its core responsibility is to enforce authentication by injecting and utilizing the `AuthService` to check the user's logged-in status. If authentication is successful, it permits navigation by returning true; otherwise, it triggers a redirection to the '/login' route using the injected `Router` service."
+  },
+  "graph_nodes": [
+    {
+      "id": "/guards/auth.guard.ts#authGuard",
+      "label": "Function",
+      "name": "authGuard",
+      "signature": "authGuard(route, state): boolean | UrlTree"
+    },
+    {
+      "id": "/guards/auth.guard.ts#authService",
+      "label": "Variable",
+      "name": "authService",
+      "signature": "inject(AuthService)"
+    },
+    {
+      "id": "/guards/auth.guard.ts#router",
+      "label": "Variable",
+      "name": "router",
+      "signature": "inject(Router)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/guards/auth.guard.ts",
+      "target": "/app/api/services/auth.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/guards/auth.guard.ts",
+      "target": "/guards/auth.guard.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router"
+    ],
+    "has_side_effects": true
+  }
+}

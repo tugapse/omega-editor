@@ -1,0 +1,191 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+  "symbols": [
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#EntityPicker",
+      "label": "Class",
+      "name": "EntityPicker",
+      "parent": "",
+      "signature": "export class EntityPicker extends RendererBehaviour {",
+      "description": "Service that manages the entity picking process by rendering the entire scene to a texture and then reading back the pixel data at the mouse coordinates. It integrates selection logic into the rendering pipeline, relying on AsyncPixelReader for non-blocking pixel retrieval.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state like selectedEntityId and press; listens to global mousedown events.",
+      "calls": [
+        "AsyncPixelReader.new",
+        "RendererBehaviour.initialize",
+        "RendererBehaviour.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#EntityPicker.constructor",
+      "label": "Constructor",
+      "name": "EntityPicker.constructor",
+      "parent": "EntityPicker",
+      "signature": "constructor(gl: WebGL2RenderingContext, private sceneTreeService: SceneTreeService):",
+      "description": "Initializes the EntityPicker by setting up the rendering texture and shader. It subscribes to the scene tree service's entity selection events and attaches a mousedown listener to the canvas.",
+      "params": {
+        "gl": "WebGL2RenderingContext",
+        "sceneTreeService": "SceneTreeService"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates a Texture object; subscribes to sceneTreeService.onEntitySelected; attaches mousedown listener.",
+      "calls": [
+        "Texture.create",
+        "Shader.new",
+        "Shader.initialize",
+        "SceneTreeService.onEntitySelected.subscribe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#EntityPicker.destroy",
+      "label": "Method",
+      "name": "EntityPicker.destroy",
+      "parent": "EntityPicker",
+      "signature": "override destroy(): void",
+      "description": "Cleans up resources associated with the picker, unsubscribing from selection events and removing the mousedown event listener.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Unsubscribes from RxJS stream; removes event listener; destroys AsyncPixelReader.",
+      "calls": [
+        "AsyncPixelReader.destroy",
+        "RendererBehaviour.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#EntityPicker.draw",
+      "label": "Method",
+      "name": "EntityPicker.draw",
+      "parent": "EntityPicker",
+      "signature": "override draw(): void",
+      "description": "Executes the main drawing logic for the picker. It first polls the pixel reader for a selection index. If a press event is active, it checks for icon hits or triggers the rendering pass to determine selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads from AsyncPixelReader; potentially mutates press state; calls renderAndGetSelected.",
+      "calls": [
+        "AsyncPixelReader.poll",
+        "EntityPicker.applyPick",
+        "EntityPicker.renderAndGetSelected"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#EntityPicker.applyPick",
+      "label": "Method",
+      "name": "EntityPicker.applyPick",
+      "parent": "EntityPicker",
+      "signature": "private applyPick(id: number): void",
+      "description": "Decodes the entity index received from the pixel reader. It determines the selected entity, handles cases where gizmos claim the click, and emits the selection change via the scene tree service.",
+      "params": {
+        "id": "The entity index + 1 under the mouse (0 for none)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates selectedEntityId; emits selection event via sceneTreeService.",
+      "calls": [
+        "SceneTreeService.onEntitySelected.emit",
+        "prefabInstanceRoot"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#EntityPicker.canSelectEntity",
+      "label": "Method",
+      "name": "EntityPicker.canSelectEntity",
+      "parent": "EntityPicker",
+      "signature": "private canSelectEntity(): boolean",
+      "description": "Checks if the current conditions allow for entity selection. Selection is permitted unless control key is required and not pressed, or if the sceneTreeService is unavailable.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Keybord.keyDown"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#EntityPicker.renderAndGetSelected",
+      "label": "Method",
+      "name": "EntityPicker.renderAndGetSelected",
+      "parent": "EntityPicker",
+      "signature": "public renderAndGetSelected(x = Mouse.mousePosition.x, y = Mouse.mousePosition.y): boolean",
+      "description": "Initiates the picking pass by rendering the scene to the internal texture and requesting the pixel data at the specified coordinates. It sets up necessary OpenGL states like depth testing and disables blending.",
+      "params": {
+        "x": "X coordinate in canvas pixels (defaults to Mouse.mousePosition.x)",
+        "y": "Y coordinate in canvas pixels (defaults to Mouse.mousePosition.y)"
+      },
+      "returns": "true if the pass was successfully initiated, false otherwise",
+      "raises": [],
+      "side_effects": "Writes to GPU texture memory; modifies internal state (pickedFrom); requests pixel data via AsyncPixelReader.",
+      "calls": [
+        "AsyncPixelReader.new",
+        "RendererBehaviour.initialize",
+        "RendererBehaviour.startPass",
+        "RendererBehaviour.endPass",
+        "this.shader.use",
+        "this.shader.setFloat",
+        "this.setMatrices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#EntityPicker.refreshTexture",
+      "label": "Method",
+      "name": "EntityPicker.refreshTexture",
+      "parent": "EntityPicker",
+      "signature": "private refreshTexture(): void",
+      "description": "Checks if the internal rendering texture dimensions match the current canvas viewport dimensions. If they differ, it destroys the old texture and creates a new one matching the current viewport size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Destroys and creates a Texture object.",
+      "calls": [
+        "Texture.create",
+        "Texture.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#EntityPicker.setMatrices",
+      "label": "Method",
+      "name": "EntityPicker.setMatrices",
+      "parent": "EntityPicker",
+      "signature": "setMatrices(transform: Transform): void",
+      "description": "Sets the model and world matrices on the shader uniforms using the provided transform object. It ensures the world matrix matches the vertex shader's expectation.",
+      "params": {
+        "transform": "Transform object containing modelMatrix"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the shader's uniform state.",
+      "calls": [
+        "this.shader.setMat4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#onMouseDown",
+      "label": "Method",
+      "name": "EntityPicker.onMouseDown",
+      "parent": "EntityPicker",
+      "signature": "private readonly onMouseDown = (e: MouseEvent): void => {",
+      "description": "Captures the mouse down event. It checks if the left button (button 0) was pressed, and if so, records the click coordinates and the current time into the internal 'press' state.",
+      "params": {
+        "e": "MouseEvent"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'press' state.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

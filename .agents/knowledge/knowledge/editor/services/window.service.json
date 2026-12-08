@@ -1,0 +1,75 @@
+{
+  "component": {
+    "name": "WindowService",
+    "source_path": "/editor/services/window.service.ts",
+    "doc_path": "/editor/services/window.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "WindowService is a centralized state management service responsible for controlling the lifecycle, visibility, and focus hierarchy of application windows. It utilizes RxJS BehaviorSubjects to expose streams of all active window configurations and the ID of the currently focused window. Key methods allow for opening new windows, focusing existing ones by updating their zIndex, and closing windows based on component identifiers."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/window.service.ts#WindowService",
+      "label": "Class",
+      "name": "WindowService",
+      "signature": "class WindowService"
+    },
+    {
+      "id": "/editor/services/window.service.ts#windows$",
+      "label": "Variable",
+      "name": "windows$",
+      "signature": "public windows$ = this.windowsSubject.asObservable()"
+    },
+    {
+      "id": "/editor/services/window.service.ts#activeWindowId$",
+      "label": "Variable",
+      "name": "activeWindowId$",
+      "signature": "public activeWindowId$ = this.activeWindowIdSubject.asObservable()"
+    },
+    {
+      "id": "/editor/services/window.service.ts#open",
+      "label": "Function",
+      "name": "open",
+      "signature": "open(config: Omit<WindowConfig, 'id' | 'zIndex'>)"
+    },
+    {
+      "id": "/editor/services/window.service.ts#openOnce",
+      "label": "Function",
+      "name": "openOnce",
+      "signature": "openOnce(config: Omit<WindowConfig, 'id' | 'zIndex'>)"
+    },
+    {
+      "id": "/editor/services/window.service.ts#closeByComponent",
+      "label": "Function",
+      "name": "closeByComponent",
+      "signature": "closeByComponent(component: unknown)"
+    },
+    {
+      "id": "/editor/services/window.service.ts#focus",
+      "label": "Function",
+      "name": "focus",
+      "signature": "focus(id: string)"
+    },
+    {
+      "id": "/editor/services/window.service.ts#close",
+      "label": "Function",
+      "name": "close",
+      "signature": "close(id: string)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/window.service.ts",
+      "target": "/editor/interfaces/window.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": false
+  }
+}

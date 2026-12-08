@@ -1,0 +1,51 @@
+{
+  "component": {
+    "name": "BooleanInspector",
+    "source_path": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts",
+    "doc_path": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "BooleanInspector is a presentation component designed to render and manage a boolean state within an inspector panel. It encapsulates the logic for a simple on/off switch, accepting the current state and a descriptive label via inputs. Its primary role is to emit a change event when the user interacts with the underlying toggle mechanism, integrating state changes into the application's broader flow."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#BooleanInspector",
+      "label": "Class",
+      "name": "BooleanInspector",
+      "signature": "export class BooleanInspector {"
+    },
+    {
+      "id": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#active",
+      "label": "Input",
+      "name": "active",
+      "signature": "@Input() active: boolean = false;"
+    },
+    {
+      "id": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#label",
+      "label": "Input",
+      "name": "label",
+      "signature": "@Input() label: string = \"\";"
+    },
+    {
+      "id": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#change",
+      "label": "Output",
+      "name": "change",
+      "signature": "@Output() change: EventEmitter<boolean> = new EventEmitter();"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts",
+      "target": "/app/components/toggle/toggle.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

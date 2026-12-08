@@ -1,0 +1,93 @@
+{
+  "component": {
+    "name": "TerrainDialogService",
+    "source_path": "/editor/services/terrain-dialog.service.ts",
+    "doc_path": "/editor/services/terrain-dialog.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the state and asynchronous interaction flow for terrain creation and heightmap conversion dialogs within the application. It utilizes Angular Signals to track the state of open prompts, such as 'New terrain' or heightmap requests. It provides methods to initiate these prompts and handle the resolution of user input via Promises, acting as a centralized state manager for user configuration data."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/services/terrain-dialog.service.ts#HeightmapRequest",
+      "label": "Interface",
+      "name": "HeightmapRequest",
+      "signature": "interface HeightmapRequest { loaded: LoadedHeightmap; options: HeightmapTerrainOptions }"
+    },
+    {
+      "id": "/editor/services/terrain-dialog.service.ts#TerrainDialogService",
+      "label": "Class",
+      "name": "TerrainDialogService",
+      "signature": "class TerrainDialogService"
+    },
+    {
+      "id": "/editor/services/terrain-dialog.service.ts#request",
+      "label": "Signal",
+      "name": "request",
+      "signature": "readonly request = signal<NewTerrainOptions | null>(null)"
+    },
+    {
+      "id": "/editor/services/terrain-dialog.service.ts#heightmapRequest",
+      "label": "Signal",
+      "name": "heightmapRequest",
+      "signature": "readonly heightmapRequest = signal<HeightmapRequest | null>(null)"
+    },
+    {
+      "id": "/editor/services/terrain-dialog.service.ts#last",
+      "label": "Variable",
+      "name": "last",
+      "signature": "private last: NewTerrainOptions = { ...NEW_TERRAIN_DEFAULT }"
+    },
+    {
+      "id": "/editor/services/terrain-dialog.service.ts#resolve",
+      "label": "Variable",
+      "name": "resolve",
+      "signature": "private resolve: ((o: NewTerrainOptions | null) => void) | null = null"
+    },
+    {
+      "id": "/editor/services/terrain-dialog.service.ts#resolveHeightmap",
+      "label": "Variable",
+      "name": "resolveHeightmap",
+      "signature": "private resolveHeightmap: ((r: HeightmapRequest | null) => void) | null = null"
+    },
+    {
+      "id": "/editor/services/terrain-dialog.service.ts#ask",
+      "label": "Function",
+      "name": "ask",
+      "signature": "ask(): Promise<NewTerrainOptions | null>"
+    },
+    {
+      "id": "/editor/services/terrain-dialog.service.ts#respond",
+      "label": "Method",
+      "name": "respond",
+      "signature": "respond(options: NewTerrainOptions | null): void"
+    },
+    {
+      "id": "/editor/services/terrain-dialog.service.ts#askHeightmap",
+      "label": "Function",
+      "name": "askHeightmap",
+      "signature": "askHeightmap(loaded: LoadedHeightmap): Promise<HeightmapRequest | null>"
+    },
+    {
+      "id": "/editor/services/terrain-dialog.service.ts#respondHeightmap",
+      "label": "Method",
+      "name": "respondHeightmap",
+      "signature": "respondHeightmap(answer: HeightmapRequest | null): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/services/terrain-dialog.service.ts",
+      "target": "/editor/scene/terrain-factory.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "source_path": "/editor/components/theme-selector/theme-selector.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/theme-selector/theme-selector.ts#ThemeSelector",
+      "label": "Class",
+      "name": "ThemeSelector",
+      "parent": "",
+      "signature": "export class ThemeSelector {",
+      "description": "Component responsible for providing a UI mechanism to select and apply visual themes to the application. It manages a predefined list of available themes and applies the selected theme class to the global document body.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the global document.body class list and reads/writes to localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/theme-selector/theme-selector.ts#ThemeSelector.setTheme",
+      "label": "Method",
+      "name": "ThemeSelector.setTheme",
+      "parent": "ThemeSelector",
+      "signature": "setTheme(newThemeClass: string): void",
+      "description": "Applies the provided CSS class name to the document body, thereby changing the application's visual theme.",
+      "params": {
+        "newThemeClass": "The CSS class name to apply as the new theme."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the global document.body element's className property.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/theme-selector/theme-selector.ts#ThemeSelector.onItemSetected",
+      "label": "Method",
+      "name": "ThemeSelector.onItemSetected",
+      "parent": "ThemeSelector",
+      "signature": "onItemSetected($event: DropdownItem): void",
+      "description": "Handles the event when a dropdown item is selected. It applies the corresponding theme class, updates the internal state, and persists the selection in local storage.",
+      "params": {
+        "$event": "The selected dropdown item object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the global document.body class list and writes to localStorage.",
+      "calls": [
+        "ThemeSelector.setTheme"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/theme-selector/theme-selector.ts#ThemeSelector.constructor",
+      "label": "Constructor",
+      "name": "ThemeSelector.constructor",
+      "parent": "ThemeSelector",
+      "signature": "constructor(@Inject(DOCUMENT) private document: Document)",
+      "description": "Initializes the component by mapping internal theme data into DropdownItem structures. It attempts to load a saved theme from localStorage, defaults to the first theme if none is found, and applies the initial theme to the document body.",
+      "params": {
+        "document": "The global Document object injected via @Inject(DOCUMENT)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads from localStorage to determine the initial theme and mutates the global document.body class list.",
+      "calls": [],
+      "docstring_drift": "The documentation implies the constructor handles initialization, but the code uses the non-null assertion operator (!) when finding the saved theme, which could lead to a runtime crash if localStorage returns an unexpected value."
+    }
+  ]
+}

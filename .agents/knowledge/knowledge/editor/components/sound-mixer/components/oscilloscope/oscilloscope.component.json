@@ -1,0 +1,75 @@
+{
+  "component": {
+    "name": "OscilloscopeComponent",
+    "source_path": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts",
+    "doc_path": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component visualizes audio data in real-time using an HTML Canvas element to render an oscilloscope trace. It subscribes to an AudioService to obtain an AnalyserNode, initiating a continuous drawing loop via requestAnimationFrame. Its primary role is presentation, consuming time-domain waveform data to display the audio signal's amplitude over time within the sound mixer interface."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent",
+      "label": "Class",
+      "name": "OscilloscopeComponent",
+      "signature": "class OscilloscopeComponent implements AfterViewInit, OnDestroy"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#resizeCanvas",
+      "label": "Method",
+      "name": "resizeCanvas",
+      "signature": "private resizeCanvas()"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#initAnalyser",
+      "label": "Method",
+      "name": "initAnalyser",
+      "signature": "private initAnalyser()"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#start",
+      "label": "Method",
+      "name": "start",
+      "signature": "private start()"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#canvasRef",
+      "label": "Variable",
+      "name": "canvasRef",
+      "signature": "private canvasRef!: ElementRef<HTMLCanvasElement>"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#audioService",
+      "label": "Variable",
+      "name": "audioService",
+      "signature": "private audioService = inject(AudioService);"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#animationId",
+      "label": "Variable",
+      "name": "animationId",
+      "signature": "private animationId: number | null = null;"
+    },
+    {
+      "id": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts#analyser",
+      "label": "Variable",
+      "name": "analyser",
+      "signature": "private analyser: AnalyserNode | null = null;"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/sound-mixer/components/oscilloscope/oscilloscope.component.ts",
+      "target": "/editor/services/audio.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

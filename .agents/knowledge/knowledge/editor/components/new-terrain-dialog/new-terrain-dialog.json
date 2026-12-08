@@ -1,0 +1,146 @@
+{
+  "component": {
+    "name": "NewTerrainDialog",
+    "source_path": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts",
+    "doc_path": "/editor/components/new-terrain-dialog/new-terrain-dialog.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the NewTerrainDialog class, serving as the presentation layer for configuring new terrain generation parameters. It manages state via Angular signals, deriving complex properties like total width, depth, and chunk count from user-defined options. It orchestrates the creation process by interacting with TerrainDialogService and validates inputs using TerrainFactory functions."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#NewTerrainDialog",
+      "label": "Class",
+      "name": "NewTerrainDialog",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#open",
+      "label": "Computed Signal",
+      "name": "open",
+      "signature": "computed(() => this.dialog.request() !== null)"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#options",
+      "label": "Signal",
+      "name": "options",
+      "signature": "signal<NewTerrainOptions>({ ...NEW_TERRAIN_DEFAULT })"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#chunkSizes",
+      "label": "Readonly Property",
+      "name": "chunkSizes",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#resolutions",
+      "label": "Readonly Property",
+      "name": "resolutions",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#maxSide",
+      "label": "Readonly Property",
+      "name": "maxSide",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#maxChunks",
+      "label": "Readonly Property",
+      "name": "maxChunks",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#width",
+      "label": "Computed Signal",
+      "name": "width",
+      "signature": "computed(() => this.options().chunkSize * this.options().chunksX)"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#depth",
+      "label": "Computed Signal",
+      "name": "depth",
+      "signature": "computed(() => this.options().chunkSize * this.options().chunksZ)"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#count",
+      "label": "Computed Signal",
+      "name": "count",
+      "signature": "computed(() => this.options().chunksX * this.options().chunksZ)"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#spacing",
+      "label": "Computed Signal",
+      "name": "spacing",
+      "signature": "computed(() => this.options().chunkSize / this.options().resolution)"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#heavy",
+      "label": "Computed Signal",
+      "name": "heavy",
+      "signature": "computed(() => this.count() * (this.options().resolution / 128) ** 2 > 64)"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#set",
+      "label": "Method",
+      "name": "set",
+      "signature": "set(key: keyof NewTerrainOptions, e: Event): void"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#pick",
+      "label": "Method",
+      "name": "pick",
+      "signature": "pick(x: number, z: number): void"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#range",
+      "label": "Method",
+      "name": "range",
+      "signature": "range(n: number): number[]"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#formatMetres",
+      "label": "Method",
+      "name": "formatMetres",
+      "signature": "formatMetres(m: number): string"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#create",
+      "label": "Method",
+      "name": "create",
+      "signature": "create(): void"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#cancel",
+      "label": "Method",
+      "name": "cancel",
+      "signature": "cancel(): void"
+    },
+    {
+      "id": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts#onKey",
+      "label": "Method",
+      "name": "onKey",
+      "signature": "onKey(e: KeyboardEvent): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts",
+      "target": "/editor/services/terrain-dialog.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/new-terrain-dialog/new-terrain-dialog.ts",
+      "target": "/editor/scene/terrain-factory.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

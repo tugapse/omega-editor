@@ -1,0 +1,64 @@
+{
+  "source_path": "/app/api/auth.interceptor.ts",
+  "symbols": [
+    {
+      "id": "/app/api/auth.interceptor.ts#AuthInterceptor",
+      "label": "Class",
+      "name": "AuthInterceptor",
+      "parent": "",
+      "signature": "class AuthInterceptor implements HttpInterceptor {",
+      "description": "Service that intercepts HTTP requests to automatically inject authentication tokens and handles global unauthorized (401) errors by redirecting to the login page. It relies on AuthService to retrieve tokens and clear sessions, and Router to manage navigation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies application state by clearing the local session via AuthService and navigating the router upon receiving a 401 error.",
+      "calls": [
+        "AuthService.getToken",
+        "AuthService.clearLocalSession",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/auth.interceptor.ts#AuthInterceptor.constructor",
+      "label": "Constructor",
+      "name": "AuthInterceptor.constructor",
+      "parent": "AuthInterceptor",
+      "signature": "constructor(private authService: AuthService, private router: Router) {}",
+      "description": "Initializes the interceptor by injecting necessary services: AuthService for token management and Router for navigation.",
+      "params": {
+        "authService": "The service responsible for authentication state management",
+        "router": "The router service used for application navigation"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/auth.interceptor.ts#AuthInterceptor.intercept",
+      "label": "Method",
+      "name": "AuthInterceptor.intercept",
+      "parent": "AuthInterceptor",
+      "signature": "intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>>",
+      "description": "Intercepts outgoing HTTP requests by cloning the request and injecting the Authorization header if a token is available. It then pipes the response through error handling logic, specifically catching 401 errors to clear the session and redirect to login.",
+      "params": {
+        "request": "The outgoing HTTP request object",
+        "next": "The next interceptor in the chain or the backend handler"
+      },
+      "returns": "An observable stream of the HTTP event, which either completes successfully or emits an error.",
+      "raises": [],
+      "side_effects": "Clones the incoming request if a token exists; modifies global state by calling AuthService.clearLocalSession() and Router.navigate() if a 401 error is encountered.",
+      "calls": [
+        "AuthService.getToken",
+        "request.clone",
+        "next.handle",
+        "AuthService.clearLocalSession",
+        "Router.navigate",
+        "throwError"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

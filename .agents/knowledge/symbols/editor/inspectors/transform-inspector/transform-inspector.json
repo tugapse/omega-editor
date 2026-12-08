@@ -1,0 +1,187 @@
+{
+  "source_path": "/editor/inspectors/transform-inspector/transform-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector",
+      "label": "Class",
+      "name": "TransformInspector",
+      "parent": "",
+      "signature": "export class TransformInspector {",
+      "description": "Manages the display and modification of an entity's spatial properties (position, rotation, and scale) within the editor. It translates user interactions into direct modifications of the bound entity's Transform component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the bound Transform object, which updates the entity's world matrices. Interacts with ConfirmationService for reset operations.",
+      "calls": [
+        "ConfirmationService.confirm"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector.onSpanDrag",
+      "label": "Method",
+      "name": "TransformInspector.onSpanDrag",
+      "parent": "TransformInspector",
+      "signature": "onSpanDrag(side: number, index: number, $event: DragEventData)",
+      "description": "Calculates a movement amount based on drag event deltas and routes the action to performAction based on the specified side (0, 1, or 2).",
+      "params": {
+        "side": "The side of the drag event (0, 1, or 2) indicating the axis of movement.",
+        "index": "The index related to the transformation being manipulated.",
+        "$event": "The drag event data containing delta values."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TransformInspector.performAction"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector.performAction",
+      "label": "Method",
+      "name": "TransformInspector.performAction",
+      "parent": "TransformInspector",
+      "signature": "performAction(index: number, x: number, y: number, z: number)",
+      "description": "Applies a transformation action (translation, rotation, or scaling) to the bound transform based on the provided index. After modification, it ensures the transform matrices are updated.",
+      "params": {
+        "index": "The index determining which transformation type to apply (0 for translate, 1 for rotate, 2 for scale).",
+        "x": "The delta value for the X axis.",
+        "y": "The delta value for the Y axis.",
+        "z": "The delta value for the Z axis."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the bound transform's local properties and calls transform.updateMatrices().",
+      "calls": [
+        "Transform.translate",
+        "Transform.rotate",
+        "Transform.setLocalScale",
+        "Transform.updateMatrices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector.transform",
+      "label": "Property",
+      "name": "TransformInspector.transform",
+      "parent": "TransformInspector",
+      "signature": "transform!: Transform;",
+      "description": "Holds a reference to the Transform component of the bound SceneEntity, which is initialized when the entity input is set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector.entity",
+      "label": "Method",
+      "name": "TransformInspector.entity",
+      "parent": "TransformInspector",
+      "signature": "@Input() set entity(value: SceneEntity)",
+      "description": "Sets the bound SceneEntity, initializing the internal transform reference and synchronizing the component's scale properties with the entity's current local scale.",
+      "params": {
+        "value": "The SceneEntity object to bind the inspector to."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal transform reference, marks the transform as dirty, and updates matrices.",
+      "calls": [
+        "SceneEntity.transform.setDirty",
+        "SceneEntity.transform.updateMatrices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector.collapsed",
+      "label": "Method",
+      "name": "TransformInspector.collapsed",
+      "parent": "TransformInspector",
+      "signature": "@Input() collapsed = false;",
+      "description": "Controls the visibility state of the inspector panel via a boolean flag.",
+      "params": {
+        "value": "A boolean flag determining if the inspector should be collapsed."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector.onPositionChanged",
+      "label": "Method",
+      "name": "TransformInspector.onPositionChanged",
+      "parent": "TransformInspector",
+      "signature": "onPositionChanged(index: number, event: Event)",
+      "description": "Updates the local position of the transform component based on an input event. It reads the current local position, updates the specified index, and then sets the new local and world positions.",
+      "params": {
+        "index": "The index (0, 1, or 2) corresponding to the position axis being changed.",
+        "event": "The DOM event containing the new value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the transform's local position and world position.",
+      "calls": [
+        "Transform.setLocalPosition"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector.onRotationChanged",
+      "label": "Method",
+      "name": "TransformInspector.onRotationChanged",
+      "parent": "TransformInspector",
+      "signature": "onRotationChanged(index: number, event: Event)",
+      "description": "Updates the local rotation of the transform component based on an input event. It reads the current local rotation, updates the specified index, and then sets the new local rotation.",
+      "params": {
+        "index": "The index (0, 1, or 2) corresponding to the rotation axis being changed.",
+        "event": "The DOM event containing the new value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the transform's local rotation.",
+      "calls": [
+        "Transform.setLocalRotation"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector.onScaleChanged",
+      "label": "Method",
+      "name": "TransformInspector.onScaleChanged",
+      "parent": "TransformInspector",
+      "signature": "onScaleChanged(index: number, event: Event)",
+      "description": "Updates the local scale of the transform component based on an input event. It reads the current local scale, updates the specified index, and then sets the new local scale.",
+      "params": {
+        "index": "The index (0, 1, or 2) corresponding to the scale axis being changed.",
+        "event": "The DOM event containing the new value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the transform's local scale.",
+      "calls": [
+        "Transform.setLocalScale"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector.onReset",
+      "label": "Method",
+      "name": "TransformInspector.onReset",
+      "parent": "TransformInspector",
+      "signature": "onReset()",
+      "description": "Initiates a request to reset the entity's transform to identity values (0, 0, 0 for position/rotation, 1, 1, 1 for scale). This action is guarded by a confirmation dialog from ConfirmationService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the transform's local position, rotation, and scale if the user confirms the action.",
+      "calls": [
+        "ConfirmationService.confirm"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

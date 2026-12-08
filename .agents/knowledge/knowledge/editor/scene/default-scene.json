@@ -1,0 +1,66 @@
+{
+  "component": {
+    "name": "default-scene.ts",
+    "source_path": "/editor/scene/default-scene.ts",
+    "doc_path": "/editor/scene/default-scene.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as a scene factory, providing a standardized, pre-configured scene object for the game engine. Its core logic initializes a new Scene instance and automatically populates it with essential lighting components—specifically an ambient light and a directional light. This ensures that any entities placed within the resulting scene are properly illuminated from the outset, establishing a functional baseline environment."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/default-scene.ts#createDefaultScene",
+      "label": "Function",
+      "name": "createDefaultScene",
+      "signature": "createDefaultScene(name: string): Scene"
+    },
+    {
+      "id": "/editor/scene/default-scene.ts#scene",
+      "label": "Variable",
+      "name": "scene",
+      "signature": "const scene = new Scene()"
+    },
+    {
+      "id": "/editor/scene/default-scene.ts#ambient",
+      "label": "Variable",
+      "name": "ambient",
+      "signature": "const ambient = new Light('Ambient light')"
+    },
+    {
+      "id": "/editor/scene/default-scene.ts#sun",
+      "label": "Variable",
+      "name": "sun",
+      "signature": "const sun = new DirectionalLight('Directional light')"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/default-scene.ts",
+      "target": "/omega-game-engine/Scene",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/default-scene.ts",
+      "target": "/omega-game-engine/Light",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/default-scene.ts",
+      "target": "/omega-game-engine/DirectionalLight",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/default-scene.ts",
+      "target": "/omega-game-engine/Colors",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "source_path": "/editor/components/asset-explorer/components/omega-dropzone.component.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#OmegaDropzoneComponent",
+      "label": "Class",
+      "name": "OmegaDropzoneComponent",
+      "parent": "",
+      "signature": "export class OmegaDropzoneComponent {",
+      "description": "Component that provides a user interface element to accept files via drag-and-drop or native file picker. It manages visual states like dragging and emits captured File objects to consuming components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the DOM by listening to native browser events (dragover, drop, click) and programmatically triggering a hidden file input element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#OmegaDropzoneComponent.filesDropped",
+      "label": "Method",
+      "name": "OmegaDropzoneComponent.filesDropped",
+      "parent": "OmegaDropzoneComponent",
+      "signature": "filesDropped = output<File[]>()",
+      "description": "Emits an array of File objects when files are successfully dropped onto the zone or selected via the file picker.",
+      "params": {},
+      "returns": "an array of File objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#OmegaDropzoneComponent.isDragging",
+      "label": "Method",
+      "name": "OmegaDropzoneComponent.isDragging",
+      "parent": "OmegaDropzoneComponent",
+      "signature": "readonly isDragging = signal<boolean>(false)",
+      "description": "Holds the reactive state indicating whether the component is currently being dragged over.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#OmegaDropzoneComponent.fileInput",
+      "label": "Method",
+      "name": "OmegaDropzoneComponent.fileInput",
+      "parent": "OmegaDropzoneComponent",
+      "signature": "private fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput')",
+      "description": "Provides a reference to the hidden HTML input element used to trigger the native file selection dialog.",
+      "params": {},
+      "returns": "ElementRef<HTMLInputElement>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#OmegaDropzoneComponent.onDragOver",
+      "label": "Method",
+      "name": "OmegaDropzoneComponent.onDragOver",
+      "parent": "OmegaDropzoneComponent",
+      "signature": "onDragOver(event: DragEvent)",
+      "description": "Handles the dragover event on the dropzone container. It prevents default browser behavior, stops propagation, and sets the component's dragging state to true.",
+      "params": {
+        "event": "The DOM DragEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's internal state (`isDragging`) and prevents default browser drag behavior.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#OmegaDropzoneComponent.onDragLeave",
+      "label": "Method",
+      "name": "OmegaDropzoneComponent.onDragLeave",
+      "parent": "OmegaDropzoneComponent",
+      "signature": "onDragLeave(event: DragEvent)",
+      "description": "Handles the dragleave event on the dropzone container. It prevents default browser behavior, stops propagation, and sets the component's dragging state to false.",
+      "params": {
+        "event": "The DOM DragEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's internal state (`isDragging`) and prevents default browser drag behavior.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#OmegaDropzoneComponent.onDrop",
+      "label": "Method",
+      "name": "OmegaDropzoneComponent.onDrop",
+      "parent": "OmegaDropzoneComponent",
+      "signature": "onDrop(event: DragEvent)",
+      "description": "Handles the drop event on the dropzone container. It prevents default browser behavior, stops propagation, sets the dragging state to false, and if files are present in the data transfer, it emits them.",
+      "params": {
+        "event": "The DOM DragEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's internal state (`isDragging`) and potentially emits files via `emitFileList`.",
+      "calls": [
+        "OmegaDropzoneComponent.emitFileList"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#OmegaDropzoneComponent.triggerFilePicker",
+      "label": "Method",
+      "name": "OmegaDropzoneComponent.triggerFilePicker",
+      "parent": "OmegaDropzoneComponent",
+      "signature": "triggerFilePicker()",
+      "description": "Programmatically triggers the hidden file input element, which opens the native file picker dialog for the user to select files.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers a click event on the hidden file input element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#OmegaDropzoneComponent.onFileSelected",
+      "label": "Method",
+      "name": "OmegaDropzoneComponent.onFileSelected",
+      "parent": "OmegaDropzoneComponent",
+      "signature": "onFileSelected(event: Event)",
+      "description": "Handles the change event from the file input element after the user selects files. If files are present, it emits them and resets the input's value.",
+      "params": {
+        "event": "The DOM Event object from the file input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input element's value to clear the selection and potentially emits files via `emitFileList`.",
+      "calls": [
+        "OmegaDropzoneComponent.emitFileList"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/omega-dropzone.component.ts#OmegaDropzoneComponent.emitFileList",
+      "label": "Method",
+      "name": "OmegaDropzoneComponent.emitFileList",
+      "parent": "OmegaDropzoneComponent",
+      "signature": "private emitFileList(fileList: FileList)",
+      "description": "Converts the FileList object into a standard array of File objects and emits this array through the component's public `filesDropped` output.",
+      "params": {
+        "fileList": "The FileList object obtained from drag/drop or file selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

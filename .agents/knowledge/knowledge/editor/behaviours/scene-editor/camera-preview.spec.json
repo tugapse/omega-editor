@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "camera-preview.spec.ts",
+    "source_path": "/editor/behaviours/scene-editor/camera-preview.spec.ts",
+    "doc_path": "/editor/behaviours/scene-editor/camera-preview.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component functions as a unit test suite specifically designed to validate the geometric calculations performed by the `previewRect` function. It rigorously tests various viewport dimensions and aspect ratios to ensure the resulting camera preview rectangle adheres to predefined positioning and scaling constraints. The tests cover boundary conditions, such as minimum size limits and null return scenarios for tiny viewports."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/camera-preview.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('previewRect', () => { ... })"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/camera-preview.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('sits in the bottom-right corner, a quarter of the width', () => { ... })"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/camera-preview.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('is at most 360 px wide', () => { ... })"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/camera-preview.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('a tall shape is limited by the height', () => { ... })"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/camera-preview.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('none in a tiny viewport', () => { ... })"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/camera-preview.spec.ts#previewRect",
+      "label": "Function",
+      "name": "previewRect",
+      "signature": "previewRect(1200, 800, 16 / 9)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/camera-preview.spec.ts",
+      "target": "/editor/behaviours/scene-editor/camera-preview.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "jest"
+    ],
+    "has_side_effects": false
+  }
+}

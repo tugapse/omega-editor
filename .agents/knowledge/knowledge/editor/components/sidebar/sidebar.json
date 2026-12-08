@@ -1,0 +1,44 @@
+{
+  "component": {
+    "name": "Sidebar",
+    "source_path": "/editor/components/sidebar/sidebar.ts",
+    "doc_path": "/editor/components/sidebar/sidebar.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "The Sidebar component serves as a presentation layer element within the editor environment, responsible for rendering contextual information and controls related to the active scene. It functions as an Angular component that consumes scene data via an @Input() binding. Architecturally, it relies on the SceneTree component to drive its UI structure based on the provided Scene object."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/sidebar/sidebar.ts#Sidebar",
+      "label": "Class",
+      "name": "Sidebar",
+      "signature": "export class Sidebar {}"
+    },
+    {
+      "id": "/editor/components/sidebar/sidebar.ts#scene",
+      "label": "Property",
+      "name": "scene",
+      "signature": "@Input() scene!: Scene;"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/sidebar/sidebar.ts",
+      "target": "/editor/components/sidebar/sidebar.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/sidebar/sidebar.ts",
+      "target": "/editor/components/sidebar/scene-tree/scene-tree.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

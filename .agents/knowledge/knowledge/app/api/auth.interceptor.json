@@ -1,0 +1,52 @@
+{
+  "component": {
+    "name": "AuthInterceptor",
+    "source_path": "/app/api/auth.interceptor.ts",
+    "doc_path": "/app/api/auth.interceptor.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component functions as an Angular HttpInterceptor, designed to automatically inject authentication tokens into all outgoing HTTP requests by setting the Authorization: Bearer header. Its primary architectural role is to secure API communication. It also implements global error handling, specifically catching 401 Unauthorized responses to clear the local session and redirect the user to the login page, ensuring session integrity."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/api/auth.interceptor.ts#AuthInterceptor",
+      "label": "Class",
+      "name": "AuthInterceptor",
+      "signature": "class AuthInterceptor implements HttpInterceptor"
+    },
+    {
+      "id": "/app/api/auth.interceptor.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private authService: AuthService, private router: Router)"
+    },
+    {
+      "id": "/app/api/auth.interceptor.ts#intercept",
+      "label": "Method",
+      "name": "intercept",
+      "signature": "intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/api/auth.interceptor.ts",
+      "target": "/app/api/services/auth.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/api/auth.interceptor.ts",
+      "target": "/app/api/router.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

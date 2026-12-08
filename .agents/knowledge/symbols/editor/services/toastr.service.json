@@ -1,0 +1,135 @@
+{
+  "source_path": "/editor/services/toastr.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/services/toastr.service.ts#ToastMessage",
+      "label": "Type",
+      "name": "ToastMessage",
+      "parent": "",
+      "signature": "export interface ToastMessage { id: number; message: string; type: 'success' | 'error' | 'info'; }",
+      "description": "Defines the structure for a single toast notification, containing its unique identifier, the message content, and its notification type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/toastr.service.ts#ToastService",
+      "label": "Class",
+      "name": "ToastService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class ToastService { ... }",
+      "description": "Manages the lifecycle and display of transient toast notifications across the application. It maintains a state of active toasts and provides methods to trigger new notifications.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'toasts' signal state and schedules asynchronous removals via setTimeout.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/toastr.service.ts#ToastService.toasts",
+      "label": "Property",
+      "name": "ToastService.toasts",
+      "parent": "ToastService",
+      "signature": "public toasts = signal<ToastMessage[]>([]);",
+      "description": "Exposes a read-only signal containing the current array of all active ToastMessage objects managed by the service.",
+      "params": {},
+      "returns": "ToastMessage[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/toastr.service.ts#ToastService.nextId",
+      "label": "Property",
+      "name": "ToastService.nextId",
+      "parent": "ToastService",
+      "signature": "private nextId = 0;",
+      "description": "Maintains an internal counter used to generate unique identifiers for each new toast message.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/toastr.service.ts#ToastService.show",
+      "label": "Method",
+      "name": "ToastService.show",
+      "parent": "ToastService",
+      "signature": "public show(message: string, type: 'success' | 'error' | 'info' = 'info', duration: number = 4000): void",
+      "description": "Displays a new toast notification by assigning it a unique ID, adding it to the active toasts list, and scheduling its automatic removal after the specified duration. It defaults to an 'info' type and 4000ms duration.",
+      "params": {
+        "message": "The string content of the toast message.",
+        "type": "The type of the toast ('success', 'error', or 'info'), defaults to 'info'.",
+        "duration": "The time in milliseconds before the toast is automatically removed, defaults to 4000."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the 'toasts' signal by adding a new entry and schedules a removal via setTimeout.",
+      "calls": [
+        "ToastService.toasts.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/toastr.service.ts#ToastService.success",
+      "label": "Method",
+      "name": "ToastService.success",
+      "parent": "ToastService",
+      "signature": "public success(msg: string): void",
+      "description": "Convenience method that displays a new toast notification specifically marked with the 'success' type by calling the main show method.",
+      "params": {
+        "msg": "The message string to display as a success toast."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Calls ToastService.show to add a success toast to the state.",
+      "calls": [
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/toastr.service.ts#ToastService.error",
+      "label": "Method",
+      "name": "ToastService.error",
+      "parent": "ToastService",
+      "signature": "public error(msg: string): void",
+      "description": "Convenience method that displays a new toast notification specifically marked with the 'error' type, automatically setting a longer default display duration of 6000ms.",
+      "params": {
+        "msg": "The message string to display as an error toast."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Calls ToastService.show to add an error toast to the state with a longer timeout.",
+      "calls": [
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/toastr.service.ts#ToastService.info",
+      "label": "Method",
+      "name": "ToastService.info",
+      "parent": "ToastService",
+      "signature": "public info(msg: string): void",
+      "description": "Convenience method that displays a new toast notification specifically marked with the 'info' type by calling the main show method.",
+      "params": {
+        "msg": "The message string to display as an info toast."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Calls ToastService.show to add an info toast to the state.",
+      "calls": [
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

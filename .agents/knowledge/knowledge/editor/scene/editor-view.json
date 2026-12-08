@@ -1,0 +1,90 @@
+{
+  "component": {
+    "name": "editor-view",
+    "source_path": "/editor/scene/editor-view.ts",
+    "doc_path": "/editor/scene/editor-view.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides utilities for managing and persisting the camera viewpoint within a 3D scene editor. It defines the EditorView interface, handles serialization/deserialization using localStorage, and contains functions to calculate scene bounding spheres and determine optimal camera framing targets. It acts as a spatial utility layer, interfacing with Scene and RendererBehaviour to support editor navigation persistence."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/scene/editor-view.ts#EditorView",
+      "label": "Interface",
+      "name": "EditorView",
+      "signature": "interface EditorView { position: [number, number, number]; forward: [number, number, number]; at: string; }"
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#isEditorView",
+      "label": "Function",
+      "name": "isEditorView",
+      "signature": "export function isEditorView(value: unknown): value is EditorView"
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#makeView",
+      "label": "Function",
+      "name": "makeView",
+      "signature": "export function makeView(position: ArrayLike<number>, forward: ArrayLike<number>, now = new Date()): EditorView"
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#newerView",
+      "label": "Function",
+      "name": "newerView",
+      "signature": "export function newerView(a: unknown, b: unknown): EditorView | null"
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#readStoredView",
+      "label": "Function",
+      "name": "readStoredView",
+      "signature": "export function readStoredView(sceneId: string): EditorView | null"
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#storeView",
+      "label": "Function",
+      "name": "storeView",
+      "signature": "export function storeView(sceneId: string, view: EditorView): void"
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#sceneBounds",
+      "label": "Function",
+      "name": "sceneBounds",
+      "signature": "export function sceneBounds(scene: Scene): { center: vec3; radius: number } | null"
+    },
+    {
+      "id": "/editor/scene/editor-view.ts#frameTarget",
+      "label": "Function",
+      "name": "frameTarget",
+      "signature": "export function frameTarget(scene: Scene, center: vec3): vec3"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/scene/editor-view.ts",
+      "target": "/omega-game-engine/Scene.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/editor-view.ts",
+      "target": "/omega-game-engine/RendererBehaviour.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/editor-view.ts",
+      "target": "/omega-game-engine/SkyboxRenderer.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/editor-view.ts",
+      "target": "/omega-game-engine/TerrainBehaviour.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

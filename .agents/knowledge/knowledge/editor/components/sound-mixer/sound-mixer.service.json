@@ -1,0 +1,111 @@
+{
+  "component": {
+    "name": "SoundMixerPlaybackService",
+    "source_path": "/editor/components/sound-mixer/sound-mixer.service.ts",
+    "doc_path": "/editor/components/sound-mixer/sound-mixer.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the complete lifecycle of musical pattern playback, acting as the core audio orchestration layer. It abstracts low-level audio engine interactions, allowing users to trigger, pause, seek, and export sequences of synthesized notes. It handles both real-time sequencing via a clock and offline rendering into WAV files, exposing playback state via Angular Signals for UI binding."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService",
+      "label": "Class",
+      "name": "SoundMixerPlaybackService",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#initAudio",
+      "label": "Function",
+      "name": "initAudio",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#previewPreset",
+      "label": "Function",
+      "name": "previewPreset",
+      "signature": "previewPreset(preset: SynthPreset)"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#playSequence",
+      "label": "Function",
+      "name": "playSequence",
+      "signature": "playSequence(onFrameUpdate: (time: number) => void)"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#pauseSequence",
+      "label": "Function",
+      "name": "pauseSequence",
+      "signature": "pauseSequence()"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#stopSequence",
+      "label": "Function",
+      "name": "stopSequence",
+      "signature": "stopSequence()"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#seekTo",
+      "label": "Function",
+      "name": "seekTo",
+      "signature": "seekTo(time: number, onFrameUpdate: (time: number) => void)"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#cleanupActivePlayback",
+      "label": "Function",
+      "name": "cleanupActivePlayback",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#animatePlayhead",
+      "label": "Function",
+      "name": "animatePlayhead",
+      "signature": "animatePlayhead(startTime: number, onFrameUpdate: (time: number) => void)"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#exportWav",
+      "label": "Function",
+      "name": "exportWav",
+      "signature": "exportWav()"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#getReverbIR",
+      "label": "Function",
+      "name": "getReverbIR",
+      "signature": "getReverbIR(ctx: BaseAudioContext): AudioBuffer"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#audioBufferToWav",
+      "label": "Function",
+      "name": "audioBufferToWav",
+      "signature": "audioBufferToWav(abuffer: AudioBuffer)"
+    },
+    {
+      "id": "/editor/components/sound-mixer/sound-mixer.service.ts#loadDemoSong",
+      "label": "Function",
+      "name": "loadDemoSong",
+      "signature": "loadDemoSong(type: string, presets: SynthPreset[], targetDuration: number)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/sound-mixer/sound-mixer.service.ts",
+      "target": "/editor/services/audio.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/sound-mixer/sound-mixer.service.ts",
+      "target": "/editor/models/synth.types.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

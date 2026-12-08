@@ -1,0 +1,96 @@
+{
+  "source_path": "/editor/components/editor-main-menu/editor-main-menu.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#PANEL_ITEMS",
+      "label": "Constant",
+      "name": "PANEL_ITEMS",
+      "parent": "",
+      "signature": "const PANEL_ITEMS = ['leftSidebar', 'rightSidebar', 'footer', 'inspectorFloating'];",
+      "description": "A constant array listing the IDs of menu items that control workspace layout panels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#EditorMainMenu",
+      "label": "Class",
+      "name": "EditorMainMenu",
+      "parent": "",
+      "signature": "export class EditorMainMenu {",
+      "description": "Component that manages the primary menu structure of the editor application. It translates user clicks on menu items into specific application state changes or service calls, coordinating actions between various services.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates global state via EditorSettingsService, EditorStateService, and WindowService; triggers canvas resize.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#EditorMainMenu.constructor",
+      "label": "Constructor",
+      "name": "EditorMainMenu.constructor",
+      "parent": "EditorMainMenu",
+      "signature": "constructor(private readonly windowService: WindowService, private editorSettings: EditorSettingsService, private editorStateService: EditorStateService, private editorService: EditorService)",
+      "description": "Initializes the component by injecting necessary services and immediately calls createMenuItems to populate the default menu structure.",
+      "params": {
+        "windowService": "Service responsible for managing windows.",
+        "editorSettings": "Service responsible for managing editor settings.",
+        "editorStateService": "Service responsible for managing the application's overall state.",
+        "editorService": "Service responsible for core editor operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorMainMenu.createMenuItems"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#EditorMainMenu.createMenuItems",
+      "label": "Method",
+      "name": "EditorMainMenu.createMenuItems",
+      "parent": "EditorMainMenu",
+      "signature": "createMenuItems()",
+      "description": "Populates the internal displayItems array with a predefined structure of menu items, including top-level categories like 'Edit' and 'View', and then appends any custom items provided via the @Input().items.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/editor-main-menu/editor-main-menu.ts#EditorMainMenu.onMenuItemClick",
+      "label": "Method",
+      "name": "EditorMainMenu.onMenuItemClick",
+      "parent": "EditorMainMenu",
+      "signature": "onMenuItemClick(menuItem: MenuItem)",
+      "description": "Executes logic based on the ID of the clicked menu item. It toggles panel visibility, opens specific windows (like Sound Mixer or Settings), updates the central view to 'code', or triggers canvas resizing if a panel item is clicked.",
+      "params": {
+        "menuItem": "The MenuItem object that was clicked by the user."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates settings via EditorSettingsService; opens windows via WindowService; updates state via EditorStateService; triggers canvas resize via EditorService.",
+      "calls": [
+        "EditorSettingsService.settings.workspace.showLeftpanel",
+        "EditorSettingsService.settings.workspace.showRightpanel",
+        "EditorSettingsService.settings.workspace.showFooter",
+        "EditorSettingsService.settings.workspace.inspectorFloating",
+        "WindowService.open",
+        "showDockedAssetExplorer",
+        "EditorSettingsService.saveSettings",
+        "EditorService.requestCanvasResize",
+        "WindowService.openOnce",
+        "openEngineQualityWindow",
+        "EditorStateService.centralView.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

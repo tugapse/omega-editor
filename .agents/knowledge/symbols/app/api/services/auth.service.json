@@ -1,0 +1,119 @@
+{
+  "source_path": "/app/api/services/auth.service.ts",
+  "symbols": [
+    {
+      "id": "/app/api/services/auth.service.ts#AuthService",
+      "label": "Class",
+      "name": "AuthService",
+      "parent": "",
+      "signature": "class AuthService {",
+      "description": "Service that encapsulates all client-side logic related to user authentication. It manages user session lifecycle by handling registration, login, and logout via API calls, abstracting HTTP communication and token management.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the browser's localStorage API for reading and writing the authentication token, and performs network requests via HttpClient.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/auth.service.ts#AuthService.register",
+      "label": "Method",
+      "name": "AuthService.register",
+      "parent": "AuthService",
+      "signature": "register(payload: AuthRegisterRequest): Observable<UserResponse>",
+      "description": "Registers a new user by sending registration data to the /register endpoint. It uses HttpClient to perform a POST request to the configured authentication URL.",
+      "params": {
+        "payload": "The user registration data."
+      },
+      "returns": "An Observable emitting the created UserResponse.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HttpClient.post"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/auth.service.ts#AuthService.login",
+      "label": "Method",
+      "name": "AuthService.login",
+      "parent": "AuthService",
+      "signature": "login(payload: AuthLoginRequest): Observable<LoginResponse>",
+      "description": "Authenticates an existing user by sending credentials to the /login endpoint. Upon successful response, it extracts the access token and stores it in localStorage.",
+      "params": {
+        "payload": "The user login credentials."
+      },
+      "returns": "An Observable emitting the LoginResponse.",
+      "raises": [],
+      "side_effects": "Mutates global state by writing the access token to localStorage upon successful API response.",
+      "calls": [
+        "HttpClient.post",
+        "tap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/auth.service.ts#AuthService.logout",
+      "label": "Method",
+      "name": "AuthService.logout",
+      "parent": "AuthService",
+      "signature": "logout(payload: AuthLogoutRequest = {}): Observable<MessageResponse>",
+      "description": "Initiates the logout process by calling the /logout endpoint. After the API call succeeds, it explicitly clears the local session by calling clearLocalSession.",
+      "params": {
+        "payload": "Optional payload to send with the logout request."
+      },
+      "returns": "An Observable emitting the MessageResponse.",
+      "raises": [],
+      "side_effects": "Performs a network request and mutates local state by clearing localStorage upon successful API response.",
+      "calls": [
+        "HttpClient.post",
+        "AuthService.clearLocalSession"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/auth.service.ts#AuthService.getToken",
+      "label": "Method",
+      "name": "AuthService.getToken",
+      "parent": "AuthService",
+      "signature": "getToken(): string | null",
+      "description": "Retrieves the authentication token stored in localStorage using the predefined key. It returns the token string if present, or null if localStorage is unavailable or the token is missing.",
+      "params": {},
+      "returns": "The token string or null.",
+      "raises": [],
+      "side_effects": "Reads the authentication token from localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/auth.service.ts#AuthService.isLoggedIn",
+      "label": "Method",
+      "name": "AuthService.isLoggedIn",
+      "parent": "AuthService",
+      "signature": "isLoggedIn(): boolean",
+      "description": "Checks the current authentication status by verifying if a token exists in localStorage. It returns true if a token is found, and false otherwise.",
+      "params": {},
+      "returns": "A boolean indicating the authentication status.",
+      "raises": [],
+      "side_effects": "Reads the authentication token from localStorage via getToken().",
+      "calls": [
+        "AuthService.getToken"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/auth.service.ts#AuthService.clearLocalSession",
+      "label": "Method",
+      "name": "AuthService.clearLocalSession",
+      "parent": "AuthService",
+      "signature": "clearLocalSession(): void",
+      "description": "Explicitly removes the authentication token from localStorage. This method ensures the local session is terminated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates global state by removing the token from localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

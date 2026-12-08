@@ -1,0 +1,51 @@
+{
+  "component": {
+    "name": "TemplateCard",
+    "source_path": "/app/components/home/template-card.ts",
+    "doc_path": "/app/components/home/template-card.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "TemplateCard is a presentation component responsible for rendering a reusable UI card displaying project template details. It consumes a ProjectTemplate input to show the template's name, description, and an appropriate icon. It integrates with ProjectService to expose a fetch method for retrieving template previews, linking the view layer to asynchronous data services."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/template-card.ts#TemplateCard",
+      "label": "Class",
+      "name": "TemplateCard",
+      "signature": "export class TemplateCard {"
+    },
+    {
+      "id": "/app/components/home/template-card.ts#template",
+      "label": "Input",
+      "name": "template",
+      "signature": "readonly template = input.required<ProjectTemplate>()"
+    },
+    {
+      "id": "/app/components/home/template-card.ts#icon",
+      "label": "Computed",
+      "name": "icon",
+      "signature": "readonly icon = computed(() => TEMPLATE_ICONS[this.template().id] ?? 'fa-cube')"
+    },
+    {
+      "id": "/app/components/home/template-card.ts#fetch",
+      "label": "Function",
+      "name": "fetch",
+      "signature": "readonly fetch = () => this.projects.getTemplatePreview(this.template().id)"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/template-card.ts",
+      "target": "/app/components/home/template-card.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

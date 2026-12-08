@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, ViewChild, ElementRef, signal, computed, OnDestroy, AfterViewInit, inject } from '@angular/core';
+import { randomId } from "src/app/random-id";
 import { SynthPreset, SynthNote } from '../../models/synth.types';
 import { PresetListComponent } from './components/preset-list/preset-list.component';
 import { OscilloscopeComponent } from './components/oscilloscope/oscilloscope.component';
@@ -94,7 +95,7 @@ readonly trackFrequencies = [
 
   getDefaultPreset(): SynthPreset {
     return {
-      id: crypto.randomUUID(), name: 'New Sound', waveform: 'sawtooth', frequency: 440, cutoff: 2000, duration: 0.5,
+      id: randomId(), name: 'New Sound', waveform: 'sawtooth', frequency: 440, cutoff: 2000, duration: 0.5,
       colorClass: this.presetColors[2], delayMix: 0, lfoRate: 5, lfoDepth: 0, reverbMix: 0, distortionMix: 0, pan: 0, chorusMix: 0, glideTime: 0
     };
   }
@@ -211,7 +212,7 @@ readonly trackFrequencies = [
       const dataPreset = this.dragPayload.data as SynthPreset;
       const newNote: SynthNote = { 
         ...dataPreset, 
-        id: crypto.randomUUID(), 
+        id: randomId(), 
         startTime: snappedTime, 
         trackIndex: trackIndex,
         // Keep original frequency if it's white noise, otherwise overwrite with track pitch

@@ -1,0 +1,235 @@
+{
+  "component": {
+    "name": "HomeService",
+    "source_path": "/app/components/home/home.service.ts",
+    "doc_path": "/app/components/home/home.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "HomeService is the primary state management and business logic hub for the project dashboard, orchestrating CRUD operations for user projects. It manages reactive state using Angular Signals for project lists, sorting, and viewing preferences. It abstracts API interactions via ProjectService and AssetService, handling persistence to localStorage and managing user feedback through notifications."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/home.service.ts#HomeNotice",
+      "label": "Type",
+      "name": "HomeNotice",
+      "signature": "interface HomeNotice { text: string; type: 'info' | 'error'; }"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#HomeDialog",
+      "label": "Type",
+      "name": "HomeDialog",
+      "signature": "type HomeDialog = { kind: 'new'; template?: string } | { kind: 'delete'; project: ProjectResponse };"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#HomeService",
+      "label": "Class",
+      "name": "HomeService",
+      "signature": "@Injectable({ providedIn: 'root' }) export class HomeService { ... }"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#load",
+      "label": "Method",
+      "name": "load",
+      "signature": "async load(): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#loadTemplates",
+      "label": "Method",
+      "name": "loadTemplates",
+      "signature": "async loadTemplates(): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#find",
+      "label": "Method",
+      "name": "find",
+      "signature": "find(id: string | null | undefined): ProjectResponse | undefined"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#setSort",
+      "label": "Method",
+      "name": "setSort",
+      "signature": "setSort(sort: ProjectSort): void"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#setView",
+      "label": "Method",
+      "name": "setView",
+      "signature": "setView(view: ProjectView): void"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#create",
+      "label": "Method",
+      "name": "create",
+      "signature": "async create(name: string, template: string, description?: string): Promise<ProjectResponse>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#update",
+      "label": "Method",
+      "name": "update",
+      "signature": "async update(project: ProjectResponse, changes: UpdateProjectRequest): Promise<boolean>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#setArchived",
+      "label": "Method",
+      "name": "setArchived",
+      "signature": "async setArchived(project: ProjectResponse, archived: boolean): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#setStartScene",
+      "label": "Method",
+      "name": "setStartScene",
+      "signature": "async setStartScene(project: ProjectResponse, sceneId: string | null, sceneName?: string): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#refresh",
+      "label": "Method",
+      "name": "refresh",
+      "signature": "async refresh(project: ProjectResponse): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#remove",
+      "label": "Method",
+      "name": "remove",
+      "signature": "async remove(project: ProjectResponse): Promise<boolean>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#duplicate",
+      "label": "Method",
+      "name": "duplicate",
+      "signature": "async duplicate(project: ProjectResponse): Promise<ProjectResponse | null>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#exportZip",
+      "label": "Method",
+      "name": "exportZip",
+      "signature": "async exportZip(project: ProjectResponse): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#importZip",
+      "label": "Method",
+      "name": "importZip",
+      "signature": "async importZip(file: File): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#openProjectPage",
+      "label": "Method",
+      "name": "openProjectPage",
+      "signature": "openProjectPage(project: ProjectResponse): void"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#openCodeEditor",
+      "label": "Method",
+      "name": "openCodeEditor",
+      "signature": "openCodeEditor(project: ProjectResponse): void"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#openScene",
+      "label": "Method",
+      "name": "openScene",
+      "signature": "openScene(project: ProjectResponse, sceneId: string): void"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#openInEditor",
+      "label": "Method",
+      "name": "openInEditor",
+      "signature": "async openInEditor(project: ProjectResponse): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#listScenes",
+      "label": "Method",
+      "name": "listScenes",
+      "signature": "async listScenes(project: ProjectResponse): Promise<AssetResponse[]>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#createScene",
+      "label": "Method",
+      "name": "createScene",
+      "signature": "async createScene(project: ProjectResponse, name: string, existing: AssetResponse[]): Promise<AssetResponse>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#renameScene",
+      "label": "Method",
+      "name": "renameScene",
+      "signature": "async renameScene(project: ProjectResponse, scene: AssetResponse, name: string): Promise<AssetResponse>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#duplicateScene",
+      "label": "Method",
+      "name": "duplicateScene",
+      "signature": "async duplicateScene(project: ProjectResponse, scene: AssetResponse, all: AssetResponse[]): Promise<AssetResponse>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#trashScene",
+      "label": "Method",
+      "name": "trashScene",
+      "signature": "async trashScene(project: ProjectResponse, scene: AssetResponse): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#notify",
+      "label": "Method",
+      "name": "notify",
+      "signature": "notify(text: string, type?: HomeNotice['type']): void"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#fail",
+      "label": "Method",
+      "name": "fail",
+      "signature": "fail(err: unknown, fallback: string): void"
+    },
+    {
+      "id": "/app/components/home/home.service.ts#savePrefs",
+      "label": "Method",
+      "name": "savePrefs",
+      "signature": "private savePrefs(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/home.service.ts",
+      "target": "/app/components/home/home.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/home.service.ts",
+      "target": "/app/components/home/home.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/home.service.ts",
+      "target": "/app/components/home/home.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/home.service.ts",
+      "target": "/app/components/home/home.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/home.service.ts",
+      "target": "/app/components/home/home.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/home.service.ts",
+      "target": "/app/components/home/home.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/home.service.ts",
+      "target": "/app/components/home/home.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "omega.home"
+    ],
+    "external_dependencies": [
+      "rxjs",
+      "localStorage",
+      "document"
+    ],
+    "has_side_effects": true
+  }
+}

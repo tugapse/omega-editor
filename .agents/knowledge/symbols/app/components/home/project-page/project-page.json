@@ -1,0 +1,748 @@
+{
+  "source_path": "/app/components/home/project-page/project-page.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage",
+      "label": "Class",
+      "name": "ProjectPage",
+      "parent": "",
+      "signature": "export class ProjectPage {",
+      "description": "Component that manages the state and interactions for a single project instance. It handles displaying project metadata, listing and managing associated scenes, and providing UI controls for editing, duplicating, archiving, and deleting the project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with network via HomeService and AssetService; manipulates the DOM directly via document.querySelector.",
+      "calls": [
+        "HomeService.listScenes",
+        "AssetService.getThumbnail",
+        "HomeService.update",
+        "HomeService.notify",
+        "ConfirmationService.confirm",
+        "HomeService.openProjectPage",
+        "HomeService.exportZip",
+        "HomeService.setArchived",
+        "HomeService.dialog.set",
+        "HomeService.openScene",
+        "HomeService.setStartScene",
+        "HomeService.createScene",
+        "HomeService.renameScene",
+        "HomeService.fail",
+        "HomeService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.home",
+      "label": "Property",
+      "name": "ProjectPage.home",
+      "parent": "ProjectPage",
+      "signature": "readonly home = inject(HomeService);",
+      "description": "Injected instance of HomeService used for persistence operations, notifications, and state management related to the project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.confirmation",
+      "label": "Property",
+      "name": "ProjectPage.confirmation",
+      "parent": "ProjectPage",
+      "signature": "private confirmation = inject(ConfirmationService);",
+      "description": "Injected instance of ConfirmationService used to prompt the user for confirmations before destructive actions like scene deletion.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.assets",
+      "label": "Property",
+      "name": "ProjectPage.assets",
+      "parent": "ProjectPage",
+      "signature": "private assets = inject(AssetService);",
+      "description": "Injected instance of AssetService used to fetch asset details, such as scene thumbnails.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.fetchers",
+      "label": "Property",
+      "name": "ProjectPage.fetchers",
+      "parent": "ProjectPage",
+      "signature": "private fetchers = new Map<string, () => Observable<Blob>>();",
+      "description": "A map storing functions that retrieve scene thumbnails for specific scene IDs, caching the fetch operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.project",
+      "label": "Property",
+      "name": "ProjectPage.project",
+      "parent": "ProjectPage",
+      "signature": "readonly project = input.required<ProjectResponse>();",
+      "description": "Input signal providing the core ProjectResponse object that the component manages.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.scenes",
+      "label": "Property",
+      "name": "ProjectPage.scenes",
+      "parent": "ProjectPage",
+      "signature": "readonly scenes = signal<AssetResponse[]>([]);",
+      "description": "Signal holding the array of AssetResponse objects representing the scenes associated with the project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.scenesLoading",
+      "label": "Property",
+      "name": "ProjectPage.scenesLoading",
+      "parent": "ProjectPage",
+      "signature": "readonly scenesLoading = signal(false);",
+      "description": "Signal indicating whether the scenes data is currently being loaded from the backend.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.scenesError",
+      "label": "Property",
+      "name": "ProjectPage.scenesError",
+      "parent": "ProjectPage",
+      "signature": "readonly scenesError = signal<string | null>(null);",
+      "description": "Signal that stores an error message if scene loading fails.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.editingName",
+      "label": "Property",
+      "name": "ProjectPage.editingName",
+      "parent": "ProjectPage",
+      "signature": "readonly editingName = signal(false);",
+      "description": "Signal tracking whether the project name is currently in edit mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.nameText",
+      "label": "Property",
+      "name": "ProjectPage.nameText",
+      "parent": "ProjectPage",
+      "signature": "readonly nameText = signal('');",
+      "description": "Signal holding the current text value for editing the project's name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.nameError",
+      "label": "Property",
+      "name": "ProjectPage.nameError",
+      "parent": "ProjectPage",
+      "signature": "readonly nameError = computed(() => projectNameError(this.nameText(), this.home.projects(), this.project().id));",
+      "description": "Computed signal that evaluates whether the current name text is valid based on project constraints.",
+      "params": {},
+      "returns": "a boolean indicating validation status",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "projectNameError",
+        "HomeService.projects"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.editingDescription",
+      "label": "Property",
+      "name": "ProjectPage.editingDescription",
+      "parent": "ProjectPage",
+      "signature": "readonly editingDescription = signal(false);",
+      "description": "Signal tracking whether the project description is currently in edit mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.descriptionText",
+      "label": "Property",
+      "name": "ProjectPage.descriptionText",
+      "parent": "ProjectPage",
+      "signature": "readonly descriptionText = signal('');",
+      "description": "Signal holding the current text value for editing the project's description.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.sceneEdit",
+      "label": "Property",
+      "name": "ProjectPage.sceneEdit",
+      "parent": "ProjectPage",
+      "signature": "readonly sceneEdit = signal<string | null>(null);",
+      "description": "Signal indicating which scene ID is currently being renamed, or 'new' if a new scene is being created.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.sceneText",
+      "label": "Property",
+      "name": "ProjectPage.sceneText",
+      "parent": "ProjectPage",
+      "signature": "readonly sceneText = signal('');",
+      "description": "Signal holding the text input for renaming or naming a scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.sceneError",
+      "label": "Property",
+      "name": "ProjectPage.sceneError",
+      "parent": "ProjectPage",
+      "signature": "readonly sceneError = computed(() => {",
+      "description": "Computed signal that validates the scene name being edited against other existing scene names in the project.",
+      "params": {},
+      "returns": "a string containing the validation error, or null if valid",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "sceneNameError",
+        "Array.filter",
+        "Array.map"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.busyScene",
+      "label": "Property",
+      "name": "ProjectPage.busyScene",
+      "parent": "ProjectPage",
+      "signature": "readonly busyScene = signal<string | null>(null);",
+      "description": "Signal tracking the ID of the scene currently undergoing an asynchronous modification (rename, duplicate, trash) to prevent concurrent operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.menu",
+      "label": "Property",
+      "name": "ProjectPage.menu",
+      "parent": "ProjectPage",
+      "signature": "readonly menu = signal<{ kind: 'project' | 'scene'; scene?: AssetResponse; x: number; y: number } | null>(null);",
+      "description": "Signal that holds the coordinates and type of the currently open context menu (either for the project or a specific scene).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.lastSceneId",
+      "label": "Property",
+      "name": "ProjectPage.lastSceneId",
+      "parent": "ProjectPage",
+      "signature": "readonly lastSceneId = computed(() => this.project().lastSceneId ?? null);",
+      "description": "Computed signal that returns the ID of the last scene recorded for the current project.",
+      "params": {},
+      "returns": "the last scene ID, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.startSceneId",
+      "label": "Property",
+      "name": "ProjectPage.startSceneId",
+      "parent": "ProjectPage",
+      "signature": "readonly startSceneId = computed(() => this.project().settings?.startScene ?? null);",
+      "description": "Computed signal that returns the ID of the scene designated as the starting scene for the project.",
+      "params": {},
+      "returns": "the start scene ID, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.archived",
+      "label": "Property",
+      "name": "ProjectPage.archived",
+      "parent": "ProjectPage",
+      "signature": "readonly archived = computed(() => isArchived(this.project()));",
+      "description": "Computed signal that determines if the current project has been archived based on its metadata.",
+      "params": {},
+      "returns": "a boolean indicating if the project is archived",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "isArchived"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.sortedScenes",
+      "label": "Property",
+      "name": "ProjectPage.sortedScenes",
+      "parent": "ProjectPage",
+      "signature": "readonly sortedScenes = computed(() => {",
+      "description": "Computed signal that returns the scenes sorted first by whether they are the last scene, then by update date, and finally by filename.",
+      "params": {},
+      "returns": "a sorted array of AssetResponse objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.projectMenu",
+      "label": "Method",
+      "name": "ProjectPage.projectMenu",
+      "parent": "ProjectPage",
+      "signature": "projectMenu(): HomeMenuItem[]",
+      "description": "Generates and returns an array of menu items available for the project level, including options like renaming, exporting, and deleting.",
+      "params": {},
+      "returns": "an array of HomeMenuItem objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectPage.archived"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.sceneMenu",
+      "label": "Method",
+      "name": "ProjectPage.sceneMenu",
+      "parent": "ProjectPage",
+      "signature": "sceneMenu(scene: AssetResponse): HomeMenuItem[]",
+      "description": "Generates and returns an array of menu items specific to a given scene, such as opening it in the editor, setting it as the start scene, or deleting it.",
+      "params": {
+        "scene": "The AssetResponse object for the scene context menu"
+      },
+      "returns": "an array of HomeMenuItem objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectPage.startSceneId"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.formatBytes",
+      "label": "Property",
+      "name": "ProjectPage.formatBytes",
+      "parent": "ProjectPage",
+      "signature": "readonly formatBytes = formatBytes;",
+      "description": "Exposes the utility function for formatting byte sizes into human-readable strings.",
+      "params": {},
+      "returns": "the formatted byte string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "formatBytes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.relativeTime",
+      "label": "Property",
+      "name": "ProjectPage.relativeTime",
+      "parent": "ProjectPage",
+      "signature": "readonly relativeTime = relativeTime;",
+      "description": "Exposes the utility function for calculating and formatting time differences relative to the current time.",
+      "params": {},
+      "returns": "the relative time string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "relativeTime"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.sceneDisplayName",
+      "label": "Property",
+      "name": "ProjectPage.sceneDisplayName",
+      "parent": "ProjectPage",
+      "signature": "readonly sceneDisplayName = sceneDisplayName;",
+      "description": "Exposes the utility function for generating a display name for a scene based on its filename.",
+      "params": {},
+      "returns": "the scene display name string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "sceneDisplayName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.constructor",
+      "label": "Constructor",
+      "name": "ProjectPage.constructor",
+      "parent": "ProjectPage",
+      "signature": "constructor() {",
+      "description": "Initializes the component by setting up an effect hook that automatically triggers scene loading whenever the bound project ID changes. It also initializes internal state variables.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers scene loading via loadScenes() when the project ID changes.",
+      "calls": [
+        "ProjectPage.loadScenes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.sceneFetch",
+      "label": "Method",
+      "name": "ProjectPage.sceneFetch",
+      "parent": "ProjectPage",
+      "signature": "sceneFetch(sceneId: string): () => Observable<Blob>",
+      "description": "Retrieves or caches the function necessary to fetch a specific scene's thumbnail blob. It checks the internal fetchers map before creating a new fetcher using AssetService.",
+      "params": {
+        "sceneId": "The ID of the scene whose thumbnail needs to be fetched"
+      },
+      "returns": "a function that returns an Observable<Blob>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetService.getThumbnail"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.loadScenes",
+      "label": "Method",
+      "name": "ProjectPage.loadScenes",
+      "parent": "ProjectPage",
+      "signature": "async loadScenes(): Promise<void>",
+      "description": "Loads all scenes associated with the current project. It sets loading and error states, calls HomeService.listScenes, and updates the scenes signal upon success or logs an error if the call fails.",
+      "params": {},
+      "returns": "a promise that resolves when scene loading is complete",
+      "raises": [],
+      "side_effects": "Updates the scenes, scenesLoading, and scenesError signals; logs errors to the console.",
+      "calls": [
+        "HomeService.listScenes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.startEditName",
+      "label": "Method",
+      "name": "ProjectPage.startEditName",
+      "parent": "ProjectPage",
+      "signature": "startEditName(): void",
+      "description": "Initiates the process of editing the project's name by setting the nameText signal to the current project name and setting the editingName flag to true. It then focuses the corresponding input element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manipulates the DOM by focusing the element with class '.title-input'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.commitName",
+      "label": "Method",
+      "name": "ProjectPage.commitName",
+      "parent": "ProjectPage",
+      "signature": "async commitName(): Promise<void>",
+      "description": "Commits the changes made to the project name. It validates the new name against errors; if valid, it updates the project via HomeService.update and notifies the user of the success.",
+      "params": {},
+      "returns": "a promise that resolves when the update is complete",
+      "raises": [],
+      "side_effects": "Calls HomeService.update to persist the name change; notifies the user via HomeService.notify.",
+      "calls": [
+        "HomeService.update",
+        "HomeService.notify"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.startEditDescription",
+      "label": "Method",
+      "name": "ProjectPage.startEditDescription",
+      "parent": "ProjectPage",
+      "signature": "startEditDescription(): void",
+      "description": "Initiates editing the project description by setting the descriptionText signal to the current description and setting the editingDescription flag to true. It then focuses the description textarea.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manipulates the DOM by focusing the element with class '.description-input'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.commitDescription",
+      "label": "Method",
+      "name": "ProjectPage.commitDescription",
+      "parent": "ProjectPage",
+      "signature": "async commitDescription(): Promise<void>",
+      "description": "Commits the changes made to the project description. If the description has changed, it updates the project via HomeService.update and notifies the user.",
+      "params": {},
+      "returns": "a promise that resolves when the update is complete",
+      "raises": [],
+      "side_effects": "Calls HomeService.update to persist the description change; notifies the user via HomeService.notify.",
+      "calls": [
+        "HomeService.update",
+        "HomeService.notify"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.onDescriptionKey",
+      "label": "Method",
+      "name": "ProjectPage.onDescriptionKey",
+      "parent": "ProjectPage",
+      "signature": "onDescriptionKey(event: KeyboardEvent): void",
+      "description": "Handles keyboard events during description editing. It cancels editing if the Escape key is pressed, or commits the description if Ctrl/Meta + Enter is pressed.",
+      "params": {
+        "event": "The keyboard event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.duplicateProject",
+      "label": "Method",
+      "name": "ProjectPage.duplicateProject",
+      "parent": "ProjectPage",
+      "signature": "private async duplicateProject(): Promise<void>",
+      "description": "Duplicates the current project by calling HomeService.duplicate and then navigates the user to the newly created project's page.",
+      "params": {},
+      "returns": "a promise that resolves when duplication and navigation are complete",
+      "raises": [],
+      "side_effects": "Calls HomeService.duplicate and HomeService.openProjectPage.",
+      "calls": [
+        "HomeService.duplicate",
+        "HomeService.openProjectPage"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.openProjectMenu",
+      "label": "Method",
+      "name": "ProjectPage.openProjectMenu",
+      "parent": "ProjectPage",
+      "signature": "openProjectMenu(event: MouseEvent): void",
+      "description": "Opens the project context menu at the location of the mouse event. It prevents propagation and sets the menu state based on the event target's position.",
+      "params": {
+        "event": "The mouse event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.openSceneMenu",
+      "label": "Method",
+      "name": "ProjectPage.openSceneMenu",
+      "parent": "ProjectPage",
+      "signature": "openSceneMenu(scene: AssetResponse, event: MouseEvent): void",
+      "description": "Opens the context menu for a specific scene at the coordinates of the mouse event. It prevents propagation and sets the menu state.",
+      "params": {
+        "scene": "The AssetResponse object for the scene",
+        "event": "The mouse event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.onMenuPick",
+      "label": "Method",
+      "name": "ProjectPage.onMenuPick",
+      "parent": "ProjectPage",
+      "signature": "onMenuPick(id: string): void",
+      "description": "Handles the selection of a menu item. It checks if the menu is for the project or a scene and executes the corresponding action (e.g., renaming, exporting, opening scene).",
+      "params": {
+        "id": "The ID of the selected menu item"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectPage.startEditName",
+        "ProjectPage.startEditDescription",
+        "ProjectPage.duplicateProject",
+        "HomeService.exportZip",
+        "HomeService.setArchived",
+        "HomeService.dialog.set",
+        "ProjectPage.sceneAction"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.sceneAction",
+      "label": "Method",
+      "name": "ProjectPage.sceneAction",
+      "parent": "ProjectPage",
+      "signature": "sceneAction(id: string, scene: AssetResponse): void",
+      "description": "Executes an action on a specific scene based on the selected menu item ID. This includes opening the scene, setting it as the start scene, or initiating rename/trash operations.",
+      "params": {
+        "id": "The ID of the action to perform",
+        "scene": "The AssetResponse object of the scene being acted upon"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HomeService.openScene",
+        "HomeService.setStartScene",
+        "ProjectPage.startRenameScene",
+        "ProjectPage.duplicateScene",
+        "ProjectPage.trashScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.onSceneKey",
+      "label": "Method",
+      "name": "ProjectPage.onSceneKey",
+      "parent": "ProjectPage",
+      "signature": "onSceneKey(scene: AssetResponse, event: KeyboardEvent): void",
+      "description": "Handles keyboard input for a scene. It allows opening the scene on Enter or initiating renaming/trash operations on F2 or Delete keys, provided no scene is currently being edited.",
+      "params": {
+        "scene": "The AssetResponse object for the scene",
+        "event": "The keyboard event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HomeService.openScene",
+        "ProjectPage.startRenameScene",
+        "ProjectPage.trashScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.startNewScene",
+      "label": "Method",
+      "name": "ProjectPage.startNewScene",
+      "parent": "ProjectPage",
+      "signature": "startNewScene(): void",
+      "description": "Prepares the interface to create a new scene by setting the sceneText to 'New Scene' and setting the sceneEdit state to 'new'. It then focuses the input field.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manipulates the DOM by focusing the element with class '.scene-input'.",
+      "calls": [
+        "ProjectPage.focusSceneInput"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.startRenameScene",
+      "label": "Method",
+      "name": "ProjectPage.startRenameScene",
+      "parent": "ProjectPage",
+      "signature": "startRenameScene(scene: AssetResponse): void",
+      "description": "Initiates the renaming process for a specific scene by setting the sceneText to the scene's display name and setting the sceneEdit state to the scene's ID. It then focuses the input field.",
+      "params": {
+        "scene": "The AssetResponse object of the scene to be renamed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manipulates the DOM by focusing the element with class '.scene-input'.",
+      "calls": [
+        "ProjectPage.focusSceneInput"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.focusSceneInput",
+      "label": "Method",
+      "name": "ProjectPage.focusSceneInput",
+      "parent": "ProjectPage",
+      "signature": "private focusSceneInput(): void",
+      "description": "Focuses the input element used for scene naming or creation. This is executed asynchronously using setTimeout.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manipulates the DOM by focusing the element with class '.scene-input'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.cancelSceneEdit",
+      "label": "Method",
+      "name": "ProjectPage.cancelSceneEdit",
+      "parent": "ProjectPage",
+      "signature": "cancelSceneEdit(): void",
+      "description": "Cancels any ongoing scene editing operation by resetting the sceneEdit signal to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-page/project-page.ts#ProjectPage.commitSceneEdit",
+      "label": "Method",
+      "name": "ProjectPage.commitSceneEdit",
+      "parent": "ProjectPage",
+      "signature": "async commitSceneEdit(): Promise<void>",
+      "description": "Commits the changes made to a scene (either creating a new one or renaming an existing one). It checks for busy state and validation errors before calling HomeService methods to persist changes and updates the local scene list.",
+      "params": {}}]}

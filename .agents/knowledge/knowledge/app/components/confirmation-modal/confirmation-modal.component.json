@@ -1,0 +1,82 @@
+{
+  "component": {
+    "name": "ConfirmationModalComponent",
+    "source_path": "/app/components/confirmation-modal/confirmation-modal.component.ts",
+    "doc_path": "/app/components/confirmation-modal/confirmation-modal.component.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a presentation layer modal responsible for displaying user confirmation requests received from the application's service layer. It manages the modal's lifecycle by subscribing to a confirmation request observable. Upon user interaction, it relays the decision (confirm/cancel) back to the ConfirmationService before closing the view. It ensures proper memory management by unsubscribing upon destruction."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent",
+      "label": "Class",
+      "name": "ConfirmationModalComponent",
+      "signature": "class ConfirmationModalComponent implements OnInit, OnDestroy"
+    },
+    {
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#request",
+      "label": "Variable",
+      "name": "request",
+      "signature": "public request: ConfirmationRequest | null = null"
+    },
+    {
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#subscription",
+      "label": "Variable",
+      "name": "subscription",
+      "signature": "private subscription: Subscription | null = null"
+    },
+    {
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private confirmationService: ConfirmationService)"
+    },
+    {
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "signature": "ngOnDestroy(): void"
+    },
+    {
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#confirm",
+      "label": "Method",
+      "name": "confirm",
+      "signature": "confirm(): void"
+    },
+    {
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#cancel",
+      "label": "Method",
+      "name": "cancel",
+      "signature": "cancel(): void"
+    },
+    {
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#close",
+      "label": "Method",
+      "name": "close",
+      "signature": "close(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/confirmation-modal/confirmation-modal.component.ts",
+      "target": "/app/components/confirmation-modal/confirmation-modal.component.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

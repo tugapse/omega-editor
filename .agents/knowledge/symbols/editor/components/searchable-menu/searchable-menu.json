@@ -1,0 +1,210 @@
+{
+  "source_path": "/editor/components/searchable-menu/searchable-menu.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#MenuItem",
+      "label": "Type",
+      "name": "MenuItem",
+      "parent": "",
+      "signature": "export interface MenuItem { id: string; type: string; path: string; name: string; description: string; }",
+      "description": "Defines the structure for a single selectable item within the menu. It encapsulates metadata such as its unique identifier, category type, file path, display name, and detailed description.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent",
+      "label": "Class",
+      "name": "SearchableMenuComponent",
+      "parent": "",
+      "signature": "export class SearchableMenuComponent { ... }",
+      "description": "Manages the state, filtering, and interaction logic for the searchable menu UI component. It accepts a list of items and visibility controls, dynamically filtering the list based on user input and emitting events upon selection or dismissal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits itemSelected and closeMenu events, interacts with the global document event system.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.items",
+      "label": "Property",
+      "name": "SearchableMenuComponent.items",
+      "parent": "SearchableMenuComponent",
+      "signature": "@Input() items: MenuItem[] = [];",
+      "description": "Receives the array of MenuItem objects that populate the menu. This list serves as the source data for filtering and display.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.isOpen",
+      "label": "Property",
+      "name": "SearchableMenuComponent.isOpen",
+      "parent": "SearchableMenuComponent",
+      "signature": "@Input() isOpen = false;",
+      "description": "Controls the visibility state of the menu component. When set to true, the menu becomes visible to the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.menuX",
+      "label": "Property",
+      "name": "SearchableMenuComponent.menuX",
+      "parent": "SearchableMenuComponent",
+      "signature": "@Input() menuX = 0;",
+      "description": "Receives the X coordinate position where the menu should be rendered on the screen.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.menuY",
+      "label": "Property",
+      "name": "SearchableMenuComponent.menuY",
+      "parent": "SearchableMenuComponent",
+      "signature": "@Input() menuY = 0;",
+      "description": "Receives the Y coordinate position where the menu should be rendered on the screen.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.itemSelected",
+      "label": "Property",
+      "name": "SearchableMenuComponent.itemSelected",
+      "parent": "SearchableMenuComponent",
+      "signature": "@Output() itemSelected = new EventEmitter<MenuItem>();",
+      "description": "Emits an event containing the MenuItem object when a user successfully selects an item from the list. This notifies parent components of the selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits an event to parent components.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.closeMenu",
+      "label": "Property",
+      "name": "SearchableMenuComponent.closeMenu",
+      "parent": "SearchableMenuComponent",
+      "signature": "@Output() closeMenu = new EventEmitter<void>();",
+      "description": "Emits an event signaling that the menu should be dismissed. This is typically triggered by external clicks or item selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits an event to parent components.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.searchQuery",
+      "label": "Property",
+      "name": "SearchableMenuComponent.searchQuery",
+      "parent": "SearchableMenuComponent",
+      "signature": "protected searchQuery = '';",
+      "description": "Maintains the current text input value used to filter the displayed items. This state is updated whenever the user types into the search field.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.constructor",
+      "label": "Constructor",
+      "name": "SearchableMenuComponent.constructor",
+      "parent": "SearchableMenuComponent",
+      "signature": "constructor(private elementRef: ElementRef) {}",
+      "description": "Initializes the component, storing a reference to its host DOM element via ElementRef, which is necessary for detecting clicks outside the component bounds.",
+      "params": {
+        "elementRef": "Reference to the component's host DOM element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.filteredItems",
+      "label": "Property",
+      "name": "SearchableMenuComponent.filteredItems",
+      "parent": "SearchableMenuComponent",
+      "signature": "public get filteredItems(): MenuItem[] { ... }",
+      "description": "Dynamically calculates and returns a subset of the input items that match the current search query. It returns all items if the search query is empty, otherwise, it filters based on name, description, or type (case-insensitive).",
+      "params": {},
+      "returns": "an array of MenuItem objects matching the search criteria",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.onSearch",
+      "label": "Method",
+      "name": "SearchableMenuComponent.onSearch",
+      "parent": "SearchableMenuComponent",
+      "signature": "onSearch(event: Event): void",
+      "description": "Updates the internal searchQuery state based on the value entered into the associated HTML input element. This method is typically bound to the input's 'input' event.",
+      "params": {
+        "event": "The DOM event triggered by input changes"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal searchQuery state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.onDocumentClick",
+      "label": "Method",
+      "name": "SearchableMenuComponent.onDocumentClick",
+      "parent": "SearchableMenuComponent",
+      "signature": "@HostListener('document:click', ['$event']) onDocumentClick(event: MouseEvent): void",
+      "description": "Listens for click events on the global document. If the menu is open, it checks if the click occurred outside the component's native element; if so, it emits the closeMenu event to dismiss the menu.",
+      "params": {
+        "event": "The MouseEvent object from the document click"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the closeMenu event if the click target is outside the component.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/searchable-menu/searchable-menu.ts#SearchableMenuComponent.selectItem",
+      "label": "Method",
+      "name": "SearchableMenuComponent.selectItem",
+      "parent": "SearchableMenuComponent",
+      "signature": "selectItem(item: MenuItem, event: MouseEvent): void",
+      "description": "Handles the selection of a specific MenuItem. It prevents the event from propagating further, emits the itemSelected event with the chosen item, emits the closeMenu event, and clears the internal search query.",
+      "params": {
+        "item": "The MenuItem object selected by the user",
+        "event": "The MouseEvent object associated with the selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits itemSelected and closeMenu events; clears the internal searchQuery state.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

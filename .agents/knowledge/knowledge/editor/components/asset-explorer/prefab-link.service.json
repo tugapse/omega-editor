@@ -1,0 +1,91 @@
+{
+  "component": {
+    "name": "PrefabLinkService",
+    "source_path": "/editor/components/asset-explorer/prefab-link.service.ts",
+    "doc_path": "/editor/components/asset-explorer/prefab-link.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "PrefabLinkService is a core service responsible for managing the synchronization between instantiated prefab assets within a scene and their original source prefab definitions. It provides methods to read prefab data, store instance overrides before saving, revert local changes to the source, and apply instance modifications back to the master prefab asset. It heavily interacts with AssetService for persistence and notifies the EditorService upon scene updates."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/asset-explorer/prefab-link.service.ts#PrefabLinkService",
+      "label": "Class",
+      "name": "PrefabLinkService",
+      "signature": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/prefab-link.service.ts#read",
+      "label": "Function",
+      "name": "read",
+      "signature": "async read(uri: string): Promise<PrefabData | null>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/prefab-link.service.ts#refreshScene",
+      "label": "Function",
+      "name": "refreshScene",
+      "signature": "async refreshScene(scene: Scene): Promise<number>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/prefab-link.service.ts#storeOverrides",
+      "label": "Function",
+      "name": "storeOverrides",
+      "signature": "async storeOverrides(scene: Scene): Promise<void>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/prefab-link.service.ts#overrideCount",
+      "label": "Function",
+      "name": "overrideCount",
+      "signature": "async overrideCount(root: SceneEntity): Promise<number | null>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/prefab-link.service.ts#revert",
+      "label": "Function",
+      "name": "revert",
+      "signature": "async revert(root: SceneEntity): Promise<SceneEntity | null>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/prefab-link.service.ts#applyToPrefab",
+      "label": "Function",
+      "name": "applyToPrefab",
+      "signature": "async applyToPrefab(root: SceneEntity): Promise<SceneEntity | null>"
+    },
+    {
+      "id": "/editor/components/asset-explorer/prefab-link.service.ts#unlink",
+      "label": "Function",
+      "name": "unlink",
+      "signature": "unlink(root: SceneEntity): void"
+    },
+    {
+      "id": "/editor/components/asset-explorer/prefab-link.service.ts#afterChange",
+      "label": "Method",
+      "name": "afterChange",
+      "signature": "private afterChange(scene: Scene, select: SceneEntity): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/asset-explorer/prefab-link.service.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/prefab-link.service.ts",
+      "target": "/editor/components/asset-explorer/prefab-link.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/prefab-link.service.ts",
+      "target": "/editor/scene/texture-refs.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

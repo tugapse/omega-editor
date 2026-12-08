@@ -1,0 +1,362 @@
+{
+  "source_path": "/app/components/home/projects-page/projects-page.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#ProjectsPage",
+      "label": "Class",
+      "name": "ProjectsPage",
+      "parent": "",
+      "signature": "export class ProjectsPage {",
+      "description": "Service that manages the state and presentation logic for the project listing page. It handles user interactions like viewing, searching, sorting, and manipulating projects via the injected HomeService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal signals (menu, renaming, etc.) and calls HomeService methods to interact with the application state and potentially the network.",
+      "calls": [
+        "HomeService.loadTemplates",
+        "HomeService.openProjectPage",
+        "HomeService.openInEditor",
+        "HomeService.openCodeEditor",
+        "HomeService.duplicate",
+        "HomeService.exportZip",
+        "HomeService.setArchived",
+        "HomeService.dialog.set",
+        "HomeService.notify",
+        "HomeService.update",
+        "HomeService.importZip"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#menuItems",
+      "label": "Method",
+      "name": "ProjectsPage.menuItems",
+      "parent": "ProjectsPage",
+      "signature": "menuItems(project: ProjectResponse): HomeMenuItem[]",
+      "description": "Generates an array of available menu items for a specific project. It includes standard actions like 'Open in editor', 'Rename', and conditional actions like 'Unarchive' or 'Archive' based on the project's archived status.",
+      "params": {
+        "project": "The project for which menu items are being generated"
+      },
+      "returns": "An array of HomeMenuItem objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#sceneName",
+      "label": "Method",
+      "name": "ProjectsPage.sceneName",
+      "parent": "ProjectsPage",
+      "signature": "sceneName(fileName: string | null | undefined): string",
+      "description": "Determines the display name for a scene. It uses the sceneDisplayName utility function on the provided file name, defaulting to 'Last scene' if no file name is supplied.",
+      "params": {
+        "fileName": "The file name of the scene"
+      },
+      "returns": "The determined scene display name string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#summary",
+      "label": "Method",
+      "name": "ProjectsPage.summary",
+      "parent": "ProjectsPage",
+      "signature": "summary(project: ProjectResponse): string",
+      "description": "Generates a concise summary string for a given project. It utilizes the projectSummary utility function along with the formatBytes utility to include byte formatting in the summary.",
+      "params": {
+        "project": "The project data to summarize"
+      },
+      "returns": "A summary string for the project",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#constructor",
+      "label": "Constructor",
+      "name": "ProjectsPage.constructor",
+      "parent": "ProjectsPage",
+      "signature": "constructor()",
+      "description": "Initializes the component by loading available project templates via the HomeService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls HomeService.loadTemplates to populate template data.",
+      "calls": [
+        "HomeService.loadTemplates"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#activity",
+      "label": "Method",
+      "name": "ProjectsPage.activity",
+      "parent": "ProjectsPage",
+      "signature": "activity(project: ProjectResponse): string",
+      "description": "Calculates and returns a human-readable string describing the project's last activity. It prioritizes showing 'Opened' if the last opened time is more recent than the last updated time; otherwise, it shows 'Modified'.",
+      "params": {
+        "project": "The project data to check activity for"
+      },
+      "returns": "A string describing the last activity",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "relativeTime"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#open",
+      "label": "Method",
+      "name": "ProjectsPage.open",
+      "parent": "ProjectsPage",
+      "signature": "open(project: ProjectResponse): void",
+      "description": "Initiates the process of opening a specific project. This action is blocked if a rename operation is currently in progress.",
+      "params": {
+        "project": "The project to open"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HomeService.openProjectPage"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#openMenu",
+      "label": "Method",
+      "name": "ProjectsPage.openMenu",
+      "parent": "ProjectsPage",
+      "signature": "openMenu(project: ProjectResponse, event: MouseEvent): void",
+      "description": "Displays the context menu for a project at the specified mouse coordinates. It prevents the default browser context menu and stops event propagation before setting the menu state.",
+      "params": {
+        "project": "The project associated with the menu",
+        "event": "The mouse event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onMenuPick",
+      "label": "Method",
+      "name": "ProjectsPage.onMenuPick",
+      "parent": "ProjectsPage",
+      "signature": "onMenuPick(id: string): void",
+      "description": "Executes the action associated with a selected menu item ID on the currently selected project. It returns immediately if no project is currently selected in the menu state.",
+      "params": {
+        "id": "The ID of the selected menu action"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectsPage.act"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#act",
+      "label": "Method",
+      "name": "ProjectsPage.act",
+      "parent": "ProjectsPage",
+      "signature": "act(id: string, project: ProjectResponse): void",
+      "description": "Executes a specific action on a project based on the provided action ID. It dispatches calls to the HomeService for actions like opening in editor, duplicating, exporting, or setting archive status, or initiates the rename workflow.",
+      "params": {
+        "id": "The action ID (e.g., 'editor', 'delete')",
+        "project": "The project to act upon"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HomeService.openInEditor",
+        "HomeService.openProjectPage",
+        "HomeService.openCodeEditor",
+        "ProjectsPage.startRename",
+        "HomeService.duplicate",
+        "HomeService.exportZip",
+        "HomeService.setArchived",
+        "HomeService.dialog.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onCardKey",
+      "label": "Method",
+      "name": "ProjectsPage.onCardKey",
+      "parent": "ProjectsPage",
+      "signature": "onCardKey(project: ProjectResponse, event: KeyboardEvent): void",
+      "description": "Handles keyboard events on a project card. It prevents actions if renaming is active. It triggers opening the project on 'Enter', starts renaming on 'F2', initiates deletion on 'Delete', or opens the context menu on 'ContextMenu'.",
+      "params": {
+        "project": "The project associated with the key event",
+        "event": "The keyboard event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HomeService.openProjectPage",
+        "ProjectsPage.startRename",
+        "HomeService.dialog.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#startRename",
+      "label": "Method",
+      "name": "ProjectsPage.startRename",
+      "parent": "ProjectsPage",
+      "signature": "startRename(project: ProjectResponse): void",
+      "description": "Initiates the renaming workflow for a project. It sets the renaming state and the initial rename text to the project's current name, then uses a timeout to programmatically focus and select the corresponding input element in the DOM.",
+      "params": {
+        "project": "The project to be renamed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal signals and directly manipulates the DOM to focus an input element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#commitRename",
+      "label": "Method",
+      "name": "ProjectsPage.commitRename",
+      "parent": "ProjectsPage",
+      "signature": "async commitRename(project: ProjectResponse): Promise<void>",
+      "description": "Finalizes the renaming process by validating the new name against naming conflicts. If valid, it updates the project name via HomeService and notifies the user; otherwise, it notifies the user of the conflict.",
+      "params": {
+        "project": "The project whose name is being committed"
+      },
+      "returns": "A promise that resolves when the rename operation is complete",
+      "raises": [],
+      "side_effects": "Mutates internal signals and calls HomeService to update the project name and notify the user.",
+      "calls": [
+        "HomeService.notify",
+        "HomeService.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#cancelRename",
+      "label": "Method",
+      "name": "ProjectsPage.cancelRename",
+      "parent": "ProjectsPage",
+      "signature": "cancelRename(): void",
+      "description": "Clears the ongoing renaming state, effectively canceling any active rename operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal renaming signal.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onImportPicked",
+      "label": "Method",
+      "name": "ProjectsPage.onImportPicked",
+      "parent": "ProjectsPage",
+      "signature": "onImportPicked(event: Event): void",
+      "description": "Handles the selection of a zip file via an input element. It resets the input value and triggers the import process using the HomeService with the selected file.",
+      "params": {
+        "event": "The input event containing the file"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input element's value and calls HomeService.importZip.",
+      "calls": [
+        "HomeService.importZip"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDragEnter",
+      "label": "Method",
+      "name": "ProjectsPage.onDragEnter",
+      "parent": "ProjectsPage",
+      "signature": "onDragEnter(event: DragEvent): void",
+      "description": "Registers the start of a drag operation containing files. It checks if the data transfer contains files, prevents default browser behavior, increments the internal drag depth counter, and sets the dropping state to true.",
+      "params": {
+        "event": "The drag event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal dragDepth and dropping signals.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDragOver",
+      "label": "Method",
+      "name": "ProjectsPage.onDragOver",
+      "parent": "ProjectsPage",
+      "signature": "onDragOver(event: DragEvent): void",
+      "description": "Prevents the default browser behavior during a drag operation over the component area and sets the drop effect to 'copy' if the data transfer contains files.",
+      "params": {
+        "event": "The drag event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDragLeave",
+      "label": "Method",
+      "name": "ProjectsPage.onDragLeave",
+      "parent": "ProjectsPage",
+      "signature": "onDragLeave(): void",
+      "description": "Decrements the internal drag depth counter. If the counter reaches zero or less, it resets the depth and sets the dropping state to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal dragDepth and dropping signals.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#onDrop",
+      "label": "Method",
+      "name": "ProjectsPage.onDrop",
+      "parent": "ProjectsPage",
+      "signature": "onDrop(event: DragEvent): void",
+      "description": "Handles the drop event, importing the file(s) dropped onto the component area if any files are present. It resets the drag depth and dropping state before calling the HomeService import function.",
+      "params": {
+        "event": "The drag event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal dragDepth and dropping signals, and calls HomeService.importZip.",
+      "calls": [
+        "HomeService.importZip"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#newProject",
+      "label": "Method",
+      "name": "ProjectsPage.newProject",
+      "parent": "ProjectsPage",
+      "signature": "newProject(template?: string): void",
+      "description": "Triggers the dialog to create a new project. It optionally passes a template string to the dialog setter.",
+      "params": {
+        "template": "Optional template string for the new project"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls HomeService.dialog.set to initiate the creation dialog.",
+      "calls": [
+        "HomeService.dialog.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "component": {
+    "name": "EntityPicker",
+    "source_path": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+    "doc_path": "/editor/behaviours/scene-editor/entitypick.behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The EntityPicker class implements scene entity picking functionality within the editor by leveraging rendering techniques. It renders the entire scene to an internal texture, encoding each entity's index into the pixel color. Upon a mouse click, it asynchronously reads the pixel data at the cursor coordinates to decode and determine the selected SceneEntity. It integrates with the SceneTreeService to manage selection state and relies on AsyncPixelReader for non-blocking pixel retrieval."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#EntityPicker",
+      "label": "Class",
+      "name": "EntityPicker",
+      "signature": "class EntityPicker extends RendererBehaviour"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#onMouseDown",
+      "label": "Method",
+      "name": "onMouseDown",
+      "signature": "private readonly onMouseDown = (e: MouseEvent): void => { ... }"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(gl: WebGL2RenderingContext, private sceneTreeService: SceneTreeService)"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "override destroy(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#draw",
+      "label": "Method",
+      "name": "draw",
+      "signature": "override draw(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#applyPick",
+      "label": "Method",
+      "name": "applyPick",
+      "signature": "private applyPick(id: number): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#canSelectEntity",
+      "label": "Method",
+      "name": "canSelectEntity",
+      "signature": "private canSelectEntity(): boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#renderAndGetSelected",
+      "label": "Method",
+      "name": "renderAndGetSelected",
+      "signature": "public renderAndGetSelected(x = Mouse.mousePosition.x, y = Mouse.mousePosition.y): boolean"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#refreshTexture",
+      "label": "Method",
+      "name": "refreshTexture",
+      "signature": "private refreshTexture(): void"
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/entitypick.behaviour.ts#setMatrices",
+      "label": "Method",
+      "name": "setMatrices",
+      "signature": "setMatrices(transform: Transform): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/behaviours/scene-editor/entitypick.behaviour.ts",
+      "target": "/editor/services/scene-tree.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

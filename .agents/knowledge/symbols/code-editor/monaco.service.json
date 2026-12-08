@@ -1,0 +1,277 @@
+{
+  "source_path": "/code-editor/monaco.service.ts",
+  "symbols": [
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService",
+      "label": "Class",
+      "name": "MonacoService",
+      "parent": "",
+      "signature": "export class MonacoService {",
+      "description": "Service that wraps and manages the Monaco Code Editor integration. It handles the asynchronous loading of the editor library, initializes the editor instance with custom configurations, and provides methods for programmatic interaction with the editor's state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manages internal state including the editor instance and extra libraries; interacts with the DOM during dependency loading.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.SHADER_FUNCTIONS",
+      "label": "Constant",
+      "name": "SHADER_FUNCTIONS",
+      "parent": "",
+      "signature": "private static readonly SHADER_FUNCTIONS: { [key: string]: string } = {",
+      "description": "A static map defining preprocessor directive tokens used in GLSL files and their corresponding internal shader function paths.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.NATIVE_GLSL_BUILTINS",
+      "label": "Constant",
+      "name": "NATIVE_GLSL_BUILTINS",
+      "parent": "",
+      "signature": "private static readonly NATIVE_GLSL_BUILTINS = [",
+      "description": "A static array containing definitions for native GLSL built-in functions, used to provide custom completion suggestions in the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.loadDependencies",
+      "label": "Method",
+      "name": "MonacoService.loadDependencies",
+      "parent": "MonacoService",
+      "signature": "public loadDependencies(onReady: () => void): void",
+      "description": "Initiates the loading of the Monaco editor library script by dynamically appending a script tag to the document body. It calls the provided onReady callback upon successful initialization of the library.",
+      "params": {
+        "onReady": "A callback function executed when the Monaco editor library is fully loaded."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Modifies the DOM by appending a script tag to document.body; interacts with the global window object to access Monaco.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.createEditor",
+      "label": "Method",
+      "name": "MonacoService.createEditor",
+      "parent": "MonacoService",
+      "signature": "public createEditor(container: HTMLElement, onSave: () => void, onMarkerChange: (errors: number, warnings: number) => void): any",
+      "description": "Creates and returns a new Monaco editor instance bound to the specified DOM container. It configures the editor with a dynamic theme, registers GLSL language features, and sets up event listeners for saving and marker changes.",
+      "params": {
+        "container": "The HTMLElement where the editor instance will be rendered.",
+        "onSave": "A callback function invoked when the user triggers a save action (e.g., Ctrl+S).",
+        "onMarkerChange": "A callback function receiving the current count of errors and warnings in the editor."
+      },
+      "returns": "The created Monaco editor instance.",
+      "raises": [],
+      "side_effects": "Modifies the DOM by rendering the editor; registers event listeners on the editor instance.",
+      "calls": [
+        "MonacoService.registerGlslLanguageFeatures"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.setModel",
+      "label": "Method",
+      "name": "MonacoService.setModel",
+      "parent": "MonacoService",
+      "signature": "public setModel(model: any): void",
+      "description": "Sets the content model for the currently managed editor instance, updating the displayed content in the editor.",
+      "params": {
+        "model": "The Monaco model object containing the content to be displayed."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the state of the internal editor instance.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.getModelValue",
+      "label": "Method",
+      "name": "MonacoService.getModelValue",
+      "parent": "MonacoService",
+      "signature": "public getModelValue(): string",
+      "description": "Retrieves the current string content from the editor's active model. Returns an empty string if no editor instance or model is available.",
+      "params": {},
+      "returns": "The string content of the editor model, or an empty string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.clearAllModelMarkers",
+      "label": "Method",
+      "name": "MonacoService.clearAllModelMarkers",
+      "parent": "MonacoService",
+      "signature": "public clearAllModelMarkers(source: string): void",
+      "description": "Clears all diagnostic markers (errors and warnings) associated with a specific source within the editor's current model.",
+      "params": {
+        "source": "The source identifier used to target the markers."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the state of the editor model by removing markers.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.setModelMarkers",
+      "label": "Method",
+      "name": "MonacoService.setModelMarkers",
+      "parent": "MonacoService",
+      "signature": "public setModelMarkers(source: string, errorMarkers: any[]): void",
+      "description": "Sets or updates the diagnostic markers (errors/warnings) for a specific source within the editor's current model using the provided array of markers.",
+      "params": {
+        "source": "The source identifier used to target the markers.",
+        "errorMarkers": "An array containing the diagnostic markers to apply."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the state of the editor model by applying markers.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.createOrGetModel",
+      "label": "Method",
+      "name": "MonacoService.createOrGetModel",
+      "parent": "MonacoService",
+      "signature": "public createOrGetModel(path: string, content: string, language: string): any",
+      "description": "Creates a new Monaco model if one does not exist for the given file path, or retrieves the existing model. It automatically determines the correct language ID (e.g., 'glsl' for .frag/.vert files).",
+      "params": {
+        "path": "The repository-relative path of the file.",
+        "content": "The string content of the file.",
+        "language": "The language identifier of the file."
+      },
+      "returns": "The Monaco model object.",
+      "raises": [],
+      "side_effects": "Creates or retrieves a model instance within the Monaco editor system.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.updateIntelliSenseDefinitions",
+      "label": "Method",
+      "name": "MonacoService.updateIntelliSenseDefinitions",
+      "parent": "MonacoService",
+      "signature": "public updateIntelliSenseDefinitions(filePath: string, declarationContent: string): void",
+      "description": "Adds custom TypeScript library definitions to the editor's language service for a specified file path. It manages the lifecycle of the added library handle, disposing of the old one if it exists.",
+      "params": {
+        "filePath": "The path to the file where definitions should be added.",
+        "declarationContent": "The content string containing the type definitions."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the language service state by adding an extra library definition.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.setMarkersFor",
+      "label": "Method",
+      "name": "MonacoService.setMarkersFor",
+      "parent": "MonacoService",
+      "signature": "public setMarkersFor(path: string, source: string, markers: any[]): void",
+      "description": "Sets diagnostic markers for a specific file model identified by its path, using the provided source identifier.",
+      "params": {
+        "path": "The path of the file model.",
+        "source": "The source identifier for the markers.",
+        "markers": "An array of marker objects."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the state of the specified file model.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.disposeModel",
+      "label": "Method",
+      "name": "MonacoService.disposeModel",
+      "parent": "MonacoService",
+      "signature": "public disposeModel(path: string): void",
+      "description": "Disposes of the Monaco model associated with the given file path, freeing up associated resources.",
+      "params": {
+        "path": "The path of the model to dispose."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Releases resources associated with a specific editor model.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.typeErrors",
+      "label": "Method",
+      "name": "MonacoService.typeErrors",
+      "parent": "MonacoService",
+      "signature": "public async typeErrors(paths: string[]): Promise<{ path: string; line: number; column: number; text: string }[]>",
+      "description": "Asynchronously queries the TypeScript worker to retrieve syntactic and semantic errors for a list of file paths. It filters results to only include errors (category 1) and formats them into a specific structure.",
+      "params": {
+        "paths": "An array of repository-relative file paths to check for errors."
+      },
+      "returns": "A promise resolving to an array of objects, each detailing an error's path, line, column, and text.",
+      "raises": [],
+      "side_effects": "Interacts with the TypeScript worker service to perform static analysis on the specified models.",
+      "calls": [
+        "MonacoService.flattenMessage"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.isEditorReady",
+      "label": "Method",
+      "name": "MonacoService.isEditorReady",
+      "parent": "MonacoService",
+      "signature": "public isEditorReady(): boolean",
+      "description": "Checks the internal state to determine if the Monaco editor instance has been successfully initialized and is available for use.",
+      "params": {},
+      "returns": "A boolean indicating readiness.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#MonacoService.disposeEditor",
+      "label": "Method",
+      "name": "MonacoService.disposeEditor",
+      "parent": "MonacoService",
+      "signature": "public disposeEditor(): void",
+      "description": "Cleans up all managed resources, including disposing of all extra loaded libraries and the main editor instance, resetting the service state.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Releases all internal resources, including extra libraries and the editor instance.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/monaco.service.ts#flattenMessage",
+      "label": "Function",
+      "name": "flattenMessage",
+      "parent": "",
+      "signature": "function flattenMessage(message: any): string",
+      "description": "Recursively traverses a complex diagnostic message structure to flatten it into a single, readable string. It concatenates the primary message text with any subsequent messages found in the message's 'next' array.",
+      "params": {
+        "message": "The message object, which may contain nested message structures."
+      },
+      "returns": "A flattened string representation of the diagnostic message.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

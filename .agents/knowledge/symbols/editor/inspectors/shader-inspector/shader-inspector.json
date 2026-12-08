@@ -1,0 +1,186 @@
+{
+  "source_path": "/editor/inspectors/shader-inspector/shader-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector",
+      "label": "Class",
+      "name": "ShaderInspector",
+      "parent": "",
+      "signature": "export class ShaderInspector extends ObjectInspector {",
+      "description": "Service that provides a dedicated inspection interface for Shader objects within the editor environment. It manages the display and modification of shader properties, integrating UI components to allow user interaction with shader configuration parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector._shader",
+      "label": "Property",
+      "name": "_shader",
+      "parent": "ShaderInspector",
+      "signature": "_shader!: Shader;",
+      "description": "Holds the current Shader instance being inspected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector._shaderFraList",
+      "label": "Property",
+      "name": "_shaderFraList",
+      "parent": "ShaderInspector",
+      "signature": "_shaderFraList: DropdownItem[] = [];",
+      "description": "Stores the list of available fragment shader URI options for the dropdown component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector._shaderVertList",
+      "label": "Property",
+      "name": "_shaderVertList",
+      "parent": "ShaderInspector",
+      "signature": "_shaderVertList: DropdownItem[] = [];",
+      "description": "Stores the list of available vertex shader URI options for the dropdown component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector.selectedFrag",
+      "label": "Method",
+      "name": "ShaderInspector.selectedFrag",
+      "parent": "ShaderInspector",
+      "signature": "get selectedFrag() {",
+      "description": "Returns the DropdownItem object that corresponds to the currently selected fragment shader URI from the shader instance.",
+      "params": {},
+      "returns": "the DropdownItem matching the current fragment URI",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector.selectedVert",
+      "label": "Method",
+      "name": "ShaderInspector.selectedVert",
+      "parent": "ShaderInspector",
+      "signature": "get selectedVert() {",
+      "description": "Returns the DropdownItem object that corresponds to the currently selected vertex shader URI from the shader instance.",
+      "params": {},
+      "returns": "the DropdownItem matching the current vertex URI",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector.shader",
+      "label": "Method",
+      "name": "ShaderInspector.shader",
+      "parent": "ShaderInspector",
+      "signature": "@Input() set shader(value: Shader) {",
+      "description": "Accepts a Shader instance as input. Upon receiving it, it sets the internal shader reference, updates the internal object state, and populates the fragment and vertex shader source dropdown lists.",
+      "params": {
+        "value": "The Shader instance to inspect"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes internal state and populates dropdown lists based on ShaderSources.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector.shader",
+      "label": "Method",
+      "name": "ShaderInspector.shader",
+      "parent": "ShaderInspector",
+      "signature": "get shader() {",
+      "description": "Returns the current Shader instance held by the inspector.",
+      "params": {},
+      "returns": "the Shader instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector.constructor",
+      "label": "Constructor",
+      "name": "ShaderInspector.constructor",
+      "parent": "ShaderInspector",
+      "signature": "constructor() {",
+      "description": "Initializes the ShaderInspector by calling the parent constructor and explicitly denying 'fragUri' and 'vertexUri' properties from being modified via the standard property setter mechanism.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the internal list of denied properties.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector.loadProperties",
+      "label": "Method",
+      "name": "ShaderInspector.loadProperties",
+      "parent": "ShaderInspector",
+      "signature": "protected override loadProperties(): void {",
+      "description": "Loads the properties of the currently selected object. It first checks if an object is selected; if not, it clears the properties array. Otherwise, it iterates over the object's keys, filters them using isPropertyValid, and creates property view models for valid keys.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderInspector.isPropertyValid",
+        "ObjectInspector.createPropertyViewModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector.onDefaultChanged",
+      "label": "Method",
+      "name": "ShaderInspector.onDefaultChanged",
+      "parent": "ShaderInspector",
+      "signature": "onDefaultChanged(item: ITargetProperty, value: string | number | boolean | NumberRange | Color) {",
+      "description": "Updates a specific property of the shader object when a default value change event occurs. It checks if the provided value is an Event instance before applying the change.",
+      "params": {
+        "item": "The target property definition",
+        "value": "The new value for the property"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the Shader object by setting its property value.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/shader-inspector/shader-inspector.ts#ShaderInspector.onShaderSelected",
+      "label": "Method",
+      "name": "ShaderInspector.onShaderSelected",
+      "parent": "ShaderInspector",
+      "signature": "onShaderSelected(shaderIndex: number, $event: DropdownItem) {",
+      "description": "Updates the shader's URI (either fragment or vertex) based on the selection from the dropdown. After updating the URI, it triggers a recompilation of the shader.",
+      "params": {
+        "shaderIndex": "Index indicating whether the fragment (0) or vertex (1) URI is being updated",
+        "$event": "The DropdownItem containing the new URI value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the Shader object's URI property and triggers shader recompilation.",
+      "calls": [
+        "Shader.recompile"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

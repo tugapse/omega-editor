@@ -1,0 +1,158 @@
+{
+  "source_path": "/editor/scene/texture-refs.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/texture-refs.ts#ASSET_URI_PREFIX",
+      "label": "Constant",
+      "name": "ASSET_URI_PREFIX",
+      "parent": "",
+      "signature": "export const ASSET_URI_PREFIX = 'asset://';",
+      "description": "Defines the string prefix used to denote project assets within the editor environment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#OMEGA_ASSET_DRAG_TYPE",
+      "label": "Constant",
+      "name": "OMEGA_ASSET_DRAG_TYPE",
+      "parent": "",
+      "signature": "export const OMEGA_ASSET_DRAG_TYPE = 'application/x-omega-asset';",
+      "description": "Specifies the MIME type used to identify assets when they are being carried during a drag-and-drop operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#MISSING_TEXTURE_URI",
+      "label": "Constant",
+      "name": "MISSING_TEXTURE_URI",
+      "parent": "",
+      "signature": "export const MISSING_TEXTURE_URI: string = BuiltinTextures.missing;",
+      "description": "Represents the URI that signifies a texture slot is missing or null, similar to a magenta placeholder.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BuiltinTextures.missing"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#DraggedAsset",
+      "label": "Interface",
+      "name": "DraggedAsset",
+      "parent": "",
+      "signature": "export interface DraggedAsset { id: string; name: string; type: string; }",
+      "description": "Defines the structure for an asset object that is carried during a drag operation, requiring an ID, name, and type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#TextureChoice",
+      "label": "Interface",
+      "name": "TextureChoice",
+      "parent": "",
+      "signature": "export interface TextureChoice { uri: string; name: string; previewUrl?: string; }",
+      "description": "Defines the structure for a selectable texture, which must contain a URI, a display name, and optionally a preview URL.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#toAssetUri",
+      "label": "Function",
+      "name": "toAssetUri",
+      "parent": "",
+      "signature": "export function toAssetUri(assetId: string): string",
+      "description": "Converts a provided asset ID string into its complete, standardized asset URI format by prepending the asset URI prefix.",
+      "params": {
+        "assetId": "The unique identifier of the asset."
+      },
+      "returns": "the full asset URI string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#assetIdFromUri",
+      "label": "Function",
+      "name": "assetIdFromUri",
+      "parent": "",
+      "signature": "export function assetIdFromUri(uri: string | undefined | null): string | null",
+      "description": "Extracts the asset ID from a given URI string; it returns null if the URI is null, undefined, or does not start with the asset URI prefix.",
+      "params": {
+        "uri": "The URI string to parse."
+      },
+      "returns": "the asset ID string, or null if the URI is invalid or non-prefixed",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#isTextureAsset",
+      "label": "Function",
+      "name": "isTextureAsset",
+      "parent": "",
+      "signature": "export function isTextureAsset(asset: { type?: string; assetType?: string; name?: string; filename?: string; mimeType?: string }): boolean",
+      "description": "Determines if an asset object qualifies as a 2D texture by checking its type, assetType, mimeType, or file extension against predefined criteria.",
+      "params": {
+        "asset": "An object containing asset metadata, including type, assetType, mimeType, filename, and name."
+      },
+      "returns": "a boolean indicating if the asset is a 2D texture",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#BUILTIN_TEXTURES",
+      "label": "Constant",
+      "name": "BUILTIN_TEXTURES",
+      "parent": "",
+      "signature": "export const BUILTIN_TEXTURES: TextureChoice[] = [BuiltinTextures.white, BuiltinTextures.black, BuiltinTextures.normal].map((uri) => ({ uri, name: textureDisplayName(uri), previewUrl: builtinTextureUrl(uri) ?? uri }));",
+      "description": "Provides an array containing TextureChoice objects for all textures provided by the engine built-ins, which are always available in the picker.",
+      "params": {},
+      "returns": "an array of TextureChoice objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "textureDisplayName",
+        "builtinTextureUrl"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/texture-refs.ts#textureDisplayName",
+      "label": "Function",
+      "name": "textureDisplayName",
+      "parent": "",
+      "signature": "export function textureDisplayName(uri: string | undefined | null): string",
+      "description": "Generates a human-readable name for a texture URI; it returns the built-in name if the URI starts with 'builtin://', or the last path segment otherwise, defaulting to 'None' if the URI is null or empty.",
+      "params": {
+        "uri": "The texture URI string."
+      },
+      "returns": "a string representing the display name of the texture",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

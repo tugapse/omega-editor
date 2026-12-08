@@ -1,0 +1,68 @@
+{
+  "source_path": "/editor/scene/scene-stats.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/scene-stats.ts#SceneStats",
+      "label": "Type",
+      "name": "SceneStats",
+      "parent": "",
+      "signature": "export interface SceneStats { entities: number; allEntities: number; meshes: number; triangles: number; instances: number; lights: number; terrainChunks: number; }",
+      "description": "Defines the structure for holding aggregated scene statistics, including counts for entities, meshes, triangles, instances, lights, and terrain chunks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/scene-stats.ts#TRIANGLES",
+      "label": "Constant",
+      "name": "TRIANGLES",
+      "parent": "",
+      "signature": "const TRIANGLES = 0x0004;",
+      "description": "Represents the constant value for WebGL's triangles primitive type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/scene-stats.ts#sceneStats",
+      "label": "Function",
+      "name": "sceneStats",
+      "parent": "",
+      "signature": "export function sceneStats(scene: Scene | null | undefined): SceneStats",
+      "description": "Calculates and aggregates various performance metrics for a scene. It iterates over the scene's objects, checking for active renderers and lights to count entities, meshes, triangles, instances, and terrain chunks. It returns a zeroed SceneStats object if the input scene is null or undefined.",
+      "params": {
+        "scene": "The Scene object whose metrics are to be calculated"
+      },
+      "returns": "A SceneStats object containing the current scene metrics, or a zeroed object if the input scene is null/undefined.",
+      "raises": [],
+      "side_effects": "Reads the state from the provided Scene object.",
+      "calls": [
+        "RendererBehaviour.drawPrimitiveType",
+        "InstancedMeshRendererBehaviour.instancesDrawn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/scene-stats.ts#compactCount",
+      "label": "Function",
+      "name": "compactCount",
+      "parent": "",
+      "signature": "export function compactCount(n: number): string",
+      "description": "Converts a raw numerical count into a human-readable, compact string format. It formats numbers greater than or equal to one million as 'XM' (where X is the scaled value) and numbers greater than or equal to ten thousand as 'Yk' (where Y is the scaled value).",
+      "params": {
+        "n": "The numerical count to be formatted"
+      },
+      "returns": "A compact string representation of the number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

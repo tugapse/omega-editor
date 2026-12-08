@@ -1,0 +1,94 @@
+{
+  "component": {
+    "name": "AssetCodeService",
+    "source_path": "/code-editor/asset-code.service.ts",
+    "doc_path": "/code-editor/asset-code.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "AssetCodeService manages user-defined script assets within a project environment, abstracting CRUD operations via AssetService. It is responsible for loading the entire script workspace, ensuring a default entry script exists, and handling publishing compiled code bundles. It interacts with HttpClient to fetch engine typings, acting as the primary service layer for script asset management."
+  },
+  "graph_nodes": [
+    {
+      "id": "/code-editor/asset-code.service.ts#AssetCodeService",
+      "label": "Class",
+      "name": "AssetCodeService",
+      "signature": ""
+    },
+    {
+      "id": "/code-editor/asset-code.service.ts#ScriptFile",
+      "label": "Type",
+      "name": "ScriptFile",
+      "signature": "interface ScriptFile { path: string; assetId: string; content: string; }"
+    },
+    {
+      "id": "/code-editor/asset-code.service.ts#loadWorkspace",
+      "label": "Function",
+      "name": "loadWorkspace",
+      "signature": "async loadWorkspace(projectId: string): Promise<ScriptFile[]>"
+    },
+    {
+      "id": "/code-editor/asset-code.service.ts#createScript",
+      "label": "Function",
+      "name": "createScript",
+      "signature": "async createScript(projectId: string, path: string, content: string): Promise<ScriptFile>"
+    },
+    {
+      "id": "/code-editor/asset-code.service.ts#saveScript",
+      "label": "Function",
+      "name": "saveScript",
+      "signature": "async saveScript(projectId: string, file: ScriptFile, content: string): Promise<void>"
+    },
+    {
+      "id": "/code-editor/asset-code.service.ts#deleteScript",
+      "label": "Function",
+      "name": "deleteScript",
+      "signature": "async deleteScript(projectId: string, file: ScriptFile): Promise<void>"
+    },
+    {
+      "id": "/code-editor/asset-code.service.ts#engineTypings",
+      "label": "Function",
+      "name": "engineTypings",
+      "signature": "engineTypings(): Promise<string>"
+    },
+    {
+      "id": "/code-editor/asset-code.service.ts#publishBundle",
+      "label": "Function",
+      "name": "publishBundle",
+      "signature": "async publishBundle(projectId: string, code: string): Promise<void>"
+    },
+    {
+      "id": "/code-editor/asset-code.service.ts#findBundleAssetId",
+      "label": "Function",
+      "name": "findBundleAssetId",
+      "signature": "async findBundleAssetId(projectId: string): Promise<string | null>"
+    },
+    {
+      "id": "/code-editor/asset-code.service.ts#upload",
+      "label": "Method",
+      "name": "upload",
+      "signature": "private upload(projectId: string, virtualPath: string, content: string, type: string): Promise<AssetResponse>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/code-editor/asset-code.service.ts",
+      "target": "/app/api/services/asset.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/asset-code.service.ts",
+      "target": "/app/api/models/omega-api.models.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "@angular/core",
+      "@angular/common/http"
+    ],
+    "has_side_effects": true
+  }
+}

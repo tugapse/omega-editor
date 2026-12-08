@@ -1,0 +1,69 @@
+{
+  "component": {
+    "name": "FileSystemService",
+    "source_path": "/editor/components/file-explorer/file-system.service.ts",
+    "doc_path": "/editor/components/file-explorer/file-system.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service component simulates a file system structure using a hardcoded mock data object. It provides an observable stream (`currentDirectory$`) detailing the contents of the currently viewed directory. Its primary functions include simulating navigation to a specific path and retrieving the content of a file, both operations are designed to mimic asynchronous I/O latency using RxJS delay operators."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#FileSystemService",
+      "label": "Class",
+      "name": "FileSystemService",
+      "signature": "export class FileSystemService"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#currentDirectorySubject",
+      "label": "Variable",
+      "name": "currentDirectorySubject",
+      "signature": "private currentDirectorySubject = new BehaviorSubject<FileNode[]>([]);"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#currentDirectory$",
+      "label": "Variable",
+      "name": "currentDirectory$",
+      "signature": "public currentDirectory$: Observable<FileNode[]> = this.currentDirectorySubject.asObservable();"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor()"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#navigateToDirectory",
+      "label": "Method",
+      "name": "navigateToDirectory",
+      "signature": "navigateToDirectory(path: string): void"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#getFileContent",
+      "label": "Method",
+      "name": "getFileContent",
+      "signature": "getFileContent(path: string): Observable<string>"
+    },
+    {
+      "id": "/editor/components/file-explorer/file-system.service.ts#findNodeByPath",
+      "label": "Method",
+      "name": "findNodeByPath",
+      "signature": "private findNodeByPath(root: FileNode, path: string): FileNode | undefined"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/components/file-explorer/file-system.service.ts",
+      "target": "/editor/components/file-explorer/file-explorer.model.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "source_path": "/editor/services/audio.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/services/audio.service.ts#AudioService",
+      "label": "Class",
+      "name": "AudioService",
+      "parent": "",
+      "signature": "export class AudioService {",
+      "description": "Service that manages the entire audio processing pipeline by encapsulating interactions with the underlying audio engine. It initializes and provides access to core components like the engine, cache, clock, and voice factory for sound generation and playback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes and manages the Web Audio API context and related processing graph.",
+      "calls": [
+        "AudioEngine.getContext",
+        "AudioCache",
+        "SequencerClock",
+        "VoiceFactory",
+        "AudioEngine.getSynthBus",
+        "AudioEngine.getReverbBus",
+        "AudioEngine.getDelayBus"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#AudioService.engine",
+      "label": "Property",
+      "name": "AudioService.engine",
+      "parent": "AudioService",
+      "signature": "public readonly engine = new AudioEngine();",
+      "description": "The instantiated AudioEngine instance, which provides the core functionality for audio processing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#AudioService.cache",
+      "label": "Property",
+      "name": "AudioService.cache",
+      "parent": "AudioService",
+      "signature": "public readonly cache = new AudioCache(this.engine.getContext());",
+      "description": "The AudioCache instance, which is used for storing and retrieving audio samples, initialized using the engine's audio context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioEngine.getContext"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#AudioService.clock",
+      "label": "Property",
+      "name": "AudioService.clock",
+      "parent": "AudioService",
+      "signature": "public readonly clock = new SequencerClock(this.engine.getContext(), this.clockConfig);",
+      "description": "The SequencerClock instance, responsible for managing timing and sequencing for musical events, initialized with the engine's context and predefined clock configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioEngine.getContext"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#AudioService.factory",
+      "label": "Property",
+      "name": "AudioService.factory",
+      "parent": "AudioService",
+      "signature": "public readonly factory = new VoiceFactory(this.engine.getContext(), this.cache, this.engine.getSynthBus(), this.engine.getReverbBus(), this.engine.getDelayBus());",
+      "description": "The VoiceFactory instance, which is responsible for creating and managing individual sound voices, utilizing the engine context, cache, and specific audio buses.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioEngine.getContext",
+        "AudioEngine.getSynthBus",
+        "AudioEngine.getReverbBus",
+        "AudioEngine.getDelayBus"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#AudioService.init",
+      "label": "Method",
+      "name": "AudioService.init",
+      "parent": "AudioService",
+      "signature": "public init(): void",
+      "description": "Resumes the suspended audio context, typically required when the service is activated by a user gesture to begin audio processing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Activates the audio processing graph by calling initialize() on the engine.",
+      "calls": [
+        "AudioEngine.initialize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#AudioService.getAudioContext",
+      "label": "Method",
+      "name": "AudioService.getAudioContext",
+      "parent": "AudioService",
+      "signature": "public getAudioContext(): AudioContext",
+      "description": "Returns the underlying AudioContext object provided by the audio engine.",
+      "params": {},
+      "returns": "the AudioContext instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioEngine.getContext"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#AudioService.getAnalyserNode",
+      "label": "Method",
+      "name": "AudioService.getAnalyserNode",
+      "parent": "AudioService",
+      "signature": "public getAnalyserNode(): AnalyserNode",
+      "description": "Returns the AnalyserNode, which is used for performing frequency and time domain analysis on the audio stream.",
+      "params": {},
+      "returns": "the AnalyserNode instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioEngine.getAnalyser"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/audio.service.ts#AudioService.getMasterGainNode",
+      "label": "Method",
+      "name": "AudioService.getMasterGainNode",
+      "parent": "AudioService",
+      "signature": "public getMasterGainNode(): GainNode",
+      "description": "Returns the master gain node, which serves as the control point for adjusting the overall volume of the audio output.",
+      "params": {},
+      "returns": "the GainNode instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioEngine.getSynthBus"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "source_path": "/editor/components/context-menu/context-menu.component.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuState",
+      "label": "Type",
+      "name": "ContextMenuState",
+      "parent": "",
+      "signature": "export interface ContextMenuState { isVisible: boolean; x: number; y: number; node: FileNode | null; actions: ContextMenuAction[]; }",
+      "description": "Defines the structure holding the current state of the context menu. This state includes whether the menu is visible, its screen coordinates, the associated file node, and the list of available actions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuComponent",
+      "label": "Class",
+      "name": "ContextMenuComponent",
+      "parent": "",
+      "signature": "@Component({ selector: 'app-context-menu', standalone: true, imports: [], templateUrl: './context-menu.component.html', styleUrl: './context-menu.component.scss', changeDetection: ChangeDetectionStrategy.OnPush }) export class ContextMenuComponent { readonly state = model.required<ContextMenuState>(); ... }",
+      "description": "Manages the lifecycle, rendering, and interaction logic for the context menu within the application UI. It uses a required state model to dictate its behavior and listens for global document clicks to handle dismissal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state via the 'state' signal when the menu is closed.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuComponent.state",
+      "label": "Property",
+      "name": "ContextMenuComponent.state",
+      "parent": "ContextMenuComponent",
+      "signature": "readonly state = model.required<ContextMenuState>();",
+      "description": "Holds the required state object for the context menu, which dictates its visibility, position, and available actions. This state is managed internally by the component.",
+      "params": {},
+      "returns": "ContextMenuState",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuComponent.actionExecuted",
+      "label": "Property",
+      "name": "ContextMenuComponent.actionExecuted",
+      "parent": "ContextMenuComponent",
+      "signature": "@Output() actionExecuted = new EventEmitter<{ action: ContextMenuAction; node: FileNode }>();",
+      "description": "An output event emitter that signals to parent components when a user selects an action from the context menu. It emits the selected action and the associated file node.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Emits an event to notify parent components of user interaction.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuComponent.constructor",
+      "label": "Constructor",
+      "name": "ContextMenuComponent.constructor",
+      "parent": "ContextMenuComponent",
+      "signature": "constructor(private elementRef: ElementRef) {}",
+      "description": "Initializes the component by injecting the ElementRef, which allows the component to interact with its own DOM element for boundary checks.",
+      "params": {
+        "elementRef": "Reference to the component's host DOM element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuComponent.onDocumentClick",
+      "label": "Method",
+      "name": "ContextMenuComponent.onDocumentClick",
+      "parent": "ContextMenuComponent",
+      "signature": "@HostListener('document:click', ['$event']) onDocumentClick(event: MouseEvent): void",
+      "description": "Listens for click events anywhere on the document. If the menu is visible, it checks if the click occurred outside the component's boundaries; if so, it calls the close method to dismiss the menu.",
+      "params": {
+        "event": "The MouseEvent object triggered by the document click"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal state by calling this.close() if the click is outside the component.",
+      "calls": [
+        "ContextMenuComponent.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuComponent.onActionClick",
+      "label": "Method",
+      "name": "ContextMenuComponent.onActionClick",
+      "parent": "ContextMenuComponent",
+      "signature": "onActionClick(event: MouseEvent, action: ContextMenuAction): void",
+      "description": "Handles a click event on a specific menu item. It prevents the event from propagating, emits the selected action and associated node via 'actionExecuted', and then closes the menu.",
+      "params": {
+        "event": "The MouseEvent object associated with the menu item click",
+        "action": "The ContextMenuAction selected by the user"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Emits the 'actionExecuted' event and updates the internal state to hide the menu.",
+      "calls": [
+        "ContextMenuComponent.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/context-menu/context-menu.component.ts#ContextMenuComponent.close",
+      "label": "Method",
+      "name": "ContextMenuComponent.close",
+      "parent": "ContextMenuComponent",
+      "signature": "private close(): void",
+      "description": "Updates the component's internal state to set 'isVisible' to false, thereby dismissing the context menu.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal state by updating the 'state' signal.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

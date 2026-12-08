@@ -1,0 +1,100 @@
+{
+  "component": {
+    "name": "HomeComponent",
+    "source_path": "/app/components/home/home.component.ts",
+    "doc_path": "/app/components/home/home.component.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "HomeComponent acts as the primary controller for the project management view, coordinating the display of project lists and detailed project views based on URL parameters. It manages the state of the active project ID using Angular Signals, fetching necessary data via the injected HomeService. It handles user interactions like project creation and deletion, and implements a global keydown listener to focus the search input when the '/' key is pressed."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/home.component.ts#HomeComponent",
+      "label": "Class",
+      "name": "HomeComponent",
+      "signature": "export class HomeComponent implements OnInit"
+    },
+    {
+      "id": "/app/components/home/home.component.ts#home",
+      "label": "Variable",
+      "name": "home",
+      "signature": "readonly home = inject(HomeService);"
+    },
+    {
+      "id": "/app/components/home/home.component.ts#route",
+      "label": "Variable",
+      "name": "route",
+      "signature": "private route = inject(ActivatedRoute);"
+    },
+    {
+      "id": "/app/components/home/home.component.ts#router",
+      "label": "Variable",
+      "name": "router",
+      "signature": "private router = inject(Router);"
+    },
+    {
+      "id": "/app/components/home/home.component.ts#destroyRef",
+      "label": "Variable",
+      "name": "destroyRef",
+      "signature": "private destroyRef = inject(DestroyRef);"
+    },
+    {
+      "id": "/app/components/home/home.component.ts#projectId",
+      "label": "Variable",
+      "name": "projectId",
+      "signature": "readonly projectId = signal<string | null>(null);"
+    },
+    {
+      "id": "/app/components/home/home.component.ts#project",
+      "label": "Variable",
+      "name": "project",
+      "signature": "readonly project = computed(() => this.home.find(this.projectId()));"
+    },
+    {
+      "id": "/app/components/home/home.component.ts#notFound",
+      "label": "Variable",
+      "name": "notFound",
+      "signature": "readonly notFound = computed(() => !!this.projectId() && !this.home.loading() && !this.home.loadError() && !this.project());"
+    },
+    {
+      "id": "/app/components/home/home.component.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/app/components/home/home.component.ts#onCreated",
+      "label": "Method",
+      "name": "onCreated",
+      "signature": "onCreated(event: { project: ProjectResponse; openEditor: boolean }): void"
+    },
+    {
+      "id": "/app/components/home/home.component.ts#onDeleted",
+      "label": "Method",
+      "name": "onDeleted",
+      "signature": "onDeleted(): void"
+    },
+    {
+      "id": "/app/components/home/home.component.ts#onKey",
+      "label": "Method",
+      "name": "onKey",
+      "signature": "@HostListener('document:keydown', ['$event']) onKey(event: KeyboardEvent): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/home.component.ts",
+      "target": "/app/components/home/home.component.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router"
+    ],
+    "has_side_effects": true
+  }
+}

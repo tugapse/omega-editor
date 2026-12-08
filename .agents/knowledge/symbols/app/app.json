@@ -1,0 +1,128 @@
+{
+  "source_path": "/app/app.ts",
+  "symbols": [
+    {
+      "id": "/app/app.ts#App",
+      "label": "Class",
+      "name": "App",
+      "parent": "",
+      "signature": "export class App implements OnDestroy, AfterViewInit {",
+      "description": "Root component that manages the application state and the lifecycle of the game scene. It subscribes to scene loading events from the EditorService and configures rendering components upon scene availability.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to EditorService events and interacts with omega-game-engine components.",
+      "calls": [
+        "OmegaCoreBridgeService.runTestCalculation",
+        "EditorService.onSceneLoaded.subscribe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#App.constructor",
+      "label": "Constructor",
+      "name": "App.constructor",
+      "parent": "App",
+      "signature": "constructor(private editorService: EditorService, private omegaCoreBridge: OmegaCoreBridgeService) {",
+      "description": "Initializes the App component by running a test calculation via OmegaCoreBridgeService and subscribing to scene loading events from the EditorService.",
+      "params": {
+        "editorService": "Service responsible for managing scene loading events",
+        "omegaCoreBridge": "Service bridging to the core engine for initial setup"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls OmegaCoreBridgeService.runTestCalculation and subscribes to EditorService.onSceneLoaded.",
+      "calls": [
+        "OmegaCoreBridgeBridgeService.runTestCalculation",
+        "EditorService.onSceneLoaded.subscribe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#App.onEditorLoadScene",
+      "label": "Method",
+      "name": "App.onEditorLoadScene",
+      "parent": "App",
+      "signature": "onEditorLoadScene(scene: Scene): any {",
+      "description": "Handles the event when a scene has been loaded by the editor. It sets the internal scene reference and immediately calls initializeScene to begin setup.",
+      "params": {
+        "scene": "The loaded Scene object"
+      },
+      "returns": "any",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "App.initializeScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#App.ngOnDestroy",
+      "label": "Method",
+      "name": "App.ngOnDestroy",
+      "parent": "App",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Performs cleanup when the component is destroyed, specifically calling the destroy method on the managed scene object to release resources.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Calls scene.destroy() on the internal scene object.",
+      "calls": [
+        "Scene.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#App.ngAfterViewInit",
+      "label": "Method",
+      "name": "App.ngAfterViewInit",
+      "parent": "App",
+      "signature": "ngAfterViewInit(): void {",
+      "description": "Executes after the component's view has been initialized. It calls the hide method on the loading service to dismiss any loading overlays.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Hides the loading overlay via LoadingService.",
+      "calls": [
+        "LoadingService.hide"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#App.initializeScene",
+      "label": "Method",
+      "name": "App.initializeScene",
+      "parent": "App",
+      "signature": "private initializeScene(scene: Scene): any {",
+      "description": "Initializes the game scene by setting the internal scene reference, calling scene.initialize(), and subsequently setting up the camera configuration.",
+      "params": {
+        "scene": "The Scene object to be initialized"
+      },
+      "returns": "any",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Scene.initialize",
+        "App.setupCamera"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#App.setupCamera",
+      "label": "Method",
+      "name": "App.setupCamera",
+      "parent": "App",
+      "signature": "private setupCamera() {",
+      "description": "Configures the main camera object for editor use. It ensures the main camera exists, sets its update flag to true, updates it with a time delta of 0, and sets its aspect ratio based on the current canvas viewport dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Camera.mainCamera.update",
+        "Camera.mainCamera.aspectRatio = CanvasViewport.rendererWidth / CanvasViewport.rendererHeight"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

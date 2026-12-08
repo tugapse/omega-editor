@@ -1,0 +1,175 @@
+{
+  "component": {
+    "name": "ObjectInspector",
+    "source_path": "/editor/inspectors/object-inspector/object-inspector.ts",
+    "doc_path": "/editor/inspectors/object-inspector/object-inspector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The ObjectInspector component serves as the primary interface for viewing and modifying the properties of a selected object within the editor environment. It consumes an ITargetObject and utilizes injected services like EditorService and SceneTreeService to manage state changes. Its core logic iterates over object properties, validates them based on configuration, and constructs view models to facilitate UI interaction and subsequent scene updates."
+  },
+  "graph_nodes": [
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#ITargetObject",
+      "label": "Interface",
+      "name": "ITargetObject",
+      "signature": "[key: string]: any; key: string; type: string; property?: any; name?: string; value?: any"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#ITargetProperty",
+      "label": "Interface",
+      "name": "ITargetProperty",
+      "signature": "extends ITargetObject to specifically represent a property within the object, including its current value."
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#ObjectInspector",
+      "label": "Class",
+      "name": "ObjectInspector",
+      "signature": "export class ObjectInspector"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#onValueChanged",
+      "label": "Method",
+      "name": "onValueChanged",
+      "signature": "onValueChanged(property: ITargetObject, value: string | number | boolean | NumberRange): void"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#onVectorChanged",
+      "label": "Method",
+      "name": "onVectorChanged",
+      "signature": "onVectorChanged(property: ITargetObject, value: Vector4 | Vector3 | Vector2): void"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#onColorChanged",
+      "label": "Method",
+      "name": "onColorChanged",
+      "signature": "onColorChanged(property: ITargetObject, value: Color): void"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#isNotPrivate",
+      "label": "Method",
+      "name": "isNotPrivate",
+      "signature": "protected isNotPrivate(key: string): boolean"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#isValidPropertyType",
+      "label": "Method",
+      "name": "isValidPropertyType",
+      "signature": "protected isValidPropertyType(key: string): boolean"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#convertEnumToObject",
+      "label": "Method",
+      "name": "convertEnumToObject",
+      "signature": "protected convertEnumToObject(something: any): { key: string; value: number }[]"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#_onPropertyChanged",
+      "label": "Method",
+      "name": "_onPropertyChanged",
+      "signature": "private _onPropertyChanged(propertyKey: string, value: any): void"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#loadProperties",
+      "label": "Method",
+      "name": "loadProperties",
+      "signature": "protected loadProperties(): void"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#createPropertyViewModel",
+      "label": "Method",
+      "name": "createPropertyViewModel",
+      "signature": "protected createPropertyViewModel(key: string, value: any): ITargetProperty"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#getObjectType",
+      "label": "Method",
+      "name": "getObjectType",
+      "signature": "protected getObjectType(value: object): string"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#isPropertyValid",
+      "label": "Method",
+      "name": "isPropertyValid",
+      "signature": "protected isPropertyValid(key: string): boolean"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#updateScene",
+      "label": "Method",
+      "name": "updateScene",
+      "signature": "protected updateScene(): void"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#onEnumChange",
+      "label": "Method",
+      "name": "onEnumChange",
+      "signature": "protected onEnumChange(key: string, menuItem: DropdownItem): void"
+    },
+    {
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#onRangeChange",
+      "label": "Method",
+      "name": "onRangeChange",
+      "signature": "protected onRangeChange(item: ITargetProperty, $event: NumberRange): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "target": "/editor/services/scene-tree.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "target": "/editor/services/editor.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "target": "/app/components/dropdown/dropdown.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "target": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "target": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "target": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "target": "/editor/inspectors/object-inspector/color-inspector/color-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "target": "/editor/inspectors/object-inspector/enum-inspector/enum-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/object-inspector/object-inspector.ts",
+      "target": "/editor/inspectors/object-inspector/number-range-inspector/number-range-inspector.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

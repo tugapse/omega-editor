@@ -1,0 +1,143 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/terrain-overlay.ts",
+  "symbols": [
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay",
+      "label": "Class",
+      "name": "TerrainOverlay",
+      "parent": "",
+      "signature": "export class TerrainOverlay {",
+      "description": "Manages the lifecycle and rendering of a 2D canvas overlay positioned over the scene viewport. It provides a drawing surface for terrain tools while ensuring mouse interaction passes through the overlay. It integrates with the rendering pipeline by using camera matrices to project 3D world points to 2D screen coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and appends an HTMLCanvasElement to document.body when initialized.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay.live",
+      "label": "Variable",
+      "name": "live",
+      "parent": "",
+      "signature": "private static readonly live = new Set<TerrainOverlay>();",
+      "description": "A static set that maintains a collection of all currently active TerrainOverlay instances, allowing for global management and bulk cleanup.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay.releaseAll",
+      "label": "Method",
+      "name": "TerrainOverlay.releaseAll",
+      "parent": "",
+      "signature": "static releaseAll(): void {",
+      "description": "Iterates over every active TerrainOverlay instance stored in the static 'live' set and calls the 'release' method on each one to remove its associated canvas from the DOM.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the DOM by removing canvases associated with all active overlays.",
+      "calls": [
+        "TerrainOverlay.release"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay",
+      "label": "Constructor",
+      "name": "TerrainOverlay",
+      "parent": "TerrainOverlay",
+      "signature": "constructor(private gl: WebGL2RenderingContext) {",
+      "description": "Initializes a new TerrainOverlay instance, registering it with the static 'live' set for global tracking.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used by the overlay."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Adds the instance to TerrainOverlay.live.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay.begin",
+      "label": "Method",
+      "name": "TerrainOverlay.begin",
+      "parent": "TerrainOverlay",
+      "signature": "begin(): CanvasRenderingContext2D | null {",
+      "description": "Initializes or updates the overlay canvas for the current rendering frame. It checks if the target viewport is still connected to the document; if not, it releases itself. If the canvas does not exist, it creates and appends it to document.body. It then resizes the canvas to match the viewport's dimensions, calculates the necessary scaling factor, and clears the context before setting up the view-projection matrix using the main camera.",
+      "params": {},
+      "returns": "the 2D rendering context, or null if the viewport is inactive",
+      "raises": [],
+      "side_effects": "Creates and appends an HTMLCanvasElement to document.body if it doesn't exist; modifies canvas dimensions and context state.",
+      "calls": [
+        "Camera.mainCamera"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay.pixelScale",
+      "label": "Property",
+      "name": "TerrainOverlay.pixelScale",
+      "parent": "TerrainOverlay",
+      "signature": "get pixelScale(): number {",
+      "description": "Returns the ratio between the number of pixels on the canvas and the number of pixels in the renderer, which is useful for scaling drawing operations correctly.",
+      "params": {},
+      "returns": "the pixel scaling ratio",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay.project",
+      "label": "Method",
+      "name": "TerrainOverlay.project",
+      "parent": "TerrainOverlay",
+      "signature": "project(p: ArrayLike<number>): [number, number] | null {",
+      "description": "Projects a given world point, represented as an array-like structure, into 2D screen coordinates relative to the renderer's pixel space. It performs matrix multiplication using the view-projection matrix and returns null if the resulting point is determined to be behind the camera.",
+      "params": {
+        "p": "A world point represented as an array-like structure (e.g., [x, y, z, w])"
+      },
+      "returns": "an array containing the 2D screen coordinates [x, y], or null if the point is behind the camera",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec4.transformMat4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay.release",
+      "label": "Method",
+      "name": "TerrainOverlay.release",
+      "parent": "TerrainOverlay",
+      "signature": "release(): void {",
+      "description": "Removes the overlay canvas element from the document body and clears its internal context references, effectively taking the canvas off the page.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the DOM by removing the canvas element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/terrain-overlay.ts#TerrainOverlay.destroy",
+      "label": "Method",
+      "name": "TerrainOverlay.destroy",
+      "parent": "TerrainOverlay",
+      "signature": "destroy(): void {",
+      "description": "Performs a complete cleanup of the overlay by first calling 'release' to remove the canvas, and then removing the instance from the static 'live' set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the DOM by removing the canvas and modifies the static 'live' set.",
+      "calls": [
+        "TerrainOverlay.release"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

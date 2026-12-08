@@ -1,0 +1,135 @@
+{
+  "component": {
+    "name": "NewProjectDialog",
+    "source_path": "/app/components/home/project-dialogs/new-project-dialog.ts",
+    "doc_path": "/app/components/home/project-dialogs/new-project-dialog.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the NewProjectDialog UI, responsible for gathering user input (name, description, template) to initiate a new project creation workflow. It acts as a presentation layer, coordinating with HomeService to handle business logic and emitting 'created' or 'closed' events upon completion or cancellation. It manages state for input validation, loading status, and API errors during the submission process."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#NewProjectDialog",
+      "label": "Class",
+      "name": "NewProjectDialog",
+      "signature": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#initialTemplate",
+      "label": "Input",
+      "name": "initialTemplate",
+      "signature": "input<string | undefined>(undefined)"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#created",
+      "label": "Output",
+      "name": "created",
+      "signature": "output<{ project: ProjectResponse; openEditor: boolean }>()"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#closed",
+      "label": "Output",
+      "name": "closed",
+      "signature": "output<void>()"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#name",
+      "label": "Signal",
+      "name": "name",
+      "signature": "signal('')"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#description",
+      "label": "Signal",
+      "name": "description",
+      "signature": "signal('')"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#template",
+      "label": "Signal",
+      "name": "template",
+      "signature": "signal('empty')"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#openEditor",
+      "label": "Signal",
+      "name": "openEditor",
+      "signature": "signal(true)"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#busy",
+      "label": "Signal",
+      "name": "busy",
+      "signature": "signal(false)"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#apiError",
+      "label": "Signal",
+      "name": "apiError",
+      "signature": "signal<string | null>(null)"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#touched",
+      "label": "Signal",
+      "name": "touched",
+      "signature": "signal(false)"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#nameError",
+      "label": "Computed",
+      "name": "nameError",
+      "signature": "computed(() => projectNameError(this.name(), this.home.projects()))"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#constructor",
+      "label": "Function",
+      "name": "constructor",
+      "signature": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#ngAfterViewInit",
+      "label": "Method",
+      "name": "ngAfterViewInit",
+      "signature": "ngAfterViewInit(): void"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#submit",
+      "label": "Method",
+      "name": "submit",
+      "signature": "async submit(): Promise<void>"
+    },
+    {
+      "id": "/app/components/home/project-dialogs/new-project-dialog.ts#close",
+      "label": "Method",
+      "name": "close",
+      "signature": "close(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/components/home/project-dialogs/new-project-dialog.ts",
+      "target": "/app/components/home/home.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/components/home/project-dialogs/new-project-dialog.ts",
+      "target": "/editor/components/asset-explorer/assets-explorer.service.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/forms"
+    ],
+    "has_side_effects": true
+  }
+}

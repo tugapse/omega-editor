@@ -1,0 +1,140 @@
+{
+  "source_path": "/editor/inspectors/material-inspector/material-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#MaterialInspector",
+      "label": "Class",
+      "name": "MaterialInspector",
+      "parent": "",
+      "signature": "export class MaterialInspector extends ObjectInspector {",
+      "description": "Service that provides a detailed, interactive inspection interface specifically for ColorMaterial instances. It allows developers to view, modify, and manage properties associated with a selected material, integrating sub-components for structured viewing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state of the bound ColorMaterial instance when textures are selected or when onDefaultChanged is called.",
+      "calls": [
+        "ObjectInspector.createPropertyViewModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#MaterialInspector.material",
+      "label": "Method",
+      "name": "MaterialInspector.material",
+      "parent": "MaterialInspector",
+      "signature": "@Input() set material(value: ColorMaterial) {",
+      "description": "Sets the ColorMaterial instance that this inspector will manage. Upon setting, it updates the internal state and triggers a property loading process.",
+      "params": {
+        "value": "The ColorMaterial instance to be inspected"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state (_selectedObject, _material) and calls loadProperties().",
+      "calls": [
+        "MaterialInspector.loadProperties"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#MaterialInspector.textureKeys",
+      "label": "Property",
+      "name": "MaterialInspector.textureKeys",
+      "parent": "MaterialInspector",
+      "signature": "textureKeys: string[] = [];",
+      "description": "Holds an array containing the keys corresponding to texture properties available on the material.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#MaterialInspector.loadProperties",
+      "label": "Method",
+      "name": "MaterialInspector.loadProperties",
+      "parent": "MaterialInspector",
+      "signature": "protected override loadProperties(): void {",
+      "description": "Loads and filters the properties of the bound material. It iterates over object keys, filters for valid properties, and determines the set of texture keys by checking both serialized JSON and properties identified as textures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state (_properties, textureKeys) by reading the material's properties and JSON structure.",
+      "calls": [
+        "ObjectInspector.isPropertyValid",
+        "ObjectInspector.createPropertyViewModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#MaterialInspector.textureOf",
+      "label": "Method",
+      "name": "MaterialInspector.textureOf",
+      "parent": "MaterialInspector",
+      "signature": "textureOf(key: string): Texture | null {",
+      "description": "Retrieves the Texture object associated with a given texture key from the material instance.",
+      "params": {
+        "key": "The texture key to look up"
+      },
+      "returns": "the Texture object if the value is an instance of Texture, or null otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#MaterialInspector.held",
+      "label": "Variable",
+      "name": "MaterialInspector.held",
+      "parent": "MaterialInspector",
+      "signature": "private static held = new WeakMap<object, Map<string, ResourceHandle<Texture>>>();",
+      "description": "A static WeakMap used to track and manage texture handles assigned by this inspector for specific materials, allowing for proper resource release.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#MaterialInspector.onTextureSelected",
+      "label": "Method",
+      "name": "MaterialInspector.onTextureSelected",
+      "parent": "MaterialInspector",
+      "signature": "async onTextureSelected(key: string, choice: TextureChoice | null) {",
+      "description": "Asynchronously assigns a chosen texture to a material slot. It acquires a resource handle for the chosen URI, releases any previously held handle for that slot, updates the material property, and reloads properties and updates the scene.",
+      "params": {
+        "key": "The texture slot key",
+        "choice": "The texture choice object, which may contain a URI"
+      },
+      "returns": "void",
+      "raises": [
+        "Error when texture loading fails (logged via console.error)"
+      ],
+      "side_effects": "Acquires resources via Resources.for, mutates the bound ColorMaterial instance, and calls updateScene().",
+      "calls": [
+        "Resources.for.textures.acquire",
+        "MaterialInspector.loadProperties",
+        "MaterialInspector.updateScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-inspector/material-inspector.ts#MaterialInspector.onDefaultChanged",
+      "label": "Method",
+      "name": "MaterialInspector.onDefaultChanged",
+      "parent": "MaterialInspector",
+      "signature": "onDefaultChanged(item: ITargetProperty, value: string | number | boolean | NumberRange | Color) {",
+      "description": "Updates a specific property of the material based on a change event from a target property, provided the value is not an Event instance.",
+      "params": {
+        "item": "The target property definition",
+        "value": "The new value for the property (string, number, boolean, NumberRange, or Color)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the bound ColorMaterial instance by setting the property defined by item.key to the new value.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

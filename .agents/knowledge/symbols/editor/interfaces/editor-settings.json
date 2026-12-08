@@ -1,0 +1,104 @@
+{
+  "source_path": "/editor/interfaces/editor-settings.ts",
+  "symbols": [
+    {
+      "id": "/editor/interfaces/editor-settings.ts#ViewportCameraSettings",
+      "label": "Interface",
+      "name": "ViewportCameraSettings",
+      "parent": "",
+      "signature": "export interface ViewportCameraSettings { fieldOfView: number; nearPlane: number; farPlane: number; moveSpeed: number; boostMultiplier: number; rotationSpeed: number; scrollSpeed: number; moveDampening: number; rotationDampening: number; lookButton: number; panButton: number; }",
+      "description": "Defines parameters controlling the editor's camera, including field of view, movement speeds, and damping factors. It dictates how the viewport camera behaves during editor operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/interfaces/editor-settings.ts#DEFAULT_VIEWPORT_CAMERA",
+      "label": "Constant",
+      "name": "DEFAULT_VIEWPORT_CAMERA",
+      "parent": "",
+      "signature": "export const DEFAULT_VIEWPORT_CAMERA: ViewportCameraSettings = { fieldOfView: 65, nearPlane: 0.01, farPlane: 2000, moveSpeed: 20, boostMultiplier: 4, rotationSpeed: 5, scrollSpeed: 1, moveDampening: 0.15, rotationDampening: 0.2, lookButton: 2, panButton: 1 };",
+      "description": "Provides a baseline configuration instance for the ViewportCameraSettings interface, used as a default starting point for camera configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/interfaces/editor-settings.ts#EditorSettings",
+      "label": "Class",
+      "name": "EditorSettings",
+      "parent": "",
+      "signature": "export class EditorSettings extends JsonSerializable { public viewportClearColor: Color; public gridColor: Color; public selectedBoundingBoxColor: Color; public hoveredBoundingBoxColor: Color; public workspace = { showLeftpanel: true, showRightpanel: true, showFooter: true, inspectorFloating: false, footerTab: 'console' as 'console' | 'assets' }; public viewport = { isEngineStatsVisible: false }; public viewportCamera: ViewportCameraSettings = { ...DEFAULT_VIEWPORT_CAMERA }; public preview: QualityOverrides = {}; constructor() { super(\"EditorSettings\"); this.gridColor = Colors.black; this.selectedBoundingBoxColor = Colors.aliceBlue; this.hoveredBoundingBoxColor = Colors.aliceBlue; this.viewportClearColor = Colors.dimGray; } override toJsonObject(): JsonSerializedData { return { ...this.serializeAutomatically(), preview: clean(this.preview) }; } override fromJson(jsonObject: JsonSerializedData): void { super.fromJson(jsonObject); const { preview, viewportQuality, ...rest } = jsonObject as JsonSerializedData; this.deserializeAutomatically(rest); this.preview = preview && typeof preview === \"object\" ? clean(preview) : migrateViewportQuality(viewportQuality); } }",
+      "description": "Manages all editor-wide settings, serving as the central configuration object for the application. It implements serialization and deserialization logic to manage state persistence.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.serializeAutomatically",
+        "clean",
+        "this.deserializeAutomatically",
+        "migrateViewportQuality"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/interfaces/editor-settings.ts#EditorSettings.constructor",
+      "label": "Constructor",
+      "name": "EditorSettings.constructor",
+      "parent": "EditorSettings",
+      "signature": "constructor()",
+      "description": "Initializes the EditorSettings instance by setting default colors for the viewport, grid, and bounding boxes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/interfaces/editor-settings.ts#EditorSettings.toJsonObject",
+      "label": "Method",
+      "name": "EditorSettings.toJsonObject",
+      "parent": "EditorSettings",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the current settings object into a JSON structure. It ensures that the preview quality overrides are cleaned before serialization.",
+      "params": {},
+      "returns": "a JsonSerializedData object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.serializeAutomatically",
+        "clean"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/interfaces/editor-settings.ts#EditorSettings.fromJson",
+      "label": "Method",
+      "name": "EditorSettings.fromJson",
+      "parent": "EditorSettings",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Loads settings from a provided JSON object. It deserializes the rest of the object automatically and handles viewport quality migration if the 'preview' object is missing or invalid.",
+      "params": {
+        "jsonObject": "The serialized data object containing settings"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "super.fromJson",
+        "this.deserializeAutomatically",
+        "clean",
+        "migrateViewportQuality"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

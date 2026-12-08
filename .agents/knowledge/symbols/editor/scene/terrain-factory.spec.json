@@ -1,0 +1,67 @@
+{
+  "source_path": "/editor/scene/terrain-factory.spec.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/terrain-factory.spec.ts#ramp",
+      "label": "Function",
+      "name": "ramp",
+      "signature": "function ramp(width: number, height: number): Heightmap",
+      "description": "Generates a Heightmap where the data transitions from black (low value) on the left edge to white (high value) on the right edge. It populates a Uint16Array based on the input width and height.",
+      "params": {
+        "width": "The width of the heightmap",
+        "height": "The height of the heightmap"
+      },
+      "returns": "A Heightmap object containing the width, height, and data array.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/terrain-factory.spec.ts#options",
+      "label": "Variable",
+      "name": "options",
+      "signature": "const options = { width: 512, minHeight: 0, maxHeight: 100, smooth: false };",
+      "description": "A constant object defining default parameters used for terrain planning, including dimensions, height constraints, and smoothing preference.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/terrain-factory.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('terrain-factory', () => { ... })",
+      "description": "Registers a test suite named 'terrain-factory' to group related tests.",
+      "params": {
+        "name": "The name of the test suite"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/terrain-factory.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('makes a block of 128 cells for each 128 pixels', () => { ... })",
+      "description": "Defines an individual test case within the 'terrain-factory' suite. This specific test verifies that a heightmap of 513x257 results in 4 chunks in X and 2 chunks in Z, with a resolution and size of 128, and a height range of [0, 100].",
+      "params": {
+        "description": "A string describing the test case",
+        "fn": "The function containing the test logic"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "planHeightmapTerrain"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

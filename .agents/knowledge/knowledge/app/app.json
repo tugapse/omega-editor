@@ -1,0 +1,88 @@
+{
+  "component": {
+    "name": "App",
+    "source_path": "/app/app.ts",
+    "doc_path": "/app/app.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the root application container, orchestrating the core game engine scene lifecycle. It subscribes to scene loading events from the EditorService to initialize and manage the Scene object. It is responsible for setting up the main camera, configuring its aspect ratio based on the canvas viewport, and ensuring proper resource cleanup upon destruction."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/app.ts#App",
+      "label": "Class",
+      "name": "App",
+      "signature": "class App implements OnDestroy, AfterViewInit"
+    },
+    {
+      "id": "/app/app.ts#loadingService",
+      "label": "Variable",
+      "name": "loadingService",
+      "signature": "protected loadingService = inject(LoadingService)"
+    },
+    {
+      "id": "/app/app.ts#scene",
+      "label": "Variable",
+      "name": "scene",
+      "signature": "private scene!: Scene;"
+    },
+    {
+      "id": "/app/app.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(private editorService: EditorService, private omegaCoreBridge: OmegaCoreBridgeService)"
+    },
+    {
+      "id": "/app/app.ts#onEditorLoadScene",
+      "label": "Method",
+      "name": "onEditorLoadScene",
+      "signature": "onEditorLoadScene(scene: Scene): any"
+    },
+    {
+      "id": "/app/app.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "signature": "ngOnDestroy(): void"
+    },
+    {
+      "id": "/app/app.ts#ngAfterViewInit",
+      "label": "Method",
+      "name": "ngAfterViewInit",
+      "signature": "ngAfterViewInit(): void"
+    },
+    {
+      "id": "/app/app.ts#initializeScene",
+      "label": "Method",
+      "name": "initializeScene",
+      "signature": "private initializeScene(scene: Scene): any"
+    },
+    {
+      "id": "/app/app.ts#setupCamera",
+      "label": "Method",
+      "name": "setupCamera",
+      "signature": "private setupCamera()"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/app.ts",
+      "target": "/editor/services/editor.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/app/app.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

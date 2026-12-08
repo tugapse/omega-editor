@@ -1,0 +1,79 @@
+{
+  "source_path": "/app/services/confirmation.service.ts",
+  "symbols": [
+    {
+      "id": "app/services/confirmation.service.ts#ConfirmationRequest",
+      "label": "Type",
+      "name": "ConfirmationRequest",
+      "parent": "",
+      "signature": "export interface ConfirmationRequest { title: string; message: string; confirmText?: string; cancelText?: string; }",
+      "description": "Defines the structure required for a confirmation prompt, specifying the title, the main message content, and optional custom texts for the confirmation and cancellation buttons.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/services/confirmation.service.ts#ConfirmationService",
+      "label": "Class",
+      "name": "ConfirmationService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class ConfirmationService { ... }",
+      "description": "Service that manages the lifecycle of user confirmation dialogues. It provides a centralized mechanism for requesting confirmation prompts and receiving the user's boolean response.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/services/confirmation.service.ts#ConfirmationService.confirmationRequest$",
+      "label": "Property",
+      "name": "ConfirmationService.confirmationRequest$",
+      "parent": "ConfirmationService",
+      "signature": "public confirmationRequest$ = this.confirmationRequestSubject.asObservable();",
+      "description": "An observable stream that broadcasts the details of the currently active confirmation request as it is initiated.",
+      "params": {},
+      "returns": "Observable<ConfirmationRequest>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/services/confirmation.service.ts#ConfirmationService.confirm",
+      "label": "Method",
+      "name": "ConfirmationService.confirm",
+      "parent": "ConfirmationService",
+      "signature": "public confirm(request: ConfirmationRequest): Observable<boolean>",
+      "description": "Initiates a confirmation prompt using the provided request details. It first ensures any previous active result stream is completed, then broadcasts the request details and returns a new observable stream that will emit the final boolean result when the user responds.",
+      "params": {
+        "request": "The structure containing the title, message, and optional button texts for the prompt."
+      },
+      "returns": "Observable<boolean> emitting the final user decision",
+      "raises": [],
+      "side_effects": "mutates the internal state by setting a new currentResultSubject",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/services/confirmation.service.ts#ConfirmationService.respond",
+      "label": "Method",
+      "name": "ConfirmationService.respond",
+      "parent": "ConfirmationService",
+      "signature": "public respond(result: boolean): void",
+      "description": "Informs the service of the user's decision (true for confirmation, false for cancellation). It emits this result to the active result subject and then completes that subject, resetting the service state.",
+      "params": {
+        "result": "The boolean outcome of the user's decision."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal state by emitting and completing the currentResultSubject",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}
