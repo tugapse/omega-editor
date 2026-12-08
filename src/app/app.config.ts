@@ -11,6 +11,7 @@ import { routes } from './app.routes';
 import { AuthInterceptor } from './api/auth.interceptor';
 import { environment } from '../environment';
 import { API_URL } from './api/api-url.token';
+import { appUrl } from './app-url';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -24,10 +25,11 @@ export const appConfig: ApplicationConfig = {
       useClass: AuthInterceptor,
       multi: true,
     },
-    // Provide the API_URL token from the environment
+    // The API's address: environment.apiUrl when set, else next to the editor at <base href>api
+    // ("/api" at the root, "/omega/api" when the editor is served under /omega/).
     {
       provide: API_URL,
-      useValue: environment.apiUrl + '/api',
+      useValue: environment.apiUrl ? environment.apiUrl + '/api' : new URL(appUrl('api')).pathname,
     },
   ],
 };
