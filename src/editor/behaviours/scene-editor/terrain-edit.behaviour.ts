@@ -7,6 +7,7 @@ import { TerrainOutcropsBehaviour, TerrainPebblesBehaviour } from 'omega-game-en
 import { EditorService } from '@editor/services/editor.service';
 import { Raycast } from './raycast';
 import { TerrainOverlay } from './terrain-overlay';
+import { syncTerrainLayerTextures } from '@editor/scene/terrain-layer-textures';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.behaviours.scene_editor.terrain_edit.behaviour');
@@ -489,6 +490,12 @@ export class TerrainEditBehaviour {
       if (!terrain) continue;
       terrain.refreshBiomes();
       terrain.refreshCaves();
+      syncTerrainLayerTextures(
+        this.gl,
+        terrain.material,
+        this.editorService.resourceLoader,
+        () => this.editorService.terrainHistoryChanged.emit(),
+      );
       e.getBehaviour(TerrainVegetationBehaviour)?.refresh();
       e.getBehaviour(TerrainGrassBehaviour)?.refresh();
       e.getBehaviour(TerrainPebblesBehaviour)?.refresh();

@@ -1,28 +1,41 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TextureChoice } from '@editor/scene/texture-refs';
 import { GroundKind, makeLayer, MAX_TERRAIN_LAYERS, TerrainLayer } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
+import { TextureSlot } from '../../../texture-slot/texture-slot';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
-import { groundOptions, tr } from '../../terrain-inspector.utils';
+import { fromHex, groundOptions, hex, tr } from '../../terrain-inspector.utils';
 
 /** Terrain material layers tab: layer stack, auto-placement rules, and global material blending. */
 @Component({
   selector: 'editor-terrain-layers-tab',
-  imports: [Icon],
+  imports: [Icon, TextureSlot],
   templateUrl: './terrain-layers-tab.html',
   styleUrl: './terrain-layers-tab.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class TerrainLayersTab {
   protected readonly tr = tr;
+  protected readonly hex = hex;
   protected readonly grounds = groundOptions();
   protected readonly maxLayers = MAX_TERRAIN_LAYERS;
 
   openLayer = -1;
+  /** Layers explicitly switched to Custom texture mode even before picking an image. */
+  private readonly customLayers = new WeakSet<TerrainLayer>();
 
   constructor(protected readonly state: TerrainInspectorStateService) {}
 
   get layers(): TerrainLayer[] { return this.state.layers; }
   get material() { return this.state.material; }
+
+  isCustomTexture(l: TerrainLayer): boolean {
+    return this.customLayers.has(l) || !!l.albedoUri || !!l.normalUri;
+  }
+
+  textureSelectValue(l: TerrainLayer): string {
+    return this.isCustomTexture(l) ? 'custom' : l.ground;
+  }
 
   layerChanged(textures = false): void {
     this.material.changed(textures);
@@ -30,10 +43,15 @@ export class TerrainLayersTab {
 
   setLayerNumber(
     l: TerrainLayer,
-    key: 'tiling' | 'normalStrength' | 'heightBlend' | 'slopeBlend' | 'noise',
+    key: 'tiling' | 'normalStrength' | 'roughness' | 'heightBlend' | 'slopeBlend' | 'noise',
     e: Event,
   ): void {
     l[key] = Number((e.target as HTMLInputElement).value);
+    this.layerChanged();
+  }
+
+  setLayerTint(l: TerrainLayer, e: Event): void {
+    l.tint = fromHex((e.target as HTMLInputElement).value);
     this.layerChanged();
   }
 
@@ -43,7 +61,22 @@ export class TerrainLayersTab {
   }
 
   setGround(l: TerrainLayer, e: Event): void {
-    l.ground = (e.target as HTMLSelectElement).value as GroundKind;
+    const value = (e.target as HTMLSelectElement).value;
+    if (value === 'custom') {
+      this.customLayers.add(l);
+      return;
+    }
+    this.customLayers.delete(l);
+    delete l.albedoUri;
+    delete l.normalUri;
+    l.ground = value as GroundKind;
+    this.layerChanged(true);
+  }
+
+  setLayerTexture(l: TerrainLayer, key: 'albedoUri' | 'normalUri', choice: TextureChoice | null): void {
+    this.customLayers.add(l);
+    if (choice?.uri) l[key] = choice.uri;
+    else delete l[key];
     this.layerChanged(true);
   }
 
