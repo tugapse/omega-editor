@@ -1,0 +1,105 @@
+{
+ "file": "editor/components/heightmap-terrain-dialog/heightmap-terrain-dialog.html",
+ "namespace": "editor.heightmap_terrain_dialog",
+ "sha": "a0dfb319cf67bfd49fdd5e1b2e758b7aebcbab437375c52dd77dd2f8aee74d8f",
+ "strings": [
+  {
+   "key": "title.terrain_from_heightmap",
+   "text": "Terrain from heightmap",
+   "source": "Terrain from heightmap",
+   "wrap": "{{ {lookup} }}",
+   "also": [
+    "aria-label=\"Terrain from heightmap\""
+   ]
+  },
+  {
+   "key": "status.file_info",
+   "text": "{width} × {height} px · {bits}-bit",
+   "source": "{{ l.map.width }} × {{ l.map.height }} px · {{ l.bits }}-bit",
+   "placeholders": {
+    "width": "l.map.width",
+    "height": "l.map.height",
+    "bits": "l.bits"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.another_file",
+   "text": "Another file…",
+   "source": "Another file…",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.width",
+   "text": "Width",
+   "source": "Width",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.unit_m",
+   "text": "m",
+   "source": "m",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.black_height",
+   "text": "Black height",
+   "source": "Black height",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.white_height",
+   "text": "White height",
+   "source": "White height",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.smooth_steps",
+   "text": "Smooth steps",
+   "source": "Smooth steps",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "warn.8bit_smoothing",
+   "text": "8-bit images have only 256 greys: without smoothing the slopes show as terraces.",
+   "source": "8-bit images have only 256 greys: without smoothing the slopes show as terraces.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.summary",
+   "text": "{o} × {value1} · {chunksX} × {chunksZ} chunks of {p} m · {resolution} × {resolution} each",
+   "source": "{{ formatMetres(o.width) }} × {{ formatMetres(depth()) }} · {{ p.chunksX }} × {{ p.chunksZ }} chunks of {{ p.settings.size.toFixed(1) }} m ·\n            {{ p.settings.resolution }} × {{ p.settings.resolution }} each",
+   "placeholders": {
+    "o": "formatMetres(o.width)",
+    "value1": "formatMetres(depth())",
+    "chunksX": "p.chunksX",
+    "chunksZ": "p.chunksZ",
+    "p": "p.settings.size.toFixed(1)",
+    "resolution": "p.settings.resolution"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.terrain_inspector_note",
+   "text": "The chunks follow the image (at most {maxChunks}). Everything here can be changed later in the terrain's inspector, under Heightmap.",
+   "source": "The chunks follow the image (at most {{ maxChunks }}). Everything here can be changed later in the terrain's inspector, under Heightmap.",
+   "placeholders": {
+    "maxChunks": "maxChunks"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.cancel",
+   "text": "Cancel",
+   "source": "Cancel",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.create",
+   "text": "Create",
+   "source": "Create",
+   "wrap": "{{ {lookup} }}"
+  }
+ ],
+ "injected": true
+}

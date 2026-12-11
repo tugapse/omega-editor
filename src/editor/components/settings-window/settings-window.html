@@ -5,44 +5,44 @@
         <i [class]="'fa-solid ' + s.icon"></i>{{ s.label }}
       </button>
     }
-    <button class="link" (click)="openEngineQuality()" title="Resolution, shadows, terrain and vegetation detail, with live frame times">
-      <i class="fa-solid fa-gauge-high"></i>Engine Quality…
+    <button class="link" (click)="openEngineQuality()" [title]="tr('title.engine_quality')">
+      <i class="fa-solid fa-gauge-high"></i>{{ tr('button.engine_quality') }}
     </button>
   </nav>
 
   <section class="page">
     @if (section === 'viewportCamera') {
       <header>
-        <h3>Viewport Camera</h3>
-        <button class="reset" (click)="resetCamera()" title="Back to the defaults">Reset</button>
+        <h3>{{ tr('title.viewport_camera') }}</h3>
+        <button class="reset" (click)="resetCamera()" [title]="tr('title.camera_defaults')">{{ tr('button.reset') }}</button>
       </header>
-      <p class="intro">The editor's camera, not the scene's. Changes apply right away and are remembered in this browser.</p>
+      <p class="intro">{{ tr('status.camera_intro') }}</p>
 
-      <h4>Lens</h4>
+      <h4>{{ tr('label.lens') }}</h4>
       <ng-container *ngTemplateOutlet="fields; context: { $implicit: lensFields }"></ng-container>
 
-      <h4>Movement</h4>
+      <h4>{{ tr('label.movement') }}</h4>
       <ng-container *ngTemplateOutlet="fields; context: { $implicit: moveFields }"></ng-container>
 
-      <h4>Mouse</h4>
+      <h4>{{ tr('label.mouse') }}</h4>
       <label class="field">
-        <span class="label">Look around<small>Hold to turn the camera.</small></span>
+        <span class="label">{{ tr('label.look_around') }}<small>{{ tr('label.look_around_hint') }}</small></span>
         <select [value]="camera.lookButton" (change)="setButton('lookButton', $event)">
           @for (b of buttons; track b.value) {
-            <option [value]="b.value" [selected]="camera.lookButton === b.value">{{ b.label }} button</option>
+            <option [value]="b.value" [selected]="camera.lookButton === b.value">{{ tr('label.button_option', { label: b.label }) }}</option>
           }
         </select>
       </label>
       <label class="field">
-        <span class="label">Pan<small>Hold to slide the camera sideways and up.</small></span>
+        <span class="label">{{ tr('label.pan') }}<small>{{ tr('label.pan_hint') }}</small></span>
         <select [value]="camera.panButton" (change)="setButton('panButton', $event)">
           @for (b of buttons; track b.value) {
-            <option [value]="b.value" [selected]="camera.panButton === b.value">{{ b.label }} button</option>
+            <option [value]="b.value" [selected]="camera.panButton === b.value">{{ tr('label.button_option', { label: b.label }) }}</option>
           }
         </select>
       </label>
       @if (camera.lookButton === 0 || camera.panButton === 0) {
-        <p class="warn">The left button also selects entities and drives the gizmo.</p>
+        <p class="warn">{{ tr('warn.left_button_function') }}</p>
       }
     }
 

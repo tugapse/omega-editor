@@ -17,10 +17,13 @@ import {
   ITargetObject,
   ITargetProperty,
 } from '../object-inspector/object-inspector';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.default_inspector');
 
 /** Fields whose name alone does not read well as a label. */
 const LABELS: Record<string, string> = {
-  isMain: 'Main Camera',
+  get isMain() { return tr('label.main_camera'); },
 };
 
 @Component({

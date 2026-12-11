@@ -5,6 +5,9 @@ import { errorMessage } from '@editor/components/asset-explorer/assets-explorer.
 import { HomeService } from '../home.service';
 import { projectNameError } from '../home-utils';
 import { TemplateCard } from '../template-card';
+import { scoped } from '../../../../i18n/i18n';
+
+const tr = scoped('app.home.project_dialogs.new_project_dialog');
 
 /** New project: name, optional description, template; Enter creates, Esc closes. */
 @Component({
@@ -15,6 +18,8 @@ import { TemplateCard } from '../template-card';
   styleUrl: './home-dialogs.scss',
 })
 export class NewProjectDialog implements OnInit, AfterViewInit {
+  protected readonly tr = tr;
+
   /** The template picked before the dialog opened (empty-state cards). */
   readonly initialTemplate = input<string | undefined>(undefined);
   readonly home = inject(HomeService);
@@ -56,7 +61,7 @@ export class NewProjectDialog implements OnInit, AfterViewInit {
       const project = await this.home.create(this.name(), this.template(), this.description());
       this.created.emit({ project, openEditor: this.openEditor() });
     } catch (err) {
-      this.apiError.set(errorMessage(err, 'The project could not be created.'));
+      this.apiError.set(errorMessage(err, tr('error.project_creation_failed')));
     } finally {
       this.busy.set(false);
     }

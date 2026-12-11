@@ -25,6 +25,9 @@ import { vec3 } from "gl-matrix";
 import { entityRadius, focusPointDistance, focusPosition } from "../scene/camera-focus";
 import { GameAspectId, gameViewCamera, makeMainCamera, readGameAspect, storeGameAspect, ViewMode } from "../scene/game-view";
 import { EditorView, FRAME_DIRECTION, frameTarget, makeView, MAX_FRAME_RADIUS, sceneBounds } from "../scene/editor-view";
+import { scoped } from '../../i18n/i18n';
+
+const tr = scoped('editor.services.editor');
 
 @Injectable({ providedIn: "root" })
 export class EditorService {
@@ -154,7 +157,7 @@ export class EditorService {
 
   protected initializeEditorCamera() {
     this._camera = new Camera();
-    this._camera.name = "Editor Camera";
+    this._camera.name = tr('label.editor_camera');
     this._camera.fieldOfView = 65;
     this._camera.transform.translate(2, 3, 10);
     this._camera.transform.rotate(0, 180, 0);
@@ -215,7 +218,7 @@ export class EditorService {
     const scene = this.currentScene;
     if (!scene) return null;
     const camera = new Camera();
-    camera.name = this.uniqueName(scene, "Main Camera");
+    camera.name = this.uniqueName(scene, tr('label.main_camera'));
     camera.fieldOfView = this._camera.fieldOfView;
     const p = this._camera.transform.worldPosition;
     camera.transform.setLocalPosition(p[0], p[1], p[2]);

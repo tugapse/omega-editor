@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
+import { scoped } from '../../i18n/i18n';
+
+const tr = scoped('app.services.confirmation');
 
 export interface ConfirmationRequest {
   title: string;
@@ -26,8 +29,8 @@ export class ConfirmationService {
     this.confirmationRequestSubject.next({
       title: request.title,
       message: request.message,
-      confirmText: request.confirmText || 'Confirm',
-      cancelText: request.cancelText || 'Cancel',
+      confirmText: request.confirmText || tr('button.confirm'),
+      cancelText: request.cancelText || tr('button.cancel'),
     });
     return this.currentResultSubject.asObservable();
   }

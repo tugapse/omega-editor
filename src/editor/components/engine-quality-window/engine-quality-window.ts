@@ -8,6 +8,9 @@ import { WindowService } from '@editor/services/window.service';
 import {
   matchingPreview, matchingScene, previewPreset, presetSceneValue, QUALITIES, SceneQuality, SceneQualityKey,
 } from '@editor/quality/quality-model';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.engine_quality_window');
 
 export type QualityMode = 'preview' | 'scene';
 
@@ -36,111 +39,111 @@ const MAP_SIZES: Option[] = [
   { value: ShadowMapSize.Large, label: '4096²' },
 ];
 const FILTERS: Option[] = [
-  { value: ShadowFilter.Hard, label: 'Hard (1 tap)' },
-  { value: ShadowFilter.Soft, label: 'Soft (4 taps)' },
-  { value: ShadowFilter.Softer, label: 'Softer (16 taps)' },
+  { value: ShadowFilter.Hard, get label() { return tr('group.shadow_filter_hard'); } },
+  { value: ShadowFilter.Soft, get label() { return tr('group.shadow_filter_soft'); } },
+  { value: ShadowFilter.Softer, get label() { return tr('group.shadow_filter_softer'); } },
 ];
 
 export const QUALITY_GROUPS: QualityGroup[] = [
   {
-    id: 'resolution', label: 'Resolution', fields: [
+    id: 'resolution', get label() { return tr('group.resolution'); }, fields: [
       {
-        label: 'Resolution', cost: 'GPU', kind: 'range',
-        hint: 'The scene is drawn at this share of the canvas, then stretched. 75% draws about half the pixels.',
+        get label() { return tr('group.resolution'); }, cost: 'GPU', kind: 'range',
+        get hint() { return tr('group.resolution_hint'); },
         scene: { key: 'renderScale', min: 25, max: 200, step: 5, unit: '%', factor: 100 },
-        preview: { key: 'renderScale', min: 25, max: 100, step: 5, unit: '% of scene', factor: 100 },
+        preview: { key: 'renderScale', min: 25, max: 100, step: 5, get unit() { return tr('group.render_scale_unit'); }, factor: 100 },
       },
       {
-        label: 'Dynamic resolution', cost: 'GPU', kind: 'toggle',
-        hint: 'Lowers the resolution, down to half, while frames are slower than the target, and raises it back when they recover.',
+        get label() { return tr('group.dynamic_resolution'); }, cost: 'GPU', kind: 'toggle',
+        get hint() { return tr('group.dynamic_resolution_hint'); },
         scene: { key: 'dynamicResolution' }, preview: { key: 'dynamicResolution' },
       },
       {
-        label: 'Target FPS', cost: '—', kind: 'range',
-        hint: 'The frame rate dynamic resolution aims for.',
+        get label() { return tr('group.target_fps'); }, cost: '—', kind: 'range',
+        get hint() { return tr('group.target_fps_hint'); },
         scene: { key: 'targetFrameRate', min: 15, max: 120, step: 1, unit: 'FPS' },
       },
     ],
   },
   {
-    id: 'shadows', label: 'Shadows', fields: [
+    id: 'shadows', get label() { return tr('group.shadows'); }, fields: [
       {
-        label: 'Shadows', cost: 'GPU', kind: 'toggle',
-        hint: 'Every light\'s shadows. Off saves drawing the scene once more per shadow view.',
+        get label() { return tr('group.shadows'); }, cost: 'GPU', kind: 'toggle',
+        get hint() { return tr('group.shadows_hint'); },
         scene: { key: 'shadowsEnabled' }, preview: { key: 'shadows' },
       },
       {
-        label: 'Distance', cost: 'GPU', kind: 'range',
-        hint: 'How far from the camera the sun\'s shadow reaches. Shorter is sharper and draws fewer casters.',
+        get label() { return tr('group.distance'); }, cost: 'GPU', kind: 'range',
+        get hint() { return tr('group.distance_hint'); },
         scene: { key: 'shadowDistance', min: 5, max: 500, step: 5, unit: 'm' },
-        preview: { key: 'shadowDistance', min: 10, max: 200, step: 5, unit: '% of scene', factor: 100 },
+        preview: { key: 'shadowDistance', min: 10, max: 200, step: 5, get unit() { return tr('group.render_scale_unit'); }, factor: 100 },
       },
       {
-        label: 'Shadow map', cost: 'GPU, memory', kind: 'select', options: MAP_SIZES,
-        hint: 'Size of the shadow atlas: sharper shadows, more memory (4096² is 64 MB).',
+        get label() { return tr('group.shadow_map'); }, get cost() { return tr('group.shadow_map_cost'); }, kind: 'select', options: MAP_SIZES,
+        get hint() { return tr('group.shadow_map_hint'); },
         scene: { key: 'shadowMapSize' }, preview: { key: 'shadowMapSize' },
       },
       {
-        label: 'Filter', cost: 'GPU', kind: 'select', options: FILTERS,
-        hint: 'Taps per pixel softening the shadows\' edges.',
+        get label() { return tr('group.filter'); }, cost: 'GPU', kind: 'select', options: FILTERS,
+        get hint() { return tr('group.filter_hint'); },
         scene: { key: 'shadowFilter' }, preview: { key: 'shadowFilter' },
       },
       {
-        label: 'Spot shadows', cost: 'GPU', kind: 'range',
-        hint: 'Spot lights with a shadow each frame, nearest first. Each draws the scene once more.',
+        get label() { return tr('group.spot_shadows'); }, cost: 'GPU', kind: 'range',
+        get hint() { return tr('group.spot_shadows_hint'); },
         scene: { key: 'maxSpotShadows', min: 0, max: 4, step: 1 }, preview: { key: 'maxSpotShadows', min: 0, max: 4, step: 1 },
       },
       {
-        label: 'Point shadows', cost: 'GPU', kind: 'range',
-        hint: 'Point lights with a shadow each frame. Each draws the scene six more times.',
+        get label() { return tr('group.point_shadows'); }, cost: 'GPU', kind: 'range',
+        get hint() { return tr('group.point_shadows_hint'); },
         scene: { key: 'maxPointShadows', min: 0, max: 2, step: 1 }, preview: { key: 'maxPointShadows', min: 0, max: 2, step: 1 },
       },
     ],
   },
   {
-    id: 'terrain', label: 'Terrain', fields: [
+    id: 'terrain', get label() { return tr('group.terrain'); }, fields: [
       {
-        label: 'Detail distance', cost: 'GPU', kind: 'range',
-        hint: 'Up to here terrains are drawn in full; further away without normal maps, triplanar sides and fine noise, which hardly show and cost the most.',
+        get label() { return tr('group.detail_distance'); }, cost: 'GPU', kind: 'range',
+        get hint() { return tr('group.detail_distance_hint'); },
         scene: { key: 'terrainDetailDistance', min: 20, max: 1000, step: 10, unit: 'm' },
         preview: { key: 'terrainDetailDistance', min: 20, max: 1000, step: 10, unit: 'm' },
       },
       {
-        label: 'Level of detail', cost: 'GPU, CPU', kind: 'range',
-        hint: 'Stretches the distances at which terrain meshes get coarser. Higher keeps fine meshes further out.',
+        get label() { return tr('group.level_of_detail'); }, cost: 'GPU, CPU', kind: 'range',
+        get hint() { return tr('group.level_of_detail_hint'); },
         scene: { key: 'lodBias', min: 0.25, max: 3, step: 0.05, unit: '×' },
-        preview: { key: 'terrainLodBias', min: 25, max: 200, step: 5, unit: '% of scene', factor: 100 },
+        preview: { key: 'terrainLodBias', min: 25, max: 200, step: 5, get unit() { return tr('group.render_scale_unit'); }, factor: 100 },
       },
       {
-        label: 'Triplanar', cost: 'GPU', kind: 'toggle',
-        hint: 'Textures steep slopes from the side so they do not stretch. Three texture reads instead of one.',
+        get label() { return tr('group.triplanar'); }, cost: 'GPU', kind: 'toggle',
+        get hint() { return tr('group.triplanar_hint'); },
         scene: { key: 'triplanar' }, preview: { key: 'triplanar' },
       },
     ],
   },
   {
-    id: 'vegetation', label: 'Vegetation', fields: [
+    id: 'vegetation', get label() { return tr('group.vegetation'); }, fields: [
       {
-        label: 'Grass distance', cost: 'GPU, CPU', kind: 'range',
-        hint: 'Metres from the camera with grass; it thins out towards the edge.',
+        get label() { return tr('group.grass_distance'); }, cost: 'GPU, CPU', kind: 'range',
+        get hint() { return tr('group.grass_distance_hint'); },
         scene: { key: 'grassRadius', min: 10, max: 200, step: 5, unit: 'm' },
-        preview: { key: 'grassRadius', min: 10, max: 200, step: 5, unit: '% of scene', factor: 100 },
+        preview: { key: 'grassRadius', min: 10, max: 200, step: 5, get unit() { return tr('group.render_scale_unit'); }, factor: 100 },
       },
       {
-        label: 'Grass density', cost: 'GPU, memory', kind: 'range',
-        hint: 'Tufts a square metre where grass covers the ground fully.',
+        get label() { return tr('group.grass_density'); }, get cost() { return tr('group.shadow_map_cost'); }, kind: 'range',
+        get hint() { return tr('group.grass_density_hint'); },
         scene: { key: 'grassDensity', min: 0, max: 8, step: 0.1, unit: '/m²' },
-        preview: { key: 'grassDensity', min: 10, max: 200, step: 5, unit: '% of scene', factor: 100 },
+        preview: { key: 'grassDensity', min: 10, max: 200, step: 5, get unit() { return tr('group.render_scale_unit'); }, factor: 100 },
       },
       {
-        label: 'Tree density', cost: 'GPU, CPU', kind: 'range',
-        hint: 'How wooded the terrain is (0 none, 1 the most). Part of the world\'s design: presets leave it alone.',
+        get label() { return tr('group.tree_density'); }, cost: 'GPU, CPU', kind: 'range',
+        get hint() { return tr('group.tree_density_hint'); },
         scene: { key: 'treeDensity', min: 0, max: 1, step: 0.05 },
-        preview: { key: 'treeDensity', min: 10, max: 200, step: 5, unit: '% of scene', factor: 100 },
+        preview: { key: 'treeDensity', min: 10, max: 200, step: 5, get unit() { return tr('group.render_scale_unit'); }, factor: 100 },
       },
       {
-        label: 'Tree shadows', cost: 'GPU', kind: 'toggle',
-        hint: 'Trees cast shadows. Off saves drawing every tree into the shadow map.',
+        get label() { return tr('group.tree_shadows'); }, cost: 'GPU', kind: 'toggle',
+        get hint() { return tr('group.tree_shadows_hint'); },
         scene: { key: 'treeShadows' }, preview: { key: 'treeShadows' },
       },
     ],
@@ -149,7 +152,7 @@ export const QUALITY_GROUPS: QualityGroup[] = [
 
 /** Opens the Engine Quality window, or brings it to the front. */
 export function openEngineQualityWindow(windows: WindowService): void {
-  windows.openOnce({ component: EngineQualityWindow, title: 'Engine Quality', iconName: 'fa-gauge-high', footer: '' });
+  windows.openOnce({ component: EngineQualityWindow, title: tr('group.engine_quality_window_title'), iconName: 'fa-gauge-high', footer: '' });
 }
 
 /**
@@ -164,6 +167,8 @@ export function openEngineQualityWindow(windows: WindowService): void {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EngineQualityWindow implements AfterViewInit, OnDestroy {
+  protected readonly tr = tr;
+
   readonly quality = inject(EngineQualityService);
   readonly frames = inject(FrameStatsService);
   private zone = inject(NgZone);

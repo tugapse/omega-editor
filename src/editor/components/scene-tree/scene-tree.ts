@@ -32,6 +32,9 @@ import {
 } from '@editor/scene/terrain-factory';
 import { placeNewTerrain } from '@editor/scene/terrain-snap';
 import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.scene_tree');
 
 @Component({
   selector: 'app-scene-tree',
@@ -41,6 +44,8 @@ import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
   styleUrl: './scene-tree.scss',
 })
 export class SceneTree {
+  protected readonly tr = tr;
+
   @Input() public set targetScene(scene: Scene) {
     if (!scene) return;
     this.scene = scene;
@@ -127,14 +132,14 @@ export class SceneTree {
   private async placeAsset(assetId: string, parent: Transform | null | undefined): Promise<void> {
     const file = this.explorer.findFile(assetId);
     if (!file || !isPlaceable(file)) {
-      this.explorer.notify('Only prefabs and 3D models can be dropped in the scene tree.', 'error');
+      this.explorer.notify(tr('error.asset_drop_invalid'), 'error');
       return;
     }
     try {
       await this.placement.place(file, parent);
       if (!/\.prefab$/i.test(file.name)) await this.explorer.refresh();
     } catch (err) {
-      this.explorer.notify(`Could not add ${file.name}: ${(err as Error).message}`, 'error');
+      this.explorer.notify(tr('error.asset_add_failed', { name: file.name, error_message: (err as Error).message }), 'error');
     }
   }
 
@@ -284,7 +289,7 @@ export class SceneTree {
     // Position slightly below the button
     this.menuY = rect.bottom + 5;
     this.menuX = rect.left;
-    const hiddenentities = ['SceneEntity', 'Scene'];
+    const hiddenentities = ['SceneEntity', tr('title.scene')];
     const registered = ObjectInstanciator.getMetadata([
       ClassType.Entity,
       ClassType.Light,
@@ -307,18 +312,18 @@ export class SceneTree {
   }[] = [
     {
       metadata: {
-        name: 'Empty Object',
+        name: tr('label.empty_object'),
         type: ClassType.Entity,
         path: 'Built-in',
-        description: 'An entity with only a transform. Use it as a group or to attach behaviours.',
+        description: tr('label.empty_object_description'),
       },
-      create: () => SceneEntity.instanciate(this.uniqueEntityName('Empty Object')),
+      create: () => SceneEntity.instanciate(this.uniqueEntityName(tr('label.empty_object'))),
     },
     ...PRIMITIVES.map((primitive) => ({
       metadata: {
         name: primitive.name,
         type: ClassType.Entity,
-        path: 'Primitives',
+        path: tr('label.primitives'),
         description: primitive.description,
       },
       create: () =>
@@ -330,19 +335,19 @@ export class SceneTree {
     })),
     {
       metadata: {
-        name: 'Terrain',
+        name: tr('label.terrain'),
         type: ClassType.Entity,
-        path: 'Terrain',
-        description: 'A flat terrain of chunks: pick their size and how many across and deep, then sculpt, paint and grow it in its inspector.',
+        path: tr('label.terrain'),
+        description: tr('label.terrain_description'),
       },
       create: () => this.createFlatTerrain(),
     },
     {
       metadata: {
-        name: 'Terrain from Heightmap',
+        name: tr('label.terrain_heightmap'),
         type: ClassType.Entity,
-        path: 'Terrain',
-        description: 'Pick a greyscale image (PNG, JPG) or a 16-bit .r16 file, then its size and heights: the terrain gets the chunks to fit it.',
+        path: tr('label.terrain'),
+        description: tr('label.terrain_heightmap_description'),
       },
       create: () => this.createTerrainFromHeightmap(),
     },
@@ -358,7 +363,7 @@ export class SceneTree {
   private async createFlatTerrain(): Promise<SceneEntity | null> {
     const options = await this.terrainDialog.ask();
     if (!options) return null;
-    const entity = createTerrainEntity(this.editorService.gl, this.uniqueEntityName('Terrain'), newTerrainGrid(options));
+    const entity = createTerrainEntity(this.editorService.gl, this.uniqueEntityName(tr('label.terrain')), newTerrainGrid(options));
     return this.besideOtherTerrains(entity);
   }
 
@@ -370,7 +375,7 @@ export class SceneTree {
       const answer = await this.terrainDialog.askHeightmap(await loadHeightmapFile(file));
       if (!answer) return null;
       const { loaded, options } = answer;
-      const entity = createTerrainEntity(this.editorService.gl, this.uniqueEntityName('Terrain'), heightmapGrid(loaded, options));
+      const entity = createTerrainEntity(this.editorService.gl, this.uniqueEntityName(tr('label.terrain')), heightmapGrid(loaded, options));
       const terrain = entity.getBehaviour(TerrainBehaviour);
       if (terrain) heightmapSources.set(terrain, { loaded, options });
       return this.besideOtherTerrains(entity);

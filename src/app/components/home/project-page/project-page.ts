@@ -14,6 +14,9 @@ import { ProjectThumb } from '../project-thumb';
 import { Picture } from '../picture';
 import { AssetService } from '../../../api/services/asset.service';
 import { Observable } from 'rxjs';
+import { scoped } from '../../../../i18n/i18n';
+
+const tr = scoped('app.home.project_page');
 
 /** One project: name and description edited in place, its scenes, info, delete. */
 @Component({
@@ -24,6 +27,8 @@ import { Observable } from 'rxjs';
   styleUrl: './project-page.scss',
 })
 export class ProjectPage {
+  protected readonly tr = tr;
+
   readonly home = inject(HomeService);
   private confirmation = inject(ConfirmationService);
   private assets = inject(AssetService);
@@ -70,27 +75,27 @@ export class ProjectPage {
 
   projectMenu(): HomeMenuItem[] {
     return [
-      { id: 'rename', label: 'Rename', icon: 'fa-pen', shortcut: 'F2' },
-      { id: 'description', label: 'Edit description', icon: 'fa-align-left' },
-      { id: 'duplicate', label: 'Duplicate', icon: 'fa-clone', separated: true },
-      { id: 'export', label: 'Export (.zip)', icon: 'fa-file-zipper' },
+      { id: 'rename', label: tr('menu.rename'), icon: 'fa-pen', shortcut: 'F2' },
+      { id: 'description', label: tr('menu.edit_description'), icon: 'fa-align-left' },
+      { id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone', separated: true },
+      { id: 'export', label: tr('menu.export'), icon: 'fa-file-zipper' },
       this.archived()
-        ? { id: 'unarchive', label: 'Unarchive', icon: 'fa-box-open', separated: true }
-        : { id: 'archive', label: 'Archive', icon: 'fa-box-archive', separated: true },
-      { id: 'delete', label: 'Delete project…', icon: 'fa-trash', danger: true, separated: true },
+        ? { id: 'unarchive', label: tr('menu.unarchive'), icon: 'fa-box-open', separated: true }
+        : { id: 'archive', label: tr('menu.archive'), icon: 'fa-box-archive', separated: true },
+      { id: 'delete', label: tr('menu.delete_project'), icon: 'fa-trash', danger: true, separated: true },
     ];
   }
 
   sceneMenu(scene: AssetResponse): HomeMenuItem[] {
     const isStart = scene.id === this.startSceneId();
     return [
-      { id: 'open', label: 'Open in editor', icon: 'fa-cube' },
+      { id: 'open', label: tr('menu.open_in_editor'), icon: 'fa-cube' },
       isStart
-        ? { id: 'clear-start', label: 'Not the start scene', icon: 'fa-flag', separated: true }
-        : { id: 'start', label: 'Set as start scene', icon: 'fa-flag-checkered', separated: true },
-      { id: 'rename', label: 'Rename', icon: 'fa-pen', separated: true, shortcut: 'F2' },
-      { id: 'duplicate', label: 'Duplicate', icon: 'fa-clone' },
-      { id: 'trash', label: 'Move to trash', icon: 'fa-trash', danger: true, separated: true, shortcut: 'Del' },
+        ? { id: 'clear-start', label: tr('menu.not_the_start_scene'), icon: 'fa-flag', separated: true }
+        : { id: 'start', label: tr('menu.set_as_start_scene'), icon: 'fa-flag-checkered', separated: true },
+      { id: 'rename', label: tr('menu.rename'), icon: 'fa-pen', separated: true, shortcut: 'F2' },
+      { id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone' },
+      { id: 'trash', label: tr('menu.move_to_trash'), icon: 'fa-trash', danger: true, separated: true, shortcut: 'Del' },
     ];
   }
 
@@ -132,7 +137,7 @@ export class ProjectPage {
       this.scenes.set(await this.home.listScenes(this.project()));
     } catch (err) {
       console.error('Failed to load scenes', err);
-      this.scenesError.set(errorMessage(err, 'The scenes could not be loaded.'));
+      this.scenesError.set(errorMessage(err, tr('status.scenes_load_failed')));
     } finally {
       this.scenesLoading.set(false);
     }
@@ -162,7 +167,7 @@ export class ProjectPage {
       return;
     }
     this.editingName.set(false);
-    if (await this.home.update(this.project(), { name })) this.home.notify(`Renamed to ${name}.`);
+    if (await this.home.update(this.project(), { name })) this.home.notify(tr('status.project_renamed', { name: name }));
   }
 
   startEditDescription(): void {
@@ -176,7 +181,7 @@ export class ProjectPage {
     this.editingDescription.set(false);
     const description = this.descriptionText().trim();
     if (description === (this.project().description ?? '')) return;
-    if (await this.home.update(this.project(), { description })) this.home.notify('Description saved.');
+    if (await this.home.update(this.project(), { description })) this.home.notify(tr('status.description_saved'));
   }
 
   onDescriptionKey(event: KeyboardEvent): void {
@@ -242,7 +247,7 @@ export class ProjectPage {
   // ------------------------------------------------------------ scenes
 
   startNewScene(): void {
-    this.sceneText.set('New Scene');
+    this.sceneText.set(tr('status.new_scene'));
     this.sceneEdit.set('new');
     this.focusSceneInput();
   }
@@ -282,7 +287,7 @@ export class ProjectPage {
       if (edit === 'new') {
         const created = await this.home.createScene(this.project(), this.sceneText(), this.scenes());
         this.scenes.update((list) => [...list, created]);
-        this.home.notify(`Created ${sceneDisplayName(created.filename)}.`);
+        this.home.notify(tr('status.scene_created', { created: sceneDisplayName(created.filename) }));
         this.home.refresh(this.project());
       } else if (scene) {
         const renamed = await this.home.renameScene(this.project(), scene, this.sceneText());
@@ -291,7 +296,7 @@ export class ProjectPage {
       }
       this.sceneEdit.set(null);
     } catch (err) {
-      this.home.fail(err, edit === 'new' ? 'Could not create the scene.' : 'Could not rename the scene.');
+      this.home.fail(err, edit === 'new' ? tr('error.scene_creation_failed') : tr('error.scene_rename_failed'));
     } finally {
       this.busyScene.set(null);
     }
@@ -302,10 +307,10 @@ export class ProjectPage {
     try {
       const copy = await this.home.duplicateScene(this.project(), scene, this.scenes());
       this.scenes.update((list) => [...list, copy]);
-      this.home.notify(`Duplicated as ${sceneDisplayName(copy.filename)}.`);
+      this.home.notify(tr('status.scene_duplicated', { copy: sceneDisplayName(copy.filename) }));
       this.home.refresh(this.project());
     } catch (err) {
-      this.home.fail(err, `Could not duplicate ${sceneDisplayName(scene.filename)}.`);
+      this.home.fail(err, tr('error.scene_duplicate_failed', { scene: sceneDisplayName(scene.filename) }));
     } finally {
       this.busyScene.set(null);
     }
@@ -315,9 +320,9 @@ export class ProjectPage {
     const name = sceneDisplayName(scene.filename);
     const ok = await firstValueFrom(
       this.confirmation.confirm({
-        title: `Move ${name} to the trash?`,
-        message: "You can restore it from the Asset Explorer's trash in the editor.",
-        confirmText: 'Move to trash',
+        title: tr('question.move_to_trash', { name: name }),
+        message: tr('info.trash_restore_hint'),
+        confirmText: tr('menu.move_to_trash'),
       }),
     ).catch(() => false);
     if (!ok) return;
@@ -325,10 +330,10 @@ export class ProjectPage {
     try {
       await this.home.trashScene(this.project(), scene);
       this.scenes.update((list) => list.filter((s) => s.id !== scene.id));
-      this.home.notify(`${name} moved to the trash.`);
+      this.home.notify(tr('status.scene_trashed', { name: name }));
       this.home.refresh(this.project());
     } catch (err) {
-      this.home.fail(err, `Could not delete ${name}.`);
+      this.home.fail(err, tr('error.scene_deletion_failed', { name: name }));
     } finally {
       this.busyScene.set(null);
     }

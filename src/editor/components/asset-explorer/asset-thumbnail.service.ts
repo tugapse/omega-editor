@@ -1,6 +1,9 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.asset_explorer.asset_thumbnail');
 
 /** Largest side of a thumbnail, in pixels. */
 const THUMB_SIZE = 160;
@@ -106,7 +109,7 @@ export class AssetThumbnailService {
     ctx.drawImage(bitmap, 0, 0, w, h);
     bitmap.close();
     const out = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (!out) throw new Error('thumbnail failed');
+    if (!out) throw new Error(tr('error.thumbnail_failed'));
     return URL.createObjectURL(out);
   }
 }

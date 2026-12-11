@@ -6,6 +6,9 @@ import { OmegaDropzoneComponent } from '../omega-dropzone.component';
 import { assetTypeOf, formatBytes, joinPath, nameError, typeIcon, typeLabel, uploadFolder } from '../../asset-paths';
 import { errorMessage } from '../../assets-explorer.service';
 import { isImportableModel, ModelImportService } from '../../model-import.service';
+import { scoped } from '../../../../../i18n/i18n';
+
+const tr = scoped('editor.asset_explorer.upload_dialog.asset_upload_dialog');
 
 type ConflictChoice = 'rename' | 'replace' | 'skip';
 type RowState = 'ready' | 'uploading' | 'done' | 'skipped' | 'error';
@@ -46,6 +49,8 @@ const CONCURRENCY = 3;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssetUploadDialogComponent implements OnInit {
+  protected readonly tr = tr;
+
   projectId = input.required<string>();
   /** Folder the explorer is showing ("" = project root). */
   folder = input('');

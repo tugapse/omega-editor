@@ -4,6 +4,9 @@ import { Vector4, Vector3, Vector2 } from 'omega-game-engine';
 import { EditorVectorGizmoComponent } from './component/vector-gizmo';
 import { Icon } from 'src/app/components/icon/icon';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
+import { scoped } from '../../../../i18n/i18n';
+
+const tr = scoped('editor.inspector_components.vector_inspector');
 
 @Component({
   selector: 'editor-vector-inspector',
@@ -18,13 +21,15 @@ import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/in
   styleUrl: './vector-inspector.scss',
 })
 export class VectorInspector {
+  protected readonly tr = tr;
+
   isGizmoMode: boolean = false;
   showGizmo: boolean = false;
   collapsed: boolean = true;
 
   @Input() vectorKeys = ['x', 'y', 'z', 'w'];
   @Input() vector!: Vector4 | Vector3 | Vector2;
-  @Input() label: string = 'No title';
+  @Input() label: string = tr('label.no_title');
   @Input() scale: number = 0.1;
   @Output() vectorChanged = new EventEmitter<Vector4 | Vector3 | Vector2>();
 

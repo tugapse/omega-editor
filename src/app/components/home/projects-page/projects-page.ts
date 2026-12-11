@@ -7,6 +7,9 @@ import { isArchived, lastActivity, projectNameError, ProjectSort, projectSummary
 import { HomeMenu, HomeMenuItem } from '../project-dialogs/home-menu';
 import { ProjectThumb } from '../project-thumb';
 import { TemplateCard } from '../template-card';
+import { scoped } from '../../../../i18n/i18n';
+
+const tr = scoped('app.home.projects_page');
 
 /** The projects hub: continue strip, search, sort, grid or list of projects, empty state. */
 @Component({
@@ -17,6 +20,8 @@ import { TemplateCard } from '../template-card';
   styleUrl: './projects-page.scss',
 })
 export class ProjectsPage {
+  protected readonly tr = tr;
+
   readonly home = inject(HomeService);
 
   readonly menu = signal<{ project: ProjectResponse; x: number; y: number } | null>(null);
@@ -28,23 +33,23 @@ export class ProjectsPage {
   });
 
   readonly sorts: { id: ProjectSort; label: string }[] = [
-    { id: 'recent', label: 'Last opened' },
-    { id: 'name', label: 'Name' },
-    { id: 'created', label: 'Created' },
+    { id: 'recent', label: tr('sort.last_opened') },
+    { id: 'name', label: tr('sort.name') },
+    { id: 'created', label: tr('sort.created') },
   ];
 
   menuItems(project: ProjectResponse): HomeMenuItem[] {
     return [
-      { id: 'editor', label: 'Open in editor', icon: 'fa-cube' },
-      { id: 'page', label: 'Project page', icon: 'fa-folder-open' },
-      { id: 'code', label: 'Code editor', icon: 'fa-code' },
-      { id: 'rename', label: 'Rename', icon: 'fa-pen', separated: true, shortcut: 'F2' },
-      { id: 'duplicate', label: 'Duplicate', icon: 'fa-clone' },
-      { id: 'export', label: 'Export (.zip)', icon: 'fa-file-zipper' },
+      { id: 'editor', label: tr('menu.open_in_editor'), icon: 'fa-cube' },
+      { id: 'page', label: tr('menu.project_page'), icon: 'fa-folder-open' },
+      { id: 'code', label: tr('menu.code_editor'), icon: 'fa-code' },
+      { id: 'rename', label: tr('menu.rename'), icon: 'fa-pen', separated: true, shortcut: 'F2' },
+      { id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone' },
+      { id: 'export', label: tr('menu.export'), icon: 'fa-file-zipper' },
       isArchived(project)
-        ? { id: 'unarchive', label: 'Unarchive', icon: 'fa-box-open' }
-        : { id: 'archive', label: 'Archive', icon: 'fa-box-archive' },
-      { id: 'delete', label: 'Delete…', icon: 'fa-trash', danger: true, separated: true, shortcut: 'Del' },
+        ? { id: 'unarchive', label: tr('menu.unarchive'), icon: 'fa-box-open' }
+        : { id: 'archive', label: tr('menu.archive'), icon: 'fa-box-archive' },
+      { id: 'delete', label: tr('menu.delete'), icon: 'fa-trash', danger: true, separated: true, shortcut: 'Del' },
     ];
   }
 
@@ -54,7 +59,7 @@ export class ProjectsPage {
   readonly formatBytes = formatBytes;
 
   sceneName(fileName: string | null | undefined): string {
-    return fileName ? sceneDisplayName(fileName) : 'Last scene';
+    return fileName ? sceneDisplayName(fileName) : tr('scene.last_scene');
   }
 
   summary(project: ProjectResponse): string {
@@ -66,8 +71,8 @@ export class ProjectsPage {
   }
 
   activity(project: ProjectResponse): string {
-    if (project.lastOpenedAt && project.lastOpenedAt >= project.updatedAt) return `Opened ${relativeTime(project.lastOpenedAt)}`;
-    return `Modified ${relativeTime(project.updatedAt)}`;
+    if (project.lastOpenedAt && project.lastOpenedAt >= project.updatedAt) return tr('activity.opened', { project: relativeTime(project.lastOpenedAt) });
+    return tr('activity.modified', { project: relativeTime(project.updatedAt) });
   }
 
   open(project: ProjectResponse): void {
@@ -154,7 +159,7 @@ export class ProjectsPage {
       return;
     }
     this.renaming.set(null);
-    if (await this.home.update(project, { name })) this.home.notify(`Renamed to ${name}.`);
+    if (await this.home.update(project, { name })) this.home.notify(tr('rename.success', { name: name }));
   }
 
   cancelRename(): void {

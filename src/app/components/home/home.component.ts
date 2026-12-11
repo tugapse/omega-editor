@@ -8,6 +8,9 @@ import { ProjectsPage } from './projects-page/projects-page';
 import { ProjectPage } from './project-page/project-page';
 import { NewProjectDialog } from './project-dialogs/new-project-dialog';
 import { DeleteProjectDialog } from './project-dialogs/delete-project-dialog';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('app.home');
 
 /**
  * The projects hub: `/home` lists the projects, `/home/:project` shows one.
@@ -22,6 +25,8 @@ import { DeleteProjectDialog } from './project-dialogs/delete-project-dialog';
   styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent implements OnInit {
+  protected readonly tr = tr;
+
   readonly home = inject(HomeService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);

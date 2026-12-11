@@ -1,7 +1,8 @@
 <div class="user-bar-container">
   <div class="spacer"></div>
+  <editor-language-selector></editor-language-selector>
   <editor-theme-selector></editor-theme-selector>
   <span class="username" >{{ user?.username }}</span>
   <app-icon class="play-icon" iconName="fa-sign-out-alt" (click)="onLogout()" [isButton]="true"
-    title="Logout"></app-icon>
+    [title]="tr('title.logout')"></app-icon>
 </div>

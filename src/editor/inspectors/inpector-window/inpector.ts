@@ -7,6 +7,9 @@ import { SceneEntity } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
 import { InspectorHeader } from '../../components/inspector-components/inspector-header/inspector-header';
 import { EntityInspector } from '../entity-inspector/entity-inspector';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.inpector_window.inpector');
 
 /** Where a floating Inspector opens: against the right edge, below the top bar. */
 const FLOAT_WIDTH = 340;
@@ -22,6 +25,8 @@ const FLOAT_TOP = 56;
   host: { '[class.floating-host]': 'floating' },
 })
 export class EditorInpector {
+  protected readonly tr = tr;
+
   @Input() targetEntity!: SceneEntity;
   /** Docked in the right panel (false) or a movable, resizable window (true). */
   @Input() floating = false;

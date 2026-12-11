@@ -14,6 +14,9 @@ import {
   LathePrimitive,
 } from 'omega-game-engine';
 import { CylinderPrimitive, TorusPrimitive } from './procedural-primitives';
+import { scoped } from '../../i18n/i18n';
+
+const tr = scoped('editor.scene.primitive_factory');
 
 /** A primitive the editor can add to a scene from the scene tree "+" menu. */
 export interface PrimitiveDefinition {
@@ -26,53 +29,53 @@ export interface PrimitiveDefinition {
 
 export const PRIMITIVES: PrimitiveDefinition[] = [
   {
-    name: 'Cube',
-    description: 'A 2×2×2 cube (scale 0.5 for a 1×1×1 one).',
+    get name() { return tr('primitive.cube'); },
+    get description() { return tr('primitive.cube_desc'); },
     meshData: () => new CubePrimitive(),
   },
   {
-    name: 'Sphere',
-    description: 'A UV sphere.',
+    get name() { return tr('primitive.sphere'); },
+    get description() { return tr('primitive.sphere_desc'); },
     meshData: () => new SpherePrimitive(),
   },
   {
-    name: 'Plane',
-    description: 'A 10×10 flat square on the XZ plane.',
+    get name() { return tr('primitive.plane'); },
+    get description() { return tr('primitive.plane_desc'); },
     meshData: () => new PlanePrimitive(10),
   },
   {
-    name: 'Quad',
-    description: 'A single square facing the camera (XY plane).',
+    get name() { return tr('primitive.quad'); },
+    get description() { return tr('primitive.quad_desc'); },
     meshData: () => new QuadPrimitive(),
   },
   {
-    name: 'Cylinder',
-    description: 'A capped cylinder along Y.',
+    get name() { return tr('primitive.cylinder'); },
+    get description() { return tr('primitive.cylinder_desc'); },
     meshData: () => new CylinderPrimitive(),
   },
   {
-    name: 'Torus',
-    description: 'A torus on the XZ plane.',
+    get name() { return tr('primitive.torus'); },
+    get description() { return tr('primitive.torus_desc'); },
     meshData: () => new TorusPrimitive(),
   },
   {
-    name: 'Capsule',
-    description: 'A capsule along Y, 2 tall and 1 wide (fits a capsule collider of radius 0.5 and half height 0.5).',
+    get name() { return tr('primitive.capsule'); },
+    get description() { return tr('primitive.capsule_desc'); },
     meshData: () => new LathePrimitive(capsuleProfile(0.5, 0.5), 24),
   },
   {
-    name: 'Cone',
-    description: 'A cone along Y, 2 tall with a base 2 wide.',
+    get name() { return tr('primitive.cone'); },
+    get description() { return tr('primitive.cone_desc'); },
     meshData: () => new LathePrimitive([[0, 1], [1, -1], [0, -1]], 24),
   },
   {
     name: 'Pin',
-    description: 'A bowling pin turned on a lathe, 2 tall.',
+    get description() { return tr('primitive.pin'); },
     meshData: () => new LathePrimitive([[0, 1], [0.12, 0.98], [0.2, 0.86], [0.17, 0.62], [0.12, 0.44], [0.28, 0.1], [0.36, -0.3], [0.3, -0.8], [0.2, -1], [0, -1]], 24),
   },
   {
-    name: 'Vase',
-    description: 'A vase turned on a lathe, 2 tall (open at the top).',
+    get name() { return tr('primitive.vase'); },
+    get description() { return tr('primitive.vase_desc'); },
     meshData: () => new LathePrimitive([[0.45, 1], [0.38, 0.8], [0.5, 0.3], [0.62, -0.2], [0.5, -0.8], [0.3, -1], [0, -1]], 24),
   },
 ];

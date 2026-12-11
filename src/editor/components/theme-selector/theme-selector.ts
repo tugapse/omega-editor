@@ -3,6 +3,9 @@ import {
   DropdownComponent,
   DropdownItem,
 } from 'src/app/components/dropdown/dropdown';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.theme_selector');
 
 @Component({
   selector: 'editor-theme-selector',
@@ -12,48 +15,50 @@ import {
   styleUrl: './theme-selector.scss',
 })
 export class ThemeSelector {
+  protected readonly tr = tr;
+
   protected items: DropdownItem[] = [];
   protected selectedItem!: DropdownItem;
   protected data = [
     {
       code: '',
-      title: 'Default',
-      descri: 'The default theme.',
+      title: tr('theme_selector.default'),
+      descri: tr('theme_selector.default_desc'),
     },
     {
       code: 'theme-dark-classic',
-      title: 'Classic Dark',
+      title: tr('theme_selector.classic_dark'),
       descri:
-        'A professional, high-contrast dark theme inspired by standard IDE environments.',
+        tr('theme_selector.classic_dark_desc'),
     },
     {
       code: 'theme-arctic-night',
-      title: 'Arctic Night',
+      title: tr('theme_selector.arctic_night'),
       descri:
-        'A cool, easy-on-the-eyes dark theme with frosty blue accents, inspired by the Nord palette.',
+        tr('theme_selector.arctic_night_desc'),
     },
     {
       code: 'theme-arctic-light',
-      title: 'Arctic Light',
+      title: tr('theme_selector.arctic_light'),
       descri: 'fesfsdf',
     },
     {
       code: 'theme-twilight-coral',
-      title: 'Twilight Coral',
+      title: tr('theme_selector.twilight_coral'),
       descri:
-        'A warm, modern twilight aesthetic featuring deep purples and a striking coral accent.',
+        tr('theme_selector.twilight_coral_desc'),
     },
     {
       code: 'theme-autumn-rust',
-      title: 'Autumn Rust',
+      title: tr('theme_selector.autumn_rust'),
       descri:
-        'An earthy, inviting palette with rich coffee browns and terracotta orange highlights.',
+        tr('theme_selector.autumn_rust_desc'),
     },
     {
       code: 'theme-cyber-pulse',
-      title: 'Cyber Pulse',
+      title: tr('theme_selector.cyber_pulse'),
       descri:
-        'A high-energy cyberpunk theme with deep black-purples, neon pink, and electric cyan.',
+        tr('theme_selector.cyber_pulse_desc'),
     },
   ];
 

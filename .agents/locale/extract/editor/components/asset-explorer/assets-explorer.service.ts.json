@@ -1,0 +1,330 @@
+{
+ "file": "editor/components/asset-explorer/assets-explorer.service.ts",
+ "namespace": "editor.asset_explorer.assets_explorer",
+ "sha": "52692795935a64d0df7eb45c8049da108ae7762eeaad859189f8c2c3a0570664",
+ "strings": [
+  {
+   "key": "status.server_unreachable",
+   "text": "The server cannot be reached.",
+   "source": "'The server cannot be reached.'"
+  },
+  {
+   "key": "label.project_name",
+   "text": "Project",
+   "source": "'Project'"
+  },
+  {
+   "key": "error.load_failed",
+   "text": "Could not load the assets.",
+   "source": "'Could not load the assets.'"
+  },
+  {
+   "key": "error.name_already_exists",
+   "text": "\"{newName}\" already exists in this folder.",
+   "source": "`\"${newName}\" already exists in this folder.`",
+   "placeholders": {
+    "newName": "newName"
+   }
+  },
+  {
+   "key": "error.rename_failed",
+   "text": "Could not rename {name}.",
+   "source": "`Could not rename ${entry.name}.`",
+   "placeholders": {
+    "name": "entry.name"
+   }
+  },
+  {
+   "key": "error.items_cannot_be_moved",
+   "text": "Those items cannot be moved there.",
+   "source": "'Those items cannot be moved there.'"
+  },
+  {
+   "key": "error.folder_name_already_exists",
+   "text": "A folder named \"{name}\" already exists there.",
+   "source": "`A folder named \"${folderClash.name}\" already exists there.`",
+   "placeholders": {
+    "name": "folderClash.name"
+   }
+  },
+  {
+   "key": "question.name_already_in_use",
+   "text": "Name already in use",
+   "source": "'Name already in use'"
+  },
+  {
+   "key": "question.name_already_in_use_details",
+   "text": "{value1} already {value2} in {value3}.\nKeep both? The moved {value4} a number (\"name (1).png\").",
+   "source": "`${clashes.map((c) => c.name).join(', ')} already ${clashes.length > 1 ? 'exist' : 'exists'} in ${folder || this.projectName()}.\\nKeep both? The moved ${clashes.length > 1 ? 'files get' : 'file gets'} a number (\"name (1).png\").`",
+   "placeholders": {
+    "value1": "clashes.map((c) => c.name).join(', ')",
+    "value2": "clashes.length > 1 ? 'exist' : 'exists'",
+    "value3": "folder || this.projectName()",
+    "value4": "clashes.length > 1 ? 'files get' : 'file gets'"
+   }
+  },
+  {
+   "key": "button.keep_both",
+   "text": "Keep both",
+   "source": "'Keep both'"
+  },
+  {
+   "key": "status.items_moved",
+   "text": "Moved {length} item{value1} to {value2}.",
+   "source": "`Moved ${movable.length} item${movable.length > 1 ? 's' : ''} to ${folder || this.projectName()}.`",
+   "placeholders": {
+    "length": "movable.length",
+    "value1": "movable.length > 1 ? 's' : ''",
+    "value2": "folder || this.projectName()"
+   }
+  },
+  {
+   "key": "error.move_failed",
+   "text": "Could not move the items.",
+   "source": "'Could not move the items.'"
+  },
+  {
+   "key": "error.generated_files_cannot_be_deleted",
+   "text": "Generated files (Build) cannot be deleted.",
+   "source": "'Generated files (Build) cannot be deleted.'"
+  },
+  {
+   "key": "info.file_is_used_by",
+   "text": "• {name} is used by {value1}",
+   "source": "`• ${f.name} is used by ${users.map((u) => u.name).join(', ')}`",
+   "placeholders": {
+    "name": "f.name",
+    "value1": "users.map((u) => u.name).join(', ')"
+   }
+  },
+  {
+   "key": "question.move_to_trash_prompt",
+   "text": "Move {what} to the trash?",
+   "source": "`Move ${what} to the trash?`",
+   "placeholders": {
+    "what": "what"
+   }
+  },
+  {
+   "key": "info.folders_hold",
+   "text": "The folders hold",
+   "source": "'The folders hold'"
+  },
+  {
+   "key": "info.folder_holds",
+   "text": "The folder holds",
+   "source": "'The folder holds'"
+  },
+  {
+   "key": "info.trash_contents_message",
+   "text": "{holder} {inFolders} file{value1}; {value2} to the trash too.",
+   "source": "`${holder} ${inFolders} file${inFolders > 1 ? 's' : ''}; ${inFolders > 1 ? 'they go' : 'it goes'} to the trash too.`",
+   "placeholders": {
+    "holder": "holder",
+    "inFolders": "inFolders",
+    "value1": "inFolders > 1 ? 's' : ''",
+    "value2": "inFolders > 1 ? 'they go' : 'it goes'"
+   }
+  },
+  {
+   "key": "info.still_in_use_warning",
+   "text": "Still in use (those scenes will show it as missing):",
+   "source": "'Still in use (those scenes will show it as missing):'"
+  },
+  {
+   "key": "info.can_restore_from_trash",
+   "text": "You can restore them from the Trash.",
+   "source": "'You can restore them from the Trash.'"
+  },
+  {
+   "key": "button.move_to_trash",
+   "text": "Move to trash",
+   "source": "'Move to trash'"
+  },
+  {
+   "key": "status.items_moved_to_trash",
+   "text": "Moved {what} to the trash.",
+   "source": "`Moved ${what} to the trash.`",
+   "placeholders": {
+    "what": "what"
+   }
+  },
+  {
+   "key": "error.delete_items_failed",
+   "text": "Could not delete the items.",
+   "source": "'Could not delete the items.'"
+  },
+  {
+   "key": "status.files_restored",
+   "text": "Restored {length} file{value1}.{value2}",
+   "source": "`Restored ${restored.length} file${restored.length > 1 ? 's' : ''}.` +\n          (renamed.length ? ` ${renamed.map((r) => r.virtualPath).join(', ')} got a new name (the old one was taken).` : '')",
+   "placeholders": {
+    "length": "restored.length",
+    "value1": "restored.length > 1 ? 's' : ''",
+    "value2": "(renamed.length ? ` ${renamed.map((r) => r.virtualPath).join(', ')} got a new name (the old one was taken).` : '')"
+   }
+  },
+  {
+   "key": "error.restore_failed",
+   "text": "Could not restore the files.",
+   "source": "'Could not restore the files.'"
+  },
+  {
+   "key": "question.delete_for_good",
+   "text": "Delete for good",
+   "source": "'Delete for good'"
+  },
+  {
+   "key": "question.delete_for_good_details",
+   "text": "Delete {what} for good? This cannot be undone.",
+   "source": "`Delete ${what} for good? This cannot be undone.`",
+   "placeholders": {
+    "what": "what"
+   }
+  },
+  {
+   "key": "button.delete",
+   "text": "Delete",
+   "source": "'Delete'"
+  },
+  {
+   "key": "status.files_deleted",
+   "text": "Deleted {what}.",
+   "source": "`Deleted ${what}.`",
+   "placeholders": {
+    "what": "what"
+   }
+  },
+  {
+   "key": "error.delete_files_failed",
+   "text": "Could not delete the files.",
+   "source": "'Could not delete the files.'"
+  },
+  {
+   "key": "question.empty_trash",
+   "text": "Empty trash",
+   "source": "'Empty trash'"
+  },
+  {
+   "key": "question.empty_trash_details",
+   "text": "Delete the {count} file{value1} in the trash for good? This cannot be undone.",
+   "source": "`Delete the ${count} file${count > 1 ? 's' : ''} in the trash for good? This cannot be undone.`",
+   "placeholders": {
+    "count": "count",
+    "value1": "count > 1 ? 's' : ''"
+   }
+  },
+  {
+   "key": "button.empty_trash_2",
+   "text": "The trash is empty.",
+   "source": "'The trash is empty.'"
+  },
+  {
+   "key": "status.trash_is_empty_2",
+   "text": "Could not empty the trash.",
+   "source": "'Could not empty the trash.'"
+  },
+  {
+   "key": "error.empty_trash_failed",
+   "text": "New Folder",
+   "source": "'New Folder'"
+  },
+  {
+   "key": "button.new_folder",
+   "text": "Could not create the folder.",
+   "source": "'Could not create the folder.'"
+  },
+  {
+   "key": "info.could_not_create_folder",
+   "text": "Scenes",
+   "source": "'Scenes'"
+  },
+  {
+   "key": "button.new_scene",
+   "text": "New Scene.scene",
+   "source": "'New Scene.scene'"
+  },
+  {
+   "key": "info.scripts_location_warning",
+   "text": "Scripts live in {scriptsRoot}: created {folder}.",
+   "source": "`Scripts live in ${scriptsRoot}: created ${joinPath(folder, name)}.`",
+   "placeholders": {
+    "scriptsRoot": "scriptsRoot",
+    "folder": "joinPath(folder, name)"
+   }
+  },
+  {
+   "key": "error.create_asset_failed",
+   "text": "Could not create {name}.",
+   "source": "`Could not create ${file.name}.`",
+   "placeholders": {
+    "name": "file.name"
+   }
+  },
+  {
+   "key": "error.duplicate_failed",
+   "text": "Could not duplicate {name}.",
+   "source": "`Could not duplicate ${entry.name}.`",
+   "placeholders": {
+    "name": "entry.name"
+   }
+  },
+  {
+   "key": "error.download_failed",
+   "text": "Could not download {name}.",
+   "source": "`Could not download ${entry.name}.`",
+   "placeholders": {
+    "name": "entry.name"
+   }
+  },
+  {
+   "key": "status.asset_copied",
+   "text": "Copied {ref}",
+   "source": "`Copied ${ref}`",
+   "placeholders": {
+    "ref": "ref"
+   }
+  },
+  {
+   "key": "status.asset_already_open",
+   "text": "{name} is already open.",
+   "source": "`${entry.name} is already open.`",
+   "placeholders": {
+    "name": "entry.name"
+   }
+  },
+  {
+   "key": "button.open_prefab",
+   "text": "Open prefab",
+   "source": "'Open prefab'"
+  },
+  {
+   "key": "button.open_scene",
+   "text": "Open scene",
+   "source": "'Open scene'"
+  },
+  {
+   "key": "question.open_scene_confirmation",
+   "text": "Open \"{name}\"{value1}?\nChanges to what is open now that are not saved will be lost.",
+   "source": "`Open \"${entry.name}\"${prefab ? ' to edit it' : ''}?\\nChanges to what is open now that are not saved will be lost.`",
+   "placeholders": {
+    "name": "entry.name",
+    "value1": "prefab ? ' to edit it' : ''"
+   }
+  },
+  {
+   "key": "error.scripts_location_restriction",
+   "text": "Only scripts in {SCRIPTS_DIR} open in the code editor.",
+   "source": "`Only scripts in ${SCRIPTS_DIR} open in the code editor.`",
+   "placeholders": {
+    "SCRIPTS_DIR": "SCRIPTS_DIR"
+   }
+  },
+  {
+   "key": "button.cancel",
+   "text": "Cancel",
+   "source": "'Cancel'"
+  }
+ ],
+ "injected": true
+}

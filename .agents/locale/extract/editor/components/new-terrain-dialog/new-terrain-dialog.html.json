@@ -1,0 +1,103 @@
+{
+ "file": "editor/components/new-terrain-dialog/new-terrain-dialog.html",
+ "namespace": "editor.new_terrain_dialog",
+ "sha": "50f94674938bd8374d85770afc1de234c0ba2bdd0cb9909c2e3b947dd8d548c9",
+ "strings": [
+  {
+   "key": "title.new_terrain",
+   "text": "New terrain",
+   "source": "aria-label=\"New terrain\"",
+   "wrap": "[attr.aria-label]=\"{lookup}\"",
+   "also": [
+    "New terrain"
+   ]
+  },
+  {
+   "key": "label.chunk_size",
+   "text": "Chunk size",
+   "source": "Chunk size",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.detail",
+   "text": "Detail",
+   "source": "Detail",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.chunks",
+   "text": "Chunks",
+   "source": "Chunks",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.chunks_across",
+   "text": "Chunks across (width)",
+   "source": "aria-label=\"Chunks across (width)\"",
+   "wrap": "[attr.aria-label]=\"{lookup}\""
+  },
+  {
+   "key": "label.chunks_deep",
+   "text": "Chunks deep (height)",
+   "source": "aria-label=\"Chunks deep (height)\"",
+   "wrap": "[attr.aria-label]=\"{lookup}\""
+  },
+  {
+   "key": "title.pick_width_height",
+   "text": "Click to pick width × height",
+   "source": "title=\"Click to pick width × height\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "status.terrain_summary",
+   "text": "{value1} × {value2} · {count} chunk{value3} · a vertex every {value4} m",
+   "source": "{{ formatMetres(width()) }} × {{ formatMetres(depth()) }} · {{ count() }} chunk{{ count() === 1 ? '' : 's' }} ·\n          a vertex every {{ spacing() < 1 ? spacing().toFixed(2) : spacing() }} m",
+   "placeholders": {
+    "value1": "formatMetres(width())",
+    "value2": "formatMetres(depth())",
+    "count": "count()",
+    "value3": "count() === 1 ? '' : 's'",
+    "value4": "spacing() < 1 ? spacing().toFixed(2) : spacing()"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "warn.heavy_ground",
+   "text": "That is a lot of ground: it may be slow to edit and save.",
+   "source": "That is a lot of ground: it may be slow to edit and save.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.terrain_limits",
+   "text": "Up to {maxSide} a side and {maxChunks} in all. Chunks can be added or removed later in the inspector.",
+   "source": "Up to {{ maxSide }} a side and {{ maxChunks }} in all. Chunks can be added or removed later in the inspector.",
+   "placeholders": {
+    "maxSide": "maxSide",
+    "maxChunks": "maxChunks"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.cancel",
+   "text": "Cancel",
+   "source": "Cancel",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.create",
+   "text": "Create",
+   "source": "Create",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.chunk_size_option",
+   "text": "{s} m",
+   "source": "{{ s }} m",
+   "placeholders": {
+    "s": "s"
+   },
+   "wrap": "{{ {lookup} }}"
+  }
+ ],
+ "injected": true
+}

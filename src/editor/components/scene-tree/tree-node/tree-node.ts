@@ -4,6 +4,9 @@ import { Icon } from 'src/app/components/icon/icon';
 import { TreeNode } from '../scene-node';
 import { OMEGA_ASSET_DRAG_TYPE } from '@editor/scene/texture-refs';
 import { OMEGA_ENTITY_DRAG_TYPE } from '@editor/components/asset-explorer/asset-drag';
+import { scoped } from '../../../../i18n/i18n';
+
+const tr = scoped('editor.scene_tree.tree_node');
 
 /** An asset dropped on a tree node, and where relative to it. */
 export interface AssetDrop<T> {
@@ -20,6 +23,8 @@ export interface AssetDrop<T> {
   styleUrl: './tree-node.scss',
 })
 export class TreeNodeComponent<T> {
+  protected readonly tr = tr;
+
   @Input() node!: TreeNode<T>;
   @Input() selectedNodeId: string = '';
 

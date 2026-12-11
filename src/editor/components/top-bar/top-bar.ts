@@ -13,16 +13,22 @@ import { UserService } from "../../../app/api/services/user.service";
 import { UserResponse } from "../../../app/api/models/omega-api.models";
 import { SceneTreeService } from "@editor/services/scene-tree.service";
 import { ThemeSelector } from "../theme-selector/theme-selector";
+import { LanguageSelector } from "../language-selector/language-selector";
 import { ViewportToolbar } from "../viewport-toolbar/viewport-toolbar";
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.top_bar');
 
 @Component({
   selector: "editor-top-bar",
-  imports: [Icon, ThemeSelector, ViewportToolbar],
+  imports: [Icon, ThemeSelector, LanguageSelector, ViewportToolbar],
   templateUrl: "./top-bar.html",
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./top-bar.scss",
 })
 export class TopBar implements OnInit {
+  protected readonly tr = tr;
+
   @Input() scene!: Scene;
   @Input() isEditorPaused!: boolean;
   /** The viewport fills the editor (the panels are hidden). */

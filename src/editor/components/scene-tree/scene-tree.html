@@ -1,5 +1,5 @@
 <div class="tree-header">
-  <h4 class="title" (click)="inspectScene(scene)">Settings (  <app-icon iconName="fa-bank"></app-icon> Scene )
+  <h4 class="title" (click)="inspectScene(scene)">{{ tr('title.scene_settings_2') }}  <app-icon iconName="fa-bank"></app-icon> {{ tr('title.scene_settings') }}
   </h4>
   <div class="left">
     <app-icon
@@ -38,7 +38,7 @@
       (nodeDeleted)="onNodeDeleted($event)"
     />
   } @empty {
-    <div>No Objects added to the scene</div>
+    <div>{{ tr('status.scene_empty') }}</div>
   }
 </div>
 <div class="tree"></div>

@@ -12,35 +12,35 @@
 >
   <header class="toolbar">
     <div class="group new-group">
-      <button class="tb primary" (click)="toggleNewMenu($event)" title="Create a folder, scene or script" [disabled]="!svc.projectId()">
-        <i class="fa-solid fa-plus"></i> New <i class="fa-solid fa-caret-down caret"></i>
+      <button class="tb primary" (click)="toggleNewMenu($event)" [title]="tr('button.new_menu_title')" [disabled]="!svc.projectId()">
+        <i class="fa-solid fa-plus"></i> {{ tr('button.new_menu_label') }} <i class="fa-solid fa-caret-down caret"></i>
       </button>
       @if (newMenuOpen()) {
         <ul class="dropdown" (click)="$event.stopPropagation()">
-          <li (click)="onNew('folder')"><i class="fa-solid fa-folder-plus"></i> Folder</li>
-          <li (click)="onNew('scene')"><i class="fa-solid fa-film"></i> Scene</li>
-          <li (click)="onNew('script')"><i class="fa-solid fa-file-code"></i> Script</li>
+          <li (click)="onNew('folder')"><i class="fa-solid fa-folder-plus"></i> {{ tr('list.folder') }}</li>
+          <li (click)="onNew('scene')"><i class="fa-solid fa-film"></i> {{ tr('list.scene') }}</li>
+          <li (click)="onNew('script')"><i class="fa-solid fa-file-code"></i> {{ tr('list.script') }}</li>
         </ul>
       }
-      <button class="tb" (click)="openUpload()" title="Upload files into this folder (or drop them here)" [disabled]="!svc.projectId() || svc.showTrash()">
-        <i class="fa-solid fa-upload"></i> Upload
+      <button class="tb" (click)="openUpload()" [title]="tr('button.upload_files_prompt')" [disabled]="!svc.projectId() || svc.showTrash()">
+        <i class="fa-solid fa-upload"></i> {{ tr('button.upload_label') }}
       </button>
     </div>
 
     <button
       class="tb icon"
       (click)="svc.up()"
-      title="Up one folder (Backspace)"
+      [title]="tr('button.up_one_folder')"
       [disabled]="!svc.currentFolder() && !svc.searching() && !svc.showTrash()"
     >
       <i class="fa-solid fa-arrow-up"></i>
     </button>
 
-    <nav class="crumbs" aria-label="Folder">
+    <nav class="crumbs" [attr.aria-label]="tr('title.asset_explorer_folder')">
       @if (svc.showTrash()) {
-        <span class="crumb current"><i class="fa-solid fa-trash"></i> Trash</span>
+        <span class="crumb current"><i class="fa-solid fa-trash"></i> {{ tr('crumb.trash') }}</span>
       } @else if (svc.searching()) {
-        <span class="crumb current"><i class="fa-solid fa-magnifying-glass"></i> Results for "{{ svc.query() }}"</span>
+        <span class="crumb current"><i class="fa-solid fa-magnifying-glass"></i> {{ tr('status.search_results_prompt', { query: svc.query() }) }}</span>
       } @else {
         @for (crumb of svc.crumbs(); track crumb.path; let last = $last) {
           <button
@@ -64,7 +64,7 @@
       <input
         #search
         type="search"
-        placeholder="Search assets (Ctrl+F)"
+        [placeholder]="tr('placeholder.search_assets')"
         [value]="svc.query()"
         (input)="onSearch($any($event.target).value)"
         spellcheck="false"
@@ -72,23 +72,23 @@
     </div>
 
     <div class="group">
-      <button class="tb icon" [class.active]="svc.viewMode() === 'grid'" (click)="svc.viewMode.set('grid')" title="Tiles">
+      <button class="tb icon" [class.active]="svc.viewMode() === 'grid'" (click)="svc.viewMode.set('grid')" [title]="tr('button.view_tiles')">
         <i class="fa-solid fa-table-cells-large"></i>
       </button>
-      <button class="tb icon" [class.active]="svc.viewMode() === 'list'" (click)="svc.viewMode.set('list')" title="List">
+      <button class="tb icon" [class.active]="svc.viewMode() === 'list'" (click)="svc.viewMode.set('list')" [title]="tr('button.view_list')">
         <i class="fa-solid fa-list"></i>
       </button>
     </div>
-    <button class="tb icon" [class.active]="svc.showTrash()" (click)="svc.setTrashView(!svc.showTrash())" title="Trash">
+    <button class="tb icon" [class.active]="svc.showTrash()" (click)="svc.setTrashView(!svc.showTrash())" [title]="tr('button.trash_view')">
       <i class="fa-solid fa-trash"></i>
       @if (svc.trash().length) {
         <span class="count">{{ svc.trash().length }}</span>
       }
     </button>
-    <button class="tb icon" (click)="svc.refresh()" title="Refresh" [class.spin]="svc.loading()">
+    <button class="tb icon" (click)="svc.refresh()" [title]="tr('button.refresh')" [class.spin]="svc.loading()">
       <i class="fa-solid fa-rotate"></i>
     </button>
-    <button class="tb icon" (click)="toggleDock()" [title]="docked() ? 'Open in a window' : 'Dock in the bottom panel'">
+    <button class="tb icon" (click)="toggleDock()" [title]="docked() ? tr('button.toggle_dock_open') : tr('button.toggle_dock_dock')">
       <i class="fa-solid" [class]="docked() ? 'fa-up-right-from-square' : 'fa-table-columns'"></i>
     </button>
   </header>
@@ -110,28 +110,28 @@
     <main class="content" (click)="onBackgroundClick()" (contextmenu)="openBackgroundMenu($event)">
       @if (svc.showTrash()) {
         <div class="banner">
-          <span>Deleted files stay here until you empty the trash. Restore puts them back where they were.</span>
-          <button class="tb" (click)="$event.stopPropagation(); svc.emptyTrash()" [disabled]="!svc.trash().length">Empty trash</button>
+          <span>{{ tr('status.trash_empty_message') }}</span>
+          <button class="tb" (click)="$event.stopPropagation(); svc.emptyTrash()" [disabled]="!svc.trash().length">{{ tr('button.empty_trash') }}</button>
         </div>
       }
       @if (svc.loadError(); as error) {
         <div class="empty error">
           <i class="fa-solid fa-triangle-exclamation"></i>
           <p>{{ error }}</p>
-          <button class="tb" (click)="svc.refresh()">Try again</button>
+          <button class="tb" (click)="svc.refresh()">{{ tr('button.try_again') }}</button>
         </div>
       } @else if (!svc.entries().length && !svc.loading()) {
         <div class="empty">
           @if (svc.showTrash()) {
             <i class="fa-solid fa-trash"></i>
-            <p>The trash is empty.</p>
+            <p>{{ tr('status.trash_is_empty') }}</p>
           } @else if (svc.searching()) {
             <i class="fa-solid fa-magnifying-glass"></i>
-            <p>Nothing matches "{{ svc.query() }}".</p>
+            <p>{{ tr('status.search_no_results', { query: svc.query() }) }}</p>
           } @else {
             <i class="fa-solid fa-cloud-arrow-up"></i>
-            <p>This folder is empty.</p>
-            <p class="hint">Drop files here, use <b>Upload</b>, or right-click to create a folder, scene or script.</p>
+            <p>{{ tr('status.folder_is_empty') }}</p>
+            <p class="hint">{{ tr('status.empty_folder_hint_part1') }} <b>{{ tr('button.upload_label') }}</b>{{ tr('status.empty_folder_hint_part2') }}</p>
           }
         </div>
       } @else {
@@ -159,7 +159,7 @@
       @if (desktopDrag()) {
         <div class="drop-overlay">
           <i class="fa-solid fa-cloud-arrow-up"></i>
-          Drop to upload into {{ svc.searching() ? svc.projectName() : (svc.currentFolder() || svc.projectName()) }}
+          {{ tr('status.drop_upload_prompt', { value1: svc.searching() ? svc.projectName() : (svc.currentFolder() || svc.projectName()) }) }}
         </div>
       }
     </main>
@@ -176,25 +176,25 @@
       <span>{{ typeName(file.type) }}</span>
       <span>{{ bytes(file.size) }}</span>
       @if (file.deletedAt) {
-        <span>deleted {{ date(file.deletedAt) }}</span>
-        <span class="muted">was in {{ file.folder || '/' }}</span>
+        <span>{{ tr('status.file_deleted_prefix', { file: date(file.deletedAt) }) }}</span>
+        <span class="muted">{{ tr('status.file_was_in_prefix', { value1: file.folder || '/' }) }}</span>
       } @else {
-        <span>modified {{ date(file.updatedAt) }}</span>
+        <span>{{ tr('status.file_modified_prefix', { file: date(file.updatedAt) }) }}</span>
         @if (file.missing) {
-          <span class="error">file missing on the server</span>
+          <span class="error">{{ tr('error.file_missing') }}</span>
         } @else if (usagesOfSelected(); as users) {
           <span [title]="users.length ? users.map(u => u.path).join('\n') : ''">
-            {{ users.length ? 'used by ' + users.length + (users.length > 1 ? ' files' : ' file') : 'not used by any scene' }}
+            {{ users.length ? 'used by ' + users.length + (users.length > 1 ? ' files' : ' file') : tr('status.not_used_by_any_scene') }}
           </span>
         }
         <span class="muted path" [title]="file.path">{{ file.path }}</span>
       }
     } @else if (selectedFolder(); as folder) {
       <span class="strong">{{ folder.name }}</span>
-      <span>Folder</span>
-      <span>{{ folder.count }} file{{ folder.count === 1 ? '' : 's' }} · {{ bytes(folder.size) }}</span>
+      <span>{{ tr('list.folder') }}</span>
+      <span>{{ tr('status.folder_count_prefix', { count: folder.count, value1: folder.count === 1 ? '' : 's', folder: bytes(folder.size) }) }}</span>
       @if (locked({ kind: 'folder', name: folder.name, path: folder.path })) {
-        <span class="muted">generated by the editor (read-only)</span>
+        <span class="muted">{{ tr('status.folder_read_only_notice') }}</span>
       }
       <span class="muted path">{{ folder.path }}</span>
     } @else if (svc.selectedEntries().length > 1) {
@@ -225,7 +225,7 @@
         <img [src]="p.url" [alt]="p.name" />
         <figcaption>
           {{ p.name }}
-          <button class="tb" (click)="closePreview()">Close</button>
+          <button class="tb" (click)="closePreview()">{{ tr('button.preview_close') }}</button>
         </figcaption>
       </figure>
     </div>

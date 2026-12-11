@@ -4,6 +4,9 @@ import {
   NewTerrainOptions,
 } from '@editor/scene/terrain-factory';
 import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.new_terrain_dialog');
 
 /** The popup for a new flat terrain: the blocks' size and detail, and how many across and deep. */
 @Component({
@@ -13,6 +16,8 @@ import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewTerrainDialog {
+  protected readonly tr = tr;
+
   private readonly dialog = inject(TerrainDialogService);
   readonly open = computed(() => this.dialog.request() !== null);
   readonly options = signal<NewTerrainOptions>({ ...NEW_TERRAIN_DEFAULT });

@@ -1,0 +1,244 @@
+{
+ "file": "editor/inspectors/terrain-inspector/terrain-inspector.ts",
+ "namespace": "editor.inspectors.terrain_inspector",
+ "sha": "56ba9bab3346b6d638fd113a937c7619c1697140e600212260562d3a7dc51f0d",
+ "strings": [
+  {
+   "key": "tool.raise",
+   "text": "Raise",
+   "source": "'Raise'"
+  },
+  {
+   "key": "tool.lower",
+   "text": "Lower",
+   "source": "'Lower'"
+  },
+  {
+   "key": "tool.smooth",
+   "text": "Smooth",
+   "source": "'Smooth'"
+  },
+  {
+   "key": "tool.flatten",
+   "text": "Flatten",
+   "source": "'Flatten'"
+  },
+  {
+   "key": "tool.noise",
+   "text": "Noise",
+   "source": "'Noise'"
+  },
+  {
+   "key": "tool.ramp",
+   "text": "Ramp",
+   "source": "'Ramp'"
+  },
+  {
+   "key": "tool.terrace",
+   "text": "Terrace",
+   "source": "'Terrace'"
+  },
+  {
+   "key": "tool.stamp",
+   "text": "Stamp",
+   "source": "'Stamp'"
+  },
+  {
+   "key": "tool.erode",
+   "text": "Erode",
+   "source": "'Erode'"
+  },
+  {
+   "key": "stamp.hill",
+   "text": "Hill",
+   "source": "'Hill'"
+  },
+  {
+   "key": "stamp.crater",
+   "text": "Crater",
+   "source": "'Crater'"
+  },
+  {
+   "key": "stamp.plateau",
+   "text": "Plateau",
+   "source": "'Plateau'"
+  },
+  {
+   "key": "stamp.volcano",
+   "text": "Volcano",
+   "source": "'Volcano'"
+  },
+  {
+   "key": "cave.create",
+   "text": "Create",
+   "source": "'Create'"
+  },
+  {
+   "key": "cave.edit",
+   "text": "Edit",
+   "source": "'Edit'"
+  },
+  {
+   "key": "cave.fill",
+   "text": "Fill",
+   "source": "'Fill'"
+  },
+  {
+   "key": "cave.entrance",
+   "text": "Entrance",
+   "source": "'Entrance'"
+  },
+  {
+   "key": "cave.tunnel",
+   "text": "Tunnel",
+   "source": "'Tunnel'"
+  },
+  {
+   "key": "cave.chamber",
+   "text": "Chamber",
+   "source": "'Chamber'"
+  },
+  {
+   "key": "plant.draw",
+   "text": "Draw",
+   "source": "'Draw'"
+  },
+  {
+   "key": "plant.draw_hint",
+   "text": "Grows them wherever you paint, whatever the layers say",
+   "source": "'Grows them wherever you paint, whatever the layers say'"
+  },
+  {
+   "key": "plant.erase",
+   "text": "Erase",
+   "source": "'Erase'"
+  },
+  {
+   "key": "plant.erase_hint",
+   "text": "Takes them away where you paint",
+   "source": "'Takes them away where you paint'"
+  },
+  {
+   "key": "plant.restore",
+   "text": "Restore",
+   "source": "'Restore'"
+  },
+  {
+   "key": "plant.restore_hint",
+   "text": "Back to what the layers say",
+   "source": "'Back to what the layers say'"
+  },
+  {
+   "key": "biome.summary",
+   "text": "{range} · trees {value1}% · grass {value2}%",
+   "source": "`${range} · trees ${(b.trees * 100).toFixed(0)}% · grass ${(b.grass * 100).toFixed(0)}%`",
+   "placeholders": {
+    "range": "range",
+    "value1": "(b.trees * 100).toFixed(0)",
+    "value2": "(b.grass * 100).toFixed(0)"
+   }
+  },
+  {
+   "key": "preview.range",
+   "text": "{p} to {p1} m",
+   "source": "`${p.min.toFixed(0)} to ${p.max.toFixed(0)} m`",
+   "placeholders": {
+    "p": "p.min.toFixed(0)",
+    "p1": "p.max.toFixed(0)"
+   }
+  },
+  {
+   "key": "layer.add_name",
+   "text": "Layer {length}",
+   "source": "`Layer ${this.layers.length + 1}`",
+   "placeholders": {
+    "length": "this.layers.length + 1"
+   }
+  },
+  {
+   "key": "plant.trees",
+   "text": "Trees",
+   "source": "'Trees'"
+  },
+  {
+   "key": "plant.stones",
+   "text": "Stones",
+   "source": "'Stones'"
+  },
+  {
+   "key": "plant.outcrops",
+   "text": "Outcrops",
+   "source": "'Outcrops'"
+  },
+  {
+   "key": "dialog.delete_chunk_title",
+   "text": "Delete chunk",
+   "source": "'Delete chunk'"
+  },
+  {
+   "key": "dialog.delete_chunk_message",
+   "text": "Delete chunk {cx}, {cz}? This cannot be undone.",
+   "source": "`Delete chunk ${cell.cx}, ${cell.cz}? This cannot be undone.`",
+   "placeholders": {
+    "cx": "cell.cx",
+    "cz": "cell.cz"
+   }
+  },
+  {
+   "key": "dialog.delete_confirm",
+   "text": "Delete",
+   "source": "'Delete'"
+  },
+  {
+   "key": "dialog.delete_cancel",
+   "text": "Cancel",
+   "source": "'Cancel'"
+  },
+  {
+   "key": "error.heightmap_read_fail",
+   "text": "The file could not be read.",
+   "source": "'The file could not be read.'"
+  },
+  {
+   "key": "dialog.create_terrain_title",
+   "text": "Create terrain",
+   "source": "'Create terrain'"
+  },
+  {
+   "key": "dialog.create_terrain_message",
+   "text": "This replaces every chunk (and the caves) with the image's. It cannot be undone.",
+   "source": "'This replaces every chunk (and the caves) with the image\\'s. It cannot be undone.'"
+  },
+  {
+   "key": "ground.grass",
+   "text": "Grass",
+   "source": "'Grass'"
+  },
+  {
+   "key": "ground.dirt",
+   "text": "Dirt",
+   "source": "'Dirt'"
+  },
+  {
+   "key": "ground.rock",
+   "text": "Rock",
+   "source": "'Rock'"
+  },
+  {
+   "key": "ground.snow",
+   "text": "Snow",
+   "source": "'Snow'"
+  },
+  {
+   "key": "ground.sand",
+   "text": "Sand",
+   "source": "'Sand'"
+  },
+  {
+   "key": "ground.gravel",
+   "text": "Gravel",
+   "source": "'Gravel'"
+  }
+ ],
+ "injected": true
+}

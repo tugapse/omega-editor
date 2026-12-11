@@ -1,0 +1,179 @@
+{
+ "file": "editor/components/engine-stats/engine-stats.html",
+ "namespace": "editor.engine_stats",
+ "sha": "883a79fa031b245dab705ed030d247736f2d5a8893a5087bda9825fce643a582",
+ "strings": [
+  {
+   "key": "label.fps",
+   "text": "FPS",
+   "source": "FPS",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.update",
+   "text": "Update",
+   "source": "Update",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.render",
+   "text": "Render",
+   "source": "Render",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.editor",
+   "text": "Editor",
+   "source": "Editor",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.editor",
+   "text": "The editor's own work: grid, gizmos, picking, terrain tools.",
+   "source": "title=\"The editor's own work: grid, gizmos, picking, terrain tools.\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.gpu",
+   "text": "GPU",
+   "source": "GPU",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.gpu",
+   "text": "What the GPU spends drawing a frame (timer queries). When it is close to the frame budget, the browser waits for the GPU and that wait shows as idle.",
+   "source": "title=\"What the GPU spends drawing a frame (timer queries). When it is close to the frame budget, the browser waits for the GPU and that wait shows as idle.\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.frame",
+   "text": "Frame",
+   "source": "Frame",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.idle",
+   "text": "idle",
+   "source": "idle",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.scene",
+   "text": "Scene",
+   "source": "Scene",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.entities",
+   "text": "Entities",
+   "source": "Entities",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.entities",
+   "text": "Saved entities, and all of them with the ones made at run time (terrain chunks, plants)",
+   "source": "title=\"Saved entities, and all of them with the ones made at run time (terrain chunks, plants)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.meshes",
+   "text": "Meshes",
+   "source": "Meshes",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.meshes",
+   "text": "Active renderers drawing triangles (about the draw calls, before culling and shadows)",
+   "source": "title=\"Active renderers drawing triangles (about the draw calls, before culling and shadows)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.triangles",
+   "text": "Triangles",
+   "source": "Triangles",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.triangles",
+   "text": "triangles, with each mesh's level of detail and instances, before culling",
+   "source": "' triangles, with each mesh\\'s level of detail and instances, before culling'",
+   "lead": " "
+  },
+  {
+   "key": "label.instances",
+   "text": "Instances",
+   "source": "Instances",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.instances",
+   "text": "Instances drawn by instanced meshes (trees, grass)",
+   "source": "title=\"Instances drawn by instanced meshes (trees, grass)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.lights",
+   "text": "Lights",
+   "source": "Lights",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.terrain_chunks",
+   "text": "Terrain chunks",
+   "source": "Terrain chunks",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.update_time",
+   "text": "{updateTimeMs} ms",
+   "source": "{{ stats.updateTimeMs | number: \"1.2-2\" }} ms",
+   "placeholders": {
+    "updateTimeMs": "(stats.updateTimeMs | number: \"1.2-2\")"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.render_time",
+   "text": "{renderTimeMs} ms",
+   "source": "{{ stats.renderTimeMs | number: \"1.2-2\" }} ms",
+   "placeholders": {
+    "renderTimeMs": "(stats.renderTimeMs | number: \"1.2-2\")"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.editor_time",
+   "text": "{editorTimeMs} ms",
+   "source": "{{ stats.editorTimeMs | number: \"1.2-2\" }} ms",
+   "placeholders": {
+    "editorTimeMs": "(stats.editorTimeMs | number: \"1.2-2\")"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.frame_time",
+   "text": "{frameTimeMs} ms",
+   "source": "{{ stats.frameTimeMs | number: \"1.2-2\" }} ms",
+   "placeholders": {
+    "frameTimeMs": "(stats.frameTimeMs | number: \"1.2-2\")"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.idle_time_description",
+   "text": "Time between frames: the browser's own work, garbage collection, waiting for the next screen refresh and, when the GPU is the bottleneck, waiting for the GPU (compare with the GPU row).",
+   "source": "title=\"Time between frames: the browser's own work, garbage collection, waiting for the next screen refresh and, when the GPU is the bottleneck, waiting for the GPU (compare with the GPU row).\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "status.browser_time",
+   "text": "{browserTimeMs} ms",
+   "source": "{{ stats.browserTimeMs | number: \"1.2-2\" }} ms",
+   "placeholders": {
+    "browserTimeMs": "(stats.browserTimeMs | number: \"1.2-2\")"
+   },
+   "wrap": "{{ {lookup} }}"
+  }
+ ],
+ "injected": true
+}

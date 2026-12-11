@@ -6,6 +6,9 @@ import { GAME_ASPECTS, GameAspectId, ViewMode } from '@editor/scene/game-view';
 import { EditorService } from '@editor/services/editor.service';
 import { EditorSettingsService } from '@editor/services/editor.settings';
 import { Icon } from 'src/app/components/icon/icon';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.viewport_toolbar');
 
 /**
  * The viewport's tools, in the editor's top bar: Scene | Game, the gizmo
@@ -19,6 +22,8 @@ import { Icon } from 'src/app/components/icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ViewportToolbar {
+  protected readonly tr = tr;
+
   private readonly editorService = inject(EditorService);
   private readonly settings = inject(EditorSettingsService);
 

@@ -78,6 +78,9 @@ import { createDefaultScene } from "./scene/default-scene";
 import { ConfirmationService } from "src/app/services/confirmation.service";
 import { EditorSettings } from "./interfaces/editor-settings";
 import { appUrl } from "src/app/app-url";
+import { scoped } from '../i18n/i18n';
+
+const tr = scoped('editor');
 
 @Component({
   selector: "app-editor",
@@ -101,6 +104,8 @@ import { appUrl } from "src/app/app-url";
   styleUrl: "./editor.scss",
 })
 export class Editor implements OnDestroy, AfterViewInit, OnInit {
+  protected readonly tr = tr;
+
   scene!: Scene;
   inspectorSelectedEntity!: SceneEntity;
   isPaused = false;
@@ -222,8 +227,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
             const sceneData = JSON.parse(textContent) as JsonSerializedData;
             if (isPrefabData(sceneData)) {
               this.openPrefabMode(projectId, sceneId, sceneData).catch((error) => {
-                EngineLogger.error("Error opening the prefab", error);
-                this.showLoadError("The prefab could not be opened: " + ((error as Error)?.message ?? error));
+                EngineLogger.error(tr('error.opening_prefab'), error);
+                this.showLoadError(tr('error.prefab_open_failed', { value1: ((error as Error)?.message ?? error) }));
               });
               return;
             }
@@ -239,23 +244,23 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
                 this.restoreView(sceneId, newerView(readStoredView(sceneId), sceneData["editorView"]));
                 // Prefabs edited since this scene was saved: bring their instances up to date.
                 const updated = await this.prefabLinks.refreshScene(scene);
-                if (updated) this.explorer.notify(`Updated ${updated} prefab instance${updated > 1 ? "s" : ""} from their prefabs.`);
+                if (updated) this.explorer.notify(tr('status.prefab_updated', { updated: updated, value1: updated > 1 ? "s" : "" }));
               })
               .catch((error) => {
-                EngineLogger.error("Error loading the Scene", error);
-                this.showLoadError("The scene could not be read: " + ((error as Error)?.message ?? error));
+                EngineLogger.error(tr('error.loading_scene'), error);
+                this.showLoadError(tr('error.scene_read_failed', { value1: ((error as Error)?.message ?? error) }));
               });
           } catch (error) {
-            EngineLogger.error("Error", error);
-            this.showLoadError("The scene file is not valid JSON.");
+            EngineLogger.error(tr('error.generic'), error);
+            this.showLoadError(tr('error.invalid_json'));
           }
         },
         error: (error) => {
-          EngineLogger.error("Error downloading the Scene", error);
+          EngineLogger.error(tr('error.download_scene_failed'), error);
           this.showLoadError(
             error?.status === 404
-              ? "The scene's file is missing on the server (it may have been deleted or moved to the trash)."
-              : "The scene could not be downloaded.",
+              ? tr('error.scene_missing')
+              : tr('error.download_scene_generic'),
           );
         },
       });
@@ -283,7 +288,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
    * are not part of the prefab). Save writes the prefab back.
    */
   private async openPrefabMode(projectId: string, prefabId: string, data: PrefabData): Promise<void> {
-    const neutral = createDefaultScene(`Prefab: ${data.name}`).toJsonObject();
+    const neutral = createDefaultScene(tr('title.prefab_mode', { name: data.name })).toJsonObject();
     const scene = await SceneManager.loadScene(this.gl, neutral);
     // The environment is not saved with the prefab, nor listed in the tree.
     for (const entity of scene.objects) entity.transient = true;
@@ -301,7 +306,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     const project = this.editorState.activeProject();
     if (!project) return;
     this.confirmation
-      .confirm({ title: "Leave prefab", message: "Go back to the scene?\nChanges to the prefab that are not saved will be lost.", confirmText: "Back to scene" })
+      .confirm({ title: tr('title.leave_prefab'), message: tr('question.leave_prefab'), confirmText: tr('button.back_to_scene') })
       .subscribe((ok) => {
         if (!ok) return;
         const last = Editor.lastScene(project.id);
@@ -319,19 +324,19 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       this.scene.objects.find((e) => e.uuid === editing.data.root) ??
       this.scene.objects.find((e) => !e.transient && !e.transform.parent?.parentEntity);
     if (!root) {
-      this.showToast("The prefab has no entities to save.");
+      this.showToast(tr('error.prefab_no_entities'));
       return;
     }
     const data = prefabFromEntity(root, { name: editing.data.name, source: editing.data.source });
-    this.toastMessage = "Saving prefab...";
+    this.toastMessage = tr('status.saving_prefab');
     this.cdr.detectChanges();
     this.assetService.updateRawAssetContent(project.id, editing.id, { text: JSON.stringify(data) }).subscribe({
       next: () => {
         editing.data = data;
-        this.showToast("Prefab saved. Scenes using it update when they open.");
+        this.showToast(tr('status.prefab_saved'));
         this.saveThumbnail(project.id, editing.id);
       },
-      error: () => this.showToast("Failed to save the prefab!"),
+      error: () => this.showToast(tr('error.prefab_save_failed')),
     });
   }
 
@@ -359,20 +364,20 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     if (!asset) return;
     if (this.inGameView) {
       event.preventDefault();
-      this.explorer.notify("Switch to the Scene view to place assets.", "error");
+      this.explorer.notify(tr('error.switch_to_scene_view'), "error");
       return;
     }
     event.preventDefault();
     const file = this.explorer.findFile(asset.id);
     if (!file || !isPlaceable(file)) {
-      this.explorer.notify(`Only prefabs and 3D models (FBX, DAE) can be dropped on the viewport; drop textures on a material slot.`, "error");
+      this.explorer.notify(tr('error.invalid_drop_asset'), "error");
       return;
     }
     try {
       await this.placement.place(file, null, this.dropPointAt(event));
       if (!/\.prefab$/i.test(file.name)) await this.explorer.refresh();
     } catch (err) {
-      this.explorer.notify(`Could not open ${file.name}: ${(err as Error).message}`, "error");
+      this.explorer.notify(tr('error.asset_open_failed', { name: file.name, value1: (err as Error).message }), "error");
     }
   }
 
@@ -521,7 +526,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   protected async onSceneStop(scene: Scene): Promise<void> {
-    this.loadingservice.show("Reloading scene...");
+    this.loadingservice.show(tr('status.reloading_scene'));
     if (scene.isRunning == false && this.isPaused == false) return;
     scene.isRunning = false;
     this.isPaused = false;
@@ -734,7 +739,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       return;
     }
 
-    this.toastMessage = "Saving scene...";
+    this.toastMessage = tr('status.saving_scene');
     this.cdr.detectChanges();
 
     // Prefab instances keep what they change from their prefab, so a newer prefab does not undo it.
@@ -752,12 +757,12 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       .subscribe({
         next: (response) => {
           console.log("Scene saved successfully", response);
-          this.showToast("Scene saved successfully!");
+          this.showToast(tr('status.scene_saved'));
           this.saveThumbnail(project.id, project.scene);
         },
         error: (err) => {
           console.error("Failed to save scene", err);
-          this.showToast("Failed to save scene!");
+          this.showToast(tr('error.scene_save_failed'));
         },
       });
   }

@@ -3,6 +3,9 @@ import { EditorStateService } from '../../services/editor-state.service';
 import { EditorSettingsService } from '../../services/editor.settings';
 import { OmegaLoggerPanelComponent } from '../problems-panel/problems-panel';
 import { AssetsExplorerComponent } from '../asset-explorer/assets-explorer.component';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.footer_panel');
 
 type FooterTab = 'console' | 'assets';
 
@@ -15,10 +18,10 @@ type FooterTab = 'console' | 'assets';
     <div class="footer-panel">
       <nav class="tabs" role="tablist">
         <button role="tab" [class.active]="tab() === 'console'" [attr.aria-selected]="tab() === 'console'" (click)="select('console')">
-          <i class="fa-solid fa-terminal"></i> Console
+          <i class="fa-solid fa-terminal"></i> {{ tr('label.console') }}
         </button>
         <button role="tab" [class.active]="tab() === 'assets'" [attr.aria-selected]="tab() === 'assets'" (click)="select('assets')">
-          <i class="fa-solid fa-folder"></i> Assets
+          <i class="fa-solid fa-folder"></i> {{ tr('label.assets') }}
         </button>
       </nav>
       <div class="tab-body">
@@ -75,6 +78,8 @@ type FooterTab = 'console' | 'assets';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditorFooterPanelComponent {
+  protected readonly tr = tr;
+
   private settings = inject(EditorSettingsService);
   private state = inject(EditorStateService);
   /** Set by the tabs, the View menu and the explorer's dock button (see showDockedAssetExplorer). */

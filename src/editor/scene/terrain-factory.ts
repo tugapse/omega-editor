@@ -10,6 +10,9 @@ import {
   TerrainGrid,
   TerrainSettings,
 } from 'omega-game-engine';
+import { scoped } from '../../i18n/i18n';
+
+const tr = scoped('editor.scene.terrain_factory');
 
 /** A heightmap read from a file, with what the form needs to know about it. */
 export interface LoadedHeightmap {
@@ -175,7 +178,7 @@ export function rebuildTerrain(terrain: TerrainBehaviour, grid: TerrainGrid): vo
 export async function loadHeightmapFile(file: File): Promise<LoadedHeightmap> {
   if (/\.(r16|raw)$/i.test(file.name)) {
     const map = rawToHeightmap(new Uint8Array(await file.arrayBuffer()));
-    if (map.width < 2) throw new Error('The file does not have enough heights.');
+    if (map.width < 2) throw new Error(tr('error.file_too_small'));
     return { map, bits: 16, fileName: file.name };
   }
   const bitmap = await createImageBitmap(file);

@@ -89,6 +89,7 @@ if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.j
   say "Installing the editor's dependencies (npm ci)"
   npm ci
 fi
+node scripts/locales.mjs
 
 if [ "$MODE" = prod ]; then
   say "Building the editor (production)"

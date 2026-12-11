@@ -1,25 +1,25 @@
 <div class="register-container">
   <form [formGroup]="registerForm" (ngSubmit)="register()" class="register-form" novalidate>
-    <h2>Create Account</h2>
+    <h2>{{ tr('title.create_account') }}</h2>
     <div class="form-field">
-      <label for="username">Username</label>
-      <input id="username" type="text" formControlName="username" placeholder="your_username" autocomplete="username">
+      <label for="username">{{ tr('label.username') }}</label>
+      <input id="username" type="text" formControlName="username" [placeholder]="tr('placeholder.username')" autocomplete="username">
       <small class="field-hint" [class.field-error]="showError('username')">
-        {{ rules.USERNAME_MIN }}–{{ rules.USERNAME_MAX }} characters: letters, numbers and _
+        {{ tr('label.username_2', { USERNAME_MIN: rules.USERNAME_MIN, USERNAME_MAX: rules.USERNAME_MAX }) }}
       </small>
     </div>
     <div class="form-field">
-      <label for="email">Email</label>
-      <input id="email" type="email" formControlName="email" placeholder="user@example.com" autocomplete="email">
+      <label for="email">{{ tr('label.email') }}</label>
+      <input id="email" type="email" formControlName="email" [placeholder]="tr('placeholder.email')" autocomplete="email">
       @if (showError('email')) {
-        <small class="field-hint field-error">Enter a valid email address</small>
+        <small class="field-hint field-error">{{ tr('error.email_invalid') }}</small>
       }
     </div>
     <div class="form-field">
-      <label for="password">Password</label>
+      <label for="password">{{ tr('label.password') }}</label>
       <input id="password" type="password" formControlName="password" placeholder="********" autocomplete="new-password">
       <small class="field-hint" [class.field-error]="showError('password')">
-        At least {{ rules.PASSWORD_MIN }} characters
+        {{ tr('label.password_min_length', { PASSWORD_MIN: rules.PASSWORD_MIN }) }}
       </small>
     </div>
     @if (registerError().length) {
@@ -35,10 +35,10 @@
       </div>
     }
     <button type="submit" [disabled]="registerForm.invalid || submitting()">
-      {{ submitting() ? 'Signing up…' : 'Sign Up' }}
+      {{ submitting() ? tr('button.signing_up') : tr('button.sign_up') }}
     </button>
     <div class="login-link">
-      Already have an account? <a routerLink="/login">Log in</a>
+      {{ tr('label.already_have_account') }} <a routerLink="/login">{{ tr('link.log_in') }}</a>
     </div>
   </form>
 </div>

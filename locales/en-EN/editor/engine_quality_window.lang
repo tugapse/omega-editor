@@ -1,0 +1,209 @@
+@[stats.fps_unit]
+FPS
+
+@[stats.frame_time_ms_description]
+CPU time of a frame: update, render calls and the editor (ms)
+
+@[stats.frame_label]
+Frame
+
+@[stats.browser_time_ms_description]
+Time between frames: the browser, and waiting for the GPU (ms)
+
+@[stats.idle_label]
+idle
+
+@[mode.preview_tab_title]
+Only the editor's view, remembered in this browser
+
+@[mode.preview_tab_label]
+Editor preview
+
+@[mode.scene_tab_title]
+The scene's own settings, saved with it and used by the game
+
+@[mode.scene_tab_label]
+Scene (game)
+
+@[note.preview_only_changes]
+Only the editor's view changes. The game is not affected. "—" is as the scene.
+
+@[note.no_scene_open]
+No scene is open.
+
+@[note.scene_settings_description]
+The scene's own settings: they apply when the game runs and are saved with the scene (Ctrl+S).
+
+@[preset.auto_button_label]
+Auto
+
+@[diff.preset_differs_tooltip]
+Differs from the preset
+
+@[field.no_terrain_in_scene]
+No terrain with this in the scene
+
+@[field.mixed_value]
+mixed
+
+@[toggle.on_option]
+On
+
+@[toggle.off_option]
+Off
+
+@[field.clear_as_scene_tooltip]
+As the scene
+
+@[footer.copy_preview_to_scene_tooltip]
+Takes the preview into the scene's own settings and clears the preview
+
+@[footer.copy_preview_to_scene_button_label]
+Copy preview to scene
+
+@[footer.reset_preview_tooltip]
+Clears every override: the view is the scene's
+
+@[footer.reset_button_label]
+Reset
+
+@[footer.reset_scene_tooltip]
+Back to the scene's values before this window changed them
+
+@[status.gpu]
+GPU
+
+@[title.graph_time]
+Time between frames, last 10 s. Dashed lines: 60 and 30 FPS (16.7 and 33.3 ms).
+
+@[title.preview_changes_view]
+The preview changes the view
+
+@[label.presets]
+Presets
+
+@[label.fps_description]
+Frames drawn a second
+
+@[label.gpu_description]
+What the GPU spent on a frame (ms). Close to Frame + idle: the GPU is the bottleneck.
+
+@[group.shadow_filter_hard]
+Hard (1 tap)
+
+@[group.shadow_filter_soft]
+Soft (4 taps)
+
+@[group.shadow_filter_softer]
+Softer (16 taps)
+
+@[group.resolution]
+Resolution
+
+@[group.resolution_hint]
+The scene is drawn at this share of the canvas, then stretched. 75% draws about half the pixels.
+
+@[group.render_scale_unit]
+% of scene
+
+@[group.dynamic_resolution]
+Dynamic resolution
+
+@[group.dynamic_resolution_hint]
+Lowers the resolution, down to half, while frames are slower than the target, and raises it back when they recover.
+
+@[group.target_fps]
+Target FPS
+
+@[group.target_fps_hint]
+The frame rate dynamic resolution aims for.
+
+@[group.shadows]
+Shadows
+
+@[group.shadows_hint]
+Every light's shadows. Off saves drawing the scene once more per shadow view.
+
+@[group.distance]
+Distance
+
+@[group.distance_hint]
+How far from the camera the sun's shadow reaches. Shorter is sharper and draws fewer casters.
+
+@[group.shadow_map]
+Shadow map
+
+@[group.shadow_map_cost]
+GPU, memory
+
+@[group.shadow_map_hint]
+Size of the shadow atlas: sharper shadows, more memory (4096² is 64 MB).
+
+@[group.filter]
+Filter
+
+@[group.filter_hint]
+Taps per pixel softening the shadows' edges.
+
+@[group.spot_shadows]
+Spot shadows
+
+@[group.spot_shadows_hint]
+Spot lights with a shadow each frame, nearest first. Each draws the scene once more.
+
+@[group.point_shadows]
+Point shadows
+
+@[group.point_shadows_hint]
+Point lights with a shadow each frame. Each draws the scene six more times.
+
+@[group.terrain]
+Terrain
+
+@[group.detail_distance]
+Detail distance
+
+@[group.detail_distance_hint]
+Up to here terrains are drawn in full; further away without normal maps, triplanar sides and fine noise, which hardly show and cost the most.
+
+@[group.level_of_detail]
+Level of detail
+
+@[group.level_of_detail_hint]
+Stretches the distances at which terrain meshes get coarser. Higher keeps fine meshes further out.
+
+@[group.triplanar]
+Triplanar
+
+@[group.triplanar_hint]
+Textures steep slopes from the side so they do not stretch. Three texture reads instead of one.
+
+@[group.vegetation]
+Vegetation
+
+@[group.grass_distance]
+Grass distance
+
+@[group.grass_distance_hint]
+Metres from the camera with grass; it thins out towards the edge.
+
+@[group.grass_density]
+Grass density
+
+@[group.grass_density_hint]
+Tufts a square metre where grass covers the ground fully.
+
+@[group.tree_density]
+Tree density
+
+@[group.tree_density_hint]
+How wooded the terrain is (0 none, 1 the most). Part of the world's design: presets leave it alone.
+
+@[group.tree_shadows]
+Tree shadows
+
+@[group.tree_shadows_hint]
+Trees cast shadows. Off saves drawing every tree into the shadow map.
+
+@[group.engine_quality_window_title]
+Engine Quality

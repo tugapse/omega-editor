@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { map, delay } from 'rxjs/operators';
 import { FileNode } from './file-explorer.model';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.file_explorer.file_system');
 
 // Mock file system data
 const MOCK_FILE_SYSTEM: FileNode = {
@@ -70,7 +73,7 @@ export class FileSystemService {
     const node = this.findNodeByPath(MOCK_FILE_SYSTEM, path);
     const content = node && node.type === 'file'
       ? `Mock content for: ${node.name}\nPath: ${node.path}\nSize: ${node.size} bytes`
-      : `File not found at path: ${path}`;
+      : tr('info.mock_content', { path: path });
     
     // Simulate async file read
     return of(content).pipe(delay(50));

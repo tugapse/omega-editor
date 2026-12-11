@@ -2,7 +2,7 @@
   <div class="top-bar">
     <div class="left-menu">
       <span class="item" (click)="goHome()">
-        <app-icon iconName="fa-home"></app-icon> Back to Home</span
+        <app-icon iconName="fa-home"></app-icon> {{ tr('label.back_to_home') }}</span
       >
       <ng-content></ng-content>
       @if (editorState.centralView() === "canvas") {
@@ -20,7 +20,7 @@
         (click)="onPlay()"
         [isButton]="true"
         [isSelected]="scene && scene.isRunning"
-        title="Play Scene (Ctrl + P)"
+        [title]="tr('title.play_scene')"
       ></app-icon>
       <app-icon
         class="icon"
@@ -28,7 +28,7 @@
         (click)="onPause()"
         [isButton]="true"
         [isSelected]="isEditorPaused"
-        title="Pause Scene (Ctrl + P)"
+        [title]="tr('title.pause_scene')"
       ></app-icon>
       <app-icon
         class="icon"
@@ -36,7 +36,7 @@
         (click)="onStop()"
         [isButton]="true"
         [isSelected]="scene && !scene.isRunning && !isEditorPaused"
-        title="Stop Scene (Ctrl + O)"
+        [title]="tr('title.stop_scene')"
       ></app-icon>
       <span class="item separator"></span>
       <span class="separator"></span>
@@ -46,7 +46,7 @@
         iconName="fa-code"
         (click)="onCodeEditor()"
         [isButton]="true"
-        title="Code Editor"
+        [title]="tr('title.code_editor')"
       ></app-icon>
     </div>
     <div class="right-menu">
@@ -56,9 +56,10 @@
         [isSelected]="fullscreen"
         class="maximize"
         (click)="toggleFullscreen.emit()"
-        [title]="fullscreen ? 'Show the panels (Shift+Space)' : 'Viewport only (Shift+Space)'"
+        [title]="fullscreen ? tr('title.fullscreen_panels') : tr('title.viewport_only')"
       ></app-icon>
 
+      <editor-language-selector></editor-language-selector>
       <editor-theme-selector></editor-theme-selector>
     </div>
   </div>

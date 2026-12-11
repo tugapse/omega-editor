@@ -31,6 +31,9 @@ import {
   toFileEntry,
 } from './asset-paths';
 import { appUrl } from 'src/app/app-url';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.asset_explorer.assets_explorer');
 
 export type ViewMode = 'grid' | 'list';
 
@@ -54,7 +57,7 @@ export function errorMessage(err: unknown, fallback: string): string {
   if (err instanceof HttpErrorResponse) {
     const detail = err.error?.detail ?? err.error?.message;
     if (typeof detail === 'string' && detail) return detail;
-    if (err.status === 0) return 'The server cannot be reached.';
+    if (err.status === 0) return tr('status.server_unreachable');
   }
   return fallback;
 }
@@ -73,7 +76,7 @@ export class AssetsExplorerService {
 
   // --- data
   readonly projectId = signal<string | null>(null);
-  readonly projectName = signal('Project');
+  readonly projectName = signal(tr('label.project_name'));
   readonly files = signal<FileEntry[]>([]);
   readonly explicitFolders = signal<string[]>([]);
   readonly trash = signal<FileEntry[]>([]);
@@ -149,7 +152,7 @@ export class AssetsExplorerService {
     this.clearSelection();
     this.expanded.set(new Set(['']));
     this.usages.set(new Map());
-    this.projectName.set('Project');
+    this.projectName.set(tr('label.project_name'));
     if (!id) return;
     this.projects.getProjectById(id).subscribe({
       next: (p) => this.projectId() === id && this.projectName.set(p.name),
@@ -179,7 +182,7 @@ export class AssetsExplorerService {
       const visible = new Set(this.entries().map(entryKey));
       this.selection.update((s) => new Set([...s].filter((k) => visible.has(k))));
     } catch (err) {
-      this.loadError.set(errorMessage(err, 'Could not load the assets.'));
+      this.loadError.set(errorMessage(err, tr('error.load_failed')));
     } finally {
       this.loading.set(false);
     }
@@ -335,7 +338,7 @@ export class AssetsExplorerService {
     }
     const folder = parentPath(entry.path);
     if (this.namesIn(folder).some((n) => n.toLowerCase() === newName.toLowerCase() && n !== entry.name)) {
-      this.notify(`"${newName}" already exists in this folder.`, 'error');
+      this.notify(tr('error.name_already_exists', { newName: newName }), 'error');
       return false;
     }
     try {
@@ -355,7 +358,7 @@ export class AssetsExplorerService {
       }
       return true;
     } catch (err) {
-      this.fail(err, `Could not rename ${entry.name}.`);
+      this.fail(err, tr('error.rename_failed', { name: entry.name }));
       return false;
     }
   }
@@ -366,7 +369,7 @@ export class AssetsExplorerService {
     if (!id) return;
     const movable = entries.filter((e) => !this.isLocked(e) && parentPath(e.path) !== folder && !(e.kind === 'folder' && isInside(folder, e.path)));
     if (movable.length < entries.length && movable.length === 0) {
-      this.notify('Those items cannot be moved there.', 'error');
+      this.notify(tr('error.items_cannot_be_moved'), 'error');
       return;
     }
     const taken = this.namesIn(folder).map((n) => n.toLowerCase());
@@ -375,13 +378,13 @@ export class AssetsExplorerService {
     if (clashes.length) {
       const folderClash = clashes.find((e) => e.kind === 'folder');
       if (folderClash) {
-        this.notify(`A folder named "${folderClash.name}" already exists there.`, 'error');
+        this.notify(tr('error.folder_name_already_exists', { name: folderClash.name }), 'error');
         return;
       }
       keepBoth = await this.ask(
-        'Name already in use',
-        `${clashes.map((c) => c.name).join(', ')} already ${clashes.length > 1 ? 'exist' : 'exists'} in ${folder || this.projectName()}.\nKeep both? The moved ${clashes.length > 1 ? 'files get' : 'file gets'} a number ("name (1).png").`,
-        'Keep both',
+        tr('question.name_already_in_use'),
+        tr('question.name_already_in_use_details', { value1: clashes.map((c) => c.name).join(', '), value2: clashes.length > 1 ? 'exist' : 'exists', value3: folder || this.projectName(), value4: clashes.length > 1 ? 'files get' : 'file gets' }),
+        tr('button.keep_both'),
       );
       if (!keepBoth) return;
     }
@@ -393,9 +396,9 @@ export class AssetsExplorerService {
           await firstValueFrom(this.api.updateAsset(id, entry.id, { virtualPath: joinPath(folder, entry.name), onConflict: keepBoth ? 'rename' : 'fail' }));
         }
       }
-      this.notify(`Moved ${movable.length} item${movable.length > 1 ? 's' : ''} to ${folder || this.projectName()}.`);
+      this.notify(tr('status.items_moved', { length: movable.length, value1: movable.length > 1 ? 's' : '', value2: folder || this.projectName() }));
     } catch (err) {
-      this.fail(err, 'Could not move the items.');
+      this.fail(err, tr('error.move_failed'));
     }
     await this.refresh();
   }
@@ -406,7 +409,7 @@ export class AssetsExplorerService {
     if (!id) return;
     const deletable = entries.filter((e) => !this.isLocked(e));
     if (!deletable.length) {
-      this.notify('Generated files (Build) cannot be deleted.', 'error');
+      this.notify(tr('error.generated_files_cannot_be_deleted'), 'error');
       return;
     }
     const files = deletable.filter((e): e is FileEntry => e.kind === 'file');
@@ -416,27 +419,27 @@ export class AssetsExplorerService {
     await Promise.all(
       files.map(async (f) => {
         const users = await this.loadUsages(f);
-        if (users.length) used.push(`• ${f.name} is used by ${users.map((u) => u.name).join(', ')}`);
+        if (users.length) used.push(tr('info.file_is_used_by', { name: f.name, value1: users.map((u) => u.name).join(', ') }));
       }),
     );
     const what = deletable.length === 1 ? `"${deletable[0].name}"` : `${deletable.length} items`;
-    const lines = [`Move ${what} to the trash?`];
+    const lines = [tr('question.move_to_trash_prompt', { what: what })];
     if (inFolders) {
-      const holder = folders.length > 1 ? 'The folders hold' : 'The folder holds';
-      lines.push(`${holder} ${inFolders} file${inFolders > 1 ? 's' : ''}; ${inFolders > 1 ? 'they go' : 'it goes'} to the trash too.`);
+      const holder = folders.length > 1 ? tr('info.folders_hold') : tr('info.folder_holds');
+      lines.push(tr('info.trash_contents_message', { holder: holder, inFolders: inFolders, value1: inFolders > 1 ? 's' : '', value2: inFolders > 1 ? 'they go' : 'it goes' }));
     }
-    if (used.length) lines.push('', 'Still in use (those scenes will show it as missing):', ...used);
-    lines.push('', 'You can restore them from the Trash.');
-    if (!(await this.ask('Move to trash', lines.join('\n'), 'Move to trash'))) return;
+    if (used.length) lines.push('', tr('info.still_in_use_warning'), ...used);
+    lines.push('', tr('info.can_restore_from_trash'));
+    if (!(await this.ask(tr('button.move_to_trash'), lines.join('\n'), tr('button.move_to_trash')))) return;
     try {
       for (const entry of deletable) {
         if (entry.kind === 'folder') await firstValueFrom(this.api.deleteFolder(id, entry.path));
         else await firstValueFrom(this.api.deleteAsset(id, entry.id));
         if (entry.kind === 'file' && this.editorState.selectedAsset()?.id === entry.id) this.editorState.setSelectedAsset(null);
       }
-      this.notify(`Moved ${what} to the trash.`);
+      this.notify(tr('status.items_moved_to_trash', { what: what }));
     } catch (err) {
-      this.fail(err, 'Could not delete the items.');
+      this.fail(err, tr('error.delete_items_failed'));
     }
     this.clearSelection();
     await this.refresh();
@@ -450,11 +453,10 @@ export class AssetsExplorerService {
       for (const e of entries) if (e.kind === 'file') restored.push(await firstValueFrom(this.api.restoreAsset(id, e.id)));
       const renamed = restored.filter((r, i) => (entries[i] as FileEntry).originalPath && r.virtualPath !== (entries[i] as FileEntry).originalPath);
       this.notify(
-        `Restored ${restored.length} file${restored.length > 1 ? 's' : ''}.` +
-          (renamed.length ? ` ${renamed.map((r) => r.virtualPath).join(', ')} got a new name (the old one was taken).` : ''),
+        tr('status.files_restored', { length: restored.length, value1: restored.length > 1 ? 's' : '', value2: (renamed.length ? ` ${renamed.map((r) => r.virtualPath).join(', ')} got a new name (the old one was taken).` : '') }),
       );
     } catch (err) {
-      this.fail(err, 'Could not restore the files.');
+      this.fail(err, tr('error.restore_failed'));
     }
     this.clearSelection();
     await this.refresh();
@@ -465,12 +467,12 @@ export class AssetsExplorerService {
     const files = entries.filter((e): e is FileEntry => e.kind === 'file');
     if (!id || !files.length) return;
     const what = files.length === 1 ? `"${files[0].name}"` : `${files.length} files`;
-    if (!(await this.ask('Delete for good', `Delete ${what} for good? This cannot be undone.`, 'Delete'))) return;
+    if (!(await this.ask(tr('question.delete_for_good'), tr('question.delete_for_good_details', { what: what }), tr('button.delete')))) return;
     try {
       for (const f of files) await firstValueFrom(this.api.deleteAsset(id, f.id, true));
-      this.notify(`Deleted ${what}.`);
+      this.notify(tr('status.files_deleted', { what: what }));
     } catch (err) {
-      this.fail(err, 'Could not delete the files.');
+      this.fail(err, tr('error.delete_files_failed'));
     }
     this.clearSelection();
     await this.refresh();
@@ -480,12 +482,12 @@ export class AssetsExplorerService {
     const id = this.projectId();
     const count = this.trash().length;
     if (!id || !count) return;
-    if (!(await this.ask('Empty trash', `Delete the ${count} file${count > 1 ? 's' : ''} in the trash for good? This cannot be undone.`, 'Empty trash'))) return;
+    if (!(await this.ask(tr('question.empty_trash'), tr('question.empty_trash_details', { count: count, value1: count > 1 ? 's' : '' }), tr('question.empty_trash')))) return;
     try {
       await firstValueFrom(this.api.emptyTrash(id));
-      this.notify('The trash is empty.');
+      this.notify(tr('button.empty_trash_2'));
     } catch (err) {
-      this.fail(err, 'Could not empty the trash.');
+      this.fail(err, tr('status.trash_is_empty_2'));
     }
     await this.refresh();
   }
@@ -495,21 +497,21 @@ export class AssetsExplorerService {
     const id = this.projectId();
     if (!id) return;
     const parent = this.currentFolder();
-    const name = freeName('New Folder', this.namesIn(parent));
+    const name = freeName(tr('error.empty_trash_failed'), this.namesIn(parent));
     try {
       const { path } = await firstValueFrom(this.api.createFolder(id, joinPath(parent, name)));
       await this.refresh();
       this.select('folder:' + path);
       this.renaming.set('folder:' + path);
     } catch (err) {
-      this.fail(err, 'Could not create the folder.');
+      this.fail(err, tr('button.new_folder'));
     }
   }
 
   /** Creates an empty scene ("New Scene.scene") in the current folder (Scenes at the root) and starts renaming it. */
   async newScene(): Promise<void> {
-    const folder = this.currentFolder() || 'Scenes';
-    const name = freeName('New Scene.scene', this.namesIn(folder));
+    const folder = this.currentFolder() || tr('info.could_not_create_folder');
+    const name = freeName(tr('button.new_scene'), this.namesIn(folder));
     const scene = createDefaultScene(name.replace(/\.scene$/, ''));
     const file = new File([JSON.stringify(scene.toJsonObject())], name, { type: 'application/json' });
     await this.createFile(file, folder, 'scene');
@@ -527,7 +529,7 @@ export class AssetsExplorerService {
     const file = new File([scriptTemplate('behaviour', classNameFor(name))], name, { type: 'text/plain' });
     const created = await this.createFile(file, folder, 'code');
     if (created) this.freshScripts.add(created.id);
-    if (folder !== current) this.notify(`Scripts live in ${scriptsRoot}: created ${joinPath(folder, name)}.`);
+    if (folder !== current) this.notify(tr('info.scripts_location_warning', { scriptsRoot: scriptsRoot, folder: joinPath(folder, name) }));
   }
 
   private async createFile(file: File, folder: string, type: string): Promise<AssetResponse | null> {
@@ -541,7 +543,7 @@ export class AssetsExplorerService {
       this.renaming.set(created.id);
       return created;
     } catch (err) {
-      this.fail(err, `Could not create ${file.name}.`);
+      this.fail(err, tr('error.create_asset_failed', { name: file.name }));
       return null;
     }
   }
@@ -558,7 +560,7 @@ export class AssetsExplorerService {
       await this.refresh();
       this.select(copy.id);
     } catch (err) {
-      this.fail(err, `Could not duplicate ${entry.name}.`);
+      this.fail(err, tr('error.duplicate_failed', { name: entry.name }));
     }
   }
 
@@ -575,7 +577,7 @@ export class AssetsExplorerService {
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {
-      this.fail(err, `Could not download ${entry.name}.`);
+      this.fail(err, tr('error.download_failed', { name: entry.name }));
     }
   }
 
@@ -584,7 +586,7 @@ export class AssetsExplorerService {
     const ref = `asset://${entry.id}`;
     try {
       await navigator.clipboard.writeText(ref);
-      this.notify(`Copied ${ref}`);
+      this.notify(tr('status.asset_copied', { ref: ref }));
     } catch {
       this.notify(ref);
     }
@@ -610,14 +612,14 @@ export class AssetsExplorerService {
     const project = this.editorState.activeProject();
     if (!project) return;
     if (project.scene === entry.id) {
-      this.notify(`${entry.name} is already open.`);
+      this.notify(tr('status.asset_already_open', { name: entry.name }));
       return;
     }
     const prefab = entry.type === 'prefab';
     const ok = await this.ask(
-      prefab ? 'Open prefab' : 'Open scene',
-      `Open "${entry.name}"${prefab ? ' to edit it' : ''}?\nChanges to what is open now that are not saved will be lost.`,
-      prefab ? 'Open prefab' : 'Open scene',
+      prefab ? tr('button.open_prefab') : tr('button.open_scene'),
+      tr('question.open_scene_confirmation', { name: entry.name, value1: prefab ? ' to edit it' : '' }),
+      prefab ? tr('button.open_prefab') : tr('button.open_scene'),
     );
     // A full page load gives the new scene a clean engine and WebGL context.
     if (ok) window.location.assign(appUrl(`editor/${project.id}/${entry.id}`));
@@ -626,7 +628,7 @@ export class AssetsExplorerService {
   /** Opens a script in the code editor. */
   openScript(entry: FileEntry): void {
     if (!entry.path.startsWith(SCRIPTS_DIR)) {
-      this.notify(`Only scripts in ${SCRIPTS_DIR} open in the code editor.`, 'error');
+      this.notify(tr('error.scripts_location_restriction', { SCRIPTS_DIR: SCRIPTS_DIR }), 'error');
       return;
     }
     this.editorState.openScript(entry.path.slice(SCRIPTS_DIR.length));
@@ -636,7 +638,7 @@ export class AssetsExplorerService {
   ask(title: string, message: string, confirmText: string): Promise<boolean> {
     return new Promise((resolve) => {
       let answered = false;
-      this.confirmation.confirm({ title, message, confirmText, cancelText: 'Cancel' }).subscribe({
+      this.confirmation.confirm({ title, message, confirmText, cancelText: tr('button.cancel') }).subscribe({
         next: (v) => {
           answered = true;
           resolve(v);

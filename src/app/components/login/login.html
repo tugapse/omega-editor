@@ -1,13 +1,13 @@
 <div class="login-page-container">
   <div class="login-content">
     <form [formGroup]="loginForm" (ngSubmit)="login()" class="login-form">
-      <h2>Omega Editor</h2>
+      <h2>{{ tr('title.app_name') }}</h2>
       <div class="form-field">
-        <label for="username">Username</label>
-        <input id="username" type="text" formControlName="username" placeholder="Your username">
+        <label for="username">{{ tr('label.username') }}</label>
+        <input id="username" type="text" formControlName="username" [placeholder]="tr('placeholder.username')">
       </div>
       <div class="form-field">
-        <label for="password">Password</label>
+        <label for="password">{{ tr('label.password') }}</label>
         <input id="password" type="password" formControlName="password" placeholder="********">
       </div>
       @if (loginError()) {
@@ -15,9 +15,9 @@
           {{ loginError() }}
         </div>
       }
-      <button type="submit" [disabled]="loginForm.invalid">Log In</button>
+      <button type="submit" [disabled]="loginForm.invalid">{{ tr('button.login') }}</button>
       <div class="register-link">
-        Don't have an account? <a routerLink="/register">Sign up</a>
+        {{ tr('label.signup_prompt') }} <a routerLink="/register">{{ tr('button.signup') }}</a>
       </div>
     </form>
   </div>

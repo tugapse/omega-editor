@@ -1,8 +1,8 @@
 @if(entity){
 <div class="header">
-  <app-toggle title="Activate and deactivate the entity. If disabled will prevernt update and draw"
+  <app-toggle [title]="tr('title.toggle_entity_active')"
     [active]="entity.active" (change)="entity.active = !entity.active"></app-toggle>
-  <app-icon title="Activate and deactivate the entity render. If disabled will prevernt only the draw on the entity"
+  <app-icon [title]="tr('title.icon_entity_render_active')"
     class="view-icon" [iconName]="entity.show ? 'fa-eye' : 'fa-eye-slash'"
     (click)="entity.show = !entity.show"></app-icon>
   <!-- <app-icon title="Activate/Deactivate Entity. If disabled will disable the entity!" class="view-icon" [iconName]="entity.active ? 'fas fa-toggle-on' : 'fas fa-toggle-off'"
@@ -12,10 +12,10 @@
     <!-- <app-icon class="icon" iconName="fa-close" (click)="entity=null"></app-icon>
     <app-icon class="view-icon" [iconName]="entity.active ? 'fas fa-toggle-on' : 'fas fa-toggle-off'"
       (click)="entity.active = !entity.active"></app-icon> -->
-    <app-icon class="icon" [title]="floating ? 'Dock in the right panel' : 'Open as a window'"
+    <app-icon class="icon" [title]="floating ? tr('title.icon_dock_panel') : tr('title.icon_open_window')"
       [iconName]="floating ? 'fa-table-columns' : 'fa-window-restore'"
       (click)="toggleFloating.emit()" (mousedown)="$event.stopPropagation()"></app-icon>
-    <app-icon title="Close inspector" class="icon" iconName="fa-close" (click)="onClose()"></app-icon>
+    <app-icon [title]="tr('title.inspector_close')" class="icon" iconName="fa-close" (click)="onClose()"></app-icon>
   </div>
 </div>
 

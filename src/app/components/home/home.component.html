@@ -1,11 +1,11 @@
 <div class="hub">
   <header class="topbar">
-    <a class="brand" routerLink="/home" title="All projects">
+    <a class="brand" routerLink="/home" [title]="tr('title.all_projects')">
       <span class="logo">Ω</span>
       <span class="title">Omega <b>Editor</b></span>
     </a>
     <a class="docs" href="https://tugapse.github.io/omega-game-engine/" target="_blank" rel="noopener">
-      <i class="fa-solid fa-book"></i> Docs
+      <i class="fa-solid fa-book"></i> {{ tr('label.docs') }}
     </a>
     <span class="spacer"></span>
     <app-user-bar class="user"></app-user-bar>
@@ -18,9 +18,9 @@
       } @else if (notFound()) {
         <div class="missing">
           <i class="fa-solid fa-folder-minus"></i>
-          <h2>This project is not available</h2>
-          <p>It may have been deleted, or it belongs to another account.</p>
-          <a class="btn primary" routerLink="/home"><i class="fa-solid fa-arrow-left"></i> All projects</a>
+          <h2>{{ tr('error.project_not_available') }}</h2>
+          <p>{{ tr('error.project_not_available_reason') }}</p>
+          <a class="btn primary" routerLink="/home"><i class="fa-solid fa-arrow-left"></i> {{ tr('button.all_projects') }}</a>
         </div>
       } @else if (home.loadError()) {
         <app-projects-page></app-projects-page>
