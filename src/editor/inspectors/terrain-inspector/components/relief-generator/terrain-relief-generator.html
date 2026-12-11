@@ -1,0 +1,35 @@
+<div class="gen-top">
+  <canvas #preview class="preview" width="112" height="112" [title]="tr('title.relief_preview_description')"></canvas>
+  <div class="gen-side">
+    <div class="presets">
+      @for (p of reliefPresets; track p.id) {
+        <button type="button" [class.on]="reliefPreset === p.id" (click)="applyReliefPreset(p.id)">{{ p.label }}</button>
+      }
+    </div>
+    <label class="row">{{ tr('label.seed') }}
+      <input type="number" [value]="state.relief.seed" (change)="setSeed($event)">
+      <button type="button" class="icon-btn" (click)="randomSeed()" [title]="tr('button.random_seed_hint')">🎲</button>
+    </label>
+    <p class="hint small">{{ previewRange }}</p>
+  </div>
+</div>
+@for (g of reliefGroups; track g.label) {
+  <div class="group-label">{{ g.label }}</div>
+  @for (f of g.fields; track f.key) {
+    <label class="row" [title]="f.hint">{{ f.label }}
+      <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="state.relief[f.key]" (input)="setRelief(f, $event)">
+      <span>{{ formatRelief(f, state.relief[f.key]) }}</span>
+    </label>
+  }
+}
+<editor-terrain-biome-editor></editor-terrain-biome-editor>
+<div class="actions gen-actions">
+  <button type="button" class="primary" (click)="generate()" title="Replaces every chunk's heights (undo with ↶)">{{ tr('button.generate') }}</button>
+  @if (state.reliefChanged && (state.biomes || state.terrain.relief?.biomes)) {
+    <button type="button" (click)="applyBiomeLooks()" title="Keeps the biomes' layers and plants on the terrain now, without changing the heights">{{ tr('button.apply_looks_only') }}</button>
+  }
+  @if (state.terrain.relief && state.reliefChanged) {
+    <button type="button" (click)="revertRelief()" title="Back to the numbers the ground was generated with">{{ tr('button.revert') }}</button>
+  }
+</div>
+<p class="hint">{{ tr('status.relief_update') }}</p>

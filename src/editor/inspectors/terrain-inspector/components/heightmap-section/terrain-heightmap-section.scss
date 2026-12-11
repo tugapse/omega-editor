@@ -1,0 +1,22 @@
+@use '../../terrain-inspector-shared' as shared;
+
+:host {
+  @include shared.terrain-inspector-controls;
+}
+
+.file {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  padding: 4px 8px;
+  border: var(--editor-panel-text-input-border);
+  border-radius: 4px;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}

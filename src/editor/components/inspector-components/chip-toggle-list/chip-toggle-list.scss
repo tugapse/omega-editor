@@ -1,0 +1,36 @@
+:host {
+  display: block;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 3px;
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: var(--editor-icon-button-background);
+    border: var(--editor-panel-text-input-border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+
+    &:hover {
+      background: var(--editor-icon-button-hover-background);
+      color: var(--editor-icon-button-hover-color);
+    }
+
+    &.on {
+      background: var(--editor-icon-button-selected-background);
+      color: var(--editor-icon-button-selected-color);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+}

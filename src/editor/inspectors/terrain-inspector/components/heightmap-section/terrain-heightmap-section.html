@@ -1,0 +1,25 @@
+<div class="actions">
+  <label class="file">
+    {{ state.heightmap ? 'Another image…' : tr('label.choose_heightmap') }}
+    <input type="file" accept=".png,.jpg,.jpeg,.webp,.r16,.raw" (change)="loadHeightmap($event)">
+  </label>
+</div>
+@if (state.hmError) {
+  <p class="hint warn">{{ state.hmError }}</p>
+}
+@if (state.heightmap && hmPlan; as plan) {
+  <p class="hint">{{ tr('info.heightmap_details', { fileName: state.heightmap.fileName, width: state.heightmap.map.width, height: state.heightmap.map.height, bits: state.heightmap.bits }) }}</p>
+  <label class="row">{{ tr('label.width_2') }} <input type="number" min="16" [value]="state.hmOptions.width" (change)="setHm('width', $event)"><span>{{ tr('label.m') }}</span></label>
+  <label class="row">{{ tr('label.black_height') }} <input type="number" [value]="state.hmOptions.minHeight" (change)="setHm('minHeight', $event)"><span>{{ tr('label.m') }}</span></label>
+  <label class="row">{{ tr('label.white_height') }} <input type="number" [value]="state.hmOptions.maxHeight" (change)="setHm('maxHeight', $event)"><span>{{ tr('label.m') }}</span></label>
+  <label class="row check">{{ tr('label.smooth_steps') }} <input type="checkbox" [checked]="state.hmOptions.smooth" (change)="toggleHmSmooth()"></label>
+  <p class="hint">{{ tr('info.chunk_details', { chunksX: plan.chunksX, chunksZ: plan.chunksZ, plan: plan.settings.size.toFixed(1), value1: (plan.settings.size * plan.chunksX).toFixed(0), value2: (plan.settings.size * plan.chunksZ).toFixed(0), resolution: plan.settings.resolution }) }}</p>
+  <div class="actions">
+    <button type="button" (click)="createFromHeightmap()" title="New chunks sized to the image">{{ tr('button.create_terrain') }}</button>
+    <button type="button" (click)="applyHeightmap()" title="Stretches the image over the current chunks, within the terrain's height range">{{ tr('button.apply_to_current_chunks') }}</button>
+  </div>
+}
+<div class="actions">
+  <button type="button" (click)="exportPng()">{{ tr('button.export_png') }}</button>
+  <button type="button" (click)="exportRaw()">{{ tr('button.export_r16') }}</button>
+</div>

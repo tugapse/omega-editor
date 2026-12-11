@@ -1,0 +1,59 @@
+<p class="hint">{{ tr('info.layer_order') }}</p>
+@for (l of layers; track $index; let i = $index) {
+  <div class="layer" [class.open]="openLayer === i">
+    <div class="layer-head" (click)="openLayer = openLayer === i ? -1 : i">
+      <span class="swatch small" [style.background-image]="state.swatch(l.ground)"></span>
+      <span class="name">{{ l.name }}</span>
+      <span class="tag">{{ i === 0 ? 'base' : l.auto ? 'rules' : 'paint only' }}</span>
+      <app-icon iconName="fa-arrow-up" (click)="moveLayer(i, -1); $event.stopPropagation()"></app-icon>
+      <app-icon iconName="fa-arrow-down" (click)="moveLayer(i, 1); $event.stopPropagation()"></app-icon>
+      <app-icon iconName="fa-trash" (click)="removeLayer(i); $event.stopPropagation()"></app-icon>
+    </div>
+    @if (openLayer === i) {
+      <div class="layer-form">
+        <span class="k">{{ tr('label.name') }}</span>
+        <input type="text" [value]="l.name" (change)="setName(l, $event)"><span></span>
+        <span class="k">{{ tr('label.texture') }}</span>
+        <select (change)="setGround(l, $event)">
+          @for (g of grounds; track g.id) {
+            <option [value]="g.id" [selected]="g.id === l.ground">{{ g.label }}</option>
+          }
+        </select><span></span>
+        <span class="k">{{ tr('label.tiling') }}</span>
+        <input type="number" step="0.5" [value]="l.tiling" (change)="setLayerNumber(l, 'tiling', $event)"><span class="u">{{ tr('label.m') }}</span>
+        <span class="k">{{ tr('label.bumpiness') }}</span>
+        <input type="number" step="0.1" [value]="l.normalStrength" (change)="setLayerNumber(l, 'normalStrength', $event)"><span></span>
+        @if (i > 0) {
+          <span class="k">{{ tr('label.automatic_rules') }}</span>
+          <span class="check-cell"><input type="checkbox" [checked]="l.auto" (change)="toggleAuto(l)"></span><span></span>
+          @if (l.auto) {
+            <span class="k" [title]="tr('info.height_range_label')">{{ tr('label.height_2') }}</span>
+            <span class="range2">
+              <input type="number" [value]="l.height[0]" (change)="setRange(l, 'height', 0, $event)" [title]="tr('label.from')">
+              <span class="dash">–</span>
+              <input type="number" [value]="l.height[1]" (change)="setRange(l, 'height', 1, $event)" [title]="tr('label.to')">
+            </span><span class="u">{{ tr('label.m') }}</span>
+            <span class="k">{{ tr('label.height_blend') }}</span>
+            <input type="number" [value]="l.heightBlend" (change)="setLayerNumber(l, 'heightBlend', $event)"><span class="u">{{ tr('label.m') }}</span>
+            <span class="k" [title]="tr('info.height_range_label')">{{ tr('label.slope') }}</span>
+            <span class="range2">
+              <input type="number" [value]="l.slope[0]" (change)="setRange(l, 'slope', 0, $event)" [title]="tr('label.from')">
+              <span class="dash">–</span>
+              <input type="number" [value]="l.slope[1]" (change)="setRange(l, 'slope', 1, $event)" [title]="tr('label.to')">
+            </span><span class="u">°</span>
+            <span class="k">{{ tr('label.slope_blend') }}</span>
+            <input type="number" [value]="l.slopeBlend" (change)="setLayerNumber(l, 'slopeBlend', $event)"><span class="u">°</span>
+            <span class="k">{{ tr('label.edge_noise') }}</span>
+            <input type="number" [value]="l.noise" (change)="setLayerNumber(l, 'noise', $event)"><span class="u">{{ tr('label.m') }}</span>
+          }
+        }
+      </div>
+    }
+  </div>
+}
+<div class="actions">
+  <button type="button" (click)="addLayer()" [disabled]="layers.length >= maxLayers">{{ tr('info.add_layer') }}</button>
+</div>
+<label class="row">{{ tr('label.height_blending') }} <input type="range" min="0" max="1" step="0.05" [value]="material.heightBlend" (input)="setMaterialNumber('heightBlend', $event)"></label>
+<label class="row">{{ tr('label.large_variation') }} <input type="range" min="0" max="1" step="0.05" [value]="material.macroVariation" (input)="setMaterialNumber('macroVariation', $event)"></label>
+<label class="row check">{{ tr('label.triplanar_on_slopes') }} <input type="checkbox" [checked]="material.triplanar" (change)="toggleTriplanar()"></label>

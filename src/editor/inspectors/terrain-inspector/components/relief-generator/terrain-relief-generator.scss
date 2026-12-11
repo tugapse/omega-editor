@@ -1,0 +1,55 @@
+@use '../../terrain-inspector-shared' as shared;
+
+:host {
+  @include shared.terrain-inspector-controls;
+}
+
+.gen-top {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 4px 0;
+}
+
+.preview {
+  width: 112px;
+  height: 112px;
+  flex: none;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  image-rendering: auto;
+}
+
+.gen-side {
+  flex: 1;
+  min-width: 0;
+
+  .row input[type='number'] {
+    flex: 1;
+    min-width: 40px;
+    width: auto;
+  }
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+
+  button {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+}
+
+// Generate stays in sight while the generator's sliders scroll under it.
+.gen-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 6px -4px 0;
+  padding: 6px 4px;
+  background: var(--editor-panel-background);
+  border-top: var(--editor-panel-text-input-border);
+  box-shadow: 0 -6px 8px -6px rgba(0, 0, 0, 0.5);
+}

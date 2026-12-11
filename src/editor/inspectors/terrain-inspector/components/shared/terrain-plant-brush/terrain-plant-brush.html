@@ -1,0 +1,54 @@
+<div class="plant-brush">
+  <button
+    type="button"
+    class="auto-fill"
+    [class.on]="autoFill"
+    (click)="toggleAutoFill.emit()"
+    [title]="autoFill ? tr('title.auto_fill_back_to_paint') : 'Also grow ' + channelLabel.toLowerCase() + ' over the whole terrain, by its rules'"
+  >
+    {{ tr('info.auto_fill_status', { value1: autoFill ? 'on' : 'off' }) }}
+  </button>
+  <p class="hint">
+    @if (autoFill) {
+      {{ tr('info.channel_rules_suit', { channel: channelLabel }) }}
+    } @else {
+      {{ tr('info.channel_only_where_draw', { channel: channelLabel }) }}
+    }
+  </p>
+  <div class="modes">
+    @for (m of plantModes; track m.id) {
+      <button
+        type="button"
+        [class.on]="active && activeMode === m.id"
+        (click)="selectMode.emit(m.id)"
+        [title]="m.hint"
+      >
+        <span class="i">{{ m.icon }}</span> {{ m.label }}
+      </button>
+    }
+  </div>
+  @if (active) {
+    <editor-terrain-brush-controls
+      [radius]="brushRadius"
+      [strength]="brushStrength"
+      [hardness]="brushHardness"
+      (brushChange)="brushChange.emit($event)"
+    ></editor-terrain-brush-controls>
+    <p class="hint">{{ tr('info.paint_viewport_instructions') }}</p>
+  }
+  <editor-terrain-undo-bar
+    [canUndo]="canUndo"
+    [canRedo]="canRedo"
+    (undo)="undo.emit()"
+    (redo)="redo.emit()"
+  >
+    <button
+      type="button"
+      (click)="clear.emit()"
+      [disabled]="!hasPainted"
+      [title]="tr('button.clear_painted_layers')"
+    >
+      {{ tr('button.clear_painted_channel', { channel: channelLabel.toLowerCase() }) }}
+    </button>
+  </editor-terrain-undo-bar>
+</div>

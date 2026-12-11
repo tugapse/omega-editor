@@ -1,0 +1,49 @@
+<p class="hint">{{ tr('info.chunk_description', { size: state.settings.size, resolution: state.settings.resolution }) }}</p>
+<label class="row check">
+  {{ tr('label.carry_on_relief') }}
+  <input type="checkbox" [checked]="state.growRelief" (change)="state.growRelief = !state.growRelief">
+</label>
+@if (state.terrainBiomes.length) {
+  <div class="group-label">{{ tr('title.chunk_biome') }}</div>
+  <div class="modes biome-brush">
+    <button type="button" [class.on]="state.biomeBrush === -1" (click)="state.setBiomeBrush(-1)" [title]="tr('button.auto_biome')">
+      {{ tr('button.auto_biome_value') }}
+    </button>
+    @for (b of state.terrainBiomes; track $index; let k = $index) {
+      <button
+        type="button"
+        [class.on]="state.biomeBrush === k"
+        (click)="state.setBiomeBrush(k)"
+        [title]="'Click chunks (here or in the viewport) to make them ' + b.name"
+      >
+        <span class="dot-color" [style.background]="state.biomeColor(b, k)"></span>{{ b.name }}
+      </button>
+    }
+  </div>
+  <p class="hint small">
+    @if (state.biomeBrush !== null) { {{ tr('info.chunks_layers_plants_change') }} }
+    @else { {{ tr('info.pick_biome_for_chunks') }} }
+  </p>
+} @else {
+  <p class="hint small">{{ tr('info.turn_biomes_on_instructions') }}</p>
+}
+<div class="grid">
+  @for (row of cells; track $index) {
+    <div class="grid-row">
+      @for (c of row; track $index) {
+        <button
+          type="button"
+          class="cell {{ c.state }}"
+          [disabled]="c.state === 'empty'"
+          [style.box-shadow]="cellBiomeColor(c.cx, c.cz) ? 'inset 0 -4px 0 ' + cellBiomeColor(c.cx, c.cz) : null"
+          (click)="cellClicked(c)"
+          (mouseenter)="hoverCell(c)"
+          (mouseleave)="hoverCell(null)"
+          [title]="c.cx + ', ' + c.cz"
+        >
+          {{ c.state === 'free' ? '+' : c.state === 'chunk' ? c.cx + ',' + c.cz : '' }}
+        </button>
+      }
+    </div>
+  }
+</div>

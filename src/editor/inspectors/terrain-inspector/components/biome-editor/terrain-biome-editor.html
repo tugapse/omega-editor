@@ -1,0 +1,108 @@
+<div class="group-label biome-head">{{ tr('title.height_noise_biomes') }}
+  <label class="check" [title]="tr('label.biomes_read_description')">
+    <input type="checkbox" [checked]="!!biomes" (change)="toggleBiomes()"> {{ biomes ? 'On' : 'Off' }}
+  </label>
+</div>
+@if (biomes; as bm) {
+  <p class="hint small">
+    {{ tr('info.noise_splits_terrain') }} <b>{{ tr('info.region_size') }}</b>, <b>{{ tr('info.biome_fade') }}</b>
+    {{ tr('info.biome_fade_and') }} <b>{{ tr('info.chunk_fade') }}</b> {{ tr('info.move_biomes_only') }}
+    <b>{{ tr('info.noise_height') }}</b> {{ tr('info.biome_fade_and') }} <b>{{ tr('info.offset') }}</b> {{ tr('info.change_relief') }}
+  </p>
+  @for (f of biomeFields; track f.key) {
+    @if (f.key === 'spread' && !state.hasChunkBiomes) {
+      <label class="row off" [title]="f.hint">{{ f.label }}
+        <input type="range" disabled [min]="f.min" [max]="f.max" [value]="bm[f.key]">
+        <span>—</span>
+      </label>
+      <p class="hint small">{{ tr('info.no_chunk_biome') }}</p>
+    } @else {
+      <label class="row" [title]="f.hint">{{ f.label }}
+        <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="bm[f.key]" (input)="setBiomeField(f, $event)">
+        <span>{{ formatBiomeField(f, bm[f.key]) }}</span>
+      </label>
+    }
+  }
+  <div class="biome-visual">
+    <canvas #biomeBar class="biome-bar" width="256" height="1" [title]="tr('title.biome_bar_description')"></canvas>
+    <div class="bar-ends"><span>{{ tr('label.biome_low') }}</span><span>{{ tr('label.biome_high') }}</span></div>
+    <canvas #biomeMap class="biome-map" width="224" height="224" [title]="tr('title.biome_map_description')"></canvas>
+  </div>
+  <button type="button" class="biomes-toggle" (click)="toggleBiomeList()" [attr.aria-expanded]="biomeListOpen" [title]="tr('button.show_hide_biomes')">
+    <span class="chev">{{ biomeListOpen ? '▾' : '▸' }}</span> {{ tr('title.biomes_list') }} <span class="count">{{ bm.biomes.length }}</span>
+  </button>
+  @if (!biomeListOpen) {
+    <div class="biome-chips">
+      @for (b of bm.biomes; track $index; let k = $index) {
+        <button type="button" class="chip" (click)="openBiome(k)" [title]="'Edit ' + b.name">
+          <span class="dot-color" [style.background]="state.biomeColor(b, k)"></span>{{ b.name }}
+        </button>
+      }
+    </div>
+  } @else {
+    @for (b of bm.biomes; track $index; let k = $index; let last = $last) {
+      <div class="biome" [class.closed]="!isBiomeOpen(k)">
+        <div class="biome-top">
+          <button
+            type="button"
+            class="icon-btn chev"
+            (click)="toggleBiome(k)"
+            [attr.aria-expanded]="isBiomeOpen(k)"
+            [title]="isBiomeOpen(k) ? tr('button.collapse_biome') : tr('button.expand_biome')"
+          >{{ isBiomeOpen(k) ? '▾' : '▸' }}</button>
+          <input
+            type="color"
+            class="swatch-input"
+            [value]="state.biomeColor(b, k)"
+            (input)="editBiome(k, { color: fromHex($any($event.target).value) })"
+            [title]="tr('title.biome_color_tooltip')"
+          >
+          <input class="name" [value]="b.name" (change)="editBiome(k, { name: $any($event.target).value })">
+          <button
+            type="button"
+            class="icon-btn"
+            (click)="removeBiome(k)"
+            [disabled]="bm.biomes.length <= 1"
+            [title]="tr('button.remove_biome')"
+          >✕</button>
+        </div>
+        @if (!isBiomeOpen(k)) {
+          <p class="biome-summary" (click)="toggleBiome(k)">{{ biomeSummary(k) }}</p>
+        } @else {
+          @if (!last) {
+            <label class="row" [title]="tr('label.biome_up_to')">{{ tr('label.biome_up_to_value') }}
+              <input type="range" min="2" max="98" [value]="b.upTo * 100" (input)="setBiomeNumber(k, 'upTo', $event)">
+              <span>{{ (biomeFrom(k) * 100).toFixed(0) }}–{{ (b.upTo * 100).toFixed(0) }}%</span>
+            </label>
+          } @else {
+            <p class="hint small">{{ tr('info.from_to_top', { value1: (biomeFrom(k) * 100).toFixed(0) }) }}</p>
+          }
+          <label class="row" [title]="tr('label.trees_growth_description')">{{ tr('label.trees') }}
+            <input type="range" min="0" max="100" [value]="b.trees * 100" (input)="setBiomeNumber(k, 'trees', $event)">
+            <span>{{ (b.trees * 100).toFixed(0) }}%</span>
+          </label>
+          <label class="row" [title]="tr('label.grass_growth_description')">{{ tr('label.grass') }}
+            <input type="range" min="0" max="100" [value]="b.grass * 100" (input)="setBiomeNumber(k, 'grass', $event)">
+            <span>{{ (b.grass * 100).toFixed(0) }}%</span>
+          </label>
+          <editor-chip-toggle-list
+            [items]="biomeLayerItems(b)"
+            [listTitle]="tr('title.layers_rules_description')"
+            (toggleIndex)="toggleBiomeLayer(k, $event)"
+          ></editor-chip-toggle-list>
+        }
+      </div>
+    }
+    <div class="actions">
+      <button
+        type="button"
+        (click)="addBiome()"
+        [disabled]="bm.biomes.length >= maxBiomes"
+        [title]="bm.biomes.length >= maxBiomes ? 'A terrain has at most ' + maxBiomes + ' biomes' : 'Add a biome above the last one'"
+      >{{ tr('button.add_biome') }}</button>
+    </div>
+    @if (bm.biomes.length >= maxBiomes) {
+      <p class="hint small">{{ tr('info.max_biomes', { maxBiomes: maxBiomes }) }}</p>
+    }
+  }
+}

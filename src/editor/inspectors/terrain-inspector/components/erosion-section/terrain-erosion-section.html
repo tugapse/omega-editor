@@ -1,0 +1,74 @@
+<label class="row check" [title]="tr('info.erosion_rules_saved')">
+  {{ tr('info.erosion_behaviour') }}
+  <input type="checkbox" [checked]="!!erosion" (change)="toggleErosion()">
+</label>
+@if (erosion; as er) {
+  <div class="group-label">{{ tr('label.water') }}</div>
+  <label class="row" [title]="tr('info.water_drops')">
+    {{ tr('label.drops') }}
+    <input type="range" min="0" max="3" step="0.05" [value]="er.rules.drops" (input)="setErosion('drops', $event)">
+    <span>{{ tr('info.drops_per_m2', { drops: er.rules.drops }) }}</span>
+  </label>
+  <label class="row" title="How much each drop takes and leaves">
+    {{ tr('label.strength') }}
+    <input type="range" min="0.1" max="2" step="0.05" [value]="er.rules.strength" (input)="setErosion('strength', $event)">
+    <span>{{ (er.rules.strength * 100).toFixed(0) }}%</span>
+  </label>
+  <div class="group-label">{{ tr('label.sliding') }}</div>
+  <label class="row" title="Rounds of earth sliding down steep ground (0: none)">
+    {{ tr('label.rounds') }}
+    <input type="range" min="0" max="40" step="1" [value]="er.rules.thermal" (input)="setErosion('thermal', $event)">
+    <span>{{ er.rules.thermal }}</span>
+  </label>
+  <label class="row" title="The steepest slope earth stays on: steeper ground slides into scree">
+    {{ tr('label.talus') }}
+    <input type="range" min="10" max="80" step="1" [value]="er.rules.talus" (input)="setErosion('talus', $event)">
+    <span>{{ er.rules.talus }}°</span>
+  </label>
+  <div class="group-label">{{ tr('label.where') }}</div>
+  <label class="row" [title]="tr('info.slope_from')">
+    {{ tr('label.slope_from_2') }}
+    <input type="range" min="0" max="90" step="1" [value]="er.rules.slope[0]" (input)="setErosionBand('slope', 0, $event)">
+    <span>{{ er.rules.slope[0] }}°</span>
+  </label>
+  <label class="row" [title]="tr('info.slope_to')">
+    {{ tr('label.slope_to_2') }}
+    <input type="range" min="0" max="90" step="1" [value]="er.rules.slope[1]" (input)="setErosionBand('slope', 1, $event)">
+    <span>{{ er.rules.slope[1] }}°</span>
+  </label>
+  <label class="row" [title]="tr('info.height_from')">
+    {{ tr('label.height_from') }}
+    <input type="range" min="-5000" max="1000" step="5" [value]="er.rules.heights[0]" (input)="setErosionBand('heights', 0, $event)">
+    <span>{{ erosionHeightLabel(er.rules.heights[0]) }}</span>
+  </label>
+  <label class="row" [title]="tr('info.height_to')">
+    {{ tr('label.height_to') }}
+    <input type="range" min="-100" max="5000" step="5" [value]="er.rules.heights[1]" (input)="setErosionBand('heights', 1, $event)">
+    <span>{{ erosionHeightLabel(er.rules.heights[1]) }}</span>
+  </label>
+  <label class="row" [title]="tr('info.soft_edge')">
+    {{ tr('label.soft_edge') }}
+    <input type="range" min="0" max="30" step="1" [value]="er.rules.fade" (input)="setErosion('fade', $event)">
+    <span>{{ er.rules.fade }}</span>
+  </label>
+  <p class="hint small">{{ tr('info.layers_available') }}</p>
+  <editor-chip-toggle-list [items]="layerItems(er)" (toggleIndex)="toggleErosionList('layers', $event)"></editor-chip-toggle-list>
+  @if (state.terrainBiomes.length) {
+    <p class="hint small">{{ tr('info.biomes_available') }}</p>
+    <editor-chip-toggle-list [items]="biomeItems(er)" (toggleIndex)="toggleErosionList('biomes', $event)"></editor-chip-toggle-list>
+  }
+  <label class="row">{{ tr('label.seed') }} <input type="number" [value]="er.rules.seed" (change)="setErosion('seed', $event)"></label>
+  <label class="row check" [title]="tr('info.after_generate')">
+    {{ tr('label.after_generate') }}
+    <input type="checkbox" [checked]="er.afterGenerate" (change)="toggleErosionFlag('afterGenerate')">
+  </label>
+  <label class="row check" [title]="tr('info.on_new_chunks')">
+    {{ tr('label.on_new_chunks') }}
+    <input type="checkbox" [checked]="er.onGrow" (change)="toggleErosionFlag('onGrow')">
+  </label>
+  <div class="actions">
+    <button type="button" class="primary" (click)="erodeNow()" [disabled]="eroding" [title]="tr('button.erode_all')">
+      {{ eroding ? tr('button.eroding') : tr('button.erode_now') }}
+    </button>
+  </div>
+}

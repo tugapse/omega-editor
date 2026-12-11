@@ -1,0 +1,64 @@
+<label class="row check" [title]="tr('label.stones_checkbox')">
+  {{ tr('label.stones') }}
+  <input type="checkbox" [checked]="!!pebbles" (change)="togglePebbles()">
+</label>
+@if (pebbles; as p) {
+  <label class="row" [title]="tr('label.stones_density')">
+    {{ tr('label.trees_density') }}
+    <input type="range" min="0.1" max="8" step="0.1" [value]="p.density" (input)="setPebbles('density', $event)">
+    <span>{{ tr('label.stones_density_value', { density: p.density }) }}</span>
+  </label>
+  <label class="row" [title]="tr('label.smallest_stones')">
+    Smallest
+    <input type="range" min="2" max="100" step="1" [value]="p.size[0] * 100" (input)="setPebbleSize(0, $event)">
+    <span>{{ tr('label.smallest_pebbles', { value1: (p.size[0] * 100).toFixed(0) }) }}</span>
+  </label>
+  <label class="row" [title]="tr('label.largest_stones_description')">
+    Largest
+    <input type="range" min="2" max="100" step="1" [value]="p.size[1] * 100" (input)="setPebbleSize(1, $event)">
+    <span>{{ tr('label.largest_pebbles', { value1: (p.size[1] * 100).toFixed(0) }) }}</span>
+  </label>
+  <label class="row" [title]="tr('label.max_slope')">
+    {{ tr('label.max_slope_value') }}
+    <input type="range" min="5" max="80" step="1" [value]="p.maxSlope" (input)="setPebbles('maxSlope', $event)">
+    <span>{{ p.maxSlope }}°</span>
+  </label>
+  <label class="row" [title]="tr('label.patches_description')">
+    {{ tr('label.patches') }}
+    <input type="range" min="0" max="1" step="0.05" [value]="p.clusters" (input)="setPebbles('clusters', $event)">
+    <span>{{ (p.clusters * 100).toFixed(0) }}%</span>
+  </label>
+  <label class="row" [title]="tr('label.range_metres_from_camera')">
+    {{ tr('label.range') }}
+    <input type="range" min="10" max="100" step="5" [value]="p.radius" (input)="setPebbles('radius', $event)">
+    <span>{{ tr('label.range_metres_from_camera_value', { radius: p.radius }) }}</span>
+  </label>
+  <label class="row">{{ tr('label.colour') }} <input type="color" [value]="hex(p.color)" (input)="setPebbleColor($event)"></label>
+  <label class="row" [title]="tr('label.variation')">
+    {{ tr('label.variation_value') }}
+    <input type="range" min="0" max="1" step="0.05" [value]="p.variation" (input)="setPebbles('variation', $event)">
+    <span>{{ (p.variation * 100).toFixed(0) }}%</span>
+  </label>
+  <label class="row">{{ tr('label.seed') }} <input type="number" [value]="p.seed" (change)="setPebbles('seed', $event)"></label>
+  <p class="hint small">{{ tr('info.on_layers') }}</p>
+  <editor-chip-toggle-list [items]="layerItems(p)" (toggleIndex)="togglePebbleLayer($event)"></editor-chip-toggle-list>
+  <p class="hint small">{{ tr('info.stones_drawn_near_camera', { drawn: p.drawn }) }}</p>
+  <editor-terrain-plant-brush
+    channel="stones"
+    [autoFill]="state.autoFillOn('stones')"
+    [active]="state.tool === 'plants' && state.plantChannel === 'stones'"
+    [activeMode]="state.plantMode"
+    [brushRadius]="state.brush.radius"
+    [brushStrength]="state.brush.strength"
+    [brushHardness]="state.brush.hardness"
+    [canUndo]="state.canUndo"
+    [canRedo]="state.canRedo"
+    [hasPainted]="state.hasPaintedPlants('stones')"
+    (toggleAutoFill)="state.toggleAutoFill('stones')"
+    (selectMode)="state.setPlantBrush('stones', $event)"
+    (brushChange)="onBrushChange($event)"
+    (undo)="state.undo()"
+    (redo)="state.redo()"
+    (clear)="state.clearPlants('stones')"
+  ></editor-terrain-plant-brush>
+}

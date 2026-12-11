@@ -1,0 +1,15 @@
+<label class="row" [title]="tr('label.viewport_size_hint')">
+  {{ tr('label.cave_size') }}
+  <input type="range" min="1" max="80" [value]="radius" (input)="onInput('radius', $event)">
+  <span>{{ tr('label.cave_size_value', { radius: radius }) }}</span>
+</label>
+<label class="row">
+  {{ tr('label.strength') }}
+  <input type="range" min="2" max="100" [value]="strength * 100" (input)="onInput('strength', $event)">
+  <span>{{ (strength * 100).toFixed(0) }}</span>
+</label>
+<label class="row">
+  {{ tr('label.hardness') }}
+  <input type="range" min="0" max="95" [value]="hardness * 100" (input)="onInput('hardness', $event)">
+  <span>{{ (hardness * 100).toFixed(0) }}</span>
+</label>
