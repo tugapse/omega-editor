@@ -6,6 +6,9 @@ import { EditorService } from '../../services/editor.service';
 import { SceneTreeService } from '../../services/scene-tree.service';
 import { FileEntry } from './asset-paths';
 import { isImportableModel, ModelImportService } from './model-import.service';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.asset_explorer.asset_placement');
 
 /** Files that can be placed in a scene: prefabs, and models (through their prefab). */
 export function isPlaceable(file: Pick<FileEntry, 'name' | 'type'>): boolean {
@@ -36,10 +39,10 @@ export class AssetPlacementService {
     if (isImportableModel(file.name)) {
       let prefab = await this.imports.prefabFor(file);
       if (!prefab) {
-        this.loading.show(`Importing ${file.name}...`);
+        this.loading.show(tr('status.importing', { name: file.name }));
         try {
           const report = await this.imports.importModel(file);
-          if (report.error || !report.prefab) throw new Error(report.error ?? 'The model could not be imported.');
+          if (report.error || !report.prefab) throw new Error(report.error ?? tr('error.model_import_failed'));
           prefab = { ...file, id: report.prefab.id, path: report.prefab.path, name: report.prefab.path.split('/').pop()!, type: 'prefab' };
         } finally {
           this.loading.hide();
@@ -54,7 +57,7 @@ export class AssetPlacementService {
     const scene = this.editorService.scene;
     const gl = this.editorService.gl;
     if (!scene || !gl) return null;
-    this.loading.show(`Placing ${prefab.name}...`);
+    this.loading.show(tr('status.placing', { name: prefab.name }));
     try {
       const data = await this.imports.readPrefab(prefab);
       const { root } = await instantiatePrefab(gl, scene, data, { prefabUri: `asset://${prefab.id}`, parent: parent ?? null });

@@ -5,9 +5,9 @@
 @if (viewMode() === "game" && gameCameraMissing()) {
   <div class="no-camera">
     <i class="fa fa-video-slash"></i>
-    <strong>This scene has no camera</strong>
-    <span>The Game view shows what the scene's main camera sees.</span>
-    <button type="button" (click)="addCamera.emit()">Add Camera</button>
-    <small>It is placed where the editor camera is now.</small>
+    <strong>{{ tr('title.no_camera') }}</strong>
+    <span>{{ tr('info.game_view_description') }}</span>
+    <button type="button" (click)="addCamera.emit()">{{ tr('button.add_camera') }}</button>
+    <small>{{ tr('info.camera_placement_note') }}</small>
   </div>
 }

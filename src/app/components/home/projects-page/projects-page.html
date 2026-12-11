@@ -1,47 +1,47 @@
 <div class="page" (dragenter)="onDragEnter($event)" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
   @if (dropping()) {
-    <div class="drop-overlay"><i class="fa-solid fa-file-zipper"></i> Drop an exported project (.zip) to import it</div>
+    <div class="drop-overlay"><i class="fa-solid fa-file-zipper"></i> {{ tr('info.drop_overlay_message') }}</div>
   }
   <header class="toolbar">
     <h1>
-      {{ home.showArchived() ? 'All projects' : 'Projects' }}
+      {{ home.showArchived() ? tr('label.all_projects') : tr('label.projects') }}
       @if (home.projects().length) {<span class="count">{{ home.showArchived() ? home.projects().length : home.activeCount() }}</span>}
     </h1>
     <span class="spacer"></span>
     @if (home.projects().length) {
       <label class="search">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="search" placeholder="Search projects" [ngModel]="home.query()" (ngModelChange)="home.query.set($event)" (keydown.escape)="home.query.set('')" aria-label="Search projects" />
+        <input type="search" [placeholder]="tr('placeholder.search_projects')" [ngModel]="home.query()" (ngModelChange)="home.query.set($event)" (keydown.escape)="home.query.set('')" [attr.aria-label]="tr('label.search_projects')" />
       </label>
       <label class="sort">
-        <span>Sort</span>
-        <select [ngModel]="home.sort()" (ngModelChange)="home.setSort($event)" aria-label="Sort projects">
+        <span>{{ tr('label.sort') }}</span>
+        <select [ngModel]="home.sort()" (ngModelChange)="home.setSort($event)" [attr.aria-label]="tr('label.sort_projects')">
           @for (s of sorts; track s.id) {
             <option [value]="s.id">{{ s.label }}</option>
           }
         </select>
       </label>
       @if (home.archivedCount()) {
-        <button type="button" class="chip" [class.on]="home.showArchived()" (click)="home.showArchived.set(!home.showArchived())" [title]="home.showArchived() ? 'Hide archived projects' : 'Show archived projects'">
-          <i class="fa-solid fa-box-archive"></i> Archived <span>{{ home.archivedCount() }}</span>
+        <button type="button" class="chip" [class.on]="home.showArchived()" (click)="home.showArchived.set(!home.showArchived())" [title]="home.showArchived() ? tr('title.hide_archived_projects') : tr('title.show_archived_projects')">
+          <i class="fa-solid fa-box-archive"></i> {{ tr('label.archived') }} <span>{{ home.archivedCount() }}</span>
         </button>
       }
-      <div class="segmented" role="group" aria-label="View">
-        <button type="button" [class.on]="home.view() === 'grid'" (click)="home.setView('grid')" title="Tiles"><i class="fa-solid fa-table-cells-large"></i></button>
-        <button type="button" [class.on]="home.view() === 'list'" (click)="home.setView('list')" title="List"><i class="fa-solid fa-list"></i></button>
+      <div class="segmented" role="group" [attr.aria-label]="tr('label.view')">
+        <button type="button" [class.on]="home.view() === 'grid'" (click)="home.setView('grid')" [title]="tr('title.view_tiles')"><i class="fa-solid fa-table-cells-large"></i></button>
+        <button type="button" [class.on]="home.view() === 'list'" (click)="home.setView('list')" [title]="tr('title.view_list')"><i class="fa-solid fa-list"></i></button>
       </div>
     }
-    <button type="button" class="btn secondary" (click)="importInput.click()" title="Import a project exported as .zip"><i class="fa-solid fa-file-import"></i> Import</button>
+    <button type="button" class="btn secondary" (click)="importInput.click()" [title]="tr('title.import_project')"><i class="fa-solid fa-file-import"></i> {{ tr('title.import') }}</button>
     <input #importInput type="file" accept=".zip,application/zip" hidden (change)="onImportPicked($event)" />
-    <button type="button" class="btn primary" (click)="newProject()"><i class="fa-solid fa-plus"></i> New project</button>
+    <button type="button" class="btn primary" (click)="newProject()"><i class="fa-solid fa-plus"></i> {{ tr('button.new_project') }}</button>
   </header>
 
   @if (home.loadError()) {
     <div class="state">
       <i class="fa-solid fa-plug-circle-xmark"></i>
-      <h2>Could not load your projects</h2>
+      <h2>{{ tr('error.load_failed') }}</h2>
       <p>{{ home.loadError() }}</p>
-      <button type="button" class="btn primary" (click)="home.load()"><i class="fa-solid fa-rotate"></i> Try again</button>
+      <button type="button" class="btn primary" (click)="home.load()"><i class="fa-solid fa-rotate"></i> {{ tr('button.try_again') }}</button>
     </div>
   } @else if (home.loading() && !home.projects().length) {
     <div class="grid">
@@ -52,22 +52,22 @@
   } @else if (!home.projects().length) {
     <div class="empty">
       <i class="fa-solid fa-cubes hero-icon"></i>
-      <h2>Create your first project</h2>
-      <p>Pick a starting point. You can change everything afterwards.</p>
+      <h2>{{ tr('title.create_first_project') }}</h2>
+      <p>{{ tr('info.pick_starting_point') }}</p>
       <div class="templates">
         @for (t of home.templates(); track t.id) {
           <button type="button" class="template" (click)="newProject(t.id)">
             <app-template-card [template]="t"></app-template-card>
           </button>
         } @empty {
-          <button type="button" class="btn primary" (click)="newProject()"><i class="fa-solid fa-plus"></i> New project</button>
+          <button type="button" class="btn primary" (click)="newProject()"><i class="fa-solid fa-plus"></i> {{ tr('button.new_project') }}</button>
         }
       </div>
     </div>
   } @else {
     @if (home.continueList().length && !home.query()) {
-      <section class="continue" aria-label="Continue where you left off">
-        <h2>Continue</h2>
+      <section class="continue" [attr.aria-label]="tr('aria_label.continue_where_you_left_off')">
+        <h2>{{ tr('header.continue') }}</h2>
         <div class="continue-row">
           @for (c of home.continueList(); track c.id) {
             <button type="button" class="continue-card" (click)="home.openScene(c, c.lastSceneId!)" [title]="'Open ' + c.lastSceneName + ' in the editor'">
@@ -87,11 +87,11 @@
       <div class="state small">
         <i class="fa-solid" [class.fa-magnifying-glass]="home.query()" [class.fa-box-archive]="!home.query()"></i>
         @if (home.query()) {
-          <p>No project matches “{{ home.query() }}”.</p>
-          <button type="button" class="btn secondary" (click)="home.query.set('')">Clear search</button>
+          <p>{{ tr('error.no_projects_matches', { query: home.query() }) }}</p>
+          <button type="button" class="btn secondary" (click)="home.query.set('')">{{ tr('button.clear_search') }}</button>
         } @else {
-          <p>All your projects are archived.</p>
-          <button type="button" class="btn secondary" (click)="home.showArchived.set(true)">Show archived</button>
+          <p>{{ tr('status.all_projects_archived') }}</p>
+          <button type="button" class="btn secondary" (click)="home.showArchived.set(true)">{{ tr('button.show_archived') }}</button>
         }
       </div>
     } @else if (home.view() === 'grid') {
@@ -110,9 +110,9 @@
             <div class="thumb-wrap">
               <app-project-thumb [project]="p"></app-project-thumb>
               @if (p.stats?.missingFiles) {
-                <span class="flag warn" title="The project lists files, but its folder is gone from the server"><i class="fa-solid fa-triangle-exclamation"></i> Files missing</span>
+                <span class="flag warn" [title]="tr('title.files_missing_server')"><i class="fa-solid fa-triangle-exclamation"></i> {{ tr('label.files_missing') }}</span>
               } @else if (isArchived(p)) {
-                <span class="flag"><i class="fa-solid fa-box-archive"></i> Archived</span>
+                <span class="flag"><i class="fa-solid fa-box-archive"></i> {{ tr('label.archived') }}</span>
               }
             </div>
             <div class="meta">
@@ -143,27 +143,27 @@
               </small>
             </div>
             <div class="actions">
-              <button type="button" class="open" title="Open in the editor" (click)="$event.stopPropagation(); home.openInEditor(p)"><i class="fa-solid fa-play"></i> Open</button>
-              <button type="button" class="more" title="More" (click)="openMenu(p, $event)"><i class="fa-solid fa-ellipsis"></i></button>
+              <button type="button" class="open" [title]="tr('title.open_in_editor_card')" (click)="$event.stopPropagation(); home.openInEditor(p)"><i class="fa-solid fa-play"></i> {{ tr('label.open_card') }}</button>
+              <button type="button" class="more" [title]="tr('button.more')" (click)="openMenu(p, $event)"><i class="fa-solid fa-ellipsis"></i></button>
             </div>
           </div>
         }
         <button type="button" class="card new" (click)="newProject()">
           <i class="fa-solid fa-plus"></i>
-          <span>New project</span>
+          <span>{{ tr('button.new_project') }}</span>
         </button>
       </div>
     } @else {
       <table class="list">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Description</th>
-            <th>Scenes</th>
-            <th>Size</th>
-            <th>Last opened</th>
-            <th>Modified</th>
-            <th>Created</th>
+            <th>{{ tr('table_header.name') }}</th>
+            <th>{{ tr('table_header.description') }}</th>
+            <th>{{ tr('table_header.scenes') }}</th>
+            <th>{{ tr('table_header.size') }}</th>
+            <th>{{ tr('table_header.last_opened') }}</th>
+            <th>{{ tr('table_header.modified') }}</th>
+            <th>{{ tr('table_header.created') }}</th>
             <th></th>
           </tr>
         </thead>
@@ -189,9 +189,9 @@
                   <strong>{{ p.name }}</strong>
                 }
                 @if (p.stats?.missingFiles) {
-                  <i class="fa-solid fa-triangle-exclamation warn-icon" title="Files missing on the server"></i>
+                  <i class="fa-solid fa-triangle-exclamation warn-icon" [title]="tr('warn.files_missing_server')"></i>
                 } @else if (isArchived(p)) {
-                  <span class="mini-flag">Archived</span>
+                  <span class="mini-flag">{{ tr('label.archived') }}</span>
                 }
               </div></td>
               <td class="desc">{{ p.description }}</td>
@@ -201,8 +201,8 @@
               <td>{{ relativeTime(p.updatedAt) }}</td>
               <td>{{ relativeTime(p.createdAt) }}</td>
               <td class="row-actions">
-                <button type="button" title="Open in the editor" (click)="$event.stopPropagation(); home.openInEditor(p)"><i class="fa-solid fa-play"></i></button>
-                <button type="button" title="More" (click)="openMenu(p, $event)"><i class="fa-solid fa-ellipsis"></i></button>
+                <button type="button" [title]="tr('title.open_in_editor_card')" (click)="$event.stopPropagation(); home.openInEditor(p)"><i class="fa-solid fa-play"></i></button>
+                <button type="button" [title]="tr('button.more')" (click)="openMenu(p, $event)"><i class="fa-solid fa-ellipsis"></i></button>
               </td>
             </tr>
           }

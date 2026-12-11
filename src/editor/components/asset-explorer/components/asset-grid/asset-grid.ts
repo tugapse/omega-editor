@@ -23,6 +23,9 @@ import {
 } from '../../asset-paths';
 import { ViewMode } from '../../assets-explorer.service';
 import { folderAcceptsDrag, hasDraggedEntries } from '../../asset-drag';
+import { scoped } from '../../../../../i18n/i18n';
+
+const tr = scoped('editor.asset_explorer.asset_grid');
 
 export interface EntryClick {
   entry: AssetEntry;
@@ -43,6 +46,8 @@ export interface EntryClick {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssetGridComponent implements AfterViewChecked {
+  protected readonly tr = tr;
+
   entries = input.required<AssetEntry[]>();
   mode = input<ViewMode>('grid');
   selection = input<ReadonlySet<string>>(new Set());

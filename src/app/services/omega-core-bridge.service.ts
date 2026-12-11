@@ -1,5 +1,8 @@
 import { Injectable } from "@angular/core";
 import { appUrl } from "../app-url";
+import { scoped } from '../../i18n/i18n';
+
+const tr = scoped('app.services.omega_core_bridge');
 
 export interface OmegaEngineExports {
   OmegaCore?: {
@@ -105,6 +108,6 @@ export class OmegaCoreBridgeService {
     if (exports.OmegaCore?.EngineMath) {
       return exports.OmegaCore.EngineMath.CalculateTransform(x, y, scale);
     }
-    throw new Error("EngineMath exports not available.");
+    throw new Error(tr('error.engine_math_not_available'));
   }
 }

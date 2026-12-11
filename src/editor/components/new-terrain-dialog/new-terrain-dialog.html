@@ -1,28 +1,28 @@
 @if (open()) {
   @let o = options();
   <div class="backdrop" (mousedown)="cancel()">
-    <div class="window" role="dialog" aria-label="New terrain" (mousedown)="$event.stopPropagation()">
-      <h3>New terrain</h3>
+    <div class="window" role="dialog" [attr.aria-label]="tr('title.new_terrain')" (mousedown)="$event.stopPropagation()">
+      <h3>{{ tr('title.new_terrain') }}</h3>
       <div class="body">
-        <label class="row">Chunk size
+        <label class="row">{{ tr('label.chunk_size') }}
           <select [value]="o.chunkSize" (change)="set('chunkSize', $event)">
-            @for (s of chunkSizes; track s) { <option [value]="s" [selected]="s === o.chunkSize">{{ s }} m</option> }
+            @for (s of chunkSizes; track s) { <option [value]="s" [selected]="s === o.chunkSize">{{ tr('label.chunk_size_option', { s: s }) }}</option> }
           </select>
         </label>
-        <label class="row">Detail
+        <label class="row">{{ tr('label.detail') }}
           <select [value]="o.resolution" (change)="set('resolution', $event)">
             @for (r of resolutions; track r) { <option [value]="r" [selected]="r === o.resolution">{{ r }} × {{ r }}</option> }
           </select>
         </label>
-        <div class="row">Chunks
+        <div class="row">{{ tr('label.chunks') }}
           <span class="wh">
-            <input type="number" min="1" [max]="maxSide" [value]="o.chunksX" (change)="set('chunksX', $event)" aria-label="Chunks across (width)">
+            <input type="number" min="1" [max]="maxSide" [value]="o.chunksX" (change)="set('chunksX', $event)" [attr.aria-label]="tr('label.chunks_across')">
             ×
-            <input type="number" min="1" [max]="maxSide" [value]="o.chunksZ" (change)="set('chunksZ', $event)" aria-label="Chunks deep (height)">
+            <input type="number" min="1" [max]="maxSide" [value]="o.chunksZ" (change)="set('chunksZ', $event)" [attr.aria-label]="tr('label.chunks_deep')">
           </span>
         </div>
 
-        <div class="picker" [style.grid-template-columns]="'repeat(' + maxSide / 2 + ', 1fr)'" title="Click to pick width × height">
+        <div class="picker" [style.grid-template-columns]="'repeat(' + maxSide / 2 + ', 1fr)'" [title]="tr('title.pick_width_height')">
           @for (z of range(maxSide / 2); track z) {
             @for (x of range(maxSide / 2); track x) {
               <button type="button" [class.on]="x <= o.chunksX && z <= o.chunksZ" (click)="pick(x, z)" [attr.aria-label]="x + ' × ' + z"></button>
@@ -31,15 +31,14 @@
         </div>
 
         <p class="summary">
-          {{ formatMetres(width()) }} × {{ formatMetres(depth()) }} · {{ count() }} chunk{{ count() === 1 ? '' : 's' }} ·
-          a vertex every {{ spacing() < 1 ? spacing().toFixed(2) : spacing() }} m
+          {{ tr('status.terrain_summary', { value1: formatMetres(width()), value2: formatMetres(depth()), count: count(), value3: count() === 1 ? '' : 's', value4: spacing() < 1 ? spacing().toFixed(2) : spacing() }) }}
         </p>
-        @if (heavy()) { <p class="warn">That is a lot of ground: it may be slow to edit and save.</p> }
-        <p class="hint">Up to {{ maxSide }} a side and {{ maxChunks }} in all. Chunks can be added or removed later in the inspector.</p>
+        @if (heavy()) { <p class="warn">{{ tr('warn.heavy_ground') }}</p> }
+        <p class="hint">{{ tr('info.terrain_limits', { maxSide: maxSide, maxChunks: maxChunks }) }}</p>
       </div>
       <div class="footer">
-        <button type="button" (click)="cancel()">Cancel</button>
-        <button type="button" class="primary" (click)="create()">Create</button>
+        <button type="button" (click)="cancel()">{{ tr('button.cancel') }}</button>
+        <button type="button" class="primary" (click)="create()">{{ tr('button.create') }}</button>
       </div>
     </div>
   </div>

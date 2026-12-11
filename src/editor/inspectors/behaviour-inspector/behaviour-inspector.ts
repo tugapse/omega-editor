@@ -21,6 +21,9 @@ import {
   ObjectInspector,
 } from '../object-inspector/object-inspector';
 import { ShaderInspector } from '../shader-inspector/shader-inspector';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.behaviour_inspector');
 
 @Component({
   selector: 'editor-behaviour-inspector',
@@ -39,6 +42,8 @@ import { ShaderInspector } from '../shader-inspector/shader-inspector';
   styleUrl: './behaviour-inspector.scss',
 })
 export class BehaviourInspector extends ObjectInspector {
+  protected readonly tr = tr;
+
   _renderProperties: ITargetProperty[] = [];
   _renderEnable: ITargetProperty[] = [];
 
@@ -160,10 +165,10 @@ export class BehaviourInspector extends ObjectInspector {
   onRemoveBehaviourRequested() {
     this.confirmationService
       .confirm({
-        title: 'Remove Behaviour',
-        message: `Are you sure you want to remove the ${this.behaviour.className} behaviour?`,
-        confirmText: 'Remove',
-        cancelText: 'Cancel',
+        title: tr('title.remove_behaviour'),
+        message: tr('question.confirm_remove_behaviour', { className: this.behaviour.className }),
+        confirmText: tr('button.remove'),
+        cancelText: tr('button.cancel'),
       })
       .subscribe((confirmed) => {
         if (confirmed) {

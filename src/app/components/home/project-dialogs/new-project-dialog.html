@@ -1,33 +1,33 @@
 <div class="backdrop" (mousedown)="close()">
   <form class="dialog wide" role="dialog" aria-labelledby="np-title" (mousedown)="$event.stopPropagation()" (ngSubmit)="submit()" (keydown.escape)="close()">
     <header>
-      <h3 id="np-title"><i class="fa-solid fa-plus"></i> New project</h3>
-      <button type="button" class="icon" title="Close (Esc)" (click)="close()"><i class="fa-solid fa-xmark"></i></button>
+      <h3 id="np-title"><i class="fa-solid fa-plus"></i> {{ tr('title.new_project') }}</h3>
+      <button type="button" class="icon" [title]="tr('title.close_esc')" (click)="close()"><i class="fa-solid fa-xmark"></i></button>
     </header>
 
     <div class="body">
       <label class="field">
-        <span>Name</span>
-        <input #nameInput name="name" [ngModel]="name()" (ngModelChange)="name.set($event)" (blur)="touched.set(true)" maxlength="100" placeholder="My game" autocomplete="off" />
+        <span>{{ tr('label.name') }}</span>
+        <input #nameInput name="name" [ngModel]="name()" (ngModelChange)="name.set($event)" (blur)="touched.set(true)" maxlength="100" [placeholder]="tr('placeholder.name')" autocomplete="off" />
         @if (touched() && nameError()) {
           <small class="error">{{ nameError() }}</small>
         }
       </label>
 
       <label class="field">
-        <span>Description <em>(optional)</em></span>
-        <textarea name="description" rows="2" maxlength="500" [ngModel]="description()" (ngModelChange)="description.set($event)" placeholder="What is it about?"></textarea>
+        <span>{{ tr('label.description') }} <em>{{ tr('label.description_optional') }}</em></span>
+        <textarea name="description" rows="2" maxlength="500" [ngModel]="description()" (ngModelChange)="description.set($event)" [placeholder]="tr('placeholder.description')"></textarea>
       </label>
 
       <div class="field">
-        <span>Start from</span>
+        <span>{{ tr('label.start_from') }}</span>
         <div class="templates">
           @for (t of home.templates(); track t.id) {
             <button type="button" class="template" [class.selected]="template() === t.id" (click)="template.set(t.id)" (dblclick)="template.set(t.id); submit()">
               <app-template-card [template]="t"></app-template-card>
             </button>
           } @empty {
-            <small class="muted">An empty project.</small>
+            <small class="muted">{{ tr('status.empty_project') }}</small>
           }
         </div>
       </div>
@@ -40,12 +40,12 @@
     <footer>
       <label class="check">
         <input type="checkbox" name="openEditor" [ngModel]="openEditor()" (ngModelChange)="openEditor.set($event)" />
-        Open in the editor
+        {{ tr('label.open_in_editor') }}
       </label>
       <span class="spacer"></span>
-      <button type="button" class="btn secondary" (click)="close()">Cancel</button>
+      <button type="button" class="btn secondary" (click)="close()">{{ tr('button.cancel') }}</button>
       <button type="submit" class="btn primary" [disabled]="busy() || (touched() && !!nameError())">
-        {{ busy() ? 'Creating…' : 'Create project' }}
+        {{ busy() ? tr('status.creating') : tr('button.create_project') }}
       </button>
     </footer>
   </form>

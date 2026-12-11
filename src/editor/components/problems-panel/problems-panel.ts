@@ -1,6 +1,9 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { EngineLogger } from "src/engine/logger";
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.problems_panel');
 
 interface LogEntry {
   level: string;
@@ -17,6 +20,8 @@ interface LogEntry {
   styleUrls: ["./problems-panel.scss"],
 })
 export class OmegaLoggerPanelComponent implements OnInit, OnDestroy {
+  protected readonly tr = tr;
+
   public logs: LogEntry[] = [];
   public selectedLevel: string = "all";
   public expandedIndices = new Set<number>();

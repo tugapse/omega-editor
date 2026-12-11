@@ -1,21 +1,21 @@
-<div class="view-tabs" role="tablist" aria-label="Viewport">
-  <button type="button" role="tab" [class.on]="viewMode() === 'scene'" [attr.aria-selected]="viewMode() === 'scene'" (click)="setViewMode('scene')" title="The editor view, with its tools"><i class="fa fa-border-all"></i> Scene</button>
-  <button type="button" role="tab" [class.on]="viewMode() === 'game'" [attr.aria-selected]="viewMode() === 'game'" (click)="setViewMode('game')" title="What the scene's main camera sees"><i class="fa fa-gamepad"></i> Game</button>
+<div class="view-tabs" role="tablist" [attr.aria-label]="tr('label.viewport')">
+  <button type="button" role="tab" [class.on]="viewMode() === 'scene'" [attr.aria-selected]="viewMode() === 'scene'" (click)="setViewMode('scene')" [title]="tr('title.scene_view')"><i class="fa fa-border-all"></i> {{ tr('label.scene') }}</button>
+  <button type="button" role="tab" [class.on]="viewMode() === 'game'" [attr.aria-selected]="viewMode() === 'game'" (click)="setViewMode('game')" [title]="tr('title.game_view')"><i class="fa fa-gamepad"></i> {{ tr('label.game') }}</button>
 </div>
 
 @if (viewMode() === "scene") {
-  <app-icon class="icon" iconName="fa-arrows-alt" [iconSize]="14" (click)="setGizmoMode(GizmoMode.Translate)" [isButton]="true" [isSelected]="gizmoMode() === GizmoMode.Translate" title="Move (1)"></app-icon>
-  <app-icon class="icon" iconName="fa-sync-alt" [iconSize]="14" (click)="setGizmoMode(GizmoMode.Rotate)" [isButton]="true" [isSelected]="gizmoMode() === GizmoMode.Rotate" title="Rotate (2)"></app-icon>
-  <app-icon class="icon" iconName="fa-expand-arrows-alt" [iconSize]="14" (click)="setGizmoMode(GizmoMode.Scale)" [isButton]="true" [isSelected]="gizmoMode() === GizmoMode.Scale" title="Scale (3)"></app-icon>
-  <button type="button" class="space" (click)="toggleTransformSpace()" title="Toggle transform space (4)">{{ transformSpace() }}</button>
+  <app-icon class="icon" iconName="fa-arrows-alt" [iconSize]="14" (click)="setGizmoMode(GizmoMode.Translate)" [isButton]="true" [isSelected]="gizmoMode() === GizmoMode.Translate" [title]="tr('title.gizmo_translate')"></app-icon>
+  <app-icon class="icon" iconName="fa-sync-alt" [iconSize]="14" (click)="setGizmoMode(GizmoMode.Rotate)" [isButton]="true" [isSelected]="gizmoMode() === GizmoMode.Rotate" [title]="tr('title.gizmo_rotate')"></app-icon>
+  <app-icon class="icon" iconName="fa-expand-arrows-alt" [iconSize]="14" (click)="setGizmoMode(GizmoMode.Scale)" [isButton]="true" [isSelected]="gizmoMode() === GizmoMode.Scale" [title]="tr('title.gizmo_scale')"></app-icon>
+  <button type="button" class="space" (click)="toggleTransformSpace()" [title]="tr('title.transform_space')">{{ transformSpace() }}</button>
 } @else {
-  <label class="aspect" title="The game screen's shape">
+  <label class="aspect" [title]="tr('title.aspect_shape')">
     <i class="fa fa-tv"></i>
-    <select (change)="setAspect($any($event.target).value)" aria-label="Game screen shape">
+    <select (change)="setAspect($any($event.target).value)" [attr.aria-label]="tr('label.aspect_shape')">
       @for (a of aspects; track a.id) {
         <option [value]="a.id" [selected]="a.id === aspect()">{{ a.label }}</option>
       }
     </select>
   </label>
-  <app-icon class="icon" iconName="fa-chart-line" [iconSize]="14" (click)="toggleStats()" [isButton]="true" [isSelected]="statsVisible" [title]="statsVisible ? 'Hide the stats' : 'Show the stats (FPS, frame time)'"></app-icon>
+  <app-icon class="icon" iconName="fa-chart-line" [iconSize]="14" (click)="toggleStats()" [isButton]="true" [isSelected]="statsVisible" [title]="statsVisible ? tr('title.stats_toggle') : tr('title.show_stats')"></app-icon>
 }

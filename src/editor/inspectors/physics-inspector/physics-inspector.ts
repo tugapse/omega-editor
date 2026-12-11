@@ -4,6 +4,9 @@ import { EditorService } from '@editor/services/editor.service';
 import { ColliderBehaviour, ColliderShape, MeshData, MeshRendererBehaviour, RigidBodyBehaviour, RigidBodyType } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.physics_inspector');
 
 /** The shapes the inspector edits (meshes and heightfields come from code, such as terrains). */
 type EditableShape = 'box' | 'sphere' | 'capsule' | 'cylinder';
@@ -22,22 +25,24 @@ type EditableShape = 'box' | 'sphere' | 'capsule' | 'cylinder';
   styleUrl: './physics-inspector.scss',
 })
 export class PhysicsInspector {
+  protected readonly tr = tr;
+
   @Input() behaviour!: ColliderBehaviour | RigidBodyBehaviour;
 
   readonly shapes: { id: EditableShape; label: string }[] = [
-    { id: 'box', label: 'Box' }, { id: 'sphere', label: 'Sphere' }, { id: 'capsule', label: 'Capsule' }, { id: 'cylinder', label: 'Cylinder' },
+    { id: 'box', label: 'Box' }, { id: 'sphere', label: tr('label.shape_sphere') }, { id: 'capsule', label: tr('label.shape_capsule') }, { id: 'cylinder', label: tr('label.shape_cylinder') },
   ];
   readonly bodyTypes: { id: RigidBodyType; label: string; hint: string }[] = [
-    { id: RigidBodyType.Dynamic, label: 'Dynamic', hint: 'Falls, collides and gets pushed.' },
-    { id: RigidBodyType.Kinematic, label: 'Kinematic', hint: 'Moved by its transform (code); pushes without being pushed.' },
-    { id: RigidBodyType.Fixed, label: 'Fixed', hint: 'Never moves (floors, walls).' },
+    { id: RigidBodyType.Dynamic, label: tr('label.body_dynamic'), hint: tr('info.body_dynamic_hint') },
+    { id: RigidBodyType.Kinematic, label: tr('label.body_kinematic'), hint: tr('info.body_kinematic_hint') },
+    { id: RigidBodyType.Fixed, label: tr('label.body_fixed'), hint: tr('info.body_fixed_hint') },
   ];
 
   constructor(private editorService: EditorService, private confirmation: ConfirmationService) {}
 
   get collider(): ColliderBehaviour | null { return this.behaviour instanceof ColliderBehaviour ? this.behaviour : null; }
   get body(): RigidBodyBehaviour | null { return this.behaviour instanceof RigidBodyBehaviour ? this.behaviour : null; }
-  get title(): string { return this.collider ? 'Collider' : 'Rigid body'; }
+  get title(): string { return this.collider ? tr('title.collider') : tr('title.rigid_body'); }
 
   // ---- Collider ----
 
@@ -183,9 +188,9 @@ export class PhysicsInspector {
 
   remove(): void {
     this.confirmation.confirm({
-      title: 'Remove',
-      message: `Remove the ${this.title.toLowerCase()} from this entity?`,
-      confirmText: 'Remove', cancelText: 'Cancel',
+      title: tr('button.remove'),
+      message: tr('question.remove_entity', { toLowerCase: this.title.toLowerCase() }),
+      confirmText: tr('button.remove'), cancelText: tr('button.cancel'),
     }).subscribe((ok) => {
       if (!ok) return;
       this.behaviour.parent?.removeBehaviour(this.behaviour);

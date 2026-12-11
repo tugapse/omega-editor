@@ -1,0 +1,208 @@
+{
+ "file": "editor/components/engine-quality-window/engine-quality-window.ts",
+ "namespace": "editor.engine_quality_window",
+ "sha": "3829468ca4fb18c4ad5b666f2e62a59904610d4226a868aa3e6d5f3f3c91140f",
+ "strings": [
+  {
+   "key": "group.engine_quality_window_title",
+   "text": "Engine Quality",
+   "source": "'Engine Quality'"
+  },
+  {
+   "key": "group.shadow_filter_hard",
+   "text": "Hard (1 tap)",
+   "source": "'Hard (1 tap)'"
+  },
+  {
+   "key": "group.shadow_filter_soft",
+   "text": "Soft (4 taps)",
+   "source": "'Soft (4 taps)'"
+  },
+  {
+   "key": "group.shadow_filter_softer",
+   "text": "Softer (16 taps)",
+   "source": "'Softer (16 taps)'"
+  },
+  {
+   "key": "group.resolution",
+   "text": "Resolution",
+   "source": "'Resolution'"
+  },
+  {
+   "key": "group.resolution_hint",
+   "text": "The scene is drawn at this share of the canvas, then stretched. 75% draws about half the pixels.",
+   "source": "'The scene is drawn at this share of the canvas, then stretched. 75% draws about half the pixels.'"
+  },
+  {
+   "key": "group.render_scale_unit",
+   "text": "% of scene",
+   "source": "'% of scene'"
+  },
+  {
+   "key": "group.dynamic_resolution",
+   "text": "Dynamic resolution",
+   "source": "'Dynamic resolution'"
+  },
+  {
+   "key": "group.dynamic_resolution_hint",
+   "text": "Lowers the resolution, down to half, while frames are slower than the target, and raises it back when they recover.",
+   "source": "'Lowers the resolution, down to half, while frames are slower than the target, and raises it back when they recover.'"
+  },
+  {
+   "key": "group.target_fps",
+   "text": "Target FPS",
+   "source": "'Target FPS'"
+  },
+  {
+   "key": "group.target_fps_hint",
+   "text": "The frame rate dynamic resolution aims for.",
+   "source": "'The frame rate dynamic resolution aims for.'"
+  },
+  {
+   "key": "group.shadows",
+   "text": "Shadows",
+   "source": "'Shadows'"
+  },
+  {
+   "key": "group.shadows_hint",
+   "text": "Every light's shadows. Off saves drawing the scene once more per shadow view.",
+   "source": "'Every light\\'s shadows. Off saves drawing the scene once more per shadow view.'"
+  },
+  {
+   "key": "group.distance",
+   "text": "Distance",
+   "source": "'Distance'"
+  },
+  {
+   "key": "group.distance_hint",
+   "text": "How far from the camera the sun's shadow reaches. Shorter is sharper and draws fewer casters.",
+   "source": "'How far from the camera the sun\\'s shadow reaches. Shorter is sharper and draws fewer casters.'"
+  },
+  {
+   "key": "group.shadow_map",
+   "text": "Shadow map",
+   "source": "'Shadow map'"
+  },
+  {
+   "key": "group.shadow_map_cost",
+   "text": "GPU, memory",
+   "source": "'GPU, memory'"
+  },
+  {
+   "key": "group.shadow_map_hint",
+   "text": "Size of the shadow atlas: sharper shadows, more memory (4096² is 64 MB).",
+   "source": "'Size of the shadow atlas: sharper shadows, more memory (4096² is 64 MB).'"
+  },
+  {
+   "key": "group.filter",
+   "text": "Filter",
+   "source": "'Filter'"
+  },
+  {
+   "key": "group.filter_hint",
+   "text": "Taps per pixel softening the shadows' edges.",
+   "source": "'Taps per pixel softening the shadows\\' edges.'"
+  },
+  {
+   "key": "group.spot_shadows",
+   "text": "Spot shadows",
+   "source": "'Spot shadows'"
+  },
+  {
+   "key": "group.spot_shadows_hint",
+   "text": "Spot lights with a shadow each frame, nearest first. Each draws the scene once more.",
+   "source": "'Spot lights with a shadow each frame, nearest first. Each draws the scene once more.'"
+  },
+  {
+   "key": "group.point_shadows",
+   "text": "Point shadows",
+   "source": "'Point shadows'"
+  },
+  {
+   "key": "group.point_shadows_hint",
+   "text": "Point lights with a shadow each frame. Each draws the scene six more times.",
+   "source": "'Point lights with a shadow each frame. Each draws the scene six more times.'"
+  },
+  {
+   "key": "group.terrain",
+   "text": "Terrain",
+   "source": "'Terrain'"
+  },
+  {
+   "key": "group.detail_distance",
+   "text": "Detail distance",
+   "source": "'Detail distance'"
+  },
+  {
+   "key": "group.detail_distance_hint",
+   "text": "Up to here terrains are drawn in full; further away without normal maps, triplanar sides and fine noise, which hardly show and cost the most.",
+   "source": "'Up to here terrains are drawn in full; further away without normal maps, triplanar sides and fine noise, which hardly show and cost the most.'"
+  },
+  {
+   "key": "group.level_of_detail",
+   "text": "Level of detail",
+   "source": "'Level of detail'"
+  },
+  {
+   "key": "group.level_of_detail_hint",
+   "text": "Stretches the distances at which terrain meshes get coarser. Higher keeps fine meshes further out.",
+   "source": "'Stretches the distances at which terrain meshes get coarser. Higher keeps fine meshes further out.'"
+  },
+  {
+   "key": "group.triplanar",
+   "text": "Triplanar",
+   "source": "'Triplanar'"
+  },
+  {
+   "key": "group.triplanar_hint",
+   "text": "Textures steep slopes from the side so they do not stretch. Three texture reads instead of one.",
+   "source": "'Textures steep slopes from the side so they do not stretch. Three texture reads instead of one.'"
+  },
+  {
+   "key": "group.vegetation",
+   "text": "Vegetation",
+   "source": "'Vegetation'"
+  },
+  {
+   "key": "group.grass_distance",
+   "text": "Grass distance",
+   "source": "'Grass distance'"
+  },
+  {
+   "key": "group.grass_distance_hint",
+   "text": "Metres from the camera with grass; it thins out towards the edge.",
+   "source": "'Metres from the camera with grass; it thins out towards the edge.'"
+  },
+  {
+   "key": "group.grass_density",
+   "text": "Grass density",
+   "source": "'Grass density'"
+  },
+  {
+   "key": "group.grass_density_hint",
+   "text": "Tufts a square metre where grass covers the ground fully.",
+   "source": "'Tufts a square metre where grass covers the ground fully.'"
+  },
+  {
+   "key": "group.tree_density",
+   "text": "Tree density",
+   "source": "'Tree density'"
+  },
+  {
+   "key": "group.tree_density_hint",
+   "text": "How wooded the terrain is (0 none, 1 the most). Part of the world's design: presets leave it alone.",
+   "source": "'How wooded the terrain is (0 none, 1 the most). Part of the world\\'s design: presets leave it alone.'"
+  },
+  {
+   "key": "group.tree_shadows",
+   "text": "Tree shadows",
+   "source": "'Tree shadows'"
+  },
+  {
+   "key": "group.tree_shadows_hint",
+   "text": "Trees cast shadows. Off saves drawing every tree into the shadow map.",
+   "source": "'Trees cast shadows. Off saves drawing every tree into the shadow map.'"
+  }
+ ],
+ "injected": true
+}

@@ -9,6 +9,9 @@ import { Color, ColorMaterial, NumberRange, ResourceHandle, Resources, Texture }
 import { TextureSlot } from '../texture-slot/texture-slot';
 import { MISSING_TEXTURE_URI, TextureChoice } from '@editor/scene/texture-refs';
 import { TextureInspector } from '../texture-inspector/texture-inspector';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.material_inspector');
 
 @Component({
   selector: 'editor-material-inspector',
@@ -24,6 +27,8 @@ import { TextureInspector } from '../texture-inspector/texture-inspector';
   styleUrl: './material-inspector.scss',
 })
 export class MaterialInspector extends ObjectInspector {
+  protected readonly tr = tr;
+
   @Input() set material(value: ColorMaterial) {
     this._selectedObject = {
       key: value.className,

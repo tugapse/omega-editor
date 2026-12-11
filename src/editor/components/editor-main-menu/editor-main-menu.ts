@@ -9,6 +9,9 @@ import { EditorSettingsService } from '@editor/services/editor.settings';
 import { CodeWorkspaceComponent } from '../../../code-editor/editor/code-editor.component';
 import { EditorStateService } from '@editor/services/editor-state.service';
 import { EditorService } from '@editor/services/editor.service';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.editor_main_menu');
 
 /** Menu items that change the workspace layout (saved, and the canvas resized). */
 const PANEL_ITEMS = ['leftSidebar', 'rightSidebar', 'footer', 'inspectorFloating'];
@@ -39,32 +42,32 @@ export class EditorMainMenu {
   createMenuItems() {
     this.displayItems.push({
       id: 'edit',
-      label: 'Edit',
-      items: [{ id: 'settings', label: 'Settings…' }],
+      label: tr('menu.edit'),
+      items: [{ id: 'settings', label: tr('menu.settings') }],
     });
     this.displayItems.push({
       id: 'view',
-      label: 'View',
+      label: tr('menu.view'),
       items: [
         {
           id: 'windows',
-          label: 'Windows',
+          label: tr('menu.windows'),
           items: [
-            { id: 'mixer', label: 'Sound Mixer' },
-            { id: 'assetExplorer', label: 'Asset Explorer' },
-            { id: 'codeEditor', label: 'Code Editor' },
-            { id: 'engineStats', label: 'Engine Stats' },
-            { id: 'engineQuality', label: 'Engine Quality' },
+            { id: 'mixer', label: tr('menu.sound_mixer') },
+            { id: 'assetExplorer', label: tr('menu.asset_explorer') },
+            { id: 'codeEditor', label: tr('menu.code_editor') },
+            { id: 'engineStats', label: tr('menu.engine_stats') },
+            { id: 'engineQuality', label: tr('menu.engine_quality') },
           ],
         },
         {
           id: 'panels',
-          label: 'Panels',
+          label: tr('menu.panels'),
           items: [
-            { id: 'leftSidebar', label: 'Left Sidebar' },
-            { id: 'rightSidebar', label: 'Right Sidebar' },
-            { id: 'footer', label: 'Footer' },
-            { id: 'inspectorFloating', label: 'Inspector as Window' },
+            { id: 'leftSidebar', label: tr('menu.left_sidebar') },
+            { id: 'rightSidebar', label: tr('menu.right_sidebar') },
+            { id: 'footer', label: tr('menu.footer') },
+            { id: 'inspectorFloating', label: tr('menu.inspector_as_window') },
           ],
         },
       ],
@@ -98,7 +101,7 @@ export class EditorMainMenu {
       case 'mixer':
         this.windowService.open({
           component: SoundMixerComponent,
-          title: 'Sounds Mixer',
+          title: tr('window.sounds_mixer'),
           iconName: 'fa-sound',
           footer: '',
         });
@@ -115,7 +118,7 @@ export class EditorMainMenu {
       case 'settings':
         this.windowService.openOnce({
           component: SettingsWindow,
-          title: 'Settings',
+          title: tr('window.settings'),
           iconName: 'fa-gear',
           footer: '',
         });

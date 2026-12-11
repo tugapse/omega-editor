@@ -44,6 +44,9 @@ import { TransformInspector } from '../transform-inspector/transform-inspector';
 import { TextInputInspector } from '@editor/components/inspector-components/text-input-inspector/text-input-inspector';
 import { TerrainInspector } from '../terrain-inspector/terrain-inspector';
 import { PhysicsInspector } from '../physics-inspector/physics-inspector';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.entity_inspector');
 
 /** Behaviours that belong to a terrain and are handled by its inspector. */
 const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, TerrainPebblesBehaviour, TerrainOutcropsBehaviour, TerrainErosionBehaviour];
@@ -71,8 +74,10 @@ const TERRAIN_PART_NAMES = new Set(['TerrainVegetationBehaviour', 'TerrainGrassB
   styleUrl: './entity-inspector.scss',
 })
 export class EntityInspector extends ObjectInspector {
+  protected readonly tr = tr;
+
   onDefaultChange() {
-    throw new Error('Method not implemented.');
+    throw new Error(tr('error.method_not_implemented'));
   }
   @Input() excludeProperties = [
     'name',
@@ -175,7 +180,7 @@ export class EntityInspector extends ObjectInspector {
     try {
       await action();
     } catch (err) {
-      this.explorer.notify(`Prefab: ${(err as Error)?.message ?? err}`, 'error');
+      this.explorer.notify(tr('error.prefab_operation_failed', { value1: (err as Error)?.message ?? err }), 'error');
     } finally {
       this.prefabBusy = false;
       this.countedFor = null;

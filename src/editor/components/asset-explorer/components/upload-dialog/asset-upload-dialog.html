@@ -1,10 +1,10 @@
 <div class="backdrop" (mousedown)="$event.target === $event.currentTarget && cancel()">
   <div class="dialog" role="dialog" aria-labelledby="upload-title" (keydown.escape)="cancel()">
     <header>
-      <h3 id="upload-title">Upload files</h3>
+      <h3 id="upload-title">{{ tr('title.upload_files') }}</h3>
       <span class="dest">
         <i class="fa-solid fa-folder"></i>
-        {{ folderLabel() || 'Project' }}{{ folder() ? '' : (sortByType() ? ' · sorted by type' : '') }}
+        {{ folderLabel() || tr('label.project_default') }}{{ folder() ? '' : (sortByType() ? (' ' + tr('label.sorted_by_type')) : '') }}
       </span>
     </header>
 
@@ -12,30 +12,30 @@
       <omega-dropzone (filesDropped)="add($event)">
         <div class="drop">
           <i class="fa-solid fa-cloud-arrow-up"></i>
-          <p>Drop files here or <span class="link">choose files</span></p>
+          <p>{{ tr('prompt.drop_files_here') }} <span class="link">{{ tr('prompt.choose_files') }}</span></p>
         </div>
       </omega-dropzone>
 
       @if (atRoot()) {
         <label class="option">
           <input type="checkbox" [checked]="sortByType()" (change)="sortByType.set($any($event.target).checked)" [disabled]="running()" />
-          Put files in folders by type (images in Textures, models in Models, audio in Audio…)
+          {{ tr('label.put_files_in_folders') }}
         </label>
       }
 
       @if (hasModels()) {
         <label class="option">
           <input type="checkbox" [checked]="importModels()" (change)="setImportModels($any($event.target).checked)" [disabled]="running()" />
-          Create a prefab for each 3D model (ready to place in scenes)
+          {{ tr('label.create_prefab_for_models') }}
         </label>
       }
 
       @if (conflicts().length > 1 && !running()) {
         <div class="bulk">
-          {{ conflicts().length }} names are already in use. For all:
-          <button type="button" (click)="chooseAll('rename')">Keep both</button>
-          <button type="button" (click)="chooseAll('replace')">Replace</button>
-          <button type="button" (click)="chooseAll('skip')">Skip</button>
+          {{ tr('status.conflicts_in_use', { length: conflicts().length }) }}
+          <button type="button" (click)="chooseAll('rename')">{{ tr('button.keep_both') }}</button>
+          <button type="button" (click)="chooseAll('replace')">{{ tr('button.replace') }}</button>
+          <button type="button" (click)="chooseAll('skip')">{{ tr('button.skip') }}</button>
         </div>
       }
 
@@ -63,18 +63,18 @@
                   @if (row.state === 'ready' && nameProblem(row.name); as problem) {
                     <span class="error">{{ problem }}</span>
                   } @else if (row.state === 'ready' && conflict(row)) {
-                    <span class="warn">Already in {{ destination(row) || 'the project root' }}:</span>
+                    <span class="warn">{{ tr('label.already_in', { value1: destination(row) || 'the project root' }) }}</span>
                     <select [value]="row.choice" (change)="choose(row, $any($event.target).value)" [disabled]="running()">
-                      <option value="rename">Keep both</option>
-                      <option value="replace">Replace</option>
-                      <option value="skip">Skip</option>
+                      <option value="rename">{{ tr('button.keep_both') }}</option>
+                      <option value="replace">{{ tr('button.replace') }}</option>
+                      <option value="skip">{{ tr('button.skip') }}</option>
                     </select>
                   } @else if (row.state === 'error') {
                     <span class="error">{{ row.error }}</span>
                   } @else if (row.state === 'skipped') {
-                    <span>Skipped</span>
+                    <span>{{ tr('status.skipped') }}</span>
                   } @else {
-                    <span class="to">→ {{ destination(row) || 'project root' }}</span>
+                    <span class="to">→ {{ destination(row) || tr('label.project_root_default') }}</span>
                   }
                 </div>
                 @if (row.state === 'uploading' || row.state === 'done') {
@@ -94,7 +94,7 @@
                   }
                   @default {
                     @if (!running()) {
-                      <button type="button" class="remove" title="Remove from the list" (click)="remove(row)">
+                      <button type="button" class="remove" [title]="tr('button.remove_from_list')" (click)="remove(row)">
                         <i class="fa-solid fa-xmark"></i>
                       </button>
                     }
@@ -109,16 +109,16 @@
 
     <footer>
       @if (done() && failed()) {
-        <span class="summary error">{{ failed() }} file{{ failed() > 1 ? 's' : '' }} could not be uploaded.</span>
+        <span class="summary error">{{ tr('error.upload_failed', { failed: failed(), value1: failed() > 1 ? 's' : '' }) }}</span>
       }
-      <button type="button" class="btn secondary" (click)="cancel()" [disabled]="running()">{{ done() ? 'Close' : 'Cancel' }}</button>
+      <button type="button" class="btn secondary" (click)="cancel()" [disabled]="running()">{{ done() ? tr('button.close') : tr('button.cancel') }}</button>
       <button type="button" class="btn primary" (click)="start()" [disabled]="running() || !pending().length || invalid()">
         @if (running()) {
-          Uploading…
+          {{ tr('status.uploading_indicator') }}
         } @else if (done() && failed()) {
-          Retry {{ failed() }}
+          {{ tr('button.retry_upload', { failed: failed() }) }}
         } @else {
-          Upload {{ pending().length || '' }}
+          {{ tr('button.upload_files_count', { value1: pending().length || '' }) }}
         }
       </button>
     </footer>

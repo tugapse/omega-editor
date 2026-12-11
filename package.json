@@ -1,12 +1,15 @@
 {
   "name": "omega-editor",
-  "version": "0.10.2",
+  "version": "0.11.0",
   "scripts": {
     "ng": "ng",
+    "prestart": "node scripts/locales.mjs",
     "start": "ng serve",
     "dev": "scripts/dev.sh",
+    "prebuild": "node scripts/locales.mjs",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "pretest": "node scripts/locales.mjs",
     "test": "ng test",
     "build-docs": "npx typedoc"
   },

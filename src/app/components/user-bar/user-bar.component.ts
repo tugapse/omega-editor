@@ -6,6 +6,10 @@ import { UserService } from '../../api/services/user.service';
 import { UserResponse } from '../../api/models/omega-api.models';
 import { Icon } from '../icon/icon';
 import { ThemeSelector } from "@editor/components/theme-selector/theme-selector";
+import { LanguageSelector } from "@editor/components/language-selector/language-selector";
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('app.user_bar');
 
 @Component({
   selector: 'app-user-bar',
@@ -13,9 +17,11 @@ import { ThemeSelector } from "@editor/components/theme-selector/theme-selector"
   styleUrls: ['./user-bar.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [Icon, ThemeSelector]
+  imports: [Icon, ThemeSelector, LanguageSelector]
 })
 export class UserBarComponent implements OnInit {
+  protected readonly tr = tr;
+
   public user: UserResponse | undefined;
 
   constructor(

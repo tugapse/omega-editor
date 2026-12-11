@@ -6,6 +6,9 @@ import { take } from 'rxjs/operators';
 import { FileSystemService } from './file-system.service';
 import { FileNode, ContextMenuAction } from './file-explorer.model';
 import { ContextMenuComponent, ContextMenuState } from '../context-menu/context-menu.component';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.file_explorer');
 
 @Component({
   selector: 'app-file-explorer',
@@ -27,10 +30,10 @@ export class FileExplorerComponent {
     y: 0,
     node: null,
     actions: [
-      { id: 'new-file', label: 'New File' },
-      { id: 'new-folder', label: 'New Folder' },
-      { id: 'rename', label: 'Rename' },
-      { id: 'delete', label: 'Delete' },
+      { id: 'new-file', label: tr('context_menu.new_file') },
+      { id: 'new-folder', label: tr('context_menu.new_folder') },
+      { id: 'rename', label: tr('context_menu.rename') },
+      { id: 'delete', label: tr('context_menu.delete') },
     ],
   });
 

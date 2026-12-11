@@ -5,6 +5,9 @@ import { AssetService } from 'src/app/api/services/asset.service';
 import { EditorService } from '../../services/editor.service';
 import { AssetsExplorerService } from './assets-explorer.service';
 import { baseName, FileEntry, joinPath, parentPath, splitName } from './asset-paths';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.asset_explorer.model_import');
 
 /** Model files the engine can read (and so import as prefabs). */
 export const IMPORTABLE_MODEL = /\.(fbx|dae)$/i;
@@ -74,10 +77,10 @@ export class ModelImportService {
   /** Reads and parses a prefab asset. */
   async readPrefab(prefab: FileEntry): Promise<PrefabData> {
     const projectId = this.explorer.projectId();
-    if (!projectId) throw new Error('No project is open.');
+    if (!projectId) throw new Error(tr('error.no_project_open'));
     const text = await firstValueFrom(this.api.getTextAssetContent(projectId, prefab.id));
     const data = JSON.parse(text);
-    if (!isPrefabData(data)) throw new Error(`${prefab.name} is not a prefab.`);
+    if (!isPrefabData(data)) throw new Error(tr('error.not_a_prefab', { name: prefab.name }));
     return data;
   }
 
@@ -99,7 +102,7 @@ export class ModelImportService {
       reimported: false,
     };
     if (!projectId || !gl) {
-      report.error = 'Open a scene to import models.';
+      report.error = tr('error.open_scene_required');
       return report;
     }
     try {
@@ -139,7 +142,7 @@ export class ModelImportService {
       });
     } catch (err) {
       console.error(`Cannot import ${model.name}`, err);
-      report.error = (err as Error)?.message || 'The model could not be read.';
+      report.error = (err as Error)?.message || tr('error.import_failed');
     }
     return report;
   }

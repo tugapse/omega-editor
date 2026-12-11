@@ -1,5 +1,8 @@
 import { AssetResponse } from 'src/app/api/models/omega-api.models';
 import { WorkspaceNode } from './asset-code.models';
+import { scoped } from '../i18n/i18n';
+
+const tr = scoped('code_editor.script_workspace');
 
 /** User scripts are project assets under this folder; paths in the code editor are relative to it. */
 export const SCRIPTS_DIR = 'Scripts/';
@@ -38,7 +41,7 @@ export function normalizeScriptPath(input: string): string | null {
 
 /** Folder tree for the code editor's side panel; folders first, then files, by name. */
 export function buildWorkspaceTree(scriptPaths: string[]): WorkspaceNode {
-  const root: WorkspaceNode = { name: 'Scripts', relativePath: '', isDirectory: true, children: [] };
+  const root: WorkspaceNode = { name: tr('label.scripts'), relativePath: '', isDirectory: true, children: [] };
 
   for (const path of scriptPaths) {
     const parts = path.split('/');

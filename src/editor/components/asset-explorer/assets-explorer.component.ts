@@ -29,6 +29,9 @@ import { PrefabImportSettings, prefabFromEntity } from 'omega-game-engine';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetEntry, entryKey, FileEntry, formatBytes, formatDate, joinPath, parentPath, typeLabel } from './asset-paths';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.asset_explorer.assets_explorer');
 
 interface MenuState {
   x: number;
@@ -65,6 +68,8 @@ export function showDockedAssetExplorer(settings: EditorSettingsService, windows
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssetsExplorerComponent implements OnDestroy {
+  protected readonly tr = tr;
+
   /** True in the footer, false in a floating window. */
   docked = input(false);
 
@@ -174,7 +179,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       return;
     }
     if (entry.missing) {
-      this.svc.notify(`${entry.name} is missing on the server: upload it again or delete it.`, 'error');
+      this.svc.notify(tr('status.missing_on_server', { name: entry.name }), 'error');
       return;
     }
     switch (entry.type) {
@@ -200,12 +205,12 @@ export class AssetsExplorerComponent implements OnDestroy {
   async placeInScene(entry: FileEntry): Promise<void> {
     try {
       const root = await this.placement.place(entry);
-      if (root) this.svc.notify(`Added ${root.name} to the scene.`);
+      if (root) this.svc.notify(tr('status.added_to_scene', { name: root.name }));
       // Placing a model may have made its prefab.
       if (isImportableModel(entry.name)) await this.svc.refresh();
     } catch (err) {
       console.error(`Cannot place ${entry.name}`, err);
-      this.svc.notify(`Could not add ${entry.name}: ${(err as Error).message}`, 'error');
+      this.svc.notify(tr('error.could_not_add', { name: entry.name, value1: (err as Error).message }), 'error');
     }
   }
 
@@ -215,7 +220,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   async importModels(models: FileEntry[]): Promise<void> {
     if (!models.length) return;
     this.importReports.set(models.map((model) => ({ model, prefab: null, settings: {}, missingTextures: [], meshCount: 0, materialCount: 0, clipCount: 0, reimported: false })));
-    this.importBusy.set(`Importing ${models.length > 1 ? models.length + ' models' : models[0].name}…`);
+    this.importBusy.set(tr('status.importing', { value1: models.length > 1 ? models.length + ' models' : models[0].name }));
     try {
       const reports = await this.imports.importModels(models);
       this.importReports.set(reports);
@@ -226,7 +231,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   }
 
   async reimport({ report, settings }: { report: ModelImportReport; settings: PrefabImportSettings }): Promise<void> {
-    this.importBusy.set(`Re-importing ${report.model.name}…`);
+    this.importBusy.set(tr('status.reimporting', { name: report.model.name }));
     try {
       const next = await this.imports.importModel(this.svc.findFile(report.model.id) ?? report.model, settings);
       this.importReports.update((list) => list?.map((r) => (r.model.id === report.model.id ? next : r)) ?? [next]);
@@ -292,7 +297,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       this.closePreview();
       this.preview.set({ name: file.name, url });
     } catch (err) {
-      this.svc.notify(errorMessage(err, `Could not open ${file.name}.`), 'error');
+      this.svc.notify(errorMessage(err, tr('error.could_not_open', { name: file.name })), 'error');
     }
   }
 
@@ -336,7 +341,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   openBackgroundMenu(event: MouseEvent): void {
     event.preventDefault();
     if (this.svc.showTrash()) {
-      this.showMenu(event, [{ id: 'emptyTrash', label: 'Empty trash', icon: 'fa-trash', danger: true, disabled: !this.svc.trash().length }], [], '');
+      this.showMenu(event, [{ id: 'emptyTrash', label: tr('status.empty_trash'), icon: 'fa-trash', danger: true, disabled: !this.svc.trash().length }], [], '');
       return;
     }
     this.svc.clearSelection();
@@ -362,54 +367,54 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   private backgroundActions(): MenuAction[] {
     return [
-      { id: 'newFolder', label: 'New folder', icon: 'fa-folder-plus' },
-      { id: 'newScene', label: 'New scene', icon: 'fa-film' },
-      { id: 'newScript', label: 'New script', icon: 'fa-file-code' },
-      { id: 'upload', label: 'Upload files…', icon: 'fa-upload', separator: true },
-      { id: 'importAll', label: 'Create prefabs for 3D models', icon: 'fa-cubes', disabled: !this.svc.files().some((f) => isImportableModel(f.name)) },
-      { id: 'refresh', label: 'Refresh', icon: 'fa-rotate', separator: true },
+      { id: 'newFolder', label: tr('menu.new_folder'), icon: 'fa-folder-plus' },
+      { id: 'newScene', label: tr('menu.new_scene'), icon: 'fa-film' },
+      { id: 'newScript', label: tr('menu.new_script'), icon: 'fa-file-code' },
+      { id: 'upload', label: tr('menu.upload_files'), icon: 'fa-upload', separator: true },
+      { id: 'importAll', label: tr('menu.create_prefabs_for_3d_models'), icon: 'fa-cubes', disabled: !this.svc.files().some((f) => isImportableModel(f.name)) },
+      { id: 'refresh', label: tr('menu.refresh'), icon: 'fa-rotate', separator: true },
     ];
   }
 
   private itemActions(targets: AssetEntry[]): MenuAction[] {
     if (this.svc.showTrash()) {
       return [
-        { id: 'restore', label: 'Restore', icon: 'fa-rotate-left' },
-        { id: 'deleteForGood', label: 'Delete for good', icon: 'fa-trash', danger: true, separator: true },
+        { id: 'restore', label: tr('menu.restore'), icon: 'fa-rotate-left' },
+        { id: 'deleteForGood', label: tr('menu.delete_for_good'), icon: 'fa-trash', danger: true, separator: true },
       ];
     }
     const single = targets.length === 1 ? targets[0] : null;
     const file = single?.kind === 'file' ? single : null;
     const anyLocked = targets.some((t) => this.svc.isLocked(t));
     const actions: MenuAction[] = [];
-    if (single) actions.push({ id: 'open', label: this.openLabel(single), icon: 'fa-arrow-up-right-from-square', shortcut: 'Enter' });
-    if (file && file.type === 'prefab') actions.push({ id: 'place', label: 'Add to scene', icon: 'fa-plus' });
-    if (single && this.svc.searching()) actions.push({ id: 'reveal', label: 'Show in folder', icon: 'fa-folder-open' });
+    if (single) actions.push({ id: 'open', label: tr('menu.open'), icon: 'fa-arrow-up-right-from-square', shortcut: 'Enter' });
+    if (file && file.type === 'prefab') actions.push({ id: 'place', label: tr('menu.add_to_scene'), icon: 'fa-plus' });
+    if (single && this.svc.searching()) actions.push({ id: 'reveal', label: tr('menu.show_in_folder'), icon: 'fa-folder-open' });
     if (single?.kind === 'folder') {
-      actions.push({ id: 'uploadHere', label: 'Upload here…', icon: 'fa-upload' });
+      actions.push({ id: 'uploadHere', label: tr('menu.upload_here'), icon: 'fa-upload' });
     }
     if (file && isImportableModel(file.name)) {
-      actions.push({ id: 'importModel', label: 'Import as prefab… (settings)', icon: 'fa-cubes' });
+      actions.push({ id: 'importModel', label: tr('menu.import_as_prefab'), icon: 'fa-cubes' });
     }
-    actions.push({ id: 'rename', label: 'Rename', icon: 'fa-pen', shortcut: 'F2', disabled: !single || anyLocked, separator: true });
+    actions.push({ id: 'rename', label: tr('menu.rename'), icon: 'fa-pen', shortcut: 'F2', disabled: !single || anyLocked, separator: true });
     if (file) {
-      actions.push({ id: 'duplicate', label: 'Duplicate', icon: 'fa-clone', shortcut: 'Ctrl+D', disabled: anyLocked });
-      actions.push({ id: 'download', label: 'Download', icon: 'fa-download' });
-      actions.push({ id: 'copyRef', label: 'Copy reference', icon: 'fa-link' });
-      actions.push({ id: 'usages', label: 'Where is it used?', icon: 'fa-diagram-project' });
+      actions.push({ id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone', shortcut: 'Ctrl+D', disabled: anyLocked });
+      actions.push({ id: 'download', label: tr('menu.download'), icon: 'fa-download' });
+      actions.push({ id: 'copyRef', label: tr('menu.copy_reference'), icon: 'fa-link' });
+      actions.push({ id: 'usages', label: tr('menu.where_is_it_used'), icon: 'fa-diagram-project' });
     }
-    actions.push({ id: 'trash', label: 'Move to trash', icon: 'fa-trash', shortcut: 'Del', danger: true, disabled: anyLocked, separator: true });
+    actions.push({ id: 'trash', label: tr('menu.move_to_trash'), icon: 'fa-trash', shortcut: 'Del', danger: true, disabled: anyLocked, separator: true });
     return actions;
   }
 
   private openLabel(entry: AssetEntry): string {
-    if (entry.kind === 'folder') return 'Open';
-    if (entry.type === 'scene') return 'Open scene';
-    if (entry.type === 'prefab') return 'Open prefab (edit)';
-    if (entry.type === 'code') return 'Open in code editor';
-    if (entry.type === 'image') return 'Preview';
-    if (isPlaceable(entry)) return 'Add to scene';
-    return 'Download';
+    if (entry.kind === 'folder') return tr('menu.open_folder');
+    if (entry.type === 'scene') return tr('menu.open_scene');
+    if (entry.type === 'prefab') return tr('menu.open_prefab_edit');
+    if (entry.type === 'code') return tr('menu.open_code_editor');
+    if (entry.type === 'image') return tr('menu.preview');
+    if (isPlaceable(entry)) return tr('menu.add_to_scene');
+    return tr('menu.download');
   }
 
   async onMenuPick(id: string): Promise<void> {
@@ -484,7 +489,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'importAll': {
         const models = await this.modelsWithoutPrefab();
         if (models.length) await this.importModels(models);
-        else this.svc.notify('Every model already has a prefab. Right-click a model to re-import it.');
+        else this.svc.notify(tr('status.every_model_already_has_a_prefab'));
         break;
       }
     }
@@ -496,7 +501,7 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   async showUsages(file: FileEntry): Promise<void> {
     const users = await this.svc.loadUsages(file);
-    this.svc.notify(users.length ? `${file.name} is used by ${users.map((u) => u.path).join(', ')}.` : `${file.name} is not used by any scene.`);
+    this.svc.notify(users.length ? tr('status.used_by', { name: file.name, value1: users.map((u) => u.path).join(', ') }) : tr('status.not_used_by_any_scene_2', { name: file.name }));
   }
 
   async onNew(kind: 'folder' | 'scene' | 'script'): Promise<void> {
@@ -525,7 +530,7 @@ export class AssetsExplorerComponent implements OnDestroy {
           if (target !== this.svc.currentFolder()) this.svc.navigate(target);
         }
         this.svc.selection.set(new Set(uploaded.map((f) => f.id)));
-        this.svc.notify(`Uploaded ${summary.uploaded} file${summary.uploaded > 1 ? 's' : ''}.`);
+        this.svc.notify(tr('status.uploaded_files', { uploaded: summary.uploaded, value1: summary.uploaded > 1 ? 's' : '' }));
         const models = uploaded.filter((f) => isImportableModel(f.name));
         if (summary.importModels && models.length) await this.importModels(models);
       });
@@ -693,7 +698,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       this.settings.settings.workspace.footerTab = 'console';
       this.settings.saveSettings();
       this.editorState.footerTab.set('console');
-      this.windows.openOnce({ component: AssetsExplorerComponent, title: 'Asset Explorer', iconName: 'fa-folder', footer: '' });
+      this.windows.openOnce({ component: AssetsExplorerComponent, title: tr('title.asset_explorer'), iconName: 'fa-folder', footer: '' });
     } else {
       showDockedAssetExplorer(this.settings, this.windows, this.editor, this.editorState);
     }

@@ -1,0 +1,206 @@
+{
+ "file": "editor/scene/terrain-generator.ts",
+ "namespace": "editor.scene.terrain_generator",
+ "sha": "9593fb4e3b38411d35d460ac248fc09bee497749ce78c5e5e3a41cdcb03c1a7e",
+ "strings": [
+  {
+   "key": "biome.name_placeholder",
+   "text": "Biome {k}",
+   "source": "`Biome ${k + 1}`",
+   "placeholders": {
+    "k": "k + 1"
+   }
+  },
+  {
+   "key": "preset.default",
+   "text": "Default",
+   "source": "'Default'"
+  },
+  {
+   "key": "preset.hills",
+   "text": "Hills",
+   "source": "'Hills'"
+  },
+  {
+   "key": "preset.mountains",
+   "text": "Mountains",
+   "source": "'Mountains'"
+  },
+  {
+   "key": "preset.island",
+   "text": "Island",
+   "source": "'Island'"
+  },
+  {
+   "key": "preset.plains",
+   "text": "Plains",
+   "source": "'Plains'"
+  },
+  {
+   "key": "preset.canyons",
+   "text": "Canyons",
+   "source": "'Canyons'"
+  },
+  {
+   "key": "preset.dunes",
+   "text": "Dunes",
+   "source": "'Dunes'"
+  },
+  {
+   "key": "group.size",
+   "text": "Size",
+   "source": "'Size'"
+  },
+  {
+   "key": "label.feature_size",
+   "text": "Feature size",
+   "source": "'Feature size'"
+  },
+  {
+   "key": "hint.feature_size",
+   "text": "Metres across the largest hills and valleys",
+   "source": "'Metres across the largest hills and valleys'"
+  },
+  {
+   "key": "label.height",
+   "text": "Height",
+   "source": "'Height'"
+  },
+  {
+   "key": "hint.height",
+   "text": "From the lowest valley to the highest peak",
+   "source": "'From the lowest valley to the highest peak'"
+  },
+  {
+   "key": "label.base",
+   "text": "Base",
+   "source": "'Base'"
+  },
+  {
+   "key": "hint.base",
+   "text": "The middle height",
+   "source": "'The middle height'"
+  },
+  {
+   "key": "group.features",
+   "text": "Features",
+   "source": "'Features'"
+  },
+  {
+   "key": "label.detail",
+   "text": "Detail",
+   "source": "'Detail'"
+  },
+  {
+   "key": "hint.detail",
+   "text": "Layers of smaller bumps on the big shapes",
+   "source": "'Layers of smaller bumps on the big shapes'"
+  },
+  {
+   "key": "label.roughness",
+   "text": "Roughness",
+   "source": "'Roughness'"
+  },
+  {
+   "key": "hint.roughness",
+   "text": "How strong the small bumps are",
+   "source": "'How strong the small bumps are'"
+  },
+  {
+   "key": "label.ridges",
+   "text": "Ridges",
+   "source": "'Ridges'"
+  },
+  {
+   "key": "hint.ridges",
+   "text": "Rolling hills to sharp crests",
+   "source": "'Rolling hills to sharp crests'"
+  },
+  {
+   "key": "group.easing",
+   "text": "Easing",
+   "source": "'Easing'"
+  },
+  {
+   "key": "label.height_curve",
+   "text": "Height curve",
+   "source": "'Height curve'"
+  },
+  {
+   "key": "hint.height_curve",
+   "text": "Under 1: rounded tops, plateaus. Over 1: flat valleys, steep peaks",
+   "source": "'Under 1: rounded tops, plateaus. Over 1: flat valleys, steep peaks'"
+  },
+  {
+   "key": "group.shape",
+   "text": "Shape",
+   "source": "'Shape'"
+  },
+  {
+   "key": "label.twist",
+   "text": "Twist",
+   "source": "'Twist'"
+  },
+  {
+   "key": "hint.twist",
+   "text": "Bends the relief into winding valleys and ridges",
+   "source": "'Bends the relief into winding valleys and ridges'"
+  },
+  {
+   "key": "label.island",
+   "text": "Sinks the edges into a coast",
+   "source": "'Sinks the edges into a coast'"
+  },
+  {
+   "key": "hint.island",
+   "text": "Region size",
+   "source": "'Region size'"
+  },
+  {
+   "key": "hint.region_size",
+   "text": "How big the biome regions are (metres across a low or high region): small makes many patches, large few wide areas. See the map below.",
+   "source": "'How big the biome regions are (metres across a low or high region): small makes many patches, large few wide areas. See the map below.'"
+  },
+  {
+   "key": "label.noise_height",
+   "text": "Noise height",
+   "source": "'Noise height'"
+  },
+  {
+   "key": "hint.noise_height",
+   "text": "Also raises the high regions and lowers the low ones by up to this many metres in total, so mountains biomes sit higher (changes the relief)",
+   "source": "'Also raises the high regions and lowers the low ones by up to this many metres in total, so mountains biomes sit higher (changes the relief)'"
+  },
+  {
+   "key": "label.offset",
+   "text": "Offset",
+   "source": "'Offset'"
+  },
+  {
+   "key": "hint.offset",
+   "text": "Moves the whole relief up or down (changes the relief, not the biomes)",
+   "source": "'Moves the whole relief up or down (changes the relief, not the biomes)'"
+  },
+  {
+   "key": "label.biome_fade",
+   "text": "Biome fade",
+   "source": "'Biome fade'"
+  },
+  {
+   "key": "hint.biome_fade",
+   "text": "How gradually one biome turns into the next (its layers and plants mix over this share of the noise): 0% a hard edge, 30% a wide mix. See the bar and the map below.",
+   "source": "'How gradually one biome turns into the next (its layers and plants mix over this share of the noise): 0% a hard edge, 30% a wide mix. See the bar and the map below.'"
+  },
+  {
+   "key": "label.chunk_fade",
+   "text": "Chunk fade",
+   "source": "'Chunk fade'"
+  },
+  {
+   "key": "hint.chunk_fade",
+   "text": "Chunks given a biome of their own (Chunks tab, biome brush): how far that biome reaches into the chunks around them",
+   "source": "'Chunks given a biome of their own (Chunks tab, biome brush): how far that biome reaches into the chunks around them'"
+  }
+ ],
+ "injected": true
+}

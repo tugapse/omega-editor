@@ -10,6 +10,9 @@ import {
 import { ColorPickerComponent } from 'src/app/components/color-picker/color-picker';
 import { InpectorTogglePanel } from '../../components/inpector-toggle-panel/inpector-toggle-panel';
 import { Color } from 'omega-game-engine';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.color_inspector');
 
 @Component({
   selector: 'editor-color-inspector',
@@ -19,7 +22,7 @@ import { Color } from 'omega-game-engine';
   styleUrl: './color-inspector.scss',
 })
 export class ColorInspector implements OnInit {
-  @Input() label: string = 'Color inspector';
+  @Input() label: string = tr('label.color_inspector');
   @Input() selectedColor = new Color();
   @Output() colorChange = new EventEmitter<Color>();
 

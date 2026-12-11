@@ -1,22 +1,22 @@
 <div class="workspace-root">
   <div class="leftSidebar">
     <div class="sidebar-header">
-      <button class="go-back-btn" title="Go Back" (click)="triggerGoBack()">
-        ← Go Back
+      <button class="go-back-btn" [title]="tr('button.go_back_2')" (click)="triggerGoBack()">
+        {{ tr('button.go_back') }}
       </button>
     </div>
 
     <div class="tree-toolbar">
       <button
         class="toolbar-btn"
-        title="Create File"
+        [title]="tr('button.create_file')"
         (click)="triggerCreateFileAtRoot()"
       >
         <app-icon iconName="fa-plus"></app-icon>
       </button>
       <button
         class="toolbar-btn"
-        title="Refresh Tree"
+        [title]="tr('button.refresh_tree')"
         (click)="loadWorkspaceTree()"
       >
         <app-icon iconName="fa-sync"></app-icon>
@@ -35,11 +35,11 @@
       (click)="saveCurrentChanges()"
     >
       @if (isSaving) {
-        Flushing Code...
+        {{ tr('status.flushing_code') }}
       } @else if (isCompiling) {
-        Compiling Sandbox...
+        {{ tr('status.compiling_sandbox') }}
       } @else {
-        Save Changes
+        {{ tr('button.save_changes') }}
       }
     </button>
   </div>
@@ -59,7 +59,7 @@
 
             <button
               class="inline-delete-btn"
-              title="Delete"
+              [title]="tr('button.delete')"
               (click)="triggerDeleteNode($event, node)"
             >
               <app-icon iconName="fa-trash"></app-icon>
@@ -85,11 +85,11 @@
     >
       @if (selectedContextMenuNode?.isDirectory) {
         <div class="context-item" (click)="triggerCreateFileInFolder()">
-          New File
+          {{ tr('context_menu.new_file') }}
         </div>
       }
       <div class="context-item delete" (click)="triggerDeleteNodeFromMenu()">
-        Delete
+        {{ tr('button.delete') }}
       </div>
     </div>
   }
@@ -105,7 +105,7 @@
           >
             <span class="tab-name">{{ tab.file.path.split("/").pop() }}</span>
             @if (tab.isDirty) {
-              <span class="dirty-dot" title="Unsaved changes">●</span>
+              <span class="dirty-dot" [title]="tr('title.unsaved_changes')">●</span>
             }
             <span class="close-tab-btn" (click)="closeTab($event, tab)">×</span>
           </div>
@@ -128,15 +128,15 @@
         >●</span
       >
       @if (isSaving) {
-        Synchronizing write allocations onto disk...
+        {{ tr('status.syncing_write_allocations') }}
       } @else if (isCompiling) {
-        Executing esbuild framework runtime compiler...
+        {{ tr('status.executing_compiler') }}
       } @else if (compileStatus === "success") {
-        Production Bundle Built Successfully
+        {{ tr('status.production_bundle_built') }}
       } @else if (compileStatus === "error") {
-        Build pipeline aborted due to layout errors
+        {{ tr('error.build_pipeline_aborted') }}
       } @else {
-        Omega Editor Connected
+        {{ tr('status.editor_connected') }}
       }
     </div>
 
@@ -161,7 +161,7 @@
           } @else if (t.type === "error") {
             ✗
           } @else {
-            ℹ
+            {{ tr('info.default_toast_icon') }}
           }
         </span>
         <span class="toast-message">{{ t.message }}</span>

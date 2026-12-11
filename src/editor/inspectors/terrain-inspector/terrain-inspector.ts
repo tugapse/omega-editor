@@ -21,11 +21,14 @@ import {
   addBiome, BIOME_COLORS, BIOME_FIELDS, biomeBar, BiomeField, biomeHasLayer, formatReliefValue, matchingReliefPreset, RELIEF_GROUPS, RELIEF_PRESETS, ReliefField,
   reliefFrom, reliefPreview, ReliefSettings, removeBiome, sameBiomes, setBiome, startingBiomes, toggleBiomeLayer, withPreset,
 } from '@editor/scene/terrain-generator';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.terrain_inspector');
 
 type Tab = 'sculpt' | 'paint' | 'layers' | 'plants' | 'caves' | 'chunks';
 
 const GROUND_NAMES: Record<GroundKind, string> = {
-  grass: 'Grass', dirt: 'Dirt', rock: 'Rock', snow: 'Snow', sand: 'Sand', gravel: 'Gravel',
+  get grass() { return tr('ground.grass'); }, get dirt() { return tr('ground.dirt'); }, get rock() { return tr('ground.rock'); }, get snow() { return tr('ground.snow'); }, get sand() { return tr('ground.sand'); }, get gravel() { return tr('ground.gravel'); },
 };
 
 /** What the inspector remembers of a terrain while it is closed: its tab, brushes and the generator's unapplied numbers. */
@@ -64,6 +67,8 @@ const fromHex = (h: string): [number, number, number] => [1, 3, 5].map((i) => pa
   styleUrl: './terrain-inspector.scss',
 })
 export class TerrainInspector implements OnInit, OnDestroy {
+  protected readonly tr = tr;
+
   @Input() terrain!: TerrainBehaviour;
 
   tab: Tab = 'sculpt';
@@ -86,29 +91,29 @@ export class TerrainInspector implements OnInit, OnDestroy {
   readonly cave: CaveToolState;
 
   readonly sculptTools: { id: TerrainTool; label: string; icon: string }[] = [
-    { id: 'raise', label: 'Raise', icon: '▲' },
-    { id: 'lower', label: 'Lower', icon: '▼' },
-    { id: 'smooth', label: 'Smooth', icon: '≈' },
-    { id: 'flatten', label: 'Flatten', icon: '▬' },
-    { id: 'noise', label: 'Noise', icon: '⁂' },
-    { id: 'ramp', label: 'Ramp', icon: '◢' },
-    { id: 'terrace', label: 'Terrace', icon: '≣' },
-    { id: 'stamp', label: 'Stamp', icon: '◉' },
-    { id: 'erode', label: 'Erode', icon: '☂' },
+    { id: 'raise', label: tr('tool.raise'), icon: '▲' },
+    { id: 'lower', label: tr('tool.lower'), icon: '▼' },
+    { id: 'smooth', label: tr('tool.smooth'), icon: '≈' },
+    { id: 'flatten', label: tr('tool.flatten'), icon: '▬' },
+    { id: 'noise', label: tr('tool.noise'), icon: '⁂' },
+    { id: 'ramp', label: tr('tool.ramp'), icon: '◢' },
+    { id: 'terrace', label: tr('tool.terrace'), icon: '≣' },
+    { id: 'stamp', label: tr('tool.stamp'), icon: '◉' },
+    { id: 'erode', label: tr('tool.erode'), icon: '☂' },
   ];
   readonly stamps: { id: StampShape; label: string }[] = [
-    { id: 'hill', label: 'Hill' }, { id: 'crater', label: 'Crater' }, { id: 'plateau', label: 'Plateau' }, { id: 'volcano', label: 'Volcano' },
+    { id: 'hill', label: tr('stamp.hill') }, { id: 'crater', label: tr('stamp.crater') }, { id: 'plateau', label: tr('stamp.plateau') }, { id: 'volcano', label: tr('stamp.volcano') },
   ];
   readonly caveModes: { id: CaveMode; label: string }[] = [
-    { id: 'create', label: 'Create' }, { id: 'edit', label: 'Edit' }, { id: 'pit', label: 'Pit' }, { id: 'fill', label: 'Fill' },
+    { id: 'create', label: tr('cave.create') }, { id: 'edit', label: tr('cave.edit') }, { id: 'pit', label: 'Pit' }, { id: 'fill', label: tr('cave.fill') },
   ];
   readonly caveKinds: { id: CaveNodeKind; label: string }[] = [
-    { id: 'entrance', label: 'Entrance' }, { id: 'tunnel', label: 'Tunnel' }, { id: 'chamber', label: 'Chamber' },
+    { id: 'entrance', label: tr('cave.entrance') }, { id: 'tunnel', label: tr('cave.tunnel') }, { id: 'chamber', label: tr('cave.chamber') },
   ];
   readonly plantModes: { id: PlantPaintMode; label: string; icon: string; hint: string }[] = [
-    { id: 'draw', label: 'Draw', icon: '✎', hint: 'Grows them wherever you paint, whatever the layers say' },
-    { id: 'erase', label: 'Erase', icon: '⌫', hint: 'Takes them away where you paint' },
-    { id: 'restore', label: 'Restore', icon: '↺', hint: 'Back to what the layers say' },
+    { id: 'draw', label: tr('plant.draw'), icon: '✎', hint: tr('plant.draw_hint') },
+    { id: 'erase', label: tr('plant.erase'), icon: '⌫', hint: tr('plant.erase_hint') },
+    { id: 'restore', label: tr('plant.restore'), icon: '↺', hint: tr('plant.restore_hint') },
   ];
   readonly reliefGroups = RELIEF_GROUPS;
   readonly reliefPresets = RELIEF_PRESETS;
@@ -360,7 +365,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
     if (!b) return '';
     const last = k === (this.biomes?.biomes.length ?? 0) - 1;
     const range = `${(this.biomeFrom(k) * 100).toFixed(0)}–${last ? 100 : (b.upTo * 100).toFixed(0)}%`;
-    return `${range} · trees ${(b.trees * 100).toFixed(0)}% · grass ${(b.grass * 100).toFixed(0)}%`;
+    return tr('biome.summary', { range: range, value1: (b.trees * 100).toFixed(0), value2: (b.grass * 100).toFixed(0) });
   }
 
   addBiome(): void {
@@ -443,7 +448,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
     if (c) {
       const p = reliefPreview(this.relief, area, c.width, this.biomes, overrides);
       c.getContext('2d')?.putImageData(new ImageData(p.rgba as Uint8ClampedArray<ArrayBuffer>, p.size, p.size), 0, 0);
-      this.previewRange = `${p.min.toFixed(0)} to ${p.max.toFixed(0)} m`;
+      this.previewRange = tr('preview.range', { p: p.min.toFixed(0), p1: p.max.toFixed(0) });
     }
     // Next to the biome sliders: the biomes alone, so their regions and fades show.
     if (this.biomes && this.biomeMapEl) {
@@ -489,7 +494,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
 
   addLayer(): void {
     if (this.layers.length >= MAX_TERRAIN_LAYERS) return;
-    this.layers.push(makeLayer(`Layer ${this.layers.length + 1}`, 'sand', { auto: false }));
+    this.layers.push(makeLayer(tr('layer.add_name', { length: this.layers.length + 1 }), 'sand', { auto: false }));
     this.openLayer = this.layers.length - 1;
     this.layerChanged(true);
   }
@@ -728,7 +733,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
 
   /** What a plant channel is called in the brush's hints. */
   plantName(channel: PlantChannel): string {
-    return { trees: 'Trees', grass: 'Grass', stones: 'Stones', rocks: 'Outcrops' }[channel];
+    return { trees: tr('plant.trees'), grass: tr('ground.grass'), stones: tr('plant.stones'), rocks: tr('plant.outcrops') }[channel];
   }
 
   /** Turns the plant brush on for trees or grass in a mode (or off, pressed again). */
@@ -910,9 +915,9 @@ export class TerrainInspector implements OnInit, OnDestroy {
     }
     if (cell.state !== 'chunk' || this.terrain.grid.count <= 1) return;
     this.confirmation.confirm({
-      title: 'Delete chunk',
-      message: `Delete chunk ${cell.cx}, ${cell.cz}? This cannot be undone.`,
-      confirmText: 'Delete', cancelText: 'Cancel',
+      title: tr('dialog.delete_chunk_title'),
+      message: tr('dialog.delete_chunk_message', { cx: cell.cx, cz: cell.cz }),
+      confirmText: tr('dialog.delete_confirm'), cancelText: tr('dialog.delete_cancel'),
     }).subscribe((ok) => { if (ok) { this.terrain.history.clear(); this.terrain.removeChunk(cell.cx, cell.cz); } });
   }
 
@@ -952,7 +957,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
       this.hmError = '';
     } catch (err) {
       this.heightmap = undefined;
-      this.hmError = 'The file could not be read.';
+      this.hmError = tr('error.heightmap_read_fail');
       console.error('[terrain] The heightmap could not be read.', err);
     }
     this.cdr.detectChanges();
@@ -971,9 +976,9 @@ export class TerrainInspector implements OnInit, OnDestroy {
     const loaded = this.heightmap;
     if (!loaded) return;
     this.confirmation.confirm({
-      title: 'Create terrain',
-      message: 'This replaces every chunk (and the caves) with the image\'s. It cannot be undone.',
-      confirmText: 'Create', cancelText: 'Cancel',
+      title: tr('dialog.create_terrain_title'),
+      message: tr('dialog.create_terrain_message'),
+      confirmText: tr('cave.create'), cancelText: tr('dialog.delete_cancel'),
     }).subscribe((ok) => {
       if (!ok) return;
       const options = { ...this.hmOptions };

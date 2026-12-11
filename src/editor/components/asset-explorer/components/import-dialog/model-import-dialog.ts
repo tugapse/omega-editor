@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { PrefabImportSettings } from 'omega-game-engine';
 import { FileEntry } from '../../asset-paths';
 import { ModelImportReport } from '../../model-import.service';
+import { scoped } from '../../../../../i18n/i18n';
+
+const tr = scoped('editor.asset_explorer.import_dialog.model_import_dialog');
 
 interface Draft {
   scale: number;
@@ -22,6 +25,8 @@ interface Draft {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModelImportDialogComponent {
+  protected readonly tr = tr;
+
   reports = input.required<ModelImportReport[]>();
   /** Project images to choose missing textures from. */
   images = input<FileEntry[]>([]);

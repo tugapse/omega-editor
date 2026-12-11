@@ -9,6 +9,9 @@ import { SceneEntity, Transform } from "omega-game-engine";
 import { EngineLogger } from "src/engine/logger";
 import { Icon } from "src/app/components/icon/icon";
 import { ConfirmationService } from "src/app/services/confirmation.service";
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.transform_inspector');
 
 @Component({
   selector: "editor-transform-inspector",
@@ -18,6 +21,8 @@ import { ConfirmationService } from "src/app/services/confirmation.service";
   styleUrl: "./transform-inspector.scss",
 })
 export class TransformInspector {
+  protected readonly tr = tr;
+
   scaleX = 1;
   scaleY = 1;
   scaleZ = 1;
@@ -92,10 +97,10 @@ export class TransformInspector {
   onReset() {
     this.confirmService
       .confirm({
-        title: "Reset entity transform ?",
-        message: `Are you sure you want to reset entity transform?`,
-        confirmText: "Reset",
-        cancelText: "Cancel",
+        title: tr('title.reset_entity_transform'),
+        message: tr('message.reset_entity_transform'),
+        confirmText: tr('button.reset'),
+        cancelText: tr('button.cancel'),
       })
       .subscribe((confirmed) => {
         if (confirmed) {

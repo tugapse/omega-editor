@@ -22,16 +22,16 @@
       @if (editingPrefab) {
         <div class="prefab-banner">
           <i class="fa-solid fa-cubes"></i>
-          <span>Editing prefab <b>{{ editingPrefab.name }}</b></span>
-          <button (click)="saveSceneToApi()" title="Ctrl+S">Save</button>
-          <button class="secondary" (click)="leavePrefabMode()">Back to scene</button>
+          <span>{{ tr('status.editing_prefab') }} <b>{{ editingPrefab.name }}</b></span>
+          <button (click)="saveSceneToApi()" [title]="tr('title.save_shortcut')">{{ tr('button.save') }}</button>
+          <button class="secondary" (click)="leavePrefabMode()">{{ tr('button.back_to_scene') }}</button>
         </div>
       }
       @if (loadError) {
         <div class="load-error">
           <i class="fa-solid fa-triangle-exclamation"></i>
           <p>{{ loadError }}</p>
-          <button (click)="goHome()">Back to the project</button>
+          <button (click)="goHome()">{{ tr('button.back_to_project') }}</button>
         </div>
       }
       <editor-canvas

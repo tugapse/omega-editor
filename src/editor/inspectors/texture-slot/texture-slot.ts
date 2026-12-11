@@ -14,6 +14,9 @@ import {
   textureDisplayName,
   toAssetUri,
 } from '@editor/scene/texture-refs';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.texture_slot');
 
 /**
  * Unity-style texture field: thumbnail + name. Click to pick a project or
@@ -27,12 +30,14 @@ import {
   styleUrl: './texture-slot.scss',
 })
 export class TextureSlot {
+  protected readonly tr = tr;
+
   private assetService = inject(AssetService);
   private editorState = inject(EditorStateService);
   private resourceLoader = inject(EditorResourceLoader);
   private editorService = inject(EditorService);
 
-  @Input() label = 'Texture';
+  @Input() label = tr('label.texture');
   @Input() texture: Texture | null | undefined = null;
   @Output() textureSelected = new EventEmitter<TextureChoice | null>();
 

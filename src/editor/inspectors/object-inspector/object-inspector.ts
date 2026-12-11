@@ -28,6 +28,9 @@ import { VectorInspector } from '../../components/inspector-components/vector-in
 import { ColorInspector } from '../color-inspector/color-inspector';
 import { EnumInspector } from '../enum-inspector/enum-inspector';
 import { NumberRangeInspector } from '../../components/inspector-components/number-range-inspector/number-range-inspector';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.object_inspector');
 
 export interface ITargetObject {
   [key: string]: any;
@@ -76,7 +79,7 @@ export class ObjectInspector {
     'vetor234',
     'range',
   ];
-  @Input() label: string = 'No title';
+  @Input() label: string = tr('label.no_title');
   @Input() isChild = false;
   @Input() showPrivateProperties = false;
   @Input() showAllProperties = true;

@@ -1,5 +1,5 @@
 <editor-inpector-toggle-panel
-  title="Transform"
+  [title]="tr('title.transform')"
   [collapsed]="collapsed"
   [isChild]="true"
 >
@@ -9,13 +9,13 @@
 
   @if (transform) {
     <section>
-      <span class="title">Position</span>
+      <span class="title">{{ tr('title.position') }}</span>
       <div class="line-item">
         <span
           appDragHandle
           [dragCursor]="'move'"
           (drag)="onSpanDrag(0, 0, $event)"
-          >X</span
+          >{{ tr('label.x') }}</span
         >
         <input
           class="text-input"
@@ -26,7 +26,7 @@
           appDragHandle
           [dragCursor]="'move'"
           (drag)="onSpanDrag(1, 0, $event)"
-          >Y</span
+          >{{ tr('label.y') }}</span
         >
         <input
           class="text-input"
@@ -37,7 +37,7 @@
           appDragHandle
           [dragCursor]="'move'"
           (drag)="onSpanDrag(2, 0, $event)"
-          >Z</span
+          >{{ tr('label.z') }}</span
         >
         <input
           class="text-input"
@@ -46,13 +46,13 @@
         />
       </div>
 
-      <span class="title">Rotation</span>
+      <span class="title">{{ tr('title.rotation') }}</span>
       <div class="line-item">
         <span
           appDragHandle
           [dragCursor]="'move'"
           (drag)="onSpanDrag(0, 1, $event)"
-          >X</span
+          >{{ tr('label.x') }}</span
         >
         <input
           class="text-input"
@@ -63,7 +63,7 @@
           appDragHandle
           [dragCursor]="'move'"
           (drag)="onSpanDrag(1, 1, $event)"
-          >Y</span
+          >{{ tr('label.y') }}</span
         >
         <input
           class="text-input"
@@ -74,7 +74,7 @@
           appDragHandle
           [dragCursor]="'move'"
           (drag)="onSpanDrag(2, 1, $event)"
-          >Z</span
+          >{{ tr('label.z') }}</span
         >
         <input
           class="text-input"
@@ -83,13 +83,13 @@
         />
       </div>
 
-      <span class="title">Scale</span>
+      <span class="title">{{ tr('title.scale') }}</span>
       <div class="line-item">
         <span
           appDragHandle
           [dragCursor]="'move'"
           (drag)="onSpanDrag(0, 2, $event)"
-          >X</span
+          >{{ tr('label.x') }}</span
         ><input
           class="text-input"
           [value]="scaleX"
@@ -99,7 +99,7 @@
           appDragHandle
           [dragCursor]="'move'"
           (drag)="onSpanDrag(1, 2, $event)"
-          >Y</span
+          >{{ tr('label.y') }}</span
         ><input
           class="text-input"
           [value]="scaleY"
@@ -109,7 +109,7 @@
           appDragHandle
           [dragCursor]="'move'"
           (drag)="onSpanDrag(2, 2, $event)"
-          >Z</span
+          >{{ tr('label.z') }}</span
         ><input
           class="text-input"
           [value]="scaleZ"

@@ -4,7 +4,7 @@
     type="button"
     class="slot-field"
     [class.empty]="isEmpty"
-    [title]="'Click to choose, or drop a texture from the Asset Explorer'"
+    [title]="tr('button.slot_field')"
     (click)="toggle($event)"
     (dragover)="onDragOver($event)"
     (dragleave)="onDragLeave()"
@@ -23,19 +23,19 @@
       <input
         class="picker-search"
         type="text"
-        placeholder="Search texture..."
+        [placeholder]="tr('placeholder.picker_search')"
         [value]="search()"
         (input)="search.set($any($event.target).value)"
       />
       <div class="picker-list">
         <div class="picker-item" (click)="choose(null, $event)">
           <img class="thumb" [src]="missingPreview" alt="" />
-          <span>None</span>
+          <span>{{ tr('label.picker_none') }}</span>
         </div>
 
-        <div class="picker-group">Project</div>
+        <div class="picker-group">{{ tr('label.picker_group_project') }}</div>
         @if (isLoading()) {
-          <div class="picker-empty">Loading…</div>
+          <div class="picker-empty">{{ tr('status.picker_loading') }}</div>
         } @else {
           @for (t of filtered(projectTextures()); track t.uri) {
             <div class="picker-item" (click)="choose(t, $event)">
@@ -43,12 +43,12 @@
               <span>{{ t.name }}</span>
             </div>
           } @empty {
-            <div class="picker-empty">No textures in this project.</div>
+            <div class="picker-empty">{{ tr('status.picker_no_textures') }}</div>
           }
         }
 
         @if (filtered(cameraTextures()).length) {
-          <div class="picker-group">Cameras</div>
+          <div class="picker-group">{{ tr('label.picker_group_cameras') }}</div>
           @for (t of filtered(cameraTextures()); track t.uri) {
             <div class="picker-item" (click)="choose(t, $event)">
               <span class="thumb asset"></span>
@@ -57,7 +57,7 @@
           }
         }
 
-        <div class="picker-group">Built-in</div>
+        <div class="picker-group">{{ tr('label.picker_group_builtin') }}</div>
         @for (t of filtered(builtinTextures); track t.uri) {
           <div class="picker-item" (click)="choose(t, $event)">
             <img class="thumb" [src]="t.previewUrl" alt="" />

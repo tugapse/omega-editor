@@ -1,41 +1,41 @@
 <div class="quality">
   <div class="stats">
     <div class="numbers">
-      <span title="Frames drawn a second"><b>FPS</b> {{ stats?.fps ?? '—' }}</span>
-      <span title="CPU time of a frame: update, render calls and the editor (ms)"><b>Frame</b> {{ stats?.frameTimeMs ?? '—' }}</span>
-      <span title="What the GPU spent on a frame (ms). Close to Frame + idle: the GPU is the bottleneck."><b>GPU</b> {{ gpu }}</span>
-      <span title="Time between frames: the browser, and waiting for the GPU (ms)"><b>idle</b> {{ stats?.browserTimeMs ?? '—' }}</span>
+      <span [title]="tr('label.fps_description')"><b>{{ tr('stats.fps_unit') }}</b> {{ stats?.fps ?? '—' }}</span>
+      <span [title]="tr('stats.frame_time_ms_description')"><b>{{ tr('stats.frame_label') }}</b> {{ stats?.frameTimeMs ?? '—' }}</span>
+      <span [title]="tr('label.gpu_description')"><b>{{ tr('status.gpu') }}</b> {{ gpu }}</span>
+      <span [title]="tr('stats.browser_time_ms_description')"><b>{{ tr('stats.idle_label') }}</b> {{ stats?.browserTimeMs ?? '—' }}</span>
     </div>
-    <canvas #graph class="graph" title="Time between frames, last 10 s. Dashed lines: 60 and 30 FPS (16.7 and 33.3 ms)."></canvas>
+    <canvas #graph class="graph" [title]="tr('title.graph_time')"></canvas>
   </div>
 
   <div class="modes" role="tablist">
-    <button role="tab" [class.on]="mode === 'preview'" (click)="setMode('preview')" title="Only the editor's view, remembered in this browser">
-      <i class="fa-solid fa-eye"></i>Editor preview
-      @if (previewActive) { <span class="dot" title="The preview changes the view"></span> }
+    <button role="tab" [class.on]="mode === 'preview'" (click)="setMode('preview')" [title]="tr('mode.preview_tab_title')">
+      <i class="fa-solid fa-eye"></i>{{ tr('mode.preview_tab_label') }}
+      @if (previewActive) { <span class="dot" [title]="tr('title.preview_changes_view')"></span> }
     </button>
-    <button role="tab" [class.on]="mode === 'scene'" (click)="setMode('scene')" title="The scene's own settings, saved with it and used by the game">
-      <i class="fa-solid fa-gamepad"></i>Scene (game)
+    <button role="tab" [class.on]="mode === 'scene'" (click)="setMode('scene')" [title]="tr('mode.scene_tab_title')">
+      <i class="fa-solid fa-gamepad"></i>{{ tr('mode.scene_tab_label') }}
     </button>
   </div>
 
   @if (mode === 'preview') {
-    <p class="note">Only the editor's view changes. The game is not affected. "—" is as the scene.</p>
+    <p class="note">{{ tr('note.preview_only_changes') }}</p>
   } @else if (!sceneValues) {
-    <p class="note warn">No scene is open.</p>
+    <p class="note warn">{{ tr('note.no_scene_open') }}</p>
   } @else {
-    <p class="note">The scene's own settings: they apply when the game runs and are saved with the scene (Ctrl+S).</p>
+    <p class="note">{{ tr('note.scene_settings_description') }}</p>
   }
 
   <div class="presets">
-    <span class="caption">Presets</span>
+    <span class="caption">{{ tr('label.presets') }}</span>
     @for (q of qualities; track q.id) {
       <button [class.on]="matching === q.id" (click)="applyPreset(q.id)" [disabled]="mode === 'scene' && !sceneValues">
         {{ q.label }}
         @if (matching === q.id) { <span class="dot"></span> }
       </button>
     }
-    <button class="auto" (click)="auto()" [disabled]="mode === 'scene' && !sceneValues" [title]="'The preset suggested for this machine: ' + suggestedLabel">Auto</button>
+    <button class="auto" (click)="auto()" [disabled]="mode === 'scene' && !sceneValues" [title]="'The preset suggested for this machine: ' + suggestedLabel">{{ tr('preset.auto_button_label') }}</button>
   </div>
 
   <div class="groups">
@@ -50,14 +50,14 @@
               <div class="field" [class.missing]="missing(f)">
                 <span class="label">
                   <span class="name">
-                    @if (differs(f)) { <span class="dot" title="Differs from the preset"></span> }
+                    @if (differs(f)) { <span class="dot" [title]="tr('diff.preset_differs_tooltip')"></span> }
                     {{ f.label }}<em class="cost">{{ f.cost }}</em>
                   </span>
                   <small>{{ f.hint }}</small>
                 </span>
 
                 @if (missing(f)) {
-                  <span class="none">No terrain with this in the scene</span>
+                  <span class="none">{{ tr('field.no_terrain_in_scene') }}</span>
                 } @else if (f.kind === 'range') {
                   <input type="range" [min]="spec(f).min" [max]="spec(f).max" [step]="spec(f).step" [value]="sliderValue(f)"
                     [class.unset]="shown(f) === null" (input)="setNumber(f, $event)" [disabled]="mode === 'scene' && !sceneValues" />
@@ -68,13 +68,13 @@
                   @if (mode === 'scene') {
                     <span class="toggle">
                       <input type="checkbox" [checked]="raw(f) === true" [indeterminate]="isMixed(f)" (change)="setToggle(f, $event)" />
-                      @if (isMixed(f)) { <span class="mixed">mixed</span> }
+                      @if (isMixed(f)) { <span class="mixed">{{ tr('field.mixed_value') }}</span> }
                     </span>
                   } @else {
                     <select class="wide" (change)="setToggle(f, $event)">
                       <option value="" [selected]="toggleState(f) === ''">—</option>
-                      <option value="on" [selected]="toggleState(f) === 'on'">On</option>
-                      <option value="off" [selected]="toggleState(f) === 'off'">Off</option>
+                      <option value="on" [selected]="toggleState(f) === 'on'">{{ tr('toggle.on_option') }}</option>
+                      <option value="off" [selected]="toggleState(f) === 'off'">{{ tr('toggle.off_option') }}</option>
                     </select>
                   }
                 } @else {
@@ -87,7 +87,7 @@
                 }
 
                 @if (mode === 'preview' && raw(f) !== undefined) {
-                  <button class="clear" (click)="clear(f)" title="As the scene"><i class="fa-solid fa-xmark"></i></button>
+                  <button class="clear" (click)="clear(f)" [title]="tr('field.clear_as_scene_tooltip')"><i class="fa-solid fa-xmark"></i></button>
                 } @else {
                   <span></span>
                 }
@@ -101,12 +101,12 @@
 
   <footer>
     @if (mode === 'preview') {
-      <button (click)="copyToScene()" [disabled]="!previewActive || !sceneValues" title="Takes the preview into the scene's own settings and clears the preview">
-        <i class="fa-solid fa-arrow-right-to-bracket"></i>Copy preview to scene
+      <button (click)="copyToScene()" [disabled]="!previewActive || !sceneValues" [title]="tr('footer.copy_preview_to_scene_tooltip')">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i>{{ tr('footer.copy_preview_to_scene_button_label') }}
       </button>
-      <button (click)="reset()" [disabled]="!previewActive" title="Clears every override: the view is the scene's">Reset</button>
+      <button (click)="reset()" [disabled]="!previewActive" [title]="tr('footer.reset_preview_tooltip')">{{ tr('footer.reset_button_label') }}</button>
     } @else {
-      <button (click)="reset()" [disabled]="!sceneValues" title="Back to the scene's values before this window changed them">Reset</button>
+      <button (click)="reset()" [disabled]="!sceneValues" [title]="tr('footer.reset_scene_tooltip')">{{ tr('footer.reset_button_label') }}</button>
     }
   </footer>
 </div>

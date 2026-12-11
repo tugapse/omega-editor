@@ -1,4 +1,7 @@
 import { BuiltinTextures, builtinTextureUrl } from 'omega-game-engine';
+import { scoped } from '../../i18n/i18n';
+
+const tr = scoped('editor.scene.texture_refs');
 
 /**
  * Texture references used by the editor.
@@ -59,8 +62,8 @@ export const BUILTIN_TEXTURES: TextureChoice[] = [
 
 /** Readable name for a texture URI (built-in name, or the last path segment). */
 export function textureDisplayName(uri: string | undefined | null): string {
-  if (!uri) return 'None';
-  if (uri === MISSING_TEXTURE_URI) return 'None';
+  if (!uri) return tr('info.none');
+  if (uri === MISSING_TEXTURE_URI) return tr('info.none');
   if (uri.startsWith('builtin://')) return uri.slice('builtin://'.length);
   return uri.split('/').pop() || uri;
 }

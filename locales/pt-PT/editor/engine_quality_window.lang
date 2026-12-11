@@ -1,0 +1,209 @@
+@[stats.fps_unit]
+FPS
+
+@[stats.frame_time_ms_description]
+Tempo da CPU de um frame: atualizações, chamadas de renderização e do editor (ms)
+
+@[stats.frame_label]
+Frame
+
+@[stats.browser_time_ms_description]
+Tempo entre frames: o navegador e espera pela GPU (ms)
+
+@[stats.idle_label]
+ocioso
+
+@[mode.preview_tab_title]
+Apenas a vista do editor, memorizada neste navegador
+
+@[mode.preview_tab_label]
+Pré-visualização do Editor
+
+@[mode.scene_tab_title]
+As configurações da cena, guardadas com ela e usadas pelo jogo
+
+@[mode.scene_tab_label]
+Cena (jogo)
+
+@[note.preview_only_changes]
+Apenas a vista do editor muda. O jogo não é afetado. "—" é como a cena.
+
+@[note.no_scene_open]
+Nenhuma cena está aberta.
+
+@[note.scene_settings_description]
+As configurações da cena: aplicam-se quando o jogo corre e são guardadas com a cena (Ctrl+S).
+
+@[preset.auto_button_label]
+Automático
+
+@[diff.preset_differs_tooltip]
+Diferente da predefinição
+
+@[field.no_terrain_in_scene]
+Sem terreno nesta cena
+
+@[field.mixed_value]
+misto
+
+@[toggle.on_option]
+Ligado
+
+@[toggle.off_option]
+Desligado
+
+@[field.clear_as_scene_tooltip]
+Como a cena
+
+@[footer.copy_preview_to_scene_tooltip]
+Transfere a pré-visualização para as configurações da cena e limpa a pré-visualização
+
+@[footer.copy_preview_to_scene_button_label]
+Copiar pré-visualização para a cena
+
+@[footer.reset_preview_tooltip]
+Limpa todas as substituições: a vista é a da cena
+
+@[footer.reset_button_label]
+Reiniciar
+
+@[footer.reset_scene_tooltip]
+Voltar aos valores da cena antes desta janela os alterar
+
+@[status.gpu]
+GPU
+
+@[title.graph_time]
+Tempo entre frames, últimos 10 s. Linhas tracejadas: 60 e 30 FPS (16.7 e 33.3 ms).
+
+@[title.preview_changes_view]
+A pré-visualização altera a vista
+
+@[label.presets]
+Predefinições
+
+@[label.fps_description]
+Frames desenhados por segundo
+
+@[label.gpu_description]
+O que a GPU gastou num frame (ms). Próximo de Frame + ocioso: a GPU é o gargalo.
+
+@[group.shadow_filter_hard]
+Duro (1 toque)
+
+@[group.shadow_filter_soft]
+Suave (4 toques)
+
+@[group.shadow_filter_softer]
+Mais suave (16 toques)
+
+@[group.resolution]
+Resolução
+
+@[group.resolution_hint]
+A cena é desenhada nesta fração do ecrã, depois esticada. 75% desenha cerca de metade dos pixels.
+
+@[group.render_scale_unit]
+% da cena
+
+@[group.dynamic_resolution]
+Resolução dinâmica
+
+@[group.dynamic_resolution_hint]
+Baixa a resolução, até à metade, enquanto os frames são mais lentos que o alvo, e a aumenta quando recuperam.
+
+@[group.target_fps]
+FPS Alvo
+
+@[group.target_fps_hint]
+A taxa de frames que a resolução dinâmica visa.
+
+@[group.shadows]
+Sombras
+
+@[group.shadows_hint]
+Sombras de cada luz. Desativar poupa desenhar a cena mais uma vez por vista de sombra.
+
+@[group.distance]
+Distância
+
+@[group.distance_hint]
+A que distância da câmara a sombra do sol alcança. Mais curto é mais nítido e desenha menos projetores.
+
+@[group.shadow_map]
+Mapa de sombras
+
+@[group.shadow_map_cost]
+GPU, memória
+
+@[group.shadow_map_hint]
+Tamanho do atlas de sombras: sombras mais nítidas, mais memória (4096² é 64 MB).
+
+@[group.filter]
+Filtro
+
+@[group.spot_shadows]
+Sombras de ponto
+
+@[group.spot_shadows_hint]
+Luzes de ponto com sombra a cada fotograma, da mais próxima para a mais distante. Cada uma desenha a cena mais uma vez.
+
+@[group.point_shadows]
+Sombras de ponto
+
+@[group.point_shadows_hint]
+Luzes de ponto com sombra a cada fotograma. Cada uma desenha a cena mais seis vezes.
+
+@[group.terrain]
+Terreno
+
+@[group.detail_distance]
+Distância de detalhe
+
+@[group.detail_distance_hint]
+Até aqui os terrenos são desenhados na totalidade; mais longe sem mapas normais, lados triplanares e ruído fino, que mal aparecem e custam mais.
+
+@[group.level_of_detail]
+Nível de detalhe
+
+@[group.level_of_detail_hint]
+Estica as distâncias em que as malhas do terreno ficam mais grosseiras. Mais alto mantém malhas finas mais afastadas.
+
+@[group.triplanar]
+Triplanar
+
+@[group.triplanar_hint]
+Texturas em encostas íngremes de lado para que não se estiquem. Três leituras de textura em vez de uma.
+
+@[group.vegetation]
+Vegetação
+
+@[group.grass_distance]
+Distância da relva
+
+@[group.grass_distance_hint]
+Metros da câmara com relva; afinam-se em direção à borda.
+
+@[group.grass_density]
+Densidade da relva
+
+@[group.grass_density_hint]
+Tufo por metro quadrado onde a relva cobre totalmente o chão.
+
+@[group.tree_density]
+Densidade de árvores
+
+@[group.tree_density_hint]
+Quão arborizado é o terreno (0 nenhum, 1 o máximo). Parte do design do mundo: as predefinições deixam-no em paz.
+
+@[group.tree_shadows]
+Sombras de árvores
+
+@[group.tree_shadows_hint]
+Árvores projetam sombras. Desativar poupa desenhar cada árvore no mapa de sombras.
+
+@[group.engine_quality_window_title]
+Qualidade do Motor
+
+@[group.filter_hint]
+A suavização por pixel das arestas das sombras.

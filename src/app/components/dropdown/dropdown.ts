@@ -1,5 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, HostListener, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { scoped } from '../../../i18n/i18n';
 
+const tr = scoped('app.dropdown');
 
 // Define the interface for the dropdown items
 export interface DropdownItem {
@@ -15,6 +17,8 @@ export interface DropdownItem {
   imports: []
 })
 export class DropdownComponent implements OnInit, OnDestroy {
+  protected readonly tr = tr;
+
   @Input() selectedItem: DropdownItem | null = null;
   @Input() items: DropdownItem[] = [];
   @Output() itemSelected = new EventEmitter<DropdownItem>();

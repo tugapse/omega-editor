@@ -7,6 +7,9 @@ import {
   ElementRef,
   ChangeDetectionStrategy
 } from '@angular/core';
+import { scoped } from '../../../../i18n/i18n';
+
+const tr = scoped('editor.asset_explorer.omega_dropzone');
 
 @Component({
   selector: 'omega-dropzone',
@@ -27,9 +30,9 @@ import {
           <div class="default-placeholder">
             <span class="upload-icon">📥</span>
             <p class="primary-text">
-              Drag files here or <span class="highlight">browse</span>
+              {{ tr('label.drag_files_here') }} <span class="highlight">{{ tr('label.browse') }}</span>
             </p>
-            <p class="secondary-text">Supports code, images, audio, meshes</p>
+            <p class="secondary-text">{{ tr('info.supports_assets') }}</p>
           </div>
         </ng-content>
       </div>
@@ -116,6 +119,8 @@ import {
   },
 })
 export class OmegaDropzoneComponent {
+  protected readonly tr = tr;
+
   // Modern Output API
   filesDropped = output<File[]>();
 
