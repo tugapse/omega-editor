@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { CaveToolState, ChunkToolState, TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
 import { HeightmapTerrainOptions, heightmapSources, LoadedHeightmap } from '@editor/scene/terrain-factory';
 import { BIOME_COLORS, reliefFrom, ReliefSettings, sameBiomes } from '@editor/scene/terrain-generator';
+import { EditorResourceLoader } from '@editor/services/editor-resource-loader.service';
 import { EditorService } from '@editor/services/editor.service';
 import {
   BiomeOptions, BrushSettings, cloneBiomeOptions, emptyCaveDraft, gridArea, GroundKind, heightField,
@@ -74,6 +75,7 @@ export class TerrainInspectorStateService {
   private swatches = new Map<string, string>();
   private historySub?: Subscription;
   private onChanged: () => void = () => {};
+  private readonly resourceLoader = inject(EditorResourceLoader, { optional: true });
 
   constructor(private readonly editorService: EditorService) {}
 
@@ -311,6 +313,12 @@ export class TerrainInspectorStateService {
       this.swatches.set(kind, url);
     }
     return url;
+  }
+
+  /** Swatch CSS background-image for a layer: custom albedo preview when loaded, else procedural ground. */
+  layerSwatch(layer: TerrainLayer): string {
+    const preview = layer.albedoUri ? this.resourceLoader?.previewUrl(layer.albedoUri) : null;
+    return preview ? `url(${preview})` : this.swatch(layer.ground);
   }
 
   // ---- Plant brush helpers ----

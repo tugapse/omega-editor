@@ -36,6 +36,7 @@ export class EditorService {
   apiUrl = inject(API_URL);
   private authService = inject(AuthService);
   private codeService = inject(AssetCodeService);
+  public readonly resourceLoader = inject(EditorResourceLoader);
 
   public onSceneLoaded = new EventEmitter<Scene>();
   public onScenePlay = new EventEmitter<Scene>();
@@ -101,7 +102,7 @@ export class EditorService {
     // compiled bundle loaded, so projects without scripts could not load scenes.
     new DependencyManager().registerDependencies();
     // Lets the engine load project files stored as asset://<id> (with the JWT).
-    inject(EditorResourceLoader).register();
+    this.resourceLoader.register();
     this.initializeEditorCamera();
     inject(EditorSettingsService).onSettingsChanged.subscribe((settings) => {
       this.applyViewportCamera(settings.viewportCamera);
