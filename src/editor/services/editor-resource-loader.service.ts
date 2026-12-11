@@ -4,6 +4,9 @@ import { builtinTextureUrl, isRenderTextureUri, LoadedImage, ResourceLoader, Res
 import { AssetService } from 'src/app/api/services/asset.service';
 import { EditorStateService } from './editor-state.service';
 import { assetIdFromUri } from '../scene/texture-refs';
+import { scoped } from '../../i18n/i18n';
+
+const tr = scoped('editor.services.editor_resource_loader');
 
 /**
  * How the engine loads files inside the editor.
@@ -66,7 +69,7 @@ export class EditorResourceLoader implements ResourceLoader {
 
   private async download(assetId: string): Promise<Blob> {
     const projectId = this.editorState.activeProject()?.id;
-    if (!projectId) throw new Error(`No active project to load asset ${assetId}`);
+    if (!projectId) throw new Error(tr('error.no_active_project', { assetId: assetId }));
     return firstValueFrom(this.assetService.getRawAssetContent(projectId, assetId));
   }
 }

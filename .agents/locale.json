@@ -1,0 +1,179 @@
+{
+  "profile": "omega-editor",
+  "source_lang": "en-EN",
+  "languages": [
+    "pt-PT"
+  ],
+  "src": "src",
+  "ext": [
+    "ts",
+    "html"
+  ],
+  "exclude": [
+    "*.spec.ts",
+    "i18n/*",
+    "testing/*",
+    "engine/*",
+    "main.ts",
+    "index.html",
+    "environment.ts",
+    "app/app.config.ts",
+    "app/app.routes.ts",
+    "app/app-url.ts",
+    "app/random-id.ts",
+    "app/extensions/*",
+    "app/api/*",
+    "editor/interfaces/*"
+  ],
+  "catalog": {
+    "dir": "locales",
+    "namespace_rules": [
+      [
+        "/components/",
+        "/"
+      ],
+      [
+        "^components/",
+        ""
+      ],
+      [
+        "\\.(component|service)$",
+        ""
+      ],
+      [
+        "([^/]+)/\\1$",
+        "\\1"
+      ],
+      [
+        "-",
+        "_"
+      ]
+    ]
+  },
+  "state_dir": ".agents/locale",
+  "key_style": "group.name in lowercase snake_case (letters, digits and underscores only, no hyphens), group by role: label.*, button.*, title.*, placeholder.*, status.*, question.*, error.*, warn.*, info.* (e.g. button.save, error.load_failed); an aria-label or a tooltip goes under label.* or title.*",
+  "accessor": {
+    "plain": "tr('{key}')",
+    "with_args": "tr('{key}', { {args} })",
+    "arg": "{name}: {expr}"
+  },
+  "helper": {
+    "detect": "= scoped(",
+    "import": "import { scoped } from '{rel:src/i18n/i18n}';",
+    "code": "const tr = scoped('{namespace}');"
+  },
+  "templates": {
+    "ext": [
+      "html"
+    ],
+    "companion": "{stem}.ts",
+    "member": "protected readonly tr = tr;"
+  },
+  "rules": {
+    "extract": [
+      "This is an Angular web app: a 3D game editor (scenes, entities, components, assets, terrain, sound, a code editor). Template text, button labels, tooltips (title), placeholders, aria-labels, menu items, inspector field labels, dialog titles and messages, toasts and error messages shown in the page are user-facing.",
+      "Not user-facing: the product name and logo (Omega, Omega Editor, the Ω mark), icon glyphs and lone symbols; CSS selectors ('.search input', 'input, textarea').",
+      "Not user-facing: HTTP headers, API paths, query parameters and JSON field names; localStorage keys; CSS classes, selectors and colours; route ids; event names; MIME types and file extensions; asset, component, shader and class type names the code looks up or serializes (e.g. 'MeshRenderer', 'Transform', 'scene'); engine identifiers; values the code compares or switches on; code templates (TypeScript/JavaScript source written into new script files); keyboard key names ('Enter', 'Escape', 'Delete').",
+      "console.* and logger messages are for developers: skip them.",
+      "In a template every candidate is its own text: an element's visible label, its title and its aria-label each get a key, even when they sit on the same button.",
+      "Messages in throw new Error(...) shown to the user, confirm and prompt dialogs, notification/toast calls and status signals are shown in the page: pick them. Go through EVERY candidate up to the last one: long files have many."
+    ],
+    "skip_calls": [
+      "console.log",
+      "console.warn",
+      "console.error",
+      "console.debug",
+      "console.info",
+      "Logger.log",
+      "Logger.warn",
+      "Logger.error",
+      "Logger.info",
+      "Logger.debug",
+      "localStorage.setItem",
+      "localStorage.getItem",
+      "localStorage.removeItem",
+      "querySelector",
+      "querySelectorAll",
+      "getElementById",
+      "getElementsByTagName",
+      "createElement",
+      "addEventListener",
+      "removeEventListener",
+      "dispatchEvent",
+      "CustomEvent",
+      "setAttribute",
+      "getAttribute",
+      "setProperty",
+      "classList.add",
+      "classList.remove",
+      "classList.toggle",
+      "classList.contains",
+      "startsWith",
+      "endsWith",
+      "includes",
+      "indexOf",
+      "split",
+      "replace",
+      "join",
+      "fetch",
+      "URL",
+      "URLSearchParams",
+      "RegExp",
+      "navigate",
+      "navigateByUrl",
+      "Component",
+      "Directive",
+      "Injectable",
+      "Pipe",
+      "HostListener",
+      "ViewChild",
+      "Input",
+      "Output",
+      "matchMedia",
+      "appUrl",
+      "get",
+      "post",
+      "put",
+      "patch",
+      "delete",
+      "has",
+      "getComponent",
+      "closest",
+      "matches",
+      "scrollIntoView"
+    ],
+    "skip_patterns": [
+      "(?:float|int|bool|void|vec\\d?|mat\\d?|float/vec|vec/float|sampler\\w*)\\s+\\w+\\s*\\(.*\\)"
+    ]
+  },
+  "checks": {
+    "inject": "npx ng build --configuration development"
+  },
+  "glossary": [
+    "Omega",
+    "Omega Engine",
+    "gizmo",
+    "shader",
+    "mesh",
+    "prefab",
+    "script",
+    "asset"
+  ],
+  "language_notes": {
+    "pt-PT": "European Portuguese (Portugal), never Brazilian: 'ficheiro' not 'arquivo', 'pasta' not 'diretório' (for folder), 'ecrã' not 'tela', 'utilizador' not 'usuário', 'guardar' not 'salvar', 'apagar' not 'deletar', 'predefinição'/'predefinido' not 'padrão' (default), 'a carregar' not 'carregando' (no gerund). Address the user without 'você': use the imperative or impersonal forms of Portuguese software interfaces. Keep labels as short as the English ones: they sit in buttons, inspector rows and menus. Usual 3D editor terms: scene = cena, entity = entidade, component = componente, asset = recurso, inspector = inspetor, terrain = terreno, material = material, texture = textura, light = luz; keep 'gizmo', 'shader', 'mesh', 'prefab' and 'script' in English."
+  },
+  "avoid": {
+    "pt-PT": {
+      "padrão|padrões": "'predefinição'/'predefinido' (or rephrase)",
+      "diretório|diretórios": "'pasta'",
+      "arquivo|arquivos": "'ficheiro'",
+      "tela": "'ecrã'",
+      "usuário|usuários": "'utilizador'",
+      "salvar|salvo": "'guardar'/'guardado'",
+      "deletar|deletado": "'apagar'/'apagado'",
+      "você": "the imperative or an impersonal form",
+      "digite|digitar": "'escreva'/'escrever'",
+      "\\w{3,}(?<!com)ando|\\w{3,}endo|\\w{3,}indo": "'a' + infinitive (a carregar), not a gerund"
+    }
+  }
+}

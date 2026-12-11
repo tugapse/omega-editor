@@ -3,7 +3,7 @@
     <header>
       <h3 id="import-title">
         <i class="fa-solid fa-cubes"></i>
-        {{ reports().length === 1 ? 'Model imported' : reports().length + ' models imported' }}
+        {{ reports().length === 1 ? tr('title.import_model_success') : reports().length + (' ' + tr('title.import_model_success_plural')) }}
       </h3>
       @if (busy(); as message) {
         <span class="busy"><i class="fa-solid fa-rotate"></i> {{ message }}</span>
@@ -19,7 +19,7 @@
               <span class="arrow">→</span>
               <span class="prefab"><i class="fa-solid fa-cubes"></i> {{ report.prefab.path }}</span>
               @if (report.reimported) {
-                <span class="tag">updated</span>
+                <span class="tag">{{ tr('tag.updated') }}</span>
               }
             }
           </div>
@@ -28,9 +28,7 @@
             <p class="error-text"><i class="fa-solid fa-triangle-exclamation"></i> {{ report.error }}</p>
           } @else {
             <p class="facts">
-              {{ report.meshCount }} mesh{{ report.meshCount === 1 ? '' : 'es' }} ·
-              {{ report.materialCount }} material{{ report.materialCount === 1 ? '' : 's' }} ·
-              {{ report.clipCount }} animation{{ report.clipCount === 1 ? '' : 's' }}
+              {{ tr('status.model_facts', { meshCount: report.meshCount, value1: report.meshCount === 1 ? '' : 'es', materialCount: report.materialCount, value2: report.materialCount === 1 ? '' : 's', clipCount: report.clipCount, value3: report.clipCount === 1 ? '' : 's' }) }}
             </p>
           }
 
@@ -38,13 +36,13 @@
             <div class="textures">
               <p class="warn">
                 <i class="fa-solid fa-image"></i>
-                {{ report.missingTextures.length ? report.missingTextures.length + ' texture file(s) not found in the project. Upload them, or pick an image:' : 'Textures picked by hand:' }}
+                {{ report.missingTextures.length ? report.missingTextures.length + (' ' + tr('warn.missing_textures')) : tr('warn.textures_picked_by_hand') }}
               </p>
               @for (path of textureRows(report); track path) {
                 <label class="texture-row">
                   <span class="path" [title]="path">{{ path }}</span>
                   <select [value]="draft(report).textureMap[path] ?? ''" (change)="pickTexture(report, path, $any($event.target).value)" [disabled]="!!busy()">
-                    <option value="">(none)</option>
+                    <option value="">{{ tr('select.none') }}</option>
                     @for (img of images(); track img.id) {
                       <option [value]="'asset://' + img.id">{{ img.path }}</option>
                     }
@@ -56,25 +54,25 @@
 
           <div class="settings">
             <label>
-              Scale
+              {{ tr('label.scale') }}
               <input type="number" min="0.0001" step="0.1" [value]="draft(report).scale" (change)="edit(report, { scale: scaleValue($event) })" [disabled]="!!busy()" />
             </label>
             <label>
-              Collider
+              {{ tr('label.collider') }}
               <select [value]="draft(report).collider" (change)="edit(report, { collider: $any($event.target).value })" [disabled]="!!busy()">
-                <option value="none">None</option>
-                <option value="box">Box</option>
-                <option value="convexHull">Convex hull</option>
+                <option value="none">{{ tr('select.collider_none') }}</option>
+                <option value="box">{{ tr('select.collider_box') }}</option>
+                <option value="convexHull">{{ tr('select.collider_convex_hull') }}</option>
               </select>
             </label>
             <span class="spacer"></span>
             @if (report.prefab && !report.error) {
-              <button class="btn" (click)="place.emit(report)" [disabled]="!!busy()" title="Add the prefab to the open scene">
-                <i class="fa-solid fa-plus"></i> Add to scene
+              <button class="btn" (click)="place.emit(report)" [disabled]="!!busy()" [title]="tr('button.add_to_scene_tooltip')">
+                <i class="fa-solid fa-plus"></i> {{ tr('button.add_to_scene') }}
               </button>
             }
             <button class="btn" [class.primary]="changed(report)" (click)="submit(report)" [disabled]="!!busy()">
-              <i class="fa-solid fa-rotate"></i> Re-import
+              <i class="fa-solid fa-rotate"></i> {{ tr('button.reimport') }}
             </button>
           </div>
         </section>
@@ -82,8 +80,8 @@
     </div>
 
     <footer>
-      <span class="hint">Prefabs keep their id when re-imported: scenes that use them stay linked.</span>
-      <button class="btn primary" (click)="closed.emit()" [disabled]="!!busy()">Done</button>
+      <span class="hint">{{ tr('hint.prefab_id_persistence') }}</span>
+      <button class="btn primary" (click)="closed.emit()" [disabled]="!!busy()">{{ tr('button.done') }}</button>
     </footer>
   </div>
 </div>

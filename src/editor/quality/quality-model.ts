@@ -10,12 +10,15 @@ import {
   TerrainGrassBehaviour,
   TerrainVegetationBehaviour,
 } from 'omega-game-engine';
+import { scoped } from '../../i18n/i18n';
+
+const tr = scoped('editor.quality.quality_model');
 
 export const QUALITIES: { id: RenderQuality; label: string }[] = [
   { id: RenderQuality.Low, label: 'Low' },
-  { id: RenderQuality.Medium, label: 'Medium' },
-  { id: RenderQuality.High, label: 'High' },
-  { id: RenderQuality.Ultra, label: 'Ultra' },
+  { id: RenderQuality.Medium, get label() { return tr('quality.preset_medium'); } },
+  { id: RenderQuality.High, get label() { return tr('quality.preset_high'); } },
+  { id: RenderQuality.Ultra, get label() { return tr('quality.preset_ultra'); } },
 ];
 
 /** Overrides keys that multiply a scene number (the rest replace a choice or set metres). */

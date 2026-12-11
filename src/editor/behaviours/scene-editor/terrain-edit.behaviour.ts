@@ -7,6 +7,9 @@ import { TerrainOutcropsBehaviour, TerrainPebblesBehaviour } from 'omega-game-en
 import { EditorService } from '@editor/services/editor.service';
 import { Raycast } from './raycast';
 import { TerrainOverlay } from './terrain-overlay';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.behaviours.scene_editor.terrain_edit.behaviour');
 
 export type TerrainTool = SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks';
 
@@ -318,7 +321,7 @@ export class TerrainEditBehaviour {
         ctx.font = `${12 * px}px sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-        ctx.fillText(`Add chunk ${c.cx}, ${c.cz}`, mid[0], mid[1] + r + 14 * px);
+        ctx.fillText(tr('label.add_chunk', { cx: c.cx, cz: c.cz }), mid[0], mid[1] + r + 14 * px);
       }
     }
   }

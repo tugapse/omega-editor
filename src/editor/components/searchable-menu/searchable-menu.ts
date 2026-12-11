@@ -8,6 +8,9 @@ import {
   Output,
   ChangeDetectionStrategy
 } from '@angular/core';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.searchable_menu');
 
 export interface MenuItem {
   id: string;
@@ -26,6 +29,8 @@ export interface MenuItem {
   styleUrls: ['./searchable-menu.scss'],
 })
 export class SearchableMenuComponent {
+  protected readonly tr = tr;
+
   @Input() items: MenuItem[] = [];
   @Input() isOpen = false;
   @Input() menuX = 0;

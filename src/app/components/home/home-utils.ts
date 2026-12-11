@@ -1,4 +1,7 @@
 import { ProjectResponse } from '../../api/models/omega-api.models';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('app.home.home_utils');
 
 export type ProjectSort = 'recent' | 'name' | 'created';
 export type ProjectView = 'grid' | 'list';
@@ -67,24 +70,24 @@ export function relativeTime(iso: string | null | undefined, now = new Date()): 
   const then = new Date(iso);
   if (isNaN(then.getTime())) return '';
   const s = Math.round((now.getTime() - then.getTime()) / 1000);
-  if (s < 60) return 'just now';
+  if (s < 60) return tr('status.relative_time_just_now');
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m} min ago`;
+  if (m < 60) return tr('status.relative_time_minutes_ago', { m: m });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} h ago`;
+  if (h < 24) return tr('status.relative_time_hours_ago', { h: h });
   const d = Math.floor(h / 24);
   if (d === 1) return 'yesterday';
-  if (d < 30) return `${d} days ago`;
+  if (d < 30) return tr('status.relative_time_days_ago', { d: d });
   return then.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 /** Why a project name cannot be used, or null. */
 export function projectNameError(name: string, projects: ProjectResponse[], selfId?: string): string | null {
   const n = name.trim();
-  if (!n) return 'Give the project a name.';
-  if (n.length > 100) return 'Names are at most 100 characters.';
+  if (!n) return tr('error.project_name_empty');
+  if (n.length > 100) return tr('error.project_name_too_long');
   const lower = n.toLowerCase();
-  if (projects.some((p) => p.id !== selfId && p.name.trim().toLowerCase() === lower)) return 'You already have a project with this name.';
+  if (projects.some((p) => p.id !== selfId && p.name.trim().toLowerCase() === lower)) return tr('error.project_name_exists');
   return null;
 }
 
@@ -102,10 +105,10 @@ export function sceneDisplayName(fileName: string): string {
 /** Why a scene name cannot be used (taken by another scene in the same folder), or null. */
 export function sceneNameError(name: string, taken: string[]): string | null {
   const n = name.trim();
-  if (!n || n === '.scene') return 'Give the scene a name.';
-  if (/[\\/<>:"|?*]/.test(n)) return 'Names cannot contain \\ / < > : " | ? *';
+  if (!n || n === '.scene') return tr('error.scene_name_empty');
+  if (/[\\/<>:"|?*]/.test(n)) return tr('error.scene_name_invalid_chars_2');
   const file = sceneFileName(n).toLowerCase();
-  if (taken.some((t) => t.toLowerCase() === file)) return 'A scene with this name already exists.';
+  if (taken.some((t) => t.toLowerCase() === file)) return tr('error.scene_name_exists');
   return null;
 }
 

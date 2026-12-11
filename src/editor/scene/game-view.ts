@@ -1,4 +1,7 @@
 import { Camera, SceneEntity } from 'omega-game-engine';
+import { scoped } from '../../i18n/i18n';
+
+const tr = scoped('editor.scene.game_view');
 
 /** What the viewport shows: the editor's view with its tools, or the game's camera. */
 export type ViewMode = 'scene' | 'game';
@@ -27,12 +30,12 @@ export function makeMainCamera(objects: readonly SceneEntity[], camera: Camera):
 
 /** The Game view's screen shapes: Free fills the viewport, the others letterbox. */
 export const GAME_ASPECTS = [
-  { id: 'free', label: 'Free', ratio: 0 },
+  { id: 'free', get label() { return tr('game_aspects.free'); }, ratio: 0 },
   { id: '16:9', label: '16:9', ratio: 16 / 9 },
   { id: '16:10', label: '16:10', ratio: 16 / 10 },
   { id: '4:3', label: '4:3', ratio: 4 / 3 },
   { id: '1:1', label: '1:1', ratio: 1 },
-  { id: '9:16', label: '9:16 (portrait)', ratio: 9 / 16 },
+  { id: '9:16', get label() { return tr('game_aspects.portrait'); }, ratio: 9 / 16 },
 ] as const;
 export type GameAspectId = (typeof GAME_ASPECTS)[number]['id'];
 

@@ -6,7 +6,7 @@
     [showResize]="false"
     >
     <div id="header" class="stat-row fps-row">
-      <span class="label">FPS</span>
+      <span class="label">{{ tr('label.fps') }}</span>
       <span class="value" [class.warning]="stats.fps < 50">{{ stats.fps }}</span>
       <app-icon
         iconName="fa-close"
@@ -15,60 +15,60 @@
       ></app-icon>
     </div>
     <div class="stat-row">
-      <span class="label">Update</span>
-      <span class="value">{{ stats.updateTimeMs | number: "1.2-2" }} ms</span>
+      <span class="label">{{ tr('label.update') }}</span>
+      <span class="value">{{ tr('status.update_time', { updateTimeMs: (stats.updateTimeMs | number: "1.2-2") }) }}</span>
     </div>
     <div class="stat-row">
-      <span class="label">Render</span>
-      <span class="value">{{ stats.renderTimeMs | number: "1.2-2" }} ms</span>
+      <span class="label">{{ tr('label.render') }}</span>
+      <span class="value">{{ tr('status.render_time', { renderTimeMs: (stats.renderTimeMs | number: "1.2-2") }) }}</span>
     </div>
     <div class="stat-row">
-      <span class="label" title="The editor's own work: grid, gizmos, picking, terrain tools.">Editor</span>
-      <span class="value">{{ stats.editorTimeMs | number: "1.2-2" }} ms</span>
+      <span class="label" [title]="tr('title.editor')">{{ tr('label.editor') }}</span>
+      <span class="value">{{ tr('status.editor_time', { editorTimeMs: (stats.editorTimeMs | number: "1.2-2") }) }}</span>
     </div>
     <div class="stat-row">
-      <span class="label" title="What the GPU spends drawing a frame (timer queries). When it is close to the frame budget, the browser waits for the GPU and that wait shows as idle.">GPU</span>
+      <span class="label" [title]="tr('title.gpu')">{{ tr('label.gpu') }}</span>
       <span class="value">{{ stats.gpuTimeMs === null ? "n/a" : (stats.gpuTimeMs | number: "1.2-2") + " ms" }}</span>
     </div>
     <div class="stat-row">
-      <span class="label">Frame</span>
-      <span class="value">{{ stats.frameTimeMs | number: "1.2-2" }} ms</span>
+      <span class="label">{{ tr('label.frame') }}</span>
+      <span class="value">{{ tr('status.frame_time', { frameTimeMs: (stats.frameTimeMs | number: "1.2-2") }) }}</span>
     </div>
     <div class="stat-row">
       <span
         class="label"
-        title="Time between frames: the browser's own work, garbage collection, waiting for the next screen refresh and, when the GPU is the bottleneck, waiting for the GPU (compare with the GPU row)."
-        >idle</span
+        [title]="tr('title.idle_time_description')"
+        >{{ tr('label.idle') }}</span
         >
-        <span class="value">{{ stats.browserTimeMs | number: "1.2-2" }} ms</span>
+        <span class="value">{{ tr('status.browser_time', { browserTimeMs: (stats.browserTimeMs | number: "1.2-2") }) }}</span>
       </div>
       @if (stats.scene; as s) {
-        <div class="stat-section">Scene</div>
+        <div class="stat-section">{{ tr('label.scene') }}</div>
         <div class="stat-row">
-          <span class="label" title="Saved entities, and all of them with the ones made at run time (terrain chunks, plants)">Entities</span>
+          <span class="label" [title]="tr('title.entities')">{{ tr('label.entities') }}</span>
           <span class="value">{{ s.entities }} <span class="dim">/ {{ s.allEntities }}</span></span>
         </div>
         <div class="stat-row">
-          <span class="label" title="Active renderers drawing triangles (about the draw calls, before culling and shadows)">Meshes</span>
+          <span class="label" [title]="tr('title.meshes')">{{ tr('label.meshes') }}</span>
           <span class="value">{{ s.meshes }}</span>
         </div>
         <div class="stat-row">
-          <span class="label" [title]="s.triangles + ' triangles, with each mesh\'s level of detail and instances, before culling'">Triangles</span>
+          <span class="label" [title]="s.triangles + (' ' + tr('title.triangles'))">{{ tr('label.triangles') }}</span>
           <span class="value" [class.warning]="s.triangles > 5000000">{{ compact(s.triangles) }}</span>
         </div>
         @if (s.instances) {
           <div class="stat-row">
-            <span class="label" title="Instances drawn by instanced meshes (trees, grass)">Instances</span>
+            <span class="label" [title]="tr('title.instances')">{{ tr('label.instances') }}</span>
             <span class="value">{{ compact(s.instances) }}</span>
           </div>
         }
         <div class="stat-row">
-          <span class="label">Lights</span>
+          <span class="label">{{ tr('label.lights') }}</span>
           <span class="value">{{ s.lights }}</span>
         </div>
         @if (s.terrainChunks) {
           <div class="stat-row">
-            <span class="label">Terrain chunks</span>
+            <span class="label">{{ tr('label.terrain_chunks') }}</span>
             <span class="value">{{ s.terrainChunks }}</span>
           </div>
         }

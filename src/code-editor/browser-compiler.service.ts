@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 import type { Message, Plugin } from 'esbuild-wasm';
 import { appUrl } from 'src/app/app-url';
+import { scoped } from '../i18n/i18n';
+
+const tr = scoped('code_editor.browser_compiler');
 
 /** One problem reported by esbuild, with the script path relative to Scripts/. */
 export interface BundleProblem {
@@ -118,13 +121,13 @@ function scriptsPlugin(files: Map<string, string>): Plugin {
       build.onResolve({ filter: /.*/ }, (args) => {
         if (args.path === ENGINE_MODULE) return undefined;
         if (args.kind === 'entry-point') {
-          return files.has(args.path) ? { path: args.path, namespace: NS_SCRIPTS } : { errors: [{ text: `Missing entry script Scripts/${args.path}` }] };
+          return files.has(args.path) ? { path: args.path, namespace: NS_SCRIPTS } : { errors: [{ text: tr('error.missing_entry_script', { path: args.path }) }] };
         }
         if (!args.path.startsWith('.')) {
-          return { errors: [{ text: `Cannot import "${args.path}": only relative imports and "${ENGINE_MODULE}" are supported.` }] };
+          return { errors: [{ text: tr('error.unsupported_import', { path: args.path, ENGINE_MODULE: ENGINE_MODULE }) }] };
         }
         const resolved = resolveScript(files, args.importer, args.path);
-        return resolved ? { path: resolved, namespace: NS_SCRIPTS } : { errors: [{ text: `Cannot find script "${args.path}"` }] };
+        return resolved ? { path: resolved, namespace: NS_SCRIPTS } : { errors: [{ text: tr('error.script_not_found', { path: args.path }) }] };
       });
       build.onLoad({ filter: /.*/, namespace: NS_SCRIPTS }, (args) => ({
         contents: files.get(args.path)!,

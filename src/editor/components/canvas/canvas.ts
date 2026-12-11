@@ -29,6 +29,9 @@ import { GpuTimer } from "./gpu-timer";
 import { FrameStatsService } from "@editor/services/frame-stats.service";
 import { SceneStats, sceneStats } from "@editor/scene/scene-stats";
 import { fitAspect, GAME_ASPECTS } from "@editor/scene/game-view";
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.canvas');
 
 export interface EngineStats {
   fps: number;
@@ -52,6 +55,8 @@ export interface EngineStats {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Canvas implements OnDestroy, AfterViewInit {
+  protected readonly tr = tr;
+
   @Output() onGlContextCreated = new EventEmitter<WebGL2RenderingContext>();
   @Output() stats = new EventEmitter<EngineStats>();
 

@@ -5,6 +5,9 @@ import {
   BiomeOptions, BiomeOverride, biomeWeightsFromBase, cloneBiomeOptions, defaultBiomes, makeBiome, MAX_BIOMES, ReliefArea, reliefField, ReliefFieldOptions,
   sampleField, TerrainBiome,
 } from 'omega-game-engine';
+import { scoped } from '../../i18n/i18n';
+
+const tr = scoped('editor.scene.terrain_generator');
 
 /** Every number the generator edits. */
 export interface ReliefSettings {
@@ -36,13 +39,13 @@ export const RELIEF_DEFAULT: ReliefSettings = {
 export interface ReliefPreset { id: string; label: string; settings: Omit<ReliefSettings, 'seed'> }
 
 export const RELIEF_PRESETS: ReliefPreset[] = [
-  { id: 'default', label: 'Default', settings: { ...RELIEF_DEFAULT } },
-  { id: 'hills', label: 'Hills', settings: { scale: 300, amplitude: 55, base: 10, octaves: 4, persistence: 0.45, ridges: 0, sharpness: 1, warp: 0.25, island: 0 } },
-  { id: 'mountains', label: 'Mountains', settings: { scale: 420, amplitude: 180, base: -4, octaves: 6, persistence: 0.48, ridges: 0.8, sharpness: 1.7, warp: 0.3, island: 0 } },
-  { id: 'island', label: 'Island', settings: { scale: 220, amplitude: 110, base: 22, octaves: 5, persistence: 0.47, ridges: 0.25, sharpness: 1.25, warp: 0.35, island: 0.9 } },
-  { id: 'plains', label: 'Plains', settings: { scale: 640, amplitude: 34, base: 14, octaves: 3, persistence: 0.4, ridges: 0, sharpness: 2.2, warp: 0.1, island: 0 } },
-  { id: 'canyons', label: 'Canyons', settings: { scale: 260, amplitude: 80, base: -10, octaves: 5, persistence: 0.42, ridges: 1, sharpness: 0.6, warp: 0.55, island: 0 } },
-  { id: 'dunes', label: 'Dunes', settings: { scale: 120, amplitude: 14, base: 4, octaves: 2, persistence: 0.35, ridges: 0.6, sharpness: 0.8, warp: 0.6, island: 0 } },
+  { id: 'default', get label() { return tr('preset.default'); }, settings: { ...RELIEF_DEFAULT } },
+  { id: 'hills', get label() { return tr('preset.hills'); }, settings: { scale: 300, amplitude: 55, base: 10, octaves: 4, persistence: 0.45, ridges: 0, sharpness: 1, warp: 0.25, island: 0 } },
+  { id: 'mountains', get label() { return tr('preset.mountains'); }, settings: { scale: 420, amplitude: 180, base: -4, octaves: 6, persistence: 0.48, ridges: 0.8, sharpness: 1.7, warp: 0.3, island: 0 } },
+  { id: 'island', get label() { return tr('preset.island'); }, settings: { scale: 220, amplitude: 110, base: 22, octaves: 5, persistence: 0.47, ridges: 0.25, sharpness: 1.25, warp: 0.35, island: 0.9 } },
+  { id: 'plains', get label() { return tr('preset.plains'); }, settings: { scale: 640, amplitude: 34, base: 14, octaves: 3, persistence: 0.4, ridges: 0, sharpness: 2.2, warp: 0.1, island: 0 } },
+  { id: 'canyons', get label() { return tr('preset.canyons'); }, settings: { scale: 260, amplitude: 80, base: -10, octaves: 5, persistence: 0.42, ridges: 1, sharpness: 0.6, warp: 0.55, island: 0 } },
+  { id: 'dunes', get label() { return tr('preset.dunes'); }, settings: { scale: 120, amplitude: 14, base: 4, octaves: 2, persistence: 0.35, ridges: 0.6, sharpness: 0.8, warp: 0.6, island: 0 } },
 ];
 
 /** The numbers the generator has sliders for (all but the seed). */
@@ -65,32 +68,32 @@ export interface ReliefGroup { label: string; fields: ReliefField[] }
 /** The generator's fields, in groups: the size of things, their features, the height curve, and the shape of the whole. */
 export const RELIEF_GROUPS: ReliefGroup[] = [
   {
-    label: 'Size',
+    get label() { return tr('group.size'); },
     fields: [
-      { key: 'scale', label: 'Feature size', hint: 'Metres across the largest hills and valleys', min: 40, max: 1000, step: 10, unit: 'm' },
-      { key: 'amplitude', label: 'Height', hint: 'From the lowest valley to the highest peak', min: 0, max: 300, step: 1, unit: 'm' },
-      { key: 'base', label: 'Base', hint: 'The middle height', min: -100, max: 100, step: 1, unit: 'm' },
+      { key: 'scale', get label() { return tr('label.feature_size'); }, get hint() { return tr('hint.feature_size'); }, min: 40, max: 1000, step: 10, unit: 'm' },
+      { key: 'amplitude', get label() { return tr('label.height'); }, get hint() { return tr('hint.height'); }, min: 0, max: 300, step: 1, unit: 'm' },
+      { key: 'base', get label() { return tr('label.base'); }, get hint() { return tr('hint.base'); }, min: -100, max: 100, step: 1, unit: 'm' },
     ],
   },
   {
-    label: 'Features',
+    get label() { return tr('group.features'); },
     fields: [
-      { key: 'octaves', label: 'Detail', hint: 'Layers of smaller bumps on the big shapes', min: 1, max: 8, step: 1 },
-      { key: 'persistence', label: 'Roughness', hint: 'How strong the small bumps are', min: 0.2, max: 0.75, step: 0.01, percent: true },
-      { key: 'ridges', label: 'Ridges', hint: 'Rolling hills to sharp crests', min: 0, max: 1, step: 0.01, percent: true },
+      { key: 'octaves', get label() { return tr('label.detail'); }, get hint() { return tr('hint.detail'); }, min: 1, max: 8, step: 1 },
+      { key: 'persistence', get label() { return tr('label.roughness'); }, get hint() { return tr('hint.roughness'); }, min: 0.2, max: 0.75, step: 0.01, percent: true },
+      { key: 'ridges', get label() { return tr('label.ridges'); }, get hint() { return tr('hint.ridges'); }, min: 0, max: 1, step: 0.01, percent: true },
     ],
   },
   {
-    label: 'Easing',
+    get label() { return tr('group.easing'); },
     fields: [
-      { key: 'sharpness', label: 'Height curve', hint: 'Under 1: rounded tops, plateaus. Over 1: flat valleys, steep peaks', min: 0.4, max: 3, step: 0.05 },
+      { key: 'sharpness', get label() { return tr('label.height_curve'); }, get hint() { return tr('hint.height_curve'); }, min: 0.4, max: 3, step: 0.05 },
     ],
   },
   {
-    label: 'Shape',
+    get label() { return tr('group.shape'); },
     fields: [
-      { key: 'warp', label: 'Twist', hint: 'Bends the relief into winding valleys and ridges', min: 0, max: 1, step: 0.01, percent: true },
-      { key: 'island', label: 'Island', hint: 'Sinks the edges into a coast', min: 0, max: 1, step: 0.01, percent: true },
+      { key: 'warp', get label() { return tr('label.twist'); }, get hint() { return tr('hint.twist'); }, min: 0, max: 1, step: 0.01, percent: true },
+      { key: 'island', get label() { return tr('preset.island'); }, get hint() { return tr('label.island'); }, min: 0, max: 1, step: 0.01, percent: true },
     ],
   },
 ];
@@ -213,11 +216,11 @@ export interface BiomeField {
 
 /** The base layer's numbers. */
 export const BIOME_FIELDS: BiomeField[] = [
-  { key: 'scale', label: 'Region size', hint: 'How big the biome regions are (metres across a low or high region): small makes many patches, large few wide areas. See the map below.', min: 300, max: 8000, step: 50, unit: 'm' },
-  { key: 'height', label: 'Noise height', hint: 'Also raises the high regions and lowers the low ones by up to this many metres in total, so mountains biomes sit higher (changes the relief)', min: 0, max: 400, step: 1, unit: 'm' },
-  { key: 'offset', label: 'Offset', hint: 'Moves the whole relief up or down (changes the relief, not the biomes)', min: -150, max: 150, step: 1, unit: 'm' },
-  { key: 'blend', label: 'Biome fade', hint: 'How gradually one biome turns into the next (its layers and plants mix over this share of the noise): 0% a hard edge, 30% a wide mix. See the bar and the map below.', min: 0, max: 0.3, step: 0.01, percent: true },
-  { key: 'spread', label: 'Chunk fade', hint: 'Chunks given a biome of their own (Chunks tab, biome brush): how far that biome reaches into the chunks around them', min: 0, max: 256, step: 4, unit: 'm' },
+  { key: 'scale', get label() { return tr('hint.island'); }, get hint() { return tr('hint.region_size'); }, min: 300, max: 8000, step: 50, unit: 'm' },
+  { key: 'height', get label() { return tr('label.noise_height'); }, get hint() { return tr('hint.noise_height'); }, min: 0, max: 400, step: 1, unit: 'm' },
+  { key: 'offset', get label() { return tr('label.offset'); }, get hint() { return tr('hint.offset'); }, min: -150, max: 150, step: 1, unit: 'm' },
+  { key: 'blend', get label() { return tr('label.biome_fade'); }, get hint() { return tr('hint.biome_fade'); }, min: 0, max: 0.3, step: 0.01, percent: true },
+  { key: 'spread', get label() { return tr('label.chunk_fade'); }, get hint() { return tr('hint.chunk_fade'); }, min: 0, max: 256, step: 4, unit: 'm' },
 ];
 
 /** The biomes a terrain starts with when they are turned on. */
@@ -235,7 +238,7 @@ export function addBiome(o: BiomeOptions): BiomeOptions {
     const start = k > 1 ? out.biomes[k - 2].upTo : 0;
     out.biomes[k - 1].upTo = start + (1 - start) / 2;
   }
-  out.biomes.push(makeBiome(`Biome ${k + 1}`, 1, { color: BIOME_COLORS[k % BIOME_COLORS.length] }));
+  out.biomes.push(makeBiome(tr('biome.name_placeholder', { k: k + 1 }), 1, { color: BIOME_COLORS[k % BIOME_COLORS.length] }));
   return out;
 }
 

@@ -3,7 +3,9 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../api/services/auth.service';
+import { scoped } from '../../../i18n/i18n';
 
+const tr = scoped('app.register');
 
 /** Username and password rules; keep in sync with the API's AuthController (register). */
 export const USERNAME_PATTERN = /^[a-zA-Z0-9_]+$/;
@@ -21,6 +23,8 @@ export const PASSWORD_MAX = 72;
   imports: [ReactiveFormsModule, RouterModule]
 })
 export class RegisterComponent {
+  protected readonly tr = tr;
+
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -66,7 +70,7 @@ export class RegisterComponent {
     this.authService.register(this.registerForm.value).subscribe({
       next: () => {
         this.submitting.set(false);
-        this.registerSuccess.set('Registration successful! Redirecting to login...');
+        this.registerSuccess.set(tr('status.registration_successful'));
         setTimeout(() => this.router.navigate(['/login']), 2000);
       },
       error: (err: HttpErrorResponse) => {
@@ -83,7 +87,7 @@ export class RegisterComponent {
    */
   private extractErrors(err: HttpErrorResponse): string[] {
     if (err.status === 0) {
-      return ['Cannot reach the Omega API. Is it running?'];
+      return [tr('error.api_unreachable')];
     }
     const body = err.error;
     if (body?.errors && typeof body.errors === 'object') {
@@ -93,6 +97,6 @@ export class RegisterComponent {
     if (typeof body?.detail === 'string') return [body.detail];
     if (typeof body?.message === 'string') return [body.message];
     if (typeof body?.title === 'string') return [body.title];
-    return [`Registration failed (HTTP ${err.status}).`];
+    return [tr('error.registration_failed', { status: err.status })];
   }
 }

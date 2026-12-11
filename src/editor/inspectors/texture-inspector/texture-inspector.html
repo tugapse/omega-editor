@@ -12,13 +12,13 @@
         </div>
         <div class="enums">
           <editor-enum-inspector
-            [label]="'Filter Mode'"
+            [label]="tr('label.filter_mode')"
             [items]="_enums['minFilter']"
             [selected]="texture.minFilter"
             (change)="onTextureEnumChange('filter', $event)"
           ></editor-enum-inspector>
           <editor-enum-inspector
-            [label]="'Wrap Mode'"
+            [label]="tr('label.wrap_mode')"
             [items]="_enums['wrapT']"
             [selected]="texture.wrapS"
             (change)="onTextureEnumChange('wrap', $event)"

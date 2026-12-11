@@ -1,0 +1,1430 @@
+{
+ "file": "editor/inspectors/terrain-inspector/terrain-inspector.html",
+ "namespace": "editor.inspectors.terrain_inspector",
+ "sha": "6beceae45399b7ccee4a78aad3d522471b68a3f1891c2ca9c1ca23513a6015c1",
+ "strings": [
+  {
+   "key": "title.terrain",
+   "text": "Terrain",
+   "source": "'Terrain'"
+  },
+  {
+   "key": "button.sculpt",
+   "text": "Sculpt",
+   "source": "Sculpt",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.paint",
+   "text": "Paint",
+   "source": "Paint",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.layers",
+   "text": "Layers",
+   "source": "Layers",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.plants",
+   "text": "Plants",
+   "source": "Plants",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.caves",
+   "text": "Caves",
+   "source": "Caves",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.chunks",
+   "text": "Chunks",
+   "source": "Chunks",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.erase",
+   "text": "Erase",
+   "source": "Erase",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.step",
+   "text": "Step",
+   "source": "Step",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.step_value",
+   "text": "{step} m",
+   "source": "{{ step }} m",
+   "placeholders": {
+    "step": "step"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.pick_a_tool",
+   "text": "Pick a tool.",
+   "source": "Pick a tool.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.ramp_description",
+   "text": "Drag from one point to another: a straight ramp between their heights. Size is its width.",
+   "source": "Drag from one point to another: a straight ramp between their heights. Size is its width.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.stamp_description",
+   "text": "Click the terrain. Size is the width, Strength the height (up to 40 m).",
+   "source": "Click the terrain. Size is the width, Strength the height (up to 40 m).",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.erode_description",
+   "text": "Drag: rain carves gullies and fills the hollows.",
+   "source": "Drag: rain carves gullies and fills the hollows.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.erase_description",
+   "text": "Drag: the painting fades back to the layers' rules.",
+   "source": "Drag: the painting fades back to the layers' rules.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.viewport_controls",
+   "text": "Left button in the viewport; the right button moves the camera; Ctrl + wheel resizes the brush.",
+   "source": "Left button in the viewport; the right button moves the camera; Ctrl + wheel resizes the brush.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.undo",
+   "text": "↶ Undo",
+   "source": "↶ Undo",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.redo",
+   "text": "↷ Redo",
+   "source": "↷ Redo",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.bake_rules",
+   "text": "Bake rules",
+   "source": "Bake rules",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.clear_painting",
+   "text": "Clear painting",
+   "source": "Clear painting",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.generate_relief",
+   "text": "Generate relief",
+   "source": "Generate relief",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.not_generated_yet",
+   "text": "Not generated yet",
+   "source": "title=\"Not generated yet\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "title.relief_preview_description",
+   "text": "The relief from above, north up, over the chunks there are",
+   "source": "title=\"The relief from above, north up, over the chunks there are\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.seed",
+   "text": "Seed",
+   "source": "Seed",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.random_seed_hint",
+   "text": "A random seed",
+   "source": "title=\"A random seed\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "title.height_noise_biomes",
+   "text": "Height noise & biomes",
+   "source": "Height noise &amp; biomes",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.biomes_read_description",
+   "text": "A large noise added to the relief; the biomes read it to pick their layers and plants",
+   "source": "title=\"A large noise added to the relief; the biomes read it to pick their layers and plants\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "info.noise_splits_terrain",
+   "text": "A very large, smooth noise splits the terrain into regions, from its low ones to its high ones (the bar below). Each biome takes a stretch of it and picks the layers and plants there.",
+   "source": "A very large, smooth noise splits the terrain into regions, from its low ones to its high ones (the bar below). Each biome takes a stretch of it and picks the layers and plants there.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.region_size",
+   "text": "Region size",
+   "source": "Region size",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.biome_fade",
+   "text": "Biome fade",
+   "source": "Biome fade",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.biome_fade_and",
+   "text": "and",
+   "source": "and",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.chunk_fade",
+   "text": "Chunk fade",
+   "source": "Chunk fade",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.move_biomes_only",
+   "text": "only move the biomes;",
+   "source": "only move the biomes;",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.noise_height",
+   "text": "Noise height",
+   "source": "Noise height",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.offset",
+   "text": "Offset",
+   "source": "Offset",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.change_relief",
+   "text": "also change the relief.",
+   "source": "also change the relief.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.no_chunk_biome",
+   "text": "No chunk has a biome of its own. Give one in the Chunks tab (biome brush); this then sets how far it fades into its neighbours.",
+   "source": "No chunk has a biome of its own. Give one in the Chunks tab (biome brush); this then sets how far it fades into its neighbours.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.biome_bar_description",
+   "text": "The biomes along the height noise, lowest regions on the left: each in its colour, mixing where they fade",
+   "source": "title=\"The biomes along the height noise, lowest regions on the left: each in its colour, mixing where they fade\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.biome_low",
+   "text": "low",
+   "source": "low",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.biome_high",
+   "text": "high",
+   "source": "high",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.biome_map_description",
+   "text": "Where each biome is over your chunks, from above (north up), with the fades",
+   "source": "title=\"Where each biome is over your chunks, from above (north up), with the fades\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.show_hide_biomes",
+   "text": "Show or hide the biomes",
+   "source": "title=\"Show or hide the biomes\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "title.biomes_list",
+   "text": "Biomes",
+   "source": "Biomes",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.collapse_biome",
+   "text": "Collapse",
+   "source": "'Collapse'"
+  },
+  {
+   "key": "button.expand_biome",
+   "text": "Expand",
+   "source": "'Expand'"
+  },
+  {
+   "key": "title.biome_color_tooltip",
+   "text": "Its colour on the preview and the chunk grid",
+   "source": "title=\"Its colour on the preview and the chunk grid\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.remove_biome",
+   "text": "Remove this biome",
+   "source": "title=\"Remove this biome\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.biome_up_to",
+   "text": "Where it ends on the height noise, from its lowest (0%) to its highest (100%) regions",
+   "source": "title=\"Where it ends on the height noise, from its lowest (0%) to its highest (100%) regions\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.biome_up_to_value",
+   "text": "Up to",
+   "source": "Up to",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.from_to_top",
+   "text": "From {value1}% to the top.",
+   "source": "From {{ (biomeFrom(k) * 100).toFixed(0) }}% to the top.",
+   "placeholders": {
+    "value1": "(biomeFrom(k) * 100).toFixed(0)"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.trees_growth_description",
+   "text": "How thick trees grow here",
+   "source": "title=\"How thick trees grow here\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.trees",
+   "text": "Trees",
+   "source": "Trees",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.grass_growth_description",
+   "text": "How thick grass grows here",
+   "source": "title=\"How thick grass grows here\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.grass",
+   "text": "Grass",
+   "source": "Grass",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.layers_rules_description",
+   "text": "The layers the rules may place here (painting is not affected)",
+   "source": "title=\"The layers the rules may place here (painting is not affected)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "title.base_layer_under_every_biome",
+   "text": "The base layer is under every biome",
+   "source": "'The base layer is under every biome'"
+  },
+  {
+   "key": "info.add_layer",
+   "text": "+ Layer",
+   "source": "+ Layer",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.height_blending",
+   "text": "Height blending",
+   "source": "Height blending",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.large_variation",
+   "text": "Large variation",
+   "source": "Large variation",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.triplanar_on_slopes",
+   "text": "Triplanar on slopes",
+   "source": "Triplanar on slopes",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.trees_checkbox",
+   "text": "🌲 Trees",
+   "source": "🌲 Trees",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.trees_density",
+   "text": "Density",
+   "source": "Density",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.woods",
+   "text": "Woods",
+   "source": "Woods",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.woods_value",
+   "text": "{woods} m",
+   "source": "{{ t.woods }} m",
+   "placeholders": {
+    "woods": "t.woods"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.in_the_open",
+   "text": "In the open",
+   "source": "In the open",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.grass_checkbox",
+   "text": "🌱 Grass",
+   "source": "🌱 Grass",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.grass_density",
+   "text": "{density}/m²",
+   "source": "{{ g.density }}/m²",
+   "placeholders": {
+    "density": "g.density"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.range",
+   "text": "Range",
+   "source": "Range",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.range_value",
+   "text": "{radius} m",
+   "source": "{{ g.radius }} m",
+   "placeholders": {
+    "radius": "g.radius"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.patches",
+   "text": "Patches",
+   "source": "Patches",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.grass_kinds_mixed",
+   "text": "Grass kinds, mixed in patches:",
+   "source": "Grass kinds, mixed in patches:",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.colour",
+   "text": "Colour",
+   "source": "Colour",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.tip_colour",
+   "text": "Tip colour",
+   "source": "Tip colour",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.tips",
+   "text": "Tips",
+   "source": "Tips",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.height",
+   "text": "{height} m",
+   "source": "{{ k.height }} m",
+   "placeholders": {
+    "height": "k.height"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.width",
+   "text": "{width} m",
+   "source": "{{ k.width }} m",
+   "placeholders": {
+    "width": "k.width"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.share",
+   "text": "Share",
+   "source": "Share",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.stones_checkbox",
+   "text": "Small stones near the camera, on the layers they suit (no shadows, no collision)",
+   "source": "title=\"Small stones near the camera, on the layers they suit (no shadows, no collision)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.stones",
+   "text": "🪨 Stones",
+   "source": "🪨 Stones",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.stones_density",
+   "text": "Stones a square metre where the ground suits them fully",
+   "source": "title=\"Stones a square metre where the ground suits them fully\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.stones_density_value",
+   "text": "{density}/m²",
+   "source": "{{ p.density }}/m²",
+   "placeholders": {
+    "density": "p.density"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.smallest_stones",
+   "text": "The smallest stones",
+   "source": "title=\"The smallest stones\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.smallest",
+   "text": "{o} m",
+   "source": "{{ o.size[0] }} m",
+   "placeholders": {
+    "o": "o.size[0]"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.smallest_value",
+   "text": "The largest outcrops, across",
+   "source": "title=\"The largest outcrops, across\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.largest_stones_description",
+   "text": "The largest stones (small ones are the more common)",
+   "source": "title=\"The largest stones (small ones are the more common)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.largest",
+   "text": "The gentlest slope they stand on",
+   "source": "title=\"The gentlest slope they stand on\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.largest_value",
+   "text": "The steepest slope they stand on",
+   "source": "title=\"The steepest slope they stand on\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.max_slope",
+   "text": "Steepest ground they lie on",
+   "source": "title=\"Steepest ground they lie on\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.max_slope_value",
+   "text": "Max slope",
+   "source": "Max slope",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.patches_description",
+   "text": "An even spread (0%) to clear patches (100%)",
+   "source": "title=\"An even spread (0%) to clear patches (100%)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.range_metres_from_camera",
+   "text": "Metres from the camera with stones",
+   "source": "title=\"Metres from the camera with stones\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.range_metres_from_camera_value",
+   "text": "{radius} m",
+   "source": "{{ p.radius }} m",
+   "placeholders": {
+    "radius": "p.radius"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.variation",
+   "text": "How much lighter or darker each stone is",
+   "source": "title=\"How much lighter or darker each stone is\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.variation_value",
+   "text": "Variation",
+   "source": "Variation",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.on_layers",
+   "text": "On the layers:",
+   "source": "On the layers:",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.stones_drawn_near_camera",
+   "text": "{drawn} stones drawn near the camera.",
+   "source": "{{ p.drawn }} stones drawn near the camera.",
+   "placeholders": {
+    "drawn": "p.drawn"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.rock_outcrops_checkbox",
+   "text": "Big rocky hills and crags set into the slopes, in the terrain's own rock and earth layers",
+   "source": "title=\"Big rocky hills and crags set into the slopes, in the terrain's own rock and earth layers\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "title.rock_outcrops",
+   "text": "⛰️ Rock outcrops",
+   "source": "⛰️ Rock outcrops",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.outcrops_density",
+   "text": "How many of the places that suit one get an outcrop",
+   "source": "title=\"How many of the places that suit one get an outcrop\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.spacing",
+   "text": "Metres between places an outcrop can stand (at most one each)",
+   "source": "title=\"Metres between places an outcrop can stand (at most one each)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.spacing_value",
+   "text": "Spacing",
+   "source": "Spacing",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.smallest_outcrops",
+   "text": "The smallest outcrops, across",
+   "source": "title=\"The smallest outcrops, across\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.largest_outcrops",
+   "text": "{o} m",
+   "source": "{{ o.size[1] }} m",
+   "placeholders": {
+    "o": "o.size[1]"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.gentlest_slope",
+   "text": "An even spread (0%) to groups along the hills (100%)",
+   "source": "title=\"An even spread (0%) to groups along the hills (100%)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.slope_from",
+   "text": "Groups",
+   "source": "Groups",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.steepest_slope",
+   "text": "How much of each rock is under the ground",
+   "source": "title=\"How much of each rock is under the ground\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.slope_to",
+   "text": "Sunk",
+   "source": "Sunk",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.groups",
+   "text": "Metres from the camera with outcrops, like the grass's distance",
+   "source": "title=\"Metres from the camera with outcrops, like the grass's distance\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.groups_value",
+   "text": "Distance",
+   "source": "Distance",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.use_terrain_textures",
+   "text": "The terrain's own rock layer on the walls and its earth on flat tops",
+   "source": "title=\"The terrain's own rock layer on the walls and its earth on flat tops\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.use_terrain_textures_value",
+   "text": "Use terrain textures",
+   "source": "Use terrain textures",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.rocks_in_outcrops",
+   "text": "{count} rocks in outcrops near the camera.",
+   "source": "{{ o.count }} rocks in outcrops near the camera.",
+   "placeholders": {
+    "count": "o.count"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.cave_pick_what_to_do",
+   "text": "Pick what to do: Create draws a cave node by node, Edit changes one, Pit digs one with a click, Fill closes the cave you click.",
+   "source": "Pick what to do: Create draws a cave node by node, Edit changes one, Pit digs one with a click, Fill closes the cave you click.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.cave_click_terrain",
+   "text": "Click the terrain. Size is the width (up to {maxCaveRadius} m).",
+   "source": "Click the terrain. Size is the width (up to {{ maxCaveRadius }} m).",
+   "placeholders": {
+    "maxCaveRadius": "maxCaveRadius"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.cave_fill_click",
+   "text": "Click a cave to fill it (undo with ↶).",
+   "source": "Click a cave to fill it (undo with ↶).",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.cave_edit_click",
+   "text": "Click a cave to edit it.",
+   "source": "Click a cave to edit it.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.cave_ground_entrance",
+   "text": "Click the ground where the entrance goes.",
+   "source": "Click the ground where the entrance goes.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.cave_ground_node_action",
+   "text": "Click the ground to add a node to the selected one · drag a node to move it · click a grey node of another cave to link them.",
+   "source": "Click the ground to add a node to the selected one · drag a node to move it · click a grey node of another cave to link them.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.cave_size",
+   "text": "Size",
+   "source": "Size",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.cave_size_value",
+   "text": "{radius} m",
+   "source": "{{ brush.radius }} m",
+   "placeholders": {
+    "radius": "brush.radius"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.cave_depth",
+   "text": "Depth",
+   "source": "Depth",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.cave_depth_value",
+   "text": "{pitDepth} m",
+   "source": "{{ cave.pitDepth }} m",
+   "placeholders": {
+    "pitDepth": "cave.pitDepth"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.node_count",
+   "text": "Node {cave}",
+   "source": "Node {{ cave.draft.selected + 1 }}",
+   "placeholders": {
+    "cave": "cave.draft.selected + 1"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.node_radius",
+   "text": "Radius",
+   "source": "Radius",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.node_radius_value",
+   "text": "{r} m",
+   "source": "{{ n.r }} m",
+   "placeholders": {
+    "r": "n.r"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.cave_roof_opens",
+   "text": "The roof opens to the surface",
+   "source": "'The roof opens to the surface'"
+  },
+  {
+   "key": "label.at_the_surface",
+   "text": "at the surface",
+   "source": "'at the surface'"
+  },
+  {
+   "key": "button.delete_node",
+   "text": "Delete node",
+   "source": "Delete node",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.linked_to_cave",
+   "text": "linked to {caveLinks} cave(s)",
+   "source": "linked to {{ caveLinks }} cave(s)",
+   "placeholders": {
+    "caveLinks": "caveLinks"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.rough",
+   "text": "Rough",
+   "source": "Rough",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.apply_cave",
+   "text": "Apply",
+   "source": "Apply",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.cancel_draft",
+   "text": "Cancel",
+   "source": "Cancel",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.draft_status",
+   "text": "{value1} · {length} nodes",
+   "source": "{{ cave.draft.editing ? 'editing' : 'new' }} · {{ cave.draft.nodes.length }} nodes",
+   "placeholders": {
+    "value1": "cave.draft.editing ? 'editing' : 'new'",
+    "length": "cave.draft.nodes.length"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.total_caves",
+   "text": "{length} cave(s)",
+   "source": "{{ terrain.caves.length }} cave(s)",
+   "placeholders": {
+    "length": "terrain.caves.length"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.chunk_description",
+   "text": "Chunks of {size} m with {resolution} × {resolution} cells. Click a + here or in the viewport to add a chunk; a chunk here to delete it.",
+   "source": "Chunks of {{ settings.size }} m with {{ settings.resolution }} × {{ settings.resolution }} cells. Click a + here or in the viewport to add a chunk; a chunk here to delete it.",
+   "placeholders": {
+    "size": "settings.size",
+    "resolution": "settings.resolution"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.carry_on_relief",
+   "text": "Carry on the relief",
+   "source": "Carry on the relief",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.chunk_biome",
+   "text": "Chunk biome",
+   "source": "Chunk biome",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.auto_biome",
+   "text": "Back to what the base gives",
+   "source": "title=\"Back to what the base gives\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.auto_biome_value",
+   "text": "Auto",
+   "source": "Auto",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.chunks_layers_plants_change",
+   "text": "Click chunks here or in the viewport. Their layers and plants change at once and blend into the neighbours; the height stays.",
+   "source": "Click chunks here or in the viewport. Their layers and plants change at once and blend into the neighbours; the height stays.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.pick_biome_for_chunks",
+   "text": "Pick a biome to give chunks one of their own.",
+   "source": "Pick a biome to give chunks one of their own.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.turn_biomes_on_instructions",
+   "text": "Turn Biomes on in Sculpt → Generate relief and generate, to give chunks biomes of their own.",
+   "source": "Turn Biomes on in Sculpt → Generate relief and generate, to give chunks biomes of their own.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.viewport_size_hint",
+   "text": "Ctrl + mouse wheel in the viewport",
+   "source": "title=\"Ctrl + mouse wheel in the viewport\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.hardness",
+   "text": "Hardness",
+   "source": "Hardness",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "title.auto_fill_back_to_paint",
+   "text": "Back to only where you paint",
+   "source": "'Back to only where you paint'"
+  },
+  {
+   "key": "info.auto_fill_status",
+   "text": "✨ Auto-fill {value1}",
+   "source": "✨ Auto-fill {{ autoFillOn(channel) ? 'on' : 'off' }}",
+   "placeholders": {
+    "value1": "autoFillOn(channel) ? 'on' : 'off'"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.channel_rules_suit",
+   "text": "{channel}: where the rules suit, and where you draw; Erase takes them away.",
+   "source": "{{ plantName(channel) }}: where the rules suit, and where you draw; Erase takes them away.",
+   "placeholders": {
+    "channel": "plantName(channel)"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.channel_only_where_draw",
+   "text": "{channel}: only where you draw.",
+   "source": "{{ plantName(channel) }}: only where you draw.",
+   "placeholders": {
+    "channel": "plantName(channel)"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.paint_viewport_instructions",
+   "text": "Paint in the viewport (left button; Ctrl + wheel resizes the brush). They update when you let go.",
+   "source": "Paint in the viewport (left button; Ctrl + wheel resizes the brush). They update when you let go.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.clear_painted_layers",
+   "text": "Back to what the layers say everywhere",
+   "source": "title=\"Back to what the layers say everywhere\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.clear_painted_channel",
+   "text": "Clear painted {channel}",
+   "source": "Clear painted {{ plantName(channel).toLowerCase() }}",
+   "placeholders": {
+    "channel": "plantName(channel).toLowerCase()"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.bake",
+   "text": "Writes what the rules give into the painting, to touch it up by hand",
+   "source": "title=\"Writes what the rules give into the painting, to touch it up by hand\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.add_biome",
+   "text": "+ Biome",
+   "source": "+ Biome",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.max_biomes",
+   "text": "A terrain has at most {maxBiomes} biomes. To use a new layer, switch it on in a biome's layer buttons; to split a region, change a biome's range.",
+   "source": "A terrain has at most {{ maxBiomes }} biomes. To use a new layer, switch it on in a biome's layer buttons; to split a region, change a biome's range.",
+   "placeholders": {
+    "maxBiomes": "maxBiomes"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.generate",
+   "text": "Generate",
+   "source": "Generate",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.apply_looks_only",
+   "text": "Apply looks only",
+   "source": "Apply looks only",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.revert",
+   "text": "Revert",
+   "source": "Revert",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.relief_update",
+   "text": "Replaces the heights of every chunk; ↶ Undo brings them back. New chunks carry on the last generated relief.",
+   "source": "Replaces the heights of every chunk; ↶ Undo brings them back. New chunks carry on the last generated relief.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.erosion_rules_toggle",
+   "text": "Erosion rules",
+   "source": "Erosion rules",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.erosion_rules_saved",
+   "text": "Erosion with rules saved on the terrain: run it now, after Generate, or on each new chunk",
+   "source": "title=\"Erosion with rules saved on the terrain: run it now, after Generate, or on each new chunk\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "info.erosion_behaviour",
+   "text": "Erosion behaviour",
+   "source": "Erosion behaviour",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.water",
+   "text": "Water",
+   "source": "Water",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.water_drops",
+   "text": "Water drops a square metre: they cut gullies and fill hollows (0: none)",
+   "source": "title=\"Water drops a square metre: they cut gullies and fill hollows (0: none)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.drops",
+   "text": "Drops",
+   "source": "Drops",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.drops_per_m2",
+   "text": "{drops}/m²",
+   "source": "{{ er.rules.drops }}/m²",
+   "placeholders": {
+    "drops": "er.rules.drops"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.strength",
+   "text": "Strength",
+   "source": "Strength",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.sliding",
+   "text": "Sliding",
+   "source": "Sliding",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.rounds",
+   "text": "Rounds",
+   "source": "Rounds",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.talus",
+   "text": "Talus",
+   "source": "Talus",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.where",
+   "text": "Where",
+   "source": "Where",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.slope_from",
+   "text": "The gentlest slope it acts on",
+   "source": "title=\"The gentlest slope it acts on\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.slope_from_2",
+   "text": "Slope from",
+   "source": "Slope from",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.slope_to",
+   "text": "The steepest slope it acts on",
+   "source": "title=\"The steepest slope it acts on\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.slope_to_2",
+   "text": "Slope to",
+   "source": "Slope to",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.height_from",
+   "text": "The lowest ground it acts on (far left: any)",
+   "source": "title=\"The lowest ground it acts on (far left: any)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.height_from",
+   "text": "Height from",
+   "source": "Height from",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.height_to",
+   "text": "The highest ground it acts on (far right: any)",
+   "source": "title=\"The highest ground it acts on (far right: any)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.height_to",
+   "text": "Height to",
+   "source": "Height to",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.soft_edge",
+   "text": "How soft the edges of the rules are",
+   "source": "title=\"How soft the edges of the rules are\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.soft_edge",
+   "text": "Soft edge",
+   "source": "Soft edge",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.layers_available",
+   "text": "On the layers (none picked: any):",
+   "source": "On the layers (none picked: any):",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.biomes_available",
+   "text": "In the biomes (none picked: any):",
+   "source": "In the biomes (none picked: any):",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.after_generate",
+   "text": "Erode by these rules right after Generate (the same undo step)",
+   "source": "title=\"Erode by these rules right after Generate (the same undo step)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.after_generate",
+   "text": "After Generate",
+   "source": "After Generate",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.on_new_chunks",
+   "text": "Erode each chunk added with “Carry on the relief”, fading out towards its neighbours",
+   "source": "title=\"Erode each chunk added with “Carry on the relief”, fading out towards its neighbours\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.on_new_chunks",
+   "text": "On new chunks",
+   "source": "On new chunks",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.erode_all",
+   "text": "Erodes the whole terrain by the rules (undo with ↶)",
+   "source": "title=\"Erodes the whole terrain by the rules (undo with ↶)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.eroding",
+   "text": "Eroding…",
+   "source": "'Eroding…'"
+  },
+  {
+   "key": "button.erode_now",
+   "text": "Erode now",
+   "source": "'Erode now'"
+  },
+  {
+   "key": "title.heightmap",
+   "text": "Heightmap",
+   "source": "Heightmap",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.choose_heightmap",
+   "text": "Choose an image or R16…",
+   "source": "'Choose an image or R16…'"
+  },
+  {
+   "key": "info.heightmap_details",
+   "text": "{fileName}: {width}×{height} px, {bits} bits.",
+   "source": "{{ heightmap.fileName }}: {{ heightmap.map.width }}×{{ heightmap.map.height }} px, {{ heightmap.bits }} bits.",
+   "placeholders": {
+    "fileName": "heightmap.fileName",
+    "width": "heightmap.map.width",
+    "height": "heightmap.map.height",
+    "bits": "heightmap.bits"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.width_2",
+   "text": "Width",
+   "source": "Width",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.m",
+   "text": "m",
+   "source": "m",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.black_height",
+   "text": "Black height",
+   "source": "Black height",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.white_height",
+   "text": "White height",
+   "source": "White height",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.smooth_steps",
+   "text": "Smooth steps",
+   "source": "Smooth steps",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.chunk_details",
+   "text": "{chunksX}×{chunksZ} chunks of {plan} m ({value1} × {value2} m), {resolution} cells per chunk.",
+   "source": "{{ plan.chunksX }}×{{ plan.chunksZ }} chunks of {{ plan.settings.size.toFixed(1) }} m ({{ (plan.settings.size * plan.chunksX).toFixed(0) }} × {{ (plan.settings.size * plan.chunksZ).toFixed(0) }} m), {{ plan.settings.resolution }} cells per chunk.",
+   "placeholders": {
+    "chunksX": "plan.chunksX",
+    "chunksZ": "plan.chunksZ",
+    "plan": "plan.settings.size.toFixed(1)",
+    "value1": "(plan.settings.size * plan.chunksX).toFixed(0)",
+    "value2": "(plan.settings.size * plan.chunksZ).toFixed(0)",
+    "resolution": "plan.settings.resolution"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.create_terrain",
+   "text": "Create terrain",
+   "source": "Create terrain",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.apply_to_current_chunks",
+   "text": "Apply to current chunks",
+   "source": "Apply to current chunks",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.export_png",
+   "text": "Export PNG",
+   "source": "Export PNG",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.export_r16",
+   "text": "Export R16",
+   "source": "Export R16",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.layer_order",
+   "text": "Lower layers cover the ones above where their rules apply. The first is the base.",
+   "source": "Lower layers cover the ones above where their rules apply. The first is the base.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.name",
+   "text": "Name",
+   "source": "Name",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.texture",
+   "text": "Texture",
+   "source": "Texture",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.tiling",
+   "text": "Tiling",
+   "source": "Tiling",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.bumpiness",
+   "text": "Bumpiness",
+   "source": "Bumpiness",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.automatic_rules",
+   "text": "Automatic rules",
+   "source": "Automatic rules",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "info.height_range_label",
+   "text": "From – to",
+   "source": "title=\"From – to\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.height_2",
+   "text": "Height",
+   "source": "Height",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.from",
+   "text": "From",
+   "source": "title=\"From\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.to",
+   "text": "To",
+   "source": "title=\"To\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "label.height_blend",
+   "text": "Height blend",
+   "source": "Height blend",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.slope",
+   "text": "Slope",
+   "source": "Slope",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.slope_blend",
+   "text": "Slope blend",
+   "source": "Slope blend",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.edge_noise",
+   "text": "Edge noise",
+   "source": "Edge noise",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.smallest_pebbles",
+   "text": "{value1} cm",
+   "source": "{{ (p.size[0] * 100).toFixed(0) }} cm",
+   "placeholders": {
+    "value1": "(p.size[0] * 100).toFixed(0)"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.largest_pebbles",
+   "text": "{value1} cm",
+   "source": "{{ (p.size[1] * 100).toFixed(0) }} cm",
+   "placeholders": {
+    "value1": "(p.size[1] * 100).toFixed(0)"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.spacing_2",
+   "text": "{cell} m",
+   "source": "{{ o.cell }} m",
+   "placeholders": {
+    "cell": "o.cell"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.distance",
+   "text": "{radius} m",
+   "source": "{{ o.radius }} m",
+   "placeholders": {
+    "radius": "o.radius"
+   },
+   "wrap": "{{ {lookup} }}"
+  }
+ ],
+ "injected": true
+}

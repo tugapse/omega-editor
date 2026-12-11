@@ -15,6 +15,9 @@ import {
 import { DefaultInspector } from "../default-inspector/default-inspector";
 import { EnumInspector } from "../enum-inspector/enum-inspector";
 import { DropdownItem } from "src/app/components/dropdown/dropdown";
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.texture_inspector');
 
 @Component({
   selector: "editor-texture-inspector",
@@ -29,6 +32,8 @@ import { DropdownItem } from "src/app/components/dropdown/dropdown";
   styleUrl: "./texture-inspector.scss",
 })
 export class TextureInspector extends ObjectInspector {
+  protected readonly tr = tr;
+
   get texture() {
     return this._selectedObject?.property as Texture;
   }

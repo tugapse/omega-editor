@@ -1,11 +1,11 @@
-<editor-inpector-toggle-panel [title]="'Terrain'" [collapsed]="false">
+<editor-inpector-toggle-panel [title]="tr('title.terrain')" [collapsed]="false">
   <nav class="tabs">
-    <button [class.on]="tab === 'sculpt'" (click)="setTab('sculpt')">Sculpt</button>
-    <button [class.on]="tab === 'paint'" (click)="setTab('paint')">Paint</button>
-    <button [class.on]="tab === 'layers'" (click)="setTab('layers')">Layers</button>
-    <button [class.on]="tab === 'plants'" (click)="setTab('plants')">Plants</button>
-    <button [class.on]="tab === 'caves'" (click)="setTab('caves')">Caves</button>
-    <button [class.on]="tab === 'chunks'" (click)="setTab('chunks')">Chunks</button>
+    <button [class.on]="tab === 'sculpt'" (click)="setTab('sculpt')">{{ tr('button.sculpt') }}</button>
+    <button [class.on]="tab === 'paint'" (click)="setTab('paint')">{{ tr('button.paint') }}</button>
+    <button [class.on]="tab === 'layers'" (click)="setTab('layers')">{{ tr('button.layers') }}</button>
+    <button [class.on]="tab === 'plants'" (click)="setTab('plants')">{{ tr('button.plants') }}</button>
+    <button [class.on]="tab === 'caves'" (click)="setTab('caves')">{{ tr('button.caves') }}</button>
+    <button [class.on]="tab === 'chunks'" (click)="setTab('chunks')">{{ tr('button.chunks') }}</button>
   </nav>
 
   @if (tab === 'sculpt' || tab === 'paint') {
@@ -17,8 +17,8 @@
           </button>
         }
       } @else {
-        <button [class.on]="tool === 'paint'" (click)="setTool('paint')"><span class="i">✎</span>Paint</button>
-        <button [class.on]="tool === 'erase'" (click)="setTool('erase')"><span class="i">⌫</span>Erase</button>
+        <button [class.on]="tool === 'paint'" (click)="setTool('paint')"><span class="i">✎</span>{{ tr('button.paint') }}</button>
+        <button [class.on]="tool === 'erase'" (click)="setTool('erase')"><span class="i">⌫</span>{{ tr('button.erase') }}</button>
       }
     </div>
 
@@ -36,49 +36,49 @@
       </div>
     }
     @if (tool === 'terrace') {
-      <label class="row">Step <input type="range" min="2" max="20" [value]="step" (input)="setStep($event)"><span>{{ step }} m</span></label>
+      <label class="row">{{ tr('label.step') }} <input type="range" min="2" max="20" [value]="step" (input)="setStep($event)"><span>{{ tr('label.step_value', { step: step }) }}</span></label>
     }
 
     <p class="hint">
       @switch (tool) {
-        @case (null) { Pick a tool. }
-        @case ('ramp') { Drag from one point to another: a straight ramp between their heights. Size is its width. }
-        @case ('stamp') { Click the terrain. Size is the width, Strength the height (up to 40 m). }
-        @case ('erode') { Drag: rain carves gullies and fills the hollows. }
-        @case ('erase') { Drag: the painting fades back to the layers' rules. }
-        @default { Left button in the viewport; the right button moves the camera; Ctrl + wheel resizes the brush. }
+        @case (null) { {{ tr('info.pick_a_tool') }} }
+        @case ('ramp') { {{ tr('info.ramp_description') }} }
+        @case ('stamp') { {{ tr('info.stamp_description') }} }
+        @case ('erode') { {{ tr('info.erode_description') }} }
+        @case ('erase') { {{ tr('info.erase_description') }} }
+        @default { {{ tr('info.viewport_controls') }} }
       }
     </p>
 
     <ng-container *ngTemplateOutlet="brushRows"></ng-container>
 
     <div class="actions">
-      <button (click)="undo()" [disabled]="!canUndo">↶ Undo</button>
-      <button (click)="redo()" [disabled]="!canRedo">↷ Redo</button>
+      <button (click)="undo()" [disabled]="!canUndo">{{ tr('button.undo') }}</button>
+      <button (click)="redo()" [disabled]="!canRedo">{{ tr('button.redo') }}</button>
       @if (tab === 'paint') {
-        <button (click)="bake()" title="Writes what the rules give into the painting, to touch it up by hand">Bake rules</button>
-        <button (click)="clearPainting()">Clear painting</button>
+        <button (click)="bake()" [title]="tr('button.bake')">{{ tr('button.bake_rules') }}</button>
+        <button (click)="clearPainting()">{{ tr('button.clear_painting') }}</button>
       }
     </div>
 
     @if (tab === 'sculpt') {
       <section class="sub">
         <button class="sub-head" (click)="toggleFold('generator')">
-          <span class="chev">{{ isFolded('generator') ? '▸' : '▾' }}</span>Generate relief
-          @if (reliefChanged && terrain.relief) { <span class="dot" title="Not generated yet"></span> }
+          <span class="chev">{{ isFolded('generator') ? '▸' : '▾' }}</span>{{ tr('button.generate_relief') }}
+          @if (reliefChanged && terrain.relief) { <span class="dot" [title]="tr('title.not_generated_yet')"></span> }
         </button>
         @if (!isFolded('generator')) {
           <div class="gen-top">
-            <canvas #preview class="preview" width="112" height="112" title="The relief from above, north up, over the chunks there are"></canvas>
+            <canvas #preview class="preview" width="112" height="112" [title]="tr('title.relief_preview_description')"></canvas>
             <div class="gen-side">
               <div class="presets">
                 @for (p of reliefPresets; track p.id) {
                   <button [class.on]="reliefPreset === p.id" (click)="applyReliefPreset(p.id)">{{ p.label }}</button>
                 }
               </div>
-              <label class="row">Seed
+              <label class="row">{{ tr('label.seed') }}
                 <input type="number" [value]="relief.seed" (change)="setSeed($event)">
-                <button class="icon-btn" (click)="randomSeed()" title="A random seed">🎲</button>
+                <button class="icon-btn" (click)="randomSeed()" [title]="tr('button.random_seed_hint')">🎲</button>
               </label>
               <p class="hint small">{{ previewRange }}</p>
             </div>
@@ -92,20 +92,20 @@
               </label>
             }
           }
-          <div class="group-label biome-head">Height noise &amp; biomes
-            <label class="check" title="A large noise added to the relief; the biomes read it to pick their layers and plants">
+          <div class="group-label biome-head">{{ tr('title.height_noise_biomes') }}
+            <label class="check" [title]="tr('label.biomes_read_description')">
               <input type="checkbox" [checked]="!!biomes" (change)="toggleBiomes()"> {{ biomes ? 'On' : 'Off' }}
             </label>
           </div>
           @if (biomes) {
-            <p class="hint small">A very large, smooth noise splits the terrain into regions, from its low ones to its high ones (the bar below). Each biome takes a stretch of it and picks the layers and plants there. <b>Region size</b>, <b>Biome fade</b> and <b>Chunk fade</b> only move the biomes; <b>Noise height</b> and <b>Offset</b> also change the relief.</p>
+            <p class="hint small">{{ tr('info.noise_splits_terrain') }} <b>{{ tr('info.region_size') }}</b>, <b>{{ tr('info.biome_fade') }}</b> {{ tr('info.biome_fade_and') }} <b>{{ tr('info.chunk_fade') }}</b> {{ tr('info.move_biomes_only') }} <b>{{ tr('info.noise_height') }}</b> {{ tr('info.biome_fade_and') }} <b>{{ tr('info.offset') }}</b> {{ tr('info.change_relief') }}</p>
             @for (f of biomeFields; track f.key) {
               @if (f.key === 'spread' && !hasChunkBiomes) {
                 <label class="row off" [title]="f.hint">{{ f.label }}
                   <input type="range" disabled [min]="f.min" [max]="f.max" [value]="biomes[f.key]">
                   <span>—</span>
                 </label>
-                <p class="hint small">No chunk has a biome of its own. Give one in the Chunks tab (biome brush); this then sets how far it fades into its neighbours.</p>
+                <p class="hint small">{{ tr('info.no_chunk_biome') }}</p>
               } @else {
                 <label class="row" [title]="f.hint">{{ f.label }}
                   <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="biomes[f.key]" (input)="setBiomeField(f, $event)">
@@ -114,12 +114,12 @@
               }
             }
             <div class="biome-visual">
-              <canvas #biomeBar class="biome-bar" width="256" height="1" title="The biomes along the height noise, lowest regions on the left: each in its colour, mixing where they fade"></canvas>
-              <div class="bar-ends"><span>low</span><span>high</span></div>
-              <canvas #biomeMap class="biome-map" width="224" height="224" title="Where each biome is over your chunks, from above (north up), with the fades"></canvas>
+              <canvas #biomeBar class="biome-bar" width="256" height="1" [title]="tr('title.biome_bar_description')"></canvas>
+              <div class="bar-ends"><span>{{ tr('label.biome_low') }}</span><span>{{ tr('label.biome_high') }}</span></div>
+              <canvas #biomeMap class="biome-map" width="224" height="224" [title]="tr('title.biome_map_description')"></canvas>
             </div>
-            <button type="button" class="biomes-toggle" (click)="toggleBiomeList()" [attr.aria-expanded]="biomeListOpen" title="Show or hide the biomes">
-              <span class="chev">{{ biomeListOpen ? '▾' : '▸' }}</span> Biomes <span class="count">{{ biomes.biomes.length }}</span>
+            <button type="button" class="biomes-toggle" (click)="toggleBiomeList()" [attr.aria-expanded]="biomeListOpen" [title]="tr('button.show_hide_biomes')">
+              <span class="chev">{{ biomeListOpen ? '▾' : '▸' }}</span> {{ tr('title.biomes_list') }} <span class="count">{{ biomes.biomes.length }}</span>
             </button>
             @if (!biomeListOpen) {
               <div class="biome-chips">
@@ -131,32 +131,32 @@
             @for (b of biomes.biomes; track $index; let k = $index; let last = $last) {
               <div class="biome" [class.closed]="!isBiomeOpen(k)">
                 <div class="biome-top">
-                  <button type="button" class="icon-btn chev" (click)="toggleBiome(k)" [attr.aria-expanded]="isBiomeOpen(k)" [title]="isBiomeOpen(k) ? 'Collapse' : 'Expand'">{{ isBiomeOpen(k) ? '▾' : '▸' }}</button>
-                  <input type="color" class="swatch-input" [value]="biomeColor(b, k)" (input)="editBiome(k, { color: fromHex($any($event.target).value) })" title="Its colour on the preview and the chunk grid">
+                  <button type="button" class="icon-btn chev" (click)="toggleBiome(k)" [attr.aria-expanded]="isBiomeOpen(k)" [title]="isBiomeOpen(k) ? tr('button.collapse_biome') : tr('button.expand_biome')">{{ isBiomeOpen(k) ? '▾' : '▸' }}</button>
+                  <input type="color" class="swatch-input" [value]="biomeColor(b, k)" (input)="editBiome(k, { color: fromHex($any($event.target).value) })" [title]="tr('title.biome_color_tooltip')">
                   <input class="name" [value]="b.name" (change)="editBiome(k, { name: $any($event.target).value })">
-                  <button class="icon-btn" (click)="removeBiome(k)" [disabled]="biomes.biomes.length <= 1" title="Remove this biome">✕</button>
+                  <button class="icon-btn" (click)="removeBiome(k)" [disabled]="biomes.biomes.length <= 1" [title]="tr('button.remove_biome')">✕</button>
                 </div>
                 @if (!isBiomeOpen(k)) {
                   <p class="biome-summary" (click)="toggleBiome(k)">{{ biomeSummary(k) }}</p>
                 } @else {
                 @if (!last) {
-                  <label class="row" title="Where it ends on the height noise, from its lowest (0%) to its highest (100%) regions">Up to
+                  <label class="row" [title]="tr('label.biome_up_to')">{{ tr('label.biome_up_to_value') }}
                     <input type="range" min="2" max="98" [value]="b.upTo * 100" (input)="setBiomeNumber(k, 'upTo', $event)">
                     <span>{{ (biomeFrom(k) * 100).toFixed(0) }}–{{ (b.upTo * 100).toFixed(0) }}%</span>
                   </label>
                 } @else {
-                  <p class="hint small">From {{ (biomeFrom(k) * 100).toFixed(0) }}% to the top.</p>
+                  <p class="hint small">{{ tr('info.from_to_top', { value1: (biomeFrom(k) * 100).toFixed(0) }) }}</p>
                 }
-                <label class="row" title="How thick trees grow here">Trees
+                <label class="row" [title]="tr('label.trees_growth_description')">{{ tr('label.trees') }}
                   <input type="range" min="0" max="100" [value]="b.trees * 100" (input)="setBiomeNumber(k, 'trees', $event)"><span>{{ (b.trees * 100).toFixed(0) }}%</span>
                 </label>
-                <label class="row" title="How thick grass grows here">Grass
+                <label class="row" [title]="tr('label.grass_growth_description')">{{ tr('label.grass') }}
                   <input type="range" min="0" max="100" [value]="b.grass * 100" (input)="setBiomeNumber(k, 'grass', $event)"><span>{{ (b.grass * 100).toFixed(0) }}%</span>
                 </label>
-                <div class="biome-layers" title="The layers the rules may place here (painting is not affected)">
+                <div class="biome-layers" [title]="tr('title.layers_rules_description')">
                   @for (l of layers; track $index; let i = $index) {
                     <button [class.on]="biomeHasLayer(b, i)" [disabled]="i === 0" (click)="toggleBiomeLayer(k, i)"
-                      [title]="i === 0 ? 'The base layer is under every biome' : l.name">{{ l.name }}</button>
+                      [title]="i === 0 ? tr('title.base_layer_under_every_biome') : l.name">{{ l.name }}</button>
                   }
                 </div>
                 }
@@ -164,62 +164,62 @@
             }
             <div class="actions">
               <button (click)="addBiome()" [disabled]="biomes.biomes.length >= maxBiomes"
-                [title]="biomes.biomes.length >= maxBiomes ? 'A terrain has at most ' + maxBiomes + ' biomes' : 'Add a biome above the last one'">+ Biome</button>
+                [title]="biomes.biomes.length >= maxBiomes ? 'A terrain has at most ' + maxBiomes + ' biomes' : 'Add a biome above the last one'">{{ tr('button.add_biome') }}</button>
             </div>
             @if (biomes.biomes.length >= maxBiomes) {
-              <p class="hint small">A terrain has at most {{ maxBiomes }} biomes. To use a new layer, switch it on in a biome's layer buttons; to split a region, change a biome's range.</p>
+              <p class="hint small">{{ tr('info.max_biomes', { maxBiomes: maxBiomes }) }}</p>
             }
             }
           }
           <div class="actions gen-actions">
-            <button class="primary" (click)="generate()" title="Replaces every chunk's heights (undo with ↶)">Generate</button>
+            <button class="primary" (click)="generate()" title="Replaces every chunk's heights (undo with ↶)">{{ tr('button.generate') }}</button>
             @if (reliefChanged && (biomes || terrain.relief?.biomes)) {
-              <button (click)="applyBiomeLooks()" title="Keeps the biomes' layers and plants on the terrain now, without changing the heights">Apply looks only</button>
+              <button (click)="applyBiomeLooks()" title="Keeps the biomes' layers and plants on the terrain now, without changing the heights">{{ tr('button.apply_looks_only') }}</button>
             }
-            @if (terrain.relief && reliefChanged) { <button (click)="revertRelief()" title="Back to the numbers the ground was generated with">Revert</button> }
+            @if (terrain.relief && reliefChanged) { <button (click)="revertRelief()" title="Back to the numbers the ground was generated with">{{ tr('button.revert') }}</button> }
           </div>
-          <p class="hint">Replaces the heights of every chunk; ↶ Undo brings them back. New chunks carry on the last generated relief.</p>
+          <p class="hint">{{ tr('status.relief_update') }}</p>
         }
       </section>
 
       <section class="sub">
         <button class="sub-head" (click)="toggleFold('erosion')">
-          <span class="chev">{{ isFolded('erosion') ? '▸' : '▾' }}</span>Erosion rules
+          <span class="chev">{{ isFolded('erosion') ? '▸' : '▾' }}</span>{{ tr('button.erosion_rules_toggle') }}
         </button>
         @if (!isFolded('erosion')) {
-          <label class="row check" title="Erosion with rules saved on the terrain: run it now, after Generate, or on each new chunk">Erosion behaviour <input type="checkbox" [checked]="!!erosion" (change)="toggleErosion()"></label>
+          <label class="row check" [title]="tr('info.erosion_rules_saved')">{{ tr('info.erosion_behaviour') }} <input type="checkbox" [checked]="!!erosion" (change)="toggleErosion()"></label>
           @if (erosion; as er) {
-            <div class="group-label">Water</div>
-            <label class="row" title="Water drops a square metre: they cut gullies and fill hollows (0: none)">Drops <input type="range" min="0" max="3" step="0.05" [value]="er.rules.drops" (input)="setErosion('drops', $event)"><span>{{ er.rules.drops }}/m²</span></label>
-            <label class="row" title="How much each drop takes and leaves">Strength <input type="range" min="0.1" max="2" step="0.05" [value]="er.rules.strength" (input)="setErosion('strength', $event)"><span>{{ (er.rules.strength * 100).toFixed(0) }}%</span></label>
-            <div class="group-label">Sliding</div>
-            <label class="row" title="Rounds of earth sliding down steep ground (0: none)">Rounds <input type="range" min="0" max="40" step="1" [value]="er.rules.thermal" (input)="setErosion('thermal', $event)"><span>{{ er.rules.thermal }}</span></label>
-            <label class="row" title="The steepest slope earth stays on: steeper ground slides into scree">Talus <input type="range" min="10" max="80" step="1" [value]="er.rules.talus" (input)="setErosion('talus', $event)"><span>{{ er.rules.talus }}°</span></label>
-            <div class="group-label">Where</div>
-            <label class="row" title="The gentlest slope it acts on">Slope from <input type="range" min="0" max="90" step="1" [value]="er.rules.slope[0]" (input)="setErosionBand('slope', 0, $event)"><span>{{ er.rules.slope[0] }}°</span></label>
-            <label class="row" title="The steepest slope it acts on">Slope to <input type="range" min="0" max="90" step="1" [value]="er.rules.slope[1]" (input)="setErosionBand('slope', 1, $event)"><span>{{ er.rules.slope[1] }}°</span></label>
-            <label class="row" title="The lowest ground it acts on (far left: any)">Height from <input type="range" min="-5000" max="1000" step="5" [value]="er.rules.heights[0]" (input)="setErosionBand('heights', 0, $event)"><span>{{ erosionHeightLabel(er.rules.heights[0]) }}</span></label>
-            <label class="row" title="The highest ground it acts on (far right: any)">Height to <input type="range" min="-100" max="5000" step="5" [value]="er.rules.heights[1]" (input)="setErosionBand('heights', 1, $event)"><span>{{ erosionHeightLabel(er.rules.heights[1]) }}</span></label>
-            <label class="row" title="How soft the edges of the rules are">Soft edge <input type="range" min="0" max="30" step="1" [value]="er.rules.fade" (input)="setErosion('fade', $event)"><span>{{ er.rules.fade }}</span></label>
-            <p class="hint small">On the layers (none picked: any):</p>
+            <div class="group-label">{{ tr('label.water') }}</div>
+            <label class="row" [title]="tr('info.water_drops')">{{ tr('label.drops') }} <input type="range" min="0" max="3" step="0.05" [value]="er.rules.drops" (input)="setErosion('drops', $event)"><span>{{ tr('info.drops_per_m2', { drops: er.rules.drops }) }}</span></label>
+            <label class="row" title="How much each drop takes and leaves">{{ tr('label.strength') }} <input type="range" min="0.1" max="2" step="0.05" [value]="er.rules.strength" (input)="setErosion('strength', $event)"><span>{{ (er.rules.strength * 100).toFixed(0) }}%</span></label>
+            <div class="group-label">{{ tr('label.sliding') }}</div>
+            <label class="row" title="Rounds of earth sliding down steep ground (0: none)">{{ tr('label.rounds') }} <input type="range" min="0" max="40" step="1" [value]="er.rules.thermal" (input)="setErosion('thermal', $event)"><span>{{ er.rules.thermal }}</span></label>
+            <label class="row" title="The steepest slope earth stays on: steeper ground slides into scree">{{ tr('label.talus') }} <input type="range" min="10" max="80" step="1" [value]="er.rules.talus" (input)="setErosion('talus', $event)"><span>{{ er.rules.talus }}°</span></label>
+            <div class="group-label">{{ tr('label.where') }}</div>
+            <label class="row" [title]="tr('info.slope_from')">{{ tr('label.slope_from_2') }} <input type="range" min="0" max="90" step="1" [value]="er.rules.slope[0]" (input)="setErosionBand('slope', 0, $event)"><span>{{ er.rules.slope[0] }}°</span></label>
+            <label class="row" [title]="tr('info.slope_to')">{{ tr('label.slope_to_2') }} <input type="range" min="0" max="90" step="1" [value]="er.rules.slope[1]" (input)="setErosionBand('slope', 1, $event)"><span>{{ er.rules.slope[1] }}°</span></label>
+            <label class="row" [title]="tr('info.height_from')">{{ tr('label.height_from') }} <input type="range" min="-5000" max="1000" step="5" [value]="er.rules.heights[0]" (input)="setErosionBand('heights', 0, $event)"><span>{{ erosionHeightLabel(er.rules.heights[0]) }}</span></label>
+            <label class="row" [title]="tr('info.height_to')">{{ tr('label.height_to') }} <input type="range" min="-100" max="5000" step="5" [value]="er.rules.heights[1]" (input)="setErosionBand('heights', 1, $event)"><span>{{ erosionHeightLabel(er.rules.heights[1]) }}</span></label>
+            <label class="row" [title]="tr('info.soft_edge')">{{ tr('label.soft_edge') }} <input type="range" min="0" max="30" step="1" [value]="er.rules.fade" (input)="setErosion('fade', $event)"><span>{{ er.rules.fade }}</span></label>
+            <p class="hint small">{{ tr('info.layers_available') }}</p>
             <div class="biome-layers">
               @for (l of layers; track $index; let i = $index) {
                 <button [class.on]="er.rules.layers.includes(i)" (click)="toggleErosionList('layers', i)">{{ l.name }}</button>
               }
             </div>
             @if (terrainBiomes.length) {
-              <p class="hint small">In the biomes (none picked: any):</p>
+              <p class="hint small">{{ tr('info.biomes_available') }}</p>
               <div class="biome-layers">
                 @for (b of terrainBiomes; track $index; let k = $index) {
                   <button [class.on]="er.rules.biomes.includes(k)" (click)="toggleErosionList('biomes', k)">{{ b.name }}</button>
                 }
               </div>
             }
-            <label class="row">Seed <input type="number" [value]="er.rules.seed" (change)="setErosion('seed', $event)"></label>
-            <label class="row check" title="Erode by these rules right after Generate (the same undo step)">After Generate <input type="checkbox" [checked]="er.afterGenerate" (change)="toggleErosionFlag('afterGenerate')"></label>
-            <label class="row check" title="Erode each chunk added with “Carry on the relief”, fading out towards its neighbours">On new chunks <input type="checkbox" [checked]="er.onGrow" (change)="toggleErosionFlag('onGrow')"></label>
+            <label class="row">{{ tr('label.seed') }} <input type="number" [value]="er.rules.seed" (change)="setErosion('seed', $event)"></label>
+            <label class="row check" [title]="tr('info.after_generate')">{{ tr('label.after_generate') }} <input type="checkbox" [checked]="er.afterGenerate" (change)="toggleErosionFlag('afterGenerate')"></label>
+            <label class="row check" [title]="tr('info.on_new_chunks')">{{ tr('label.on_new_chunks') }} <input type="checkbox" [checked]="er.onGrow" (change)="toggleErosionFlag('onGrow')"></label>
             <div class="actions">
-              <button class="primary" (click)="erodeNow()" [disabled]="eroding" title="Erodes the whole terrain by the rules (undo with ↶)">{{ eroding ? 'Eroding…' : 'Erode now' }}</button>
+              <button class="primary" (click)="erodeNow()" [disabled]="eroding" [title]="tr('button.erode_all')">{{ eroding ? tr('button.eroding') : tr('button.erode_now') }}</button>
             </div>
           }
         }
@@ -227,28 +227,28 @@
 
       <section class="sub">
         <button class="sub-head" (click)="toggleFold('heightmap')">
-          <span class="chev">{{ isFolded('heightmap') ? '▸' : '▾' }}</span>Heightmap
+          <span class="chev">{{ isFolded('heightmap') ? '▸' : '▾' }}</span>{{ tr('title.heightmap') }}
         </button>
         @if (!isFolded('heightmap')) {
           <div class="actions">
-            <label class="file">{{ heightmap ? 'Another image…' : 'Choose an image or R16…' }}<input type="file" accept=".png,.jpg,.jpeg,.webp,.r16,.raw" (change)="loadHeightmap($event)"></label>
+            <label class="file">{{ heightmap ? 'Another image…' : tr('label.choose_heightmap') }}<input type="file" accept=".png,.jpg,.jpeg,.webp,.r16,.raw" (change)="loadHeightmap($event)"></label>
           </div>
           @if (hmError) { <p class="hint warn">{{ hmError }}</p> }
           @if (heightmap && hmPlan; as plan) {
-            <p class="hint">{{ heightmap.fileName }}: {{ heightmap.map.width }}×{{ heightmap.map.height }} px, {{ heightmap.bits }} bits.</p>
-            <label class="row">Width <input type="number" min="16" [value]="hmOptions.width" (change)="setHm('width', $event)"><span>m</span></label>
-            <label class="row">Black height <input type="number" [value]="hmOptions.minHeight" (change)="setHm('minHeight', $event)"><span>m</span></label>
-            <label class="row">White height <input type="number" [value]="hmOptions.maxHeight" (change)="setHm('maxHeight', $event)"><span>m</span></label>
-            <label class="row check">Smooth steps <input type="checkbox" [checked]="hmOptions.smooth" (change)="toggleHmSmooth()"></label>
-            <p class="hint">{{ plan.chunksX }}×{{ plan.chunksZ }} chunks of {{ plan.settings.size.toFixed(1) }} m ({{ (plan.settings.size * plan.chunksX).toFixed(0) }} × {{ (plan.settings.size * plan.chunksZ).toFixed(0) }} m), {{ plan.settings.resolution }} cells per chunk.</p>
+            <p class="hint">{{ tr('info.heightmap_details', { fileName: heightmap.fileName, width: heightmap.map.width, height: heightmap.map.height, bits: heightmap.bits }) }}</p>
+            <label class="row">{{ tr('label.width_2') }} <input type="number" min="16" [value]="hmOptions.width" (change)="setHm('width', $event)"><span>{{ tr('label.m') }}</span></label>
+            <label class="row">{{ tr('label.black_height') }} <input type="number" [value]="hmOptions.minHeight" (change)="setHm('minHeight', $event)"><span>{{ tr('label.m') }}</span></label>
+            <label class="row">{{ tr('label.white_height') }} <input type="number" [value]="hmOptions.maxHeight" (change)="setHm('maxHeight', $event)"><span>{{ tr('label.m') }}</span></label>
+            <label class="row check">{{ tr('label.smooth_steps') }} <input type="checkbox" [checked]="hmOptions.smooth" (change)="toggleHmSmooth()"></label>
+            <p class="hint">{{ tr('info.chunk_details', { chunksX: plan.chunksX, chunksZ: plan.chunksZ, plan: plan.settings.size.toFixed(1), value1: (plan.settings.size * plan.chunksX).toFixed(0), value2: (plan.settings.size * plan.chunksZ).toFixed(0), resolution: plan.settings.resolution }) }}</p>
             <div class="actions">
-              <button (click)="createFromHeightmap()" title="New chunks sized to the image">Create terrain</button>
-              <button (click)="applyHeightmap()" title="Stretches the image over the current chunks, within the terrain's height range">Apply to current chunks</button>
+              <button (click)="createFromHeightmap()" title="New chunks sized to the image">{{ tr('button.create_terrain') }}</button>
+              <button (click)="applyHeightmap()" title="Stretches the image over the current chunks, within the terrain's height range">{{ tr('button.apply_to_current_chunks') }}</button>
             </div>
           }
           <div class="actions">
-            <button (click)="exportPng()">Export PNG</button>
-            <button (click)="exportRaw()">Export R16</button>
+            <button (click)="exportPng()">{{ tr('button.export_png') }}</button>
+            <button (click)="exportRaw()">{{ tr('button.export_r16') }}</button>
           </div>
         }
       </section>
@@ -256,7 +256,7 @@
   }
 
   @if (tab === 'layers') {
-    <p class="hint">Lower layers cover the ones above where their rules apply. The first is the base.</p>
+    <p class="hint">{{ tr('info.layer_order') }}</p>
     @for (l of layers; track $index; let i = $index) {
       <div class="layer" [class.open]="openLayer === i">
         <div class="layer-head" (click)="openLayer = openLayer === i ? -1 : i">
@@ -269,38 +269,38 @@
         </div>
         @if (openLayer === i) {
           <div class="layer-form">
-            <span class="k">Name</span>
+            <span class="k">{{ tr('label.name') }}</span>
             <input type="text" [value]="l.name" (change)="setName(l, $event)"><span></span>
-            <span class="k">Texture</span>
+            <span class="k">{{ tr('label.texture') }}</span>
             <select (change)="setGround(l, $event)">
               @for (g of grounds; track g.id) { <option [value]="g.id" [selected]="g.id === l.ground">{{ g.label }}</option> }
             </select><span></span>
-            <span class="k">Tiling</span>
-            <input type="number" step="0.5" [value]="l.tiling" (change)="setLayerNumber(l, 'tiling', $event)"><span class="u">m</span>
-            <span class="k">Bumpiness</span>
+            <span class="k">{{ tr('label.tiling') }}</span>
+            <input type="number" step="0.5" [value]="l.tiling" (change)="setLayerNumber(l, 'tiling', $event)"><span class="u">{{ tr('label.m') }}</span>
+            <span class="k">{{ tr('label.bumpiness') }}</span>
             <input type="number" step="0.1" [value]="l.normalStrength" (change)="setLayerNumber(l, 'normalStrength', $event)"><span></span>
             @if (i > 0) {
-              <span class="k">Automatic rules</span>
+              <span class="k">{{ tr('label.automatic_rules') }}</span>
               <span class="check-cell"><input type="checkbox" [checked]="l.auto" (change)="toggleAuto(l)"></span><span></span>
               @if (l.auto) {
-                <span class="k" title="From – to">Height</span>
+                <span class="k" [title]="tr('info.height_range_label')">{{ tr('label.height_2') }}</span>
                 <span class="range2">
-                  <input type="number" [value]="l.height[0]" (change)="setRange(l, 'height', 0, $event)" title="From">
+                  <input type="number" [value]="l.height[0]" (change)="setRange(l, 'height', 0, $event)" [title]="tr('label.from')">
                   <span class="dash">–</span>
-                  <input type="number" [value]="l.height[1]" (change)="setRange(l, 'height', 1, $event)" title="To">
-                </span><span class="u">m</span>
-                <span class="k">Height blend</span>
-                <input type="number" [value]="l.heightBlend" (change)="setLayerNumber(l, 'heightBlend', $event)"><span class="u">m</span>
-                <span class="k" title="From – to">Slope</span>
+                  <input type="number" [value]="l.height[1]" (change)="setRange(l, 'height', 1, $event)" [title]="tr('label.to')">
+                </span><span class="u">{{ tr('label.m') }}</span>
+                <span class="k">{{ tr('label.height_blend') }}</span>
+                <input type="number" [value]="l.heightBlend" (change)="setLayerNumber(l, 'heightBlend', $event)"><span class="u">{{ tr('label.m') }}</span>
+                <span class="k" [title]="tr('info.height_range_label')">{{ tr('label.slope') }}</span>
                 <span class="range2">
-                  <input type="number" [value]="l.slope[0]" (change)="setRange(l, 'slope', 0, $event)" title="From">
+                  <input type="number" [value]="l.slope[0]" (change)="setRange(l, 'slope', 0, $event)" [title]="tr('label.from')">
                   <span class="dash">–</span>
-                  <input type="number" [value]="l.slope[1]" (change)="setRange(l, 'slope', 1, $event)" title="To">
+                  <input type="number" [value]="l.slope[1]" (change)="setRange(l, 'slope', 1, $event)" [title]="tr('label.to')">
                 </span><span class="u">°</span>
-                <span class="k">Slope blend</span>
+                <span class="k">{{ tr('label.slope_blend') }}</span>
                 <input type="number" [value]="l.slopeBlend" (change)="setLayerNumber(l, 'slopeBlend', $event)"><span class="u">°</span>
-                <span class="k">Edge noise</span>
-                <input type="number" [value]="l.noise" (change)="setLayerNumber(l, 'noise', $event)"><span class="u">m</span>
+                <span class="k">{{ tr('label.edge_noise') }}</span>
+                <input type="number" [value]="l.noise" (change)="setLayerNumber(l, 'noise', $event)"><span class="u">{{ tr('label.m') }}</span>
               }
             }
           </div>
@@ -308,30 +308,30 @@
       </div>
     }
     <div class="actions">
-      <button (click)="addLayer()" [disabled]="layers.length >= maxLayers">+ Layer</button>
+      <button (click)="addLayer()" [disabled]="layers.length >= maxLayers">{{ tr('info.add_layer') }}</button>
     </div>
-    <label class="row">Height blending <input type="range" min="0" max="1" step="0.05" [value]="material.heightBlend" (input)="setMaterialNumber('heightBlend', $event)"></label>
-    <label class="row">Large variation <input type="range" min="0" max="1" step="0.05" [value]="material.macroVariation" (input)="setMaterialNumber('macroVariation', $event)"></label>
-    <label class="row check">Triplanar on slopes <input type="checkbox" [checked]="material.triplanar" (change)="toggleTriplanar()"></label>
+    <label class="row">{{ tr('label.height_blending') }} <input type="range" min="0" max="1" step="0.05" [value]="material.heightBlend" (input)="setMaterialNumber('heightBlend', $event)"></label>
+    <label class="row">{{ tr('label.large_variation') }} <input type="range" min="0" max="1" step="0.05" [value]="material.macroVariation" (input)="setMaterialNumber('macroVariation', $event)"></label>
+    <label class="row check">{{ tr('label.triplanar_on_slopes') }} <input type="checkbox" [checked]="material.triplanar" (change)="toggleTriplanar()"></label>
   }
 
   @if (tab === 'plants') {
-    <label class="row check">🌲 Trees <input type="checkbox" [checked]="!!trees" (change)="toggleTrees()"></label>
+    <label class="row check">{{ tr('label.trees_checkbox') }} <input type="checkbox" [checked]="!!trees" (change)="toggleTrees()"></label>
     @if (trees; as t) {
-      <label class="row">Density <input type="range" min="0" max="1" step="0.05" [value]="t.density" (input)="setTrees('density', $event)"><span>{{ (t.density * 100).toFixed(0) }}%</span></label>
-      <label class="row">Woods <input type="range" min="0" max="300" step="10" [value]="t.woods" (input)="setTrees('woods', $event)"><span>{{ t.woods }} m</span></label>
-      <label class="row">In the open <input type="range" min="0" max="1" step="0.05" [value]="t.open" (input)="setTrees('open', $event)"><span>{{ (t.open * 100).toFixed(0) }}%</span></label>
-      <label class="row">Seed <input type="number" [value]="t.seed" (change)="setTrees('seed', $event)"></label>
+      <label class="row">{{ tr('label.trees_density') }} <input type="range" min="0" max="1" step="0.05" [value]="t.density" (input)="setTrees('density', $event)"><span>{{ (t.density * 100).toFixed(0) }}%</span></label>
+      <label class="row">{{ tr('label.woods') }} <input type="range" min="0" max="300" step="10" [value]="t.woods" (input)="setTrees('woods', $event)"><span>{{ tr('label.woods_value', { woods: t.woods }) }}</span></label>
+      <label class="row">{{ tr('label.in_the_open') }} <input type="range" min="0" max="1" step="0.05" [value]="t.open" (input)="setTrees('open', $event)"><span>{{ (t.open * 100).toFixed(0) }}%</span></label>
+      <label class="row">{{ tr('label.seed') }} <input type="number" [value]="t.seed" (change)="setTrees('seed', $event)"></label>
       <ng-container *ngTemplateOutlet="plantBrush; context: { $implicit: 'trees' }"></ng-container>
     }
     <hr>
-    <label class="row check">🌱 Grass <input type="checkbox" [checked]="!!grass" (change)="toggleGrass()"></label>
+    <label class="row check">{{ tr('label.grass_checkbox') }} <input type="checkbox" [checked]="!!grass" (change)="toggleGrass()"></label>
     @if (grass; as g) {
-      <label class="row">Density <input type="range" min="0.2" max="6" step="0.1" [value]="g.density" (input)="setGrass('density', $event)"><span>{{ g.density }}/m²</span></label>
-      <label class="row">Range <input type="range" min="20" max="120" step="5" [value]="g.radius" (input)="setGrass('radius', $event)"><span>{{ g.radius }} m</span></label>
-      <label class="row">Patches <input type="range" min="0" max="1" step="0.05" [value]="g.patches" (input)="setGrass('patches', $event)"><span>{{ (g.patches * 100).toFixed(0) }}%</span></label>
+      <label class="row">{{ tr('label.trees_density') }} <input type="range" min="0.2" max="6" step="0.1" [value]="g.density" (input)="setGrass('density', $event)"><span>{{ tr('label.grass_density', { density: g.density }) }}</span></label>
+      <label class="row">{{ tr('label.range') }} <input type="range" min="20" max="120" step="5" [value]="g.radius" (input)="setGrass('radius', $event)"><span>{{ tr('label.range_value', { radius: g.radius }) }}</span></label>
+      <label class="row">{{ tr('label.patches') }} <input type="range" min="0" max="1" step="0.05" [value]="g.patches" (input)="setGrass('patches', $event)"><span>{{ (g.patches * 100).toFixed(0) }}%</span></label>
       <ng-container *ngTemplateOutlet="plantBrush; context: { $implicit: 'grass' }"></ng-container>
-      <p class="hint">Grass kinds, mixed in patches:</p>
+      <p class="hint">{{ tr('info.grass_kinds_mixed') }}</p>
       @for (k of g.kinds; track $index; let i = $index) {
         <div class="layer" [class.open]="openKind === i">
           <div class="kind-head" (click)="openKind = openKind === i ? -1 : i">
@@ -340,13 +340,13 @@
             <app-icon iconName="fa-trash" (click)="removeGrassKind(i); $event.stopPropagation()"></app-icon>
           </div>
           @if (openKind === i) {
-            <label class="row">Name <input type="text" [value]="k.name" (change)="setKindName(i, $event)"></label>
-            <label class="row">Colour <input type="color" [value]="hex(k.color)" (change)="setKindColor(i, 'color', $event)"></label>
-            <label class="row">Tip colour <input type="color" [value]="hex(k.tipColor)" (change)="setKindColor(i, 'tipColor', $event)"></label>
-            <label class="row">Tips <input type="range" min="0" max="1" step="0.05" [value]="k.tipAmount" (change)="setKindNumber(i, 'tipAmount', $event)"><span>{{ (k.tipAmount * 100).toFixed(0) }}%</span></label>
-            <label class="row">Height <input type="range" min="0.05" max="1.5" step="0.05" [value]="k.height" (change)="setKindNumber(i, 'height', $event)"><span>{{ k.height }} m</span></label>
-            <label class="row">Width <input type="range" min="0.1" max="0.8" step="0.05" [value]="k.width" (change)="setKindNumber(i, 'width', $event)"><span>{{ k.width }} m</span></label>
-            <label class="row">Share <input type="range" min="0.1" max="3" step="0.1" [value]="k.weight" (change)="setKindNumber(i, 'weight', $event)"><span>{{ k.weight }}</span></label>
+            <label class="row">{{ tr('label.name') }} <input type="text" [value]="k.name" (change)="setKindName(i, $event)"></label>
+            <label class="row">{{ tr('label.colour') }} <input type="color" [value]="hex(k.color)" (change)="setKindColor(i, 'color', $event)"></label>
+            <label class="row">{{ tr('label.tip_colour') }} <input type="color" [value]="hex(k.tipColor)" (change)="setKindColor(i, 'tipColor', $event)"></label>
+            <label class="row">{{ tr('label.tips') }} <input type="range" min="0" max="1" step="0.05" [value]="k.tipAmount" (change)="setKindNumber(i, 'tipAmount', $event)"><span>{{ (k.tipAmount * 100).toFixed(0) }}%</span></label>
+            <label class="row">{{ tr('label.height_2') }} <input type="range" min="0.05" max="1.5" step="0.05" [value]="k.height" (change)="setKindNumber(i, 'height', $event)"><span>{{ tr('label.height', { height: k.height }) }}</span></label>
+            <label class="row">{{ tr('label.width_2') }} <input type="range" min="0.1" max="0.8" step="0.05" [value]="k.width" (change)="setKindNumber(i, 'width', $event)"><span>{{ tr('label.width', { width: k.width }) }}</span></label>
+            <label class="row">{{ tr('label.share') }} <input type="range" min="0.1" max="3" step="0.1" [value]="k.weight" (change)="setKindNumber(i, 'weight', $event)"><span>{{ k.weight }}</span></label>
           }
         </div>
       }
@@ -355,48 +355,48 @@
       </div>
     }
     <hr>
-    <label class="row check" title="Small stones near the camera, on the layers they suit (no shadows, no collision)">🪨 Stones <input type="checkbox" [checked]="!!pebbles" (change)="togglePebbles()"></label>
+    <label class="row check" [title]="tr('label.stones_checkbox')">{{ tr('label.stones') }} <input type="checkbox" [checked]="!!pebbles" (change)="togglePebbles()"></label>
     @if (pebbles; as p) {
-      <label class="row" title="Stones a square metre where the ground suits them fully">Density <input type="range" min="0.1" max="8" step="0.1" [value]="p.density" (input)="setPebbles('density', $event)"><span>{{ p.density }}/m²</span></label>
-      <label class="row" title="The smallest stones">Smallest <input type="range" min="2" max="100" step="1" [value]="p.size[0] * 100" (input)="setPebbleSize(0, $event)"><span>{{ (p.size[0] * 100).toFixed(0) }} cm</span></label>
-      <label class="row" title="The largest stones (small ones are the more common)">Largest <input type="range" min="2" max="100" step="1" [value]="p.size[1] * 100" (input)="setPebbleSize(1, $event)"><span>{{ (p.size[1] * 100).toFixed(0) }} cm</span></label>
-      <label class="row" title="Steepest ground they lie on">Max slope <input type="range" min="5" max="80" step="1" [value]="p.maxSlope" (input)="setPebbles('maxSlope', $event)"><span>{{ p.maxSlope }}°</span></label>
-      <label class="row" title="An even spread (0%) to clear patches (100%)">Patches <input type="range" min="0" max="1" step="0.05" [value]="p.clusters" (input)="setPebbles('clusters', $event)"><span>{{ (p.clusters * 100).toFixed(0) }}%</span></label>
-      <label class="row" title="Metres from the camera with stones">Range <input type="range" min="10" max="100" step="5" [value]="p.radius" (input)="setPebbles('radius', $event)"><span>{{ p.radius }} m</span></label>
-      <label class="row">Colour <input type="color" [value]="hex(p.color)" (input)="setPebbleColor($event)"></label>
-      <label class="row" title="How much lighter or darker each stone is">Variation <input type="range" min="0" max="1" step="0.05" [value]="p.variation" (input)="setPebbles('variation', $event)"><span>{{ (p.variation * 100).toFixed(0) }}%</span></label>
-      <label class="row">Seed <input type="number" [value]="p.seed" (change)="setPebbles('seed', $event)"></label>
-      <p class="hint small">On the layers:</p>
+      <label class="row" [title]="tr('label.stones_density')">{{ tr('label.trees_density') }} <input type="range" min="0.1" max="8" step="0.1" [value]="p.density" (input)="setPebbles('density', $event)"><span>{{ tr('label.stones_density_value', { density: p.density }) }}</span></label>
+      <label class="row" [title]="tr('label.smallest_stones')">Smallest <input type="range" min="2" max="100" step="1" [value]="p.size[0] * 100" (input)="setPebbleSize(0, $event)"><span>{{ tr('label.smallest_pebbles', { value1: (p.size[0] * 100).toFixed(0) }) }}</span></label>
+      <label class="row" [title]="tr('label.largest_stones_description')">Largest <input type="range" min="2" max="100" step="1" [value]="p.size[1] * 100" (input)="setPebbleSize(1, $event)"><span>{{ tr('label.largest_pebbles', { value1: (p.size[1] * 100).toFixed(0) }) }}</span></label>
+      <label class="row" [title]="tr('label.max_slope')">{{ tr('label.max_slope_value') }} <input type="range" min="5" max="80" step="1" [value]="p.maxSlope" (input)="setPebbles('maxSlope', $event)"><span>{{ p.maxSlope }}°</span></label>
+      <label class="row" [title]="tr('label.patches_description')">{{ tr('label.patches') }} <input type="range" min="0" max="1" step="0.05" [value]="p.clusters" (input)="setPebbles('clusters', $event)"><span>{{ (p.clusters * 100).toFixed(0) }}%</span></label>
+      <label class="row" [title]="tr('label.range_metres_from_camera')">{{ tr('label.range') }} <input type="range" min="10" max="100" step="5" [value]="p.radius" (input)="setPebbles('radius', $event)"><span>{{ tr('label.range_metres_from_camera_value', { radius: p.radius }) }}</span></label>
+      <label class="row">{{ tr('label.colour') }} <input type="color" [value]="hex(p.color)" (input)="setPebbleColor($event)"></label>
+      <label class="row" [title]="tr('label.variation')">{{ tr('label.variation_value') }} <input type="range" min="0" max="1" step="0.05" [value]="p.variation" (input)="setPebbles('variation', $event)"><span>{{ (p.variation * 100).toFixed(0) }}%</span></label>
+      <label class="row">{{ tr('label.seed') }} <input type="number" [value]="p.seed" (change)="setPebbles('seed', $event)"></label>
+      <p class="hint small">{{ tr('info.on_layers') }}</p>
       <div class="biome-layers">
         @for (l of layers; track $index; let i = $index) {
           <button [class.on]="p.layers.includes(i)" (click)="togglePebbleLayer(i)">{{ l.name }}</button>
         }
       </div>
-      <p class="hint small">{{ p.drawn }} stones drawn near the camera.</p>
+      <p class="hint small">{{ tr('info.stones_drawn_near_camera', { drawn: p.drawn }) }}</p>
       <ng-container *ngTemplateOutlet="plantBrush; context: { $implicit: 'stones' }"></ng-container>
     }
     <hr>
-    <label class="row check" title="Big rocky hills and crags set into the slopes, in the terrain's own rock and earth layers">⛰️ Rock outcrops <input type="checkbox" [checked]="!!outcrops" (change)="toggleOutcrops()"></label>
+    <label class="row check" [title]="tr('title.rock_outcrops_checkbox')">{{ tr('title.rock_outcrops') }} <input type="checkbox" [checked]="!!outcrops" (change)="toggleOutcrops()"></label>
     @if (outcrops; as o) {
-      <label class="row" title="How many of the places that suit one get an outcrop">Density <input type="range" min="0" max="1" step="0.05" [value]="o.density" (input)="setOutcrops('density', $event)"><span>{{ (o.density * 100).toFixed(0) }}%</span></label>
-      <label class="row" title="Metres between places an outcrop can stand (at most one each)">Spacing <input type="range" min="15" max="200" step="5" [value]="o.cell" (input)="setOutcrops('cell', $event)"><span>{{ o.cell }} m</span></label>
-      <label class="row" title="The smallest outcrops, across">Smallest <input type="range" min="2" max="80" step="1" [value]="o.size[0]" (input)="setOutcropPair('size', 0, $event)"><span>{{ o.size[0] }} m</span></label>
-      <label class="row" title="The largest outcrops, across">Largest <input type="range" min="2" max="80" step="1" [value]="o.size[1]" (input)="setOutcropPair('size', 1, $event)"><span>{{ o.size[1] }} m</span></label>
-      <label class="row" title="The gentlest slope they stand on">Slope from <input type="range" min="0" max="85" step="1" [value]="o.slope[0]" (input)="setOutcropPair('slope', 0, $event)"><span>{{ o.slope[0] }}°</span></label>
-      <label class="row" title="The steepest slope they stand on">Slope to <input type="range" min="0" max="85" step="1" [value]="o.slope[1]" (input)="setOutcropPair('slope', 1, $event)"><span>{{ o.slope[1] }}°</span></label>
-      <label class="row" title="An even spread (0%) to groups along the hills (100%)">Groups <input type="range" min="0" max="1" step="0.05" [value]="o.clusters" (input)="setOutcrops('clusters', $event)"><span>{{ (o.clusters * 100).toFixed(0) }}%</span></label>
-      <label class="row" title="How much of each rock is under the ground">Sunk <input type="range" min="0.1" max="0.8" step="0.05" [value]="o.sink" (input)="setOutcrops('sink', $event)"><span>{{ (o.sink * 100).toFixed(0) }}%</span></label>
-      <label class="row" title="Metres from the camera with outcrops, like the grass's distance">Distance <input type="range" min="60" max="800" step="10" [value]="o.radius" (input)="setOutcrops('radius', $event)"><span>{{ o.radius }} m</span></label>
-      <label class="row">Seed <input type="number" [value]="o.seed" (change)="setOutcrops('seed', $event)"></label>
-      <label class="row check" title="The terrain's own rock layer on the walls and its earth on flat tops">Use terrain textures <input type="checkbox" [checked]="o.terrainTextures" (change)="toggleOutcropTextures()"></label>
-      @if (!o.terrainTextures) { <label class="row">Colour <input type="color" [value]="hex(o.color)" (input)="setOutcropColor($event)"></label> }
-      <p class="hint small">On the layers (none picked: any):</p>
+      <label class="row" [title]="tr('label.outcrops_density')">{{ tr('label.trees_density') }} <input type="range" min="0" max="1" step="0.05" [value]="o.density" (input)="setOutcrops('density', $event)"><span>{{ (o.density * 100).toFixed(0) }}%</span></label>
+      <label class="row" [title]="tr('label.spacing')">{{ tr('label.spacing_value') }} <input type="range" min="15" max="200" step="5" [value]="o.cell" (input)="setOutcrops('cell', $event)"><span>{{ tr('label.spacing_2', { cell: o.cell }) }}</span></label>
+      <label class="row" [title]="tr('label.smallest_outcrops')">Smallest <input type="range" min="2" max="80" step="1" [value]="o.size[0]" (input)="setOutcropPair('size', 0, $event)"><span>{{ tr('label.smallest', { o: o.size[0] }) }}</span></label>
+      <label class="row" [title]="tr('label.smallest_value')">Largest <input type="range" min="2" max="80" step="1" [value]="o.size[1]" (input)="setOutcropPair('size', 1, $event)"><span>{{ tr('label.largest_outcrops', { o: o.size[1] }) }}</span></label>
+      <label class="row" [title]="tr('label.largest')">{{ tr('label.slope_from_2') }} <input type="range" min="0" max="85" step="1" [value]="o.slope[0]" (input)="setOutcropPair('slope', 0, $event)"><span>{{ o.slope[0] }}°</span></label>
+      <label class="row" [title]="tr('label.largest_value')">{{ tr('label.slope_to_2') }} <input type="range" min="0" max="85" step="1" [value]="o.slope[1]" (input)="setOutcropPair('slope', 1, $event)"><span>{{ o.slope[1] }}°</span></label>
+      <label class="row" [title]="tr('label.gentlest_slope')">{{ tr('label.slope_from') }} <input type="range" min="0" max="1" step="0.05" [value]="o.clusters" (input)="setOutcrops('clusters', $event)"><span>{{ (o.clusters * 100).toFixed(0) }}%</span></label>
+      <label class="row" [title]="tr('label.steepest_slope')">{{ tr('label.slope_to') }} <input type="range" min="0.1" max="0.8" step="0.05" [value]="o.sink" (input)="setOutcrops('sink', $event)"><span>{{ (o.sink * 100).toFixed(0) }}%</span></label>
+      <label class="row" [title]="tr('label.groups')">{{ tr('label.groups_value') }} <input type="range" min="60" max="800" step="10" [value]="o.radius" (input)="setOutcrops('radius', $event)"><span>{{ tr('label.distance', { radius: o.radius }) }}</span></label>
+      <label class="row">{{ tr('label.seed') }} <input type="number" [value]="o.seed" (change)="setOutcrops('seed', $event)"></label>
+      <label class="row check" [title]="tr('label.use_terrain_textures')">{{ tr('label.use_terrain_textures_value') }} <input type="checkbox" [checked]="o.terrainTextures" (change)="toggleOutcropTextures()"></label>
+      @if (!o.terrainTextures) { <label class="row">{{ tr('label.colour') }} <input type="color" [value]="hex(o.color)" (input)="setOutcropColor($event)"></label> }
+      <p class="hint small">{{ tr('info.layers_available') }}</p>
       <div class="biome-layers">
         @for (l of layers; track $index; let i = $index) {
           <button [class.on]="o.layers.includes(i)" (click)="toggleOutcropLayer(i)">{{ l.name }}</button>
         }
       </div>
-      <p class="hint small">{{ o.count }} rocks in outcrops near the camera.</p>
+      <p class="hint small">{{ tr('info.rocks_in_outcrops', { count: o.count }) }}</p>
       <ng-container *ngTemplateOutlet="plantBrush; context: { $implicit: 'rocks' }"></ng-container>
     }
   }
@@ -406,51 +406,51 @@
       @for (m of caveModes; track m.id) { <button [class.on]="tool === 'cave' && cave.mode === m.id" (click)="setCaveMode(m.id)">{{ m.label }}</button> }
     </div>
     <p class="hint">
-      @if (tool !== 'cave') { Pick what to do: Create draws a cave node by node, Edit changes one, Pit digs one with a click, Fill closes the cave you click. }
-      @else if (cave.mode === 'pit') { Click the terrain. Size is the width (up to {{ maxCaveRadius }} m). }
-      @else if (cave.mode === 'fill') { Click a cave to fill it (undo with ↶). }
-      @else if (cave.mode === 'edit' && !cave.draft.editing) { Click a cave to edit it. }
-      @else if (!cave.draft.nodes.length) { Click the ground where the entrance goes. }
-      @else { Click the ground to add a node to the selected one · drag a node to move it · click a grey node of another cave to link them. }
+      @if (tool !== 'cave') { {{ tr('info.cave_pick_what_to_do') }} }
+      @else if (cave.mode === 'pit') { {{ tr('info.cave_click_terrain', { maxCaveRadius: maxCaveRadius }) }} }
+      @else if (cave.mode === 'fill') { {{ tr('info.cave_fill_click') }} }
+      @else if (cave.mode === 'edit' && !cave.draft.editing) { {{ tr('info.cave_edit_click') }} }
+      @else if (!cave.draft.nodes.length) { {{ tr('info.cave_ground_entrance') }} }
+      @else { {{ tr('info.cave_ground_node_action') }} }
     </p>
     @if (tool === 'cave' && cave.mode === 'pit') {
-      <label class="row">Size <input type="range" min="1" max="20" [value]="brush.radius" (input)="setBrush('radius', $event)"><span>{{ brush.radius }} m</span></label>
-      <label class="row">Depth <input type="range" min="3" max="40" [value]="cave.pitDepth" (input)="setPitDepth($event)"><span>{{ cave.pitDepth }} m</span></label>
+      <label class="row">{{ tr('label.cave_size') }} <input type="range" min="1" max="20" [value]="brush.radius" (input)="setBrush('radius', $event)"><span>{{ tr('label.cave_size_value', { radius: brush.radius }) }}</span></label>
+      <label class="row">{{ tr('label.cave_depth') }} <input type="range" min="3" max="40" [value]="cave.pitDepth" (input)="setPitDepth($event)"><span>{{ tr('label.cave_depth_value', { pitDepth: cave.pitDepth }) }}</span></label>
     }
     @if (caveDrawing && caveNode; as n) {
       <div class="modes">
-        <b>Node {{ cave.draft.selected + 1 }}</b>
+        <b>{{ tr('title.node_count', { cave: cave.draft.selected + 1 }) }}</b>
         @for (k of caveKinds; track k.id) { <button [class.on]="n.kind === k.id" (click)="setCaveKind(k.id)">{{ k.label }}</button> }
       </div>
-      <label class="row">Radius <input type="range" min="1" max="20" step="0.5" [value]="n.r" (input)="setCaveNode('r', $event)"><span>{{ n.r }} m</span></label>
-      <label class="row">Depth <input type="range" min="0" max="60" step="0.5" [value]="n.depth" [disabled]="n.kind === 'entrance'" (input)="setCaveNode('depth', $event)">
-        <span [class.warn]="caveRoofOpens" [title]="caveRoofOpens ? 'The roof opens to the surface' : ''">{{ n.kind === 'entrance' ? 'at the surface' : n.depth + ' m' }}</span></label>
-      <div class="actions"><button (click)="deleteCaveNode()">Delete node</button>@if (caveLinks) { <span class="hint">linked to {{ caveLinks }} cave(s)</span> }</div>
+      <label class="row">{{ tr('label.node_radius') }} <input type="range" min="1" max="20" step="0.5" [value]="n.r" (input)="setCaveNode('r', $event)"><span>{{ tr('label.node_radius_value', { r: n.r }) }}</span></label>
+      <label class="row">{{ tr('label.cave_depth') }} <input type="range" min="0" max="60" step="0.5" [value]="n.depth" [disabled]="n.kind === 'entrance'" (input)="setCaveNode('depth', $event)">
+        <span [class.warn]="caveRoofOpens" [title]="caveRoofOpens ? tr('title.cave_roof_opens') : ''">{{ n.kind === 'entrance' ? tr('label.at_the_surface') : n.depth + ' m' }}</span></label>
+      <div class="actions"><button (click)="deleteCaveNode()">{{ tr('button.delete_node') }}</button>@if (caveLinks) { <span class="hint">{{ tr('info.linked_to_cave', { caveLinks: caveLinks }) }}</span> }</div>
     }
     @if (tool === 'cave' && cave.mode !== 'fill') {
-      <label class="row">Rough <input type="range" min="0" max="100" [value]="cave.draft.rough * 100" (input)="setCaveRough($event)"><span>{{ (cave.draft.rough * 100).toFixed(0) }}%</span></label>
+      <label class="row">{{ tr('label.rough') }} <input type="range" min="0" max="100" [value]="cave.draft.rough * 100" (input)="setCaveRough($event)"><span>{{ (cave.draft.rough * 100).toFixed(0) }}%</span></label>
     }
     @if (caveDrawing) {
       <div class="actions">
-        <button (click)="applyCave()" [disabled]="!cave.draft.nodes.length">Apply</button>
-        <button (click)="resetDraft()" [disabled]="!cave.draft.nodes.length && !cave.draft.editing">Cancel</button>
-        <span class="hint">{{ cave.draft.editing ? 'editing' : 'new' }} · {{ cave.draft.nodes.length }} nodes</span>
+        <button (click)="applyCave()" [disabled]="!cave.draft.nodes.length">{{ tr('button.apply_cave') }}</button>
+        <button (click)="resetDraft()" [disabled]="!cave.draft.nodes.length && !cave.draft.editing">{{ tr('button.cancel_draft') }}</button>
+        <span class="hint">{{ tr('info.draft_status', { value1: cave.draft.editing ? 'editing' : 'new', length: cave.draft.nodes.length }) }}</span>
       </div>
     }
     <div class="actions">
-      <button (click)="undo()" [disabled]="!canUndo">↶ Undo</button>
-      <button (click)="redo()" [disabled]="!canRedo">↷ Redo</button>
-      <span class="hint">{{ terrain.caves.length }} cave(s)</span>
+      <button (click)="undo()" [disabled]="!canUndo">{{ tr('button.undo') }}</button>
+      <button (click)="redo()" [disabled]="!canRedo">{{ tr('button.redo') }}</button>
+      <span class="hint">{{ tr('info.total_caves', { length: terrain.caves.length }) }}</span>
     </div>
   }
 
   @if (tab === 'chunks') {
-    <p class="hint">Chunks of {{ settings.size }} m with {{ settings.resolution }} × {{ settings.resolution }} cells. Click a + here or in the viewport to add a chunk; a chunk here to delete it.</p>
-    <label class="row check">Carry on the relief <input type="checkbox" [checked]="growRelief" (change)="growRelief = !growRelief"></label>
+    <p class="hint">{{ tr('info.chunk_description', { size: settings.size, resolution: settings.resolution }) }}</p>
+    <label class="row check">{{ tr('label.carry_on_relief') }} <input type="checkbox" [checked]="growRelief" (change)="growRelief = !growRelief"></label>
     @if (terrainBiomes.length) {
-      <div class="group-label">Chunk biome</div>
+      <div class="group-label">{{ tr('title.chunk_biome') }}</div>
       <div class="modes biome-brush">
-        <button [class.on]="biomeBrush === -1" (click)="setBiomeBrush(-1)" title="Back to what the base gives">Auto</button>
+        <button [class.on]="biomeBrush === -1" (click)="setBiomeBrush(-1)" [title]="tr('button.auto_biome')">{{ tr('button.auto_biome_value') }}</button>
         @for (b of terrainBiomes; track $index; let k = $index) {
           <button [class.on]="biomeBrush === k" (click)="setBiomeBrush(k)" [title]="'Click chunks (here or in the viewport) to make them ' + b.name">
             <span class="dot-color" [style.background]="biomeColor(b, k)"></span>{{ b.name }}
@@ -458,11 +458,11 @@
         }
       </div>
       <p class="hint small">
-        @if (biomeBrush !== null) { Click chunks here or in the viewport. Their layers and plants change at once and blend into the neighbours; the height stays. }
-        @else { Pick a biome to give chunks one of their own. }
+        @if (biomeBrush !== null) { {{ tr('info.chunks_layers_plants_change') }} }
+        @else { {{ tr('info.pick_biome_for_chunks') }} }
       </p>
     } @else {
-      <p class="hint small">Turn Biomes on in Sculpt → Generate relief and generate, to give chunks biomes of their own.</p>
+      <p class="hint small">{{ tr('info.turn_biomes_on_instructions') }}</p>
     }
     <div class="grid">
       @for (row of cells; track $index) {
@@ -479,20 +479,20 @@
 </editor-inpector-toggle-panel>
 
 <ng-template #brushRows>
-  <label class="row" title="Ctrl + mouse wheel in the viewport">Size <input type="range" min="1" max="80" [value]="brush.radius" (input)="setBrush('radius', $event)"><span>{{ brush.radius }} m</span></label>
-  <label class="row">Strength <input type="range" min="2" max="100" [value]="brush.strength * 100" (input)="setBrush('strength', $event)"><span>{{ (brush.strength * 100).toFixed(0) }}</span></label>
-  <label class="row">Hardness <input type="range" min="0" max="95" [value]="brush.hardness * 100" (input)="setBrush('hardness', $event)"><span>{{ (brush.hardness * 100).toFixed(0) }}</span></label>
+  <label class="row" [title]="tr('label.viewport_size_hint')">{{ tr('label.cave_size') }} <input type="range" min="1" max="80" [value]="brush.radius" (input)="setBrush('radius', $event)"><span>{{ tr('label.cave_size_value', { radius: brush.radius }) }}</span></label>
+  <label class="row">{{ tr('label.strength') }} <input type="range" min="2" max="100" [value]="brush.strength * 100" (input)="setBrush('strength', $event)"><span>{{ (brush.strength * 100).toFixed(0) }}</span></label>
+  <label class="row">{{ tr('label.hardness') }} <input type="range" min="0" max="95" [value]="brush.hardness * 100" (input)="setBrush('hardness', $event)"><span>{{ (brush.hardness * 100).toFixed(0) }}</span></label>
 </ng-template>
 
 <ng-template #plantBrush let-channel>
   <div class="plant-brush">
     <button class="auto-fill" [class.on]="autoFillOn(channel)" (click)="toggleAutoFill(channel)"
-      [title]="autoFillOn(channel) ? 'Back to only where you paint' : 'Also grow ' + plantName(channel).toLowerCase() + ' over the whole terrain, by its rules'">
-      ✨ Auto-fill {{ autoFillOn(channel) ? 'on' : 'off' }}
+      [title]="autoFillOn(channel) ? tr('title.auto_fill_back_to_paint') : 'Also grow ' + plantName(channel).toLowerCase() + ' over the whole terrain, by its rules'">
+      {{ tr('info.auto_fill_status', { value1: autoFillOn(channel) ? 'on' : 'off' }) }}
     </button>
     <p class="hint">
-      @if (autoFillOn(channel)) { {{ plantName(channel) }}: where the rules suit, and where you draw; Erase takes them away. }
-      @else { {{ plantName(channel) }}: only where you draw. }
+      @if (autoFillOn(channel)) { {{ tr('info.channel_rules_suit', { channel: plantName(channel) }) }} }
+      @else { {{ tr('info.channel_only_where_draw', { channel: plantName(channel) }) }} }
     </p>
     <div class="modes">
       @for (m of plantModes; track m.id) {
@@ -501,12 +501,12 @@
     </div>
     @if (tool === 'plants' && plantChannel === channel) {
       <ng-container *ngTemplateOutlet="brushRows"></ng-container>
-      <p class="hint">Paint in the viewport (left button; Ctrl + wheel resizes the brush). They update when you let go.</p>
+      <p class="hint">{{ tr('info.paint_viewport_instructions') }}</p>
     }
     <div class="actions">
-      <button (click)="undo()" [disabled]="!canUndo">↶ Undo</button>
-      <button (click)="redo()" [disabled]="!canRedo">↷ Redo</button>
-      <button (click)="clearPlants(channel)" [disabled]="!hasPainted(channel)" title="Back to what the layers say everywhere">Clear painted {{ plantName(channel).toLowerCase() }}</button>
+      <button (click)="undo()" [disabled]="!canUndo">{{ tr('button.undo') }}</button>
+      <button (click)="redo()" [disabled]="!canRedo">{{ tr('button.redo') }}</button>
+      <button (click)="clearPlants(channel)" [disabled]="!hasPainted(channel)" [title]="tr('button.clear_painted_layers')">{{ tr('button.clear_painted_channel', { channel: plantName(channel).toLowerCase() }) }}</button>
     </div>
   </div>
 </ng-template>

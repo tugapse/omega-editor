@@ -16,6 +16,9 @@ import {
   DropdownItem,
   DropdownComponent,
 } from 'src/app/components/dropdown/dropdown';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.inspectors.shader_inspector');
 
 @Component({
   selector: 'editor-shader-inspector',
@@ -31,6 +34,8 @@ import {
   styleUrl: './shader-inspector.scss',
 })
 export class ShaderInspector extends ObjectInspector {
+  protected readonly tr = tr;
+
   _shader!: Shader;
 
   _shaderFraList: DropdownItem[] = [];

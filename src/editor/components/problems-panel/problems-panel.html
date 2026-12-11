@@ -6,29 +6,29 @@
         [class.active]="selectedLevel === 'all'"
         (click)="selectedLevel = 'all'"
         >
-        All ({{ logs.length }})
+        {{ tr('button.all', { length: logs.length }) }}
       </button>
       <button
         [class.active]="selectedLevel === 'log'"
         (click)="selectedLevel = 'log'"
         >
-        Logs
+        {{ tr('button.logs') }}
       </button>
       <button
         [class.active]="selectedLevel === 'debug'"
         (click)="selectedLevel = 'debug'"
         >
-        Debug
+        {{ tr('button.debug') }}
       </button>
       <button
         [class.active]="selectedLevel === 'error'"
         (click)="selectedLevel = 'error'"
         >
-        Errors
+        {{ tr('button.errors') }}
       </button>
     </div>
     <div class="actions">
-      <button class="action-btn" (click)="clearLogs()">Clear</button>
+      <button class="action-btn" (click)="clearLogs()">{{ tr('button.clear') }}</button>
     </div>
   </div>
 
@@ -68,7 +68,7 @@
 
     @if (filteredLogs.length === 0) {
       <div class="empty-state">
-        No logs to display
+        {{ tr('status.no_logs') }}
       </div>
     }
   </div>

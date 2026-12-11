@@ -1,36 +1,35 @@
 @if (open()) {
   @let o = options();
   <div class="backdrop" (mousedown)="cancel()">
-    <div class="window wide" role="dialog" aria-label="Terrain from heightmap" (mousedown)="$event.stopPropagation()">
-      <h3>Terrain from heightmap</h3>
+    <div class="window wide" role="dialog" [attr.aria-label]="tr('title.terrain_from_heightmap')" (mousedown)="$event.stopPropagation()">
+      <h3>{{ tr('title.terrain_from_heightmap') }}</h3>
       <div class="body">
         @if (loaded(); as l) {
           <div class="file-row">
             <span class="file-name" [title]="l.fileName">{{ l.fileName }}</span>
-            <span class="file-info">{{ l.map.width }} × {{ l.map.height }} px · {{ l.bits }}-bit</span>
-            <button type="button" (click)="chooseFile()" [disabled]="busy()">Another file…</button>
+            <span class="file-info">{{ tr('status.file_info', { width: l.map.width, height: l.map.height, bits: l.bits }) }}</span>
+            <button type="button" (click)="chooseFile()" [disabled]="busy()">{{ tr('button.another_file') }}</button>
           </div>
           <div class="preview-box"><canvas #preview></canvas></div>
         }
         @if (error()) { <p class="warn">{{ error() }}</p> }
 
-        <label class="row">Width <span class="unit"><input type="number" min="16" step="16" [value]="o.width" (change)="setNumber('width', $event)"> m</span></label>
-        <label class="row">Black height <span class="unit"><input type="number" [value]="o.minHeight" (change)="setNumber('minHeight', $event)"> m</span></label>
-        <label class="row">White height <span class="unit"><input type="number" [value]="o.maxHeight" (change)="setNumber('maxHeight', $event)"> m</span></label>
-        <label class="row check">Smooth steps <input type="checkbox" [checked]="o.smooth" (change)="toggleSmooth()"></label>
-        @if (loaded()?.bits === 8 && !o.smooth) { <p class="hint">8-bit images have only 256 greys: without smoothing the slopes show as terraces.</p> }
+        <label class="row">{{ tr('label.width') }} <span class="unit"><input type="number" min="16" step="16" [value]="o.width" (change)="setNumber('width', $event)"> {{ tr('label.unit_m') }}</span></label>
+        <label class="row">{{ tr('label.black_height') }} <span class="unit"><input type="number" [value]="o.minHeight" (change)="setNumber('minHeight', $event)"> {{ tr('label.unit_m') }}</span></label>
+        <label class="row">{{ tr('label.white_height') }} <span class="unit"><input type="number" [value]="o.maxHeight" (change)="setNumber('maxHeight', $event)"> {{ tr('label.unit_m') }}</span></label>
+        <label class="row check">{{ tr('label.smooth_steps') }} <input type="checkbox" [checked]="o.smooth" (change)="toggleSmooth()"></label>
+        @if (loaded()?.bits === 8 && !o.smooth) { <p class="hint">{{ tr('warn.8bit_smoothing') }}</p> }
 
         @if (plan(); as p) {
           <p class="summary">
-            {{ formatMetres(o.width) }} × {{ formatMetres(depth()) }} · {{ p.chunksX }} × {{ p.chunksZ }} chunks of {{ p.settings.size.toFixed(1) }} m ·
-            {{ p.settings.resolution }} × {{ p.settings.resolution }} each
+            {{ tr('status.summary', { o: formatMetres(o.width), value1: formatMetres(depth()), chunksX: p.chunksX, chunksZ: p.chunksZ, p: p.settings.size.toFixed(1), resolution: p.settings.resolution }) }}
           </p>
         }
-        <p class="hint">The chunks follow the image (at most {{ maxChunks }}). Everything here can be changed later in the terrain's inspector, under Heightmap.</p>
+        <p class="hint">{{ tr('info.terrain_inspector_note', { maxChunks: maxChunks }) }}</p>
       </div>
       <div class="footer">
-        <button type="button" (click)="cancel()">Cancel</button>
-        <button type="button" class="primary" (click)="create()" [disabled]="busy() || !loaded()">Create</button>
+        <button type="button" (click)="cancel()">{{ tr('button.cancel') }}</button>
+        <button type="button" class="primary" (click)="create()" [disabled]="busy() || !loaded()">{{ tr('button.create') }}</button>
       </div>
     </div>
   </div>

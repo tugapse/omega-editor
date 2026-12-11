@@ -1,3 +1,7 @@
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.asset_explorer.asset_paths');
+
 /**
  * Pure helpers for the Asset Explorer: paths, names, types, the folder tree
  * and the entries of a folder. No Angular, so they are easy to test.
@@ -85,16 +89,16 @@ const TYPE_BY_EXTENSION: Record<string, string> = {
 
 /** Readable type names for the UI. */
 export const TYPE_LABELS: Record<string, string> = {
-  scene: 'Scene',
-  prefab: 'Prefab',
-  image: 'Image',
-  code: 'Script',
-  audio: 'Audio',
-  model: '3D model',
-  font: 'Font',
-  text: 'Text',
-  raw: 'File',
-  folder: 'Folder',
+  get scene() { return tr('type_label.scene'); },
+  get prefab() { return tr('type_label.prefab'); },
+  get image() { return tr('type_label.image'); },
+  get code() { return tr('type_label.script'); },
+  get audio() { return tr('type_label.audio'); },
+  get model() { return tr('type_label.model'); },
+  get font() { return tr('type_label.font'); },
+  get text() { return tr('type_label.text'); },
+  get raw() { return tr('type_label.file'); },
+  get folder() { return tr('type_label.folder'); },
 };
 
 /** Font Awesome icon per type. */
@@ -115,7 +119,7 @@ export const TYPE_ICONS: Record<string, string> = {
 const DEFAULT_FOLDERS: Record<string, string> = {
   image: 'Textures',
   model: 'Models',
-  audio: 'Audio',
+  get audio() { return tr('type_label.audio'); },
   scene: 'Scenes',
   code: 'Scripts',
   font: 'Fonts',
@@ -172,11 +176,11 @@ export function isGenerated(path: string): boolean {
 /** Why a file or folder name cannot be used, or null when it is fine. */
 export function nameError(name: string): string | null {
   const trimmed = name.trim();
-  if (!trimmed) return 'The name cannot be empty.';
-  if (trimmed !== name) return 'The name cannot start or end with a space.';
-  if (trimmed === '.' || trimmed.includes('..')) return 'The name cannot contain "..".';
-  if (INVALID_NAME.test(trimmed)) return 'The name cannot contain / \\ < > : " | ? *';
-  if (trimmed.toLowerCase() === '.trash') return '".trash" is reserved.';
+  if (!trimmed) return tr('error.name_empty');
+  if (trimmed !== name) return tr('error.name_space');
+  if (trimmed === '.' || trimmed.includes('..')) return tr('error.name_dot_dot');
+  if (INVALID_NAME.test(trimmed)) return tr('error.name_invalid_chars');
+  if (trimmed.toLowerCase() === '.trash') return tr('error.name_trash_reserved');
   return null;
 }
 

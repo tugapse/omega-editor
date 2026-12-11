@@ -1,8 +1,8 @@
 <div class="mixer-layout">
   <aside class="mixer-sidebar">
     <div class="sidebar-brand">
-      <h1 class="brand-title">Sound <span class="brand-tag">Mixer</span></h1>
-      <p class="brand-subtitle">Drag sounds to the timeline</p>
+      <h1 class="brand-title">{{ tr('brand.title') }} <span class="brand-tag">{{ tr('brand.tag') }}</span></h1>
+      <p class="brand-subtitle">{{ tr('brand.subtitle') }}</p>
     </div>
 
     <app-preset-list
@@ -24,7 +24,7 @@
           class="btn-transport btn-play"
           [class.active-ring]="playback.isPlaying() && !playback.isPaused()"
         >
-          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg> Play
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg> {{ tr('button.play') }}
         </button>
         <button
           (click)="playback.pauseSequence()"
@@ -34,17 +34,17 @@
           <svg viewBox="0 0 24 24">
             <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
           </svg>
-          Pause
+          {{ tr('button.pause') }}
         </button>
         <button
           (click)="playback.stopSequence()"
           class="btn-transport btn-stop"
         >
-          <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z" /></svg> Stop
+          <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z" /></svg> {{ tr('button.stop') }}
         </button>
         <div class="toolbar-divider"></div>
         <div class="zoom-control">
-          <label>Zoom</label>
+          <label>{{ tr('label.zoom') }}</label>
           <input
             type="range"
             min="50"
@@ -62,32 +62,32 @@
           class="btn-export"
         >
           @if (playback.isExporting()) {
-            <span class="animate-pulse">Rendering...</span>
+            <span class="animate-pulse">{{ tr('status.rendering') }}</span>
           } @else {
-            <span>Export WAV</span>
+            <span>{{ tr('button.export_wav') }}</span>
           }
         </button>
         <div class="toolbar-divider"></div>
         <div class="demo-selector-container">
           <select #demoSelect>
-            <option value="techno">Techno Matrix Groove</option>
-            <option value="synthwave">Cyberpunk Octave Arp</option>
-            <option value="ambient">Reflective Ambient Chill</option>
-            <option value="house">Deep House Jack</option>
-            <option value="trance">Epic Trance Anthem</option>
-            <option value="dnb">Liquid Drum & Bass Break</option>
-            <option value="lofi">Lo-Fi Hip Hop Chill</option>
-            <option value="synthpop">Retro Synth-Pop Wave</option>
+            <option value="techno">{{ tr('preset.techno_matrix_groove') }}</option>
+            <option value="synthwave">{{ tr('preset.cyberpunk_octave_arp') }}</option>
+            <option value="ambient">{{ tr('preset.reflective_ambient_chill') }}</option>
+            <option value="house">{{ tr('preset.deep_house_jack') }}</option>
+            <option value="trance">{{ tr('preset.epic_trance_anthem') }}</option>
+            <option value="dnb">{{ tr('preset.liquid_drum_bass_break') }}</option>
+            <option value="lofi">{{ tr('preset.lofi_hip_hop_chill') }}</option>
+            <option value="synthpop">{{ tr('preset.retro_synth_pop_wave') }}</option>
           </select>
           <button
             (click)="playback.loadDemoSong(demoSelect.value, presets(), 15.0)"
             class="btn-text-action sky"
           >
-            Load
+            {{ tr('button.load') }}
           </button>
         </div>
         <button (click)="clearTimeline()" class="btn-text-action rose">
-          Clear All
+          {{ tr('button.clear_all') }}
         </button>
       </div>
     </header>
@@ -112,7 +112,7 @@
           [style.width.px]="timelineWidth()"
         >
           <div class="ruler-axis-header" (click)="$event.stopPropagation()">
-            <span>Time</span>
+            <span>{{ tr('label.time') }}</span>
           </div>
           <div class="ruler-ticks-container" [style.left.px]="trackHeaderWidth">
             @for (tick of rulerTicks(); track tick) {
@@ -120,7 +120,7 @@
                 class="ruler-tick"
                 [style.left.px]="tick * pixelsPerSecond()"
               >
-                <span>{{ tick }}s</span>
+                <span>{{ tr('ruler.tick_label', { tick: tick }) }}</span>
               </div>
             }
           </div>
@@ -133,7 +133,7 @@
             [style.height.px]="trackHeight"
           >
             <div class="track-header">
-              <span>Track {{ i + 1 }}</span>
+              <span>{{ tr('track.name', { value1: i + 1 }) }}</span>
             </div>
           </div>
         }
@@ -160,7 +160,7 @@
               <app-icon
                 (click)="removeNote(note.id); $event.stopPropagation()"
                 class="btn-note-delete"
-                title="Delete Note"
+                [title]="tr('tooltip.delete_note')"
               >
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path

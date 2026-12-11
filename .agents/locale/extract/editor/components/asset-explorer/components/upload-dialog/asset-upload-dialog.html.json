@@ -1,0 +1,146 @@
+{
+ "file": "editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.html",
+ "namespace": "editor.asset_explorer.upload_dialog.asset_upload_dialog",
+ "sha": "0959dc7b5c4798b62e18d5926965f189e9fcdc73754a30311230464624715e8d",
+ "strings": [
+  {
+   "key": "title.upload_files",
+   "text": "Upload files",
+   "source": "Upload files",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.project_default",
+   "text": "Project",
+   "source": "'Project'"
+  },
+  {
+   "key": "label.sorted_by_type",
+   "text": "· sorted by type",
+   "source": "' · sorted by type'",
+   "lead": " "
+  },
+  {
+   "key": "prompt.drop_files_here",
+   "text": "Drop files here or",
+   "source": "Drop files here or",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "prompt.choose_files",
+   "text": "choose files",
+   "source": "choose files",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.put_files_in_folders",
+   "text": "Put files in folders by type (images in Textures, models in Models, audio in Audio…)",
+   "source": "Put files in folders by type (images in Textures, models in Models, audio in Audio…)",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.create_prefab_for_models",
+   "text": "Create a prefab for each 3D model (ready to place in scenes)",
+   "source": "Create a prefab for each 3D model (ready to place in scenes)",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.conflicts_in_use",
+   "text": "{length} names are already in use. For all:",
+   "source": "{{ conflicts().length }} names are already in use. For all:",
+   "placeholders": {
+    "length": "conflicts().length"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.keep_both",
+   "text": "Keep both",
+   "source": "Keep both",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.replace",
+   "text": "Replace",
+   "source": "Replace",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.skip",
+   "text": "Skip",
+   "source": "Skip",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.already_in",
+   "text": "Already in {value1}:",
+   "source": "Already in {{ destination(row) || 'the project root' }}:",
+   "placeholders": {
+    "value1": "destination(row) || 'the project root'"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.skipped",
+   "text": "Skipped",
+   "source": "Skipped",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "label.project_root_default",
+   "text": "project root",
+   "source": "'project root'"
+  },
+  {
+   "key": "button.remove_from_list",
+   "text": "Remove from the list",
+   "source": "title=\"Remove from the list\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "error.upload_failed",
+   "text": "{failed} file{value1} could not be uploaded.",
+   "source": "{{ failed() }} file{{ failed() > 1 ? 's' : '' }} could not be uploaded.",
+   "placeholders": {
+    "failed": "failed()",
+    "value1": "failed() > 1 ? 's' : ''"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.close",
+   "text": "Close",
+   "source": "'Close'"
+  },
+  {
+   "key": "button.cancel",
+   "text": "Cancel",
+   "source": "'Cancel'"
+  },
+  {
+   "key": "status.uploading_indicator",
+   "text": "Uploading…",
+   "source": "Uploading…",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.retry_upload",
+   "text": "Retry {failed}",
+   "source": "Retry {{ failed() }}",
+   "placeholders": {
+    "failed": "failed()"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.upload_files_count",
+   "text": "Upload {value1}",
+   "source": "Upload {{ pending().length || '' }}",
+   "placeholders": {
+    "value1": "pending().length || ''"
+   },
+   "wrap": "{{ {lookup} }}"
+  }
+ ],
+ "injected": true
+}

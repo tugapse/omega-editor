@@ -10,6 +10,9 @@ import { Router, RouterModule } from "@angular/router";
 import { AuthService } from "../../api/services/auth.service";
 import { BackgroundVisualizationComponent } from "../background-visualization/background-visualization.component";
 import { LoadingService } from "src/app/services/loading.service";
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('app.login');
 
 /**
  * Component responsible for handling user authentication via the login form.
@@ -27,6 +30,8 @@ import { LoadingService } from "src/app/services/loading.service";
 ],
 })
 export class LoginComponent {
+  protected readonly tr = tr;
+
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -56,7 +61,7 @@ export class LoginComponent {
           this.router.navigate(["/home"]);
         },
         error: (err: any) => {
-          this.loginError.set(err.error?.message || "Login failed");
+          this.loginError.set(err.error?.message || tr('error.login_failed'));
           this.loadingService.hide();
         },
       });

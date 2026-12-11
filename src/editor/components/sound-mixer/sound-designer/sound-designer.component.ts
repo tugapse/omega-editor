@@ -1,6 +1,9 @@
 import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter, signal, OnChanges, SimpleChanges } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { SynthPreset } from '@editor/models/synth.types';
+import { scoped } from '../../../../i18n/i18n';
+
+const tr = scoped('editor.sound_mixer.sound_designer');
 
 @Component({
   selector: 'app-sound-designer',
@@ -19,15 +22,15 @@ import { SynthPreset } from '@editor/models/synth.types';
         
         <div class="designer-body">
           <div class="designer-section">
-            <h4 class="section-title accent-sky">Generator & Timing</h4>
+            <h4 class="section-title accent-sky">{{ tr('section.generator_timing') }}</h4>
             
             <div class="form-group">
-              <label class="form-label">Name</label>
+              <label class="form-label">{{ tr('label.name') }}</label>
               <input type="text" [value]="designerDraft().name" (input)="updateDraft('name', $event)" class="text-input">
             </div>
 
             <div class="form-group">
-              <label class="form-label">Waveform</label>
+              <label class="form-label">{{ tr('label.waveform') }}</label>
               <div class="segmented-control">
                 @for (type of ['sine', 'square', 'sawtooth', 'triangle', 'noise']; track type) {
                   <button (click)="updateDraftValue('waveform', type)" class="segmented-btn" [class.active]="designerDraft().waveform === type">
@@ -39,43 +42,43 @@ import { SynthPreset } from '@editor/models/synth.types';
 
             <div class="form-group">
               <div class="label-row">
-                <label class="form-label">Frequency</label>
-                <span class="value-display accent-sky">{{ designerDraft().frequency }} Hz</span>
+                <label class="form-label">{{ tr('label.frequency') }}</label>
+                <span class="value-display accent-sky">{{ tr('value.frequency', { frequency: designerDraft().frequency }) }}</span>
               </div>
               <input type="range" min="20" max="2000" [value]="designerDraft().frequency" (input)="updateDraftNumber('frequency', $event)" class="range-input accent-sky">
             </div>
 
             <div class="form-group">
               <div class="label-row">
-                <label class="form-label">Filter Cutoff</label>
-                <span class="value-display accent-sky">{{ designerDraft().cutoff }} Hz</span>
+                <label class="form-label">{{ tr('label.filter_cutoff') }}</label>
+                <span class="value-display accent-sky">{{ tr('value.cutoff', { cutoff: designerDraft().cutoff }) }}</span>
               </div>
               <input type="range" min="200" max="8000" [value]="designerDraft().cutoff" (input)="updateDraftNumber('cutoff', $event)" class="range-input accent-sky">
             </div>
             
             <div class="form-group">
               <div class="label-row">
-                <label class="form-label">Duration</label>
-                <span class="value-display accent-sky">{{ designerDraft().duration }} s</span>
+                <label class="form-label">{{ tr('label.duration') }}</label>
+                <span class="value-display accent-sky">{{ tr('value.duration', { duration: designerDraft().duration }) }}</span>
               </div>
               <input type="range" min="0.1" max="4.0" step="0.1" [value]="designerDraft().duration" (input)="updateDraftNumber('duration', $event)" class="range-input accent-sky">
             </div>
 
             <div class="form-group">
               <div class="label-row">
-                <label class="form-label">Glide / Portamento</label>
-                <span class="value-display accent-sky">{{ designerDraft().glideTime }} s</span>
+                <label class="form-label">{{ tr('label.glide_portamento') }}</label>
+                <span class="value-display accent-sky">{{ tr('value.glide_time', { glideTime: designerDraft().glideTime }) }}</span>
               </div>
               <input type="range" min="0" max="1" step="0.01" [value]="designerDraft().glideTime" (input)="updateDraftNumber('glideTime', $event)" class="range-input accent-sky">
             </div>
           </div>
 
           <div class="designer-section">
-            <h4 class="section-title accent-indigo">Effects & Modulation</h4>
+            <h4 class="section-title accent-indigo">{{ tr('section.effects_modulation') }}</h4>
             
             <div class="form-group">
               <div class="label-row">
-                <label class="form-label">Pan (L/R)</label>
+                <label class="form-label">{{ tr('label.pan_lr') }}</label>
                 <span class="value-display accent-indigo">{{ (designerDraft().pan * 100) | number:'1.0-0' }}%</span>
               </div>
               <input type="range" min="-1" max="1" step="0.1" [value]="designerDraft().pan" (input)="updateDraftNumber('pan', $event)" class="range-input accent-indigo">
@@ -83,7 +86,7 @@ import { SynthPreset } from '@editor/models/synth.types';
 
             <div class="form-group">
               <div class="label-row">
-                <label class="form-label">Distortion Mix</label>
+                <label class="form-label">{{ tr('label.distortion_mix') }}</label>
                 <span class="value-display accent-indigo">{{ (designerDraft().distortionMix * 100) | number:'1.0-0' }}%</span>
               </div>
               <input type="range" min="0" max="1" step="0.05" [value]="designerDraft().distortionMix" (input)="updateDraftNumber('distortionMix', $event)" class="range-input accent-indigo">
@@ -91,7 +94,7 @@ import { SynthPreset } from '@editor/models/synth.types';
             
             <div class="form-group">
               <div class="label-row">
-                <label class="form-label">Reverb Mix</label>
+                <label class="form-label">{{ tr('label.reverb_mix') }}</label>
                 <span class="value-display accent-indigo">{{ (designerDraft().reverbMix * 100) | number:'1.0-0' }}%</span>
               </div>
               <input type="range" min="0" max="1" step="0.05" [value]="designerDraft().reverbMix" (input)="updateDraftNumber('reverbMix', $event)" class="range-input accent-indigo">
@@ -99,7 +102,7 @@ import { SynthPreset } from '@editor/models/synth.types';
 
             <div class="form-group">
               <div class="label-row">
-                <label class="form-label">Delay Mix</label>
+                <label class="form-label">{{ tr('label.delay_mix') }}</label>
                 <span class="value-display accent-indigo">{{ (designerDraft().delayMix * 100) | number:'1.0-0' }}%</span>
               </div>
               <input type="range" min="0" max="1" step="0.05" [value]="designerDraft().delayMix" (input)="updateDraftNumber('delayMix', $event)" class="range-input accent-indigo">
@@ -107,7 +110,7 @@ import { SynthPreset } from '@editor/models/synth.types';
 
             <div class="form-group">
               <div class="label-row">
-                <label class="form-label">Chorus Mix</label>
+                <label class="form-label">{{ tr('label.chorus_mix') }}</label>
                 <span class="value-display accent-indigo">{{ (designerDraft().chorusMix * 100) | number:'1.0-0' }}%</span>
               </div>
               <input type="range" min="0" max="1" step="0.05" [value]="designerDraft().chorusMix" (input)="updateDraftNumber('chorusMix', $event)" class="range-input accent-indigo">
@@ -116,14 +119,14 @@ import { SynthPreset } from '@editor/models/synth.types';
             <div class="form-row-half">
               <div class="form-group">
                 <div class="label-row">
-                  <label class="form-label small">LFO Rate</label>
-                  <span class="value-display accent-indigo">{{ designerDraft().lfoRate }} Hz</span>
+                  <label class="form-label small">{{ tr('label.lfo_rate') }}</label>
+                  <span class="value-display accent-indigo">{{ tr('value.lfo_rate', { lfoRate: designerDraft().lfoRate }) }}</span>
                 </div>
                 <input type="range" min="0.1" max="20" step="0.1" [value]="designerDraft().lfoRate" (input)="updateDraftNumber('lfoRate', $event)" class="range-input accent-indigo">
               </div>
               <div class="form-group">
                 <div class="label-row">
-                  <label class="form-label small">LFO Depth</label>
+                  <label class="form-label small">{{ tr('label.lfo_depth') }}</label>
                   <span class="value-display accent-indigo">{{ designerDraft().lfoDepth }}</span>
                 </div>
                 <input type="range" min="0" max="200" step="1" [value]="designerDraft().lfoDepth" (input)="updateDraftNumber('lfoDepth', $event)" class="range-input accent-indigo">
@@ -132,7 +135,7 @@ import { SynthPreset } from '@editor/models/synth.types';
           </div>
 
           <div class="color-picker-section">
-            <label class="form-label">Track Color</label>
+            <label class="form-label">{{ tr('label.track_color') }}</label>
             <div class="color-palette">
               @for (color of presetColors; track color) {
                 <button (click)="updateDraftValue('colorClass', color)" class="color-dot"
@@ -144,10 +147,10 @@ import { SynthPreset } from '@editor/models/synth.types';
         </div>
 
         <div class="designer-footer">
-          <button (click)="preview.emit(designerDraft())" class="btn-secondary">Preview Sound</button>
+          <button (click)="preview.emit(designerDraft())" class="btn-secondary">{{ tr('button.preview_sound') }}</button>
           <div class="spacer"></div>
-          <button (click)="close.emit()" class="btn-link">Cancel</button>
-          <button (click)="save.emit(designerDraft())" class="btn-primary">Save</button>
+          <button (click)="close.emit()" class="btn-link">{{ tr('button.cancel') }}</button>
+          <button (click)="save.emit(designerDraft())" class="btn-primary">{{ tr('button.save') }}</button>
         </div>
       </div>
     </div>
@@ -155,6 +158,8 @@ import { SynthPreset } from '@editor/models/synth.types';
   styleUrl: './sound-designer.component.scss'
 })
 export class SoundDesignerComponent implements OnChanges {
+  protected readonly tr = tr;
+
   @Input({ required: true }) preset!: SynthPreset;
   @Input({ required: true }) title!: string;
   @Input() isEditingTimelineNote = false;

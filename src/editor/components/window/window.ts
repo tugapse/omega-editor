@@ -3,6 +3,9 @@ import { Component, HostListener, Input, Type, ChangeDetectionStrategy } from '@
 import { MovableDirective } from '@editor/directives/moveable.directive';
 import { WindowService } from '@editor/services/window.service';
 import { Icon } from 'src/app/components/icon/icon';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.window');
 
 @Component({
   selector: 'editor-window',
@@ -12,6 +15,8 @@ import { Icon } from 'src/app/components/icon/icon';
   styleUrl: './window.scss',
 })
 export class AssetExplorerWindow {
+  protected readonly tr = tr;
+
   @Input() windowId!: string;
   @Input() windowtitle = '';
   @Input() windowIconName = '';

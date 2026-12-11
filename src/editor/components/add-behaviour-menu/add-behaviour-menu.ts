@@ -9,6 +9,9 @@ import {
 } from '@angular/core';
 
 import { ClassMetadata } from 'omega-game-engine';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.add_behaviour_menu');
 
 @Component({
   selector: 'editor-add-behaviour-menu',
@@ -23,8 +26,8 @@ export class AddBehaviourMenuComponent {
   @Input() isOpen = false;
   @Input() menuX = 0;
   @Input() menuY = 0;
-  @Input() searchPlaceholder = 'Search behaviour...';
-  @Input() emptyText = 'No behaviours found.';
+  @Input() searchPlaceholder = tr('label.search_placeholder');
+  @Input() emptyText = tr('label.empty_text');
 
   @Output() behaviourSelected = new EventEmitter<ClassMetadata>();
   @Output() closeMenu = new EventEmitter<void>();

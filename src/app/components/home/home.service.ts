@@ -21,6 +21,9 @@ import {
   sceneToOpen,
   sortProjects,
 } from './home-utils';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('app.home');
 
 export interface HomeNotice {
   text: string;
@@ -92,7 +95,7 @@ export class HomeService {
       this.projects.set(await firstValueFrom(this.projectsApi.listProjects()));
     } catch (err) {
       console.error('Failed to load projects', err);
-      this.loadError.set(errorMessage(err, 'The projects could not be loaded.'));
+      this.loadError.set(errorMessage(err, tr('status.load_failed')));
     } finally {
       this.loading.set(false);
     }
@@ -127,7 +130,7 @@ export class HomeService {
       this.projectsApi.createProject({ name: name.trim(), template, description: description?.trim() || undefined }),
     );
     this.projects.update((list) => [...list, project]);
-    this.notify(`Created ${project.name}.`);
+    this.notify(tr('button.created_project', { name: project.name }));
     return project;
   }
 
@@ -140,7 +143,7 @@ export class HomeService {
       this.replace(saved);
       return true;
     } catch (err) {
-      this.fail(err, `Could not save ${project.name}.`);
+      this.fail(err, tr('error.save_failed', { name: project.name }));
       return false;
     }
   }
@@ -148,7 +151,7 @@ export class HomeService {
   /** Archived projects are hidden from the list (shown with "Archived"). */
   async setArchived(project: ProjectResponse, archived: boolean): Promise<void> {
     if (await this.update(project, { status: archived ? 'archived' : 'active' })) {
-      this.notify(archived ? `Archived ${project.name}.` : `${project.name} is back in your projects.`);
+      this.notify(archived ? tr('status.project_archived', { name: project.name }) : tr('status.project_unarchived', { name: project.name }));
       // Nothing archived left: the filter's button is gone, so is the filter.
       if (!this.archivedCount()) this.showArchived.set(false);
     }
@@ -157,7 +160,7 @@ export class HomeService {
   /** The scene the game starts with (null clears it). */
   async setStartScene(project: ProjectResponse, sceneId: string | null, sceneName?: string): Promise<void> {
     if (await this.update(project, { settings: { startScene: sceneId } })) {
-      this.notify(sceneId ? `${sceneName ?? 'The scene'} is now the start scene.` : 'No start scene.');
+      this.notify(sceneId ? tr('status.scene_start_set', { value1: sceneName ?? 'The scene' }) : tr('status.no_start_scene'));
     }
   }
 
@@ -179,10 +182,10 @@ export class HomeService {
     try {
       await firstValueFrom(this.projectsApi.deleteProject(project.id));
       this.projects.update((list) => list.filter((p) => p.id !== project.id));
-      this.notify(`Deleted ${project.name}.`);
+      this.notify(tr('status.project_deleted', { name: project.name }));
       return true;
     } catch (err) {
-      this.fail(err, `Could not delete ${project.name}.`);
+      this.fail(err, tr('error.delete_failed', { name: project.name }));
       return false;
     }
   }
@@ -190,14 +193,14 @@ export class HomeService {
   /** A copy named "<name> copy" (or "<name> copy 2"…); opens nothing. */
   async duplicate(project: ProjectResponse): Promise<ProjectResponse | null> {
     const name = freeCopyName(`${project.name} copy`, this.projects().map((p) => p.name)).slice(0, 100);
-    this.loadingOverlay.show(`Duplicating ${project.name}…`);
+    this.loadingOverlay.show(tr('status.duplicating', { name: project.name }));
     try {
       const copy = await firstValueFrom(this.projectsApi.duplicateProject(project.id, name));
       this.projects.update((list) => [...list, copy]);
-      this.notify(`Created ${copy.name}.`);
+      this.notify(tr('status.project_created_duplicate', { name: copy.name }));
       return copy;
     } catch (err) {
-      this.fail(err, `Could not duplicate ${project.name}.`);
+      this.fail(err, tr('error.duplicate_failed', { name: project.name }));
       return null;
     } finally {
       this.loadingOverlay.hide();
@@ -206,7 +209,7 @@ export class HomeService {
 
   /** Downloads the project as "<slug>.omega.zip". */
   async exportZip(project: ProjectResponse): Promise<void> {
-    this.loadingOverlay.show(`Packing ${project.name}…`);
+    this.loadingOverlay.show(tr('status.packing', { name: project.name }));
     try {
       const blob = await firstValueFrom(this.projectsApi.exportProject(project.id));
       const url = URL.createObjectURL(blob);
@@ -215,9 +218,9 @@ export class HomeService {
       a.download = `${project.slug || 'project'}.omega.zip`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      this.notify(`Exported ${project.name}.`);
+      this.notify(tr('status.project_exported', { name: project.name }));
     } catch (err) {
-      this.fail(err, `Could not export ${project.name}.`);
+      this.fail(err, tr('error.export_failed', { name: project.name }));
     } finally {
       this.loadingOverlay.hide();
     }
@@ -226,10 +229,10 @@ export class HomeService {
   /** A new project from an exported zip; opens its page. */
   async importZip(file: File): Promise<void> {
     if (!/\.zip$/i.test(file.name)) {
-      this.notify('Import takes a project exported as .zip.', 'error');
+      this.notify(tr('error.import_zip_format_error'), 'error');
       return;
     }
-    this.loadingOverlay.show(`Importing ${file.name}…`);
+    this.loadingOverlay.show(tr('status.importing', { name: file.name }));
     try {
       const imported = await firstValueFrom(this.projectsApi.importProject(file));
       const name = freeCopyName(imported.name, this.projects().map((p) => p.name));
@@ -238,10 +241,10 @@ export class HomeService {
         project = await firstValueFrom(this.projectsApi.updateProject(imported.id, { name })).catch(() => imported);
       }
       this.projects.update((list) => [...list, project]);
-      this.notify(`Imported ${project.name}.`);
+      this.notify(tr('status.project_imported', { name: project.name }));
       this.openProjectPage(project);
     } catch (err) {
-      this.fail(err, `Could not import ${file.name}.`);
+      this.fail(err, tr('error.import_failed', { name: file.name }));
     } finally {
       this.loadingOverlay.hide();
     }
@@ -269,10 +272,10 @@ export class HomeService {
   async openInEditor(project: ProjectResponse): Promise<void> {
     try {
       const scenes = await this.listScenes(project);
-      const scene = sceneToOpen(project, scenes) ?? (await this.createScene(project, 'Main Scene', []));
+      const scene = sceneToOpen(project, scenes) ?? (await this.createScene(project, tr('status.default_scene_name'), []));
       this.openScene(project, scene.id);
     } catch (err) {
-      this.fail(err, `Could not open ${project.name}.`);
+      this.fail(err, tr('error.open_failed', { name: project.name }));
     }
   }
 

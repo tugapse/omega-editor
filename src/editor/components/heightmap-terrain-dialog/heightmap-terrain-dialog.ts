@@ -4,6 +4,9 @@ import {
   HeightmapTerrainOptions, LoadedHeightmap, loadHeightmapFile, MAX_HEIGHTMAP_CHUNKS, pickHeightmapFile, planHeightmapTerrain,
 } from '@editor/scene/terrain-factory';
 import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.heightmap_terrain_dialog');
 
 /** Longest side of the preview (CSS px). */
 const PREVIEW = 260;
@@ -20,6 +23,8 @@ const PREVIEW = 260;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeightmapTerrainDialog {
+  protected readonly tr = tr;
+
   private readonly dialog = inject(TerrainDialogService);
   readonly open = computed(() => this.dialog.heightmapRequest() !== null);
   readonly loaded = signal<LoadedHeightmap | null>(null);
@@ -74,7 +79,7 @@ export class HeightmapTerrainDialog {
       this.error.set('');
     } catch (err) {
       console.error('[terrain] The heightmap could not be read.', err);
-      this.error.set('That file could not be read as a heightmap.');
+      this.error.set(tr('error.heightmap_read_failed'));
     } finally {
       this.busy.set(false);
     }

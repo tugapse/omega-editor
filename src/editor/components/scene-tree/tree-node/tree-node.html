@@ -15,7 +15,7 @@
 >
   <div class="tree-node-content">
     <span class="tree-node-toggle" [class.empty]="!hasChildren" (click)="hasChildren && toggleCollapsed($event)"
-      [title]="collapsed ? 'Expand' : 'Collapse'">
+      [title]="collapsed ? tr('title.expand') : tr('title.collapse')">
       @if (hasChildren) {
         <app-icon [iconName]="collapsed ? 'fa-chevron-right' : 'fa-chevron-down'" [iconSize]="9"></app-icon>
       }
@@ -23,13 +23,13 @@
     <app-icon [iconName]="node.icon"></app-icon>
     <div class="tree-node-name">{{ node.name }}</div>
     @if (node.prefabUri) {
-      <span class="prefab-badge" title="Placed from a prefab"><i class="fa-solid fa-cubes"></i></span>
+      <span class="prefab-badge" [title]="tr('title.prefab_badge')"><i class="fa-solid fa-cubes"></i></span>
     }
     <app-icon
       class="delete-icon"
       iconName="fa-xmark"
       (click)="onDeleteClick(node, $event)"
-      title="Delete"
+      [title]="tr('title.delete')"
     ></app-icon>
   </div>
 </div>

@@ -32,6 +32,9 @@ import { LoadingService } from "src/app/services/loading.service";
 import { ActivatedRoute, Router } from "@angular/router";
 import { MonacoService } from "../monaco.service";
 import { WorkspaceComponent } from "@editor/components/workspace/workspace";
+import { scoped } from '../../i18n/i18n';
+
+const tr = scoped('code_editor.editor.code_editor');
 
 export interface EditorTab {
   file: FileContentResult;
@@ -57,6 +60,8 @@ export interface ToastMessage {
 export class CodeWorkspaceComponent
   implements AfterViewInit, OnInit, OnDestroy
 {
+  protected readonly tr = tr;
+
   @ViewChild("monacoContainer") monacoContainer!: ElementRef;
 
   private codeService = inject(AssetCodeService);
@@ -229,7 +234,7 @@ export class CodeWorkspaceComponent
       }
     } catch (err) {
       console.error(err);
-      this.showToast("Could not load the project's scripts.", "error");
+      this.showToast(tr('status.could_not_load_scripts'), "error");
     } finally {
       this.loadingService.hide();
       this.cdr.detectChanges();
@@ -302,7 +307,7 @@ export class CodeWorkspaceComponent
 
     if (tabToClose.isDirty) {
       const confirmClose = confirm(
-        `"${tabToClose.file.path}" has unsaved work. Discard changes?`,
+        tr('question.discard_changes', { path: tabToClose.file.path }),
       );
       if (!confirmClose) return;
     }
@@ -349,7 +354,7 @@ export class CodeWorkspaceComponent
   public triggerGoBack(): void {
     if (this.hasUnsavedChanges()) {
       const leave = confirm(
-        "You have unsaved workspace files open. Are you sure you want to go back?",
+        tr('question.unsaved_changes_go_back'),
       );
       if (!leave) return;
     }
@@ -368,14 +373,14 @@ export class CodeWorkspaceComponent
   }
 
   public triggerCreateFileAtRoot(): void {
-    const fileName = prompt("Name of the new script (e.g. Player.ts or behaviours/Player.ts):");
+    const fileName = prompt(tr('prompt.new_script_name_root'));
     if (fileName) this.createScript(fileName);
   }
 
   public triggerCreateFileInFolder(): void {
     const node = this.selectedContextMenuNode;
     if (!node) return;
-    const fileName = prompt("Name of the new script (e.g. Component.ts):");
+    const fileName = prompt(tr('prompt.new_script_name_folder'));
     if (!fileName) return;
     const folder = node.isDirectory ? node.relativePath : node.relativePath.split("/").slice(0, -1).join("/");
     this.createScript(folder ? `${folder}/${fileName}` : fileName);
@@ -385,11 +390,11 @@ export class CodeWorkspaceComponent
     if (!this.projectId) return;
     const path = normalizeScriptPath(input);
     if (!path) {
-      this.showToast(`"${input}" is not a valid script name.`, "error");
+      this.showToast(tr('error.invalid_script_name', { input: input }), "error");
       return;
     }
     if (this.scripts.some((f) => f.path === path)) {
-      this.showToast(`Scripts/${path} already exists.`, "error");
+      this.showToast(tr('error.script_already_exists', { path: path }), "error");
       return;
     }
     try {
@@ -401,7 +406,7 @@ export class CodeWorkspaceComponent
       this.openScript(script);
     } catch (err) {
       console.error(err);
-      this.showToast(`Could not create Scripts/${path}.`, "error");
+      this.showToast(tr('error.could_not_create_script', { path: path }), "error");
     }
   }
 
@@ -416,7 +421,7 @@ export class CodeWorkspaceComponent
       ? this.scripts.filter((f) => f.path.startsWith(node.relativePath ? `${node.relativePath}/` : ""))
       : this.scripts.filter((f) => f.path === node.relativePath);
     if (doomed.length === 0) return;
-    if (!confirm(`Delete ${doomed.length === 1 ? `Scripts/${doomed[0].path}` : `${doomed.length} scripts in ${node.name}`}?`)) return;
+    if (!confirm(tr('question.delete_node_confirmation', { value1: doomed.length === 1 ? `Scripts/${doomed[0].path}` : `${doomed.length} scripts in ${node.name}` }))) return;
 
     try {
       for (const script of doomed) {
@@ -428,7 +433,7 @@ export class CodeWorkspaceComponent
       }
     } catch (err) {
       console.error(err);
-      this.showToast("Could not delete every script.", "error");
+      this.showToast(tr('error.could_not_delete_script'), "error");
     }
     this.refreshTree();
   }
@@ -456,7 +461,7 @@ export class CodeWorkspaceComponent
           tab.isDirty = false;
         } catch (err) {
           console.error(err);
-          this.showToast(`Could not save Scripts/${tab.file.path}.`, "error");
+          this.showToast(tr('error.could_not_save_script', { path: tab.file.path }), "error");
           return;
         }
       }
@@ -485,7 +490,7 @@ export class CodeWorkspaceComponent
         const first = typeErrors[0];
         this.compileStatus = "error";
         this.showToast(
-          `${typeErrors.length} type error(s). ${first.path}:${first.line}: ${first.text}`,
+          tr('error.type_errors', { length: typeErrors.length, path: first.path, line: first.line, text: first.text }),
           "error",
         );
         return;
@@ -512,17 +517,17 @@ export class CodeWorkspaceComponent
               })),
           );
         }
-        this.showToast(`Build failed: ${result.errors[0]?.text ?? "unknown error"}`, "error");
+        this.showToast(tr('error.build_failed', { value1: result.errors[0]?.text ?? "unknown error" }), "error");
         return;
       }
 
       await this.codeService.publishBundle(projectId, result.code);
       this.compileStatus = "success";
-      this.showToast("Scripts compiled and saved.", "success");
+      this.showToast(tr('status.scripts_compiled_and_saved'), "success");
     } catch (err) {
       console.error(err);
       this.compileStatus = "error";
-      this.showToast("Compilation failed unexpectedly (see the console).", "error");
+      this.showToast(tr('error.compilation_failed_unexpectedly'), "error");
     } finally {
       this.isCompiling = false;
       this.cdr.detectChanges();

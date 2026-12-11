@@ -1,0 +1,238 @@
+{
+ "file": "editor/components/asset-explorer/assets-explorer.component.html",
+ "namespace": "editor.asset_explorer.assets_explorer",
+ "sha": "bb20816c1e3d0410898f73dee45657d9eb7491913f2aacdc64715957662d7bf5",
+ "strings": [
+  {
+   "key": "button.new_menu_title",
+   "text": "Create a folder, scene or script",
+   "source": "title=\"Create a folder, scene or script\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.new_menu_label",
+   "text": "New",
+   "source": "New",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "list.folder",
+   "text": "Folder",
+   "source": "Folder",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "list.scene",
+   "text": "Scene",
+   "source": "Scene",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "list.script",
+   "text": "Script",
+   "source": "Script",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.upload_files_prompt",
+   "text": "Upload files into this folder (or drop them here)",
+   "source": "title=\"Upload files into this folder (or drop them here)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.upload_label",
+   "text": "Upload",
+   "source": "Upload",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.up_one_folder",
+   "text": "Up one folder (Backspace)",
+   "source": "title=\"Up one folder (Backspace)\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "title.asset_explorer_folder",
+   "text": "Folder",
+   "source": "aria-label=\"Folder\"",
+   "wrap": "[attr.aria-label]=\"{lookup}\""
+  },
+  {
+   "key": "crumb.trash",
+   "text": "Trash",
+   "source": "Trash",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.search_results_prompt",
+   "text": "Results for \"{query}\"",
+   "source": "Results for \"{{ svc.query() }}\"",
+   "placeholders": {
+    "query": "svc.query()"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "placeholder.search_assets",
+   "text": "Search assets (Ctrl+F)",
+   "source": "placeholder=\"Search assets (Ctrl+F)\"",
+   "wrap": "[placeholder]=\"{lookup}\""
+  },
+  {
+   "key": "button.view_tiles",
+   "text": "Tiles",
+   "source": "title=\"Tiles\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.view_list",
+   "text": "List",
+   "source": "title=\"List\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.trash_view",
+   "text": "Trash",
+   "source": "title=\"Trash\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.refresh",
+   "text": "Refresh",
+   "source": "title=\"Refresh\"",
+   "wrap": "[title]=\"{lookup}\""
+  },
+  {
+   "key": "button.toggle_dock_open",
+   "text": "Open in a window",
+   "source": "'Open in a window'"
+  },
+  {
+   "key": "button.toggle_dock_dock",
+   "text": "Dock in the bottom panel",
+   "source": "'Dock in the bottom panel'"
+  },
+  {
+   "key": "status.trash_empty_message",
+   "text": "Deleted files stay here until you empty the trash. Restore puts them back where they were.",
+   "source": "Deleted files stay here until you empty the trash. Restore puts them back where they were.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.empty_trash",
+   "text": "Empty trash",
+   "source": "Empty trash",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.try_again",
+   "text": "Try again",
+   "source": "Try again",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.trash_is_empty",
+   "text": "The trash is empty.",
+   "source": "The trash is empty.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.search_no_results",
+   "text": "Nothing matches \"{query}\".",
+   "source": "Nothing matches \"{{ svc.query() }}\".",
+   "placeholders": {
+    "query": "svc.query()"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.folder_is_empty",
+   "text": "This folder is empty.",
+   "source": "This folder is empty.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.empty_folder_hint_part1",
+   "text": "Drop files here, use",
+   "source": "Drop files here, use",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.empty_folder_hint_part2",
+   "text": ", or right-click to create a folder, scene or script.",
+   "source": ", or right-click to create a folder, scene or script.",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.drop_upload_prompt",
+   "text": "Drop to upload into {value1}",
+   "source": "Drop to upload into {{ svc.searching() ? svc.projectName() : (svc.currentFolder() || svc.projectName()) }}",
+   "placeholders": {
+    "value1": "svc.searching() ? svc.projectName() : (svc.currentFolder() || svc.projectName())"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.file_deleted_prefix",
+   "text": "deleted {file}",
+   "source": "deleted {{ date(file.deletedAt) }}",
+   "placeholders": {
+    "file": "date(file.deletedAt)"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.file_was_in_prefix",
+   "text": "was in {value1}",
+   "source": "was in {{ file.folder || '/' }}",
+   "placeholders": {
+    "value1": "file.folder || '/'"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.file_modified_prefix",
+   "text": "modified {file}",
+   "source": "modified {{ date(file.updatedAt) }}",
+   "placeholders": {
+    "file": "date(file.updatedAt)"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "error.file_missing",
+   "text": "file missing on the server",
+   "source": "file missing on the server",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.not_used_by_any_scene",
+   "text": "not used by any scene",
+   "source": "'not used by any scene'"
+  },
+  {
+   "key": "status.folder_count_prefix",
+   "text": "{count} file{value1} · {folder}",
+   "source": "{{ folder.count }} file{{ folder.count === 1 ? '' : 's' }} · {{ bytes(folder.size) }}",
+   "placeholders": {
+    "count": "folder.count",
+    "value1": "folder.count === 1 ? '' : 's'",
+    "folder": "bytes(folder.size)"
+   },
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "status.folder_read_only_notice",
+   "text": "generated by the editor (read-only)",
+   "source": "generated by the editor (read-only)",
+   "wrap": "{{ {lookup} }}"
+  },
+  {
+   "key": "button.preview_close",
+   "text": "Close",
+   "source": "Close",
+   "wrap": "{{ {lookup} }}"
+  }
+ ],
+ "injected": true
+}

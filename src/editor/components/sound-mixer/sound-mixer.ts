@@ -6,6 +6,9 @@ import { OscilloscopeComponent } from './components/oscilloscope/oscilloscope.co
 import { SoundDesignerComponent } from './sound-designer/sound-designer.component';
 import { Icon } from "src/app/components/icon/icon";
 import { SoundMixerPlaybackService } from './sound-mixer.service';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.sound_mixer');
 
 @Component({
   selector: 'editor-sound-mixer',
@@ -17,6 +20,8 @@ import { SoundMixerPlaybackService } from './sound-mixer.service';
   styleUrl: './sound-mixer.scss'
 })
 export class SoundMixerComponent implements AfterViewInit, OnDestroy {
+  protected readonly tr = tr;
+
   @ViewChild('playhead') playheadRef!: ElementRef<HTMLDivElement>;
   @ViewChild('timelineContainer') timelineRef!: ElementRef<HTMLDivElement>;
 
@@ -60,12 +65,12 @@ readonly trackFrequencies = [
   readonly dragIndicator = signal<{ left: number; top: number; width: number } | null>(null);
 
   designerTitle = computed(() => {
-    if (this.editingTimelineNoteId()) return 'Edit Timeline Note';
+    if (this.editingTimelineNoteId()) return tr('designer.timeline_note_edit');
     if (this.editingPresetId()) {
       const presetName = this.presets().find(p => p.id === this.editingPresetId())?.name;
-      return `Edit: ${presetName || 'Preset'}`;
+      return tr('designer.preset_edit', { value1: presetName || 'Preset' });
     }
-    return 'Create New Sound';
+    return tr('group.designer_title');
   });
 
   private dragPayload: { type: 'new' | 'existing', data: any } | null = null;
@@ -95,7 +100,7 @@ readonly trackFrequencies = [
 
   getDefaultPreset(): SynthPreset {
     return {
-      id: randomId(), name: 'New Sound', waveform: 'sawtooth', frequency: 440, cutoff: 2000, duration: 0.5,
+      id: randomId(), name: tr('group.preset_name'), waveform: 'sawtooth', frequency: 440, cutoff: 2000, duration: 0.5,
       colorClass: this.presetColors[2], delayMix: 0, lfoRate: 5, lfoDepth: 0, reverbMix: 0, distortionMix: 0, pan: 0, chorusMix: 0, glideTime: 0
     };
   }
@@ -273,7 +278,7 @@ readonly trackFrequencies = [
   removeNote(id: string) { this.playback.sequence.update(s => s.filter(n => n.id !== id)); }
 
   clearTimeline() {
-    if (confirm('Clear all notes?')) {
+    if (confirm(tr('group.question'))) {
       this.playback.sequence.set([]);
       this.playback.stopSequence();
     }

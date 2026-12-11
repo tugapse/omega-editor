@@ -1,5 +1,7 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { scoped } from '../../../i18n/i18n';
 
+const tr = scoped('app.loading');
 
 @Component({
   selector: 'app-loading',
@@ -11,5 +13,5 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 })
 export class LoadingOverlayComponent {
   visible = input.required<boolean>();
-  message = input<string>('Loading Workspace Environment...');
+  message = input<string>(tr('status.loading_message'));
 }

@@ -1,6 +1,6 @@
 <div class="page">
-  <nav class="crumbs" aria-label="Breadcrumb">
-    <a routerLink="/home"><i class="fa-solid fa-arrow-left"></i> Projects</a>
+  <nav class="crumbs" [attr.aria-label]="tr('label.breadcrumb')">
+    <a routerLink="/home"><i class="fa-solid fa-arrow-left"></i> {{ tr('label.projects') }}</a>
     <span>/</span>
     <span class="current">{{ project().name }}</span>
   </nav>
@@ -8,14 +8,14 @@
   @if (archived()) {
     <div class="banner">
       <i class="fa-solid fa-box-archive"></i>
-      <span>This project is archived: it is hidden from your projects list.</span>
-      <button type="button" class="btn secondary" (click)="home.setArchived(project(), false)"><i class="fa-solid fa-box-open"></i> Unarchive</button>
+      <span>{{ tr('status.archived') }}</span>
+      <button type="button" class="btn secondary" (click)="home.setArchived(project(), false)"><i class="fa-solid fa-box-open"></i> {{ tr('button.unarchive') }}</button>
     </div>
   }
   @if (project().stats?.missingFiles) {
     <div class="banner warn">
       <i class="fa-solid fa-triangle-exclamation"></i>
-      <span>The project lists {{ project().stats?.assetCount }} files, but its folder is gone from the server. Scenes will not open until the files are restored.</span>
+      <span>{{ tr('warn.missing_files', { value1: project().stats?.assetCount }) }}</span>
     </div>
   }
 
@@ -35,9 +35,9 @@
           maxlength="100"
         />
       } @else {
-        <h1 (dblclick)="startEditName()" (keydown.f2)="startEditName()" tabindex="0" title="Double-click to rename">
+        <h1 (dblclick)="startEditName()" (keydown.f2)="startEditName()" tabindex="0" [title]="tr('title.rename_hint')">
           {{ project().name }}
-          <button type="button" class="ghost" title="Rename (F2)" (click)="startEditName()"><i class="fa-solid fa-pen"></i></button>
+          <button type="button" class="ghost" [title]="tr('title.rename_f2')" (click)="startEditName()"><i class="fa-solid fa-pen"></i></button>
         </h1>
       }
       @if (editingDescription()) {
@@ -45,37 +45,37 @@
           class="description-input"
           rows="3"
           maxlength="500"
-          placeholder="What is it about?"
+          [placeholder]="tr('placeholder.description')"
           [ngModel]="descriptionText()"
           (ngModelChange)="descriptionText.set($event)"
           (keydown)="onDescriptionKey($event)"
           (blur)="commitDescription()"
         ></textarea>
-        <small class="hint">Ctrl+Enter saves · Esc cancels</small>
+        <small class="hint">{{ tr('hint.save_cancel') }}</small>
       } @else {
-        <p class="description" [class.placeholder]="!project().description" (click)="startEditDescription()" title="Click to edit">
-          {{ project().description || 'Add a description…' }}
+        <p class="description" [class.placeholder]="!project().description" (click)="startEditDescription()" [title]="tr('title.click_to_edit')">
+          {{ project().description || tr('placeholder.add_description') }}
         </p>
       }
     </div>
     <div class="head-actions">
-      <button type="button" class="btn primary" (click)="home.openInEditor(project())"><i class="fa-solid fa-play"></i> Open in editor</button>
-      <button type="button" class="btn secondary" (click)="home.openCodeEditor(project())"><i class="fa-solid fa-code"></i> Code editor</button>
-      <button type="button" class="btn secondary square" title="More" (click)="openProjectMenu($event)"><i class="fa-solid fa-ellipsis"></i></button>
+      <button type="button" class="btn primary" (click)="home.openInEditor(project())"><i class="fa-solid fa-play"></i> {{ tr('button.open_in_editor') }}</button>
+      <button type="button" class="btn secondary" (click)="home.openCodeEditor(project())"><i class="fa-solid fa-code"></i> {{ tr('button.code_editor') }}</button>
+      <button type="button" class="btn secondary square" [title]="tr('button.more_menu')" (click)="openProjectMenu($event)"><i class="fa-solid fa-ellipsis"></i></button>
     </div>
   </header>
 
   <div class="columns">
-    <section class="scenes" aria-label="Scenes">
+    <section class="scenes" [attr.aria-label]="tr('label.scenes')">
       <div class="section-head">
-        <h2>Scenes @if (scenes().length) {<span class="count">{{ scenes().length }}</span>}</h2>
-        <button type="button" class="btn secondary" (click)="startNewScene()" [disabled]="sceneEdit() === 'new'"><i class="fa-solid fa-plus"></i> New scene</button>
+        <h2>{{ tr('label.scenes_header') }} @if (scenes().length) {<span class="count">{{ scenes().length }}</span>}</h2>
+        <button type="button" class="btn secondary" (click)="startNewScene()" [disabled]="sceneEdit() === 'new'"><i class="fa-solid fa-plus"></i> {{ tr('button.new_scene') }}</button>
       </div>
 
       @if (scenesError()) {
         <div class="state">
           <p><i class="fa-solid fa-triangle-exclamation"></i> {{ scenesError() }}</p>
-          <button type="button" class="btn secondary" (click)="loadScenes()"><i class="fa-solid fa-rotate"></i> Try again</button>
+          <button type="button" class="btn secondary" (click)="loadScenes()"><i class="fa-solid fa-rotate"></i> {{ tr('button.try_again') }}</button>
         </div>
       } @else if (scenesLoading() && !scenes().length) {
         <div class="scene-grid">
@@ -103,10 +103,10 @@
                 </app-picture>
                 <span class="badges">
                   @if (scene.id === startSceneId()) {
-                    <span class="badge start" title="The scene the game starts with"><i class="fa-solid fa-flag-checkered"></i> Start</span>
+                    <span class="badge start" [title]="tr('title.scene_starts_with')"><i class="fa-solid fa-flag-checkered"></i> {{ tr('button.scene_start') }}</span>
                   }
                   @if (scene.id === lastSceneId()) {
-                    <span class="badge" title="The scene Open in editor goes to">Last opened</span>
+                    <span class="badge" [title]="tr('title.scene_last_opened')">{{ tr('button.scene_last_opened') }}</span>
                   }
                 </span>
               </div>
@@ -127,9 +127,9 @@
                 } @else {
                   <strong [title]="scene.virtualPath">{{ sceneDisplayName(scene.filename) }}</strong>
                 }
-                <small>Edited {{ relativeTime(scene.updatedAt) }}</small>
+                <small>{{ tr('status.scene_edited', { scene: relativeTime(scene.updatedAt) }) }}</small>
               </div>
-              <button type="button" class="more" title="More" (click)="openSceneMenu(scene, $event)"><i class="fa-solid fa-ellipsis"></i></button>
+              <button type="button" class="more" [title]="tr('button.more_menu')" (click)="openSceneMenu(scene, $event)"><i class="fa-solid fa-ellipsis"></i></button>
             </div>
           }
 
@@ -147,13 +147,13 @@
                   (keydown.escape)="cancelSceneEdit()"
                   (blur)="commitSceneEdit()"
                 />
-                <small [class.error]="sceneError()">{{ sceneError() ?? 'Enter creates it in Scenes/' }}</small>
+                <small [class.error]="sceneError()">{{ sceneError() ?? tr('error.scene_creation') }}</small>
               </div>
             </div>
           } @else if (!scenes().length) {
             <button type="button" class="scene empty-scene" (click)="startNewScene()">
               <i class="fa-solid fa-plus"></i>
-              <span>No scenes yet. Create the first one.</span>
+              <span>{{ tr('status.no_scenes') }}</span>
             </button>
           }
         </div>
@@ -161,34 +161,34 @@
     </section>
 
     <aside class="info-panel">
-      <h2>Details</h2>
+      <h2>{{ tr('label.details') }}</h2>
       <dl>
-        <dt>Created</dt>
+        <dt>{{ tr('label.created') }}</dt>
         <dd [title]="project().createdAt | date: 'medium'">{{ relativeTime(project().createdAt) }}</dd>
-        <dt>Modified</dt>
+        <dt>{{ tr('label.modified') }}</dt>
         <dd [title]="project().updatedAt | date: 'medium'">{{ relativeTime(project().updatedAt) }}</dd>
-        <dt>Last opened</dt>
-        <dd [title]="project().lastOpenedAt ? (project().lastOpenedAt | date: 'medium') : ''">{{ project().lastOpenedAt ? relativeTime(project().lastOpenedAt) : 'Never' }}</dd>
+        <dt>{{ tr('button.scene_last_opened') }}</dt>
+        <dd [title]="project().lastOpenedAt ? (project().lastOpenedAt | date: 'medium') : ''">{{ project().lastOpenedAt ? relativeTime(project().lastOpenedAt) : tr('label.last_opened') }}</dd>
         @if (project().stats; as st) {
-          <dt>Files</dt>
+          <dt>{{ tr('label.files') }}</dt>
           <dd>{{ st.assetCount }}</dd>
-          <dt>Size</dt>
+          <dt>{{ tr('label.size') }}</dt>
           <dd>{{ formatBytes(st.sizeBytes) }}</dd>
         }
         @if (project().settings?.version) {
-          <dt>Version</dt>
+          <dt>{{ tr('label.version') }}</dt>
           <dd>{{ project().settings.version }}</dd>
         }
         @if (project().settings?.environment) {
-          <dt>Environment</dt>
+          <dt>{{ tr('label.environment') }}</dt>
           <dd class="cap">{{ project().settings.environment }}</dd>
         }
       </dl>
-      <p class="tip"><i class="fa-solid fa-circle-info"></i> Files, folders and the trash are in the editor's <b>Assets</b> tab.</p>
+      <p class="tip"><i class="fa-solid fa-circle-info"></i> Files, folders and the trash are in the editor's <b>{{ tr('label.info_tip') }}</b> {{ tr('info.assets_tab') }}</p>
 
       <div class="danger-zone">
-        <h3>Danger zone</h3>
-        <button type="button" class="btn danger-outline" (click)="home.dialog.set({ kind: 'delete', project: project() })"><i class="fa-solid fa-trash"></i> Delete project…</button>
+        <h3>{{ tr('title.danger_zone') }}</h3>
+        <button type="button" class="btn danger-outline" (click)="home.dialog.set({ kind: 'delete', project: project() })"><i class="fa-solid fa-trash"></i> {{ tr('button.delete_project') }}</button>
       </div>
     </aside>
   </div>
