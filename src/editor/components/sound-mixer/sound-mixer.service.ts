@@ -1,5 +1,5 @@
-import { Injectable, inject, signal, computed, effect } from '@angular/core';
-import { SynthNote, SynthPreset } from '@editor/models/synth.types';
+import { Injectable, inject, signal, effect } from '@angular/core';
+import { SoundPatternPreset, SynthNote, SynthPreset } from '@editor/models/synth.types';
 import { AudioService } from '@editor/services/audio.service';
 import {
   AudioEngine,
@@ -7,13 +7,18 @@ import {
   SequencerClock,
   VoiceFactory,
 } from 'omega-game-engine';
+import { SoundMixerStateService } from './sound-mixer-state.service';
+import { applyMusicalTuning, buildGameDemoSong, isGameDemo } from './game-demo-songs';
 
 @Injectable()
 export class SoundMixerPlaybackService {
   private audioService = inject(AudioService);
+  private state = inject(SoundMixerStateService);
 
-  // Expose key playback states as signals for UI consumption
-  readonly sequence = signal<SynthNote[]>([]);
+  // Single source of truth for sequence & duration lives in SoundMixerStateService.
+  readonly sequence = this.state.sequence;
+  readonly totalDuration = this.state.totalDuration;
+
   readonly isPlaying = signal(false);
   readonly isPaused = signal(false);
   readonly isExporting = signal(false);
@@ -23,19 +28,30 @@ export class SoundMixerPlaybackService {
   private activeNodes: any[] = [];
   private playheadAnimationId: number | null = null;
   private lastFreqByTrack: Record<number, number> = {};
+  private frameCallback: ((time: number) => void) | null = null;
+  private trackBuses = new Map<number, { gain: GainNode; factory: VoiceFactory }>();
 
   private engine!: AudioEngine;
   private cache!: AudioCache;
   private clock!: SequencerClock;
   private factory!: VoiceFactory;
 
-  // Track max duration dynamically based on sequence
-  readonly totalDuration = computed(() => {
-    return this.sequence().reduce(
-      (max, note) => Math.max(max, note.startTime + note.duration),
-      0,
-    );
-  });
+  constructor() {
+    // Keep live track gains and master gain synchronized while audio is running.
+    effect(() => {
+      const tracks = this.state.tracks();
+      const master = this.state.masterVolume();
+      if (!this.engine) return;
+      const now = this.engine.getContext().currentTime;
+      this.engine.getSynthBus().gain.setTargetAtTime(master, now, 0.015);
+      tracks.forEach((_, idx) => {
+        const bus = this.trackBuses.get(idx);
+        if (bus) {
+          bus.gain.gain.setTargetAtTime(this.state.trackEffectiveGain(idx), now, 0.015);
+        }
+      });
+    });
+  }
 
   private initAudio() {
     this.audioService.init();
@@ -43,6 +59,29 @@ export class SoundMixerPlaybackService {
     this.cache = this.audioService.cache;
     this.clock = this.audioService.clock;
     this.factory = this.audioService.factory;
+    this.engine.getSynthBus().gain.value = this.state.masterVolume();
+  }
+
+  private getTrackFactory(trackIndex: number): VoiceFactory {
+    let bus = this.trackBuses.get(trackIndex);
+    if (!bus) {
+      const ctx = this.engine.getContext();
+      const gain = ctx.createGain();
+      gain.gain.value = this.state.trackEffectiveGain(trackIndex);
+      gain.connect(this.engine.getSynthBus());
+      const factory = new VoiceFactory(
+        ctx,
+        this.cache,
+        gain,
+        this.engine.getReverbBus(),
+        this.engine.getDelayBus(),
+      );
+      bus = { gain, factory };
+      this.trackBuses.set(trackIndex, bus);
+    } else {
+      bus.gain.gain.value = this.state.trackEffectiveGain(trackIndex);
+    }
+    return bus.factory;
   }
 
   previewPreset(preset: SynthPreset) {
@@ -74,12 +113,44 @@ export class SoundMixerPlaybackService {
     };
   }
 
+  /** Previews a compound multi-sound pattern at its relative offsets. */
+  previewPattern(pattern: SoundPatternPreset) {
+    if (!pattern.notes.length) return;
+    this.initAudio();
+    const baseTime = this.engine.getContext().currentTime + 0.03;
+    const prevFreqs: Record<number, number> = {};
+    const sorted = [...pattern.notes].sort((a, b) => a.offsetTime - b.offsetTime);
+
+    for (const entry of sorted) {
+      const startAt = baseTime + entry.offsetTime;
+      const note = entry.note;
+      const node =
+        note.waveform === 'noise'
+          ? this.factory.triggerNoiseVoice(note, startAt)
+          : this.factory.triggerSynthVoice(
+              note.waveform as OscillatorType,
+              note,
+              startAt,
+              prevFreqs[entry.trackOffset],
+            );
+      prevFreqs[entry.trackOffset] = note.frequency;
+      this.activeNodes.push(node);
+      node.onended = () => {
+        try {
+          node.disconnect();
+        } catch (e) {}
+        this.activeNodes = this.activeNodes.filter((n) => n !== node);
+      };
+    }
+  }
+
   playSequence(onFrameUpdate: (time: number) => void) {
     if (this.sequence().length === 0) return;
     this.initAudio();
 
     if (this.isPlaying() && !this.isPaused()) return;
 
+    this.frameCallback = onFrameUpdate;
     this.isPlaying.set(true);
     this.isPaused.set(false);
     this.lastFreqByTrack = {};
@@ -89,7 +160,7 @@ export class SoundMixerPlaybackService {
     this.playStartTime = globalStartTime;
 
     const stepResolution = 4;
-    const bpm = 120;
+    const bpm = this.state.bpm();
     this.clock.setBpm(bpm);
 
     const stepDuration = 60.0 / bpm / stepResolution;
@@ -107,13 +178,15 @@ export class SoundMixerPlaybackService {
       const stepNotes = notesByStep.get(activeTick) || [];
 
       stepNotes.forEach((note) => {
+        if (!this.state.isTrackAudible(note.trackIndex)) return;
+        const trackFactory = this.getTrackFactory(note.trackIndex);
         const prevFreq = this.lastFreqByTrack[note.trackIndex];
         let node: any;
 
         if (note.waveform === 'noise') {
-          node = this.factory.triggerNoiseVoice(note, schedulerTime);
+          node = trackFactory.triggerNoiseVoice(note, schedulerTime);
         } else {
-          node = this.factory.triggerSynthVoice(
+          node = trackFactory.triggerSynthVoice(
             note.waveform as OscillatorType,
             note,
             schedulerTime,
@@ -152,12 +225,15 @@ export class SoundMixerPlaybackService {
     this.playbackTime.set(0);
 
     this.cleanupActivePlayback();
+    this.frameCallback?.(0);
   }
 
   seekTo(time: number, onFrameUpdate: (time: number) => void) {
+    this.frameCallback = onFrameUpdate;
     const wasPlaying = this.isPlaying() && !this.isPaused();
     this.cleanupActivePlayback();
-    this.playbackTime.set(time);
+    this.playbackTime.set(Math.max(0, time));
+    onFrameUpdate(this.playbackTime());
 
     if (wasPlaying) {
       this.isPlaying.set(false);
@@ -189,8 +265,17 @@ export class SoundMixerPlaybackService {
 
       const elapsed = this.engine.getContext().currentTime - startTime;
       const currentPos = baseOffset + elapsed;
+      const endPos = this.totalDuration();
 
-      if (currentPos >= this.totalDuration() + 0.2) {
+      if (currentPos >= endPos + 0.15) {
+        if (this.state.loop() && endPos > 0) {
+          this.cleanupActivePlayback();
+          this.isPlaying.set(false);
+          this.playbackTime.set(0);
+          onFrameUpdate(0);
+          this.playSequence(onFrameUpdate);
+          return;
+        }
         this.stopSequence();
         return;
       }
@@ -206,24 +291,25 @@ export class SoundMixerPlaybackService {
     this.playheadAnimationId = requestAnimationFrame(update);
   }
 
-  async exportWav() {
-    const seq = this.sequence();
-    if (seq.length === 0) return;
+  /** Renders the audible sequence (respecting mute/solo/track volume) into a WAV Blob. */
+  async renderWavBlob(): Promise<Blob | null> {
+    const seq = this.sequence().filter((n) => this.state.isTrackAudible(n.trackIndex));
+    if (seq.length === 0) return null;
 
     this.isExporting.set(true);
     this.lastFreqByTrack = {};
 
     try {
-      const maxTime = this.totalDuration() + 3;
+      const maxTime = this.totalDuration() + 2.5;
       const sampleRate = 44100;
 
       const offlineCtx = new OfflineAudioContext(
         2,
-        sampleRate * maxTime,
+        Math.ceil(sampleRate * maxTime),
         sampleRate,
       );
       const offlineMaster = offlineCtx.createGain();
-      offlineMaster.gain.value = 0.8;
+      offlineMaster.gain.value = this.state.masterVolume();
 
       const offlineCompressor = offlineCtx.createDynamicsCompressor();
       offlineCompressor.threshold.value = -12;
@@ -248,24 +334,30 @@ export class SoundMixerPlaybackService {
       offlineDelay.connect(offlineMaster);
 
       const offlineCache = new AudioCache(offlineCtx as any);
-      const offlineFactory = new VoiceFactory(
-        offlineCtx as any,
-        offlineCache,
-        offlineMaster,
-        offlineReverb,
-        offlineDelay,
-      );
+      const trackFactories = new Map<number, VoiceFactory>();
+      const getOfflineFactory = (trackIdx: number): VoiceFactory => {
+        let f = trackFactories.get(trackIdx);
+        if (!f) {
+          const g = offlineCtx.createGain();
+          g.gain.value = this.state.trackEffectiveGain(trackIdx);
+          g.connect(offlineMaster);
+          f = new VoiceFactory(offlineCtx as any, offlineCache, g, offlineReverb, offlineDelay);
+          trackFactories.set(trackIdx, f);
+        }
+        return f;
+      };
 
-      const sortedSeq = this.sequence()
+      const sortedSeq = seq
         .map((note) => ({ ...note }))
         .sort((a, b) => a.startTime - b.startTime);
 
       sortedSeq.forEach((note) => {
+        const f = getOfflineFactory(note.trackIndex);
         const prevFreq = this.lastFreqByTrack[note.trackIndex];
         if (note.waveform === 'noise') {
-          offlineFactory.triggerNoiseVoice(note, note.startTime);
+          f.triggerNoiseVoice(note, note.startTime);
         } else {
-          offlineFactory.triggerSynthVoice(
+          f.triggerSynthVoice(
             note.waveform as OscillatorType,
             note,
             note.startTime,
@@ -276,24 +368,29 @@ export class SoundMixerPlaybackService {
       });
 
       const renderedBuffer = await offlineCtx.startRendering();
-      const wavBlob = this.audioBufferToWav(renderedBuffer);
-
-      const url = URL.createObjectURL(wavBlob);
-      const a = document.createElement('a');
-      a.style.display = 'none';
-      a.href = url;
-      a.download = `WebDAW_Export_${Date.now()}.wav`;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 100);
+      return this.audioBufferToWav(renderedBuffer);
     } catch (e) {
       console.error('Export failed', e);
+      return null;
     } finally {
       this.isExporting.set(false);
     }
+  }
+
+  async exportWav(fileName = `SoundMixer_${Date.now()}.wav`) {
+    const wavBlob = await this.renderWavBlob();
+    if (!wavBlob) return;
+    const url = URL.createObjectURL(wavBlob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
   }
 
   private getReverbIR(ctx: BaseAudioContext): AudioBuffer {
@@ -366,12 +463,24 @@ export class SoundMixerPlaybackService {
   ) {
     this.stopSequence();
 
-    const kick = presets.find((p) => p.name === 'Deep Kick')!;
-    const snare = presets.find((p) => p.name.includes('Snare'))!;
-    const bass = presets.find((p) => p.name.includes('Bass'))!;
-    const pluck = presets.find((p) => p.name === 'Pluck Synth')!;
-    const laser = presets.find((p) => p.name === 'Laser FX')!;
-    const pad = presets.find((p) => p.name === 'Pad Chord')!;
+    if (isGameDemo(type)) {
+      const song = buildGameDemoSong(type, presets);
+      this.state.pushHistory();
+      this.state.bpm.set(song.bpm);
+      this.state.loop.set(true);
+      this.state.selectedNoteIds.set(new Set());
+      this.sequence.set(song.notes);
+      return;
+    }
+
+    const fallback = presets[0];
+    const kick = presets.find((p) => p.name === 'Deep Kick') ?? fallback;
+    const snare = presets.find((p) => p.name.includes('Snare')) ?? fallback;
+    const bass = presets.find((p) => p.name.includes('Bass')) ?? fallback;
+    const pluck = presets.find((p) => p.name === 'Pluck Synth') ?? fallback;
+    const laser = presets.find((p) => p.name === 'Laser FX') ?? fallback;
+    const pad = presets.find((p) => p.name === 'Pad Chord') ?? fallback;
+    if (!fallback) return;
 
     const baseSequence: Omit<SynthNote, 'id'>[] = [];
 
@@ -787,15 +896,11 @@ export class SoundMixerPlaybackService {
       }
     }
 
-    const trackFrequencies = [880.0, 440.0, 220.0, 110.0, 55.0];
-    const fineTunedSequence = fullSequence.map((note) => {
-      if (note.waveform === 'noise') return note;
-      return {
-        ...note,
-        frequency: trackFrequencies[note.trackIndex] ?? note.frequency,
-      };
-    });
+    const fineTunedSequence = applyMusicalTuning(type, fullSequence);
 
+    this.state.pushHistory();
+    this.state.bpm.set(120);
+    this.state.selectedNoteIds.set(new Set());
     this.sequence.set(fineTunedSequence);
   }
 }

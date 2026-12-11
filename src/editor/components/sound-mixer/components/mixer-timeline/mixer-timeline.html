@@ -1,0 +1,147 @@
+<div
+  #timelineContainer
+  class="timeline-viewport"
+  (pointerdown)="onCanvasPointerDown($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave()"
+  (drop)="onDrop($event)"
+>
+  <div
+    class="timeline-canvas-area"
+    [style.width.px]="timelineWidth()"
+    [style.height.px]="timelineHeight()"
+  >
+    <div
+      class="timeline-grid-overlay"
+      [style.left.px]="trackHeaderWidth"
+      [style.top.px]="rulerHeight"
+      [style.background-size]="gridStepPx() + 'px 100%, ' + beatStepPx() + 'px 100%'"
+    ></div>
+
+    <div class="timeline-ruler" [style.width.px]="timelineWidth()" (click)="onRulerClick($event)">
+      <div class="ruler-axis-header" [style.width.px]="trackHeaderWidth" (click)="$event.stopPropagation()">
+        <span>{{ tr('label.time') }}</span>
+      </div>
+      <div class="ruler-ticks-container" [style.left.px]="trackHeaderWidth">
+        @for (tick of rulerTicks(); track tick) {
+          <div class="ruler-tick" [style.left.px]="tick * state.pixelsPerSecond()">
+            <span>{{ tr('ruler.tick_label', { tick: tick }) }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    @for (track of state.tracks(); track track.id; let i = $index) {
+      <div
+        class="track-row"
+        [class.muted]="!state.isTrackAudible(i)"
+        [style.top.px]="i * trackHeight + rulerHeight"
+        [style.height.px]="trackHeight"
+      >
+        <div class="track-header" [style.width.px]="trackHeaderWidth" (pointerdown)="$event.stopPropagation()">
+          <div class="track-header-top">
+            <input
+              type="text"
+              class="track-name-input"
+              [value]="track.name"
+              (change)="onTrackNameChange(i, $event)"
+              [attr.aria-label]="'Track ' + (i + 1) + ' name'"
+            />
+            <button
+              type="button"
+              class="track-del-btn"
+              [disabled]="state.tracks().length <= 1"
+              (click)="state.removeTrack(i)"
+              title="Remove track"
+            >✕</button>
+          </div>
+          <div class="track-controls">
+            <button type="button" class="ms-btn" [class.on]="track.muted" (click)="state.toggleMute(i)" title="Mute track">M</button>
+            <button type="button" class="ms-btn solo" [class.on]="track.solo" (click)="state.toggleSolo(i)" title="Solo track">S</button>
+            <input
+              type="range"
+              class="track-vol"
+              min="0"
+              max="1"
+              step="0.05"
+              [value]="track.volume"
+              (input)="onTrackVolumeInput(i, $event)"
+              [attr.aria-label]="'Track ' + (i + 1) + ' volume'"
+              title="Track volume"
+            />
+          </div>
+        </div>
+      </div>
+    }
+
+    <div
+      class="add-track-row"
+      [style.top.px]="state.tracks().length * trackHeight + rulerHeight"
+      [style.width.px]="trackHeaderWidth"
+      (pointerdown)="$event.stopPropagation()"
+    >
+      <button type="button" class="btn-add-track" (click)="state.addTrack()">+ Add Track</button>
+    </div>
+
+    @for (note of state.sequence(); track note.id) {
+      <div
+        class="note-block"
+        [class]="note.colorClass"
+        [class.selected]="state.isSelected(note.id)"
+        [class.muted]="!state.isTrackAudible(note.trackIndex)"
+        [style.left.px]="note.startTime * state.pixelsPerSecond() + trackHeaderWidth"
+        [style.top.px]="note.trackIndex * trackHeight + rulerHeight + 6"
+        [style.height.px]="trackHeight - 12"
+        [style.width.px]="Math.max(14, note.duration * state.pixelsPerSecond())"
+        (pointerdown)="onNotePointerDown($event, note)"
+        (dblclick)="editNote.emit(note); $event.stopPropagation()"
+        [title]="note.name + ' (' + note.frequency + ' Hz, ' + note.duration.toFixed(2) + 's) — Double-click to edit'"
+      >
+        <div class="note-header">
+          <span class="note-title">{{ note.name }}</span>
+          <button
+            type="button"
+            class="btn-note-delete"
+            [title]="tr('tooltip.delete_note')"
+            (pointerdown)="$event.stopPropagation()"
+            (click)="state.removeNote(note.id); $event.stopPropagation()"
+          >✕</button>
+        </div>
+        <div class="note-meta">{{ note.waveform === 'noise' ? 'noise' : note.frequency + 'Hz' }}</div>
+        <div
+          class="note-resize-handle"
+          title="Drag to resize duration"
+          (pointerdown)="onResizePointerDown($event, note)"
+        ></div>
+      </div>
+    }
+
+    @if (dragPreview(); as preview) {
+      <div
+        class="drag-drop-landing-indicator"
+        [style.left.px]="preview.left"
+        [style.top.px]="preview.top"
+        [style.width.px]="preview.width"
+        [style.height.px]="preview.height"
+      ></div>
+    }
+
+    @if (marqueeStyle(); as box) {
+      <div
+        class="marquee-box"
+        [style.left.px]="box.left"
+        [style.top.px]="box.top"
+        [style.width.px]="box.width"
+        [style.height.px]="box.height"
+      ></div>
+    }
+
+    <div
+      class="playhead-line"
+      [style.left.px]="trackHeaderWidth"
+      [style.transform]="'translateX(' + playheadX() + 'px)'"
+    >
+      <div class="playhead-marker"></div>
+    </div>
+  </div>
+</div>

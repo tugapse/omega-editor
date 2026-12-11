@@ -1,0 +1,114 @@
+<header class="workspace-toolbar">
+  <div class="toolbar-row">
+    <div class="toolbar-group">
+      <button
+        type="button"
+        class="btn-tool primary"
+        [class.active]="playback.isPlaying() && !playback.isPaused()"
+        (click)="play.emit()"
+        title="Play (Space)"
+      >
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+        {{ tr('button.play') }}
+      </button>
+      <button
+        type="button"
+        class="btn-tool"
+        [class.active]="playback.isPaused()"
+        (click)="pause.emit()"
+        title="Pause (Space)"
+      >
+        <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
+        {{ tr('button.pause') }}
+      </button>
+      <button type="button" class="btn-tool" (click)="stop.emit()" title="Stop">
+        <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z" /></svg>
+        {{ tr('button.stop') }}
+      </button>
+      <button
+        type="button"
+        class="btn-tool"
+        [class.active]="state.loop()"
+        (click)="state.loop.set(!state.loop())"
+        title="Toggle Loop"
+      >
+        ↻ Loop
+      </button>
+      <span class="timecode" title="Playback position">{{ formatTimecode(playback.playbackTime()) }}</span>
+    </div>
+
+    <div class="toolbar-divider"></div>
+
+    <div class="toolbar-group">
+      <label class="inline-field" for="mixer-bpm">
+        <span>BPM</span>
+        <input id="mixer-bpm" type="number" min="40" max="240" [value]="state.bpm()" (change)="onBpmChange($event)" />
+      </label>
+      <label class="inline-field" for="mixer-snap">
+        <span>Snap</span>
+        <select id="mixer-snap" [value]="state.snapSubdivision()" (change)="onSnapChange($event)">
+          <option [value]="1">1/4</option>
+          <option [value]="2">1/8</option>
+          <option [value]="4">1/16</option>
+          <option [value]="0">Free</option>
+        </select>
+      </label>
+      <label class="inline-field range-field" for="mixer-master" title="Master volume">
+        <span>Vol</span>
+        <input id="mixer-master" type="range" min="0" max="1" step="0.05" [value]="state.masterVolume()" (input)="onMasterInput($event)" />
+      </label>
+      <label class="inline-field range-field" for="mixer-zoom">
+        <span>{{ tr('label.zoom') }}</span>
+        <input id="mixer-zoom" type="range" min="60" max="320" [value]="state.pixelsPerSecond()" (input)="onZoomInput($event)" />
+      </label>
+    </div>
+  </div>
+
+  <div class="toolbar-row secondary">
+    <div class="toolbar-group">
+      <button type="button" class="btn-tool" [disabled]="!state.canUndo()" (click)="state.undo()" title="Undo (Ctrl+Z)">↶</button>
+      <button type="button" class="btn-tool" [disabled]="!state.canRedo()" (click)="state.redo()" title="Redo (Ctrl+Y)">↷</button>
+      <div class="toolbar-divider"></div>
+      <button type="button" class="btn-tool" [disabled]="state.selectedCount() === 0" (click)="copy.emit()" title="Copy selected (Ctrl+C)">Copy</button>
+      <button type="button" class="btn-tool" [disabled]="!state.hasClipboard()" (click)="paste.emit()" title="Paste at playhead (Ctrl+V)">Paste</button>
+      <button type="button" class="btn-tool" [disabled]="state.selectedCount() === 0" (click)="duplicate.emit()" title="Duplicate selected (Ctrl+D)">Duplicate</button>
+      <button type="button" class="btn-tool accent" [disabled]="state.selectedCount() === 0" (click)="savePattern.emit()" title="Save selected notes as a reusable Pattern Preset">
+        + Save Pattern ({{ state.selectedCount() }})
+      </button>
+      <button type="button" class="btn-tool danger" [disabled]="state.selectedCount() === 0" (click)="deleteSelected.emit()" title="Delete selected (Del)">Delete</button>
+    </div>
+
+    <div class="toolbar-group right">
+      <div class="demo-selector">
+        <select #demoSelect aria-label="Demo song">
+          <option value="chiptune_quest">8-Bit Kingdom Quest (Arcade)</option>
+          <option value="boss_castle">Dark Castle Boss (Dungeon)</option>
+          <option value="techno">{{ tr('preset.techno_matrix_groove') }}</option>
+          <option value="synthwave">{{ tr('preset.cyberpunk_octave_arp') }}</option>
+          <option value="ambient">{{ tr('preset.reflective_ambient_chill') }}</option>
+          <option value="house">{{ tr('preset.deep_house_jack') }}</option>
+          <option value="trance">{{ tr('preset.epic_trance_anthem') }}</option>
+          <option value="dnb">{{ tr('preset.liquid_drum_bass_break') }}</option>
+          <option value="lofi">{{ tr('preset.lofi_hip_hop_chill') }}</option>
+          <option value="synthpop">{{ tr('preset.retro_synth_pop_wave') }}</option>
+        </select>
+        <button type="button" class="btn-tool" (click)="loadDemo.emit(demoSelect.value)">{{ tr('button.load') }}</button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <button type="button" class="btn-tool" (click)="saveProject.emit()" title="Export mixer project (.mixer.json)">Save JSON</button>
+      <label class="btn-tool file-btn" title="Import mixer project (.mixer.json)">
+        Load JSON
+        <input type="file" accept=".json,.mixer.json" (change)="onProjectFileSelected($event)" />
+      </label>
+      <button type="button" class="btn-tool" [disabled]="playback.isExporting() || state.sequence().length === 0" (click)="exportWav.emit()">
+        {{ playback.isExporting() ? tr('status.rendering') : tr('button.export_wav') }}
+      </button>
+      @if (hasActiveProject) {
+        <button type="button" class="btn-tool accent" [disabled]="playback.isExporting() || isSavingAsset || state.sequence().length === 0" (click)="saveWavAsset.emit()" title="Render WAV directly into Project Assets">
+          {{ isSavingAsset ? 'Saving…' : 'Save WAV to Project' }}
+        </button>
+      }
+      <button type="button" class="btn-tool danger" (click)="clearAll.emit()">{{ tr('button.clear_all') }}</button>
+    </div>
+  </div>
+</header>
