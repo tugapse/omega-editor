@@ -275,9 +275,9 @@ export class EntityInspector extends ObjectInspector {
     const target = event.currentTarget as HTMLElement;
     const rect = target.getBoundingClientRect();
 
-    // Position slightly below and right-aligned with the button
-    this.menuY = rect.top - 100;
-    this.menuX = 24; // 320px is the menu width
+    // Position directly below and right-aligned with the "+" button (clamped to viewport by the menu).
+    this.menuX = rect.right - 320;
+    this.menuY = rect.bottom + 4;
 
     this.availableBehaviours = ObjectInstanciator.getMetadata([
       ClassType.EntityBehaviour,
