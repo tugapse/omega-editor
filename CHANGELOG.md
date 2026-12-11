@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.0 (2026-12-11)
+
+### Added
+
+- The editor in English and European Portuguese. A Language picker beside the theme picker (home user bar and editor top bar) stores the choice and reloads the page in it; with no choice, the browser's language decides, else English.
+- Texts live in catalogs, `locales/<lang>/<source path>.lang`, one per source file, kept with `ai localize` (profile in `.agents/locale.json`). `scripts/locales.mjs` builds the English into the app (`src/i18n/built-in.ts`) and each other language into `assets/locales/<lang>.json`; it runs before `start`, `build` and `test`, and both outputs are in git, so a plain `ng build` has them.
+
+### Changed
+
+- Labels of quality presets, asset types, ground kinds, primitives and terrain presets are read when shown (getters), after the texts are loaded.
+
 ## 0.10.2 (2026-12-08)
 
 ### Changed
