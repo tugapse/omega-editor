@@ -1,14 +1,14 @@
 import { Injectable, inject, signal, effect } from '@angular/core';
 import { SoundPatternPreset, SynthNote, SynthPreset } from '@editor/models/synth.types';
 import { AudioService } from '@editor/services/audio.service';
-import {
-  AudioEngine,
-  AudioCache,
-  SequencerClock,
-  VoiceFactory,
-} from 'omega-game-engine';
+import { AudioEngine } from 'omega-game-engine';
 import { SoundMixerStateService } from './sound-mixer-state.service';
 import { applyMusicalTuning, buildGameDemoSong, isGameDemo } from './game-demo-songs';
+import { ActiveVoice, triggerManagedVoice } from './mixer-voice-engine';
+
+const MAX_ACTIVE_VOICES = 48;
+const SCHEDULER_INTERVAL_MS = 25;
+const LOOKAHEAD_SEC = 0.16;
 
 @Injectable()
 export class SoundMixerPlaybackService {
@@ -24,17 +24,19 @@ export class SoundMixerPlaybackService {
   readonly isExporting = signal(false);
   readonly playbackTime = signal(0);
 
-  private playStartTime = 0;
-  private activeNodes: any[] = [];
+  private activeVoices = new Set<ActiveVoice>();
   private playheadAnimationId: number | null = null;
+  private schedulerTimerId: ReturnType<typeof setInterval> | null = null;
   private lastFreqByTrack: Record<number, number> = {};
   private frameCallback: ((time: number) => void) | null = null;
-  private trackBuses = new Map<number, { gain: GainNode; factory: VoiceFactory }>();
+  private trackGains = new Map<number, GainNode>();
+
+  /** AudioContext timestamp corresponding to song time 0 of the current loop pass. */
+  private songOriginCtxTime = 0;
+  /** Song-time cursor up to which notes have already been scheduled in the current pass. */
+  private scheduledSongCursor = 0;
 
   private engine!: AudioEngine;
-  private cache!: AudioCache;
-  private clock!: SequencerClock;
-  private factory!: VoiceFactory;
 
   constructor() {
     // Keep live track gains and master gain synchronized while audio is running.
@@ -45,108 +47,91 @@ export class SoundMixerPlaybackService {
       const now = this.engine.getContext().currentTime;
       this.engine.getSynthBus().gain.setTargetAtTime(master, now, 0.015);
       tracks.forEach((_, idx) => {
-        const bus = this.trackBuses.get(idx);
-        if (bus) {
-          bus.gain.gain.setTargetAtTime(this.state.trackEffectiveGain(idx), now, 0.015);
+        const gain = this.trackGains.get(idx);
+        if (gain) {
+          gain.gain.setTargetAtTime(this.state.trackEffectiveGain(idx), now, 0.015);
         }
       });
     });
   }
 
-  private initAudio() {
+  private initAudio(): AudioContext {
     this.audioService.init();
     this.engine = this.audioService.engine;
-    this.cache = this.audioService.cache;
-    this.clock = this.audioService.clock;
-    this.factory = this.audioService.factory;
-    this.engine.getSynthBus().gain.value = this.state.masterVolume();
+    const ctx = this.engine.getContext();
+    this.engine.getSynthBus().gain.setTargetAtTime(this.state.masterVolume(), ctx.currentTime, 0.01);
+    return ctx;
   }
 
-  private getTrackFactory(trackIndex: number): VoiceFactory {
-    let bus = this.trackBuses.get(trackIndex);
-    if (!bus) {
+  private getTrackGain(trackIndex: number): GainNode {
+    let gain = this.trackGains.get(trackIndex);
+    if (!gain) {
       const ctx = this.engine.getContext();
-      const gain = ctx.createGain();
+      gain = ctx.createGain();
       gain.gain.value = this.state.trackEffectiveGain(trackIndex);
       gain.connect(this.engine.getSynthBus());
-      const factory = new VoiceFactory(
-        ctx,
-        this.cache,
-        gain,
-        this.engine.getReverbBus(),
-        this.engine.getDelayBus(),
-      );
-      bus = { gain, factory };
-      this.trackBuses.set(trackIndex, bus);
-    } else {
-      bus.gain.gain.value = this.state.trackEffectiveGain(trackIndex);
+      this.trackGains.set(trackIndex, gain);
     }
-    return bus.factory;
+    return gain;
+  }
+
+  private trackVoice(voice: ActiveVoice): void {
+    // Enforce polyphony cap so rapid/overlapping notes never saturate the audio thread.
+    if (this.activeVoices.size >= MAX_ACTIVE_VOICES) {
+      const oldest = this.activeVoices.values().next().value;
+      if (oldest) {
+        this.activeVoices.delete(oldest);
+        oldest.fadeOutAndStop(this.engine.getContext());
+      }
+    }
+    this.activeVoices.add(voice);
   }
 
   previewPreset(preset: SynthPreset) {
-    this.initAudio();
-    this.lastFreqByTrack = {};
-
-    const now = this.engine.getContext().currentTime;
-    let node: any;
-
-    if (preset.waveform === 'noise') {
-      node = this.factory.triggerNoiseVoice(
-        { ...preset, duration: preset.duration },
-        now + 0.005,
-      );
-    } else {
-      node = this.factory.triggerSynthVoice(
-        preset.waveform as OscillatorType,
-        { ...preset, duration: preset.duration },
-        now + 0.05,
-      );
-    }
-
-    this.activeNodes.push(node);
-    node.onended = () => {
-      try {
-        node.disconnect();
-      } catch (e) {}
-      this.activeNodes = this.activeNodes.filter((n) => n !== node);
-    };
+    const ctx = this.initAudio();
+    const voice = triggerManagedVoice(
+      ctx,
+      this.engine.getSynthBus(),
+      this.engine.getReverbBus(),
+      this.engine.getDelayBus(),
+      preset,
+      ctx.currentTime + 0.01,
+      {
+        onEnded: (v) => this.activeVoices.delete(v),
+      },
+    );
+    this.trackVoice(voice);
   }
 
   /** Previews a compound multi-sound pattern at its relative offsets. */
   previewPattern(pattern: SoundPatternPreset) {
     if (!pattern.notes.length) return;
-    this.initAudio();
-    const baseTime = this.engine.getContext().currentTime + 0.03;
+    const ctx = this.initAudio();
+    const baseTime = ctx.currentTime + 0.02;
     const prevFreqs: Record<number, number> = {};
     const sorted = [...pattern.notes].sort((a, b) => a.offsetTime - b.offsetTime);
 
     for (const entry of sorted) {
-      const startAt = baseTime + entry.offsetTime;
-      const note = entry.note;
-      const node =
-        note.waveform === 'noise'
-          ? this.factory.triggerNoiseVoice(note, startAt)
-          : this.factory.triggerSynthVoice(
-              note.waveform as OscillatorType,
-              note,
-              startAt,
-              prevFreqs[entry.trackOffset],
-            );
-      prevFreqs[entry.trackOffset] = note.frequency;
-      this.activeNodes.push(node);
-      node.onended = () => {
-        try {
-          node.disconnect();
-        } catch (e) {}
-        this.activeNodes = this.activeNodes.filter((n) => n !== node);
-      };
+      const voice = triggerManagedVoice(
+        ctx,
+        this.engine.getSynthBus(),
+        this.engine.getReverbBus(),
+        this.engine.getDelayBus(),
+        entry.note,
+        baseTime + entry.offsetTime,
+        {
+          prevFrequency: prevFreqs[entry.trackOffset],
+          onEnded: (v) => this.activeVoices.delete(v),
+        },
+      );
+      prevFreqs[entry.trackOffset] = entry.note.frequency;
+      this.trackVoice(voice);
     }
   }
 
   playSequence(onFrameUpdate: (time: number) => void) {
     if (this.sequence().length === 0) return;
-    this.initAudio();
+    const ctx = this.initAudio();
 
     if (this.isPlaying() && !this.isPaused()) return;
 
@@ -155,67 +140,79 @@ export class SoundMixerPlaybackService {
     this.isPaused.set(false);
     this.lastFreqByTrack = {};
 
+    const startOffset = this.playbackTime();
+    // Anchor song time 0 to current hardware clock minus startOffset (plus 30ms safety lead).
+    this.songOriginCtxTime = ctx.currentTime + 0.03 - startOffset;
+    this.scheduledSongCursor = startOffset - 0.0001;
+
+    // Schedule immediately (zero 100ms initial worker lag) and keep topping up every 25ms.
+    this.scheduleWindow();
+    if (this.schedulerTimerId !== null) clearInterval(this.schedulerTimerId);
+    this.schedulerTimerId = setInterval(() => this.scheduleWindow(), SCHEDULER_INTERVAL_MS);
+
+    this.animatePlayhead(onFrameUpdate);
+  }
+
+  private scheduleWindow(): void {
+    if (!this.isPlaying() || this.isPaused()) return;
     const ctx = this.engine.getContext();
-    const globalStartTime = ctx.currentTime + 0.05;
-    this.playStartTime = globalStartTime;
+    const notes = this.sequence();
+    const duration = this.totalDuration();
+    if (!notes.length || duration <= 0) return;
 
-    const stepResolution = 4;
-    const bpm = this.state.bpm();
-    this.clock.setBpm(bpm);
+    const horizonCtxTime = ctx.currentTime + LOOKAHEAD_SEC;
+    let windowEndSongTime = horizonCtxTime - this.songOriginCtxTime;
 
-    const stepDuration = 60.0 / bpm / stepResolution;
-    const startingStep = Math.round(this.playbackTime() / stepDuration);
+    // Schedule all notes whose startTime falls in (scheduledSongCursor, windowEndSongTime].
+    const schedulePass = (fromSongTime: number, toSongTime: number, originCtxTime: number) => {
+      for (const note of notes) {
+        if (note.startTime <= fromSongTime || note.startTime > toSongTime) continue;
+        if (!this.state.isTrackAudible(note.trackIndex)) continue;
 
-    const notesByStep = new Map<number, SynthNote[]>();
-    this.sequence().forEach((note) => {
-      const noteStep = Math.round(note.startTime / stepDuration);
-      if (!notesByStep.has(noteStep)) notesByStep.set(noteStep, []);
-      notesByStep.get(noteStep)!.push(note);
-    });
-
-    this.clock.start((tick, schedulerTime) => {
-      const activeTick = startingStep + tick;
-      const stepNotes = notesByStep.get(activeTick) || [];
-
-      stepNotes.forEach((note) => {
-        if (!this.state.isTrackAudible(note.trackIndex)) return;
-        const trackFactory = this.getTrackFactory(note.trackIndex);
-        const prevFreq = this.lastFreqByTrack[note.trackIndex];
-        let node: any;
-
-        if (note.waveform === 'noise') {
-          node = trackFactory.triggerNoiseVoice(note, schedulerTime);
-        } else {
-          node = trackFactory.triggerSynthVoice(
-            note.waveform as OscillatorType,
-            note,
-            schedulerTime,
-            prevFreq,
-          );
-        }
-
+        const targetTime = originCtxTime + note.startTime;
+        const trackGain = this.getTrackGain(note.trackIndex);
+        const voice = triggerManagedVoice(
+          ctx,
+          trackGain,
+          this.engine.getReverbBus(),
+          this.engine.getDelayBus(),
+          note,
+          targetTime,
+          {
+            prevFrequency: this.lastFreqByTrack[note.trackIndex],
+            gainScale: this.state.trackEffectiveGain(note.trackIndex),
+            onEnded: (v) => this.activeVoices.delete(v),
+          },
+        );
         this.lastFreqByTrack[note.trackIndex] = note.frequency;
-        this.activeNodes.push(node);
+        this.trackVoice(voice);
+      }
+    };
 
-        node.onended = () => {
-          try {
-            node.disconnect();
-          } catch (e) {}
-          this.activeNodes = this.activeNodes.filter((n) => n !== node);
-        };
-      });
-    });
+    if (this.state.loop() && windowEndSongTime >= duration) {
+      // Finish scheduling the tail of the current loop, then wrap cleanly onto the next loop.
+      schedulePass(this.scheduledSongCursor, duration, this.songOriginCtxTime);
+      this.songOriginCtxTime += duration;
+      this.scheduledSongCursor = -0.0001;
+      windowEndSongTime = horizonCtxTime - this.songOriginCtxTime;
+      if (windowEndSongTime > 0) {
+        schedulePass(this.scheduledSongCursor, windowEndSongTime, this.songOriginCtxTime);
+        this.scheduledSongCursor = windowEndSongTime;
+      }
+      return;
+    }
 
-    this.animatePlayhead(globalStartTime, onFrameUpdate);
+    schedulePass(this.scheduledSongCursor, windowEndSongTime, this.songOriginCtxTime);
+    this.scheduledSongCursor = Math.max(this.scheduledSongCursor, windowEndSongTime);
   }
 
   pauseSequence() {
     if (!this.isPlaying() || this.isPaused()) return;
 
+    const ctx = this.engine.getContext();
+    const pos = Math.max(0, ctx.currentTime - this.songOriginCtxTime);
+    this.playbackTime.set(pos);
     this.isPaused.set(true);
-    const elapsed = this.engine.getContext().currentTime - this.playStartTime;
-    this.playbackTime.update((t) => t + Math.max(0, elapsed));
-
     this.cleanupActivePlayback();
   }
 
@@ -243,41 +240,38 @@ export class SoundMixerPlaybackService {
   }
 
   private cleanupActivePlayback() {
-    if (this.clock) this.clock.stop();
-    this.activeNodes.forEach((node) => {
-      try {
-        node.stop();
-      } catch (e) {}
-    });
-    this.activeNodes = [];
-    if (this.playheadAnimationId)
+    if (this.schedulerTimerId !== null) {
+      clearInterval(this.schedulerTimerId);
+      this.schedulerTimerId = null;
+    }
+    if (this.playheadAnimationId !== null) {
       cancelAnimationFrame(this.playheadAnimationId);
+      this.playheadAnimationId = null;
+    }
+    if (this.engine) {
+      const ctx = this.engine.getContext();
+      for (const voice of this.activeVoices) {
+        voice.fadeOutAndStop(ctx);
+      }
+    }
+    this.activeVoices.clear();
   }
 
-  private animatePlayhead(
-    startTime: number,
-    onFrameUpdate: (time: number) => void,
-  ) {
-    const baseOffset = this.playbackTime();
-
+  private animatePlayhead(onFrameUpdate: (time: number) => void) {
     const update = () => {
       if (!this.isPlaying() || this.isPaused()) return;
 
-      const elapsed = this.engine.getContext().currentTime - startTime;
-      const currentPos = baseOffset + elapsed;
+      const ctx = this.engine.getContext();
       const endPos = this.totalDuration();
+      let currentPos = ctx.currentTime - this.songOriginCtxTime;
 
-      if (currentPos >= endPos + 0.15) {
-        if (this.state.loop() && endPos > 0) {
-          this.cleanupActivePlayback();
-          this.isPlaying.set(false);
-          this.playbackTime.set(0);
-          onFrameUpdate(0);
-          this.playSequence(onFrameUpdate);
-          return;
-        }
+      if (!this.state.loop() && currentPos >= endPos + 0.15) {
         this.stopSequence();
         return;
+      }
+
+      if (this.state.loop() && endPos > 0) {
+        currentPos = ((currentPos % endPos) + endPos) % endPos;
       }
 
       this.playbackTime.set(Math.max(0, currentPos));
@@ -286,8 +280,7 @@ export class SoundMixerPlaybackService {
       this.playheadAnimationId = requestAnimationFrame(update);
     };
 
-    if (this.playheadAnimationId)
-      cancelAnimationFrame(this.playheadAnimationId);
+    if (this.playheadAnimationId !== null) cancelAnimationFrame(this.playheadAnimationId);
     this.playheadAnimationId = requestAnimationFrame(update);
   }
 
@@ -333,39 +326,25 @@ export class SoundMixerPlaybackService {
       offlineDelayFb.connect(offlineDelay);
       offlineDelay.connect(offlineMaster);
 
-      const offlineCache = new AudioCache(offlineCtx as any);
-      const trackFactories = new Map<number, VoiceFactory>();
-      const getOfflineFactory = (trackIdx: number): VoiceFactory => {
-        let f = trackFactories.get(trackIdx);
-        if (!f) {
-          const g = offlineCtx.createGain();
-          g.gain.value = this.state.trackEffectiveGain(trackIdx);
-          g.connect(offlineMaster);
-          f = new VoiceFactory(offlineCtx as any, offlineCache, g, offlineReverb, offlineDelay);
-          trackFactories.set(trackIdx, f);
-        }
-        return f;
-      };
-
       const sortedSeq = seq
         .map((note) => ({ ...note }))
         .sort((a, b) => a.startTime - b.startTime);
 
-      sortedSeq.forEach((note) => {
-        const f = getOfflineFactory(note.trackIndex);
-        const prevFreq = this.lastFreqByTrack[note.trackIndex];
-        if (note.waveform === 'noise') {
-          f.triggerNoiseVoice(note, note.startTime);
-        } else {
-          f.triggerSynthVoice(
-            note.waveform as OscillatorType,
-            note,
-            note.startTime,
-            prevFreq,
-          );
-        }
+      for (const note of sortedSeq) {
+        triggerManagedVoice(
+          offlineCtx,
+          offlineMaster,
+          offlineReverb,
+          offlineDelay,
+          note,
+          note.startTime,
+          {
+            prevFrequency: this.lastFreqByTrack[note.trackIndex],
+            gainScale: this.state.trackEffectiveGain(note.trackIndex),
+          },
+        );
         this.lastFreqByTrack[note.trackIndex] = note.frequency;
-      });
+      }
 
       const renderedBuffer = await offlineCtx.startRendering();
       return this.audioBufferToWav(renderedBuffer);
