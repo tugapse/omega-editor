@@ -1,8 +1,12 @@
 <div class="workspace-root">
   <div class="leftSidebar">
     <div class="sidebar-header">
-      <button class="go-back-btn" [title]="tr('button.go_back_2')" (click)="triggerGoBack()">
-        {{ tr('button.go_back') }}
+      <button
+        class="go-back-btn"
+        [title]="embedded ? tr('button.back_to_scene_title') : tr('button.go_back_2')"
+        (click)="triggerGoBack()"
+      >
+        {{ embedded ? tr('button.back_to_scene') : tr('button.go_back') }}
       </button>
     </div>
 

@@ -130,3 +130,20 @@
     }
   }
 }
+
+// The code editor covers the whole editor while the scene waits behind it.
+.code-view {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: block;
+}
+
+.scene-view {
+  display: contents;
+
+  // Hidden but laid out, so the canvas keeps its size.
+  &.behind-code {
+    visibility: hidden;
+  }
+}

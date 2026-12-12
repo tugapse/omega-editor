@@ -9,6 +9,7 @@ import {
   ChangeDetectionStrategy,
   inject,
   effect,
+  untracked,
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 
@@ -184,8 +185,13 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.subscribeEvents();
     (window as any)["omegaEditor"] = this;
     // The code view replaces the viewport: what was drawn over it goes too.
+    // Back from it, the scripts may have changed: reload them and the scene.
+    let previousView = this.editorState.centralView();
     effect(() => {
-      if (this.editorState.centralView() !== "canvas") TerrainOverlay.releaseAll();
+      const view = this.editorState.centralView();
+      if (view !== "canvas") TerrainOverlay.releaseAll();
+      if (previousView === "code" && view === "canvas") untracked(() => void this.reloadAfterCode());
+      previousView = view;
     });
   }
 
@@ -320,14 +326,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     const project = this.editorState.activeProject();
     const editing = this.editingPrefab;
     if (!project || !editing || !this.scene) return;
-    const root =
-      this.scene.objects.find((e) => e.uuid === editing.data.root) ??
-      this.scene.objects.find((e) => !e.transient && !e.transform.parent?.parentEntity);
-    if (!root) {
+    const data = this.currentPrefabData(editing.data);
+    if (!data) {
       this.showToast(tr('error.prefab_no_entities'));
       return;
     }
-    const data = prefabFromEntity(root, { name: editing.data.name, source: editing.data.source });
     this.toastMessage = tr('status.saving_prefab');
     this.cdr.detectChanges();
     this.assetService.updateRawAssetContent(project.id, editing.id, { text: JSON.stringify(data) }).subscribe({
@@ -458,6 +461,49 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.cameraPreview?.destroy();
     // Free the textures/meshes loaded for this view's WebGL context.
     if (this.gl) Resources.releaseContext(this.gl);
+  }
+
+  /**
+   * Back from the code editor: the project's compiled scripts again (they may
+   * have changed) and the scene rebuilt with them, keeping its unsaved edits
+   * (or the prefab being edited) and the selection.
+   */
+  private async reloadAfterCode(): Promise<void> {
+    const projectId = this.editorState.activeProject()?.id;
+    if (!this.scene || !this.gl || !projectId) return;
+    this.loadingservice.show(tr('status.reloading_scripts'));
+    try {
+      // Playing: back to the scene as it was before Play first.
+      if (this.scene.isRunning || this.isPaused) await this.onSceneStop(this.scene);
+      const selectedId = this.inspectorSelectedEntity?.uuid ?? null;
+      const editing = this.editingPrefab;
+      const prefabData = editing ? this.currentPrefabData(editing.data) : null;
+      const snapshot = SceneManager.creatSceneSnapshot(this.scene);
+
+      await this.editorService.reloadEngineRuntime();
+
+      if (editing && prefabData) {
+        await this.openPrefabMode(projectId, editing.id, prefabData);
+      } else {
+        const scene = await SceneManager.loadScene(this.gl, snapshot);
+        this.editorService.loadScene(scene);
+        this.editorService.requestCanvasResize();
+      }
+      const selected = selectedId ? this.scene.objects.find((e) => e.uuid === selectedId) : undefined;
+      if (selected) this.sceneTreeService.onEntitySelected.emit(selected);
+    } catch (error) {
+      EngineLogger.error(tr('error.reload_scripts_failed'), error);
+      this.showToast(tr('error.reload_scripts_failed'));
+      this.loadingservice.hide();
+    }
+  }
+
+  /** The prefab being edited as it is now in the view (unsaved changes included). */
+  private currentPrefabData(saved: PrefabData): PrefabData | null {
+    const root =
+      this.scene.objects.find((e) => e.uuid === saved.root) ??
+      this.scene.objects.find((e) => !e.transient && !e.transform.parent?.parentEntity);
+    return root ? prefabFromEntity(root, { name: saved.name, source: saved.source }) : null;
   }
 
   onGlContextCreated(gl: WebGL2RenderingContext): void {

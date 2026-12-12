@@ -231,6 +231,8 @@ export const BUILT_IN: Record<string, string> = {
   "code_editor.editor.code_editor.status.editor_connected": "Omega Editor Connected",
   "code_editor.editor.code_editor.info.default_toast_icon": "ℹ",
   "code_editor.editor.code_editor.button.go_back_2": "Go Back",
+  "code_editor.editor.code_editor.button.back_to_scene": "← Back to scene",
+  "code_editor.editor.code_editor.button.back_to_scene_title": "Close the code editor and return to the scene",
   "code_editor.editor.code_editor.status.could_not_load_scripts": "Could not load the project's scripts.",
   "code_editor.editor.code_editor.question.discard_changes": "\"{path}\" has unsaved work. Discard changes?",
   "code_editor.editor.code_editor.question.unsaved_changes_go_back": "You have unsaved workspace files open. Are you sure you want to go back?",
@@ -1352,6 +1354,8 @@ export const BUILT_IN: Record<string, string> = {
   "editor.error.invalid_drop_asset": "Only prefabs and 3D models (FBX, DAE) can be dropped on the viewport; drop textures on a material slot.",
   "editor.error.asset_open_failed": "Could not open {name}: {value1}",
   "editor.status.reloading_scene": "Reloading scene...",
+  "editor.status.reloading_scripts": "Reloading scripts...",
+  "editor.error.reload_scripts_failed": "Could not reload the scripts and the scene",
   "editor.status.saving_scene": "Saving scene...",
   "editor.status.scene_saved": "Scene saved successfully!",
   "editor.error.scene_save_failed": "Failed to save scene!"
