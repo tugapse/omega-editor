@@ -208,6 +208,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
 
   ngOnInit(): void {
     this.loadingservice.show();
+    window.addEventListener("keydown", this.onSaveKey, true);
   }
 
   ngAfterViewInit(): void {
@@ -468,6 +469,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   ngOnDestroy(): void {
+    window.removeEventListener("keydown", this.onSaveKey, true);
     this.rememberView();
     this.destroy$.next();
     this.destroy$.complete();
@@ -785,11 +787,17 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.editorService.focusEntity(this.inspectorSelectedEntity);
   }
 
-  @HostListener("document:keydown.control.s", ["$event"])
-  onKeydownHandler(event: Event): void {
+  /**
+   * Ctrl+S saves the scene. Listened in the capture phase so that, when the
+   * viewport has focus, the key never reaches the engine's canvas listener
+   * (the S would otherwise move the editor camera).
+   */
+  private readonly onSaveKey = (event: KeyboardEvent): void => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "s") return;
     event.preventDefault();
-    this.saveSceneToApi();
-  }
+    if ((event.target as HTMLElement | null)?.tagName === "CANVAS") event.stopPropagation();
+    if (!event.repeat) this.saveSceneToApi();
+  };
 
   async saveSceneToApi(): Promise<void> {
     if (this.editingPrefab) {
