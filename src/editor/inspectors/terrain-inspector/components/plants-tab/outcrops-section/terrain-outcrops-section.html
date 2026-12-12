@@ -1,4 +1,4 @@
-<editor-inpector-toggle-panel [title]="tr('title.rock_outcrops')" [isChild]="true" [collapsed]="true">
+<editor-inpector-toggle-panel [title]="tr('title.rock_outcrops')" [isChild]="true" [collapsed]="!outcrops" [isAbleToCollapse]="!!outcrops">
   <div class="header-content" header-content>
     <input type="checkbox" [checked]="!!outcrops" (change)="toggleOutcrops()" [title]="tr('title.rock_outcrops_checkbox')">
   </div>

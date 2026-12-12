@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
+import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { tr } from '../../terrain-inspector.utils';
 
 interface ChunkGridCell {
@@ -12,6 +13,7 @@ interface ChunkGridCell {
 /** Chunks tab: chunk grid visualization, add/grow/delete chunks, and chunk biome brush. */
 @Component({
   selector: 'editor-terrain-chunks-tab',
+  imports: [InpectorTogglePanel],
   templateUrl: './terrain-chunks-tab.html',
   styleUrl: './terrain-chunks-tab.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

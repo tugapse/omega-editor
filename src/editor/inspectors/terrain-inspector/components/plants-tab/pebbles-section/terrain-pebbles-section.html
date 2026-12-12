@@ -1,4 +1,4 @@
-<editor-inpector-toggle-panel [title]="tr('label.stones')" [isChild]="true" [collapsed]="true">
+<editor-inpector-toggle-panel [title]="tr('label.stones')" [isChild]="true" [collapsed]="!pebbles" [isAbleToCollapse]="!!pebbles">
   <div class="header-content" header-content>
     <input type="checkbox" [checked]="!!pebbles" (change)="togglePebbles()" [title]="tr('label.stones_checkbox')">
   </div>

@@ -1,4 +1,4 @@
-<editor-inpector-toggle-panel [title]="tr('label.trees_checkbox')" [isChild]="true" [collapsed]="true">
+<editor-inpector-toggle-panel [title]="tr('label.trees_checkbox')" [isChild]="true" [collapsed]="!trees" [isAbleToCollapse]="!!trees">
   <div class="header-content" header-content>
     <input type="checkbox" [checked]="!!trees" (change)="toggleTrees()">
   </div>
