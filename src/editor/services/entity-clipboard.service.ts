@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { instantiatePrefab, PrefabData, prefabFromEntity, SceneEntity } from 'omega-game-engine';
-import { removeEntityTree, uniqueEntityName } from '@editor/scene/entity-tree';
+import { placeAfter, removeEntityTree, uniqueEntityName } from '@editor/scene/entity-tree';
 import { EditorService } from './editor.service';
 import { SceneTreeService } from './scene-tree.service';
 
@@ -37,8 +37,8 @@ export class EntityClipboardService {
   }
 
   /**
-   * Makes a copy of the entity (and its children) next to it, under the same
-   * parent, with a numbered name, and selects it. The clipboard is untouched.
+   * Makes a copy of the entity (and its children) right below it, under the
+   * same parent, with a numbered name, and selects it. The clipboard is untouched.
    */
   async duplicate(entity: SceneEntity): Promise<SceneEntity | null> {
     const scene = this.editorService.scene;
@@ -49,6 +49,7 @@ export class EntityClipboardService {
       keepIds: false,
     });
     root.name = uniqueEntityName(scene.objects.filter((e) => e !== root).map((e) => e.name), entity.name);
+    placeAfter(scene.objects, root, entity);
     this.editorService.onSceneUpdated.emit(scene);
     this.sceneTree.onEntitySelected.emit(root);
     return root;

@@ -19,3 +19,14 @@ export function uniqueEntityName(taken: Iterable<string>, base: string): string 
   while (names.has(`${stem} (${i})`)) i++;
   return `${stem} (${i})`;
 }
+
+/**
+ * Moves `entity` right after `anchor` in the scene's object order, which is
+ * the order siblings are listed in.
+ */
+export function placeAfter(objects: SceneEntity[], entity: SceneEntity, anchor: SceneEntity): void {
+  const from = objects.indexOf(entity);
+  if (from < 0 || !objects.includes(anchor)) return;
+  objects.splice(from, 1);
+  objects.splice(objects.indexOf(anchor) + 1, 0, entity);
+}

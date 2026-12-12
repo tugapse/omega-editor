@@ -1,4 +1,4 @@
-import { uniqueEntityName } from './entity-tree';
+import { placeAfter, uniqueEntityName } from './entity-tree';
 
 describe('uniqueEntityName', () => {
   it('keeps a free name', () => {
@@ -12,5 +12,23 @@ describe('uniqueEntityName', () => {
 
   it('counts on from the stem of a numbered name', () => {
     expect(uniqueEntityName(['Tree', 'Tree (1)', 'Tree (2)'], 'Tree (1)')).toBe('Tree (3)');
+  });
+});
+
+describe('placeAfter', () => {
+  const a = { name: 'a' } as never;
+  const b = { name: 'b' } as never;
+  const c = { name: 'c' } as never;
+
+  it('moves the entity right after the anchor', () => {
+    const objects = [a, b, c];
+    placeAfter(objects, c, a);
+    expect(objects).toEqual([a, c, b]);
+  });
+
+  it('leaves the order alone when either is missing', () => {
+    const objects = [a, b];
+    placeAfter(objects, c, a);
+    expect(objects).toEqual([a, b]);
   });
 });

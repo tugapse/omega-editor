@@ -1124,6 +1124,8 @@ export const BUILT_IN: Record<string, string> = {
   "editor.scene_tree.menu.error.duplicate_failed": "Could not duplicate the entity",
   "editor.scene_tree.menu.label.camera": "Camera",
   "editor.scene_tree.menu.label.align_with_view": "Align with view",
+  "editor.scene_tree.label.search_entity": "Search entity...",
+  "editor.scene_tree.label.no_entities": "No entities found.",
   "editor.scene_tree.label.empty_object": "Empty Object",
   "editor.scene_tree.label.empty_object_description": "An entity with only a transform. Use it as a group or to attach behaviours.",
   "editor.scene_tree.label.primitives": "Primitives",

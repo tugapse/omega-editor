@@ -36,7 +36,7 @@
 </div>
 @if (hasChildren && !collapsed) {
   <div class="tree-node-children">
-    @for (childNode of node.children; track childNode.name) {
+    @for (childNode of node.children; track childNode.id) {
       <app-tree-node
         [node]="childNode"
         [selectedNodeId]="selectedNodeId"

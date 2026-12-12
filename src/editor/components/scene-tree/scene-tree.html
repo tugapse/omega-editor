@@ -17,8 +17,8 @@
       [behaviours]="availableEntities"
       [menuX]="menuX"
       [menuY]="menuY"
-      searchPlaceholder="Search entity..."
-      emptyText="No entities found."
+      [searchPlaceholder]="tr('label.search_entity')"
+      [emptyText]="tr('label.no_entities')"
       (behaviourSelected)="onEntitySelected($event)"
       (closeMenu)="isAddEntityMenuOpen = false"
     >
