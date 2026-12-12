@@ -245,7 +245,7 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
 
   openPatternNamePrompt(): void {
     if (this.state.selectedCount() === 0) return;
-    this.patternNameDraft.set(`Pattern ${this.state.patterns().length + 1}`);
+    this.patternNameDraft.set(tr('label.pattern_name_prompt_2', { length: this.state.patterns().length + 1 }));
     this.isNamingPattern.set(true);
   }
 
@@ -254,7 +254,7 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     this.isNamingPattern.set(false);
     if (created) {
       this.presetList?.activeTab.set('patterns');
-      this.toast.success(`Saved pattern "${created.name}" (${created.notes.length} sounds).`);
+      this.toast.success(tr('status.pattern_saved', { name: created.name, length: created.notes.length }));
     }
   }
 
@@ -270,10 +270,10 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
       const fileName = `sound-mix-${Date.now()}.wav`;
       const file = new File([blob], fileName, { type: 'audio/wav' });
       await firstValueFrom(this.assetService.uploadAsset(projectId, file, '', undefined, 'rename'));
-      this.toast.success(`Saved "${fileName}" to Project Assets.`);
+      this.toast.success(tr('status.wav_saved', { fileName: fileName }));
     } catch (err) {
       console.error('[SoundMixer] Failed to upload WAV asset', err);
-      this.toast.error('Failed to save WAV to Project Assets.');
+      this.toast.error(tr('error.wav_save_failed'));
     } finally {
       this.isSavingAsset.set(false);
     }
@@ -296,10 +296,10 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
       const parsed = JSON.parse(text) as Partial<MixerProjectData>;
       this.playback.stopSequence();
       this.state.loadProjectData(parsed);
-      this.toast.success(`Loaded "${file.name}".`);
+      this.toast.success(tr('status.project_loaded', { name: file.name }));
     } catch (err) {
       console.error('[SoundMixer] Failed to load mixer project', err);
-      this.toast.error('Invalid mixer project file.');
+      this.toast.error(tr('error.project_load_invalid'));
     }
   }
 

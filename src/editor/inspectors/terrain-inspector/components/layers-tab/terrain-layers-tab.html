@@ -4,7 +4,7 @@
     <div class="layer-head" (click)="openLayer = openLayer === i ? -1 : i">
       <span class="swatch small" [style.background-image]="state.layerSwatch(l)"></span>
       <span class="name">{{ l.name }}</span>
-      <span class="tag">{{ i === 0 ? 'base' : l.auto ? 'rules' : 'paint only' }}</span>
+      <span class="tag">{{ i === 0 ? 'base' : l.auto ? 'rules' : tr('tag.paint_only') }}</span>
       <app-icon iconName="fa-arrow-up" (click)="moveLayer(i, -1); $event.stopPropagation()"></app-icon>
       <app-icon iconName="fa-arrow-down" (click)="moveLayer(i, 1); $event.stopPropagation()"></app-icon>
       <app-icon iconName="fa-trash" (click)="removeLayer(i); $event.stopPropagation()"></app-icon>
@@ -18,18 +18,18 @@
           @for (g of grounds; track g.id) {
             <option [value]="g.id" [selected]="textureSelectValue(l) === g.id">{{ g.label }}</option>
           }
-          <option value="custom" [selected]="isCustomTexture(l)">Custom</option>
+          <option value="custom" [selected]="isCustomTexture(l)">{{ tr('button.custom') }}</option>
         </select><span></span>
         @if (isCustomTexture(l)) {
           <div class="layer-textures">
             <editor-texture-slot
-              label="Albedo"
+              [label]="tr('label.albedo')"
               [textureUri]="l.albedoUri"
               [showCameraTextures]="false"
               (textureSelected)="setLayerTexture(l, 'albedoUri', $event)"
             ></editor-texture-slot>
             <editor-texture-slot
-              label="Normal"
+              [label]="tr('label.normal')"
               [textureUri]="l.normalUri"
               [showCameraTextures]="false"
               (textureSelected)="setLayerTexture(l, 'normalUri', $event)"
@@ -40,9 +40,9 @@
         <input type="number" step="0.5" [value]="l.tiling" (change)="setLayerNumber(l, 'tiling', $event)"><span class="u">{{ tr('label.m') }}</span>
         <span class="k">{{ tr('label.bumpiness') }}</span>
         <input type="number" min="0" step="0.1" [value]="l.normalStrength" (change)="setLayerNumber(l, 'normalStrength', $event)"><span></span>
-        <span class="k">Roughness</span>
+        <span class="k">{{ tr('label.roughness') }}</span>
         <input type="number" min="0" max="2" step="0.05" [value]="l.roughness" (change)="setLayerNumber(l, 'roughness', $event)"><span></span>
-        <span class="k">Tint</span>
+        <span class="k">{{ tr('label.tint') }}</span>
         <input type="color" [value]="hex(l.tint)" (input)="setLayerTint(l, $event)"><span></span>
         @if (i > 0) {
           <span class="k">{{ tr('label.automatic_rules') }}</span>

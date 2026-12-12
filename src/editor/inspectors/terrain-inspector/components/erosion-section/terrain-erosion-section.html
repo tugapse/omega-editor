@@ -9,18 +9,18 @@
     <input type="range" min="0" max="3" step="0.05" [value]="er.rules.drops" (input)="setErosion('drops', $event)">
     <span>{{ tr('info.drops_per_m2', { drops: er.rules.drops }) }}</span>
   </label>
-  <label class="row" title="How much each drop takes and leaves">
+  <label class="row" [title]="tr('title.how_much_each_drop_takes_and_leaves')">
     {{ tr('label.strength') }}
     <input type="range" min="0.1" max="2" step="0.05" [value]="er.rules.strength" (input)="setErosion('strength', $event)">
     <span>{{ (er.rules.strength * 100).toFixed(0) }}%</span>
   </label>
   <div class="group-label">{{ tr('label.sliding') }}</div>
-  <label class="row" title="Rounds of earth sliding down steep ground (0: none)">
+  <label class="row" [title]="tr('title.rounds_of_earth_sliding_down_steep_ground')">
     {{ tr('label.rounds') }}
     <input type="range" min="0" max="40" step="1" [value]="er.rules.thermal" (input)="setErosion('thermal', $event)">
     <span>{{ er.rules.thermal }}</span>
   </label>
-  <label class="row" title="The steepest slope earth stays on: steeper ground slides into scree">
+  <label class="row" [title]="tr('title.steepest_slope_earth_stays_on')">
     {{ tr('label.talus') }}
     <input type="range" min="10" max="80" step="1" [value]="er.rules.talus" (input)="setErosion('talus', $event)">
     <span>{{ er.rules.talus }}°</span>

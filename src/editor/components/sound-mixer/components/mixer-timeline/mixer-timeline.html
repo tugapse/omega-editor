@@ -52,12 +52,12 @@
               class="track-del-btn"
               [disabled]="state.tracks().length <= 1"
               (click)="state.removeTrack(i)"
-              title="Remove track"
+              [title]="tr('button.remove_track')"
             >✕</button>
           </div>
           <div class="track-controls">
-            <button type="button" class="ms-btn" [class.on]="track.muted" (click)="state.toggleMute(i)" title="Mute track">M</button>
-            <button type="button" class="ms-btn solo" [class.on]="track.solo" (click)="state.toggleSolo(i)" title="Solo track">S</button>
+            <button type="button" class="ms-btn" [class.on]="track.muted" (click)="state.toggleMute(i)" [title]="tr('button.mute_track')">{{ tr('button.mute_track_2') }}</button>
+            <button type="button" class="ms-btn solo" [class.on]="track.solo" (click)="state.toggleSolo(i)" [title]="tr('button.solo_track')">{{ tr('button.solo_track_2') }}</button>
             <input
               type="range"
               class="track-vol"
@@ -67,7 +67,7 @@
               [value]="track.volume"
               (input)="onTrackVolumeInput(i, $event)"
               [attr.aria-label]="'Track ' + (i + 1) + ' volume'"
-              title="Track volume"
+              [title]="tr('label.track_volume')"
             />
           </div>
         </div>
@@ -80,7 +80,7 @@
       [style.width.px]="trackHeaderWidth"
       (pointerdown)="$event.stopPropagation()"
     >
-      <button type="button" class="btn-add-track" (click)="state.addTrack()">+ Add Track</button>
+      <button type="button" class="btn-add-track" (click)="state.addTrack()">{{ tr('button.add_track') }}</button>
     </div>
 
     @for (note of state.sequence(); track note.id) {
@@ -110,7 +110,7 @@
         <div class="note-meta">{{ note.waveform === 'noise' ? 'noise' : note.frequency + 'Hz' }}</div>
         <div
           class="note-resize-handle"
-          title="Drag to resize duration"
+          [title]="tr('label.resize_duration')"
           (pointerdown)="onResizePointerDown($event, note)"
         ></div>
       </div>

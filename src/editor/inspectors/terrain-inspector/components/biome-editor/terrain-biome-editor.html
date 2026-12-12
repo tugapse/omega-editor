@@ -98,7 +98,7 @@
         type="button"
         (click)="addBiome()"
         [disabled]="bm.biomes.length >= maxBiomes"
-        [title]="bm.biomes.length >= maxBiomes ? 'A terrain has at most ' + maxBiomes + ' biomes' : 'Add a biome above the last one'"
+        [title]="bm.biomes.length >= maxBiomes ? 'A terrain has at most ' + maxBiomes + ' biomes' : tr('button.add_biome_hint')"
       >{{ tr('button.add_biome') }}</button>
     </div>
     @if (bm.biomes.length >= maxBiomes) {

@@ -27,14 +27,14 @@ const tr = scoped('editor.sound_mixer.preset_list');
           [class.active]="activeTab() === 'patterns'"
           (click)="activeTab.set('patterns')"
         >
-          Patterns
+          {{ tr('label.tab_patterns') }}
           <span class="badge">{{ patterns().length }}</span>
         </button>
       </div>
 
       @if (activeTab() === 'presets') {
         <div class="preset-list-header">
-          <span class="preset-list-hint">Drag onto timeline</span>
+          <span class="preset-list-hint">{{ tr('info.drag_timeline_preset') }}</span>
           <button type="button" (click)="add.emit()" class="btn-add">{{ tr('button.add') }}</button>
         </div>
 
@@ -69,10 +69,10 @@ const tr = scoped('editor.sound_mixer.preset_list');
                 <button type="button" (click)="edit.emit(preset); $event.stopPropagation()" class="btn-action" [title]="tr('button.edit')">
                   <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
                 </button>
-                <button type="button" (click)="duplicate.emit(preset); $event.stopPropagation()" class="btn-action" title="Duplicate preset">
+                <button type="button" (click)="duplicate.emit(preset); $event.stopPropagation()" class="btn-action" [title]="tr('button.duplicate_preset')">
                   <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
                 </button>
-                <button type="button" (click)="remove.emit(preset); $event.stopPropagation()" class="btn-action danger" title="Delete preset" [disabled]="presets().length <= 1">
+                <button type="button" (click)="remove.emit(preset); $event.stopPropagation()" class="btn-action danger" [title]="tr('button.delete_preset')" [disabled]="presets().length <= 1">
                   <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
                 </button>
               </div>
@@ -81,15 +81,15 @@ const tr = scoped('editor.sound_mixer.preset_list');
         </div>
       } @else {
         <div class="preset-list-header">
-          <span class="preset-list-hint">Multi-sound clips</span>
+          <span class="preset-list-hint">{{ tr('info.multi_sound_clips') }}</span>
           <button
             type="button"
             class="btn-add"
             [disabled]="selectedCount() < 1"
             (click)="saveSelectionAsPattern.emit()"
-            title="Save selected timeline notes as a reusable pattern"
+            [title]="tr('button.save_as_pattern_hint')"
           >
-            + From Selection
+            {{ tr('button.from_selection') }}
           </button>
         </div>
 
@@ -105,25 +105,25 @@ const tr = scoped('editor.sound_mixer.preset_list');
                 <div class="preset-color-dot pattern-dot" [class]="pattern.colorClass"></div>
                 <div class="preset-text">
                   <div class="preset-name">{{ pattern.name }}</div>
-                  <div class="preset-meta">{{ pattern.notes.length }} sounds · {{ pattern.duration.toFixed(2) }}s</div>
+                  <div class="preset-meta">{{ tr('label.pattern_meta', { length: pattern.notes.length, pattern: pattern.duration.toFixed(2) }) }}</div>
                 </div>
               </div>
 
               <div class="preset-actions">
-                <button type="button" (click)="previewPattern.emit(pattern); $event.stopPropagation()" class="btn-action" title="Preview pattern">
+                <button type="button" (click)="previewPattern.emit(pattern); $event.stopPropagation()" class="btn-action" [title]="tr('button.preview_pattern')">
                   <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 </button>
-                <button type="button" (click)="duplicatePattern.emit(pattern); $event.stopPropagation()" class="btn-action" title="Duplicate pattern">
+                <button type="button" (click)="duplicatePattern.emit(pattern); $event.stopPropagation()" class="btn-action" [title]="tr('button.duplicate_pattern')">
                   <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
                 </button>
-                <button type="button" (click)="removePattern.emit(pattern); $event.stopPropagation()" class="btn-action danger" title="Delete pattern">
+                <button type="button" (click)="removePattern.emit(pattern); $event.stopPropagation()" class="btn-action danger" [title]="tr('button.delete_pattern')">
                   <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
                 </button>
               </div>
             </div>
           } @empty {
             <p class="empty-patterns">
-              Drag on the timeline to select multiple notes, then click <b>+ From Selection</b> to save them as a reusable pattern preset.
+              {{ tr('info.empty_pattern_drag_timeline') }} <b>{{ tr('button.from_selection') }}</b> {{ tr('info.empty_pattern_save_preset') }}
             </p>
           }
         </div>
@@ -139,9 +139,9 @@ export class PresetListComponent {
   readonly selectedCategory = signal<'all' | PresetCategory>('all');
   readonly categories: { id: 'all' | PresetCategory; label: string }[] = [
     { id: 'all', label: 'All' },
-    { id: 'drums', label: 'Drums' },
-    { id: 'bass', label: 'Bass' },
-    { id: 'synth', label: 'Synth' },
+    { id: 'drums', label: tr('label.category_drums') },
+    { id: 'bass', label: tr('label.category_bass') },
+    { id: 'synth', label: tr('label.category_synth') },
     { id: 'fx', label: 'FX' },
   ];
 

@@ -14,12 +14,12 @@
     <span>{{ tr('label.spacing_2', { cell: o.cell }) }}</span>
   </label>
   <label class="row" [title]="tr('label.smallest_outcrops')">
-    Smallest
+    {{ tr('label.smallest_outcrops_2') }}
     <input type="range" min="2" max="80" step="1" [value]="o.size[0]" (input)="setOutcropPair('size', 0, $event)">
     <span>{{ tr('label.smallest', { o: o.size[0] }) }}</span>
   </label>
   <label class="row" [title]="tr('label.smallest_value')">
-    Largest
+    {{ tr('label.largest_outcrops_2') }}
     <input type="range" min="2" max="80" step="1" [value]="o.size[1]" (input)="setOutcropPair('size', 1, $event)">
     <span>{{ tr('label.largest_outcrops', { o: o.size[1] }) }}</span>
   </label>
