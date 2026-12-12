@@ -17,6 +17,14 @@
     }
     <span class="slot-name">{{ displayName }}</span>
   </button>
+  @if (!isEmpty) {
+    <button
+      type="button"
+      class="slot-clear"
+      [title]="noneLabel ?? tr('label.picker_none')"
+      (click)="choose(null, $event)"
+    >✕</button>
+  }
 
   @if (isOpen()) {
     <div class="picker" (click)="$event.stopPropagation()">
@@ -30,7 +38,7 @@
       <div class="picker-list">
         <div class="picker-item" (click)="choose(null, $event)">
           <img class="thumb" [src]="missingPreview" alt="" />
-          <span>{{ tr('label.picker_none') }}</span>
+          <span>{{ noneLabel ?? tr('label.picker_none') }}</span>
         </div>
 
         <div class="picker-group">{{ tr('label.picker_group_project') }}</div>

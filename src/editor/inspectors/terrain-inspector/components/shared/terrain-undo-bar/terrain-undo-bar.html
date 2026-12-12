@@ -1,0 +1,5 @@
+<div class="actions">
+  <button type="button" (click)="undo.emit()" [disabled]="!canUndo">{{ tr('button.undo') }}</button>
+  <button type="button" (click)="redo.emit()" [disabled]="!canRedo">{{ tr('button.redo') }}</button>
+  <ng-content></ng-content>
+</div>

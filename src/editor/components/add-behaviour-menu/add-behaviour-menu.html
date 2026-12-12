@@ -1,7 +1,8 @@
 @if (isOpen) {
-  <div class="menu-container" [style.left.px]="menuX" [style.top.px]="menuY">
+  <div #menuContainer class="menu-container" [style.left.px]="clampedX" [style.top.px]="clampedY">
     <div class="menu-search">
       <input
+        #searchInput
         type="text"
         [placeholder]="searchPlaceholder"
         [value]="searchQuery"

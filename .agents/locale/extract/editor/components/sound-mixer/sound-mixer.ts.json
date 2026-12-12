@@ -1,7 +1,7 @@
 {
  "file": "editor/components/sound-mixer/sound-mixer.ts",
  "namespace": "editor.sound_mixer",
- "sha": "f56eca861fbeba0a7aa6a6a8f78f048ca39a19a63c07703d9e16d72ee95ea7a3",
+ "sha": "5995e33e370f27e1231fedd5d7d36a71496755c26d851aaa496f51b677a42f90",
  "strings": [
   {
    "key": "group.designer_title",
@@ -29,6 +29,49 @@
    "source": "`Edit: ${presetName || 'Preset'}`",
    "placeholders": {
     "value1": "presetName || 'Preset'"
+   }
+  },
+  {
+   "key": "status.pattern_saved",
+   "text": "Saved pattern \"{name}\" ({length} sounds).",
+   "source": "`Saved pattern \"${created.name}\" (${created.notes.length} sounds).`",
+   "placeholders": {
+    "name": "created.name",
+    "length": "created.notes.length"
+   }
+  },
+  {
+   "key": "status.wav_saved",
+   "text": "Saved \"{fileName}\" to Project Assets.",
+   "source": "`Saved \"${fileName}\" to Project Assets.`",
+   "placeholders": {
+    "fileName": "fileName"
+   }
+  },
+  {
+   "key": "error.wav_save_failed",
+   "text": "Failed to save WAV to Project Assets.",
+   "source": "'Failed to save WAV to Project Assets.'"
+  },
+  {
+   "key": "status.project_loaded",
+   "text": "Loaded \"{name}\".",
+   "source": "`Loaded \"${file.name}\".`",
+   "placeholders": {
+    "name": "file.name"
+   }
+  },
+  {
+   "key": "error.project_load_invalid",
+   "text": "Invalid mixer project file.",
+   "source": "'Invalid mixer project file.'"
+  },
+  {
+   "key": "label.pattern_name_prompt_2",
+   "text": "Pattern {length}",
+   "source": "`Pattern ${this.state.patterns().length + 1}`",
+   "placeholders": {
+    "length": "this.state.patterns().length + 1"
    }
   }
  ],

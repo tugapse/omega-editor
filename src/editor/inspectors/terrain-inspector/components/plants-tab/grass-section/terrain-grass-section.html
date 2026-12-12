@@ -1,0 +1,63 @@
+<label class="row check">
+  {{ tr('label.grass_checkbox') }}
+  <input type="checkbox" [checked]="!!grass" (change)="toggleGrass()">
+</label>
+@if (grass; as g) {
+  <label class="row">
+    {{ tr('label.trees_density') }}
+    <input type="range" min="0.2" max="6" step="0.1" [value]="g.density" (input)="setGrass('density', $event)">
+    <span>{{ tr('label.grass_density', { density: g.density }) }}</span>
+  </label>
+  <label class="row">
+    {{ tr('label.range') }}
+    <input type="range" min="20" max="120" step="5" [value]="g.radius" (input)="setGrass('radius', $event)">
+    <span>{{ tr('label.range_value', { radius: g.radius }) }}</span>
+  </label>
+  <label class="row">
+    {{ tr('label.patches') }}
+    <input type="range" min="0" max="1" step="0.05" [value]="g.patches" (input)="setGrass('patches', $event)">
+    <span>{{ (g.patches * 100).toFixed(0) }}%</span>
+  </label>
+  <editor-terrain-plant-brush
+    channel="grass"
+    [autoFill]="state.autoFillOn('grass')"
+    [active]="state.tool === 'plants' && state.plantChannel === 'grass'"
+    [activeMode]="state.plantMode"
+    [brushRadius]="state.brush.radius"
+    [brushStrength]="state.brush.strength"
+    [brushHardness]="state.brush.hardness"
+    [canUndo]="state.canUndo"
+    [canRedo]="state.canRedo"
+    [hasPainted]="state.hasPaintedPlants('grass')"
+    (toggleAutoFill)="state.toggleAutoFill('grass')"
+    (selectMode)="state.setPlantBrush('grass', $event)"
+    (brushChange)="onBrushChange($event)"
+    (undo)="state.undo()"
+    (redo)="state.redo()"
+    (clear)="state.clearPlants('grass')"
+  ></editor-terrain-plant-brush>
+  <p class="hint">{{ tr('info.grass_kinds_mixed') }}</p>
+  @for (k of g.kinds; track $index; let i = $index) {
+    <div class="layer" [class.open]="openKind === i">
+      <div class="kind-head" (click)="openKind = openKind === i ? -1 : i">
+        <span class="dot" [style.background]="hex(k.color)"></span>
+        <span class="name">{{ k.name }}</span>
+        <app-icon iconName="fa-trash" (click)="removeGrassKind(i); $event.stopPropagation()"></app-icon>
+      </div>
+      @if (openKind === i) {
+        <label class="row">{{ tr('label.name') }} <input type="text" [value]="k.name" (change)="setKindName(i, $event)"></label>
+        <label class="row">{{ tr('label.colour') }} <input type="color" [value]="hex(k.color)" (change)="setKindColor(i, 'color', $event)"></label>
+        <label class="row">{{ tr('label.tip_colour') }} <input type="color" [value]="hex(k.tipColor)" (change)="setKindColor(i, 'tipColor', $event)"></label>
+        <label class="row">{{ tr('label.tips') }} <input type="range" min="0" max="1" step="0.05" [value]="k.tipAmount" (change)="setKindNumber(i, 'tipAmount', $event)"><span>{{ (k.tipAmount * 100).toFixed(0) }}%</span></label>
+        <label class="row">{{ tr('label.height_2') }} <input type="range" min="0.05" max="1.5" step="0.05" [value]="k.height" (change)="setKindNumber(i, 'height', $event)"><span>{{ tr('label.height', { height: k.height }) }}</span></label>
+        <label class="row">{{ tr('label.width_2') }} <input type="range" min="0.1" max="0.8" step="0.05" [value]="k.width" (change)="setKindNumber(i, 'width', $event)"><span>{{ tr('label.width', { width: k.width }) }}</span></label>
+        <label class="row">{{ tr('label.share') }} <input type="range" min="0.1" max="3" step="0.1" [value]="k.weight" (change)="setKindNumber(i, 'weight', $event)"><span>{{ k.weight }}</span></label>
+      }
+    </div>
+  }
+  <div class="actions">
+    @for (p of grassPresets; track p.name) {
+      <button type="button" (click)="addGrassKind(p)">+ {{ p.name }}</button>
+    }
+  </div>
+}

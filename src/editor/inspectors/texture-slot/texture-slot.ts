@@ -39,6 +39,10 @@ export class TextureSlot {
 
   @Input() label = tr('label.texture');
   @Input() texture: Texture | null | undefined = null;
+  /** Optional direct URI (used when the target stores a URI string instead of a Texture instance). */
+  @Input() textureUri: string | null | undefined = null;
+  @Input() showCameraTextures = true;
+  @Input() noneLabel?: string;
   @Output() textureSelected = new EventEmitter<TextureChoice | null>();
 
   isOpen = signal(false);
@@ -59,21 +63,26 @@ export class TextureSlot {
     this.loadAssetNames();
   }
 
+  private get activeUri(): string | null | undefined {
+    return this.textureUri ?? this.texture?.textureUri;
+  }
+
   get isEmpty(): boolean {
-    const uri = this.texture?.textureUri;
+    const uri = this.activeUri;
     return !uri || textureDisplayName(uri) === 'None';
   }
 
   /** Thumbnail of the current texture (the magenta one when empty). */
   get previewUrl(): string | null {
-    return this.resourceLoader.previewUrl(this.isEmpty ? MISSING_TEXTURE_URI : this.texture?.textureUri);
+    return this.resourceLoader.previewUrl(this.isEmpty ? MISSING_TEXTURE_URI : this.activeUri);
   }
 
   readonly missingPreview = this.resourceLoader.previewUrl(MISSING_TEXTURE_URI);
 
   get displayName(): string {
-    const uri = this.texture?.textureUri;
-    const id = uri?.startsWith('asset://') ? uri.slice(8) : null;
+    const uri = this.activeUri;
+    if (!uri) return this.noneLabel ?? textureDisplayName(uri);
+    const id = uri.startsWith('asset://') ? uri.slice(8) : null;
     return (id && TextureSlot.assetNames().get(id)) || textureDisplayName(uri);
   }
 
@@ -91,7 +100,8 @@ export class TextureSlot {
     this.search.set('');
     this.isOpen.set(true);
     this.loadProjectTextures();
-    this.loadCameraTextures();
+    if (this.showCameraTextures) this.loadCameraTextures();
+    else this.cameraTextures.set([]);
   }
 
   choose(choice: TextureChoice | null, event?: MouseEvent) {

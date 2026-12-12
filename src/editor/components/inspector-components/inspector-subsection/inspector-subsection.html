@@ -1,0 +1,11 @@
+<section class="sub">
+  <button type="button" class="sub-head" (click)="toggle()" [attr.aria-expanded]="!folded">
+    <span class="chev">{{ folded ? '▸' : '▾' }}</span>{{ title }}
+    @if (dirty) {
+      <span class="dot" [title]="dirtyTitle"></span>
+    }
+  </button>
+  @if (!folded) {
+    <ng-content></ng-content>
+  }
+</section>
