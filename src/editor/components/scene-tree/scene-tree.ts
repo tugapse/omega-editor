@@ -32,13 +32,16 @@ import {
 } from '@editor/scene/terrain-factory';
 import { placeNewTerrain } from '@editor/scene/terrain-snap';
 import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
+import { MenuNode } from '@editor/context-menu/context-menu.model';
+import { PopupMenu } from '@editor/components/popup-menu/popup-menu';
+import { SceneTreeMenuService } from './scene-tree-menu.service';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.scene_tree');
 
 @Component({
   selector: 'app-scene-tree',
-  imports: [Icon, TreeNodeComponent, AddBehaviourMenuComponent],
+  imports: [Icon, TreeNodeComponent, AddBehaviourMenuComponent, PopupMenu],
   templateUrl: './scene-tree.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './scene-tree.scss',
@@ -58,6 +61,7 @@ export class SceneTree {
     private terrainDialog: TerrainDialogService,
     private placement: AssetPlacementService,
     private explorer: AssetsExplorerService,
+    private menus: SceneTreeMenuService,
   ) {
     this.editorService.onSceneUpdated.subscribe((scene) => {
       this.targetScene = scene;
@@ -257,6 +261,22 @@ export class SceneTree {
       this.deleteEntityAndChildren(child);
     }
     this.scene.removeEntity(entity);
+  }
+
+  /** The open context menu, if any. */
+  contextMenu: { x: number; y: number; items: MenuNode[] } | null = null;
+
+  /** Right-click on an entity: the options registered for it. */
+  onNodeContextMenu({ node, event }: { node: TreeNode<string>; event: MouseEvent }) {
+    const entity = this.treeNodeMap[node.id];
+    if (!entity || !this.scene) return;
+    const items = this.menus.build({ entity, scene: this.scene });
+    this.contextMenu = items.length ? { x: event.clientX, y: event.clientY, items } : null;
+  }
+
+  /** Only the menu that asked closes (an older one may close after a new one opened). */
+  closeContextMenu(menu: { x: number; y: number; items: MenuNode[] }) {
+    if (this.contextMenu === menu) this.contextMenu = null;
   }
 
   /** Double-click: select it and frame it in the viewport. */

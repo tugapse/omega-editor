@@ -40,6 +40,8 @@ export class TreeNodeComponent<T> {
   /** Double-clicked: the viewport frames it. */
   @Output() nodeFocused = new EventEmitter<TreeNode<T>>();
   @Output() nodeDeleted = new EventEmitter<TreeNode<T>>();
+  /** Right-clicked: the tree opens its context menu there. */
+  @Output() nodeContextMenu = new EventEmitter<{ node: TreeNode<T>; event: MouseEvent }>();
 
   /** Collapsed state by node id; kept here because the tree is rebuilt on every scene change. */
   private static collapsedById = new Map<string, boolean>();
@@ -165,6 +167,13 @@ export class TreeNodeComponent<T> {
     event.stopPropagation();
     this.onNodeClick(node);
     this.nodeFocused.emit(node);
+  }
+
+  onContextMenu(node: TreeNode<T>, event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.onNodeClick(node);
+    this.nodeContextMenu.emit({ node, event });
   }
 
   onMouseUp(node: TreeNode<T>, event: any) {

@@ -21,7 +21,7 @@ import { EditorResourceLoader } from "./editor-resource-loader.service";
 import { API_URL } from "src/app/api/api-url.token";
 import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
-import { vec3 } from "gl-matrix";
+import { quat, vec3 } from "gl-matrix";
 import { entityRadius, focusPointDistance, focusPosition } from "../scene/camera-focus";
 import { GameAspectId, gameViewCamera, makeMainCamera, readGameAspect, storeGameAspect, ViewMode } from "../scene/game-view";
 import { EditorView, FRAME_DIRECTION, frameTarget, makeView, MAX_FRAME_RADIUS, sceneBounds } from "../scene/editor-view";
@@ -314,6 +314,16 @@ export class EditorService {
       if (t < 1) this.focusFrame = requestAnimationFrame(step);
     };
     this.focusFrame = requestAnimationFrame(step);
+  }
+
+  /** Puts an entity (a scene camera) where the editor's camera is, looking the same way (Unity's Align With View). */
+  public alignWithView(entity: SceneEntity): void {
+    const camera = this._camera;
+    if (!camera) return;
+    const p = camera.transform.worldPosition;
+    entity.transform.setWorldPosition(p[0], p[1], p[2]);
+    entity.transform.worldRotationQuat = quat.clone(camera.transform.worldRotationQuat);
+    entity.transform.updateMatrices();
   }
 
   /** Where the editor's camera is and looks (to save with the scene). */

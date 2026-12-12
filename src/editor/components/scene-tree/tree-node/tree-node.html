@@ -12,6 +12,7 @@
   (drop)="onDrop($event)"
   (click)="onMouseUp(node, $event)"
   (dblclick)="onDoubleClick(node, $event)"
+  (contextmenu)="onContextMenu(node, $event)"
 >
   <div class="tree-node-content">
     <span class="tree-node-toggle" [class.empty]="!hasChildren" (click)="hasChildren && toggleCollapsed($event)"
@@ -44,6 +45,7 @@
         (nodeDropped)="onChildDropped($event)"
         (assetDropped)="onChildAssetDropped($event)"
         (nodeDeleted)="onChildDeleted($event)"
+        (nodeContextMenu)="nodeContextMenu.emit($event)"
       />
     }
   </div>

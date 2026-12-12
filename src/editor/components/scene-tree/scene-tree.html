@@ -36,9 +36,15 @@
       (nodeDropped)="handleNodeDropped($event)"
       (assetDropped)="handleAssetDropped($event)"
       (nodeDeleted)="onNodeDeleted($event)"
+      (nodeContextMenu)="onNodeContextMenu($event)"
     />
   } @empty {
     <div>{{ tr('status.scene_empty') }}</div>
   }
 </div>
 <div class="tree"></div>
+
+<!-- Tracked by object: each new menu is a new component, placed again. -->
+@for (menu of contextMenu ? [contextMenu] : []; track menu) {
+  <editor-popup-menu [x]="menu.x" [y]="menu.y" [items]="menu.items" (closed)="closeContextMenu(menu)" />
+}
