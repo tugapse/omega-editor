@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.12.0 (2026-12-12)
+
+### Added
+
+- Sound Mixer: DAW-style pattern editing, pattern presets (including a set of essential presets) and melodic demo songs, with more game demo songs.
+- Terrain layers take custom Albedo and Normal textures.
+
+### Changed
+
+- `omega-game-engine` 6.10.1.
+- `TerrainInspector` is split into layered shared and internal components; the split Terrain Inspector and Sound Mixer components are localized (English and European Portuguese).
+- The add menu focuses its search field when opened, and its popup is portaled so it is no longer clipped.
+
+### Fixed
+
+- Sound Mixer: changing the BPM while playing scales the tempo correctly.
+- Sound Mixer: no more Web Audio node leaks, envelope clicks or scheduler lag at start.
+
 ## 0.11.0 (2026-12-11)
 
 ### Added
