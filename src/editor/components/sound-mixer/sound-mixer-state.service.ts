@@ -10,6 +10,9 @@ import {
   SynthPreset,
 } from '@editor/models/synth.types';
 import { randomId } from 'src/app/random-id';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.sound_mixer.sound_mixer_state');
 
 const MAX_HISTORY = 50;
 const MIN_DURATION = 0.05;
@@ -60,7 +63,7 @@ export function createDefaultPresets(): SynthPreset[] {
 export function createDefaultTracks(count = 5): MixerTrack[] {
   return Array.from({ length: count }, (_, i) => ({
     id: `track-${i + 1}`,
-    name: `Track ${i + 1}`,
+    name: tr('track.default_name', { value1: i + 1 }),
     muted: false,
     solo: false,
     volume: 1,
@@ -407,7 +410,7 @@ export class SoundMixerStateService {
   }
 
   duplicatePreset(preset: SynthPreset): SynthPreset {
-    const copy: SynthPreset = { ...preset, id: randomId(), name: `${preset.name} Copy` };
+    const copy: SynthPreset = { ...preset, id: randomId(), name: tr('preset.copy', { name: preset.name }) };
     this.presets.update((list) => [...list, copy]);
     return copy;
   }
@@ -436,7 +439,7 @@ export class SoundMixerStateService {
 
     const pattern: SoundPatternPreset = {
       id: randomId(),
-      name: name.trim() || `Pattern ${this.patterns().length + 1}`,
+      name: name.trim() || tr('pattern.default_name', { length: this.patterns().length + 1 }),
       colorClass: selected[0].colorClass,
       duration: Math.max(MIN_DURATION, Math.round((maxEnd - minTime) * 1000) / 1000),
       notes,
@@ -471,7 +474,7 @@ export class SoundMixerStateService {
     const copy: SoundPatternPreset = {
       ...pattern,
       id: randomId(),
-      name: `${pattern.name} Copy`,
+      name: tr('pattern.copy', { name: pattern.name }),
       notes: pattern.notes.map((n) => ({ ...n, note: { ...n.note } })),
     };
     this.patterns.update((list) => [...list, copy]);
@@ -489,7 +492,7 @@ export class SoundMixerStateService {
     const nextIdx = this.tracks().length + 1;
     this.tracks.update((list) => [
       ...list,
-      { id: randomId(), name: name || `Track ${nextIdx}`, muted: false, solo: false, volume: 1 },
+      { id: randomId(), name: name || tr('track.default_name_add', { nextIdx: nextIdx }), muted: false, solo: false, volume: 1 },
     ]);
   }
 
@@ -498,7 +501,7 @@ export class SoundMixerStateService {
     if (minCount <= current) return;
     const extra: MixerTrack[] = [];
     for (let i = current + 1; i <= minCount; i++) {
-      extra.push({ id: randomId(), name: `Track ${i}`, muted: false, solo: false, volume: 1 });
+      extra.push({ id: randomId(), name: tr('track.default_name_ensure', { i: i }), muted: false, solo: false, volume: 1 });
     }
     this.tracks.update((list) => [...list, ...extra]);
   }

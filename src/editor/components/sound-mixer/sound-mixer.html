@@ -48,7 +48,7 @@
 
     @if (isNamingPattern()) {
       <div class="pattern-prompt-bar">
-        <label for="pattern-name-input">Pattern name ({{ state.selectedCount() }} sounds):</label>
+        <label for="pattern-name-input">{{ tr('label.pattern_name_prompt', { selectedCount: state.selectedCount() }) }}</label>
         <input
           id="pattern-name-input"
           type="text"
@@ -58,8 +58,8 @@
           (keydown.escape)="isNamingPattern.set(false)"
           autofocus
         />
-        <button type="button" class="primary" (click)="confirmSavePattern()">Save Pattern</button>
-        <button type="button" (click)="isNamingPattern.set(false)">Cancel</button>
+        <button type="button" class="primary" (click)="confirmSavePattern()">{{ tr('button.save_pattern_2') }}</button>
+        <button type="button" (click)="isNamingPattern.set(false)">{{ tr('button.cancel') }}</button>
       </div>
     }
 

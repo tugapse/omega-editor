@@ -25,7 +25,7 @@ const tr = scoped('editor.sound_mixer.sound_designer');
       <div class="designer-modal-content" (click)="$event.stopPropagation()">
         <div class="designer-header">
           <h3 class="designer-title">{{ title }}</h3>
-          <button type="button" (click)="close.emit()" class="btn-close" aria-label="Close">
+          <button type="button" (click)="close.emit()" class="btn-close" [attr.aria-label]="tr('button.close')">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>

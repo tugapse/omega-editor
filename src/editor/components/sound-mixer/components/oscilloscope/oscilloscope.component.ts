@@ -1,5 +1,8 @@
 import { Component, ChangeDetectionStrategy, ViewChild, ElementRef, OnDestroy, AfterViewInit, inject } from '@angular/core';
 import { AudioService } from '@editor/services/audio.service';
+import { scoped } from '../../../../../i18n/i18n';
+
+const tr = scoped('editor.sound_mixer.oscilloscope');
 
 @Component({
   selector: 'app-oscilloscope',
@@ -8,13 +11,15 @@ import { AudioService } from '@editor/services/audio.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="oscilloscope-container">
-      <span class="oscilloscope-label">SCOPE</span>
+      <span class="oscilloscope-label">{{ tr('label.oscilloscope_label') }}</span>
       <canvas #oscilloscopeCanvas class="oscilloscope-canvas"></canvas>
     </div>
   `,
   styleUrl: './oscilloscope.component.scss',
 })
 export class OscilloscopeComponent implements AfterViewInit, OnDestroy {
+  protected readonly tr = tr;
+
   @ViewChild('oscilloscopeCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
 
   private audioService = inject(AudioService);

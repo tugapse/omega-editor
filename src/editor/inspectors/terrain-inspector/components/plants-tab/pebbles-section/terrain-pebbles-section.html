@@ -9,12 +9,12 @@
     <span>{{ tr('label.stones_density_value', { density: p.density }) }}</span>
   </label>
   <label class="row" [title]="tr('label.smallest_stones')">
-    Smallest
+    {{ tr('label.smallest_stones_2') }}
     <input type="range" min="2" max="100" step="1" [value]="p.size[0] * 100" (input)="setPebbleSize(0, $event)">
     <span>{{ tr('label.smallest_pebbles', { value1: (p.size[0] * 100).toFixed(0) }) }}</span>
   </label>
   <label class="row" [title]="tr('label.largest_stones_description')">
-    Largest
+    {{ tr('label.largest_stones_description_2') }}
     <input type="range" min="2" max="100" step="1" [value]="p.size[1] * 100" (input)="setPebbleSize(1, $event)">
     <span>{{ tr('label.largest_pebbles', { value1: (p.size[1] * 100).toFixed(0) }) }}</span>
   </label>

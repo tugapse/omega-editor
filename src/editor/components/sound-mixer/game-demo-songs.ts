@@ -1,5 +1,8 @@
 import { SynthNote, SynthPreset } from '@editor/models/synth.types';
 import { PRESET_COLORS } from './sound-mixer-state.service';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.sound_mixer.game_demo_songs');
 
 const NOTE_OFFSETS: Record<string, number> = {
   C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5,
@@ -133,7 +136,7 @@ function buildKingdomQuest(
     { beat: 14.5, len: 0.5, pitch: 'D5' }, { beat: 15.0, len: 1.0, pitch: 'B4' },
   ];
   pushMelodic(lead, 0, pluck, {
-    name: '8-Bit Lead',
+    name: tr('label.eight_bit_lead'),
     waveform: 'square',
     cutoff: 4200,
     delayMix: 0.15,
@@ -152,7 +155,7 @@ function buildKingdomQuest(
     { beat: 15.0, len: 1.0, pitch: 'G4' },
   ];
   pushMelodic(harmony, 1, pad, {
-    name: 'Chip Harmony',
+    name: tr('label.chip_harmony'),
     waveform: 'triangle',
     cutoff: 2600,
     reverbMix: 0.2,
@@ -177,7 +180,7 @@ function buildKingdomQuest(
     }
   }
   pushMelodic(arpHits, 2, pluck, {
-    name: 'Coin Arp',
+    name: tr('label.coin_arp'),
     waveform: 'sawtooth',
     cutoff: 2200,
     delayMix: 0.2,
@@ -198,7 +201,7 @@ function buildKingdomQuest(
     3,
     bass,
     {
-      name: 'Bounce Bass',
+      name: tr('label.bounce_bass'),
       waveform: 'triangle',
       cutoff: 900,
       distortionMix: 0.1,
@@ -298,7 +301,7 @@ function buildDarkCastleBoss(
     { beat: 31.0, len: 0.5, pitch: 'E5' }, { beat: 31.5, len: 0.5, pitch: 'C#5' },
   ];
   pushMelodic(lead, 0, pluck, {
-    name: 'Boss Lead',
+    name: tr('label.boss_lead'),
     waveform: 'sawtooth',
     cutoff: 5200,
     distortionMix: 0.25,
@@ -328,7 +331,7 @@ function buildDarkCastleBoss(
     { beat: 28, len: 3.8, pitch: 'A3' },
   ];
   pushMelodic(organ, 1, pad, {
-    name: 'Castle Organ',
+    name: tr('label.castle_organ'),
     waveform: 'sawtooth',
     cutoff: 1600,
     reverbMix: 0.55,
@@ -364,7 +367,7 @@ function buildDarkCastleBoss(
     }
   }
   pushMelodic(arpHits, 2, pluck, {
-    name: 'Harpsichord Arp',
+    name: tr('label.harpsichord_arp'),
     waveform: 'square',
     cutoff: 3000,
     delayMix: 0.18,
@@ -389,7 +392,7 @@ function buildDarkCastleBoss(
     }
   }
   pushMelodic(bassHits, 3, bass, {
-    name: 'Gallop Bass',
+    name: tr('label.gallop_bass'),
     waveform: 'sawtooth',
     cutoff: 1100,
     distortionMix: 0.4,

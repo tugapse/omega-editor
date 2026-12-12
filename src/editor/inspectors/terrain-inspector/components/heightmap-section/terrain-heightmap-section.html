@@ -1,6 +1,6 @@
 <div class="actions">
   <label class="file">
-    {{ state.heightmap ? 'Another image…' : tr('label.choose_heightmap') }}
+    {{ state.heightmap ? tr('label.another_image') : tr('label.choose_heightmap') }}
     <input type="file" accept=".png,.jpg,.jpeg,.webp,.r16,.raw" (change)="loadHeightmap($event)">
   </label>
 </div>
@@ -15,8 +15,8 @@
   <label class="row check">{{ tr('label.smooth_steps') }} <input type="checkbox" [checked]="state.hmOptions.smooth" (change)="toggleHmSmooth()"></label>
   <p class="hint">{{ tr('info.chunk_details', { chunksX: plan.chunksX, chunksZ: plan.chunksZ, plan: plan.settings.size.toFixed(1), value1: (plan.settings.size * plan.chunksX).toFixed(0), value2: (plan.settings.size * plan.chunksZ).toFixed(0), resolution: plan.settings.resolution }) }}</p>
   <div class="actions">
-    <button type="button" (click)="createFromHeightmap()" title="New chunks sized to the image">{{ tr('button.create_terrain') }}</button>
-    <button type="button" (click)="applyHeightmap()" title="Stretches the image over the current chunks, within the terrain's height range">{{ tr('button.apply_to_current_chunks') }}</button>
+    <button type="button" (click)="createFromHeightmap()" [title]="tr('button.create_terrain_new_chunks')">{{ tr('button.create_terrain') }}</button>
+    <button type="button" (click)="applyHeightmap()" [title]="tr('button.apply_to_current_chunks_stretch')">{{ tr('button.apply_to_current_chunks') }}</button>
   </div>
 }
 <div class="actions">
