@@ -1,15 +1,13 @@
 import { Component, DOCUMENT, Inject, ChangeDetectionStrategy } from '@angular/core';
-import {
-  DropdownComponent,
-  DropdownItem,
-} from 'src/app/components/dropdown/dropdown';
+import { DropdownItem } from 'src/app/components/dropdown/dropdown';
+import { IconDropdown } from 'src/app/components/icon-dropdown/icon-dropdown';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.theme_selector');
 
 @Component({
   selector: 'editor-theme-selector',
-  imports: [DropdownComponent],
+  imports: [IconDropdown],
   templateUrl: './theme-selector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './theme-selector.scss',
