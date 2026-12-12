@@ -145,6 +145,13 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     this.playback.seekTo(time, (t) => this.timeline?.ensurePlayheadVisible(t));
   }
 
+  onBpmChange(newBpm: number): void {
+    const ratio = this.state.setBpm(newBpm);
+    if (ratio !== 1) {
+      this.playback.rescaleForBpm(ratio, (t) => this.timeline?.ensurePlayheadVisible(t));
+    }
+  }
+
   // ---- Presets & Sound Designer ----
 
   getDefaultPreset(): SynthPreset {

@@ -86,4 +86,17 @@ describe('SoundMixerStateService', () => {
     expect(state.isTrackAudible(0)).toBeFalse();
     expect(state.isTrackAudible(1)).toBeTrue();
   });
+
+  it('rescales note start times and durations proportionally when BPM changes', () => {
+    state.bpm.set(120);
+    const kick = state.presets()[0];
+    const n = state.addNoteFromPreset({ ...kick, duration: 0.5 }, 1.0, 0);
+
+    const ratio = state.setBpm(240);
+    expect(ratio).toBeCloseTo(0.5, 4);
+    expect(state.bpm()).toBe(240);
+    const updated = state.sequence().find((x) => x.id === n.id)!;
+    expect(updated.startTime).toBeCloseTo(0.5, 4);
+    expect(updated.duration).toBeCloseTo(0.25, 4);
+  });
 });
