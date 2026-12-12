@@ -35,6 +35,7 @@ import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
 import { MenuNode } from '@editor/context-menu/context-menu.model';
 import { PopupMenu } from '@editor/components/popup-menu/popup-menu';
 import { SceneTreeMenuService } from './scene-tree-menu.service';
+import { removeEntityTree } from '@editor/scene/entity-tree';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.scene_tree');
@@ -244,7 +245,7 @@ export class SceneTree {
     if (!this.scene) return;
     const entity = this.treeNodeMap[node.id];
     if (entity) {
-      this.deleteEntityAndChildren(entity);
+      removeEntityTree(this.scene, entity);
       this.editorService.onSceneUpdated.emit(this.scene);
       if (this.selectedUuid === node.id) {
         this.selectedUuid = '';
@@ -253,15 +254,6 @@ export class SceneTree {
     }
   }
 
-  private deleteEntityAndChildren(entity: SceneEntity) {
-    const children = this.scene.objects.filter(
-      (e) => e.transform.parent?.parentEntity === entity,
-    );
-    for (const child of children) {
-      this.deleteEntityAndChildren(child);
-    }
-    this.scene.removeEntity(entity);
-  }
 
   /** The open context menu, if any. */
   contextMenu: { x: number; y: number; items: MenuNode[] } | null = null;

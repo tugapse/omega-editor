@@ -1105,6 +1105,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.scene_tree.error.asset_add_failed": "Could not add {name}: {error_message}",
   "editor.scene_tree.title.scene": "Scene",
   "editor.scene_tree.menu.label.copy": "Copy",
+  "editor.scene_tree.menu.label.cut": "Cut",
   "editor.scene_tree.menu.label.paste_as_child": "Paste as child",
   "editor.scene_tree.menu.label.camera": "Camera",
   "editor.scene_tree.menu.label.align_with_view": "Align with view",

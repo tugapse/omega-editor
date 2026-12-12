@@ -42,6 +42,13 @@ export class SceneTreeMenuService {
       run: ({ entity }) => this.clipboard.copy(entity),
     });
     r.register({
+      id: 'cut',
+      path: tr('label.cut'),
+      icon: 'fa-scissors',
+      order: 15,
+      run: ({ entity }) => this.clipboard.cut(entity),
+    });
+    r.register({
       id: 'paste-as-child',
       path: tr('label.paste_as_child'),
       icon: 'fa-paste',
