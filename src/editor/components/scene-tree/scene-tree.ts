@@ -1,5 +1,5 @@
 
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, HostListener } from '@angular/core';
 
 import { Icon } from '../../../app/components/icon/icon';
 import { SceneTreeService } from '../../services/scene-tree.service';
@@ -46,6 +46,8 @@ const tr = scoped('editor.scene_tree');
   templateUrl: './scene-tree.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './scene-tree.scss',
+  // Focusable, so its shortcuts work after a click in it.
+  host: { tabindex: '0' },
 })
 export class SceneTree {
   protected readonly tr = tr;
@@ -254,6 +256,20 @@ export class SceneTree {
     }
   }
 
+
+  /** Ctrl+C / Ctrl+X on the selected entity; Ctrl+V pastes into it (or at the top without one). */
+  @HostListener('keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    if ((event.target as HTMLElement | null)?.closest('input, textarea, [contenteditable="true"]')) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'c' && key !== 'x' && key !== 'v') return;
+    event.preventDefault();
+    const selected = this.treeNodeMap[this.selectedUuid] ?? null;
+    if (key === 'c') this.menus.copy(selected);
+    else if (key === 'x') this.menus.cut(selected);
+    else void this.menus.paste(selected);
+  }
 
   /** The open context menu, if any. */
   contextMenu: { x: number; y: number; items: MenuNode[] } | null = null;

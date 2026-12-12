@@ -22,6 +22,7 @@ import { SceneIcons } from "./behaviours/scene-editor/scene-icons";
 import { TerrainOverlay } from "./behaviours/scene-editor/terrain-overlay";
 import { GizmosBoxBehaviour } from "./behaviours/scene-editor/gizmos-behaviour";
 import { EditorGridBehaviour } from "./behaviours/scene-editor/grid-behaviour";
+import { ToastService } from "./services/toast.service";
 import { TerrainEditBehaviour } from "./behaviours/scene-editor/terrain-edit.behaviour";
 import { ColliderGizmo } from "./behaviours/scene-editor/collider-gizmo";
 import { EngineQualityService } from "./services/engine-quality.service";
@@ -112,7 +113,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   isPaused = false;
   canvasVisible = true;
   fpsCounter: number = 0;
-  toastMessage: string | null = null;
+  protected readonly toast = inject(ToastService);
   /** Shown instead of the viewport when the scene cannot be opened. */
   loadError: string | null = null;
   private placement = inject(AssetPlacementService);
@@ -138,7 +139,6 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   /** Rapier, loaded the first time a scene with physics plays. */
   private static rapier: Promise<RapierBackend> | null = null;
 
-  private toastTimeout: any;
   private settings!: EditorSettings;
   private destroy$ = new Subject<void>();
   private projectService = inject(ProjectService);
@@ -336,7 +336,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       this.showToast(tr('error.prefab_no_entities'));
       return;
     }
-    this.toastMessage = tr('status.saving_prefab');
+    this.toast.show(tr('status.saving_prefab'), 0);
     this.cdr.detectChanges();
     this.assetService.updateRawAssetContent(project.id, editing.id, { text: JSON.stringify(data) }).subscribe({
       next: () => {
@@ -791,7 +791,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       return;
     }
 
-    this.toastMessage = tr('status.saving_scene');
+    this.toast.show(tr('status.saving_scene'), 0);
     this.cdr.detectChanges();
 
     // Prefab instances keep what they change from their prefab, so a newer prefab does not undo it.
@@ -850,17 +850,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   private showToast(message: string): void {
-    this.toastMessage = message;
-    this.cdr.detectChanges();
-
-    if (this.toastTimeout) {
-      clearTimeout(this.toastTimeout);
-    }
-
-    this.toastTimeout = setTimeout(() => {
-      this.toastMessage = null;
-      this.cdr.detectChanges();
-    }, 3000);
+    this.toast.show(message);
   }
 
   /** In the Scene view, a selected camera also draws its preview this frame. */
