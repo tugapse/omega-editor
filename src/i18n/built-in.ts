@@ -1323,6 +1323,8 @@ export const BUILT_IN: Record<string, string> = {
   "editor.viewport_toolbar.title.gizmo_rotate": "Rotate (2)",
   "editor.viewport_toolbar.title.gizmo_scale": "Scale (3)",
   "editor.viewport_toolbar.title.transform_space": "Toggle transform space (4)",
+  "editor.viewport_toolbar.title.view_2d": "2D view: the editor camera looks flat at the XY plane (scene cameras are not changed)",
+  "editor.viewport_toolbar.title.view_3d": "Back to the 3D view",
   "editor.viewport_toolbar.title.aspect_shape": "The game screen's shape",
   "editor.viewport_toolbar.label.aspect_shape": "Game screen shape",
   "editor.viewport_toolbar.title.stats_toggle": "Hide the stats",

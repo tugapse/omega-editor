@@ -1,15 +1,19 @@
 import { mat4, vec3, vec4 } from 'gl-matrix';
-import { Camera, CanvasViewport, Mouse } from 'omega-game-engine';
+import { Camera, CameraType, CanvasViewport, Mouse } from 'omega-game-engine';
 
 export class Raycast {
+  /**
+   * The direction of the ray under a screen point. Perspective: from the
+   * camera through the point. Orthographic: the view direction (every ray is
+   * parallel; see screenPointToRayOrigin for where each starts).
+   */
   public static screenPointToRay(
     camera: Camera,
     game: { webgl: WebGL2RenderingContext },
     position: { x: number; y: number } = Mouse.mousePosition,
   ): vec3 {
-    const canvas = game.webgl.canvas;
-    const x = (position.x / CanvasViewport.rendererWidth) * 2 - 1;
-    const y = 1 - (position.y / CanvasViewport.rendererHeight) * 2;
+    if (camera.cameraType === CameraType.ORTHOGRAPHIC) return Raycast.viewDirection(camera);
+    const { x, y } = Raycast.toNdc(position);
 
     const clipCoords = vec4.fromValues(x, y, -1.0, 1.0);
 
@@ -29,6 +33,35 @@ export class Raycast {
     vec3.normalize(ray, ray);
 
     return ray;
+  }
+
+  /** Where the ray under a screen point starts: the camera, or the near plane point for orthographic cameras. */
+  public static screenPointToRayOrigin(
+    camera: Camera,
+    position: { x: number; y: number } = Mouse.mousePosition,
+  ): vec3 {
+    if (camera.cameraType !== CameraType.ORTHOGRAPHIC) return vec3.clone(camera.transform.worldPosition);
+    const { x, y } = Raycast.toNdc(position);
+    const inverse = mat4.create();
+    mat4.multiply(inverse, camera.projectionMatrix, camera.viewMatrix);
+    mat4.invert(inverse, inverse);
+    const p = vec4.transformMat4(vec4.create(), vec4.fromValues(x, y, -1, 1), inverse);
+    return vec3.fromValues(p[0] / p[3], p[1] / p[3], p[2] / p[3]);
+  }
+
+  /** The direction the camera looks (its view's -Z, in world space). */
+  public static viewDirection(camera: Camera): vec3 {
+    const invView = mat4.create();
+    mat4.invert(invView, camera.viewMatrix);
+    const d = vec4.transformMat4(vec4.create(), vec4.fromValues(0, 0, -1, 0), invView);
+    return vec3.normalize(vec3.create(), vec3.fromValues(d[0], d[1], d[2]));
+  }
+
+  private static toNdc(position: { x: number; y: number }): { x: number; y: number } {
+    return {
+      x: (position.x / CanvasViewport.rendererWidth) * 2 - 1,
+      y: 1 - (position.y / CanvasViewport.rendererHeight) * 2,
+    };
   }
 
   public static intersectRayWithPlane(

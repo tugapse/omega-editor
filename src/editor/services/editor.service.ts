@@ -25,6 +25,8 @@ import { vec3 } from "gl-matrix";
 import { entityRadius, focusPointDistance, focusPosition } from "../scene/camera-focus";
 import { GameAspectId, gameViewCamera, makeMainCamera, readGameAspect, storeGameAspect, ViewMode } from "../scene/game-view";
 import { EditorView, FRAME_DIRECTION, frameTarget, makeView, MAX_FRAME_RADIUS, sceneBounds } from "../scene/editor-view";
+import { Viewport2DController } from "../scene/viewport-2d-controller";
+import { EditorCameraBehaviour } from "../behaviours/scene-editor/editor-camera-behaviour";
 import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('editor.services.editor');
@@ -96,6 +98,7 @@ export class EditorService {
 
   private currentScene!: Scene;
   private _camera!: Camera;
+  private readonly editorSettings = inject(EditorSettingsService);
   constructor() {
     // Register the engine's core classes up front. Loading a saved scene
     // needs them, and they were otherwise only registered when a project's
@@ -104,9 +107,10 @@ export class EditorService {
     // Lets the engine load project files stored as asset://<id> (with the JWT).
     this.resourceLoader.register();
     this.initializeEditorCamera();
-    inject(EditorSettingsService).onSettingsChanged.subscribe((settings) => {
+    this.editorSettings.onSettingsChanged.subscribe((settings) => {
       this.applyViewportCamera(settings.viewportCamera);
       this.applyPreviewQuality(settings.preview);
+      this.setViewport2D(!!settings.viewport.is2D, false);
     });
     this.onRenderingContextCreated.subscribe(
       this.onGlContextCreated.bind(this),
@@ -163,9 +167,31 @@ export class EditorService {
     this._camera.transform.translate(2, 3, 10);
     this._camera.transform.rotate(0, 180, 0);
     this._camera.initialize();
-    this._camera.addBehaviour(new CameraFlyBehaviour());
+    this._camera.addBehaviour(new EditorCameraBehaviour());
     Camera.setMainCamera(this._camera);
     this._camera.updateInEditor = true;
+  }
+
+  private readonly view2D = new Viewport2DController(
+    () => this._camera,
+    (position, forward) => this.placeCamera(position, forward, false),
+  );
+  /** The Scene view's 2D mode: the editor camera is orthographic and faces the XY plane. */
+  public readonly viewport2D = signal(false);
+
+  /**
+   * Switches the editor camera (never a scene's) between the 3D and the 2D
+   * view, remembering the choice in the editor settings unless `persist` is false.
+   */
+  public setViewport2D(on: boolean, persist = true): void {
+    if (this.viewport2D() === on) return;
+    cancelAnimationFrame(this.focusFrame);
+    if (on) this.view2D.enter();
+    else this.view2D.exit();
+    this.viewport2D.set(on);
+    if (!persist) return;
+    this.editorSettings.settings.viewport.is2D = on;
+    this.editorSettings.saveSettings();
   }
 
   /** Scene: the editor camera and its tools. Game: what the scene's camera sees. */
@@ -250,7 +276,12 @@ export class EditorService {
     const camera = this._camera;
     if (!camera || !entity) return;
     const target = vec3.clone(entity.transform.worldPosition);
-    this.slideCamera(focusPosition(target, camera.transform.forward, entityRadius(this.scene, entity), camera.fieldOfView));
+    const radius = entityRadius(this.scene, entity);
+    if (this.view2D.active) {
+      this.slideCamera(this.view2D.framePoint(target, radius));
+      return;
+    }
+    this.slideCamera(focusPosition(target, camera.transform.forward, radius, camera.fieldOfView));
   }
 
   /**
@@ -261,6 +292,10 @@ export class EditorService {
   public focusPoint(point: vec3): void {
     const camera = this._camera;
     if (!camera) return;
+    if (this.view2D.active) {
+      this.slideCamera(this.view2D.framePoint(point));
+      return;
+    }
     const distance = focusPointDistance(vec3.distance(camera.transform.worldPosition, point));
     const forward = vec3.normalize(vec3.create(), camera.transform.forward);
     this.slideCamera(vec3.scaleAndAdd(vec3.create(), point, forward, -distance));
@@ -284,7 +319,11 @@ export class EditorService {
   /** Where the editor's camera is and looks (to save with the scene). */
   public currentView(): EditorView | null {
     const camera = this._camera;
-    return camera ? makeView(camera.transform.worldPosition, camera.transform.forward) : null;
+    if (!camera) return null;
+    // In 2D the scene keeps its 3D view: the one the camera goes back to.
+    const pose = this.view2D.returnPose;
+    if (pose) return makeView(pose.position, pose.forward);
+    return makeView(camera.transform.worldPosition, camera.transform.forward);
   }
 
   /** Puts the editor's camera at a saved view. */
@@ -308,7 +347,8 @@ export class EditorService {
     return true;
   }
 
-  private placeCamera(position: vec3, forward: vec3): void {
+  private placeCamera(position: vec3, forward: vec3, adapt2D = true): void {
+    if (adapt2D) ({ position, forward } = this.view2D.adaptView(position, forward));
     const camera = this._camera;
     cancelAnimationFrame(this.focusFrame);
     camera.transform.setWorldPosition(position[0], position[1], position[2]);

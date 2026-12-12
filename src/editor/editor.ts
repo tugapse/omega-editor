@@ -193,6 +193,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       if (previousView === "code" && view === "canvas") untracked(() => void this.reloadAfterCode());
       previousView = view;
     });
+    // The 2D view faces the XY plane: the grid lies there instead of on the ground.
+    effect(() => {
+      const plane = this.editorService.viewport2D() ? "xy" : "xz";
+      if (this.editorGridBehaviour) this.editorGridBehaviour.plane = plane;
+    });
   }
 
   ngOnInit(): void {
@@ -694,6 +699,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
 
   createEditorBehaviours(): void {
     this.editorGridBehaviour = new EditorGridBehaviour(this.gl);
+    this.editorGridBehaviour.plane = this.editorService.viewport2D() ? "xy" : "xz";
     this.gizmosBehaviour = new GizmosBoxBehaviour(this.gl, this.editorService);
     this.editorPickerBehaviour = new EditorEntityPicker(
       this.gl,

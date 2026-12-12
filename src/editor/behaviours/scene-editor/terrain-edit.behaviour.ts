@@ -176,7 +176,7 @@ export class TerrainEditBehaviour {
     this.mouseClaimed = true;
     const camera = Camera.mainCamera;
     const dir = Raycast.screenPointToRay(camera, { webgl: this.gl });
-    const origin = vec3.clone(camera.transform.worldPosition);
+    const origin = Raycast.screenPointToRayOrigin(camera);
     // The cave tool aims at the ground a hole would have (to pick a cave there).
     const p = s.terrain.raycast(origin, dir, 5000, s.tool === 'cave');
     const down = !!Mouse.mouseButtonDown[0] && !Keybord.keyDown['alt'];
