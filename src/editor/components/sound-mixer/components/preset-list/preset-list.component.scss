@@ -62,6 +62,33 @@
   gap: 6px;
 }
 
+.category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.cat-chip {
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: var(--editor-panel-text-input-border);
+  background: var(--editor-icon-button-background);
+  color: var(--editor-panel-color);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--editor-icon-button-hover-background);
+  }
+
+  &.active {
+    background: var(--editor-icon-button-selected-background);
+    color: var(--editor-icon-button-selected-color);
+  }
+}
+
 .preset-list-hint {
   font-size: 11px;
   color: var(--editor-panel-color);

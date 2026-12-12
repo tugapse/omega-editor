@@ -1,6 +1,9 @@
+export type PresetCategory = 'drums' | 'bass' | 'synth' | 'fx';
+
 export interface SynthPreset {
   id: string;
   name: string;
+  category?: PresetCategory;
   waveform: OscillatorType | 'noise';
   frequency: number;
   cutoff: number;

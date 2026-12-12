@@ -24,6 +24,7 @@ export class MixerToolbarComponent {
   @Output() play = new EventEmitter<void>();
   @Output() pause = new EventEmitter<void>();
   @Output() stop = new EventEmitter<void>();
+  @Output() bpmChange = new EventEmitter<number>();
   @Output() copy = new EventEmitter<void>();
   @Output() paste = new EventEmitter<void>();
   @Output() duplicate = new EventEmitter<void>();
@@ -43,9 +44,21 @@ export class MixerToolbarComponent {
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
   }
 
-  onBpmChange(e: Event): void {
+  onBpmInput(e: Event): void {
     const val = Number((e.target as HTMLInputElement).value);
-    if (Number.isFinite(val)) this.state.bpm.set(Math.max(40, Math.min(240, Math.round(val))));
+    if (Number.isFinite(val) && val >= 40 && val <= 240) {
+      this.bpmChange.emit(val);
+    }
+  }
+
+  onBpmChange(e: Event): void {
+    const input = e.target as HTMLInputElement;
+    const val = Number(input.value);
+    if (Number.isFinite(val)) {
+      const clamped = Math.max(40, Math.min(240, Math.round(val)));
+      input.value = String(clamped);
+      this.bpmChange.emit(clamped);
+    }
   }
 
   onSnapChange(e: Event): void {

@@ -239,6 +239,18 @@ export class SoundMixerPlaybackService {
     }
   }
 
+  /** Re-anchors active playback cleanly after BPM rescales note timings by `ratio`. */
+  rescaleForBpm(ratio: number, onFrameUpdate: (time: number) => void): void {
+    if (ratio === 1) return;
+    const scaledPos = this.playbackTime() * ratio;
+    if (this.isPlaying() && !this.isPaused()) {
+      this.seekTo(scaledPos, onFrameUpdate);
+    } else {
+      this.playbackTime.set(Math.max(0, scaledPos));
+      onFrameUpdate(this.playbackTime());
+    }
+  }
+
   private cleanupActivePlayback() {
     if (this.schedulerTimerId !== null) {
       clearInterval(this.schedulerTimerId);

@@ -42,7 +42,7 @@
     <div class="toolbar-group">
       <label class="inline-field" for="mixer-bpm">
         <span>BPM</span>
-        <input id="mixer-bpm" type="number" min="40" max="240" [value]="state.bpm()" (change)="onBpmChange($event)" />
+        <input id="mixer-bpm" type="number" min="40" max="240" [value]="state.bpm()" (input)="onBpmInput($event)" (change)="onBpmChange($event)" />
       </label>
       <label class="inline-field" for="mixer-snap">
         <span>Snap</span>
@@ -83,6 +83,10 @@
         <select #demoSelect aria-label="Demo song">
           <option value="chiptune_quest">8-Bit Kingdom Quest (Arcade)</option>
           <option value="boss_castle">Dark Castle Boss (Dungeon)</option>
+          <option value="cyber_chase">Neon Cyber Chase (Action)</option>
+          <option value="crystal_cavern">Crystal Cavern (RPG)</option>
+          <option value="green_hill_sprint">Emerald Hill Sprint (Sonic Style)</option>
+          <option value="crystal_prelude">Crystal Prelude &amp; Hero (FF Style)</option>
           <option value="techno">{{ tr('preset.techno_matrix_groove') }}</option>
           <option value="synthwave">{{ tr('preset.cyberpunk_octave_arp') }}</option>
           <option value="ambient">{{ tr('preset.reflective_ambient_chill') }}</option>

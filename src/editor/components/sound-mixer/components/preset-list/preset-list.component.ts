@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy, input, output, signal } from '@angular/core';
-import { SoundPatternPreset, SynthPreset } from '@editor/models/synth.types';
+import { Component, ChangeDetectionStrategy, computed, input, output, signal } from '@angular/core';
+import { PresetCategory, SoundPatternPreset, SynthPreset } from '@editor/models/synth.types';
 import { scoped } from '../../../../../i18n/i18n';
 
 const tr = scoped('editor.sound_mixer.preset_list');
@@ -38,8 +38,19 @@ const tr = scoped('editor.sound_mixer.preset_list');
           <button type="button" (click)="add.emit()" class="btn-add">{{ tr('button.add') }}</button>
         </div>
 
+        <div class="category-filters">
+          @for (cat of categories; track cat.id) {
+            <button
+              type="button"
+              class="cat-chip"
+              [class.active]="selectedCategory() === cat.id"
+              (click)="selectedCategory.set(cat.id)"
+            >{{ cat.label }}</button>
+          }
+        </div>
+
         <div class="preset-items">
-          @for (preset of presets(); track preset.id) {
+          @for (preset of filteredPresets(); track preset.id) {
             <div
               draggable="true"
               (dragstart)="dragStart.emit({ event: $event, preset: preset })"
@@ -125,10 +136,24 @@ export class PresetListComponent {
   protected readonly tr = tr;
 
   readonly activeTab = signal<'presets' | 'patterns'>('presets');
+  readonly selectedCategory = signal<'all' | PresetCategory>('all');
+  readonly categories: { id: 'all' | PresetCategory; label: string }[] = [
+    { id: 'all', label: 'All' },
+    { id: 'drums', label: 'Drums' },
+    { id: 'bass', label: 'Bass' },
+    { id: 'synth', label: 'Synth' },
+    { id: 'fx', label: 'FX' },
+  ];
 
   presets = input.required<SynthPreset[]>();
   patterns = input<SoundPatternPreset[]>([]);
   selectedCount = input<number>(0);
+
+  readonly filteredPresets = computed(() => {
+    const cat = this.selectedCategory();
+    const list = this.presets();
+    return cat === 'all' ? list : list.filter((p) => p.category === cat);
+  });
 
   add = output<void>();
   edit = output<SynthPreset>();
