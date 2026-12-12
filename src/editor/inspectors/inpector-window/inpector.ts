@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, OnDestroy, OnInit } from '@angular/core';
 import { MovableDirective } from '@editor/directives/moveable.directive';
 import { EditorService } from '@editor/services/editor.service';
 import { EditorSettingsService } from '@editor/services/editor.settings';
+import { WindowService } from '@editor/services/window.service';
 import { SceneEntity } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
 import { InspectorHeader } from '../../components/inspector-components/inspector-header/inspector-header';
@@ -15,6 +16,8 @@ const tr = scoped('editor.inspectors.inpector_window.inpector');
 const FLOAT_WIDTH = 340;
 const FLOAT_MARGIN = 16;
 const FLOAT_TOP = 56;
+/** The floating Inspector's place in the WindowService stacking order. */
+export const INSPECTOR_LAYER = 'floating-inspector';
 
 @Component({
   selector: 'editor-inpector',
@@ -24,7 +27,7 @@ const FLOAT_TOP = 56;
   imports: [CommonModule, InspectorHeader, Icon, EntityInspector, MovableDirective],
   host: { '[class.floating-host]': 'floating' },
 })
-export class EditorInpector {
+export class EditorInpector implements OnInit, OnDestroy {
   protected readonly tr = tr;
 
   @Input() targetEntity!: SceneEntity;
@@ -37,7 +40,25 @@ export class EditorInpector {
   constructor(
     private editorService: EditorService,
     private editorSettings: EditorSettingsService,
+    private windowService: WindowService,
   ) {}
+
+  ngOnInit() {
+    // Undocking puts the Inspector in front of the open windows.
+    if (this.floating) this.bringToFront();
+  }
+
+  get zIndex(): number | undefined {
+    return this.windowService.layerZIndex(INSPECTOR_LAYER);
+  }
+
+  bringToFront() {
+    this.windowService.raiseLayer(INSPECTOR_LAYER);
+  }
+
+  ngOnDestroy() {
+    if (this.floating) this.windowService.removeLayer(INSPECTOR_LAYER);
+  }
 
   toggleFloating() {
     const workspace = this.editorSettings.settings.workspace;

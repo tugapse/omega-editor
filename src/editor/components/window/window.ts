@@ -25,6 +25,8 @@ export class AssetExplorerWindow {
   @Input() childInputs?: Record<string, unknown>;
   @Input() isActive = false;
   @Input() isMaximized = false;
+  /** Stacking order from WindowService; set on the positioned box so it takes effect. */
+  @Input() zIndex?: number;
 
   constructor(private windowService: WindowService) {}
 
