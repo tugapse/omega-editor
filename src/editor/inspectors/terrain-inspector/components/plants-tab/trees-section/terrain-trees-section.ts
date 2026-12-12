@@ -4,11 +4,12 @@ import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
 import { tr } from '../../../terrain-inspector.utils';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
+import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
 /** Trees (TerrainVegetationBehaviour) configuration section inside the Plants tab. */
 @Component({
   selector: 'editor-terrain-trees-section',
-  imports: [TerrainPlantBrush],
+  imports: [RangeFillDirective, TerrainPlantBrush],
   templateUrl: './terrain-trees-section.html',
   styleUrl: './terrain-trees-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

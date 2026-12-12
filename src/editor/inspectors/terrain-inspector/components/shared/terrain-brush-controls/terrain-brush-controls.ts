@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { BrushSettings } from 'omega-game-engine';
 import { tr } from '../../../terrain-inspector.utils';
+import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
 export interface BrushChangeEvent {
   key: keyof BrushSettings;
@@ -10,6 +11,7 @@ export interface BrushChangeEvent {
 /** Shared brush sliders (size, strength, hardness) used by Sculpt, Paint, and Plant brushes. */
 @Component({
   selector: 'editor-terrain-brush-controls',
+  imports: [RangeFillDirective],
   templateUrl: './terrain-brush-controls.html',
   styleUrl: './terrain-brush-controls.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
