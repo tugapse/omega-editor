@@ -1,4 +1,4 @@
-import { placeAfter, uniqueEntityName } from './entity-tree';
+import { placeAfter, topLevel, uniqueEntityName } from './entity-tree';
 
 describe('uniqueEntityName', () => {
   it('keeps a free name', () => {
@@ -30,5 +30,14 @@ describe('placeAfter', () => {
     const objects = [a, b];
     placeAfter(objects, c, a);
     expect(objects).toEqual([a, b]);
+  });
+});
+
+describe('topLevel', () => {
+  it('drops the entities that are under another one of the list', () => {
+    const parent = { transform: { parent: null } } as never as import('omega-game-engine').SceneEntity;
+    const child = { transform: { parent: parent.transform } } as never as import('omega-game-engine').SceneEntity;
+    const other = { transform: { parent: null } } as never as import('omega-game-engine').SceneEntity;
+    expect(topLevel([child, parent, other, parent])).toEqual([parent, other]);
   });
 });

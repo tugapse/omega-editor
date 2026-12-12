@@ -17,6 +17,12 @@
       color: #07acff;
     }
   }
+  .dirty-dot {
+    margin-left: 4px;
+    color: #f59e0b;
+    font-size: 10px;
+    vertical-align: middle;
+  }
   .tree-header .left {
     display: flex;
     column-gap: 8px;
@@ -36,6 +42,42 @@
     background-color: black;
   }
   .dropdown .item {
+  }
+
+  .tree-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 12px 4px;
+    padding: 2px 6px;
+    border: 1px solid var(--editor-panel-text-input-border);
+    border-radius: 3px;
+    background: var(--editor-panel-text-input-background);
+    color: #9ca3af;
+
+    input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--editor-panel-text-input-color);
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .clear {
+      cursor: pointer;
+
+      &:hover {
+        color: #e5e7eb;
+      }
+    }
+  }
+
+  .tree-empty {
+    padding: 4px 8px;
+    color: #9ca3af;
   }
 
   .tree-body{

@@ -508,6 +508,7 @@ export class TerrainEditBehaviour {
     this.stroking = false;
     terrain?.endStroke();
     this.editorService.terrainHistoryChanged.emit();
+    this.editorService.sceneEdited.emit();
   }
 
   destroy(): void {

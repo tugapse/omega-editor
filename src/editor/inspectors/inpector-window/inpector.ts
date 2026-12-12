@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, ChangeDetectionStrategy, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, OnDestroy, OnInit, ElementRef, inject } from '@angular/core';
+import { SceneDirtyService } from '@editor/services/scene-dirty.service';
 import { MovableDirective } from '@editor/directives/moveable.directive';
 import { EditorService } from '@editor/services/editor.service';
 import { EditorSettingsService } from '@editor/services/editor.settings';
@@ -43,6 +44,9 @@ export class EditorInpector implements OnInit, OnDestroy {
     private windowService: WindowService,
   ) {}
 
+  /** Fields edited in the Inspector are unsaved changes to the scene. */
+  private readonly stopWatching = inject(SceneDirtyService).watchInspector(inject(ElementRef).nativeElement);
+
   ngOnInit() {
     // Undocking puts the Inspector in front of the open windows.
     if (this.floating) this.bringToFront();
@@ -57,6 +61,7 @@ export class EditorInpector implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.stopWatching();
     if (this.floating) this.windowService.removeLayer(INSPECTOR_LAYER);
   }
 

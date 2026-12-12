@@ -764,6 +764,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       this.lastMousePosition.y = Mouse.mousePosition.y;
     } else if (!Mouse.mouseButtonDown[0]) {
       if (this.isDragging && this.activeHandle?.startsWith(GizmoMode.Translate)) this.stitchDroppedTerrain();
+      if (this.isDragging) this.editorService.sceneEdited.emit();
       this.activeHandle = null;
       this.isDragging = false;
     }

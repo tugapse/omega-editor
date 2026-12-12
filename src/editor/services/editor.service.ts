@@ -46,6 +46,8 @@ export class EditorService {
   public onScenePause = new EventEmitter<Scene>();
   public onSceneStop = new EventEmitter<Scene>();
   public onSceneUpdated = new EventEmitter<Scene>();
+  /** The scene was edited in place (a gizmo drag, a terrain stroke): it has unsaved changes. */
+  public sceneEdited = new EventEmitter<void>();
   public onEditorSaveStateRequest = new EventEmitter();
   public editorRunningState = new EventEmitter<boolean>();
 

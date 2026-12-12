@@ -76,6 +76,9 @@ import { AssetsExplorerService } from "./components/asset-explorer/assets-explor
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
 import { OMEGA_ASSET_DRAG_TYPE } from "./scene/texture-refs";
 import { PrefabLinkService } from "./components/asset-explorer/prefab-link.service";
+import { EditorVisibilityService } from "@editor/services/editor-visibility.service";
+import { SceneHistoryService } from "@editor/services/scene-history.service";
+import { SceneDirtyService } from "@editor/services/scene-dirty.service";
 import { createDefaultScene } from "./scene/default-scene";
 import { ConfirmationService } from "src/app/services/confirmation.service";
 import { EditorSettings } from "./interfaces/editor-settings";
@@ -119,6 +122,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   private placement = inject(AssetPlacementService);
   private explorer = inject(AssetsExplorerService);
   private prefabLinks = inject(PrefabLinkService);
+  private visibility = inject(EditorVisibilityService);
+  private sceneHistory = inject(SceneHistoryService);
+  private sceneDirty = inject(SceneDirtyService);
   private confirmation = inject(ConfirmationService);
   /** Set while a prefab is open on its own (prefab mode) instead of a scene. */
   editingPrefab: { id: string; name: string; data: PrefabData } | null = null;
@@ -250,6 +256,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
             SceneManager.loadScene(this.gl, sceneData)
               .then(async (scene) => {
                 this.editorService.loadScene(scene);
+                // Fresh from the server: nothing to save, nothing to undo.
+                this.sceneHistory.clear();
+                this.sceneDirty.markClean();
                 this.editorService.requestCanvasResize();
                 // Back where you were: the newer of the view saved with the scene and this browser's.
                 this.restoreView(sceneId, newerView(readStoredView(sceneId), sceneData["editorView"]));
@@ -307,6 +316,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     const name = this.explorer.findFile(prefabId)?.name ?? `${data.name}.prefab`;
     this.editingPrefab = { id: prefabId, name, data };
     this.editorService.loadScene(scene);
+    this.sceneHistory.clear();
+    this.sceneDirty.markClean();
     this.editorService.requestCanvasResize();
     this.restoreView(prefabId, readStoredView(prefabId));
     this.cdr.markForCheck();
@@ -341,6 +352,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.assetService.updateRawAssetContent(project.id, editing.id, { text: JSON.stringify(data) }).subscribe({
       next: () => {
         editing.data = data;
+        this.sceneDirty.markClean();
         this.showToast(tr('status.prefab_saved'));
         this.saveThumbnail(project.id, editing.id);
       },
@@ -508,7 +520,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     const root =
       this.scene.objects.find((e) => e.uuid === saved.root) ??
       this.scene.objects.find((e) => !e.transient && !e.transform.parent?.parentEntity);
-    return root ? prefabFromEntity(root, { name: saved.name, source: saved.source }) : null;
+    return root ? this.visibility.withSavedVisibility(() => prefabFromEntity(root, { name: saved.name, source: saved.source })) : null;
   }
 
   onGlContextCreated(gl: WebGL2RenderingContext): void {
@@ -679,7 +691,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
 
   onEditorSaveInStorage(): void {
     const data = {
-      scene: this.scene.toJsonObject(),
+      scene: this.visibility.withSavedVisibility(() => this.scene.toJsonObject()),
     };
     const jsonString = JSON.stringify(data);
     sessionStorage.setItem("omg_scene", jsonString);
@@ -715,7 +727,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.sceneIcons = new SceneIcons(this.gl);
     this.cameraPreview?.destroy();
     this.cameraPreview = new CameraPreview(this.gl);
-    this.editorPickerBehaviour.iconAt = (x, y) => this.sceneIcons?.entityAt(x, y) ?? null;
+    this.editorPickerBehaviour.skip = (e) => this.visibility.isLockedEntity(e);
+    this.editorPickerBehaviour.iconAt = (x, y) => {
+      const entity = this.sceneIcons?.entityAt(x, y) ?? null;
+      return entity && entity.show && !this.visibility.isLockedEntity(entity) ? entity : null;
+    };
 
     if (this.settings) {
       this.updateEditorSettings(this.settings);
@@ -796,7 +812,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
 
     // Prefab instances keep what they change from their prefab, so a newer prefab does not undo it.
     await this.prefabLinks.storeOverrides(this.scene);
-    const sceneData = this.scene.toJsonObject();
+    // Hidden in the editor is not hidden in the scene.
+    const sceneData = this.visibility.withSavedVisibility(() => this.scene.toJsonObject());
     // Where the editor's camera is: the scene reopens there (the engine ignores it).
     const view = this.editorService.currentView();
     if (view) {
@@ -809,6 +826,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       .subscribe({
         next: (response) => {
           console.log("Scene saved successfully", response);
+          this.sceneDirty.markClean();
           this.showToast(tr('status.scene_saved'));
           this.saveThumbnail(project.id, project.scene);
         },
