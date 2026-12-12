@@ -35,7 +35,6 @@ import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
 import { MenuNode } from '@editor/context-menu/context-menu.model';
 import { PopupMenu } from '@editor/components/popup-menu/popup-menu';
 import { SceneTreeMenuService } from './scene-tree-menu.service';
-import { removeEntityTree } from '@editor/scene/entity-tree';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.scene_tree');
@@ -244,24 +243,24 @@ export class SceneTree {
   }
 
   onNodeDeleted(node: TreeNode<string>) {
-    if (!this.scene) return;
     const entity = this.treeNodeMap[node.id];
-    if (entity) {
-      removeEntityTree(this.scene, entity);
-      this.editorService.onSceneUpdated.emit(this.scene);
-      if (this.selectedUuid === node.id) {
-        this.selectedUuid = '';
-        this.sceneTreeService.onEntitySelected.emit(undefined as any);
-      }
-    }
+    if (entity) this.menus.remove(entity);
   }
 
 
-  /** Ctrl+C / Ctrl+X on the selected entity; Ctrl+V pastes into it (or at the top without one). */
+  /**
+   * Ctrl+C / Ctrl+X / Ctrl+D on the selected entity; Ctrl+V pastes into it
+   * (or at the top without one); Delete deletes it.
+   */
   @HostListener('keydown', ['$event'])
   onKeyDown(event: KeyboardEvent) {
-    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
     if ((event.target as HTMLElement | null)?.closest('input, textarea, [contenteditable="true"]')) return;
+    if (event.key === 'Delete' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+      event.preventDefault();
+      this.menus.remove(this.treeNodeMap[this.selectedUuid] ?? null);
+      return;
+    }
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
     const key = event.key.toLowerCase();
     if (key !== 'c' && key !== 'x' && key !== 'v' && key !== 'd') return;
     event.preventDefault();

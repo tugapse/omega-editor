@@ -4,6 +4,8 @@ import { ContextMenuRegistry, MenuNode } from '@editor/context-menu/context-menu
 import { EditorService } from '@editor/services/editor.service';
 import { EntityClipboardService } from '@editor/services/entity-clipboard.service';
 import { ToastService } from '@editor/services/toast.service';
+import { SceneTreeService } from '@editor/services/scene-tree.service';
+import { removeEntityTree } from '@editor/scene/entity-tree';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.scene_tree.menu');
@@ -25,8 +27,12 @@ export class SceneTreeMenuService {
   private readonly editorService = inject(EditorService);
   private readonly clipboard = inject(EntityClipboardService);
   private readonly toast = inject(ToastService);
+  private readonly sceneTree = inject(SceneTreeService);
+  /** The entity the editor has selected, to drop the selection when it is deleted. */
+  private selected: SceneEntity | null = null;
 
   constructor() {
+    this.sceneTree.onEntitySelected.subscribe((entity) => (this.selected = entity ?? null));
     this.registerBuiltIns();
   }
 
@@ -76,6 +82,20 @@ export class SceneTreeMenuService {
     }
   }
 
+  /** Deletes the entity and everything under it; drops the selection if it was in there. */
+  remove(entity: SceneEntity | null | undefined): void {
+    const scene = this.editorService.scene;
+    if (!entity) return this.toast.show(tr('status.select_to_delete'));
+    if (!scene || entity === scene) return;
+    const selected = this.selected;
+    removeEntityTree(scene, entity);
+    this.editorService.onSceneUpdated.emit(scene);
+    if (selected && !scene.objects.includes(selected) && selected !== (scene as unknown as SceneEntity)) {
+      this.sceneTree.onEntitySelected.emit(undefined as unknown as SceneEntity);
+    }
+    this.toast.show(tr('status.deleted', { name: entity.name }));
+  }
+
   private registerBuiltIns(): void {
     const r = this.registry;
     r.register({
@@ -110,6 +130,15 @@ export class SceneTreeMenuService {
       shortcut: 'Ctrl+D',
       order: 30,
       run: ({ entity }) => this.duplicate(entity),
+    });
+    r.register({
+      id: 'delete',
+      path: tr('label.delete'),
+      icon: 'fa-trash',
+      shortcut: 'Delete',
+      order: 40,
+      separatorBefore: true,
+      run: ({ entity }) => this.remove(entity),
     });
     r.setGroupIcon(tr('label.camera'), 'fa-camera');
     r.register({
