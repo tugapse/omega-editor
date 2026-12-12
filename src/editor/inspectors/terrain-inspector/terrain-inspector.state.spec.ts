@@ -1,4 +1,6 @@
 import { EventEmitter } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { EditorResourceLoader } from '@editor/services/editor-resource-loader.service';
 import { EditorService } from '@editor/services/editor.service';
 import { TerrainBehaviour } from 'omega-game-engine';
 import { BehaviorSubject } from 'rxjs';
@@ -20,6 +22,11 @@ function makeMockTerrain(): TerrainBehaviour {
   } as unknown as TerrainBehaviour;
 }
 
+/** The service injects optional dependencies in field initializers, so it must be built in an injection context. */
+function createState(editorService: EditorService): TerrainInspectorStateService {
+  return TestBed.runInInjectionContext(() => new TerrainInspectorStateService(editorService));
+}
+
 describe('TerrainInspectorStateService', () => {
   let editorService: {
     terrainTool: BehaviorSubject<unknown>;
@@ -31,6 +38,8 @@ describe('TerrainInspectorStateService', () => {
   let terrain: TerrainBehaviour;
 
   beforeEach(() => {
+    // The real loader needs HttpClient and the API; these tests never load textures.
+    TestBed.configureTestingModule({ providers: [{ provide: EditorResourceLoader, useValue: null }] });
     editorService = {
       terrainTool: new BehaviorSubject<unknown>(null),
       terrainHistoryChanged: new EventEmitter<void>(),
@@ -38,7 +47,7 @@ describe('TerrainInspectorStateService', () => {
       scene: {},
     };
     terrain = makeMockTerrain();
-    state = new TerrainInspectorStateService(editorService as unknown as EditorService);
+    state = createState(editorService as unknown as EditorService);
     state.init(terrain, () => {});
   });
 
@@ -67,7 +76,7 @@ describe('TerrainInspectorStateService', () => {
     state.setFolded('generator', false);
     state.destroy();
 
-    const restored = new TerrainInspectorStateService(editorService as unknown as EditorService);
+    const restored = createState(editorService as unknown as EditorService);
     restored.init(terrain, () => {});
     expect(restored.tab).toBe('layers');
     expect(restored.brush.radius).toBe(42);
