@@ -1,0 +1,212 @@
+// Shared look of inspector controls, so every inspector (built-in property
+// inspectors, Terrain, Physics, ...) uses the same sliders, switches, inputs
+// and row spacing. Each mixin styles native elements inside the including
+// component, so templates can keep plain <input> elements.
+
+// Same padding and gap as the built-in `.line-item` rows.
+$row-padding: 4px;
+$row-gap: 8px;
+// Width of the label column in rows that hold a slider.
+$label-width: 38%;
+
+/** Slider with the accent track fill, as in NumberRangeInspector. */
+@mixin range-input {
+  flex: 1;
+  min-width: 60px;
+  width: 100%;
+  margin: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+
+  &:focus {
+    outline: none;
+  }
+
+  &::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(
+      to right,
+      var(--editor-icon-button-hover-color) 0%,
+      var(--editor-icon-button-hover-color) var(--slider-pos, 0%),
+      var(--editor-panel-text-input-background) var(--slider-pos, 0%),
+      var(--editor-panel-text-input-background) 100%
+    );
+  }
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 14px;
+    width: 14px;
+    margin-top: -4px;
+    border: none;
+    background: var(--editor-icon-button-hover-color);
+    cursor: pointer;
+    transition:
+      background-color 0.1s ease,
+      transform 0.1s ease;
+  }
+
+  &:hover::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+
+  &::-moz-range-track {
+    width: 100%;
+    height: 6px;
+    background: var(--editor-panel-text-input-background);
+  }
+
+  &::-moz-range-progress {
+    height: 6px;
+    background: var(--editor-icon-button-hover-color);
+  }
+
+  &::-moz-range-thumb {
+    height: 14px;
+    width: 14px;
+    border: none;
+    border-radius: 0;
+    background: var(--editor-icon-button-hover-color);
+    cursor: pointer;
+  }
+
+  &:hover::-moz-range-thumb {
+    transform: scale(1.15);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+/** Native checkbox drawn as the editor's switch (app-toggle). */
+@mixin switch-checkbox {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 12px;
+  margin: 0;
+  border: none;
+  border-radius: 9999px;
+  background-color: #555c65;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: #ffffff;
+    box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease-in-out;
+  }
+
+  &:checked {
+    background-color: #44b0ef;
+
+    &::before {
+      transform: translateX(12px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--editor-icon-button-hover-color);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+/** Text, number and select boxes, as in TextInputInspector. */
+@mixin field {
+  font: inherit;
+  background: transparent;
+  color: var(--editor-panel-text-input-color);
+  border: var(--editor-panel-text-input-border);
+  border-radius: 0;
+  padding: 4px;
+  box-sizing: border-box;
+  text-align: right;
+
+  &:focus {
+    outline: none;
+    box-shadow: var(--editor-focus-shadow);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+/** Select boxes need a solid background so the open list stays readable. */
+@mixin select-field {
+  @include field;
+  background: var(--editor-panel-text-input-background);
+  text-align: left;
+}
+
+/** Small action button, matching the inspectors' prefab buttons. */
+@mixin button {
+  font: inherit;
+  color: var(--editor-panel-color);
+  cursor: pointer;
+  background: var(--editor-panel-text-input-background);
+  border: var(--editor-panel-text-input-border);
+  border-radius: 0;
+  padding: 4px 8px;
+
+  &:hover {
+    background: var(--editor-icon-button-hover-background);
+    color: var(--editor-icon-button-hover-color);
+  }
+
+  &.on,
+  &.primary {
+    background: var(--editor-icon-button-selected-background);
+    color: var(--editor-icon-button-selected-color);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+/**
+ * A label row: label on the left, control on the right, like `.line-item`.
+ * Rows holding a slider line their sliders up in one column.
+ */
+@mixin row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $row-gap;
+  padding: $row-padding;
+  min-height: 25px;
+
+  &:has(> input[type='range']) {
+    display: grid;
+    grid-template-columns: minmax(70px, $label-width) minmax(0, 1fr) minmax(34px, auto);
+  }
+
+  > span {
+    min-width: 34px;
+    text-align: right;
+    opacity: 0.8;
+    white-space: nowrap;
+  }
+}

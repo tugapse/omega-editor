@@ -1,2 +1,7 @@
-<span [title]="tr('title.language_selector')">{{ tr('label.language_selector') }} </span>
-<app-dropdown [items]="items" [selectedItem]="selectedItem" (itemSelected)="onItemSelected($event)"></app-dropdown>
+<app-icon-dropdown
+  iconName="fa-language"
+  [label]="tr('label.language_selector')"
+  [items]="items"
+  [selectedItem]="selectedItem"
+  (itemSelected)="onItemSelected($event)"
+></app-icon-dropdown>

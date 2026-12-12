@@ -1,0 +1,302 @@
+import { inject, Injectable } from '@angular/core';
+import { Subject } from 'rxjs';
+import { Camera, isPrefabInstance, prefabInstanceRoot, Scene, SceneEntity } from 'omega-game-engine';
+import { ContextMenuRegistry, MenuNode } from '@editor/context-menu/context-menu.model';
+import { EditorService } from '@editor/services/editor.service';
+import { EntityClipboardService } from '@editor/services/entity-clipboard.service';
+import { EntityOpsService } from '@editor/services/entity-ops.service';
+import { SceneHistoryService } from '@editor/services/scene-history.service';
+import { ToastService } from '@editor/services/toast.service';
+import { PrefabLinkService } from '@editor/components/asset-explorer/prefab-link.service';
+import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
+import { assetIdFromUri } from '@editor/scene/texture-refs';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.scene_tree.menu');
+
+/** What the Scene Tree's context menu opened on. */
+export interface SceneTreeMenuContext {
+  /** The entity right-clicked. */
+  entity: SceneEntity;
+  /** What the options act on: the selection when the entity is in it, else the entity alone. */
+  entities: SceneEntity[];
+  scene: Scene;
+}
+
+/** Things only the tree itself can do (it owns the inline rename and the "+" menu). */
+export type SceneTreeRequest =
+  | { kind: 'rename'; entity: SceneEntity }
+  | { kind: 'create-child'; parent: SceneEntity; x: number; y: number };
+
+/**
+ * The Scene Tree's actions (context menu and shortcuts), with their toasts.
+ * Anything can add options to the menu for the entities it cares about:
+ * `registry.register({ id, path: 'Terrain/Rebuild', visible: ({ entity }) => ..., run })`.
+ */
+@Injectable({ providedIn: 'root' })
+export class SceneTreeMenuService {
+  readonly registry = new ContextMenuRegistry<SceneTreeMenuContext>();
+  /** Asks the tree to start a rename or open the "+" menu for a parent. */
+  readonly requests = new Subject<SceneTreeRequest>();
+
+  private readonly editorService = inject(EditorService);
+  private readonly clipboard = inject(EntityClipboardService);
+  private readonly ops = inject(EntityOpsService);
+  private readonly history = inject(SceneHistoryService);
+  private readonly toast = inject(ToastService);
+  private readonly links = inject(PrefabLinkService);
+  private readonly explorer = inject(AssetsExplorerService);
+
+  constructor() {
+    this.registerBuiltIns();
+  }
+
+  build(context: SceneTreeMenuContext): MenuNode[] {
+    return this.registry.build(context);
+  }
+
+  // ---- Actions (menu and shortcuts) ----
+
+  async copy(entities: SceneEntity[]): Promise<void> {
+    if (!entities.length) return this.toast.show(tr('status.select_to_copy'));
+    this.clipboard.set(await this.ops.take(entities), false);
+    this.toast.show(this.many(entities, 'status.copied', 'status.copied_many'));
+  }
+
+  async cut(entities: SceneEntity[]): Promise<void> {
+    if (!entities.length) return this.toast.show(tr('status.select_to_cut'));
+    const label = this.many(entities, 'label.history_cut', 'label.history_cut_many');
+    this.clipboard.set(await this.ops.take(entities), true);
+    await this.ops.remove(entities, label);
+    this.toast.show(this.many(entities, 'status.cut', 'status.cut_many'));
+  }
+
+  /** Pastes under `parent`, or at the top of the scene without one. */
+  async paste(parent: SceneEntity | null | undefined): Promise<void> {
+    if (!this.clipboard.hasEntity()) return this.toast.show(tr('status.nothing_to_paste'));
+    try {
+      const { snapshots, keepIds } = this.clipboard.take();
+      const roots = await this.ops.insert(snapshots, parent ?? null, keepIds, tr('label.history_paste'));
+      if (!roots.length) return;
+      const name = roots.length === 1 ? roots[0].name : String(roots.length);
+      this.toast.show(
+        parent
+          ? tr(roots.length === 1 ? 'status.pasted_into' : 'status.pasted_into_many', { name, count: roots.length, parent: parent.name })
+          : tr(roots.length === 1 ? 'status.pasted' : 'status.pasted_many', { name, count: roots.length }),
+      );
+    } catch (err) {
+      console.error('[scene tree] Paste failed.', err);
+      this.toast.show(tr('error.paste_failed'));
+    }
+  }
+
+  async duplicate(entities: SceneEntity[]): Promise<void> {
+    if (!entities.length) return this.toast.show(tr('status.select_to_duplicate'));
+    try {
+      const roots = await this.ops.duplicate(entities, this.many(entities, 'label.history_duplicate', 'label.history_duplicate_many'));
+      if (roots.length === 1) this.toast.show(tr('status.duplicated', { name: entities[0].name, copy: roots[0].name }));
+      else if (roots.length) this.toast.show(tr('status.duplicated_many', { count: roots.length }));
+    } catch (err) {
+      console.error('[scene tree] Duplicate failed.', err);
+      this.toast.show(tr('error.duplicate_failed'));
+    }
+  }
+
+  /** Deletes the entities and everything under them. */
+  async remove(entities: SceneEntity[]): Promise<void> {
+    if (!entities.length) return this.toast.show(tr('status.select_to_delete'));
+    const label = this.many(entities, 'label.history_delete', 'label.history_delete_many');
+    const count = await this.ops.remove(entities, label);
+    if (count) this.toast.show(this.many(entities, 'status.deleted', 'status.deleted_many') + ' ' + tr('status.undo_hint'));
+  }
+
+  rename(entity: SceneEntity, name: string): void {
+    const trimmed = name.trim();
+    if (!trimmed || trimmed === entity.name) return;
+    this.ops.rename(entity, trimmed, tr('label.history_rename', { name: entity.name }));
+  }
+
+  /** Moves the entities inside `target` or next to it (drag and drop in the tree). */
+  move(entities: SceneEntity[], target: SceneEntity, position: 'above' | 'below' | 'inside'): void {
+    this.ops.move(entities, target, position, this.many(entities, 'label.history_move', 'label.history_move_many'));
+  }
+
+  moveToRoot(entities: SceneEntity[]): void {
+    const moved = this.ops.move(entities, null, 'inside', this.many(entities, 'label.history_move', 'label.history_move_many'));
+    if (moved) this.toast.show(this.many(entities, 'status.moved_to_root', 'status.moved_to_root_many'));
+  }
+
+  async createEmptyChild(parent: SceneEntity): Promise<void> {
+    const scene = this.editorService.scene;
+    if (!scene) return;
+    const entity = SceneEntity.instanciate(tr('label.empty_child_name'));
+    scene.addEntity(entity);
+    entity.transform.setParent(parent.transform);
+    await this.ops.added(entity, tr('label.history_create', { name: entity.name }));
+  }
+
+  async undo(): Promise<void> {
+    try {
+      const entry = await this.history.undo();
+      this.toast.show(entry ? tr('status.undone', { label: entry.label }) : tr('status.nothing_to_undo'));
+    } catch (err) {
+      console.error('[scene tree] Undo failed.', err);
+      this.toast.show(tr('error.undo_failed'));
+    }
+  }
+
+  async redo(): Promise<void> {
+    try {
+      const entry = await this.history.redo();
+      this.toast.show(entry ? tr('status.redone', { label: entry.label }) : tr('status.nothing_to_redo'));
+    } catch (err) {
+      console.error('[scene tree] Redo failed.', err);
+      this.toast.show(tr('error.undo_failed'));
+    }
+  }
+
+  // ---- Prefab instances ----
+
+  private openPrefab(root: SceneEntity): void {
+    const id = assetIdFromUri(root.prefabUri);
+    const file = id ? this.explorer.findFile(id) : null;
+    if (!file) return this.toast.show(tr('error.prefab_not_found'));
+    void this.explorer.openScene(file);
+  }
+
+  private async prefabAction(action: () => Promise<unknown>, done: string): Promise<void> {
+    try {
+      await action();
+      this.toast.show(done);
+    } catch (err) {
+      console.error('[scene tree] Prefab action failed.', err);
+      this.toast.show(tr('error.prefab_failed'));
+    }
+  }
+
+  /** "Copied "Tree"" for one, "Copied 3 entities" for more. */
+  private many(entities: SceneEntity[], one: string, more: string): string {
+    return entities.length === 1 ? tr(one, { name: entities[0].name }) : tr(more, { count: entities.length });
+  }
+
+  private registerBuiltIns(): void {
+    const r = this.registry;
+    const single = ({ entities }: SceneTreeMenuContext) => entities.length === 1;
+    r.register({
+      id: 'rename',
+      path: tr('label.rename'),
+      icon: 'fa-pen',
+      shortcut: 'F2',
+      order: 5,
+      visible: single,
+      run: ({ entity }) => this.requests.next({ kind: 'rename', entity }),
+    });
+    r.register({ id: 'copy', path: tr('label.copy'), icon: 'fa-copy', shortcut: 'Ctrl+C', order: 10, separatorBefore: true, run: ({ entities }) => this.copy(entities) });
+    r.register({ id: 'cut', path: tr('label.cut'), icon: 'fa-scissors', shortcut: 'Ctrl+X', order: 15, run: ({ entities }) => this.cut(entities) });
+    r.register({
+      id: 'paste-as-child',
+      path: tr('label.paste_as_child'),
+      icon: 'fa-paste',
+      shortcut: 'Ctrl+V',
+      order: 20,
+      enabled: () => this.clipboard.hasEntity(),
+      run: ({ entity }) => this.paste(entity),
+    });
+    r.register({ id: 'duplicate', path: tr('label.duplicate'), icon: 'fa-clone', shortcut: 'Ctrl+D', order: 30, run: ({ entities }) => this.duplicate(entities) });
+
+    r.register({
+      id: 'create-child',
+      path: tr('label.create_child'),
+      icon: 'fa-plus',
+      order: 32,
+      separatorBefore: true,
+      visible: single,
+      run: ({ entity }) => {
+        const anchor = document.getElementById(entity.uuid)?.getBoundingClientRect();
+        this.requests.next({ kind: 'create-child', parent: entity, x: anchor?.left ?? 0, y: anchor?.bottom ?? 0 });
+      },
+    });
+    r.register({
+      id: 'create-empty-child',
+      path: tr('label.create_empty_child'),
+      icon: 'fa-object-group',
+      order: 34,
+      visible: single,
+      run: ({ entity }) => this.createEmptyChild(entity),
+    });
+    r.register({
+      id: 'move-to-root',
+      path: tr('label.move_to_root'),
+      icon: 'fa-arrow-turn-up',
+      order: 36,
+      visible: ({ entities }) => entities.some((e) => !!e.transform.parent?.parentEntity),
+      run: ({ entities }) => this.moveToRoot(entities),
+    });
+
+    r.setGroupIcon(tr('label.prefab'), 'fa-cubes');
+    const instance = ({ entity, entities }: SceneTreeMenuContext) => (entities.length === 1 ? prefabInstanceRoot(entity) : null);
+    r.register({
+      id: 'prefab-open',
+      path: `${tr('label.prefab')}/${tr('label.prefab_open')}`,
+      icon: 'fa-up-right-from-square',
+      order: 40,
+      separatorBefore: true,
+      visible: (c) => !!instance(c),
+      run: (c) => this.openPrefab(instance(c)!),
+    });
+    r.register({
+      id: 'prefab-select-root',
+      path: `${tr('label.prefab')}/${tr('label.prefab_select_root')}`,
+      icon: 'fa-arrow-up',
+      order: 41,
+      visible: (c) => !!instance(c) && instance(c) !== c.entity,
+      run: (c) => this.ops.select(instance(c)!),
+    });
+    r.register({
+      id: 'prefab-apply',
+      path: `${tr('label.prefab')}/${tr('label.prefab_apply')}`,
+      icon: 'fa-upload',
+      order: 42,
+      visible: (c) => !!instance(c),
+      run: (c) => this.prefabAction(() => this.links.applyToPrefab(instance(c)!), tr('status.prefab_applied')),
+    });
+    r.register({
+      id: 'prefab-revert',
+      path: `${tr('label.prefab')}/${tr('label.prefab_revert')}`,
+      icon: 'fa-rotate-left',
+      order: 43,
+      visible: (c) => !!instance(c),
+      run: (c) => this.prefabAction(() => this.links.revert(instance(c)!), tr('status.prefab_reverted')),
+    });
+    r.register({
+      id: 'prefab-unlink',
+      path: `${tr('label.prefab')}/${tr('label.prefab_unlink')}`,
+      icon: 'fa-link-slash',
+      order: 44,
+      separatorBefore: true,
+      visible: (c) => !!instance(c) && isPrefabInstance(instance(c)),
+      run: (c) => this.prefabAction(async () => this.links.unlink(instance(c)!), tr('status.prefab_unlinked')),
+    });
+
+    r.setGroupIcon(tr('label.camera'), 'fa-camera');
+    r.register({
+      id: 'camera-align-with-view',
+      path: `${tr('label.camera')}/${tr('label.align_with_view')}`,
+      icon: 'fa-crosshairs',
+      order: 50,
+      separatorBefore: true,
+      visible: ({ entity, entities }) => entities.length === 1 && entity instanceof Camera,
+      run: ({ entity }) => this.editorService.alignWithView(entity),
+    });
+
+    r.register({
+      id: 'delete',
+      path: tr('label.delete'),
+      icon: 'fa-trash',
+      shortcut: 'Delete',
+      order: 90,
+      separatorBefore: true,
+      run: ({ entities }) => this.remove(entities),
+    });
+  }
+}

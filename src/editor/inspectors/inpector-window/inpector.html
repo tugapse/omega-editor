@@ -2,6 +2,8 @@
   @if (floating) {
     <div
       class="inspector floating"
+      [style.z-index]="zIndex"
+      (mousedown)="bringToFront()"
       appMovable
       movableHandleId="header"
       resizeHandleId="resize-handle"

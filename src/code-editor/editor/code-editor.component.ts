@@ -11,7 +11,8 @@ import {
   signal,
   ChangeDetectorRef,
   OnInit,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  Input,
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Icon } from "src/app/components/icon/icon";
@@ -61,6 +62,12 @@ export class CodeWorkspaceComponent
   implements AfterViewInit, OnInit, OnDestroy
 {
   protected readonly tr = tr;
+
+  /**
+   * Shown inside a scene's editor (not on its own /code route): Go Back then
+   * returns to that scene instead of the project page.
+   */
+  @Input() embedded = false;
 
   @ViewChild("monacoContainer") monacoContainer!: ElementRef;
 
@@ -359,6 +366,7 @@ export class CodeWorkspaceComponent
       if (!leave) return;
     }
     this.editorState.centralView.set("canvas");
+    if (this.embedded) return;
     this.router.navigate(["/home", this.editorState.activeProject()?.id]);
   }
 

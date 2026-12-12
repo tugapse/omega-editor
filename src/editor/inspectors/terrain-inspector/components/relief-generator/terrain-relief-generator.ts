@@ -10,11 +10,12 @@ import { Subscription } from 'rxjs';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-inspector.utils';
 import { TerrainBiomeEditor } from '../biome-editor/terrain-biome-editor';
+import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
 /** Procedural relief generator section (preview, presets, seed, sliders, biomes, generate actions). */
 @Component({
   selector: 'editor-terrain-relief-generator',
-  imports: [TerrainBiomeEditor],
+  imports: [RangeFillDirective, TerrainBiomeEditor],
   templateUrl: './terrain-relief-generator.html',
   styleUrl: './terrain-relief-generator.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

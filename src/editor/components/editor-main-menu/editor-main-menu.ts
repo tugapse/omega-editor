@@ -10,6 +10,8 @@ import { CodeWorkspaceComponent } from '../../../code-editor/editor/code-editor.
 import { EditorStateService } from '@editor/services/editor-state.service';
 import { EditorService } from '@editor/services/editor.service';
 import { scoped } from '../../../i18n/i18n';
+import { inject } from '@angular/core';
+import { SceneTreeMenuService } from '../scene-tree/scene-tree-menu.service';
 
 const tr = scoped('editor.editor_main_menu');
 
@@ -29,6 +31,7 @@ export class EditorMainMenu {
     new EventEmitter<MenuItem>();
 
   displayItems: MenuItem[] = [];
+  private readonly sceneActions = inject(SceneTreeMenuService);
 
   constructor(
     private readonly windowService: WindowService,
@@ -43,7 +46,11 @@ export class EditorMainMenu {
     this.displayItems.push({
       id: 'edit',
       label: tr('menu.edit'),
-      items: [{ id: 'settings', label: tr('menu.settings') }],
+      items: [
+        { id: 'undo', label: tr('menu.undo') },
+        { id: 'redo', label: tr('menu.redo') },
+        { id: 'settings', label: tr('menu.settings') },
+      ],
     });
     this.displayItems.push({
       id: 'view',
@@ -77,6 +84,12 @@ export class EditorMainMenu {
 
   onMenuItemClick(menuItem: MenuItem) {
     switch (menuItem.id) {
+      case 'undo':
+        void this.sceneActions.undo();
+        break;
+      case 'redo':
+        void this.sceneActions.redo();
+        break;
       case 'leftSidebar':
         this.editorSettings.settings.workspace.showLeftpanel =
           !this.editorSettings.settings.workspace.showLeftpanel;

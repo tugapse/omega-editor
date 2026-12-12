@@ -41,21 +41,71 @@
 .tree-node-name {
   color: #e5e7eb;
   flex-grow: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+/* Lock and eye show on hover, and always while they are on; each keeps its
+   place either way, so a click never lands on a tool that just appeared. */
+.row-tool {
+  display: flex;
+  visibility: hidden;
+  width: 18px;
+  justify-content: center;
+  color: #9ca3af;
+  cursor: pointer;
+
+  &:hover {
+    color: #e5e7eb;
+  }
+
+  &.on {
+    visibility: visible;
+    color: #f59e0b; /* amber-500 */
+  }
 }
 
 .delete-icon {
-  display: none;
   width: 24px;
-  color: #9ca3af;
-  cursor: pointer;
 
   &:hover {
     color: #ef4444; /* red-500 */
   }
 }
 
-.tree-node:hover .delete-icon {
-  display: flex;
+.tree-node:hover .row-tool {
+  visibility: visible;
+}
+
+/* Inactive entities (active off) and those hidden in the editor are greyed. */
+.tree-node.inactive .tree-node-name,
+.tree-node.hidden-in-editor .tree-node-name {
+  color: #6b7280;
+}
+
+.tree-node.inactive .tree-node-name {
+  font-style: italic;
+}
+
+.tree-node-rename {
+  flex-grow: 1;
+  min-width: 0;
+  font: inherit;
+  color: var(--editor-panel-text-input-color);
+  background: var(--editor-panel-text-input-background);
+  border: 1px solid #07acff;
+  border-radius: 2px;
+  padding: 0 4px;
+  outline: none;
 }
 
 .tree-node-children {

@@ -1,33 +1,66 @@
+@use '../../styles/inspector-controls' as controls;
+
+// One row per vector (label | X | Y | Z), like the other inspectors' rows.
 :host {
-  section {
-    display: block;
-    margin: 4px;
-    & > .title {
-      // font-size: 12px;
-      font-weight: 500;
-    }
-  }
-
-  .line-item {
-    display: flex;
-    justify-content: space-around;
+  .vector-row {
+    display: grid;
+    grid-template-columns: minmax(60px, 28%) minmax(0, 1fr);
     align-items: center;
-    column-gap: 12px;
-    margin-bottom: 8px;
+    gap: controls.$row-gap;
+    padding: controls.$row-padding;
   }
 
-  .line-item > span {
-    &:hover {
-      cursor: col-resize;
+  .row-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .axes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .axis-field {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    border: var(--editor-panel-text-input-border);
+
+    &:focus-within {
+      box-shadow: var(--editor-focus-shadow);
     }
   }
 
-  .line-item .text-input {
-    min-width: 32px;
+  // Coloured axis tag; drag it sideways to change the value.
+  .axis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 16px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    cursor: ew-resize;
+    user-select: none;
+
+    &.axis-x { background: #b8453f; }
+    &.axis-y { background: #4f9a3c; }
+    &.axis-z { background: #3f6fc4; }
+  }
+
+  .text-input {
+    @include controls.field;
+    flex: 1;
+    min-width: 0;
     width: 100%;
-    background: transparent;
-    color: var(--editor-panel-text-input-color);
-    border: var(--editor-panel-text-input-border);
-    padding: 4px;
+    border: none;
+    padding: 3px 4px;
+
+    &:focus {
+      box-shadow: none;
+    }
   }
 }

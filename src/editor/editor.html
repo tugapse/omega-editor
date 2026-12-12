@@ -1,6 +1,8 @@
 @if (editorState.centralView() == "code") {
-  <app-omega-code-workspace></app-omega-code-workspace>
-} @else {
+  <app-omega-code-workspace class="code-view" [embedded]="true"></app-omega-code-workspace>
+}
+<!-- The scene stays alive behind the code editor (same WebGL context), so it can come back. -->
+<div class="scene-view" [class.behind-code]="editorState.centralView() == 'code'">
   <editor-top-bar
     [scene]="scene"
     [isEditorPaused]="isPaused"
@@ -31,7 +33,12 @@
         <div class="load-error">
           <i class="fa-solid fa-triangle-exclamation"></i>
           <p>{{ loadError }}</p>
-          <button (click)="goHome()">{{ tr('button.back_to_project') }}</button>
+          <div class="load-error-actions">
+            @if (loadSlow) {
+              <button (click)="keepWaiting()">{{ tr('button.keep_waiting') }}</button>
+            }
+            <button (click)="goHome()">{{ tr('button.back_to_project') }}</button>
+          </div>
         </div>
       }
       <editor-canvas
@@ -68,7 +75,7 @@
     ></editor-inpector>
   }
 
-  @if (toastMessage) {
+  @if (toast.message(); as toastMessage) {
     <div class="toast-notification">
       {{ toastMessage }}
     </div>
@@ -85,12 +92,12 @@
         [childComponentType]="win.component"
         [childInputs]="win.inputs"
         [isActive]="win.id === (windowService.activeWindowId$ | async)"
-        [style.z-index]="win.zIndex"
+        [zIndex]="win.zIndex"
       >
       </editor-window>
     }
   </div>
-}
+</div>
 
 <editor-new-terrain-dialog></editor-new-terrain-dialog>
 <editor-heightmap-terrain-dialog></editor-heightmap-terrain-dialog>

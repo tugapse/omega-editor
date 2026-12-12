@@ -9,11 +9,13 @@ import { TerrainHeightmapSection } from '../heightmap-section/terrain-heightmap-
 import { TerrainReliefGenerator } from '../relief-generator/terrain-relief-generator';
 import { BrushChangeEvent, TerrainBrushControls } from '../shared/terrain-brush-controls/terrain-brush-controls';
 import { TerrainUndoBar } from '../shared/terrain-undo-bar/terrain-undo-bar';
+import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
 /** Sculpt and Paint tabs: tool palette, layer swatches, brush controls, undo/bake, and Sculpt sub-sections. */
 @Component({
   selector: 'editor-terrain-sculpt-paint-tab',
   imports: [
+    RangeFillDirective,
     InspectorSubsection,
     TerrainBrushControls,
     TerrainUndoBar,

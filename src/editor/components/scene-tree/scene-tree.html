@@ -1,5 +1,8 @@
 <div class="tree-header">
   <h4 class="title" (click)="inspectScene(scene)">{{ tr('title.scene_settings_2') }}  <app-icon iconName="fa-bank"></app-icon> {{ tr('title.scene_settings') }}
+    @if (dirty()) {
+      <span class="dirty-dot" [title]="tr('title.unsaved')">●</span>
+    }
   </h4>
   <div class="left">
     <app-icon
@@ -17,8 +20,8 @@
       [behaviours]="availableEntities"
       [menuX]="menuX"
       [menuY]="menuY"
-      searchPlaceholder="Search entity..."
-      emptyText="No entities found."
+      [searchPlaceholder]="tr('label.search_entity')"
+      [emptyText]="tr('label.no_entities')"
       (behaviourSelected)="onEntitySelected($event)"
       (closeMenu)="isAddEntityMenuOpen = false"
     >
@@ -26,19 +29,30 @@
     <!-- <app-icon class="icon" iconName="fa-filter"></app-icon> -->
   </div>
 </div>
+<div class="tree-search">
+  <app-icon iconName="fa-magnifying-glass" [iconSize]="11"></app-icon>
+  <input
+    type="text"
+    [value]="query"
+    [placeholder]="tr('label.search_placeholder')"
+    [title]="tr('title.search')"
+    (input)="setQuery($any($event.target).value)"
+    (keydown)="onSearchKey($event)"
+  />
+  @if (query) {
+    <app-icon class="clear" iconName="fa-xmark" [iconSize]="11" (click)="setQuery('')" [title]="tr('title.clear_search')"></app-icon>
+  }
+</div>
 <div class="tree-body" (dragover)="onBodyDragOver($event)" (drop)="onBodyDrop($event)">
-  @for (node of sceneTreeNodes; track node.id) {
-    <app-tree-node
-      [node]="node"
-      [selectedNodeId]="selectedUuid"
-      (nodeSelected)="onNodeSelected($event)"
-      (nodeFocused)="onNodeFocused($event)"
-      (nodeDropped)="handleNodeDropped($event)"
-      (assetDropped)="handleAssetDropped($event)"
-      (nodeDeleted)="onNodeDeleted($event)"
-    />
+  @for (node of shownNodes; track node.id) {
+    <app-tree-node [node]="node" />
   } @empty {
-    <div>{{ tr('status.scene_empty') }}</div>
+    <div class="tree-empty">{{ query ? tr('status.no_match') : tr('status.scene_empty') }}</div>
   }
 </div>
 <div class="tree"></div>
+
+<!-- Tracked by object: each new menu is a new component, placed again. -->
+@for (menu of contextMenu ? [contextMenu] : []; track menu) {
+  <editor-popup-menu [x]="menu.x" [y]="menu.y" [items]="menu.items" (closed)="closeContextMenu(menu)" />
+}

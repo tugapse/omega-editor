@@ -5,11 +5,13 @@ import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
 import { fromHex, hex, tr } from '../../../terrain-inspector.utils';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
+import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
+import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
 /** Grass (TerrainGrassBehaviour) and grass kinds configuration section inside the Plants tab. */
 @Component({
   selector: 'editor-terrain-grass-section',
-  imports: [Icon, TerrainPlantBrush],
+  imports: [RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush],
   templateUrl: './terrain-grass-section.html',
   styleUrl: './terrain-grass-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

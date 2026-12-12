@@ -5,11 +5,12 @@ import { Icon } from 'src/app/components/icon/icon';
 import { TextureSlot } from '../../../texture-slot/texture-slot';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { fromHex, groundOptions, hex, tr } from '../../terrain-inspector.utils';
+import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
 /** Terrain material layers tab: layer stack, auto-placement rules, and global material blending. */
 @Component({
   selector: 'editor-terrain-layers-tab',
-  imports: [Icon, TextureSlot],
+  imports: [RangeFillDirective, Icon, TextureSlot],
   templateUrl: './terrain-layers-tab.html',
   styleUrl: './terrain-layers-tab.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

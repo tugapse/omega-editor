@@ -7,11 +7,13 @@ import {
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-inspector.utils';
 import { TerrainUndoBar } from '../shared/terrain-undo-bar/terrain-undo-bar';
+import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
+import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
 /** Caves tab: create/edit/pit/fill modes, draft node editing, and apply/cancel actions. */
 @Component({
   selector: 'editor-terrain-caves-tab',
-  imports: [TerrainUndoBar],
+  imports: [RangeFillDirective, InpectorTogglePanel, TerrainUndoBar],
   templateUrl: './terrain-caves-tab.html',
   styleUrl: './terrain-caves-tab.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

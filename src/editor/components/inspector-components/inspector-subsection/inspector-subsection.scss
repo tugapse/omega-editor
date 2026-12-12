@@ -1,11 +1,15 @@
+// Looks like a child InpectorTogglePanel, so sub-sections match the other inspectors.
 :host {
   display: block;
 }
 
 .sub {
-  border-top: var(--editor-panel-text-input-border);
-  margin-top: 8px;
-  padding-top: 2px;
+  margin-top: 4px;
+
+  &.open {
+    margin-bottom: 4px;
+    background-color: var(--editor-panel-background-50);
+  }
 }
 
 .sub-head {
@@ -18,20 +22,28 @@
   cursor: pointer;
   background: none;
   border: none;
-  padding: 5px 0;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 11px;
-  opacity: 0.85;
+  border-radius: 0;
+  padding: 4px;
+  text-align: left;
 
   &:hover {
     background: none;
-    opacity: 1;
+    color: inherit;
   }
 
-  .chev {
-    width: 12px;
+  .title {
+    flex-grow: 1;
+    font-weight: 600;
   }
+
+  .chevron {
+    padding: 6px;
+    color: var(--editor-panel-chevron-color);
+  }
+}
+
+.body {
+  padding-bottom: 4px;
 }
 
 .dot {
@@ -40,5 +52,4 @@
   height: 6px;
   border-radius: 50%;
   background: #ffaa3c;
-  margin-left: 4px;
 }

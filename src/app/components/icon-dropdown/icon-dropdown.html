@@ -1,0 +1,24 @@
+<app-icon
+  [iconName]="iconName()"
+  [isButton]="true"
+  [isSelected]="open()"
+  [title]="label() + (selectedItem() ? ': ' + selectedItem()!.key : '')"
+  (click)="toggle()"
+></app-icon>
+@if (open()) {
+  <div class="icon-dropdown-menu" role="menu" [attr.aria-label]="label()"
+    [style.top.px]="position().top" [style.right.px]="position().right">
+    @if (label()) {
+      <div class="icon-dropdown-title">{{ label() }}</div>
+    }
+    @for (item of items(); track item.value) {
+      <button type="button" role="menuitemradio" class="icon-dropdown-item"
+        [class.selected]="item.value === selectedItem()?.value"
+        [attr.aria-checked]="item.value === selectedItem()?.value"
+        (click)="pick(item)">
+        <i class="fa-solid fa-check check"></i>
+        <span>{{ item.key }}</span>
+      </button>
+    }
+  </div>
+}
