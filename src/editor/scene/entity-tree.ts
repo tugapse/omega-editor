@@ -6,3 +6,16 @@ export function removeEntityTree(scene: Scene, entity: SceneEntity): void {
   for (const child of children) removeEntityTree(scene, child);
   scene.removeEntity(entity);
 }
+
+/**
+ * A name none of `taken` has: `base` itself when free, else `base (1)`,
+ * `base (2)`... A copy of `Tree (2)` counts on from `Tree`, not `Tree (2) (1)`.
+ */
+export function uniqueEntityName(taken: Iterable<string>, base: string): string {
+  const names = new Set(taken);
+  if (!names.has(base)) return base;
+  const stem = base.replace(/ \(\d+\)$/, '');
+  let i = 1;
+  while (names.has(`${stem} (${i})`)) i++;
+  return `${stem} (${i})`;
+}

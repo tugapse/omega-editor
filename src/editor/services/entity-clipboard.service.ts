@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { instantiatePrefab, PrefabData, prefabFromEntity, SceneEntity } from 'omega-game-engine';
-import { removeEntityTree } from '@editor/scene/entity-tree';
+import { removeEntityTree, uniqueEntityName } from '@editor/scene/entity-tree';
 import { EditorService } from './editor.service';
 import { SceneTreeService } from './scene-tree.service';
 
@@ -34,6 +34,24 @@ export class EntityClipboardService {
     removeEntityTree(scene, entity);
     this.editorService.onSceneUpdated.emit(scene);
     this.sceneTree.onEntitySelected.emit(undefined as unknown as SceneEntity);
+  }
+
+  /**
+   * Makes a copy of the entity (and its children) next to it, under the same
+   * parent, with a numbered name, and selects it. The clipboard is untouched.
+   */
+  async duplicate(entity: SceneEntity): Promise<SceneEntity | null> {
+    const scene = this.editorService.scene;
+    const gl = this.editorService.gl;
+    if (!scene || !gl) return null;
+    const { root } = await instantiatePrefab(gl, scene, prefabFromEntity(entity), {
+      parent: entity.transform.parent ?? null,
+      keepIds: false,
+    });
+    root.name = uniqueEntityName(scene.objects.filter((e) => e !== root).map((e) => e.name), entity.name);
+    this.editorService.onSceneUpdated.emit(scene);
+    this.sceneTree.onEntitySelected.emit(root);
+    return root;
   }
 
   /** Pastes the copy under `parent` (or at the top of the scene) and selects it. */

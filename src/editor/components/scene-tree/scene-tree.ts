@@ -263,11 +263,12 @@ export class SceneTree {
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
     if ((event.target as HTMLElement | null)?.closest('input, textarea, [contenteditable="true"]')) return;
     const key = event.key.toLowerCase();
-    if (key !== 'c' && key !== 'x' && key !== 'v') return;
+    if (key !== 'c' && key !== 'x' && key !== 'v' && key !== 'd') return;
     event.preventDefault();
     const selected = this.treeNodeMap[this.selectedUuid] ?? null;
     if (key === 'c') this.menus.copy(selected);
     else if (key === 'x') this.menus.cut(selected);
+    else if (key === 'd') void this.menus.duplicate(selected);
     else void this.menus.paste(selected);
   }
 

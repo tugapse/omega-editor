@@ -65,6 +65,17 @@ export class SceneTreeMenuService {
     }
   }
 
+  async duplicate(entity: SceneEntity | null | undefined): Promise<void> {
+    if (!entity) return this.toast.show(tr('status.select_to_duplicate'));
+    try {
+      const root = await this.clipboard.duplicate(entity);
+      if (root) this.toast.show(tr('status.duplicated', { name: entity.name, copy: root.name }));
+    } catch (err) {
+      console.error('[scene tree] Duplicate failed.', err);
+      this.toast.show(tr('error.duplicate_failed'));
+    }
+  }
+
   private registerBuiltIns(): void {
     const r = this.registry;
     r.register({
@@ -91,6 +102,14 @@ export class SceneTreeMenuService {
       order: 20,
       enabled: () => this.clipboard.hasEntity(),
       run: ({ entity }) => this.paste(entity),
+    });
+    r.register({
+      id: 'duplicate',
+      path: tr('label.duplicate'),
+      icon: 'fa-clone',
+      shortcut: 'Ctrl+D',
+      order: 30,
+      run: ({ entity }) => this.duplicate(entity),
     });
     r.setGroupIcon(tr('label.camera'), 'fa-camera');
     r.register({

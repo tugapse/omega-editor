@@ -26,6 +26,7 @@ import { entityRadius, focusPointDistance, focusPosition } from "../scene/camera
 import { GameAspectId, gameViewCamera, makeMainCamera, readGameAspect, storeGameAspect, ViewMode } from "../scene/game-view";
 import { EditorView, FRAME_DIRECTION, frameTarget, makeView, MAX_FRAME_RADIUS, sceneBounds } from "../scene/editor-view";
 import { Viewport2DController } from "../scene/viewport-2d-controller";
+import { uniqueEntityName } from "../scene/entity-tree";
 import { EditorCameraBehaviour } from "../behaviours/scene-editor/editor-camera-behaviour";
 import { scoped } from '../../i18n/i18n';
 
@@ -259,11 +260,7 @@ export class EditorService {
   }
 
   private uniqueName(scene: Scene, base: string): string {
-    const names = new Set(scene.objects.map((e) => e.name));
-    if (!names.has(base)) return base;
-    let i = 1;
-    while (names.has(`${base} (${i})`)) i++;
-    return `${base} (${i})`;
+    return uniqueEntityName(scene.objects.map((e) => e.name), base);
   }
 
   private focusFrame = 0;
