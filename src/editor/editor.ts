@@ -1,3 +1,4 @@
+import { SceneLoadWatchdog } from "./scene-load-watchdog";
 import { CommonModule } from "@angular/common";
 import {
   AfterViewInit,
@@ -87,6 +88,9 @@ import { scoped } from '../i18n/i18n';
 
 const tr = scoped('editor');
 
+/** How long a scene may take to load before the editor offers a way out. */
+const SCENE_LOAD_TIMEOUT_MS = 60_000;
+
 @Component({
   selector: "app-editor",
   imports: [
@@ -119,6 +123,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   protected readonly toast = inject(ToastService);
   /** Shown instead of the viewport when the scene cannot be opened. */
   loadError: string | null = null;
+  /** The load is taking long: the error panel offers to keep waiting. */
+  loadSlow = false;
+  /** Gives up on the loading screen when the scene does not arrive in time. */
+  private readonly loadWatchdog = new SceneLoadWatchdog(SCENE_LOAD_TIMEOUT_MS, () => this.onLoadTimeout());
   private placement = inject(AssetPlacementService);
   private explorer = inject(AssetsExplorerService);
   private prefabLinks = inject(PrefabLinkService);
@@ -222,11 +230,16 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
         config: {},
       });
 
+      this.loadWatchdog.arm();
       this.editorService
         .reloadEngineRuntime()
         .then((engine) =>
           this.handleEngineReloaded(projectId, sceneId, engine),
-        );
+        )
+        .catch((error) => {
+          EngineLogger.error(tr('error.engine_start_failed'), error);
+          this.showLoadError(tr('error.engine_start_failed_details', { value1: ((error as Error)?.message ?? error) }));
+        });
     } else {
       this.router.navigate(["/invalid-project"]);
     }
@@ -255,17 +268,14 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
             this.projectService.markOpened(projectId, sceneId).subscribe({ error: (err) => console.warn("Could not record the opened scene", err) });
 
             SceneManager.loadScene(this.gl, sceneData)
-              .then(async (scene) => {
+              .then((scene) => {
                 this.editorService.loadScene(scene);
+                this.loadWatchdog.disarm();
                 // Fresh from the server: nothing to save, nothing to undo.
                 this.sceneHistory.clear();
                 this.sceneDirty.markClean();
                 this.editorService.requestCanvasResize();
-                // Back where you were: the newer of the view saved with the scene and this browser's.
-                this.restoreView(sceneId, newerView(readStoredView(sceneId), sceneData["editorView"]));
-                // Prefabs edited since this scene was saved: bring their instances up to date.
-                const updated = await this.prefabLinks.refreshScene(scene);
-                if (updated) this.explorer.notify(tr('status.prefab_updated', { updated: updated, value1: updated > 1 ? "s" : "" }));
+                this.afterSceneLoaded(scene, sceneId, sceneData);
               })
               .catch((error) => {
                 EngineLogger.error(tr('error.loading_scene'), error);
@@ -285,6 +295,43 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
           );
         },
       });
+  }
+
+  /**
+   * What follows a loaded scene. The scene is already up: a failure here is
+   * told in a toast, never by the load error panel over a working scene.
+   */
+  private async afterSceneLoaded(scene: Scene, sceneId: string, sceneData: JsonSerializedData): Promise<void> {
+    try {
+      // Back where you were: the newer of the view saved with the scene and this browser's.
+      this.restoreView(sceneId, newerView(readStoredView(sceneId), sceneData["editorView"]));
+    } catch (error) {
+      console.warn("Could not restore the editor view", error);
+    }
+    try {
+      // Prefabs edited since this scene was saved: bring their instances up to date.
+      const updated = await this.prefabLinks.refreshScene(scene);
+      if (updated) this.explorer.notify(tr('status.prefab_updated', { updated: updated, value1: updated > 1 ? "s" : "" }));
+    } catch (error) {
+      EngineLogger.error(tr('error.prefab_refresh_failed'), error);
+      this.showToast(tr('error.prefab_refresh_failed'));
+    }
+  }
+
+  /** The load went past its time: the loading screen gives way to a choice. */
+  private onLoadTimeout(): void {
+    if (this.scene || this.loadError) return;
+    this.loadSlow = true;
+    this.showLoadError(tr('error.load_timeout'));
+  }
+
+  /** Keep waiting for a slow load: the loading screen again, and the clock restarts. */
+  keepWaiting(): void {
+    this.loadError = null;
+    this.loadSlow = false;
+    this.loadingservice.show();
+    this.loadWatchdog.arm();
+    this.cdr.markForCheck();
   }
 
   /** The last scene opened in a project, to go back to from prefab mode. */
@@ -317,6 +364,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     const name = this.explorer.findFile(prefabId)?.name ?? `${data.name}.prefab`;
     this.editingPrefab = { id: prefabId, name, data };
     this.editorService.loadScene(scene);
+    this.loadWatchdog.disarm();
     this.sceneHistory.clear();
     this.sceneDirty.markClean();
     this.editorService.requestCanvasResize();
@@ -362,6 +410,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   private showLoadError(message: string): void {
+    this.loadWatchdog.disarm();
     this.loadError = message;
     this.loadingservice.hide();
     this.cdr.markForCheck();
@@ -470,6 +519,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
 
   ngOnDestroy(): void {
     window.removeEventListener("keydown", this.onSaveKey, true);
+    this.loadWatchdog.disarm();
     this.rememberView();
     this.destroy$.next();
     this.destroy$.complete();
@@ -537,12 +587,20 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       this.scene.destroy();
     }
     this.scene = scene;
-    this.scene.clearColor = Colors.cornflowerBlue;
-    this.scene.setGlRenderingContext(this.gl);
-    this.scene.inEditMode = true;
-    this.addEditorBehaviours();
-    this.editorService.requestCanvasResize();
-    setTimeout(() => this.loadingservice.hide(), 1000);
+    // A load that arrived late (after "keep waiting" or the timeout): the scene is here.
+    if (this.loadSlow) {
+      this.loadSlow = false;
+      this.loadError = null;
+    }
+    try {
+      this.scene.clearColor = Colors.cornflowerBlue;
+      this.scene.setGlRenderingContext(this.gl);
+      this.scene.inEditMode = true;
+      this.addEditorBehaviours();
+      this.editorService.requestCanvasResize();
+    } finally {
+      setTimeout(() => this.loadingservice.hide(), 1000);
+    }
   }
 
   protected async onScenePlay(scene: Scene): Promise<void> {
@@ -591,8 +649,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   protected async onSceneStop(scene: Scene): Promise<void> {
-    this.loadingservice.show(tr('status.reloading_scene'));
     if (scene.isRunning == false && this.isPaused == false) return;
+    this.loadingservice.show(tr('status.reloading_scene'));
     scene.isRunning = false;
     this.isPaused = false;
     if (this.viewBeforePlay) this.editorService.setViewMode(this.viewBeforePlay);
@@ -601,10 +659,18 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     // The world went with the scene's behaviours.
     this.physics = null;
 
-    if (this.sceneState) {
+    if (!this.sceneState) {
+      this.loadingservice.hide();
+      return;
+    }
+    try {
       const newScene = await SceneManager.loadScene(this.gl, this.sceneState);
       this.editorService.loadScene(newScene);
       this.sceneState = null;
+    } catch (error) {
+      EngineLogger.error(tr('error.stop_reload_failed'), error);
+      this.loadingservice.hide();
+      this.showToast(tr('error.stop_reload_failed'));
     }
   }
 

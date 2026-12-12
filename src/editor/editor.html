@@ -33,7 +33,12 @@
         <div class="load-error">
           <i class="fa-solid fa-triangle-exclamation"></i>
           <p>{{ loadError }}</p>
-          <button (click)="goHome()">{{ tr('button.back_to_project') }}</button>
+          <div class="load-error-actions">
+            @if (loadSlow) {
+              <button (click)="keepWaiting()">{{ tr('button.keep_waiting') }}</button>
+            }
+            <button (click)="goHome()">{{ tr('button.back_to_project') }}</button>
+          </div>
         </div>
       }
       <editor-canvas
