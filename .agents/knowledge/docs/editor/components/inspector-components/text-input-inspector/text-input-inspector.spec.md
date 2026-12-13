@@ -1,24 +1,26 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TextInputInspector | [editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts](/editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts) |
+# TextInputInspector (`editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts`)
 
-This component file contains unit tests for the `TextInputInspector` component. Its primary responsibility is to verify that the `TextInputInspector` component initializes correctly and adheres to its expected structure within the testing environment.
+This file contains unit tests for the `TextInputInspector` component, verifying its basic instantiation.
 
-This file functions as a testing harness for the `TextInputInspector` component. It utilizes Angular's testing utilities to set up a testing module, instantiate the component, and execute basic assertions to confirm its existence and proper setup within the application's component hierarchy.
+## Look here to
+- Verify the basic functionality of the `TextInputInspector` component.
+- Ensure the `TextInputInspector` component initializes correctly during testing.
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+No relevant external logic or components are tested or referenced in this file.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The code sets up a testing module using `TestBed.configureTestingModule` to import `TextInputInspector`. It then creates a component fixture, instantiates the component, and runs a test case (`it('should create')`) asserting that the component instance is truthy.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+### Testing component creation
+1. `TestBed.configureTestingModule` is called to set up the testing module, importing `TextInputInspector`.
+2. `TestBed.createComponent` creates an instance of `TextInputInspector`.
+3. `fixture.detectChanges()` triggers change detection on the component.
+4. The `it('should create', ...)` block asserts that the created `component` instance is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts](/editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts)
+## Contracts & pitfalls
+- This file only tests instantiation; it does not test component behavior, input binding, or rendering logic.
+
+## Configuration
+No configuration.

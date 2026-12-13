@@ -1,36 +1,54 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| SceneIcons | [editor/behaviours/scene-editor/scene-icons.ts](/editor/behaviours/scene-editor/scene-icons.ts) |
+# SceneIcons (`src/editor/behaviours/scene-editor/scene-icons.ts`)
 
-This component is responsible for rendering visual indicators (icons) overlaid onto the scene view within the editor. Its primary function is to identify and display entities within the 3D scene—specifically lights and cameras—as 2D icons on the screen. It also handles the logic for determining which icon a mouse click intersects (`iconAt`) and drawing visual representations of the selected entity's influence, such as a camera's frustum or a light's range.
+This file manages the rendering and interaction logic for visual icons overlaid on the Scene view, specifically for lights and cameras.
 
-The `SceneIcons` class acts as a specialized overlay service within the editor's rendering pipeline. It integrates with the `TerrainOverlay` to project 3D world coordinates onto 2D screen space. It relies on identifying specific `SceneEntity` types, such as `Camera` and `Light`, to manage its state, fitting into the editor's presentation and interaction layer, separate from core scene manipulation logic found in components like [main.md](/main.md).
+## Look here to
+- How to determine if a specific `SceneEntity` (like a light or camera) should display an icon in the Scene view?
+- How to calculate the world-space corners of a camera's view frustum for visualization?
+- How to check if a mouse click intersects with any rendered scene icon?
+- How to draw the visual representation (reach/frustum) of a selected light or camera?
+- How to update the icons displayed based on the current `Scene` state?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `PlacedIcon` | Interface | Defines the structure for an icon, containing the associated `SceneEntity`, and its screen coordinates (`x`, `y`). |
-| `ICON_HIT_RADIUS` | Constant | Defines the maximum radius (in renderer pixels) for a click to successfully select an icon. |
-| `iconAt` | Function | Finds the nearest `SceneEntity` within a specified radius of a given screen coordinate from a list of icons. |
-| `hasSceneIcon` | Function | Checks if a given `SceneEntity` is a type of `Light` or `Camera`, making it eligible for icon rendering. |
-| `frustumCorners` | Function | Calculates the four world-space corner points of a camera's view frustum at a specified distance. |
-| `SceneIcons` | Class | Manages the rendering, updating, and interaction logic for all scene icons. |
-| `SceneIcons.entityAt(x: number, y: number)` | Method | Returns the `SceneEntity` corresponding to the pixel coordinates $(x, y)$ if icons are currently shown. |
-| `SceneIcons.update(scene: Scene \| null \| undefined)` | Method | Refreshes the list of icons based on the current scene state and handles drawing the icons and selected entity's reach. |
-| `SceneIcons.clear()` | Method | Clears all tracked icons and hides the overlay. |
-| `SceneIcons.destroy()` | Method | Cleans up resources held by the internal `TerrainOverlay`. |
-| `lightColor` | Function | Calculates the RGB color string representation of a `Light` based on its color property. |
+## Not here
+- The definition of `SceneEntity` or its properties: defined in `omega-game-engine`.
+- The rendering context setup or viewport dimensions: accessed via `CanvasViewport`.
+- The logic for projecting world coordinates to screen pixels: handled by `TerrainOverlay`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `SceneIcons` class iterates over scene entities, projects their world positions to screen coordinates using `TerrainOverlay.project()`, and stores them as `PlacedIcon`s. The `update` method then sorts these icons by distance from the main camera's eye point to ensure correct drawing order (farthest first). Drawing logic distinguishes between `Camera`, `DirectionalLight`, `SpotLight`, and `PointLight` to render appropriate glyphs and reach indicators.
-- **Side Effects:** The component interacts with the rendering context (`CanvasRenderingContext2D`) via `TerrainOverlay` to draw shapes, lines, and glyphs. It reads the state of the `Scene` object passed into `update`.
-- **Error Handling:** The `update` method checks if `scene` is null/undefined and handles the absence of entities gracefully by hiding the overlay. The `iconAt` function uses a squared distance check (`d <= bestD`) to efficiently find the closest entity without calculating square roots.
+## How it works
+### Updating Icons
+1. `SceneIcons.update(scene)` is called, which first clears previous icons.
+2. It filters `scene?.objects` using `hasSceneIcon` to find relevant entities.
+3. If entities exist, `this.overlay.begin()` is called to start drawing context.
+4. The current mouse position is used with `iconAt(this.placeAll(entities), ...)` to determine the `hover` entity.
+5. If `this.selected` is set and is in the current scene, `drawReach` is called to draw its visual indicators.
+6. All entities are placed into `this.icons` via `placeAll`, and then sorted by distance from the main camera's eye.
+7. The sorted icons are iterated over, and `drawIcon` is called for each, checking if it is selected or hovered.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Drawing Reach Indicators
+1. `SceneIcons.drawReach` is called when an entity is selected.
+2. If the entity is a `Camera`, `frustumCorners` is used to calculate view corners, and these are drawn as lines/polylines in the viewport.
+3. If the entity is a `DirectionalLight`, rays are drawn from the entity's position in directions derived from its transform and direction.
+4. If the entity is a `SpotLight`, a cone shape is drawn using a series of points generated based on its range and cone angles.
+5. If the entity is a `PointLight`, three orthogonal rings are drawn around the entity's position up to its range.
 
-**Module Dependencies:**
-- **Standard/External:** `gl-matrix` (for `vec3`), `omega-game-engine` (for `Camera`, `Scene`, `Light`, etc.).
-- **Internal:** [editor/behaviours/scene-editor/terrain-overlay.ts](/editor/behaviours/scene-editor/terrain-overlay.ts)
+## Changing it
+### Modifying Icon Hit Detection
+1. Adjust `ICON_HIT_RADIUS` or `ICON_RADIUS` constants.
+2. If the collision logic needs to change, modify the `iconAt` function.
+
+### Changing Icon Appearance
+1. Modify the color constants (`SELECTED`, `LINE`, `FRUSTUM`) or the drawing logic within `drawIcon`.
+2. If the glyph drawing logic needs updating, modify `drawCameraGlyph` or `drawLightGlyph`.
+
+### Altering Reach Visualization
+1. To change how a light's reach is drawn, modify the logic inside `drawReach` for `DirectionalLight`, `SpotLight`, or `PointLight`.
+2. To change the camera frustum visualization, modify the logic within `drawReach` for `Camera`, potentially adjusting the `far` plane calculation or the `frustumCorners` call.
+
+## Contracts & pitfalls
+- `iconAt` assumes the input `icons` array contains entities whose screen positions are accurate relative to the viewport.
+- `SceneIcons.update` relies on `Camera.mainCamera` existing to determine the eye position for distance sorting.
+- The `drawReach` method relies on `TerrainOverlay.project` correctly mapping world positions to screen coordinates for polyline drawing.
+- The `frustumCorners` function assumes standard camera orientation (forward along Z, up along Y) relative to the camera's transform vectors.
+
+## Configuration
+No configuration.

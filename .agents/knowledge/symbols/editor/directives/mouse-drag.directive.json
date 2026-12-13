@@ -21,7 +21,7 @@
       "name": "DragEventData",
       "parent": "",
       "signature": "export interface DragEventData { deltaX: number; deltaY: number; distanceX: number; distanceY: number; }",
-      "description": "Contains information about the change in mouse position during a drag operation, including delta and total distance for X and Y axes.",
+      "description": "Defines the structure for data emitted by the drag event, containing movement deltas and total distances.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,11 +35,11 @@
       "name": "DragHandleDirective",
       "parent": "",
       "signature": "export class DragHandleDirective implements OnDestroy {",
-      "description": "A directive that implements drag-and-drop functionality on an HTML element. It captures mouse events, translates physical movement into structured data, and emits a drag event based on configured thresholds and modes.",
+      "description": "A directive that adds drag-and-drop functionality to an HTML element, allowing movement restricted by configured axes. It emits a 'drag' event when movement exceeds a threshold.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Attaches and detaches global mousemove and mouseup listeners; modifies document body cursor and adds/removes 'no-select' class.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -50,9 +50,7 @@
       "parent": "DragHandleDirective",
       "signature": "@Input() movementThreshold: number = 0;",
       "description": "Sets the minimum pixel movement required in either X or Y direction before the directive emits a drag event. Defaults to 0.",
-      "params": {
-        "movementThreshold": "The minimum pixel movement required to trigger a drag event"
-      },
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -65,15 +63,13 @@
       "name": "DragHandleDirective.scale",
       "parent": "DragHandleDirective",
       "signature": "@Input() scale: number = 0.8;",
-      "description": "Configures a scaling factor for the drag operation, although the code does not currently implement logic using this value.",
-      "params": {
-        "scale": "A scaling factor for the drag operation"
-      },
+      "description": "Provides a scaling factor input, although it is currently unused in the directive's logic.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
-      "docstring_drift": "The docstring claims this input is not currently used, which is accurate based on the provided code."
+      "docstring_drift": "The documentation states this input is present but unused, which matches the code's behavior."
     },
     {
       "id": "/editor/directives/mouse-drag.directive.ts#DragHandleDirective.dragMode",
@@ -81,26 +77,8 @@
       "name": "DragHandleDirective.dragMode",
       "parent": "DragHandleDirective",
       "signature": "@Input() dragMode: DragMode = 'horizontal';",
-      "description": "Specifies the allowed movement direction for the drag operation, which can be 'horizontal', 'vertical', or 'both'. Defaults to 'horizontal'.",
-      "params": {
-        "dragMode": "The mode of drag ('horizontal', 'vertical', or 'both')"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/directives/mouse-drag.directive.ts#DragHandleDirective.dragCursor",
-      "label": "Property",
-      "name": "DragHandleDirective.dragCursor",
-      "parent": "DragHandleDirective",
-      "signature": "@Input() dragCursor: string = 'grabbing';",
-      "description": "Sets the CSS cursor style applied to the document body while the element is being dragged. Defaults to 'grabbing'.",
-      "params": {
-        "dragCursor": "The CSS cursor style string"
-      },
+      "description": "Specifies the allowed drag mode, which can be 'horizontal', 'vertical', or 'both', restricting movement accordingly.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -113,9 +91,9 @@
       "name": "DragHandleDirective.drag",
       "parent": "DragHandleDirective",
       "signature": "@Output() drag = new EventEmitter<DragEventData>();",
-      "description": "Emits a DragEventData object whenever the mouse movement during a drag exceeds the configured threshold and respects the configured drag mode.",
+      "description": "Emits a 'drag' event containing movement data when the drag operation is active and movement thresholds are met.",
       "params": {},
-      "returns": "DragEventData object",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -127,13 +105,13 @@
       "name": "DragHandleDirective.onMouseDown",
       "parent": "DragHandleDirective",
       "signature": "onMouseDown(event: MouseEvent): void",
-      "description": "Initializes the drag operation when the host element receives a mousedown event. It records starting coordinates, sets the document cursor to the configured value, adds the 'no-select' class to the body, and attaches global mousemove and mouseup listeners.",
+      "description": "Initiates the drag operation when a mousedown event occurs on the host element. It prevents default browser behavior, records starting coordinates, sets the body cursor, and attaches global mousemove and mouseup listeners to the document.",
       "params": {
-        "event": "The mouse event object received on mousedown"
+        "event": "The mouse event object triggering the drag start"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Modifies global document body state (cursor style, class list); attaches global event listeners.",
+      "side_effects": "Modifies global state by setting document body cursor and adding 'no-select' class; attaches global event listeners.",
       "calls": [
         "Renderer2.setStyle",
         "Renderer2.addClass",
@@ -147,9 +125,9 @@
       "name": "DragHandleDirective.onMouseMove",
       "parent": "DragHandleDirective",
       "signature": "onMouseMove(event: MouseEvent): void",
-      "description": "Calculates the change in mouse position (delta and total distance) during a drag. It applies restrictions based on the configured drag mode (zeroing out one axis if restricted) and emits the drag event only if the movement exceeds the movementThreshold.",
+      "description": "Tracks movement while dragging by calculating delta and distance from the starting point. It enforces axis restrictions based on `dragMode` and only emits the 'drag' event if the movement exceeds `movementThreshold` in the relevant axis.",
       "params": {
-        "event": "The mouse event object received on mousemove"
+        "event": "The mouse event object reporting current movement"
       },
       "returns": "",
       "raises": [],
@@ -165,11 +143,11 @@
       "name": "DragHandleDirective.onMouseUp",
       "parent": "DragHandleDirective",
       "signature": "onMouseUp(): void",
-      "description": "Terminates the drag operation when a mouseup event occurs. It resets the dragging state, restores the original document body cursor, removes the 'no-select' class, and detaches all global event listeners.",
+      "description": "Terminates the drag operation when a mouseup event occurs on the document. It resets the internal dragging state, restores the original body cursor, removes the 'no-select' class, and detaches the global mousemove and mouseup listeners.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Restores global document body state (cursor style, class list); detaches global event listeners.",
+      "side_effects": "Restores global state by setting document body cursor and removing 'no-select' class; detaches global event listeners.",
       "calls": [
         "Renderer2.setStyle",
         "Renderer2.removeClass"
@@ -182,7 +160,7 @@
       "name": "DragHandleDirective.ngOnDestroy",
       "parent": "DragHandleDirective",
       "signature": "ngOnDestroy(): void",
-      "description": "Executes cleanup logic when the directive is destroyed, ensuring that all active global event listeners are properly removed by calling onMouseUp().",
+      "description": "Executes cleanup logic when the directive is destroyed, ensuring that the drag operation is properly stopped by calling `onMouseUp()` to detach listeners and reset state.",
       "params": {},
       "returns": "",
       "raises": [],

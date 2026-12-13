@@ -2,14 +2,14 @@
   "source_path": "/editor/inspectors/default-inspector/default-inspector.spec.ts",
   "symbols": [
     {
-      "id": "/editor/inspectors/default-inspector/default-inspector.spec.ts#describe",
+      "id": "editor/inspectors/default-inspector/default-inspector.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "parent": "",
       "signature": "describe('DefaultInspector', () => { ... })",
-      "description": "Defines a test suite specifically for the DefaultInspector component. It sets up the testing environment and runs related tests.",
+      "description": "Groups related unit tests for the DefaultInspector component. It sets up the testing environment before running the individual tests within this block.",
       "params": {
-        "DefaultInspector": "The name of the test suite"
+        "DefaultInspector": "A string describing the test suite."
       },
       "returns": "",
       "raises": [],
@@ -18,32 +18,33 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/default-inspector/default-inspector.spec.ts#beforeEach",
+      "id": "editor/inspectors/default-inspector/default-inspector.spec.ts#beforeEach",
       "label": "Function",
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Executes setup logic before each test case within the 'DefaultInspector' suite. It configures the testing module, creates the component fixture, and triggers change detection.",
+      "description": "Executes setup logic before each test case within the 'describe' block. It configures the testing module, compiles components, creates the component fixture, and triggers change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures the Angular testing module and creates a component instance",
+      "side_effects": "Configures the Angular testing module, creates a component fixture, and triggers change detection.",
       "calls": [
         "TestBed.configureTestingModule",
+        "TestBed.compileComponents",
         "TestBed.createComponent",
         "fixture.detectChanges"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/default-inspector/default-inspector.spec.ts#it",
+      "id": "editor/inspectors/default-inspector/default-inspector.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines a single test case within the suite. This specific test asserts that the instantiated component instance is truthy, confirming basic instantiation.",
+      "description": "Defines an individual test case. This specific test asserts that the component instance created during setup is truthy, verifying successful component instantiation.",
       "params": {
-        "should create": "The description of the test case"
+        "should create": "A string describing the test case."
       },
       "returns": "",
       "raises": [],

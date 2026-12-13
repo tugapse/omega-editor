@@ -1,0 +1,126 @@
+{
+  "source_path": "/editor/components/scene-tree/tree-selection.spec.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/scene-tree/tree-selection.spec.ts#TreeSelection",
+      "label": "Class",
+      "name": "TreeSelection",
+      "parent": "",
+      "signature": "class TreeSelection",
+      "description": "Manages the selection state for a tree structure, allowing for single selection, range selection, and filtering based on ID presence. It maintains a list of selected IDs, a primary selected ID, and an anchor ID for range operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-selection.spec.ts#TreeSelection.only",
+      "label": "Method",
+      "name": "TreeSelection.only",
+      "parent": "TreeSelection",
+      "signature": "only(id: string): void",
+      "description": "Sets the selection to contain only the specified ID, replacing any previous selection state.",
+      "params": {
+        "id": "The ID to set as the sole selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal selection state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-selection.spec.ts#TreeSelection.toggle",
+      "label": "Method",
+      "name": "TreeSelection.toggle",
+      "parent": "TreeSelection",
+      "signature": "toggle(id: string): void",
+      "description": "Adds or removes a specified ID from the current selection list. If the ID is already present, it is removed; otherwise, it is added.",
+      "params": {
+        "id": "The ID to toggle in the selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal selection state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-selection.spec.ts#TreeSelection.range",
+      "label": "Method",
+      "name": "TreeSelection.range",
+      "parent": "TreeSelection",
+      "signature": "range(ids: string[], endId: string): void",
+      "description": "Sets the selection to a contiguous range defined by a list of IDs, anchored at the first ID in the list and ending at the specified end ID.",
+      "params": {
+        "ids": "Array of IDs defining the range",
+        "endId": "The ID that marks the end of the range"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal selection state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-selection.spec.ts#TreeSelection.keepOnly",
+      "label": "Method",
+      "name": "TreeSelection.keepOnly",
+      "parent": "TreeSelection",
+      "signature": "keepOnly(predicate: (id: string) => boolean): void",
+      "description": "Filters the current selection, retaining only those IDs for which the provided predicate function returns true. This prunes the selection based on external criteria.",
+      "params": {
+        "predicate": "A function that takes an ID string and returns a boolean indicating if it should be kept"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal selection state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-selection.spec.ts#TreeSelection.list",
+      "label": "Method",
+      "name": "TreeSelection.list",
+      "parent": "TreeSelection",
+      "signature": "list(): string[]",
+      "description": "Returns the current list of all IDs that are selected.",
+      "params": {},
+      "returns": "An array of strings representing the selected IDs",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-selection.spec.ts#TreeSelection.primary",
+      "label": "Property",
+      "name": "TreeSelection.primary",
+      "parent": "TreeSelection",
+      "signature": "get primary(): string",
+      "description": "Retrieves the ID that is currently considered the primary selection within the set.",
+      "params": {},
+      "returns": "The ID of the primary selection",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/scene-tree/tree-selection.spec.ts#TreeSelection.anchor",
+      "label": "Property",
+      "name": "TreeSelection.anchor",
+      "parent": "TreeSelection",
+      "signature": "get anchor(): string",
+      "description": "Retrieves the ID that serves as the starting point for range selections.",
+      "params": {},
+      "returns": "The ID of the anchor point",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

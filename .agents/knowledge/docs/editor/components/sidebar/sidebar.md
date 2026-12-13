@@ -1,26 +1,29 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| Sidebar | [src/editor/components/sidebar/sidebar.ts](/src/editor/components/sidebar/sidebar.ts) |
+# Sidebar (`editor/components/sidebar/sidebar.ts`)
 
-This component is responsible for rendering the sidebar interface within the editor environment. Its primary function is to display contextual information and controls related to the active scene being edited. It acts as a presentation layer element that consumes scene data to drive its UI state.
+This component displays the sidebar UI elements and receives the active scene object via an input binding.
 
-Architecturally, the `Sidebar` component serves as a view layer component within the editor structure. It relies on the `SceneTree` component for rendering its internal structure and receives the active `Scene` object via an `@Input()` binding, linking it directly to the application's core scene management system.
+## Look here to
+- How do I pass the current `Scene` object into the sidebar component?
+- Where is the `editor-sidebar` selector used in the application?
+- How is the component configured to detect changes?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `Sidebar` | Class | Angular component that displays editor sidebar content. Accepts a `Scene` object via the `scene` input property. |
+## Not here
+- The internal structure or logic of the `SceneTree` component ([editor/components/sidebar/sidebar.ts]).
+- The definition or behavior of the `Scene` object from `omega-game-engine`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component is a declarative Angular component that uses Eager change detection. It receives the `Scene` object via an input property and utilizes the `SceneTree` component within its template to render its structure based on the provided scene data.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+### Component Initialization
+1. The `Sidebar` component is instantiated, configured with `ChangeDetectionStrategy.Eager`.
+2. The component receives the `Scene` object via the `@Input() scene` property.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the Scene Input
+1. Update the `@Input() scene` property in `Sidebar` to accept an optional value if null/undefined is possible.
+2. Ensure the parent component providing the `Scene` object adheres to the expected type from `omega-game-engine`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [editor/components/sidebar/sidebar.ts](/editor/components/sidebar/sidebar.md), [../scene-tree/scene-tree](/editor/components/sidebar/scene-tree/scene-tree.md), `omega-game-engine`
+## Contracts & pitfalls
+- The `scene` input must be provided by the parent component for the sidebar to function correctly.
+- The component uses `ChangeDetectionStrategy.Eager`, meaning changes will be detected immediately, which impacts performance if the component logic becomes complex.
+
+## Configuration
+No configuration.

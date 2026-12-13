@@ -1,24 +1,29 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TopBar | [editor/components/top-bar/top-bar.spec.ts](/editor/components/top-bar/top-bar.spec.ts) |
+# TopBar (`editor/components/top-bar/top-bar.spec.ts`)
 
-This component file serves as a unit test suite for the `TopBar` component. Its primary responsibility is to ensure that the `TopBar` component initializes correctly and functions as expected within a controlled testing environment. It utilizes Angular's testing utilities to bootstrap and test the component instance.
+This file contains unit tests for the `TopBar` component using Angular's testing utilities.
 
-This file acts as a testing harness, validating the functionality of the `TopBar` component. It relies on the `testProviders` defined in [testing/test-providers.md] to supply necessary dependencies during the testing setup, ensuring that the component is tested in an isolated and predictable manner within the application architecture.
+## Look here to
+- verify the basic instantiation of the `TopBar` component
+- see how `TopBar` is configured within a testing module setup
+- understand the role of `testProviders` when testing `TopBar`
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- the implementation details of the `TopBar` component itself (see [editor/components/top-bar/top-bar.md](/editor/components/top-bar/top-bar.md))
+- the contents of the test provider definitions ([testing/test-providers.md](/testing/test-providers.md))
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The code sets up an Angular testing module using `TestBed.configureTestingModule`. It instantiates the `TopBar` component, runs change detection, and executes a single test case (`should create`) to assert that the component instance is truthy.
-- **Side Effects:** None. The execution is confined to the testing framework's memory space.
-- **Error Handling:** No explicit error handling is present; standard testing framework assertions handle failures.
+## How it works
+### Component Initialization Test
+1. `TestBed.configureTestingModule` is called, importing `TopBar` and providing services via `testProviders`.
+2. `TestBed.compileComponents()` compiles the module.
+3. `TestBed.createComponent(TopBar)` creates the component instance and fixture.
+4. `fixture.detectChanges()` triggers change detection.
+5. The `it('should create', ...)` block asserts that the `component` instance is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [testing/test-providers.md](/testing/test-providers.md)
+## Contracts & pitfalls
+- The test relies on `testProviders` correctly supplying necessary dependencies for `TopBar` to initialize without errors.
+
+## Configuration
+No configuration.

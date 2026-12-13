@@ -1,24 +1,28 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| Dropdown | [app/components/dropdown/dropdown.spec.ts](/app/components/dropdown/dropdown.spec.ts) |
+# DropdownComponentSpec (`app/components/dropdown/dropdown.spec.ts`)
 
-This component serves as a unit test suite for the `DropdownComponent`. Its primary responsibility is to verify the basic instantiation and functionality of the `DropdownComponent` in an isolated testing environment. It ensures that the component can be successfully created and initialized without runtime errors.
+This file contains unit tests for the `DropdownComponent` using Angular's testing utilities.
 
-This file functions as a testing utility within the application architecture. It does not represent a runtime component but rather a validation layer, ensuring that the logic defined in the actual `DropdownComponent` (which would be located in a related file) adheres to expected behavior before integration into the main application flow.
+## Look here to
+- Verify that `DropdownComponent` initializes correctly.
+- Test the basic instantiation of the `DropdownComponent` in a testing environment.
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+No relevant external components or logic are tested or referenced in this file.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The code uses `TestBed.configureTestingModule` to set up a testing module, creates an instance of `DropdownComponent` using `TestBed.createComponent`, and then executes a test case (`it('should create')`) to assert that the component instance is truthy.
-- **Side Effects:** None. The execution is confined to the testing framework environment.
-- **Error Handling:** Standard testing framework assertions handle expected failures; no custom error handling is implemented within this file.
+## How it works
+### Testing DropdownComponent Initialization
+1. `TestBed.configureTestingModule` is called to set up the testing module, importing `DropdownComponent`.
+2. `TestBed.compileComponents()` compiles the necessary components.
+3. `TestBed.createComponent(DropdownComponent)` creates the component fixture.
+4. `fixture.detectChanges()` triggers change detection on the component.
+5. The `it('should create', ...)` block asserts that the created `component` instance is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [./dropdown](/app/components/dropdown/dropdown.spec.ts)
+## Contracts & pitfalls
+- The test relies on `TestBed.configureTestingModule` correctly setting up the environment for `DropdownComponent`.
+- The test assumes `DropdownComponent` is correctly exported and available for testing.
+
+## Configuration
+No configuration.

@@ -1,43 +1,50 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| EntityInspector | [editor/inspectors/entity-inspector/entity-inspector.ts](/editor/inspectors/entity-inspector/entity-inspector.ts) |
+# EntityInspector (`src/editor/inspectors/entity-inspector/entity-inspector.ts`)
 
-This component is responsible for providing a comprehensive, interactive inspection panel for `SceneEntity` objects within the editor environment. Its primary function is to expose all relevant properties and behaviors of a selected entity, allowing developers to view, modify, and manipulate its state directly within the editor UI. It handles complex interactions such as prefab linking, property validation, and dynamic behavior attachment.
+This file provides the UI component responsible for displaying and allowing modification of properties and behaviors attached to a selected `SceneEntity` within the editor.
 
-Architecturally, `EntityInspector` inherits from `ObjectInspector` and acts as the primary controller for entity data visualization. It integrates various specialized inspectors (like `BehaviourInspector`, `TerrainInspector`, and `PhysicsInspector`) to handle different types of entity data. It relies heavily on services like [EditorStateService](/editor/services/editor-state.service.md) and [AssetsExplorerService](/editor/components/asset-explorer/assets-explorer.service.md) to manage state and asset navigation.
+## Look here to
+- How to change the properties displayed for a `SceneEntity` in the inspector?
+- Where is the logic to handle prefab linking, reverting, or applying overrides?
+- How to add a new `EntityBehaviour` to an entity via the inspector UI?
+- What properties are explicitly excluded from the inspector view (e.g., internal state)?
+- How to trigger the selection of the entity's root prefab in the Asset Explorer?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `EntityInspector` | Class | Extends `ObjectInspector`. Manages the display and modification of properties for a selected `SceneEntity`. |
-| `excludeProperties` | Input | An array of property names that should be hidden from the inspector view. |
-| `targetEntity` | Input | The `SceneEntity` instance whose properties are to be inspected. |
-| `onDefaultChange` | Method | Throws an error, indicating this method is not implemented for this component. |
-| `onNameChanged` | Method | Updates the entity's name property when a name change event occurs. |
-| `onTagChanged` | Method | Updates the entity's tag property when a tag change event occurs. |
-| `onValueChanged` | Method | Overrides the base method to update entity properties based on user input, triggering canvas resize. |
-| `onColorChanged` | Method | Overrides the base method to update entity color properties. |
-| `onEnumChange` | Method | Handles changes to enumerated properties, updating the entity and requesting canvas resize. |
-| `onDefaultChanged` | Method | Handles changes to default properties, including special logic for setting the main camera. |
-| `countOverrides` | Method | Calculates and sets the number of overrides for the current prefab instance root. |
-| `showPrefab` | Method | Navigates the Asset Explorer to and selects the prefab file associated with the entity. |
-| `selectInstanceRoot` | Method | Emits an event signaling that the entity's instance root has been selected in the scene tree. |
-| `revertPrefab` | Method | Asynchronously reverts the entity's changes back to the original prefab state. |
-| `applyToPrefab` | Method | Asynchronously applies the entity's current overrides back to the source prefab. |
-| `unlinkPrefab` | Method | Removes the entity's link to its prefab root, effectively unlinking it. |
-| `onAddBehaviourRequested` | Method | Opens the behavior addition menu near the element that triggered the event. |
-| `onBehaviourSelected` | Method | Instantiates and adds a selected behavior to the entity. |
+## Not here
+- The definition of specific behaviours like `ColliderBehaviour` or `TerrainBehaviour` (defined in `omega-game-engine`).
+- The implementation of the Asset Explorer navigation logic ([editor/components/asset-explorer/assets-explorer.service.md]).
+- The logic for managing the main camera selection ([editor/scene/game-view.md]).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component dynamically prepares a list of properties (`objectsToshow`) by iterating over the keys of the target `SceneEntity`. It filters these keys using `isPropertyValid` to exclude private or explicitly excluded properties. Property mapping converts raw entity values into structured `ITargetProperty` objects suitable for display. Prefab linking logic tracks the `instanceRoot` and calculates overrides using [PrefabLinkService](/editor/components/asset-explorer/prefab-link.service.md).
-- **Side Effects:** The component interacts with the network/state via injected services: [AssetsExplorerService](/editor/components/asset-explorer/assets-explorer.service.md) (for navigation/selection), [EditorStateService](/editor/services/editor-state.service.md) (for state updates), and [PrefabLinkService](/editor/components/asset-explorer/prefab-link.service.md) (for prefab operations). It also calls `this.editorService.requestCanvasResize()` upon property modification.
-- **Error Handling:** The private `run` method wraps asynchronous prefab operations in a try/catch block, notifying the user via the [AssetsExplorerService](/editor/components/asset-explorer/assets-explorer.service.md) if an error occurs during prefab manipulation.
+## How it works
+### Initializing and Preparing Properties
+1. The component is initialized, setting up internal state and converting `CameraType` enums using `convertEnumToObject`.
+2. The `targetEntity` input is set, which triggers `prepareProperties(entity)`.
+3. `prepareProperties` iterates over the entity's keys, filters them using `isPropertyValid`, and maps valid keys to `ITargetProperty` objects, populating `objectsToshow`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Handling Property Changes
+1. When `onValueChanged` is called, the entity property is updated directly, and `editorService.requestCanvasResize()` is called.
+2. When `onColorChanged` is called, the entity property is updated with the new `Color`.
+3. When `onDefaultChanged` is called, the entity property is updated; if the key is `'isMain'` and the entity is a `Camera`, `makeMainCamera` is called to update the main camera state.
 
-**Module Dependencies:**
-- **Standard/External:** `omega-game-engine` (for `Camera`, `SceneEntity`, etc.), `@angular/core`
-- **Internal:** [AssetsExplorerService](/editor/components/asset-explorer/assets-explorer.service.md), [PrefabLinkService](/editor/components/asset-explorer/prefab-link.service.md), [EditorStateService](/editor/services/editor-state.service.md), [InpectorTogglePanel](/editor/components/inpector-toggle-panel/inpector-toggle-panel.md), [ObjectInspector](/editor/inspectors/object-inspector/object-inspector.md), [TransformInspector](/editor/inspectors/transform-inspector/transform-inspector.md), [TextInputInspector](/editor/components/inspector-components/text-input-inspector/text-input-inspector.md), [TerrainInspector](/editor/inspectors/terrain-inspector/terrain-inspector.md), [PhysicsInspector](/editor/inspectors/physics-inspector/physics-inspector.md), [BehaviourInspector](/editor/inspectors/behaviour-inspector/behaviour-inspector.md), [ColorInspector](/editor/inspectors/color-inspector/color-inspector.md), [DefaultInspector](/editor/inspectors/default-inspector/default-inspector.md), [DropdownItem](/app/components/dropdown/dropdown.md), [Icon](/app/components/icon/icon.md), [Toggle](/app/components/toggle/toggle.md), [AddBehaviourMenuComponent](/editor/inspectors/entity-inspector/components/add-behaviour-menu/add-behaviour-menu.md)
+### Managing Prefab Instances
+1. When the component is shown, `countOverrides()` is called to determine the number of overrides on the entity's instance root via `links.overrideCount(root)`.
+2. `showPrefab()` uses `prefabFile` (derived from `prefabRoot`) to navigate and select the corresponding asset in the Asset Explorer.
+3. `revertPrefab()` or `applyToPrefab()` calls `links.revert(root)` or `links.applyToPrefab(root)` respectively, wrapping the operation in `run()` to manage `prefabBusy` state.
+
+## Changing it
+### Adding a new property to the inspector
+1. Add the new property key to the `entity` object when setting `targetEntity`.
+2. Ensure the property is not in the `excludeProperties` array.
+3. If the property requires special handling (like being an enum), ensure it is registered in `this._enums` during construction.
+
+### Modifying prefab override logic
+1. Modify the `countOverrides()` method to change how `links.overrideCount(root)` is called or how `this.prefabOverrideCount` is set.
+2. Update the `run()` private method if the error handling or state management (`prefabBusy`, `countedFor`) needs adjustment during prefab operations.
+
+## Contracts & pitfalls
+- The `targetEntity` input must be a `SceneEntity` for property preparation to occur.
+- The `onDefaultChange` method throws an error if called, indicating it is unimplemented and should not be used for direct property modification outside of the defined handlers.
+- Prefab operations (`revertPrefab`, `applyToPrefab`) are asynchronous and rely on `links.revert`/`links.applyToPrefab` completing successfully; failures are caught and reported via `explorer.notify`.
+- Terrain-specific behaviours (`TerrainVegetationBehaviour`, etc.) are managed by their own inspectors and should not be expected to be listed here if `isTerrainPart` returns true.
+
+## Configuration
+No configuration.

@@ -6,9 +6,11 @@
       "label": "Interface",
       "name": "TreeNode",
       "parent": "",
-      "signature": "export interface TreeNode<T> { id:string; name: string; icon: string; isClickable?: boolean; children?: TreeNode<T>[]; object:T; prefabUri?: string; }",
-      "description": "Defines the structural blueprint for representing any node within a scene hierarchy. It encapsulates metadata necessary for displaying and managing entities within a tree-like structure, such as its unique identifier, display name, and associated icon. It provides the standardized structure that components like the scene tree view rely upon to render the hierarchy, linking the visual representation to the underlying game object data.",
-      "params": {},
+      "signature": "export interface TreeNode<T> { id:string; name: string; icon: string; isClickable?: boolean; children?: TreeNode<T>[]; object:T; prefabUri?: string; inactive?: boolean; }",
+      "description": "Defines the structure for representing an entity node within the scene tree view. It mandates core properties like ID, name, and the entity object, while allowing optional fields to convey state information to the UI.",
+      "params": {
+        "T": "The type parameter representing the core entity data held by the node"
+      },
       "returns": "",
       "raises": [],
       "side_effects": "",

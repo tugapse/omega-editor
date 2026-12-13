@@ -1,24 +1,27 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| ThemeSelector | [editor/components/theme-selector/theme-selector.spec.ts](/editor/components/theme-selector/theme-selector.spec.ts) |
+# ThemeSelectorSpec (`editor/components/theme-selector/theme-selector.spec.ts`)
 
-This component file serves as a unit test suite for the `ThemeSelector` component. Its primary responsibility is to verify the basic instantiation and functionality of the `ThemeSelector` class in isolation, ensuring that the component initializes correctly within the Angular testing environment.
+This file contains unit tests for the `ThemeSelector` component using Angular's testing utilities.
 
-This file acts as a testing utility within the broader application architecture. It does not represent a runtime part of the application but rather a quality assurance layer that validates the correct behavior of the core `ThemeSelector` component, which is responsible for theme selection logic.
+## Look here to
+- verify that the `ThemeSelector` component initializes correctly
+- check the basic instantiation of the `ThemeSelector` component instance
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- The implementation details of `ThemeSelector` itself (see [editor/components/theme-selector/theme-selector.md](/editor/components/theme-selector/theme-selector.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The test suite uses `TestBed.configureTestingModule` to set up a testing module, creates an instance of `ThemeSelector`, and then executes a test case (`it('should create')`) to assert that the component instance is truthy.
-- **Side Effects:** None. The execution is confined to the isolated testing framework environment.
-- **Error Handling:** Standard testing framework assertions handle expected failures; no custom error handling is implemented within the test logic itself.
+## How it works
+### Testing ThemeSelector Initialization
+1. `TestBed.configureTestingModule` is called to set up the testing module, importing `ThemeSelector`.
+2. `TestBed.compileComponents()` compiles the necessary components.
+3. `TestBed.createComponent(ThemeSelector)` creates the component fixture.
+4. `fixture.detectChanges()` triggers change detection.
+5. The `it('should create', ...)` block asserts that the `component` instance is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [editor/components/theme-selector/theme-selector.spec.ts](/editor/components/theme-selector/theme-selector.spec.ts) (Self-reference for testing context)
+## Contracts & pitfalls
+- The test relies on Angular's `TestBed` setup succeeding for the component to be considered "created."
+
+## Configuration
+No configuration.

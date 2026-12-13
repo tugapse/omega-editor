@@ -1,26 +1,42 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| LoginComponent | [app/components/login/login.ts](/app/components/login/login.ts) |
+# LoginComponent (`src/app/components/login/login.ts`)
 
-This component is responsible for rendering and managing the user interface for the application's login process. Its primary duty is to capture user credentials (username and password) via a reactive form and initiate the authentication sequence when the user submits the form.
+This component manages the user interface and logic for submitting credentials to authenticate a user via the login form.
 
-It serves as a presentation and control layer within the application's authentication flow. It interacts with the [AuthService](/app/components/login/auth.service.md) to perform the actual login logic and utilizes the [LoadingService](/app/services/loading.service.md) to provide user feedback during asynchronous operations, ultimately redirecting the user upon successful authentication.
+## Look here to
+- change the required fields or validation rules for the username or password inputs
+- modify the success or failure navigation targets after a successful login
+- alter the loading state messages displayed during authentication
+- update the error message displayed when `authService.login` fails
+- change the initial structure of the `loginForm` FormGroup
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `login()` | Method | Submits the login form. If valid, it calls the authentication service. On success, it navigates to the home route; on failure, it sets a login error message. |
+## Not here
+- the implementation details of the authentication API call: handled by [AuthService](/api/services/auth.service.md).
+- how the loading state is managed globally: handled by [LoadingService](/app/services/loading.service.md).
+- the translation keys used for error messages: managed by [i18n/i18n.ts](/i18n/i18n.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes a `FormGroup` containing required fields for username and password. The `login()` method checks form validity, displays a loading state, calls `authService.login()`, and handles the resulting Observable stream to either navigate or set an error state.
-- **Side Effects:** Interacts with the network via `authService.login()`. Mutates external state via `loadingService.show()` and `loadingService.hide()`. Navigates the application state via `router.navigate()`.
-- **Error Handling:** Catches errors from the authentication service subscription, setting the `loginError` signal to the error message provided by the service or a default failure message.
+## How it works
+### Submitting the login form
+1. The user triggers the `login()` method.
+2. The code checks if `this.loginForm.valid` is true. If false, nothing happens.
+3. If valid, `this.loadingService.show("Authenticating...")` is called to indicate activity.
+4. `this.authService.login(this.loginForm.value)` is called, subscribing to the result.
+5. On success (`next`), `this.loginError` is cleared, and `this.router.navigate(["/home"])` redirects the user.
+6. On failure (`error`), `this.loginError` is set using the error message from the API or a fallback translation, and `this.loadingService.hide()` is called.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the success navigation target
+1. Modify the `next` block within the `login()` method.
+2. Change `this.router.navigate(["/home"])` to the desired path.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/forms`, `@angular/router`
-- **Internal:** [AuthService](/app/components/login/auth.service.md), [BackgroundVisualizationComponent](/app/components/login/background-visualization/background-visualization.component.md), [LoadingService](/app/services/loading.service.md)
+### Changing the initial form validation
+1. Modify the `constructor` method.
+2. Adjust the `Validators.required` or add other validators to the `username` or `password` array within `this.fb.group({...})`.
+
+## Contracts & pitfalls
+- The `login()` method relies on `this.loginForm.valid` being accurate before initiating the API call.
+- The success path assumes the API returns a successful response that triggers the `next` block.
+- The error handling relies on `err.error?.message` existing on the error object from `authService.login`.
+- The component uses `ChangeDetectionStrategy.Eager`, meaning state changes should be observable via signals or direct property mutation.
+
+## Configuration
+No configuration.

@@ -1,27 +1,36 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| BoundingBoxGizmo | [editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts](/editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts) |
+# BoundingBoxGizmo (`src/editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts`)
 
-This component is responsible for visualizing the wireframe representation of a geometric bounding box within the scene editor environment. Its primary function is to translate the mathematical properties of a `BoundingBox` object into visible lines rendered on the screen, allowing users to visually inspect the extent of an entity.
+This file implements the logic for drawing a wireframe bounding box visualization within the scene editor using a provided renderer.
 
-It serves as a presentation utility within the scene editor's rendering pipeline. It relies on the `RendererBehaviour` to handle the actual drawing operations, abstracting the rendering specifics away from the gizmo logic itself.
+## Look here to
+- change the default color or line width of the selected bounding box
+- modify the geometric calculation for drawing the wireframe of a bounding box
+- adjust the padding applied around the bounding box when drawing it
+- implement a different drawing style for the bounding box visualization
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `BoundingBoxGizmo` | Class | Manages the visual representation and drawing logic for a bounding box. |
-| `drawBoundingBox` | Method | Draws the wireframe of a bounding box, optionally applying padding. |
+## Not here
+- The definition of `BoundingBox`: provided by `omega-game-engine`.
+- The implementation of drawing primitives like `drawLine`: handled by the injected `RendererBehaviour` instance.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `drawBoundingBox` method calculates eight corner points (four for the near face, four for the far face) based on the input `BoundingBox` dimensions and an optional spacing parameter. It then uses the internal `renderer` to draw the twelve edges connecting these points, forming the wireframe structure.
-- **Side Effects:** Interacts with the rendering system via the injected `RendererBehaviour` to draw lines.
-- **Error Handling:** None explicitly documented; relies on the underlying `omega-game-engine` types for input validity.
+## How it works
+### Drawing the bounding box wireframe
+1. The `drawBoundingBox` method is called, accepting a `BoundingBox` and an optional `spacing`.
+2. The method extracts min/max coordinates from the input `boundingBox`.
+3. It calculates eight corner points (e.g., `topLeftFar`, `topLeftNear`) based on the bounding box limits and the provided `spacing`.
+4. It calls `this.renderer.drawLine` multiple times to draw the four sides of the "top left far quad" and the four sides of the "top right far right quad".
+5. Finally, it calls `this.renderer.drawLine` four more times to draw the connecting horizontal lines between the two quads.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Adjusting the bounding box drawing style
+1. Modify `selectedBoundingBoxColor` to change the default color used for the box.
+2. Modify `selectedBoundingBoxLineWidth` to change the default line thickness.
+3. If the drawing logic needs to change, modify the coordinate calculations within `drawBoundingBox`.
+4. If the rendering dependency changes, update the constructor injection to accept a different renderer type.
 
-**Module Dependencies:**
-- **Standard/External:** `omega-game-engine` (Color, Colors, RendererBehaviour, BoundingBox, Vector3)
-- **Internal:** [editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts](/editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts)
+## Contracts & pitfalls
+- The `drawBoundingBox` method assumes the input `boundingBox` object contains `min_x`, `min_y`, `min_z`, `max_x`, `max_y`, and `max_z` properties.
+- The drawing relies on the injected `renderer` instance having a functional `drawLine(Vector3, Vector3)` method.
+- The drawing logic is hardcoded to look from the "front" perspective, which dictates the specific quad connections.
+
+## Configuration
+No configuration.

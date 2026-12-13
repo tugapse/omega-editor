@@ -1,33 +1,69 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TerrainEditBehaviour | /editor/behaviours/scene-editor/terrain-edit.behaviour.ts |
+# TerrainEditBehaviour (`src/editor/behaviours/scene-editor/terrain-edit.behaviour.ts`)
 
-This component is the primary controller responsible for managing all interactive terrain editing tools within the application viewport. It handles the complex logic for sculpting, painting, stamping, eroding, and manipulating caves and vegetation on terrain objects. Its core responsibility is translating user input (mouse clicks, drags, and wheel events) into specific modifications on the terrain data structures.
+This file manages all interactive behaviors for editing terrain within the scene editor, including sculpting, painting, cave drawing, chunk placement, and ramp creation.
 
-It functions as a high-level service layer within the editor architecture. It relies heavily on the `EditorService` [editor/services/editor.service.md] to access the currently selected terrain and tool state. It coordinates rendering overlays, such as displaying active tool previews, cave drafts, and chunk selection outlines, ensuring that the scene remains responsive while editing is active.
+## Look here to
+- How to change the brush size scaling behavior when using Ctrl + wheel while editing terrain.
+- Where to modify the logic for adding a new chunk when the 'chunks' tool is active.
+- How to implement a new terrain modification tool (e.g., a new sculpting mode).
+- Where to hook into the terrain update loop to refresh vegetation or caves during editing.
+- How to alter the visual representation of cave nodes or links in the viewport overlay.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `TerrainTool` | Type | Enumerates all available terrain manipulation tools: `SculptTool`, `'paint'`, `'erase'`, `'ramp'`, `'terrace'`, `'stamp'`, `'erode'`, `'cave'`, `'plants'`, `'chunks'`. |
-| `ChunkToolState` | Interface | Defines the state for the chunk placement tool, including hover position and functions to add chunks or paint biomes. |
-| `FreeCell` | Interface | Represents a potential location for a new terrain chunk, including its calculated mean height. |
-| `PlantToolState` | Interface | Holds the state for vegetation painting, specifying the channel and paint mode. |
-| `CaveMode` | Type | Defines the operational mode for the cave tool: `'create'`, `'edit'`, `'pit'`, or `'fill'`. |
-| `CaveToolState` | Interface | Manages the state of the cave tool, including the current mode, the active `CaveDraft`, and a callback for state changes. |
-| `TerrainToolState` | Interface | Aggregates the complete state required for terrain editing, including the active `TerrainBehaviour`, selected `TerrainTool`, brush settings, and specific states for caves, plants, and chunks. |
-| `TerrainEditBehaviour` | Class | The main class managing the interaction loop, handling input, executing tool logic, and drawing overlays. |
+## Not here
+- The definition of terrain geometry or height calculation: handled by `TerrainBehaviour`.
+- The core logic for loading terrain layer textures: handled by `syncTerrainLayerTextures` ([editor/scene/terrain-layer-textures.md](/editor/scene/terrain-layer-textures.md)).
+- The overall state management of the editor, including tool selection: handled by `EditorService` ([editor/services/editor.service.md](/editor/services/editor.service.md)).
+- Internationalization strings: managed by `scoped` ([i18n/i18n.md](/i18n/i18n.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `updateEditor` method drives the component, determining which tool is active and executing the corresponding logic (`chunkTool`, `caveTool`, `rampTool`, or `brushTool`). Tool-specific methods calculate necessary geometric data (like `freeCells` or ray intersections) and apply modifications to the terrain object via methods on the `TerrainBehaviour`. The `drawOverlay` method is responsible for projecting 3D terrain features into 2D screen space for visualization.
-- **Side Effects:** The component interacts heavily with the rendering context (`WebGL2RenderingContext`) to draw overlays. It calls methods on `TerrainBehaviour` instances which modify terrain data (e.g., `addPit`, `sculptAt`). It also emits events via `EditorService` to signal history changes.
-- **Error Handling:** The component checks for null or undefined states for the active terrain or tool before proceeding with operations. The `freeCellOnRay` function explicitly handles cases where the ray direction is near-zero in the Y-axis.
+## How it works
+### Main Update Loop
+1. `updateEditor(dt)` is called, which first calls `refreshTerrains()` to keep all terrain features updated while editing.
+2. It checks if the current terrain has changed (`this.last !== s?.terrain`) and updates the internal state.
+3. It performs raycasting using `Raycast.screenPointToRay` to get the origin and direction from the camera.
+4. It determines the action based on `s.tool`:
+    - If `s.tool === 'chunks'`, `chunkTool` is called to handle chunk placement or biome painting.
+    - If `s.tool === 'cave'`, `caveTool` is called to handle cave node creation/editing based on mouse clicks.
+    - If `s.tool === 'ramp'`, `rampTool` is called to track the start and end points for ramp creation.
+    - If `s.tool === 'stamp'`, the brush is shown, and if the mouse is pressed, `s.terrain.stampAt` is called.
+    - Otherwise, `brushTool` is called to handle continuous sculpting, painting, terracing, eroding, or planting.
+5. Finally, `drawOverlay(s)` is called to render the visual feedback for the active tool.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-- None
+### Chunk Tool Flow
+1. `chunkTool` calculates `freeCells` around the terrain.
+2. It performs a raycast (`freeCellOnRay`) against these cells to find the `hoverCell`.
+3. If `s.chunks.paintBiome` is set, a click on the ground triggers biome painting and claims the mouse.
+4. If not painting biome, a click on `hoverCell` triggers `s.chunks.add` and claims the mouse.
 
-**Module Dependencies:**
-- **Standard/External:** `gl-matrix`
-- **Internal:** [editor/services/editor.service.md]
+### Cave Tool Flow
+1. `caveTool` checks if the mouse is being dragged (`this.dragNode !== null`). If so, it updates the node position.
+2. If not dragging, and the mouse is pressed, it checks for node selection (`draftNodeAt`) or linkage (`otherNodeAt`).
+3. If no selection/linkage, it executes the mode action: `addCaveNode` (default), `terrain.addPit`, or `terrain.removeCave`.
+
+### Ramp Tool Flow
+1. If the mouse is pressed (`down`), the first click sets `this.ramp.from`, and subsequent clicks update `this.ramp.to`.
+2. When the mouse is released (`!down`), `rampTool` calls `s.terrain.rampAt` using the stored start and end points.
+
+## Changing it
+### Modifying Chunk Placement Logic
+1. Modify `chunkTool` to change how `freeCells` are calculated or how `freeCellOnRay` is used.
+2. If changing biome painting, update the logic inside `chunkTool` where `s.chunks.paintBiome` is checked.
+3. Ensure `this.claimUntil` is updated correctly if the interaction duration needs adjustment.
+
+### Changing Cave Node Interaction
+1. Modify `caveTool` to alter the logic flow when `c.mode` is 'create' or 'edit'.
+2. If changing how links are formed, adjust the logic within `otherNodeAt` or the calling sequence in `caveTool`.
+3. If changing the visual feedback, modify `drawDraft` or the constants like `PICK`.
+
+### Altering Brush Tool Behavior
+1. Modify `brushTool` to add support for a new `TerrainTool` type.
+2. Add a new `else if` block within `brushTool` to call the appropriate terrain method (e.g., `s.terrain.newToolAt(...)`).
+3. Ensure the tool is correctly registered in `TerrainTool` and that `this.target` is set if needed for the new tool.
+
+## Contracts & pitfalls
+- The `TerrainEditBehaviour` assumes `EditorService` provides a valid `terrainTool` value and a valid `scene` object when editing is active.
+- The `freeCells` function relies on `terrain.grid.heightAt` returning a defined value for edge calculations; undefined values result in a height of 0 for that cell.
+- The `caveTool` relies on `TerrainEditBehaviour.caveSpace` correctly mapping world coordinates to terrain-local coordinates for raycasting against the draft.
+- The overlay drawing functions (`drawRamp`, `drawDraft`, `drawCells`) depend on `this.overlay.project` successfully projecting 3D points to 2D screen coordinates; failure results in the element being omitted from the drawing.
+
+## Configuration
+No configuration.

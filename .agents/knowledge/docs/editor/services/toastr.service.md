@@ -1,32 +1,37 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **ToastService** | [editor/services/toastr.service.ts](/editor/services/toastr.service.ts) |
+# ToastService (`editor/services/toastr.service.ts`)
 
-This component is responsible for managing and displaying transient notification messages, commonly known as "toasts," within the application interface. It provides a centralized mechanism for triggering alerts to the user regarding various events, such as successful operations or errors.
+This file provides a singleton service for managing and displaying transient notification messages (toasts) across the application.
 
-It functions as a service layer component, designed to be injected application-wide via Angular's dependency injection system. It manages the state of currently visible toasts, allowing other parts of the application to request notifications without needing direct knowledge of the UI rendering mechanism.
+## Look here to
+- How to display a success, error, or info message using the service.
+- Where the list of currently active toast messages is stored and accessed.
+- How to customize the display duration for a specific toast notification.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `ToastMessage` | Interface | Defines the structure for a single toast notification, including its unique ID, message content, and type ('success', 'error', or 'info'). |
-| `ToastService` | Class | Manages the lifecycle and display of toast messages. |
-| `toasts` | Signal | A read-only signal exposing the current array of active `ToastMessage` objects. |
-| `show` | Method | Displays a new toast message. Accepts the message string, optional type, and optional display duration. |
-| `success` | Method | Convenience method to show a toast with the 'success' type. |
-| `error` | Method | Convenience method to show a toast with the 'error' type, defaulting to a longer display duration. |
-| `info` | Method | Convenience method to show a toast with the 'info' type. |
+## Not here
+- The UI component responsible for rendering the `ToastMessage` array.
+- Logic for persisting or retrieving toast history.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `ToastService` maintains an internal array of toasts managed by an Angular `signal`. The `show` method adds a new toast to this array and schedules a `setTimeout` callback. This callback is responsible for removing the specific toast from the array after the specified duration has elapsed.
-- **Side Effects:** Interacts with the application state via the `toasts` signal, which is consumed by the UI layer. It uses `setTimeout` to manage asynchronous timing for message dismissal.
-- **Error Handling:** No explicit exception handling is implemented; the service relies on the caller to provide valid inputs for message content and type.
+## How it works
+### Showing a new toast
+1. `show` is called with a message, type, and optional duration.
+2. A unique `id` is generated and assigned to the new message.
+3. The new message is appended to the `toasts` signal using `toasts.update`.
+4. A `setTimeout` is scheduled for the specified `duration`.
+5. After the duration elapses, the `toasts` signal is updated to filter out the toast matching the generated `id`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Using convenience methods
+1. `success(msg)` calls `show(msg, 'success')`.
+2. `error(msg)` calls `show(msg, 'error', 6000)`.
+3. `info(msg)` calls `show(msg, 'info')`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [editor/services/toastr.service.md](/editor/services/toastr.service.md)
+## Changing it
+### Changing the default error toast duration
+1. Modify the hardcoded duration value in the `error` method call within `error(msg)` to change the default timeout for error messages.
+
+## Contracts & pitfalls
+- The `toasts` signal is the single source of truth for active toasts; any component reading this must handle the array structure.
+- The `error` method defaults to a 6000ms duration, which is longer than the default 4000ms used by `show`.
+- The service relies on `setTimeout` for cleanup; timing issues could lead to toasts persisting if the cleanup logic fails.
+
+## Configuration
+No configuration.

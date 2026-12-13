@@ -1,24 +1,43 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **camera-focus.spec.ts** | [editor/scene/camera-focus.spec.ts](/editor/scene/camera-focus.spec.ts) |
+# camera-focus.spec.ts (`editor/scene/camera-focus.spec.ts`)
 
-This component serves as a unit test suite for the camera focusing logic implemented in `camera-focus.ts`. Its primary responsibility is to validate the mathematical correctness of functions like `focusPosition` and `focusPointDistance` under various geometric conditions. It ensures that the camera positioning calculations adhere to expected trigonometric and projection rules.
+This file contains unit tests verifying the mathematical behavior of the `focusPosition` and `focusPointDistance` functions related to camera focusing logic.
 
-This file acts as a testing utility rather than a core application service. It relies on the functionality exported by [camera-focus](/editor/scene/camera-focus.md) to verify that the camera's focal point and distance calculations behave as designed within the scene rendering pipeline.
+## Look here to
+- verify the expected output of `focusPosition` when the focus point is at the origin.
+- test how `focusPosition` scales the focus distance based on the field of view (FOV).
+- check the specific distance calculations performed by `focusPointDistance` for various inputs.
+- confirm the behavior of `focusPointDistance` when provided with non-standard inputs like `NaN`.
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- The implementation details of `focusPosition` or `focusPointDistance` themselves; these are tested here.
+- The definition of `vec3` or its usage; this relies on `gl-matrix`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The file executes a series of isolated tests using a testing framework (implied by `describe` and `it`). These tests call `focusPosition` and `focusPointDistance` with specific input vectors and angles to assert expected output values using `expect`.
-- **Side Effects:** None. The code performs pure, deterministic mathematical assertions.
-- **Error Handling:** The testing framework handles assertion failures, but the code itself does not implement custom error handling logic.
+## How it works
+### Testing focusPosition behavior
+1. Call `focusPosition` with specific input vectors and FOV (e.g., `vec3.fromValues(10, 0, 0)`, `vec3.fromValues(0, 0, -2)`, 0, 60).
+2. Assert that the resulting position array matches the expected fixed value (`[10, 0, 8]`).
+3. Call `focusPosition` with different inputs (e.g., `vec3.fromValues(0, 0, 0)`, `vec3.fromValues(0, 0, 1)`, 2, 60).
+4. Assert that the Z component of the result is close to the expected value (e.g., `-8`).
+5. Repeat step 3 with a very small size input (e.g., 0.01) and assert the Z component is close to the expected value (e.g., `-3`).
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Testing focusPointDistance behavior
+1. Call `focusPointDistance` with a standard input (e.g., 30) and assert the returned value matches the input.
+2. Call `focusPointDistance` with a specific input (e.g., 2) and assert the returned value is 8.
+3. Call `focusPointDistance` with a large input (e.g., 500) and assert the returned value is 80.
+4. Call `focusPointDistance` with `NaN` and assert the returned value is 20.
 
-**Module Dependencies:**
-- **Standard/External:** `gl-matrix`
-- **Internal:** [camera-focus](/editor/scene/camera-focus.md)
+## Changing it
+### Adjusting expected focus position outputs
+1. Modify the input parameters passed to `focusPosition` within the `it` blocks.
+2. Update the expected array or value in the corresponding `expect` call to reflect the new calculation result.
+
+### Changing the distance scaling logic
+1. Modify the input values (e.g., FOV or size) passed to `focusPosition` tests.
+2. Recalculate the expected Z component based on the new parameters and update the `expect` assertion.
+
+## Contracts & pitfalls
+- The tests rely on the specific mathematical implementation of `focusPosition` and `focusPointDistance` from `./camera-focus`.
+- The test for `focusPointDistance(NaN)` expects a specific fallback value of 20; changing this behavior requires updating the test expectation.
+
+## Configuration
+No configuration.

@@ -1,36 +1,35 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| AssetExplorerWindow | [editor/components/window/window.ts](/editor/components/window/window.ts) |
+# AssetExplorerWindow (`editor/components/window/window.ts`)
 
-This component is responsible for rendering a dynamic, interactive window element within the editor interface. Its primary function is to act as a container that can display various child components based on configuration inputs, while also managing its state (like focus, size, and visibility) through an associated service.
+This component renders a draggable and configurable window container for displaying child components within the editor interface.
 
-It serves as a presentation layer component, acting as a wrapper or controller for displaying modular content. It integrates services like [WindowService](/editor/services/window.service.md) to handle lifecycle events such as focusing or closing the window, and utilizes directives like [MovableDirective](/editor/directives/moveable.directive.md) to provide interactive window manipulation capabilities.
+## Look here to
+- How to pass dynamic content and inputs to the window's body?
+- Where is the logic to focus or close a specific window instance?
+- How to control the visual state (maximized, active) of a window?
+- What determines the stacking order (zIndex) of a window?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `AssetExplorerWindow` | Class | Renders the window UI. Accepts inputs defining its ID, title, icon, footer, and the component to display. |
-| `windowId` | Input | The unique identifier for this window instance. |
-| `windowtitle` | Input | The title text displayed on the window. |
-| `windowIconName` | Input | The name used to select the window's icon. |
-| `windowFooter` | Input | Content or configuration for the window's footer area. |
-| `childComponentType` | Input | The Angular `Type` of the component to be rendered inside this window. |
-| `childInputs` | Input | A map of inputs to pass down to the rendered child component. |
-| `isActive` | Input | Boolean flag indicating if the window is currently active. |
-| `isMaximized` | Input | Boolean flag indicating if the window is in a maximized state. |
-| `onWindowClick()` | Method | Called when the window element is clicked, triggering the window service to focus this window. |
-| `closeWindow()` | Method | Triggers the window service to close the window associated with this instance. |
+## Not here
+- The definition of the window's behavior when clicked: handled by `onWindowClick` calling `WindowService.focus`.
+- The implementation details of the movable behavior: provided by `MovableDirective` ([editor/directives/moveable.directive.md](/editor/directives/moveable.directive.md)).
+- The mechanism for managing window state across the application: handled by `WindowService` ([editor/services/window.service.ts](/editor/services/window.service.ts)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component uses Angular's `@HostListener` to capture `mousedown` events on the host element, which then calls `windowService.focus(this.windowId)`. The `closeWindow` method delegates the closing action to the injected `WindowService`.
-- **Side Effects:** Interacts with the external state managed by `WindowService` by calling `focus()` and `close()`.
-- **Error Handling:** No explicit error handling logic is present in the component methods shown.
+## How it works
+### Rendering the Window
+1. The component receives configuration via `@Input()` properties (`windowId`, `windowtitle`, `childComponentType`, etc.).
+2. It renders its template (`./window.html`), which utilizes `NgComponentOutlet` to display the `childComponentType` and applies the `MovableDirective`.
+3. The `onWindowClick` lifecycle hook captures a `mousedown` event, calling `windowService.focus(this.windowId)` to bring the window to the front.
+4. The `closeWindow` method calls `windowService.close(this.windowId)` to dismiss the window.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the Window's Appearance/Behavior
+1. Modify the `@Input()` properties (`windowtitle`, `windowIconName`, `windowFooter`) to change the visual presentation of the window shell.
+2. If the window needs to interact with the global state (e.g., changing its state), ensure the `windowService` ([editor/services/window.service.ts](/editor/services/window.service.ts)) is updated or that the component's inputs reflect the new state.
+3. If the window needs to handle custom events, implement logic within the component or attach listeners in the template, potentially interacting with `WindowService`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/common`, `@angular/core`
-- **Internal:** [editor/directives/moveable.directive.ts](/editor/directives/moveable.directive.ts), [editor/services/window.service.ts](/editor/services/window.service.ts), [app/components/icon/icon.ts](/app/components/icon/icon.ts)
+## Contracts & pitfalls
+- The `windowId` input must be a unique string identifier for the window to be managed correctly by `WindowService`.
+- The `childComponentType` input must resolve to a valid Angular component type for `NgComponentOutlet` to function.
+- The component relies on `WindowService` to manage focus and closing; external logic must respect the `windowId` contract when calling these service methods.
+
+## Configuration
+No configuration.

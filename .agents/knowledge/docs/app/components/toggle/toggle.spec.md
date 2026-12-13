@@ -1,24 +1,29 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| Toggle | [app/components/toggle/toggle.spec.ts](/app/components/toggle/toggle.spec.ts) |
+# Toggle Spec (`app/components/toggle/toggle.spec.ts`)
 
-This component file serves as a unit test suite for the `Toggle` component. Its primary responsibility is to verify the basic instantiation and structural integrity of the `Toggle` component using Angular's testing utilities. It ensures that the component can be successfully created and initialized within a testing environment.
+This file contains unit tests for the `Toggle` component to verify its basic instantiation.
 
-This file functions as a testing utility within the application's testing layer. It relies on the `Toggle` component itself, which is located at [app/components/toggle/toggle.md], to perform its assertions. It does not represent a runtime component of the application but rather a validation mechanism for it.
+## Look here to
+- verify that the `Toggle` component initializes correctly
+- test the basic setup and component creation lifecycle for `Toggle`
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- component rendering logic: handled by the `Toggle` component itself.
+- interaction testing: this file only checks creation, not user events.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The code uses `TestBed.configureTestingModule` to set up a testing module, imports the `Toggle` component, compiles the components, and then creates an instance of the `Toggle` component fixture. It runs a single test case (`it('should create')`) to assert that the component instance is truthy.
-- **Side Effects:** None. The execution is confined to the testing framework's isolated environment.
-- **Error Handling:** No explicit error handling is implemented; testing framework failures will halt execution.
+## How it works
+### Component Initialization Test
+1. `TestBed.configureTestingModule` is called, importing `Toggle`.
+2. `TestBed.compileComponents()` compiles the testing module.
+3. `TestBed.createComponent(Toggle)` creates the component instance and fixture.
+4. `fixture.detectChanges()` triggers change detection.
+5. The `it('should create', ...)` block asserts that the `component` instance is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [app/components/toggle/toggle.md](/app/components/toggle/toggle.md)
+## Contracts & pitfalls
+- The test relies on Angular's `TestBed` setup being correctly configured to load `Toggle`.
+- The test only verifies existence (`toBeTruthy()`), not internal state or behavior.
+
+## Configuration
+No configuration.

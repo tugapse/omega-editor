@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "i18n",
+    "source_path": "/i18n/i18n.ts",
+    "doc_path": "/i18n/i18n.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module centralizes internationalization (i18n) logic, managing language selection, text catalog loading, and string formatting for the application. It determines the active locale by checking local storage and browser settings, falling back to a default English locale if necessary. It handles asynchronous loading of language JSON catalogs, merging them over built-in texts, and provides utilities to translate keys using scoped namespaces. Changing the language triggers a full page reload to apply the new settings."
+  },
+  "graph_edges": [
+    {
+      "source": "/i18n/i18n.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "omega.locale"
+    ],
+    "external_dependencies": [
+      "fetch"
+    ],
+    "has_side_effects": true
+  }
+}

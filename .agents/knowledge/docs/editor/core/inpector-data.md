@@ -1,26 +1,25 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| InspectorMapData | [src/editor/core/inpector-data.ts](/src/editor/core/inpector-data.ts) |
+# InspectorMapData (`editor/core/inpector-data.ts`)
 
-This component defines the `InspectorMapData` class, which serves as a structured container for metadata related to inspecting an object or component within the editor environment. It holds specific configuration details such as which keys are blocked from inspection, the target class name, and a list of properties that need to be displayed and inspected.
+This class defines the structure for holding metadata about properties inspected within an editor component.
 
-This class acts as a data model within the editor's inspection system. It is used by higher-level components, such as the main inspection controller, to determine how data should be presented and manipulated when viewing an instance of a specific class.
+## Look here to
+- define a new property type for inspection
+- add a new key that should be blocked during inspection
+- modify the structure of properties tracked for an inspector
+- initialize or read the `InspectorMapData` structure
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `InspectorMapData` | Class | Container for inspection metadata, including blocked keys, target class name, and property definitions. |
+## Not here
+No relevant external dependencies or flows are referenced in this file.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The class initializes with default empty arrays and strings to hold inspection configuration data.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+Definitions only: no runtime flow. This file defines the `InspectorMapData` class structure which holds arrays of blocked keys, a target class name, and an array of property definitions.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** None.
+## Contracts & pitfalls
+- `properties` must maintain the structure `{ key: string, inpectorType: string }`.
+- `blckedKeys` is an array intended to hold strings.
+
+## Configuration
+No configuration.

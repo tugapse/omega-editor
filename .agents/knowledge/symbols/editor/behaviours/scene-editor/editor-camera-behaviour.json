@@ -1,0 +1,71 @@
+{
+  "source_path": "/editor/behaviours/scene-editor/editor-camera-behaviour.ts",
+  "symbols": [
+    {
+      "id": "/editor/behaviours/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour",
+      "label": "Class",
+      "name": "EditorCameraBehaviour",
+      "parent": "",
+      "signature": "export class EditorCameraBehaviour extends CameraFlyBehaviour {",
+      "description": "Service that extends CameraFlyBehaviour to customize camera rotation and panning behavior for the scene editor, specifically handling 2D view constraints. It enforces that the camera remains facing the XY plane when locked in 2D mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.locked2D",
+      "label": "Property",
+      "name": "EditorCameraBehaviour.locked2D",
+      "parent": "EditorCameraBehaviour",
+      "signature": "public locked2D = false;",
+      "description": "A boolean flag indicating whether the camera is operating in the viewport's 2D mode. When true, rotation updates are suppressed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.applyRotationVelocity",
+      "label": "Method",
+      "name": "EditorCameraBehaviour.applyRotationVelocity",
+      "parent": "EditorCameraBehaviour",
+      "signature": "protected override applyRotationVelocity(transform: Transform, ellapsed: number): void",
+      "description": "Overrides the base method to prevent rotation updates if the camera is locked in 2D mode. If locked2D is true, it immediately returns, otherwise, it calls the super implementation.",
+      "params": {
+        "transform": "The transform object to apply rotation to",
+        "ellapsed": "The time elapsed since the last frame"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CameraFlyBehaviour.applyRotationVelocity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.updatePanVelocity",
+      "label": "Method",
+      "name": "EditorCameraBehaviour.updatePanVelocity",
+      "parent": "EditorCameraBehaviour",
+      "signature": "protected override updatePanVelocity(ellapsed: number): void",
+      "description": "Overrides the base method to handle panning velocity updates, especially in 2D mode. It first calls the super method, then conditionally updates internal velocity states based on mouse movement and whether the look button matches the pan button.",
+      "params": {
+        "ellapsed": "The time elapsed since the last frame"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_upVelocity, _strafeVelocity)",
+      "calls": [
+        "CameraFlyBehaviour.updatePanVelocity",
+        "Mouse.mouseButtonDown"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

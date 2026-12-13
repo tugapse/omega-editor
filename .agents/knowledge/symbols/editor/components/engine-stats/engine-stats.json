@@ -7,7 +7,7 @@
       "name": "EngineStats",
       "parent": "",
       "signature": "export interface EngineStats { fps: number; frameTimeMs: number; updateTimeMs: number; renderTimeMs: number; editorTimeMs: number; gpuTimeMs: number | null; browserTimeMs: number; scene?: SceneStats; }",
-      "description": "Defines the structure for performance metrics used by the component. It encapsulates various timing measurements like FPS, frame time, and rendering durations, along with scene data.",
+      "description": "Defines the structure for performance metrics reported by the editor engine. It includes various timing measurements like FPS, frame time, and GPU time, and optionally holds scene statistics.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,16 +16,46 @@
       "docstring_drift": ""
     },
     {
+      "id": "/editor/components/engine-stats/engine-stats.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.engine_stats');",
+      "description": "Holds the localized string translation object for the editor engine stats context, retrieved using the scoped function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
       "id": "/editor/components/engine-stats/engine-stats.ts#EngineStatsComponent",
       "label": "Class",
       "name": "EngineStatsComponent",
       "parent": "",
-      "signature": "export class EngineStatsComponent { ... }",
-      "description": "Component that renders the statistics panel for the editor environment. It binds to performance data provided via the 'stats' input and emits an event when it needs to be dismissed.",
+      "signature": "@Component({ selector: 'editor-engine-stats', imports: [CommonModule, MovableDirective, Icon], templateUrl: './engine-stats.html', styleUrls: ['./engine-stats.scss'], changeDetection: ChangeDetectionStrategy.OnPush }) export class EngineStatsComponent { ... }",
+      "description": "Component that displays real-time performance metrics for the editor engine. It accepts performance data via an input and emits a close request event.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Emits the closeRequested event when user interaction triggers dismissal.",
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/engine-stats/engine-stats.ts#EngineStatsComponent.tr",
+      "label": "Property",
+      "name": "EngineStatsComponent.tr",
+      "parent": "EngineStatsComponent",
+      "signature": "protected readonly tr = tr;",
+      "description": "Stores the localized translation object used by the component for displaying localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -35,9 +65,9 @@
       "name": "EngineStatsComponent.stats",
       "parent": "EngineStatsComponent",
       "signature": "@Input() stats: EngineStats | null = null;",
-      "description": "Accepts the performance data object from the parent component. This object must conform to the EngineStats interface and contains all real-time metrics.",
+      "description": "Receives the performance statistics data from the parent component. This input must conform to the EngineStats interface or be null.",
       "params": {
-        "stats": "The performance statistics object, defaults to null"
+        "stats": "The performance statistics object"
       },
       "returns": "",
       "raises": [],
@@ -51,11 +81,11 @@
       "name": "EngineStatsComponent.closeRequested",
       "parent": "EngineStatsComponent",
       "signature": "@Output() closeRequested = new EventEmitter<void>();",
-      "description": "An output event emitter that signals to the parent controller that the statistics component should be closed or dismissed.",
+      "description": "Emits an event when the component determines that it should be closed by the consuming application.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Emits an event when the component is instructed to close.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -65,12 +95,14 @@
       "name": "EngineStatsComponent.compact",
       "parent": "EngineStatsComponent",
       "signature": "readonly compact = compactCount;",
-      "description": "Provides access to the compactCount utility function. This utility is used internally by the component to render condensed versions of the statistics.",
+      "description": "Provides access to the compactCount function, which is used to potentially summarize the incoming performance data.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "compactCount"
+      ],
       "docstring_drift": ""
     }
   ]

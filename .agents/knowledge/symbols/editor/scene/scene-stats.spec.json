@@ -6,14 +6,12 @@
       "label": "Function",
       "name": "describe",
       "parent": "",
-      "signature": "describe('scene-stats', () => { ... })",
-      "description": "Defines a test suite named 'scene-stats' to group related tests for scene statistics utilities.",
-      "params": {
-        "name": "The name of the test suite (string)"
-      },
+      "signature": "describe('scene-stats', () => { ... });",
+      "description": "Groups related unit tests for scene statistics calculation.",
+      "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Executes the provided callback function containing test cases.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -22,14 +20,12 @@
       "label": "Function",
       "name": "it",
       "parent": "",
-      "signature": "it('counts nothing without a scene', () => { ... })",
-      "description": "Defines an individual test case within the 'scene-stats' suite. This specific test asserts that calling sceneStats with null results in zero triangles.",
-      "params": {
-        "name": "The description of the test case (string)"
-      },
+      "signature": "it('counts nothing without a scene', () => { ... });",
+      "description": "Defines a single test case to verify that sceneStats returns zero counts when provided with a null scene object.",
+      "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Executes the provided callback function containing assertions.",
+      "side_effects": "",
       "calls": [
         "sceneStats"
       ],
@@ -40,14 +36,12 @@
       "label": "Function",
       "name": "it",
       "parent": "",
-      "signature": "it('counts entities, meshes, triangles and instances, leaving inactive ones out', () => { ... })",
-      "description": "Defines a test case that verifies scene statistics calculation by simulating various entities. It checks that only active, non-transient entities contribute to the final counts.",
-      "params": {
-        "name": "The description of the test case (string)"
-      },
+      "signature": "it('counts entities, meshes, triangles and instances, leaving inactive ones out', () => { ... });",
+      "description": "Defines a test case to verify that sceneStats correctly counts active entities, meshes, triangles, and instances, while excluding inactive entities.",
+      "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Creates and manipulates mock Scene and SceneEntity objects to test logic.",
+      "side_effects": "",
       "calls": [
         "SceneEntity.instanciate",
         "sceneStats"
@@ -59,14 +53,12 @@
       "label": "Function",
       "name": "it",
       "parent": "",
-      "signature": "it('writes large counts short', () => { ... })",
-      "description": "Defines a test case to validate the compactCount utility by asserting specific string representations for large integer inputs.",
-      "params": {
-        "name": "The description of the test case (string)"
-      },
+      "signature": "it('writes large counts short', () => { ... });",
+      "description": "Defines a test case to verify that compactCount formats large numerical counts correctly using 'k' or 'M' suffixes.",
+      "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "None.",
+      "side_effects": "",
       "calls": [
         "compactCount"
       ],

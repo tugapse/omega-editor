@@ -7,12 +7,13 @@
       "name": "FileExplorerComponent",
       "parent": "",
       "signature": "export class FileExplorerComponent {",
-      "description": "Component responsible for rendering the file system structure in the application interface. It manages user interactions like clicks and context menu activations, and signals when a file's content needs to be loaded by interacting with the FileSystemService.",
+      "description": "Component responsible for displaying the file and directory structure of the current project context and handling user interactions like selection, navigation, and context menu invocation.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Emits fileContentRequested event upon file click; interacts with FileSystemService to fetch data.",
+      "side_effects": "",
       "calls": [
+        "FileSystemService.currentDirectory$",
         "FileSystemService.getFileContent",
         "FileSystemService.navigateToDirectory"
       ],
@@ -24,11 +25,11 @@
       "name": "FileExplorerComponent.fileContentRequested",
       "parent": "FileExplorerComponent",
       "signature": "@Output() fileContentRequested = new EventEmitter<Observable<string>>();",
-      "description": "Emits an Observable<string> when a file node is clicked, signaling the need to load its content for downstream components to handle.",
+      "description": "Emits an Observable containing the content of a file when a file node is clicked by the user.",
       "params": {},
-      "returns": "",
+      "returns": "Observable<string>",
       "raises": [],
-      "side_effects": "Emits an event observable.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -38,12 +39,14 @@
       "name": "FileExplorerComponent.directoryListing$",
       "parent": "FileExplorerComponent",
       "signature": "public directoryListing$: Observable<FileNode[]>;",
-      "description": "Provides an observable stream containing the current list of file nodes present in the active directory.",
+      "description": "Holds an Observable stream representing the current directory listing of the project.",
       "params": {},
       "returns": "Observable<FileNode[]>",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "FileSystemService.currentDirectory$"
+      ],
       "docstring_drift": ""
     },
     {
@@ -52,7 +55,7 @@
       "name": "FileExplorerComponent.activeFile",
       "parent": "FileExplorerComponent",
       "signature": "public activeFile: FileNode | null = null;",
-      "description": "Holds a reference to the file node that is currently selected by the user.",
+      "description": "Stores the currently selected file node, or null if no file is actively selected.",
       "params": {},
       "returns": "FileNode | null",
       "raises": [],
@@ -66,9 +69,9 @@
       "name": "FileExplorerComponent.contextMenuState",
       "parent": "FileExplorerComponent",
       "signature": "public contextMenuState = signal<ContextMenuState>({",
-      "description": "Manages the state of the context menu, including its visibility, position (x, y), the target node, and the available actions.",
+      "description": "Manages the state of the context menu, including visibility, position, and available actions.",
       "params": {},
-      "returns": "signal<ContextMenuState>",
+      "returns": "ContextMenuState",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -80,7 +83,7 @@
       "name": "FileExplorerComponent.constructor",
       "parent": "FileExplorerComponent",
       "signature": "constructor(private fileSystemService: FileSystemService)",
-      "description": "Initializes the component by injecting the FileSystemService and setting the directoryListing$ observable to stream data from the service.",
+      "description": "Initializes the component by injecting the FileSystemService and setting up the directory listing observable.",
       "params": {
         "fileSystemService": "The service responsible for file system operations"
       },
@@ -98,13 +101,13 @@
       "name": "FileExplorerComponent.onNodeClick",
       "parent": "FileExplorerComponent",
       "signature": "onNodeClick(node: FileNode): void",
-      "description": "Handles a click event on a file node. If the node is a file, it sets it as the active file, fetches its content via the service, and emits the resulting content observable.",
+      "description": "Handles a click event on a file node. If the node is a file, it sets it as active and requests its content via the service, emitting the resulting Observable.",
       "params": {
         "node": "The FileNode object that was clicked"
       },
       "returns": "void",
       "raises": [],
-      "side_effects": "Sets activeFile state; emits fileContentRequested event.",
+      "side_effects": "",
       "calls": [
         "FileSystemService.getFileContent"
       ],
@@ -116,13 +119,13 @@
       "name": "FileExplorerComponent.onNodeDoubleClick",
       "parent": "FileExplorerComponent",
       "signature": "onNodeDoubleClick(node: FileNode): void",
-      "description": "Handles a double-click event on a node. If the node is a directory, it clears the active file and instructs the FileSystemService to navigate to that directory.",
+      "description": "Handles a double-click event on a file node. If the node is a directory, it clears the active file and instructs the service to navigate to that directory.",
       "params": {
         "node": "The FileNode object that was double-clicked"
       },
       "returns": "void",
       "raises": [],
-      "side_effects": "Sets activeFile to null; triggers directory navigation via FileSystemService.",
+      "side_effects": "",
       "calls": [
         "FileSystemService.navigateToDirectory"
       ],
@@ -134,14 +137,14 @@
       "name": "FileExplorerComponent.onContextMenu",
       "parent": "FileExplorerComponent",
       "signature": "onContextMenu(event: MouseEvent, node: FileNode): void",
-      "description": "Prevents the default browser context menu from appearing and updates the component's contextMenuState signal to display the menu at the provided mouse coordinates, targeting the specified node.",
+      "description": "Prevents the default context menu action and updates the component's state to display the context menu at the specified mouse coordinates for the given node.",
       "params": {
-        "event": "The MouseEvent object from the context menu trigger",
-        "node": "The FileNode object associated with the context menu"
+        "event": "The MouseEvent object from the right-click",
+        "node": "The FileNode object that triggered the context menu"
       },
       "returns": "void",
       "raises": [],
-      "side_effects": "Updates the contextMenuState signal.",
+      "side_effects": "updates the contextMenuState signal",
       "calls": [],
       "docstring_drift": ""
     },
@@ -151,13 +154,13 @@
       "name": "FileExplorerComponent.handleContextMenuAction",
       "parent": "FileExplorerComponent",
       "signature": "handleContextMenuAction(event: { action: ContextMenuAction; node: FileNode }): void",
-      "description": "Logs the action ID and the associated node when a context menu action is selected. It currently contains a placeholder comment for future implementation of actions like delete or rename.",
+      "description": "Logs the action taken by the user on a specific node. It is intended to be extended to implement functional logic for actions like creating or deleting files.",
       "params": {
-        "event": "An object containing the selected ContextMenuAction and the target FileNode"
+        "event": "An object containing the selected action and the target node"
       },
       "returns": "void",
       "raises": [],
-      "side_effects": "Logs to console.",
+      "side_effects": "logs to console",
       "calls": [],
       "docstring_drift": ""
     }

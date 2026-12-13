@@ -1,27 +1,45 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| CubeHelper | /editor/behaviours/scene-editor/cube.helper.ts |
+# CubeHelper (`src/editor/behaviours/scene-editor/cube.helper.ts`)
 
-This component is responsible for generating and managing the geometric data for a standard cube primitive. Its primary responsibility is to encapsulate the creation of vertex and index buffers required to render a 3D cube shape using WebGL contexts. It abstracts the low-level details of mesh construction, allowing higher-level systems to request a ready-to-render cube object.
+This file is responsible for creating and managing a geometric cube mesh, providing methods to initialize its rendering buffers and draw the cube using specified shaders and transformations.
 
-The `CubeHelper` acts as a specialized geometry utility within the scene editing subsystem. It relies on core engine components like `Mesh`, `Shader`, and `MeshData` from `omega-game-engine` to construct its representation. It integrates into the rendering pipeline by providing a concrete mesh object that can be drawn using a specified `Shader` and `ColorMaterial`, fitting into the scene object definition layer.
+## Look here to
+- how to create a cube mesh with a specific size
+- where to bind the mesh buffers for rendering and picking
+- how to draw the cube using a specific `transformMatrix` and `Color`
+- what shaders are required for the cube's rendering pipeline
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `CubeHelper` | Class | Manages the creation and rendering logic for a cube mesh. |
-| `draw(transformMatrix: mat4, color: Color, shader: Shader)` | Method | Renders the cube mesh using the provided transformation matrix, color, and shader. |
+## Not here
+- The definition of `Mesh`, `Shader`, `MeshData`, `Color`, or `ColorMaterial` (these are imported from `omega-game-engine`).
+- The logic for setting the cube's position or scale (this is handled by the `transformMatrix` passed to `draw`).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The constructor initializes the helper by calling `createMesh`, which defines the vertices and indices for a cube based on an optional size parameter. The `draw` method binds the necessary buffers to the provided shader, sets the material color, and executes a `gl.drawElements` call using the stored mesh data.
-- **Side Effects:** Interacts with the WebGL context (`_gl`) to initialize buffers and perform drawing operations.
-- **Error Handling:** Checks if `shader?._shaderProgram` is defined before attempting to draw, returning early if the shader program is unavailable.
+## How it works
+### Cube Initialization Flow
+1. A `CubeHelper` instance is created, requiring a `WebGL2RenderingContext` (`_gl`), a rendering `Shader`, and a picking `Shader`.
+2. The constructor calls `createMesh()` to generate the vertex and index data for the cube, storing it in `this.mesh.meshData`.
+3. The constructor then calls `initialize()` which calls `shader.initBuffers()` on both the main `shader` and the `pickingShader` using the cube's `meshData`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Drawing the Cube Flow
+1. The `draw` method is called with a `transformMatrix`, `color`, and a `shader`.
+2. It checks if the provided `shader` has a `_shaderProgram`. If not, it returns early.
+3. `shader.use()` is called, followed by `this.bind(shader)` to activate the mesh buffers for the given shader.
+4. The color is set on the shader's material: `(shader.material as ColorMaterial).color.set(...color.toVec4())`.
+5. `this._gl.drawElements` is called using `this.mesh.meshData.indices.length` to render the cube geometry.
 
-**Module Dependencies:**
-- **Standard/External:** `gl-matrix` (for `mat4`, `vec3`), `omega-game-engine` (for `Mesh`, `Shader`, `MeshData`, `Color`, `ColorMaterial`).
-- **Internal:** None.
+## Changing it
+### Modifying Cube Geometry
+1. Adjust the `size` parameter in the `createMesh` call if a different default size is needed.
+2. Modify the `vertices` or `indices` arrays within `createMesh` to change the shape or topology of the cube.
+3. Ensure any dependent systems that rely on the cube's structure are updated if the vertex/index count changes.
+
+### Changing Rendering Pipeline
+1. If the cube needs to use a different shader, update the `Shader` instance passed into the `CubeHelper` constructor.
+2. If the picking mechanism needs to use a different shader, update the `pickingShader` instance passed into the constructor.
+3. If the rendering logic needs to change (e.g., adding uniforms), modify the `draw` method, ensuring the `shader` object supports the required methods.
+
+## Contracts & pitfalls
+- The `draw` method assumes that the provided `shader` object has a property `_shaderProgram` which is truthy for drawing to occur.
+- The `draw` method assumes that `shader.material` is an instance of `ColorMaterial` to correctly set the color property.
+- The cube's geometry is hardcoded; changing its structure requires manually updating the `vertices` and `indices` arrays in `createMesh`.
+
+## Configuration
+No configuration.

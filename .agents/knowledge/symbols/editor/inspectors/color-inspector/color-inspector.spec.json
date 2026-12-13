@@ -2,15 +2,13 @@
   "source_path": "/editor/inspectors/color-inspector/color-inspector.spec.ts",
   "symbols": [
     {
-      "id": "/editor/inspectors/color-inspector/color-inspector.spec.ts#describe",
+      "id": "src/editor/inspectors/color-inspector/color-inspector.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "parent": "",
       "signature": "describe('ColorInspector', () => { ... })",
-      "description": "Defines a test suite for the ColorInspector component, grouping related tests together.",
-      "params": {
-        "ColorInspector": "The name of the test suite"
-      },
+      "description": "Groups related unit tests for the ColorInspector component. It sets up the testing environment before each test case runs.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -18,37 +16,36 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/color-inspector/color-inspector.spec.ts#beforeEach",
+      "id": "src/editor/inspectors/color-inspector/color-inspector.spec.ts#beforeEach",
       "label": "Function",
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Configures the testing environment before each test runs. It sets up the Angular testing module, compiles components, creates an instance of ColorInspector, and triggers change detection.",
+      "description": "Executes setup logic before each test case. It configures the Angular testing module, compiles components, creates the component fixture, and triggers change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures the Angular testing module and creates instances of ColorInspector and ComponentFixture",
+      "side_effects": "configures the testing module, creates component fixture, triggers change detection",
       "calls": [
         "TestBed.configureTestingModule",
-        "TestBed.createComponent"
+        "TestBed.createComponent",
+        "fixture.detectChanges"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/color-inspector/color-inspector.spec.ts#it",
+      "id": "src/editor/inspectors/color-inspector/color-inspector.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines an individual test case within the suite. This specific test asserts that the instantiated component instance is truthy.",
-      "params": {
-        "should create": "A description of the test case"
-      },
+      "description": "Defines a single, specific test case. This test asserts that the component instance is truthy after initialization.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "expect"
+        "expect(component).toBeTruthy()"
       ],
       "docstring_drift": ""
     }

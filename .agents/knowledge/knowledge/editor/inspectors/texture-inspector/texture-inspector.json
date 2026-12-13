@@ -6,72 +6,34 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "The TextureInspector component provides a dedicated UI panel for inspecting and modifying Texture assets within the editor. It inherits from ObjectInspector and integrates specialized inspectors to control properties like filtering and wrapping modes. Its core logic involves binding UI changes to the Texture object, triggering rebuilds upon enum modifications, and utilizing EditorResourceLoader to generate preview URLs."
+    "semantic_summary": "This component serves as a specialized UI inspector for managing properties of a Texture object within the editor environment. It handles property updates via `onDefaultChanged` and manages texture parameter changes (like filtering and wrapping) through `onTextureEnumChange`. It utilizes `EditorResourceLoader` to generate preview URLs and extends `ObjectInspector` to provide a structured editing interface for texture assets."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#TextureInspector",
-      "label": "Class",
-      "name": "TextureInspector",
-      "signature": "extends ObjectInspector"
-    },
-    {
-      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#texture",
-      "label": "Getter",
-      "name": "texture",
-      "signature": "get texture(): Texture"
-    },
-    {
-      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#previewUrl",
-      "label": "Getter",
-      "name": "previewUrl",
-      "signature": "get previewUrl(): string"
-    },
-    {
-      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#onDefaultChanged",
-      "label": "Method",
-      "name": "onDefaultChanged",
-      "signature": "onDefaultChanged(targetProperty: ITargetProperty, $event: string | number | boolean | NumberRange | Color)"
-    },
-    {
-      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#onTextureEnumChange",
-      "label": "Method",
-      "name": "onTextureEnumChange",
-      "signature": "onTextureEnumChange(key: \"wrap\" | \"filter\", menuItem: DropdownItem)"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
-      "target": "/editor/services/editor-resource-loader.service.json",
+      "target": "/editor/services/editor-resource-loader.service.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
-      "target": "/editor/inspectors/object-inspector/object-inspector.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
-      "target": "/editor/inspectors/texture-inspector/inpector-toggle-panel/inpector-toggle-panel.json",
+      "target": "/editor/inspectors/texture-inspector/texture-inspector.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
-      "target": "/editor/inspectors/enum-inspector/enum-inspector.json",
+      "target": "/app/components/dropdown/dropdown.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
-      "target": "/app/components/dropdown/dropdown.json",
+      "target": "/i18n/i18n.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/core",
-      "omega-game-engine"
+      "@angular/core"
     ],
     "has_side_effects": true
   }

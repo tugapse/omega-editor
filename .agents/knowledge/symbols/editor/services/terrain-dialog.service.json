@@ -2,13 +2,16 @@
   "source_path": "/editor/services/terrain-dialog.service.ts",
   "symbols": [
     {
-      "id": "/editor/services/terrain-dialog.service.ts#HeightmapRequest",
+      "id": "src/editor/services/terrain-dialog.service.ts#HeightmapRequest",
       "label": "Type",
       "name": "HeightmapRequest",
       "parent": "",
-      "signature": "export interface HeightmapRequest { loaded: LoadedHeightmap; options: HeightmapTerrainOptions }",
-      "description": "Defines the structure required for a heightmap request, bundling the loaded heightmap data with its associated terrain options.",
-      "params": {},
+      "signature": "interface HeightmapRequest { loaded: LoadedHeightmap; options: HeightmapTerrainOptions }",
+      "description": "A structure holding the loaded heightmap data and the terrain options associated with it for a heightmap conversion dialog.",
+      "params": {
+        "loaded": "The loaded heightmap data",
+        "options": "The terrain options for the heightmap"
+      },
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -16,12 +19,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/terrain-dialog.service.ts#TerrainDialogService",
+      "id": "src/editor/services/terrain-dialog.service.ts#TerrainDialogService",
       "label": "Class",
       "name": "TerrainDialogService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class TerrainDialogService { ... }",
-      "description": "Manages the state and asynchronous interaction flow for dialogs related to creating new terrains or converting heightmaps. It centralizes user input prompts and coordinates state changes.",
+      "description": "Service that manages the state and interaction flow for dialogs related to creating new terrain, whether from scratch or from a heightmap.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,54 +33,54 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/terrain-dialog.service.ts#TerrainDialogService.request",
+      "id": "src/editor/services/terrain-dialog.service.ts#TerrainDialogService.request",
       "label": "Property",
       "name": "TerrainDialogService.request",
       "parent": "TerrainDialogService",
       "signature": "readonly request = signal<NewTerrainOptions | null>(null);",
-      "description": "Holds the current configuration options for the 'New terrain' popup dialog, or null if the dialog is not currently open.",
+      "description": "A signal that holds the options presented in the 'New terrain' popup, or null if the popup is closed.",
       "params": {},
-      "returns": "",
+      "returns": "NewTerrainOptions | null",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/terrain-dialog.service.ts#TerrainDialogService.heightmapRequest",
+      "id": "src/editor/services/terrain-dialog.service.ts#TerrainDialogService.heightmapRequest",
       "label": "Property",
       "name": "TerrainDialogService.heightmapRequest",
       "parent": "TerrainDialogService",
       "signature": "readonly heightmapRequest = signal<HeightmapRequest | null>(null);",
-      "description": "Holds the current request details for the heightmap conversion popup, or null if the popup is not currently open.",
+      "description": "A signal that holds the request details for the heightmap conversion popup, or null if the popup is closed.",
       "params": {},
-      "returns": "",
+      "returns": "HeightmapRequest | null",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/terrain-dialog.service.ts#TerrainDialogService.last",
+      "id": "src/editor/services/terrain-dialog.service.ts#TerrainDialogService.last",
       "label": "Property",
       "name": "TerrainDialogService.last",
       "parent": "TerrainDialogService",
       "signature": "private last: NewTerrainOptions = { ...NEW_TERRAIN_DEFAULT };",
-      "description": "Stores the last set of options provided by the user for a new terrain, which is used as a default suggestion for subsequent prompts.",
+      "description": "Stores the last provided answer for new terrain options, which is used as the default for subsequent calls to ask().",
       "params": {},
-      "returns": "",
+      "returns": "NewTerrainOptions",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/terrain-dialog.service.ts#TerrainDialogService.resolve",
+      "id": "src/editor/services/terrain-dialog.service.ts#TerrainDialogService.resolve",
       "label": "Property",
       "name": "TerrainDialogService.resolve",
       "parent": "TerrainDialogService",
       "signature": "private resolve: ((o: NewTerrainOptions | null) => void) | null = null;",
-      "description": "Holds the resolver function for the 'New terrain' prompt's Promise, allowing the service to fulfill the waiting promise when the user responds.",
+      "description": "Holds the resolver function for the 'New terrain' dialog promise, allowing the service to fulfill the promise when a response is received.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +89,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/terrain-dialog.service.ts#TerrainDialogService.resolveHeightmap",
+      "id": "src/editor/services/terrain-dialog.service.ts#TerrainDialogService.resolveHeightmap",
       "label": "Property",
       "name": "TerrainDialogService.resolveHeightmap",
       "parent": "TerrainDialogService",
       "signature": "private resolveHeightmap: ((r: HeightmapRequest | null) => void) | null = null;",
-      "description": "Holds the resolver function for the heightmap prompt's Promise, enabling the service to complete the asynchronous request upon user input.",
+      "description": "Holds the resolver function for the heightmap dialog promise, allowing the service to fulfill the promise when a response is received.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,64 +103,66 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/terrain-dialog.service.ts#TerrainDialogService.ask",
+      "id": "src/editor/services/terrain-dialog.service.ts#TerrainDialogService.ask",
       "label": "Method",
       "name": "TerrainDialogService.ask",
       "parent": "TerrainDialogService",
       "signature": "ask(): Promise<NewTerrainOptions | null>",
-      "description": "Initiates the request for new terrain options by setting the current state to the last known options. It returns a Promise that resolves with the user's input or null if the request is cancelled.",
+      "description": "Initiates the request for new terrain options. It clears any previous resolution, sets the internal request signal to the stored last options, and returns a Promise that waits for the user's response.",
       "params": {},
-      "returns": "A Promise resolving to the user's input options or null",
+      "returns": "A Promise resolving to NewTerrainOptions or null",
       "raises": [],
-      "side_effects": "sets the internal 'request' signal to the last known options",
+      "side_effects": "sets the internal request signal to the last known options",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/terrain-dialog.service.ts#TerrainDialogService.respond",
+      "id": "src/editor/services/terrain-dialog.service.ts#TerrainDialogService.respond",
       "label": "Method",
       "name": "TerrainDialogService.respond",
       "parent": "TerrainDialogService",
       "signature": "respond(options: NewTerrainOptions | null): void",
-      "description": "Processes the user's response to the 'New terrain' prompt. If options are provided, it updates the internal 'last' state; it then clears the current request state and resolves the pending Promise with the provided options.",
+      "description": "Handles the response for the new terrain dialog. If options are provided, it updates the internal 'last' state; it then sets the request signal to null and executes the stored resolver with the provided options.",
       "params": {
-        "options": "The user's provided options for the new terrain, or null if cancelled"
+        "options": "The user-provided terrain options, or null if the dialog was cancelled"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal 'last' state if options are provided; sets 'request' signal to null",
+      "side_effects": "mutates the internal 'last' state if options are present, sets the request signal to null",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/terrain-dialog.service.ts#TerrainDialogService.askHeightmap",
+      "id": "src/editor/services/terrain-dialog.service.ts#TerrainDialogService.askHeightmap",
       "label": "Method",
       "name": "TerrainDialogService.askHeightmap",
       "parent": "TerrainDialogService",
       "signature": "askHeightmap(loaded: LoadedHeightmap): Promise<HeightmapRequest | null>",
-      "description": "Initiates the request for heightmap conversion details. It sets the current heightmap request state using the provided loaded heightmap and default options, returning a Promise that resolves with the request details or null.",
+      "description": "Initiates the request for heightmap conversion. It clears any previous heightmap resolution, sets the heightmap request signal using the provided loaded heightmap and default options, and returns a Promise waiting for resolution.",
       "params": {
-        "loaded": "The loaded heightmap data to base the request on"
+        "loaded": "The loaded heightmap data"
       },
-      "returns": "A Promise resolving to the HeightmapRequest details or null",
+      "returns": "A Promise resolving to HeightmapRequest or null",
       "raises": [],
-      "side_effects": "sets the internal 'heightmapRequest' signal",
-      "calls": [],
+      "side_effects": "sets the internal heightmap request signal",
+      "calls": [
+        "defaultHeightmapOptions"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/terrain-dialog.service.ts#TerrainDialogService.respondHeightmap",
+      "id": "src/editor/services/terrain-dialog.service.ts#TerrainDialogService.respondHeightmap",
       "label": "Method",
       "name": "TerrainDialogService.respondHeightmap",
       "parent": "TerrainDialogService",
       "signature": "respondHeightmap(answer: HeightmapRequest | null): void",
-      "description": "Processes the user's response to the heightmap prompt. It clears the current heightmap request state and resolves the associated pending Promise with the provided answer.",
+      "description": "Handles the response for the heightmap conversion dialog. It sets the heightmap request signal to null and executes the stored resolver with the provided answer.",
       "params": {
-        "answer": "The user's provided heightmap request details, or null if cancelled"
+        "answer": "The answer object, which contains the loaded heightmap and options, or null if cancelled"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "sets 'heightmapRequest' signal to null",
+      "side_effects": "sets the heightmap request signal to null",
       "calls": [],
       "docstring_drift": ""
     }

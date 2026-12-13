@@ -7,10 +7,10 @@
       "name": "CreateFileRequest",
       "parent": "",
       "signature": "export interface CreateFileRequest { path: string; template: string; }",
-      "description": "Defines the structure for the data payload required when initiating the creation of a new code file within the system.",
+      "description": "Defines the structure for requesting the creation of a new code file. It requires both a path and a template string to be present.",
       "params": {
-        "path": "The relative path where the new file should be created",
-        "template": "The content template to use for the new file"
+        "path": "The path of the file to be created",
+        "template": "The template string to use for the file content"
       },
       "returns": "",
       "raises": [],
@@ -24,10 +24,10 @@
       "name": "UpdateFileContentRequest",
       "parent": "",
       "signature": "export interface UpdateFileContentRequest { path:string; content: string; }",
-      "description": "Defines the structure for the data payload used to modify the content of an already existing code file.",
+      "description": "Defines the payload structure used for updating the content of an existing code file. It requires both the file's path and the new content string.",
       "params": {
-        "path": "The relative path of the file whose content is to be updated",
-        "content": "The new string content to replace the existing file content with"
+        "path": "The path of the file to update",
+        "content": "The new content string for the file"
       },
       "returns": "",
       "raises": [],
@@ -41,7 +41,7 @@
       "name": "WorkspaceNode",
       "parent": "",
       "signature": "export interface WorkspaceNode { name: string; relativePath: string; isDirectory: boolean; children?: WorkspaceNode[]; }",
-      "description": "Represents a single node within the hierarchical structure of the file system being managed by the editor.",
+      "description": "Models the hierarchical structure of the entire workspace. Each node contains its name, relative path, and whether it represents a directory, optionally including child nodes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -55,7 +55,7 @@
       "name": "FileContentResult",
       "parent": "",
       "signature": "export interface FileContentResult { path: string; content: string; language: string; }",
-      "description": "Encapsulates the outcome of a successful retrieval operation, providing the path, the retrieved content string, and the associated language identifier.",
+      "description": "Specifies the data format returned when retrieving file content and its associated language. It bundles the file path, its content, and the language identifier.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -69,7 +69,7 @@
       "name": "CompileError",
       "parent": "",
       "signature": "export interface CompileError { text: string; }",
-      "description": "Structures a single error encountered during a compilation process, holding the descriptive error message.",
+      "description": "Models a single error encountered during the code compilation process, containing a descriptive text message.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -83,7 +83,7 @@
       "name": "CompileResult",
       "parent": "",
       "signature": "export interface CompileResult { success: boolean; message: string; code: string | null; errors: CompileError[] | null; }",
-      "description": "Represents the overall outcome of a compilation attempt, detailing its success status, a general status message, and an array of specific compilation errors if any.",
+      "description": "Represents the outcome of a code compilation attempt. It indicates success or failure, provides a general message, and optionally contains specific compilation errors.",
       "params": {},
       "returns": "",
       "raises": [],

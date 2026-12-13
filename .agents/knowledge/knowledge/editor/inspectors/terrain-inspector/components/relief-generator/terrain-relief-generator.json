@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "TerrainReliefGenerator",
+    "source_path": "/editor/inspectors/terrain-inspector/components/relief-generator/terrain-relief-generator.ts",
+    "doc_path": "/editor/inspectors/terrain-inspector/components/relief-generator/terrain-relief-generator.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the UI and logic for generating and previewing terrain relief based on user-defined parameters. It subscribes to state changes to trigger preview updates via requestAnimationFrame, which draws the relief onto a canvas. It handles terrain generation by invoking relief computation and applying erosion data, ensuring state integrity throughout the process."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/terrain-inspector/components/relief-generator/terrain-relief-generator.ts",
+      "target": "/editor/scene/terrain-generator.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/terrain-inspector/components/relief-generator/terrain-relief-generator.ts",
+      "target": "/editor/directives/range-fill.directive.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/terrain-inspector/components/relief-generator/terrain-relief-generator.ts",
+      "target": "/src/editor/inspectors/terrain-inspector/terrain-inspector.state.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

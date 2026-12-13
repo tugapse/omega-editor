@@ -1,0 +1,193 @@
+{
+  "source_path": "/app/components/icon-dropdown/icon-dropdown.ts",
+  "symbols": [
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown",
+      "label": "Class",
+      "name": "IconDropdown",
+      "parent": "",
+      "signature": "export class IconDropdown {",
+      "description": "Component that renders an icon button which controls a dropdown list, managing its visibility and positioning relative to the host element. It accepts required icon name, optional label, and an array of items to display.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.iconName",
+      "label": "Property",
+      "name": "IconDropdown.iconName",
+      "parent": "IconDropdown",
+      "signature": "readonly iconName = input.required<string>()",
+      "description": "Input property that requires a string specifying the name of the icon to be displayed on the button.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.label",
+      "label": "Property",
+      "name": "IconDropdown.label",
+      "parent": "IconDropdown",
+      "signature": "readonly label = input('')",
+      "description": "Input property that accepts an optional string to serve as a label for the icon button.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.items",
+      "label": "Property",
+      "name": "IconDropdown.items",
+      "parent": "IconDropdown",
+      "signature": "readonly items = input<DropdownItem[]>([])",
+      "description": "Input property that receives an array of DropdownItem objects to populate the dropdown list.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.selectedItem",
+      "label": "Property",
+      "name": "IconDropdown.selectedItem",
+      "parent": "IconDropdown",
+      "signature": "readonly selectedItem = input<DropdownItem | null>(null)",
+      "description": "Input property that holds the currently selected DropdownItem, which can be null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.itemSelected",
+      "label": "Property",
+      "name": "IconDropdown.itemSelected",
+      "parent": "IconDropdown",
+      "signature": "readonly itemSelected = output<DropdownItem>()",
+      "description": "Output event emitter that notifies consumers when an item is picked from the dropdown.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.open",
+      "label": "Property",
+      "name": "IconDropdown.open",
+      "parent": "IconDropdown",
+      "signature": "protected readonly open = signal(false)",
+      "description": "Internal signal tracking the open/closed state of the dropdown component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.position",
+      "label": "Property",
+      "name": "IconDropdown.position",
+      "parent": "IconDropdown",
+      "signature": "protected readonly position = signal({ top: 0, right: 0 })",
+      "description": "Internal signal that stores the calculated screen position for rendering the dropdown list.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.constructor",
+      "label": "Constructor",
+      "name": "IconDropdown.constructor",
+      "parent": "IconDropdown",
+      "signature": "constructor(private readonly host: ElementRef<HTMLElement>)",
+      "description": "Initializes the component by storing a reference to its host DOM element.",
+      "params": {
+        "host": "The host element reference provided by Angular's ElementRef"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.toggle",
+      "label": "Method",
+      "name": "IconDropdown.toggle",
+      "parent": "IconDropdown",
+      "signature": "protected toggle(): void",
+      "description": "Toggles the dropdown visibility. If currently open, it closes the dropdown. If closed, it calculates the position relative to the host element and then opens the dropdown.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads the host element's bounding rectangle and updates the internal position signal.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.pick",
+      "label": "Method",
+      "name": "IconDropdown.pick",
+      "parent": "IconDropdown",
+      "signature": "protected pick(item: DropdownItem): void",
+      "description": "Closes the dropdown and emits the selected item via the itemSelected output event.",
+      "params": {
+        "item": "The DropdownItem that was selected by the user"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits an event notifying listeners of the selection.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.onOutside",
+      "label": "Method",
+      "name": "IconDropdown.onOutside",
+      "parent": "IconDropdown",
+      "signature": "protected onOutside(event: MouseEvent): void",
+      "description": "Listens for mouse down events on the document. If the dropdown is open and the click target is outside the component's host element, it closes the dropdown.",
+      "params": {
+        "event": "The MouseEvent object triggered by the click"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal open state if an outside click is detected.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/icon-dropdown/icon-dropdown.ts#IconDropdown.onEscape",
+      "label": "Method",
+      "name": "IconDropdown.onEscape",
+      "parent": "IconDropdown",
+      "signature": "protected onEscape(): void",
+      "description": "Listens for the Escape key press on the document and closes the dropdown if it is currently open.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal open state to false.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

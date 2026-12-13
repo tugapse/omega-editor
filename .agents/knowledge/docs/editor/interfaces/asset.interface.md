@@ -1,23 +1,25 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| IAsset | [editor/interfaces/asset.interface.ts](/editor/interfaces/asset.interface.ts) |
+# IAsset (`editor/interfaces/asset.interface.ts`)
 
-This interface defines the structural contract for any asset managed within the editor system. It mandates core properties such as a unique identifier (`id`), a display name (`name`), and a path representation (`virtualPath`). It also specifies the asset's type, which can be a file, a folder, or a custom string type.
+This interface defines the structure for representing a single asset within the editor's file system view, capable of representing files, folders, or other custom types.
 
-This component serves as a foundational data model within the application's structure. It is used across various parts of the system, likely by components responsible for file system navigation, project state management, and rendering the asset tree, such as those defined in [editor/interfaces/asset.interface.md](/editor/interfaces/asset.interface.md).
+## Look here to
+- What properties must an asset object possess when passed between editor components?
+- How should I model a custom asset type that is not 'file' or 'folder'?
+- What is the required structure for an asset that contains sub-assets?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| IAsset | Interface | Defines the structure for an asset, including ID, name, virtual path, type, project ID, and optional children. |
+## Not here
+- Logic for reading or writing assets to disk: handled elsewhere.
+- Specific implementations of asset types: defined by concrete classes implementing this interface.
 
-## 3. Implementation Details & Side Effects
-Structural definitions only; no complex logic or side effects.
+## How it works
+Definitions only: no runtime flow. This file defines the contract for an asset object structure.
 
-## 4. Dependencies & Configuration
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** None
+## Contracts & pitfalls
+- `type` must be one of 'file', 'folder', or a string representing a custom type.
+- `children` is optional and, if present, must be an array of objects conforming to `IAsset`.
+
+## Configuration
+No configuration.

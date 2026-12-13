@@ -1,0 +1,268 @@
+{
+  "source_path": "/editor/components/sound-mixer/game-demo-songs.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#NOTE_OFFSETS",
+      "label": "Variable",
+      "name": "NOTE_OFFSETS",
+      "parent": "",
+      "signature": "const NOTE_OFFSETS: Record<string, number> = { ... }",
+      "description": "Maps musical note names (e.g., 'C', 'C#') to their corresponding semitone offsets relative to a base note.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#hz",
+      "label": "Function",
+      "name": "hz",
+      "parent": "",
+      "signature": "function hz(pitch: string): number",
+      "description": "Converts a pitch string, formatted in scientific notation (e.g., \"C5\"), into its corresponding frequency in Hertz. It defaults to 440Hz if the pitch format is invalid.",
+      "params": {
+        "pitch": "The pitch string in scientific notation (e.g., \"C5\")."
+      },
+      "returns": "The frequency in Hz, or 440 if the pitch string is invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#MelodicHit",
+      "label": "Interface",
+      "name": "MelodicHit",
+      "parent": "",
+      "signature": "interface MelodicHit { beat: number; len: number; pitch: string; }",
+      "description": "Defines a single musical event hit, specifying its position in beats, its duration in beats, and the pitch it plays.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#GameDemoResult",
+      "label": "Interface",
+      "name": "GameDemoResult",
+      "parent": "",
+      "signature": "export interface GameDemoResult { bpm: number; notes: SynthNote[]; }",
+      "description": "Represents the final generated song data, containing the tempo (BPM) and an array of all generated SynthNote instances.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#GAME_DEMO_IDS",
+      "label": "Constant",
+      "name": "GAME_DEMO_IDS",
+      "parent": "",
+      "signature": "export const GAME_DEMO_IDS = [ 'chiptune_quest', 'boss_castle', 'cyber_chase', 'crystal_cavern', 'green_hill_sprint', 'crystal_prelude', ] as const;",
+      "description": "A constant array listing all available, predefined game demo song identifiers that can be requested.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#GameDemoId",
+      "label": "Type",
+      "name": "GameDemoId",
+      "parent": "",
+      "signature": "export type GameDemoId = (typeof GAME_DEMO_IDS)[number];",
+      "description": "A type alias constrained to only accept values present in the GAME_DEMO_IDS array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#isGameDemo",
+      "label": "Function",
+      "name": "isGameDemo",
+      "parent": "",
+      "signature": "export function isGameDemo(id: string): id is GameDemoId",
+      "description": "Checks if a given string ID matches one of the predefined game demo song identifiers.",
+      "params": {
+        "id": "The string identifier to check."
+      },
+      "returns": "A type predicate indicating if the string is a valid GameDemoId.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#buildGameDemoSong",
+      "label": "Function",
+      "name": "buildGameDemoSong",
+      "parent": "",
+      "signature": "export function buildGameDemoSong(id: GameDemoId, presets: SynthPreset[]): GameDemoResult",
+      "description": "Generates a complete, multi-track song based on a specified demo ID and a collection of available SynthPresets. It uses internal lookups to select specific required presets (like 'kick' or 'snare') and routes the request to the appropriate builder function based on the ID.",
+      "params": {
+        "id": "The identifier of the desired game demo song.",
+        "presets": "An array of all available SynthPreset objects."
+      },
+      "returns": "A GameDemoResult object containing the BPM and the array of generated SynthNote objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "buildKingdomQuest",
+        "buildDarkCastleBoss",
+        "buildNeonCyberChase",
+        "buildCrystalCavern",
+        "buildEmeraldHillSprint",
+        "buildCrystalPrelude"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#buildKingdomQuest",
+      "label": "Function",
+      "name": "buildKingdomQuest",
+      "parent": "",
+      "signature": "function buildKingdomQuest(kick: SynthPreset, snare: SynthPreset, pluck: SynthPreset, bass: SynthPreset, pad: SynthPreset): GameDemoResult",
+      "description": "Constructs the '8-Bit Kingdom Quest' demo song, which is an upbeat, NES-inspired adventure theme set at 136 BPM. It populates multiple tracks (lead, harmony, arpeggio, bass, drums) with specific melodic and rhythmic events.",
+      "params": {
+        "kick": "The SynthPreset for the kick drum.",
+        "snare": "The SynthPreset for the snare drum.",
+        "pluck": "The SynthPreset for the pluck sound.",
+        "bass": "The SynthPreset for the bass sound.",
+        "pad": "The SynthPreset for the pad sound."
+      },
+      "returns": "A GameDemoResult object for the Kingdom Quest song.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#buildDarkCastleBoss",
+      "label": "Function",
+      "name": "buildDarkCastleBoss",
+      "parent": "",
+      "signature": "function buildDarkCastleBoss(kick: SynthPreset, snare: SynthPreset, pluck: SynthPreset, bass: SynthPreset, pad: SynthPreset): GameDemoResult",
+      "description": "Generates the 'Dark Castle Boss' theme, a gothic-arcade dungeon theme set at 144 BPM. The song is structured into an intro, main theme, and climax, utilizing distinct tracks for lead, organ, arpeggios, and bass.",
+      "params": {
+        "kick": "The SynthPreset for the kick drum.",
+        "snare": "The SynthPreset for the snare drum.",
+        "pluck": "The SynthPreset for the pluck sound.",
+        "bass": "The SynthPreset for the bass sound.",
+        "pad": "The SynthPreset for the pad sound."
+      },
+      "returns": "A GameDemoResult object for the Dark Castle Boss song.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#buildNeonCyberChase",
+      "label": "Function",
+      "name": "buildNeonCyberChase",
+      "parent": "",
+      "signature": "function buildNeonCyberChase(kit: { kick: SynthPreset; snare: SynthPreset; closedHat: SynthPreset; openHat: SynthPreset; tom: SynthPreset; subBass: SynthPreset; lead8: SynthPreset; organ: SynthPreset; boom: SynthPreset; }): GameDemoResult",
+      "description": "Creates the 'Neon Cyber Chase' theme, a 32-beat action chase piece at 132 BPM. It layers 8-Bit Lead, Organ Brass, Sub Bass, and various percussion elements to create a high-energy, cyberpunk soundscape.",
+      "params": {
+        "kit": "An object containing all necessary SynthPresets for the cyber chase sound palette."
+      },
+      "returns": "A GameDemoResult object for the Neon Cyber Chase song.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#buildCrystalCavern",
+      "label": "Function",
+      "name": "buildCrystalCavern",
+      "parent": "",
+      "signature": "function buildCrystalCavern(kit: { kick: SynthPreset; closedHat: SynthPreset; tom: SynthPreset; subBass: SynthPreset; bell: SynthPreset; pad: SynthPreset; organ: SynthPreset; coin: SynthPreset; }): GameDemoResult",
+      "description": "Generates the 'Crystal Cavern' theme, an atmospheric RPG exploration piece at 112 BPM. It features crystalline bell melodies, lush pads, and a deep sub bass foundation.",
+      "params": {
+        "kit": "An object containing all necessary SynthPresets for the cavern sound palette."
+      },
+      "returns": "A GameDemoResult object for the Crystal Cavern song.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#buildEmeraldHillSprint",
+      "label": "Function",
+      "name": "buildEmeraldHillSprint",
+      "parent": "",
+      "signature": "function buildEmeraldHillSprint(kit: { kick: SynthPreset; snare: SynthPreset; closedHat: SynthPreset; openHat: SynthPreset; tom: SynthPreset; subBass: SynthPreset; lead8: SynthPreset; bell: SynthPreset; organ: SynthPreset; pluck: SynthPreset; }): GameDemoResult",
+      "description": "Composes the 'Emerald Hill Sprint' theme, an upbeat platformer track at 148 BPM, reminiscent of Sega Genesis style. It emphasizes syncopated lead lines, funky bass, and fast percussion.",
+      "params": {
+        "kit": "An object containing all necessary SynthPresets for the sprint sound palette."
+      },
+      "returns": "A GameDemoResult object for the Emerald Hill Sprint song.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#buildCrystalPrelude",
+      "label": "Function",
+      "name": "buildCrystalPrelude",
+      "parent": "",
+      "signature": "function buildCrystalPrelude(kit: { kick: SynthPreset; snare: SynthPreset; closedHat: SynthPreset; tom: SynthPreset; subBass: SynthPreset; lead8: SynthPreset; bell: SynthPreset; pluck: SynthPreset; organ: SynthPreset; pad: SynthPreset; }): GameDemoResult",
+      "description": "Generates the 'Crystal Prelude' theme, a 40-beat piece at 124 BPM. It starts with a cascading harp prelude, transitions into a sweeping JRPG overworld theme, and concludes with a triumphant fanfare.",
+      "params": {
+        "kit": "An object containing all necessary SynthPresets for the prelude sound palette."
+      },
+      "returns": "A GameDemoResult object for the Crystal Prelude song.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#GENRE_PROGRESSIONS",
+      "label": "Constant",
+      "name": "GENRE_PROGRESSIONS",
+      "parent": "",
+      "signature": "const GENRE_PROGRESSIONS: Record<string, string[][]> = { ... }",
+      "description": "A map containing musical chord/scale palettes for various legacy demo genres. Each genre entry holds an array of 4-bar progressions, where each bar contains an array of pitches.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/sound-mixer/game-demo-songs.ts#applyMusicalTuning",
+      "label": "Function",
+      "name": "applyMusicalTuning",
+      "parent": "",
+      "signature": "export function applyMusicalTuning(type: string, notes: SynthNote[]): SynthNote[]",
+      "description": "Modifies the frequencies of existing SynthNotes based on a specified musical genre progression. It calculates the current bar index based on the note's start time and replaces the original pitch with a chord tone or a note from a predefined lead scale.",
+      "params": {
+        "type": "The genre string used to select the musical progression (e.g., 'techno').",
+        "notes": "The array of SynthNote objects to be tuned."
+      },
+      "returns": "A new array of SynthNote objects with updated frequencies.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "hz"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

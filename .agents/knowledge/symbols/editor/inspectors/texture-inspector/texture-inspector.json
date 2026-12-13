@@ -7,7 +7,21 @@
       "name": "TextureInspector",
       "parent": "",
       "signature": "export class TextureInspector extends ObjectInspector {",
-      "description": "Service that provides a dedicated user interface panel for inspecting and modifying the properties of a selected Texture asset. It inherits from ObjectInspector and integrates various sub-components to render specific controls for texture manipulation.",
+      "description": "A component that provides a specialized UI inspector for editing properties of a Texture object within the editor environment. It manages property changes and handles specific texture parameter updates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#TextureInspector.tr",
+      "label": "Property",
+      "name": "TextureInspector.tr",
+      "parent": "TextureInspector",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only property holding the localized string resource for this inspector.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,10 +34,24 @@
       "label": "Property",
       "name": "TextureInspector.texture",
       "parent": "TextureInspector",
-      "signature": "get texture(): Texture {",
-      "description": "Returns the Texture object that is associated with the currently selected object property.",
+      "signature": "get texture() {",
+      "description": "Retrieves the Texture object associated with the currently selected object, assuming the object's property is of type Texture.",
       "params": {},
-      "returns": "the Texture object",
+      "returns": "the Texture object, or undefined if _selectedObject is null or the property is not a Texture",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#TextureInspector.resourceLoader",
+      "label": "Property",
+      "name": "TextureInspector.resourceLoader",
+      "parent": "TextureInspector",
+      "signature": "private resourceLoader = inject(EditorResourceLoader);",
+      "description": "Injects the EditorResourceLoader service to handle resource-related operations, such as generating preview URLs.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -35,9 +63,9 @@
       "name": "TextureInspector.previewUrl",
       "parent": "TextureInspector",
       "signature": "get previewUrl(): string {",
-      "description": "Generates a usable URL for displaying the texture preview by utilizing the injected EditorResourceLoader.",
+      "description": "Generates a displayable URL for the texture image using the injected resource loader, based on the texture's textureUri.",
       "params": {},
-      "returns": "a string representing the preview URL, or an empty string if the texture URI is not available",
+      "returns": "the preview URL string, or an empty string if the textureUri is missing",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -46,16 +74,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#TextureInspector.constructor",
+      "id": "/editor/inspectors/texture-inspector/texture-inspector.ts#TextureInspector",
       "label": "Constructor",
-      "name": "TextureInspector.constructor",
+      "name": "TextureInspector",
       "parent": "TextureInspector",
       "signature": "constructor() {",
-      "description": "Initializes the inspector by setting up internal enum mappings for texture properties like minFilter, magFilter, wrapS, and wrapT. It also populates the list of properties that should be denied editing.",
+      "description": "Initializes the TextureInspector by calling the parent constructor and setting up internal mappings for texture enums and defining properties that should be explicitly denied modification by the inspector.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "modifies this.denyProperties by adding several texture properties",
       "calls": [],
       "docstring_drift": ""
     },
@@ -65,7 +93,7 @@
       "name": "TextureInspector.ngOnInit",
       "parent": "TextureInspector",
       "signature": "ngOnInit() {}",
-      "description": "Performs initialization logic when the component is first set up.",
+      "description": "Lifecycle hook that runs when the component is initialized. Currently, it performs no operations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -79,16 +107,16 @@
       "name": "TextureInspector.onDefaultChanged",
       "parent": "TextureInspector",
       "signature": "onDefaultChanged(targetProperty: ITargetProperty, $event: string | number | boolean | NumberRange | Color)",
-      "description": "Updates the texture property with the provided event value, provided the event is not an instance of Event. If the updated property is an enum, it triggers a texture rebuild.",
+      "description": "Updates a texture property based on an event value. If the event is not an Event instance, it sets the property on the texture object; if the updated property is an enum-related key, it triggers a texture rebuild.",
       "params": {
-        "targetProperty": "The target property being modified",
-        "$event": "The new value for the property (string, number, boolean, NumberRange, or Color)"
+        "targetProperty": "The property being targeted for modification",
+        "$event": "The new value for the property, which can be a string, number, boolean, NumberRange, or Color"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the texture object's properties",
+      "side_effects": "mutates this.texture by setting properties, and calls this.texture.rebuild() if necessary",
       "calls": [
-        "Texture.rebuild"
+        "this.texture.rebuild"
       ],
       "docstring_drift": ""
     },
@@ -97,22 +125,22 @@
       "label": "Method",
       "name": "TextureInspector.onTextureEnumChange",
       "parent": "TextureInspector",
-      "signature": "onTextureEnumChange(key: \"wrap\" | \"filter\", menuItem: DropdownItem)",
-      "description": "Handles changes related to texture wrapping or filtering modes. It updates the corresponding texture parameters (minFilter/magFilter or wrapS/wrapT) based on the key, then requests a canvas resize.",
+      "signature": "protected onTextureEnumChange(key: \"wrap\" | \"filter\", menuItem: DropdownItem)",
+      "description": "Handles changes when a texture wrap or filter menu item is selected. It updates the corresponding texture parameter (e.g., setMagFilter, setWrapS) based on the menu item's value, then finalizes the texture parameters and requests a canvas resize.",
       "params": {
-        "key": "Indicates whether the change is for 'wrap' or 'filter'",
-        "menuItem": "The dropdown item containing the new value"
+        "key": "Indicates whether the change relates to 'wrap' or 'filter'",
+        "menuItem": "The dropdown item containing the selected value"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the texture object's parameters, calls editorService.requestCanvasResize()",
+      "side_effects": "mutates this.texture by calling setters, and calls this.editorService.requestCanvasResize()",
       "calls": [
-        "Texture.setMagFilter",
-        "Texture.setMinFilter",
-        "Texture.setWrapS",
-        "Texture.setWrapT",
-        "Texture.setTextureParameters",
-        "editorService.requestCanvasResize"
+        "this.texture.setMagFilter",
+        "this.texture.setMinFilter",
+        "this.texture.setWrapS",
+        "this.texture.setWrapT",
+        "this.texture.setTextureParameters",
+        "this.editorService.requestCanvasResize"
       ],
       "docstring_drift": ""
     }

@@ -1,29 +1,33 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| Icon | [app/components/icon/icon.ts](/app/components/icon/icon.ts) |
+# Icon (`app/components/icon/icon.ts`)
 
-This component is responsible for rendering a standardized icon within the application interface based on provided configuration. Its primary function is to abstract the display of various icons, allowing consuming components to easily specify which icon to show, its size, and its interactive state.
+This component renders an icon element using predefined inputs for the icon name, size, and state.
 
-It functions as a presentational UI component, receiving configuration via inputs to control its appearance. It integrates into the application's view layer, relying on its template (`./icon.html`) and styling (`./icon.scss`) to render the final visual element.
+## Look here to
+- change the default icon name used by the component
+- adjust the default size of the displayed icon
+- modify the component's behavior when it is used as a button
+- control the component's rendering strategy (e.g., Eager vs. OnPush)
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `iconName` | Input | The name identifier for the icon to be displayed (default: 'fa-file-invoice-dollar'). |
-| `iconSize` | Input | The desired display size of the icon in pixels (default: 12). |
-| `isButton` | Input | Boolean flag indicating if the icon should be rendered as an interactive button element. |
-| `isSelected` | Input | Boolean flag indicating the selected state of the icon. |
+## Not here
+- The underlying icon library implementation details (handled in `icon.html` or `icon.scss`).
+- Logic for determining the correct icon name based on application state (this component only accepts a string input).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component utilizes Angular's `@Input()` decorators to bind external properties (`iconName`, `iconSize`, `isButton`, `isSelected`) to its internal rendering logic defined in its template. It uses `ChangeDetectionStrategy.Eager` to ensure immediate updates upon input changes.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+### Rendering the Icon
+1. The `Icon` component initializes with default values for `iconName` ('fa-file-invoice-dollar'), `iconSize` (12), `isButton` (false), and `isSelected` (false).
+2. It renders its template (`./icon.html`) using these input values.
+3. The component uses `ChangeDetectionStrategy.Eager`, meaning changes are checked immediately.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the default icon name
+1. Modify the default value assigned to the `iconName` property in `app/components/icon/icon.ts`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/common`, `@angular/core`
-- **Internal:** [app/components/icon/icon.md](/app/components/icon/icon.md)
+### Changing the default icon size
+1. Modify the default value assigned to the `iconSize` property in `app/components/icon/icon.ts`.
+
+## Contracts & pitfalls
+- The `iconName` input must correspond to a valid icon string recognized by the underlying template/CSS.
+- The component uses `ChangeDetectionStrategy.Eager`, which means performance implications of complex logic inside the component are immediate.
+
+## Configuration
+No configuration.

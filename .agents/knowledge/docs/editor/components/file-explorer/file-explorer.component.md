@@ -1,29 +1,54 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| FileExplorerComponent | [editor/components/file-explorer/file-explorer.component.ts](/editor/components/file-explorer/file-explorer.component.ts) |
+# FileExplorerComponent (`src/editor/components/file-explorer/file-explorer.component.ts`)
 
-This component is responsible for rendering the file system structure within the application interface, allowing users to navigate directories and interact with individual files. Its primary responsibility is to display the current directory listing, manage user interactions like clicks and context menu activations, and signal when a file's content needs to be loaded.
+This component is responsible for displaying the file and directory structure of the current project context and handling user interactions like selection, navigation, and context menu invocation.
 
-It functions as a primary view component within the application's file management subsystem. It relies on the [FileSystemService](/editor/components/file-explorer/file-system.service.md) to fetch directory data and file contents, and it communicates user intent (like content requests) to parent components via the `fileContentRequested` output event.
+## Look here to
+- How to trigger the loading of file content when a file node is clicked?
+- Where is the current directory listing observable sourced from?
+- How to initiate navigation to a different directory upon double-clicking a folder?
+- How to customize the actions available in the context menu?
+- Where should I hook into the context menu action handling logic?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `fileContentRequested` | EventEmitter | Emits an Observable<string> when a file node is clicked, signaling the need to load its content. |
-| `directoryListing$` | Observable<FileNode[]> | An observable stream providing the current list of file nodes in the active directory. |
-| `activeFile` | FileNode \| null | Holds the currently selected file node. |
-| `contextMenuState` | signal<ContextMenuState> | A signal managing the visibility, position, and target node of the context menu. |
+## Not here
+- The definition of a `FileNode` or `ContextMenuAction`: defined in `./file-explorer.model`.
+- The implementation of file system operations (reading content, navigating): handled by `FileSystemService` ([./file-system.service.md](/src/editor/components/file-explorer/file-system.service.md)).
+- Internationalization strings: managed by `scoped` from `../../../i18n/i18n`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component subscribes to `fileSystemService.currentDirectory$` to maintain the directory listing. It handles user events: `onNodeClick` sets the active file and emits the content observable if the node is a file; `onNodeDoubleClick` triggers directory navigation; and `onContextMenu` updates the internal state to show the context menu at the mouse coordinates.
-- **Side Effects:** Interacts with the service layer (`FileSystemService`) to fetch data, which implies potential network or filesystem I/O depending on the service implementation. It also emits an event (`fileContentRequested`) which triggers downstream logic.
-- **Error Handling:** No explicit exception handling is shown; interactions rely on the observable streams provided by `FileSystemService`.
+## How it works
+### Initializing Directory Listing
+1. The component instantiates `FileSystemService` in the constructor.
+2. `directoryListing$` is initialized by subscribing to `this.fileSystemService.currentDirectory$`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Handling File Selection
+1. User clicks a `FileNode` via `onNodeClick`.
+2. If the node type is 'file', `activeFile` is set to the node.
+3. `this.fileSystemService.getFileContent(node.path)` is called to get an Observable of the content.
+4. This Observable is emitted via the `fileContentRequested` output event.
 
-**Module Dependencies:**
-- **Standard/External:** `rxjs`, `@angular/core`, `@angular/common`
-- **Internal:** [FileSystemService](/editor/components/file-explorer/file-system.service.md), [FileNode](/editor/components/file-explorer/file-explorer.model.md), [ContextMenuAction](/editor/components/file-explorer/file-explorer.model.md), [ContextMenuComponent](/editor/components/file-explorer/context-menu/context-menu.component.md)
+### Handling Directory Navigation
+1. User double-clicks a `FileNode` via `onNodeDoubleClick`.
+2. If the node type is 'directory', `activeFile` is set to `null`.
+3. `this.fileSystemService.navigateToDirectory(node.path)` is called to change the view context.
+
+### Displaying Context Menu
+1. User right-clicks a `FileNode` via `onContextMenu`.
+2. The component updates `contextMenuState` signal to set `isVisible` to true, capturing the mouse coordinates (`x`, `y`) and the target `node`.
+3. The `ContextMenuComponent` uses this state to render the menu.
+
+## Changing it
+### Modifying File Content Request Behavior
+1. Change the logic inside `onNodeClick` to alter how `this.fileSystemService.getFileContent(node.path)` is called or what it returns.
+2. Ensure the `fileContentRequested` output emitter is correctly wired up in the parent component consuming this component.
+
+### Changing Directory Navigation Logic
+1. Modify `onNodeDoubleClick` to include checks or alternative actions before calling `this.fileSystemService.navigateToDirectory(node.path)`.
+2. Verify that the parent component correctly reacts to `activeFile` being set to `null` after navigation.
+
+## Contracts & pitfalls
+- The component relies on `FileSystemService` providing a valid `currentDirectory$` Observable stream.
+- The `fileContentRequested` output expects an `Observable<string>`; ensure the service always emits strings or handle downstream type errors.
+- The context menu actions are hardcoded with initial labels derived from `tr('context_menu....')`; modifying these requires updating the i18n keys or the component's initial state.
+- The `handleContextMenuAction` currently only logs; any functional implementation for 'new-file', 'delete', etc., must be added here.
+
+## Configuration
+No configuration.

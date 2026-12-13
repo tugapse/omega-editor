@@ -2,12 +2,28 @@
   "source_path": "/editor/components/inspector-components/inspector-header/inspector-header.ts",
   "symbols": [
     {
-      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader",
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.inspector_components.inspector_header');",
+      "description": "A translation object initialized using the scoped function, used to retrieve localized strings for the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader",
       "label": "Class",
       "name": "InspectorHeader",
       "parent": "",
       "signature": "export class InspectorHeader {",
-      "description": "Component that renders the header section of the Inspector panel. It displays contextual information, such as the selected entity, and manages the panel's state regarding whether it is floating or docked.",
+      "description": "Component that renders the header for the inspector panel, managing its state (floating/docked) and providing controls to close it or signal state changes upon closing.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +32,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.entity",
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.tr",
+      "label": "Property",
+      "name": "InspectorHeader.tr",
+      "parent": "InspectorHeader",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the translation object instance used throughout the component for localized text.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.entity",
       "label": "Property",
       "name": "InspectorHeader.entity",
       "parent": "InspectorHeader",
       "signature": "@Input() entity!: SceneEntity | null;",
-      "description": "Receives the SceneEntity object that is currently selected within the editor context.",
+      "description": "Receives the SceneEntity object that the inspector panel should display information for.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +60,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.windowTitle",
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.windowTitle",
       "label": "Property",
       "name": "InspectorHeader.windowTitle",
       "parent": "InspectorHeader",
-      "signature": "@Input() windowTitle = 'Inspector';",
-      "description": "Receives the title string to be displayed in the inspector window, defaulting to 'Inspector'.",
+      "signature": "@Input() windowTitle = tr('title.inspector_default');",
+      "description": "Sets the default window title displayed in the inspector header, defaulting to a translated string.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +74,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.floating",
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.floating",
       "label": "Property",
       "name": "InspectorHeader.floating",
       "parent": "InspectorHeader",
       "signature": "@Input() floating = false;",
-      "description": "Receives a boolean value indicating the current state of the inspector panel, specifically whether it is floating.",
+      "description": "Indicates whether the inspector panel is currently in floating mode (true) or docked mode (false).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +88,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.toggleFloating",
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.toggleFloating",
       "label": "Property",
       "name": "InspectorHeader.toggleFloating",
       "parent": "InspectorHeader",
       "signature": "@Output() toggleFloating = new EventEmitter<void>();",
-      "description": "Emits a signal when the user interacts with the control that toggles the inspector's floating state.",
+      "description": "Emits an event signal when the component's state should toggle between floating and docked modes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,15 +102,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.constructor",
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.constructor",
       "label": "Constructor",
       "name": "InspectorHeader.constructor",
       "parent": "InspectorHeader",
       "signature": "constructor(private readonly editorService: EditorService, private readonly sceneTreeService: SceneTreeService)",
-      "description": "Initializes the InspectorHeader component by injecting necessary services for state management and interaction.",
+      "description": "Initializes the InspectorHeader component by injecting necessary services for editor and scene tree interactions.",
       "params": {
-        "editorService": "The service responsible for managing editor state.",
-        "sceneTreeService": "The service responsible for managing the scene tree state."
+        "editorService": "The service responsible for managing editor state and requests.",
+        "sceneTreeService": "The service responsible for managing the scene tree and entity selection."
       },
       "returns": "",
       "raises": [],
@@ -89,16 +119,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.onClose",
+      "id": "/editor/components/inspector-components/inspector-header/inspector-header.ts#InspectorHeader.onClose",
       "label": "Method",
       "name": "InspectorHeader.onClose",
       "parent": "InspectorHeader",
       "signature": "onClose()",
-      "description": "Closes the inspector by first emitting an event to deselect the current entity in the scene tree. It then requests the editor to save its current state and schedules a canvas resize operation after a short delay.",
+      "description": "Executes the closing sequence for the inspector header. It notifies the scene tree of the entity selection change, requests a save state from the editor, and schedules a canvas resize after a short delay.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Emits events to SceneTreeService and EditorService; schedules a canvas resize.",
+      "side_effects": "Notifies the scene tree of entity selection change, requests editor save state, and triggers canvas resize.",
       "calls": [
         "SceneTreeService.onEntitySelected.emit",
         "EditorService.onEditorSaveStateRequest.emit",

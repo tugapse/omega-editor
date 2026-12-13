@@ -7,11 +7,11 @@
       "name": "ConeHelper",
       "parent": "",
       "signature": "export class ConeHelper {",
-      "description": "Manages the geometric buffers required to render a cone primitive in a 3D scene. It initializes WebGL buffers for vertex positions and triangle indices based on provided dimensions upon construction.",
+      "description": "Service that generates and manages the WebGL buffers required to render a cone geometry within the scene editor. It initializes itself by generating the cone's vertex and index data and uploading them to GPU buffers upon construction.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Creates and populates WebGL buffers (vertexBuffer and indexBuffer) in GPU memory.",
+      "side_effects": "Creates and populates WebGL buffers (vertexBuffer, indexBuffer) using the provided WebGL context.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -21,13 +21,13 @@
       "name": "ConeHelper.constructor",
       "parent": "ConeHelper",
       "signature": "constructor(private _gl: WebGL2RenderingContext)",
-      "description": "Initializes the cone geometry buffers by first generating the necessary vertices and indices via createConeGeometry. It then uploads this data into dedicated WebGL buffers for vertex and element arrays.",
+      "description": "Initializes the cone helper by accepting a WebGL2RenderingContext. It then generates the cone geometry using createConeGeometry and uploads the resulting vertex and index data to internal WebGL buffers.",
       "params": {
-        "_gl": "The WebGL2RenderingContext used for buffer creation and data uploading"
+        "_gl": "The WebGL2RenderingContext used for all rendering operations."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Creates WebGLBuffer objects and uploads vertex and index data to the GPU.",
+      "side_effects": "Creates and populates WebGL buffers (vertexBuffer, indexBuffer) using the provided WebGL context.",
       "calls": [
         "ConeHelper.createConeGeometry"
       ],
@@ -39,13 +39,13 @@
       "name": "ConeHelper.createConeGeometry",
       "parent": "ConeHelper",
       "signature": "private createConeGeometry(radius = 0.1, height = 0.3, segments = 16)",
-      "description": "Calculates the geometric data for a cone, generating an array of vertices and an array of indices. It constructs the cone by defining a tip vertex, a circular base defined by segments, and connecting these points to form triangular faces.",
+      "description": "Generates the vertex and index data arrays required to define a cone geometry. It calculates the vertices for the cone's sides and base, and constructs the indices to form triangles.",
       "params": {
-        "radius": "The radius of the cone base, defaults to 0.1",
-        "height": "The height of the cone, defaults to 0.3",
-        "segments": "The number of segments around the cone base, defaults to 16"
+        "radius": "The radius of the cone base, defaults to 0.1.",
+        "height": "The height of the cone, defaults to 0.3.",
+        "segments": "The number of segments around the cone base, defaults to 16."
       },
-      "returns": "An object containing the 'vertices' (number[]) and 'indices' (number[]) arrays.",
+      "returns": "An object containing arrays for vertices (number[]) and indices (number[])",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -57,13 +57,13 @@
       "name": "ConeHelper.draw",
       "parent": "ConeHelper",
       "signature": "public draw(shader: Shader)",
-      "description": "Executes the rendering pipeline for the cone using the provided shader. It binds the cone's vertex and index buffers, sets up the vertex attribute pointers for position data, and issues a drawElements call to render the geometry.",
+      "description": "Renders the stored cone geometry using the provided shader. It activates the shader, binds the vertex and index buffers, sets up the vertex attribute pointers, and executes the drawElements call.",
       "params": {
-        "shader": "The Shader object used to manage the rendering pipeline"
+        "shader": "A Shader object containing the necessary rendering program."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Interacts with the WebGL context to draw geometry to the screen.",
+      "side_effects": "Performs rendering operations via the WebGL context (_gl).",
       "calls": [
         "Shader.use",
         "Shader.loadDataIntoShader"

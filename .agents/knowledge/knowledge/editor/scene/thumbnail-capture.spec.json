@@ -6,40 +6,18 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component functions as a unit test suite for the coverRect function, validating its geometric calculations for thumbnail generation. It specifically asserts that the cropping logic correctly adjusts dimensions and positions to maintain a target 16:9 aspect ratio. The tests cover various input aspect ratios, ensuring the bounding box coordinates and dimensions adhere to expected mathematical constraints."
+    "semantic_summary": "This component serves as a unit test suite for the `coverRect` function, which is responsible for calculating a cropped rectangle based on specific aspect ratio requirements. It verifies that the function correctly crops input dimensions to maintain a 16:9 aspect ratio while ensuring the resulting rectangle is centered within the original bounds. The tests cover both wide and tall input scenarios, relying on floating-point comparisons for accuracy."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/scene/thumbnail-capture.spec.ts#describe",
-      "label": "Function",
-      "name": "describe",
-      "signature": "describe('thumbnail-capture', () => {})"
-    },
-    {
-      "id": "/editor/scene/thumbnail-capture.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('crops a wide view to 16:9 around its centre', () => {})"
-    },
-    {
-      "id": "/editor/scene/thumbnail-capture.spec.ts#coverRect",
-      "label": "Function",
-      "name": "coverRect",
-      "signature": "coverRect(1920, 1080)"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/scene/thumbnail-capture.spec.ts",
-      "target": "/editor/scene/thumbnail-capture.md",
+      "target": "/editor/scene/thumbnail-capture.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "jest"
-    ],
+    "external_dependencies": [],
     "has_side_effects": false
   }
 }

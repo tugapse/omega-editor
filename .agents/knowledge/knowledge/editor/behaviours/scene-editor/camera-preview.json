@@ -1,63 +1,13 @@
 {
   "component": {
-    "name": "CameraPreview",
+    "name": "camera-preview",
     "source_path": "/editor/behaviours/scene-editor/camera-preview.ts",
     "doc_path": "/editor/behaviours/scene-editor/camera-preview.json",
-    "type": "class"
+    "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the real-time rendering of a selected camera's view into a dedicated preview texture within the editor viewport. It orchestrates the rendering lifecycle by setting up the camera to render to a specific texture during the scene's begin phase and drawing the resulting texture onto the screen during the end phase. It heavily relies on WebGL context manipulation, including framebuffer and viewport control, to achieve this specialized rendering utility."
+    "semantic_summary": "This component manages the rendering of a live preview texture for a selected camera within the scene editor environment. It orchestrates the process by setting up a temporary render target for the camera's view during the scene rendering cycle. The core logic involves calculating the preview's screen dimensions, binding the camera's rendered texture, and drawing it to a defined area using WebGL primitives. It ensures proper state restoration of the camera's rendering settings after the preview is captured."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/behaviours/scene-editor/camera-preview.ts#PreviewRect",
-      "label": "Interface",
-      "name": "PreviewRect",
-      "signature": "interface PreviewRect { x: number; y: number; width: number; height: number; }"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/camera-preview.ts#previewRect",
-      "label": "Function",
-      "name": "previewRect",
-      "signature": "function previewRect(canvasWidth: number, canvasHeight: number, ratio: number, margin = 12): PreviewRect | null"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/camera-preview.ts#CameraPreview",
-      "label": "Class",
-      "name": "CameraPreview",
-      "signature": "class CameraPreview"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/camera-preview.ts#begin",
-      "label": "Method",
-      "name": "begin",
-      "signature": "begin(selected: SceneEntity | null | undefined, ratio: number): void"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/camera-preview.ts#end",
-      "label": "Method",
-      "name": "end",
-      "signature": "end(): void"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/camera-preview.ts#destroy",
-      "label": "Method",
-      "name": "destroy",
-      "signature": "destroy(): void"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/camera-preview.ts#draw",
-      "label": "Method",
-      "name": "draw",
-      "signature": "private draw(texture: WebGLTexture, r: PreviewRect): void"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/camera-preview.ts#ensureProgram",
-      "label": "Method",
-      "name": "ensureProgram",
-      "signature": "private ensureProgram(): WebGLProgram | null"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/behaviours/scene-editor/camera-preview.ts",

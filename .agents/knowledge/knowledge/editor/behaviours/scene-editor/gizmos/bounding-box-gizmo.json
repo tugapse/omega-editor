@@ -6,34 +6,8 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component, BoundingBoxGizmo, is a presentation utility responsible for visualizing the wireframe representation of a geometric BoundingBox within the scene editor. It translates the mathematical properties of a BoundingBox into visible lines rendered on the screen. It achieves this by calculating the eight corner points and drawing the twelve connecting edges using an injected RendererBehaviour. Its core role is visual inspection within the scene editor's rendering pipeline."
+    "semantic_summary": "This component implements the logic for rendering a wireframe bounding box visualization within a scene editor context. It relies on an injected RendererBehaviour to execute drawing primitives like drawLine. The core functionality is encapsulated in drawBoundingBox, which calculates eight corner points based on min/max coordinates and an optional spacing parameter to construct the wireframe geometry. It manages visual properties such as color and line width for the displayed box."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts#BoundingBoxGizmo",
-      "label": "Class",
-      "name": "BoundingBoxGizmo",
-      "signature": "constructor(private renderer: RendererBehaviour)"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts#selectedBoundingBoxColor",
-      "label": "Variable",
-      "name": "selectedBoundingBoxColor",
-      "signature": "public selectedBoundingBoxColor: Color = Colors.gray"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts#selectedBoundingBoxLineWidth",
-      "label": "Variable",
-      "name": "selectedBoundingBoxLineWidth",
-      "signature": "public selectedBoundingBoxLineWidth = 3.0"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts#drawBoundingBox",
-      "label": "Method",
-      "name": "drawBoundingBox",
-      "signature": "drawBoundingBox(boundingBox: BoundingBox, spacing = 0.1)"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts",

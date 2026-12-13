@@ -7,9 +7,9 @@
       "name": "describe",
       "parent": "",
       "signature": "describe('Toggle', () => { ... })",
-      "description": "Groups related tests for the Toggle component. It sets up the testing environment before running the specific test cases defined within.",
+      "description": "Groups related unit tests for the Toggle component. It sets up the testing environment before each test case runs.",
       "params": {
-        "Toggle": "The name of the suite being described"
+        "Toggle": "The name of the component being tested"
       },
       "returns": "",
       "raises": [],
@@ -23,14 +23,16 @@
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Executes setup logic before each test case within the 'Toggle' suite. It configures the testing module, compiles components, creates the fixture, and triggers change detection.",
+      "description": "Executes setup logic before each test case. It configures the Angular testing module, compiles components, creates the component fixture, and triggers change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures the testing module and creates component instances",
+      "side_effects": "Configures the testing module and creates component instances.",
       "calls": [
         "TestBed.configureTestingModule",
-        "TestBed.createComponent"
+        "TestBed.compileComponents",
+        "TestBed.createComponent",
+        "fixture.detectChanges"
       ],
       "docstring_drift": ""
     },
@@ -40,7 +42,7 @@
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines an individual test case within the suite. This specific test asserts that the instantiated component instance is truthy, confirming successful creation.",
+      "description": "Defines an individual test case. This specific test asserts that the created component instance is truthy, verifying basic instantiation.",
       "params": {
         "should create": "A description of the test case"
       },
@@ -48,7 +50,7 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "expect"
+        "expect(component).toBeTruthy()"
       ],
       "docstring_drift": ""
     }

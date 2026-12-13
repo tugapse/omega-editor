@@ -1,0 +1,87 @@
+{
+  "source_path": "/editor/services/entity-snapshot.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/services/entity-snapshot.service.ts#SnapshotLink",
+      "label": "Interface",
+      "name": "SnapshotLink",
+      "parent": "",
+      "signature": "interface SnapshotLink { uri: string; prefab: PrefabData; overrides: PrefabOverrideSet; ids: { [prefabId: string]: string }; }",
+      "description": "Represents a linked prefab instance, containing the URI, the base prefab data, calculated overrides, and a map of original prefab IDs to scene IDs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/entity-snapshot.service.ts#EntitySnapshot",
+      "label": "Interface",
+      "name": "EntitySnapshot",
+      "parent": "",
+      "signature": "export interface EntitySnapshot { name: string; data: PrefabData; link: SnapshotLink | null; }",
+      "description": "Represents an entity and all its associated data as it existed at a point in time, allowing for later restoration. If it is a linked prefab instance, the link information is preserved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/entity-snapshot.service.ts#EntitySnapshotService",
+      "label": "Class",
+      "name": "EntitySnapshotService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class EntitySnapshotService {",
+      "description": "Service responsible for serializing scene entities into snapshots and restoring them back into the scene. It handles both direct entity data and linked prefab instances.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/entity-snapshot.service.ts#EntitySnapshotService.take",
+      "label": "Method",
+      "name": "EntitySnapshotService.take",
+      "parent": "EntitySnapshotService",
+      "signature": "async take(entity: SceneEntity): Promise<EntitySnapshot>",
+      "description": "Captures the state of a given scene entity into an EntitySnapshot. It reads the base data from the entity, and if the entity is a prefab instance, it attempts to read the linked prefab data to construct a SnapshotLink.",
+      "params": {
+        "entity": "The SceneEntity whose state is to be captured"
+      },
+      "returns": "A promise that resolves to the EntitySnapshot containing the entity's state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "prefabFromEntity",
+        "isPrefabInstance",
+        "this.links.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/entity-snapshot.service.ts#EntitySnapshotService.restore",
+      "label": "Method",
+      "name": "EntitySnapshotService.restore",
+      "parent": "EntitySnapshotService",
+      "signature": "async restore(snapshot: EntitySnapshot, parent: Transform | null, keepIds: boolean): Promise<SceneEntity | null>",
+      "description": "Restores a saved EntitySnapshot back into the scene under a specified parent transform. It determines whether to instantiate a prefab (if a link exists) or use the direct data, respecting the keepIds flag to manage entity IDs.",
+      "params": {
+        "snapshot": "The EntitySnapshot to be restored",
+        "parent": "The Transform under which the entity should be placed, or null",
+        "keepIds": "A boolean determining if the restored entity should retain its original IDs"
+      },
+      "returns": "A promise that resolves to the root SceneEntity of the restored snapshot, or null if scene/GL objects are unavailable",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "instantiatePrefab"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

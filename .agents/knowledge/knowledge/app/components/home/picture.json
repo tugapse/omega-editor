@@ -6,57 +6,18 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "The Picture component serves as a presentation layer element responsible for rendering an image based on a provided key and version. It abstracts the image loading mechanism, utilizing the PictureCache service to retrieve image sources. It reacts to input changes via an effect to initiate asynchronous loading when a version is specified, displaying the image or fallback content accordingly."
+    "semantic_summary": "This Angular component, Picture, is responsible for displaying an image either from a cached URL or rendering fallback content via ng-content. It initializes by injecting PictureCache and uses an effect to monitor inputs (key, version, fetch). If a version is provided, it triggers the cache to load the image URL, which is then used to render an <img> tag if available."
   },
-  "graph_nodes": [
-    {
-      "id": "/app/components/home/picture.ts#Picture",
-      "label": "Class",
-      "name": "Picture",
-      "signature": "export class Picture"
-    },
-    {
-      "id": "/app/components/home/picture.ts#key",
-      "label": "Input",
-      "name": "key",
-      "signature": "readonly key = input.required<string>()"
-    },
-    {
-      "id": "/app/components/home/picture.ts#version",
-      "label": "Input",
-      "name": "version",
-      "signature": "readonly version = input<string | null | undefined>(null)"
-    },
-    {
-      "id": "/app/components/home/picture.ts#fetch",
-      "label": "Input",
-      "name": "fetch",
-      "signature": "readonly fetch = input.required<() => Observable<Blob>>()"
-    },
-    {
-      "id": "/app/components/home/picture.ts#url",
-      "label": "Computed",
-      "name": "url",
-      "signature": "readonly url = computed(() => (this.version() ? this.cache.urls().get(this.key()) : undefined))"
-    },
-    {
-      "id": "/app/components/home/picture.ts#constructor",
-      "label": "Method",
-      "name": "constructor",
-      "signature": "constructor()"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/app/components/home/picture.ts",
-      "target": "/app/components/home/picture-cache.md",
+      "target": "/app/components/home/picture.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/core",
       "rxjs"
     ],
     "has_side_effects": true

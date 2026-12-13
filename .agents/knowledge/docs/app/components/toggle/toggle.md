@@ -1,26 +1,29 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **Toggle** | [app/components/toggle/toggle.ts](/app/components/toggle/toggle.ts) |
+# Toggle (`app/components/toggle/toggle.ts`)
 
-This component provides a reusable UI element designed to represent a binary state switch, such as an on/off toggle. Its primary responsibility is to manage and emit changes in its internal state based on user interaction within its associated template.
+This component renders a toggle switch UI element and emits a boolean change event when its state is toggled.
 
-It functions as a presentation component within the application's UI layer. It receives its initial state via the `@Input()` binding and communicates state changes externally through the `@Output()` event emitter, allowing parent components to react to the toggle's status changes.
+## Look here to
+- How to bind a boolean input to the toggle's active state
+- Where to listen for the toggle state change event
+- How to modify the toggle's visual appearance or behavior
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `Toggle` | Class | Represents the toggle switch component. It exposes an `active` input property (boolean) and a `change` output event emitter (boolean). |
+## Not here
+- The implementation details of the toggle's visual rendering (handled in `./toggle.html`)
+- The specific styling rules for the toggle (handled in `./toggle.scss`)
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component structure is defined by Angular decorators. It uses `ChangeDetectionStrategy.Eager` to ensure immediate state updates. The core logic involves binding the component's internal state to the `active` input and emitting a boolean value via the `change` output when the toggle state is manipulated.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+### Component Initialization
+1. The `Toggle` component is initialized, configured to use `ChangeDetectionStrategy.Eager`.
+2. It exposes an `@Input()` property named `active` which defaults to `false`.
+3. It exposes an `@Output()` event emitter named `change` which emits a boolean value.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the default active state
+1. Modify the default value of the `@Input() active` property from `false` to the desired initial state.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** None
+## Contracts & pitfalls
+- The component relies on the consumer providing a boolean value for the `active` input.
+- The `change` event must be subscribed to by the parent component to react to state changes.
+
+## Configuration
+No configuration.

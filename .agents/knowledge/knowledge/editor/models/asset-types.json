@@ -6,17 +6,15 @@
     "type": "model"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the EngineAssetType enumeration, which serves as the canonical, strongly-typed list of all recognized asset types within the engine system. It provides fixed string identifiers for managing digital resources like textures, materials, and scenes. It functions as a core data model, enabling services to categorize and handle various loaded assets consistently throughout the application."
+    "semantic_summary": "This component defines the `EngineAssetType` enumeration, which serves as the canonical registry for categorizing all assets within the engine system. It provides static string identifiers such as 'texture', 'material', and 'scene' to classify different asset types. Its primary role is to enforce type consistency across the editor by defining a fixed set of recognized asset categories. It contains no runtime logic, focusing purely on enumeration definitions."
   },
-  "graph_nodes": [
+  "graph_edges": [
     {
-      "id": "/editor/models/asset-types.ts#EngineAssetType",
-      "label": "Enum",
-      "name": "EngineAssetType",
-      "signature": "export enum EngineAssetType {"
+      "source": "/editor/models/asset-types.ts",
+      "target": "/editor/models/asset-types.json",
+      "relation": "imports"
     }
   ],
-  "graph_edges": [],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],

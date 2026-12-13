@@ -1,27 +1,43 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| AuthInterceptor | /app/api/auth.interceptor.ts |
+# AuthInterceptor (`app/api/auth.interceptor.ts`)
 
-This component serves as an HTTP interceptor within the application, responsible for automatically injecting authentication tokens into outgoing HTTP requests. Its primary duty is to ensure that all API calls carry the necessary `Authorization: Bearer <token>` header, thereby authenticating requests against the backend services.
+This file implements an Angular HTTP Interceptor responsible for injecting authentication tokens into outgoing requests and automatically redirecting the user upon receiving a 401 Unauthorized response.
 
-It functions as a critical piece of the application's networking layer, sitting between the service calls and the actual HTTP client. It integrates with the [AuthService](/app/api/services/auth.service.md) to retrieve the token and utilizes the [Router](/app/api/router.md) to manage session state changes upon receiving specific error responses.
+## Look here to
+- How to modify the token injection logic for outgoing HTTP requests
+- Where to change the path used for redirecting after a 401 error
+- How to handle or override the 401 error redirection behavior
+- Where the authentication token is retrieved from the current session
+- How to clear the local session upon receiving a 401 status code
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `AuthInterceptor` | Class | Implements `HttpInterceptor`. Handles token injection and global 401 error interception. |
-| `intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>>` | Method | Intercepts the request, clones it to add the Authorization header if a token exists, and pipes the response through error handling logic. |
+## Not here
+- The definition of the authentication token retrieval mechanism: handled by `AuthService` ([./services/auth.service.md]).
+- The navigation target for login: defined by the route configuration used by `Router` ([./router.md] - *inferred dependency*).
+- The core HTTP request handling logic: managed by `HttpHandler`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The interceptor checks for an authentication token using `this.authService.getToken()`. If found, it clones the incoming `HttpRequest` and sets the `Authorization` header. It then handles the response stream using `catchError`, specifically checking for HTTP status code 401. If 401 is detected, it clears the local session via `this.authService.clearLocalSession()` and redirects the user to the login route using `this.router.navigate(['/login'])`.
-- **Side Effects:** Interacts with the network (by handling the HTTP response stream), modifies external state (by calling `clearLocalSession` on `AuthService`), and navigates the application state (by calling `router.navigate`).
-- **Error Handling:** Catches `HttpErrorResponse`. If the status is 401, it triggers a session clear and navigation. Otherwise, it re-throws the original error using `throwError(() => error)` to allow downstream services to handle the error.
+## How it works
+### Intercepting and Tokenizing Requests
+1. The `intercept` method receives the `request` and `next` handler.
+2. It retrieves the authentication token using `this.authService.getToken()`.
+3. If a `token` exists, a `clonedRequest` is created by cloning the original request and setting the `Authorization: Bearer <token>` header.
+4. `next.handle(clonedRequest)` executes the request chain.
+5. The resulting Observable is piped through `catchError`.
+6. If the error status is `401`, `this.authService.clearLocalSession()` is called, and `this.router.navigate(['/login'])` redirects the user.
+7. Regardless of the 401 handling, `throwError(() => error)` ensures the error is passed downstream to the caller.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Modifying Token Header Format
+1. Locate the `if (token)` block within `intercept`.
+2. Change the header setting from `Authorization: Bearer ${token}` to the desired format.
+3. Ensure `AuthService.getToken()` returns the expected raw token string.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/common/http`, `rxjs`
-- **Internal:** [AuthService](/app/api/services/auth.service.md), [Router](/app/api/router.md)
+### Changing the 401 Redirect Target
+1. Locate the `if (error.status === 401)` block within `catchError`.
+2. Modify the navigation path in `this.router.navigate(['/login'])` to the new required route.
+
+## Contracts & pitfalls
+- The interceptor assumes that any 401 response signifies an expired or invalid session that requires immediate redirection to `/login`.
+- The `AuthService.clearLocalSession()` method must correctly invalidate the session state when called.
+- The error stream must be correctly handled downstream; the interceptor always re-throws the error after potential redirection.
+
+## Configuration
+No configuration.

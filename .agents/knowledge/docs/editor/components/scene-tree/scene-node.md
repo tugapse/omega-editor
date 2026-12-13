@@ -1,23 +1,25 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TreeNode | [editor/components/scene-tree/scene-node.ts](/editor/components/scene-tree/scene-node.ts) |
+# SceneNode (`editor/components/scene-tree/scene-node.ts`)
 
-This component defines the `TreeNode` interface, which serves as the structural blueprint for representing any node within a scene hierarchy. It encapsulates metadata necessary for displaying and managing entities within a tree-like structure, such as its unique identifier, display name, and associated icon.
+This file defines the `TreeNode` interface, which structures data for representing entities within the scene tree view.
 
-It functions as a core data model within the application's scene management system. Specifically, it provides the standardized structure that components like the scene tree view rely upon to render the hierarchy, linking the visual representation to the underlying game object data (`object: T`).
+## Look here to
+- What properties define an entity node in the scene tree?
+- How should I represent a node that originates from a prefab?
+- Where is the structure for a node that is currently inactive?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `TreeNode<T>` | Interface | Defines the structure for a node in the scene tree, including ID, name, icon, optional clickability, children, and the associated object data. |
+## Not here
+(Fallback: omit the section when nothing relevant.)
 
-## 3. Implementation Details & Side Effects
-Structural definitions only; no complex logic or side effects.
+## How it works
+Definitions only: no runtime flow. This file defines the structure of the `TreeNode<T>` interface, which contains properties like `id`, `name`, `object`, and optional fields such as `prefabUri` and `inactive`.
 
-## 4. Dependencies & Configuration
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** None
+## Contracts & pitfalls
+- `id` and `name` must always be present on any `TreeNode`.
+- `object` must always be provided, as it holds the core entity data.
+- `prefabUri` and `inactive` are optional flags used to convey state information to the UI.
+
+## Configuration
+No configuration.

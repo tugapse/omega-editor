@@ -1,26 +1,31 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **environment** | [environment.ts](/environment.ts) |
+# Environment Configuration (`src/environment.ts`)
 
-This component defines the global configuration object for the application environment. Its primary responsibility is to hold environment-specific settings, such as whether the application is running in a production mode and the base URL for external API interactions.
+This file defines the global runtime configuration object, `environment`, which dictates operational modes and API endpoint locations for the application.
 
-This configuration object serves as a foundational constant used throughout the application to ensure that code paths and external service calls behave correctly regardless of the deployment context. It is consumed by various service layers and initialization routines, such as those found in [api_service](/api_service.md) or [data_loader](/data_loader.md).
+## Look here to
+- Set the application to production mode
+- Configure the `apiUrl` for external service communication
+- Determine the current operational environment state
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `environment` | Object | A constant object containing configuration flags and URLs for the application runtime. |
+## Not here
+No relevant external dependencies are referenced in this file.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** Defines static configuration values for the application.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+Definitions only: no runtime flow. The file exports a constant object, `environment`, which holds static configuration values.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-- None.
+## Changing it
+### Setting Production Mode
+1. Modify the `production` boolean within the `environment` object to `true`.
+2. Ensure any dependent services are configured to handle production endpoints.
 
-**Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** None.
+### Updating API Endpoint
+1. Change the empty string value of `apiUrl` in the `environment` object to the correct base URL.
+2. Verify that all calling components correctly utilize this updated `apiUrl`.
+
+## Contracts & pitfalls
+- The `apiUrl` is expected to be an empty string if the API resides on the same origin as the editor.
+- The `production` flag dictates the application's operational context.
+
+## Configuration
+- `production`: Boolean, controls whether the application runs in production mode. Default is `false`.
+- `apiUrl`: String, controls the base URL for the API endpoint. Default is `''`.

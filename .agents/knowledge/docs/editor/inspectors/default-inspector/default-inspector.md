@@ -1,34 +1,44 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **DefaultInspector** | [editor/inspectors/default-inspector/default-inspector.ts](/editor/inspectors/default-inspector/default-inspector.ts) |
+# DefaultInspector (`src/editor/inspectors/default-inspector/default-inspector.ts`)
 
-This component serves as the primary aggregation point for displaying and editing various types of properties associated with a target object within the editor interface. Its main responsibility is to dynamically render the correct input component (e.g., text field, color picker, boolean toggle) based on the data type of the property being inspected.
+This component acts as the primary UI container for displaying and modifying properties of a target object within the editor interface.
 
-It functions as a controller/view component within the editor architecture. It receives property definitions via the `ITargetProperty` input and emits changes through the `change` output, coordinating updates across specialized inspector components like [BooleanInspector](/editor/components/inspector-components/boolean-inspector/boolean-inspector.md) and [ColorInspector](/editor/inspectors/default-inspector/color-inspector/color-inspector.md).
+## Look here to
+- determine which specific inspector component (e.g., color, text, boolean) should render for a given property.
+- understand how changes made in any inspector component are propagated back to the target object.
+- find the logic for generating a human-readable label for a property key.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `DefaultInspector` | Class | Manages the display and modification of a single target property. |
-| `item` | Input | The `ITargetProperty` object representing the property to be inspected. |
-| `label` | Getter | Returns a human-readable label for the property, falling back to the property key if no specific label is defined in `LABELS`. |
-| `change` | Output | Emits the new value of the property after modification. |
-| `onValueChanged` | Method | Handles changes for string or number properties, updating the underlying target object. |
-| `onVectorChanged` | Method | Handles changes for vector properties (Vector2, Vector3, Vector4), updating the underlying target object. |
-| `onColorChanged` | Method | Handles changes for color properties, updating the underlying target object. |
-| `onEnumChange` | Method | Handles selection changes for enum properties, updating the underlying target object. |
-| `onRangeChange` | Method | Handles changes for number range properties, updating the underlying target object. |
+## Not here
+- The definition of the target object or property structure: defined by `ITargetObject` and `ITargetProperty` in [../object-inspector/object-inspector.md](/editor/inspectors/object-inspector/object-inspector.md).
+- The implementation details of individual input types: handled by components like [BooleanInspector](/editor/components/inspector-components/boolean-inspector/boolean-inspector.md).
+- Internationalization strings: managed by [i18n/i18n.md](/i18n/i18n.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component uses a centralized private method, `_onPropertyChanged`, to abstract the process of updating the target object's value and emitting the change event. It delegates specific input handling (text, vector, color, etc.) to specialized methods which ultimately call `_onPropertyChanged`.
-- **Side Effects:** Mutates the state of the `ITargetObject` passed via the `item` input and emits events via the `change` output.
-- **Error Handling:** Explicitly ignores events that are instances of `Event` within `_onPropertyChanged`.
+## How it works
+### Initialization and Property Binding
+1. The component receives an `ITargetProperty` via the `@Input() item`.
+2. The `label` getter determines the display name by checking `LABELS` or capitalizing the property key.
+3. The component renders based on the property type (implied by the imported inspectors).
+4. When a value changes in any sub-inspector, the corresponding handler (`onValueChanged`, `onVectorChanged`, etc.) is called.
+5. The handler calls `_onPropertyChanged`, which updates `this.item.value` and emits the new value via the `@Output() change` event.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Handling Specific Property Types
+1. `onValueChanged` handles string, number, and boolean changes, calling `_onPropertyChanged`.
+2. `onVectorChanged` handles `Vector2`, `Vector3`, or `Vector4` changes, calling `_onPropertyChanged`.
+3. `onColorChanged` handles `Color` changes, calling `_onPropertyChanged`.
+4. `onEnumChange` handles dropdown selection, calling `_onPropertyChanged` with the enum value.
+5. `onRangeChange` handles `NumberRange` changes, calling `_onPropertyChanged`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `omega-game-engine`
-- **Internal:** [BooleanInspector](/editor/components/inspector-components/boolean-inspector/boolean-inspector.md), [TextInputInspector](/editor/components/inspector-components/text-input-inspector/text-input-inspector.md), [VectorInspector](/editor/components/inspector-components/vector-inspector/vector-inspector.md), [ColorInspector](/editor/inspectors/default-inspector/color-inspector/color-inspector.md), [EnumInspector](/editor/inspectors/default-inspector/enum-inspector/enum-inspector.md), [NumberRangeInspector](/editor/components/inspector-components/number-range-inspector/number-range-inspector.md), [app/components/dropdown/dropdown.ts](/app/components/dropdown/dropdown.ts)
+## Changing it
+### Adding support for a new property type (e.g., Float)
+1. Create a new inspector component for the type (e.g., `FloatInspector`).
+2. Import the new component into `default-inspector.ts`.
+3. Add the new inspector component to the `imports` array in the `@Component` decorator.
+4. Implement a new handler method (e.g., `onFloatChanged`) mirroring the structure of `onValueChanged` and call `_onPropertyChanged`.
+
+## Contracts & pitfalls
+- The `ITargetProperty` input must be mutable, as the component directly sets `this.item.value`.
+- The `change` output event emits a union of `string | number | boolean | NumberRange | Color`, which downstream consumers must handle appropriately.
+- The `label` getter relies on the `LABELS` map for specific overrides; if a key is not in `LABELS`, it is capitalized.
+- Event objects passed as values are explicitly ignored by `_onPropertyChanged`.
+
+## Configuration
+No configuration.

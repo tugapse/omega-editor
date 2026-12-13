@@ -1,0 +1,418 @@
+{
+  "source_path": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab",
+      "label": "Class",
+      "name": "TerrainLayersTab",
+      "parent": "",
+      "signature": "export class TerrainLayersTab {",
+      "description": "Component that manages the display and manipulation of terrain material layers, controlling layer stacking, individual layer properties, and global material blending settings within the terrain inspector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.tr",
+      "label": "Property",
+      "name": "TerrainLayersTab.tr",
+      "parent": "TerrainLayersTab",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the translation utility function, used for localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.hex",
+      "label": "Property",
+      "name": "TerrainLayersTab.hex",
+      "parent": "TerrainLayersTab",
+      "signature": "protected readonly hex = hex;",
+      "description": "A reference to the hexadecimal color utility function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.grounds",
+      "label": "Property",
+      "name": "TerrainLayersTab.grounds",
+      "parent": "TerrainLayersTab",
+      "signature": "protected readonly grounds = groundOptions();",
+      "description": "A reference to the available ground options provided by the terrain system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.maxLayers",
+      "label": "Property",
+      "name": "TerrainLayersTab.maxLayers",
+      "parent": "TerrainLayersTab",
+      "signature": "protected readonly maxLayers = MAX_TERRAIN_LAYERS;",
+      "description": "A constant holding the maximum number of terrain layers allowed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.openLayer",
+      "label": "Property",
+      "name": "TerrainLayersTab.openLayer",
+      "parent": "TerrainLayersTab",
+      "signature": "openLayer = -1;",
+      "description": "Stores the index of the currently open terrain layer in the UI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.customLayers",
+      "label": "Property",
+      "name": "TerrainLayersTab.customLayers",
+      "parent": "TerrainLayersTab",
+      "signature": "private readonly customLayers = new WeakSet<TerrainLayer>();",
+      "description": "Maintains a set of terrain layers that have been explicitly switched to Custom texture mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.constructor",
+      "label": "Constructor",
+      "name": "TerrainLayersTab.constructor",
+      "parent": "TerrainLayersTab",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService) {}",
+      "description": "Initializes the component by injecting the state service to access current terrain layers and material settings.",
+      "params": {
+        "state": "The service responsible for managing the global terrain inspector state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.layers",
+      "label": "Property",
+      "name": "TerrainLayersTab.layers",
+      "parent": "TerrainLayersTab",
+      "signature": "get layers(): TerrainLayer[] { return this.state.layers; }",
+      "description": "Returns the current array of terrain layers managed by the state service.",
+      "params": {},
+      "returns": "an array of TerrainLayer objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.material",
+      "label": "Property",
+      "name": "TerrainLayersTab.material",
+      "parent": "TerrainLayersTab",
+      "signature": "get material() { return this.state.material; }",
+      "description": "Returns the current global material settings object from the state service.",
+      "params": {},
+      "returns": "the material state object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.isCustomTexture",
+      "label": "Method",
+      "name": "TerrainLayersTab.isCustomTexture",
+      "parent": "TerrainLayersTab",
+      "signature": "isCustomTexture(l: TerrainLayer): boolean",
+      "description": "Determines if a given terrain layer is considered to be in custom texture mode. This is true if the layer is in the internal customLayers set, or if it possesses an albedoUri or normalUri.",
+      "params": {
+        "l": "The TerrainLayer instance to check."
+      },
+      "returns": "true if the layer is custom, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.textureSelectValue",
+      "label": "Method",
+      "name": "TerrainLayersTab.textureSelectValue",
+      "parent": "TerrainLayersTab",
+      "signature": "textureSelectValue(l: TerrainLayer): string",
+      "description": "Returns the string representation of the texture selection for a layer. It returns 'custom' if the layer is custom, otherwise it returns the layer's ground type.",
+      "params": {
+        "l": "The TerrainLayer instance."
+      },
+      "returns": "a string ('custom' or the ground kind name)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.layerChanged",
+      "label": "Method",
+      "name": "TerrainLayersTab.layerChanged",
+      "parent": "TerrainLayersTab",
+      "signature": "layerChanged(textures = false): void",
+      "description": "Notifies the material state that a change has occurred. It calls the material's changed method, optionally passing a flag indicating texture changes.",
+      "params": {
+        "textures": "Boolean flag indicating if texture changes were made."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.setLayerNumber",
+      "label": "Method",
+      "name": "TerrainLayersTab.setLayerNumber",
+      "parent": "TerrainLayersTab",
+      "signature": "setLayerNumber(l: TerrainLayer, key: 'tiling' | 'normalStrength' | 'roughness' | 'heightBlend' | 'slopeBlend' | 'noise', e: Event): void",
+      "description": "Updates a specific numeric property of a terrain layer based on an input event. It parses the input value as a number and then notifies the state of the layer change.",
+      "params": {
+        "l": "The TerrainLayer instance to modify.",
+        "key": "The specific numeric property key to update ('tiling', 'normalStrength', etc.).",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLayersTab.layerChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.setLayerTint",
+      "label": "Method",
+      "name": "TerrainLayersTab.setLayerTint",
+      "parent": "TerrainLayersTab",
+      "signature": "setLayerTint(l: TerrainLayer, e: Event): void",
+      "description": "Updates the tint property of a terrain layer by parsing the input event value as a hexadecimal color. It then notifies the state of the layer change.",
+      "params": {
+        "l": "The TerrainLayer instance to modify.",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLayersTab.layerChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.setRange",
+      "label": "Method",
+      "name": "TerrainLayersTab.setRange",
+      "parent": "TerrainLayersTab",
+      "signature": "setRange(l: TerrainLayer, key: 'height' | 'slope', end: 0 | 1, e: Event): void",
+      "description": "Updates a specific range value (height or slope) for a terrain layer based on an input event. It sets the value at the specified end index (0 or 1) and then notifies the state of the layer change.",
+      "params": {
+        "l": "The TerrainLayer instance to modify.",
+        "key": "The range key to update ('height' or 'slope').",
+        "end": "The index of the range value to set (0 or 1).",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLayersTab.layerChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.setGround",
+      "label": "Method",
+      "name": "TerrainLayersTab.setGround",
+      "parent": "TerrainLayersTab",
+      "signature": "setGround(l: TerrainLayer, e: Event): void",
+      "description": "Sets the ground type for a terrain layer based on the selected value from an event. If the value is 'custom', it marks the layer as custom and clears existing texture URIs; otherwise, it sets the ground type and notifies the state of the change.",
+      "params": {
+        "l": "The TerrainLayer instance to modify.",
+        "e": "The DOM event from the select element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLayersTab.layerChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.setLayerTexture",
+      "label": "Method",
+      "name": "TerrainLayersTab.setLayerTexture",
+      "parent": "TerrainLayersTab",
+      "signature": "setLayerTexture(l: TerrainLayer, key: 'albedoUri' | 'normalUri', choice: TextureChoice | null): void",
+      "description": "Sets or clears a specific texture URI (albedo or normal) on a terrain layer based on a texture choice. It marks the layer as custom and notifies the state of the layer change.",
+      "params": {
+        "l": "The TerrainLayer instance to modify.",
+        "key": "The texture URI key to set ('albedoUri' or 'normalUri').",
+        "choice": "The TextureChoice object, which may be null if the texture is being removed."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLayersTab.layerChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.setName",
+      "label": "Method",
+      "name": "TerrainLayersTab.setName",
+      "parent": "TerrainLayersTab",
+      "signature": "setName(l: TerrainLayer, e: Event): void",
+      "description": "Updates the name property of a terrain layer using the value from an input event.",
+      "params": {
+        "l": "The TerrainLayer instance to modify.",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.toggleAuto",
+      "label": "Method",
+      "name": "TerrainLayersTab.toggleAuto",
+      "parent": "TerrainLayersTab",
+      "signature": "toggleAuto(l: TerrainLayer): void",
+      "description": "Flips the 'auto' flag on a terrain layer. It then notifies the state of the layer change.",
+      "params": {
+        "l": "The TerrainLayer instance whose auto flag is being toggled."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLayersTab.layerChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.addLayer",
+      "label": "Method",
+      "name": "TerrainLayersTab.addLayer",
+      "parent": "TerrainLayersTab",
+      "signature": "addLayer(): void",
+      "description": "Adds a new terrain layer to the stack, provided the maximum layer limit has not been reached. It creates a new layer using a default name and 'sand' ground kind, updates the open layer index, and notifies the state of the change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "omega-game-engine.makeLayer",
+        "TerrainLayersTab.layerChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.removeLayer",
+      "label": "Method",
+      "name": "TerrainLayersTab.removeLayer",
+      "parent": "TerrainLayersTab",
+      "signature": "removeLayer(i: number): void",
+      "description": "Removes a terrain layer at the specified index if the layer count is greater than one. It adjusts the state's layer index and resets the open layer index, then notifies the state of the change.",
+      "params": {
+        "i": "The index of the layer to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLayersTab.layerChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.moveLayer",
+      "label": "Method",
+      "name": "TerrainLayersTab.moveLayer",
+      "parent": "TerrainLayersTab",
+      "signature": "moveLayer(i: number, by: -1 | 1): void",
+      "description": "Swaps two terrain layers in the stack based on the provided indices. It updates the open layer index to the target index and notifies the state of the change.",
+      "params": {
+        "i": "The index of the first layer.",
+        "by": "The offset (-1 or 1) to determine the second layer's index."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLayersTab.layerChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.setMaterialNumber",
+      "label": "Method",
+      "name": "TerrainLayersTab.setMaterialNumber",
+      "parent": "TerrainLayersTab",
+      "signature": "setMaterialNumber(key: 'heightBlend' | 'macroVariation', e: Event): void",
+      "description": "Updates a global material property on the material object based on an input event. It then notifies the state of the layer change.",
+      "params": {
+        "key": "The material property key to update ('heightBlend' or 'macroVariation').",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLayersTab.layerChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/layers-tab/terrain-layers-tab.ts#TerrainLayersTab.toggleTriplanar",
+      "label": "Method",
+      "name": "TerrainLayersTab.toggleTriplanar",
+      "parent": "TerrainLayersTab",
+      "signature": "toggleTriplanar(): void",
+      "description": "Toggles the triplanar mapping setting on the material object. If toggled, it triggers a terrain recompilation via the state service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.terrain.recompile"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

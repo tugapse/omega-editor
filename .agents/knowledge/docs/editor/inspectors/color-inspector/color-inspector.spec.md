@@ -1,24 +1,31 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **ColorInspector** | [editor/inspectors/color-inspector/color-inspector.spec.ts](/editor/inspectors/color-inspector/color-inspector.spec.ts) |
+# ColorInspector (`editor/inspectors/color-inspector/color-inspector.spec.ts`)
 
-This component file serves as a unit test suite for the `ColorInspector` class. Its primary responsibility is to verify that the `ColorInspector` component initializes correctly and meets its basic structural requirements within the testing environment.
+This file contains unit tests for the `ColorInspector` component to verify its basic instantiation and functionality within an Angular testing environment.
 
-This file functions as a testing utility, not a runtime component of the application logic. It uses Angular's testing utilities (`TestBed`) to instantiate and test the `ColorInspector` component, ensuring its basic functionality is sound before integration testing.
+## Look here to
+- verify that the `ColorInspector` component initializes correctly
+- test the basic setup of the `ColorInspector` component instance
+- ensure the Angular testing module configuration is correct for `ColorInspector`
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- Logic for how `ColorInspector` interacts with the DOM or application state (this is a test file)
+- Implementation details of the `ColorInspector` component itself (see [editor/inspectors/color-inspector/color-inspector.md](/editor/inspectors/color-inspector/color-inspector.md))
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The test suite uses `beforeEach` to configure the Angular testing module, compile components, create an instance of `ColorInspector`, and trigger change detection. The `it('should create', ...)` block asserts that the instantiated component instance is truthy.
-- **Side Effects:** None. This code executes within a controlled testing environment and does not interact with the external system.
-- **Error Handling:** Standard testing framework assertions handle expected failures; no custom error handling is implemented within the test logic itself.
+## How it works
+### Testing ColorInspector instantiation
+1. `TestBed.configureTestingModule` is called, importing `ColorInspector`.
+2. `compileComponents` is executed to prepare the testing environment.
+3. `TestBed.createComponent(ColorInspector)` creates the component fixture.
+4. `fixture.componentInstance` retrieves the component instance.
+5. `fixture.detectChanges()` triggers change detection.
+6. The `it('should create', ...)` block asserts that `component` is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [./color-inspector.ts](/editor/inspectors/color-inspector/color-inspector.ts)
+## Contracts & pitfalls
+- The test relies on Angular's `TestBed` setup being correct for the component to instantiate.
+- The test only verifies existence (`toBeTruthy()`); deeper behavioral testing requires modifying the test assertions.
+
+## Configuration
+No configuration.

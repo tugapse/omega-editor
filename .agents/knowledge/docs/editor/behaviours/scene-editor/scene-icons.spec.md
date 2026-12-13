@@ -1,24 +1,56 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| scene-icons.spec.ts | [editor/behaviours/scene-editor/scene-icons.spec.ts](/editor/behaviours/scene-editor/scene-icons.spec.ts) |
+# scene-icons.spec.ts (`src/editor/behaviours/scene-editor/scene-icons.spec.ts`)
 
-This component serves as a unit test suite for the scene icon logic within the application. Its primary responsibility is to validate the correctness of functions like `hasSceneIcon`, `iconAt`, and `frustumCorners`, ensuring that different types of entities (like cameras, lights, and standard scene entities) are correctly identified for icon representation.
+This file contains unit tests verifying the behavior of scene icon detection, frustum corner calculations, and light color representation within the scene editor context.
 
-This file acts as a testing harness, validating the behavior of the core scene icon utilities imported from [editor/behaviours/scene-editor/scene-icons.ts](/editor/behaviours/scene-editor/scene-icons.ts). It confirms that the rendering and interaction logic, such as determining which icon is closest to a click point, functions as expected within the broader scene management system.
+## Look here to
+- verify if a `Camera` or `Light` entity correctly receives a scene icon using `hasSceneIcon`
+- test the logic of `iconAt` to ensure it selects the nearest icon within a given coordinate set
+- check the geometric correctness of `frustumCorners` output relative to camera parameters
+- confirm that `lightColor` correctly translates a `Color` object into an 'rgb(...)' string representation
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- The implementation details of `Camera`, `Light`, or `SceneEntity` (these are defined in `omega-game-engine`).
+- The actual rendering or scene interaction logic (this file only tests the supporting functions).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The file contains multiple `describe` blocks housing `it` tests. These tests execute specific scenarios: checking which entity types qualify for an icon, simulating a click event to find the nearest icon, and mathematically verifying the geometric properties of a camera's frustum corners.
-- **Side Effects:** None. The code exclusively uses assertion libraries (`expect`) to verify expected outcomes based on input parameters.
-- **Error Handling:** None.
+## How it works
+### Testing entity icon visibility
+1. Instantiate `Camera`, `Light('Ambient')`, and `DirectionalLight('Sun')`.
+2. Assert that `hasSceneIcon` returns `true` for these types.
+3. Instantiate `SceneEntity('Box')`.
+4. Assert that `hasSceneIcon` returns `false` for this entity type.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Testing icon selection via `iconAt`
+1. Define two `SceneEntity` instances, `a` and `b`, and an array of icon definitions containing them.
+2. Call `iconAt` with coordinates (108, 101) and assert the result is entity `b`.
+3. Call `iconAt` with coordinates (99, 99) and assert the result is entity `a`.
+4. Call `iconAt` with coordinates (200, 200) and assert the result is `null`.
 
-**Module Dependencies:**
-- **Standard/External:** `gl-matrix`
-- **Internal:** [omega-game-engine](/omega-game-engine.md)
+### Testing `frustumCorners` geometry
+1. Instantiate a `Camera` and set `fieldOfView` to 90 and position to (0, 0, 0).
+2. Calculate corners using `frustumCorners(camera, 2, 10)`.
+3. Calculate the center of the corners and assert its distance to the camera's forward vector scaled by 10 is near zero.
+4. Assert the distance between corners[0] and corners[1] is close to 40.
+5. Assert the distance between corners[1] and corners[2] is close to 20.
+
+### Testing `lightColor` conversion
+1. Instantiate a `Light('Ambient')` and set its `color` to (0.1, 0.05, 0.0, 1).
+2. Assert `lightColor(light)` returns 'rgb(255, 128, 0)'.
+3. Reset the light's color to (0, 0, 0, 1).
+4. Assert `lightColor(light)` returns 'rgb(255, 255, 255)'.
+
+## Changing it
+### Adjusting icon visibility rules
+1. Modify the logic within `hasSceneIcon` (in `./scene-icons`) to include a new entity type.
+2. Update the test case in `scene-icons.spec.ts` to reflect the new entity type and expected `true` result.
+
+### Changing the nearest icon selection logic
+1. Modify the distance calculation or selection criteria within `iconAt` (in `./scene-icons`).
+2. Update the test cases in `scene-icons.spec.ts` to reflect the new selection behavior or expected results.
+
+## Contracts & pitfalls
+- The `iconAt` function relies on the input `icons` array containing valid `SceneEntity` objects.
+- The `frustumCorners` calculation assumes standard camera setup and relies on `gl-matrix` for vector math correctness.
+- `lightColor` assumes the input `Color` object has valid components that map predictably to the RGB string output.
+
+## Configuration
+No configuration.

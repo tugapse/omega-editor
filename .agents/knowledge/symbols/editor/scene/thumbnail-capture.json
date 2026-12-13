@@ -7,7 +7,7 @@
       "name": "THUMBNAIL_WIDTH",
       "parent": "",
       "signature": "export const THUMBNAIL_WIDTH = 480;",
-      "description": "Defines the fixed width, set to 480 pixels, that is used when generating standardized thumbnail images for scenes and prefabs.",
+      "description": "Defines the width for thumbnail images taken of scenes and prefabs, set to 480 pixels.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "THUMBNAIL_HEIGHT",
       "parent": "",
       "signature": "export const THUMBNAIL_HEIGHT = 270;",
-      "description": "Defines the fixed height, set to 270 pixels, that is used when generating standardized thumbnail images for scenes and prefabs.",
+      "description": "Defines the height for thumbnail images taken of scenes and prefabs, set to 270 pixels.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,14 +35,14 @@
       "name": "coverRect",
       "parent": "",
       "signature": "export function coverRect(sourceWidth: number, sourceHeight: number, width = THUMBNAIL_WIDTH, height = THUMBNAIL_HEIGHT): { x: number; y: number; w: number; h: number }",
-      "description": "Calculates the coordinates and dimensions of a rectangular region within a source image that, when scaled to the target size, completely covers the target area without stretching. It determines the necessary scaling factor by comparing target dimensions against source dimensions, ensuring the largest required scale is used.",
+      "description": "Calculates the coordinates required to crop a source image region such that it completely fills a target area without stretching. It determines the necessary scaling factor to ensure the target dimensions are covered by the source area.",
       "params": {
         "sourceWidth": "The width of the source image.",
         "sourceHeight": "The height of the source image.",
-        "width": "The target width for the thumbnail (defaults to THUMBNAIL_WIDTH).",
-        "height": "The target height for the thumbnail (defaults to THUMBNAIL_HEIGHT)."
+        "width": "The target width for the crop region, defaults to THUMBNAIL_WIDTH.",
+        "height": "The target height for the crop region, defaults to THUMBNAIL_HEIGHT."
       },
-      "returns": "An object containing the x, y, width (w), and height (h) coordinates defining the crop region.",
+      "returns": "An object containing the x, y, width (w), and height (h) coordinates defining the region to be used from the source.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -54,15 +54,16 @@
       "name": "captureCanvas",
       "parent": "",
       "signature": "export function captureCanvas(source: HTMLCanvasElement | OffscreenCanvas): Promise<Blob | null>",
-      "description": "Captures the content of a given canvas, crops it according to aspect ratio rules, and returns it as a JPEG Blob. It first checks if the source canvas has dimensions or if the execution environment is a browser; if not, it resolves to null. It then uses coverRect to determine the crop region, creates a new fixed-size canvas, draws the cropped region onto it, and converts the result to a JPEG Blob.",
+      "description": "Captures the visual content of a source canvas as a JPEG Blob at a fixed thumbnail size. It first checks if the source has dimensions and if a document object is available. If valid, it calculates the appropriate crop region, draws the cropped portion onto a new canvas, and then converts that canvas content to a JPEG Blob.",
       "params": {
         "source": "The HTMLCanvasElement or OffscreenCanvas whose content is to be captured."
       },
-      "returns": "A Promise that resolves to a JPEG Blob containing the captured image, or null if the canvas lacks dimensions or the 2D context cannot be obtained.",
+      "returns": "A Promise that resolves with the JPEG Blob of the captured image, or null if the source canvas lacks dimensions or if the document object is undefined.",
       "raises": [],
-      "side_effects": "Interacts with the browser's DOM by creating a new canvas element; relies on canvas rendering APIs.",
+      "side_effects": "Creates and manipulates new canvas elements in the DOM; performs asynchronous file blob creation.",
       "calls": [
-        "coverRect"
+        "coverRect",
+        "document.createElement"
       ],
       "docstring_drift": ""
     }

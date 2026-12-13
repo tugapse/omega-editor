@@ -3,55 +3,11 @@
     "name": "app.routes.ts",
     "source_path": "/app/app.routes.ts",
     "doc_path": "/app/app.routes.json",
-    "type": "script"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the application's primary routing configuration using Angular's Routes structure. It maps specific URL paths, such as '/login' and '/code/:project', to their respective UI components. It enforces access control for protected routes like 'home' and 'code/:project' by utilizing the 'authGuard'. The configuration includes redirects for the root path and a wildcard route for handling 404 errors."
+    "semantic_summary": "This module defines the entire routing configuration for the application, mapping specific URL paths to their respective components. It manages the application's navigation flow, including setting a default redirect for the root path and implementing a wildcard fallback for 404 errors. Crucially, it enforces access control by applying authentication guards to protected routes like '/home' and '/code/:project', ensuring that only authenticated users can access core application features."
   },
-  "graph_nodes": [
-    {
-      "id": "/app/app.routes.ts#routes",
-      "label": "Variable",
-      "name": "routes",
-      "signature": "export const routes: Routes = [...]"
-    },
-    {
-      "id": "/app/app.routes.ts#LoginComponent",
-      "label": "Type",
-      "name": "LoginComponent",
-      "signature": "component: LoginComponent"
-    },
-    {
-      "id": "/app/app.routes.ts#RegisterComponent",
-      "label": "Type",
-      "name": "RegisterComponent",
-      "signature": "component: RegisterComponent"
-    },
-    {
-      "id": "/app/app.routes.ts#HomeComponent",
-      "label": "Type",
-      "name": "HomeComponent",
-      "signature": "component: HomeComponent"
-    },
-    {
-      "id": "/app/app.routes.ts#NotFoundComponent",
-      "label": "Type",
-      "name": "NotFoundComponent",
-      "signature": "component: NotFoundComponent"
-    },
-    {
-      "id": "/app/app.routes.ts#CodeWorkspaceComponent",
-      "label": "Type",
-      "name": "CodeWorkspaceComponent",
-      "signature": "component: CodeWorkspaceComponent"
-    },
-    {
-      "id": "/app/app.routes.ts#Editor",
-      "label": "Type",
-      "name": "Editor",
-      "signature": "component: Editor"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/app/app.routes.ts",

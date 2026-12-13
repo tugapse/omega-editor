@@ -1,46 +1,40 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| OmegaApiModels | [app/api/models/omega-api.models.ts](/app/api/models/omega-api.models.ts) |
+# Omega API Models (`src/app/api/models/omega-api.models.ts`)
 
-This component serves as a centralized definition repository for all data structures, schemas, and types used across the Omega API. Its primary responsibility is to enforce strict type contracts for data exchanged between the client and the server, covering user authentication, project management, asset handling, and system health checks.
+This file defines the TypeScript interfaces and types that structure the data payloads for various API requests and responses across the application.
 
-It functions as the core data model layer of the application. It defines the expected payloads for incoming requests (e.g., [AuthRegisterRequest](/app/api/models/omega-api.models.ts)) and the structure of outgoing responses (e.g., [UserResponse](/app/api/models/omega-api.models.ts)). This separation ensures that the business logic components, such as those found in [main.ts](/main.md), interact with predictable, well-defined data shapes.
+## Look here to
+- Define the structure for a user's preferences (`UserPreferences`).
+- Determine the expected input for user registration (`AuthRegisterRequest`).
+- Specify the data structure returned when fetching a complete user profile (`UserResponse`).
+- Model the data sent when creating a new project (`CreateProjectRequest`).
+- Define the structure of a project's metadata returned by the API (`ProjectResponse`).
+- Specify the types for asset conflict resolution during uploads (`UploadConflictMode`).
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `UserPreferences` | Interface | Represents user-configurable preferences, including theme and notification settings. |
-| `AuthRegisterRequest` | Interface | Payload for user registration, requiring username, email, and password. |
-| `AuthLoginRequest` | Interface | Payload for user login, requiring username and password. |
-| `AuthLogoutRequest` | Interface | Payload for user logout; currently an empty type definition. |
-| `UpdateUserRequest` | Interface | Payload for updating a user's profile, allowing optional updates to username or email. |
-| `CreateProjectRequest` | Interface | Payload for creating a new project, requiring a name and allowing optional settings and template selection. |
-| `ProjectTemplate` | Interface | Defines the structure of a project template available for creation. |
-| `UpdateProjectRequest` | Interface | Payload for updating an existing project, allowing changes to name, description, status, or settings. |
-| `UpdateAssetRequest` | Interface | Payload for updating asset metadata, specifying virtual path and conflict resolution mode. |
-| `AssetTypeName` | Type | Enumeration defining the possible types of assets (e.g., 'code', 'image', 'scene'). |
-| `UploadConflictMode` | Type | Enumeration defining how to handle path conflicts during asset uploads ('replace', 'rename', 'fail'). |
-| `UpdateAssetTextRequest` | Interface | Payload for updating the text content of an asset. |
-| `SceneData` | Interface | A generic type representing structured JSON data for a scene asset. |
-| `UserResponse` | Interface | The complete object returned upon successful user retrieval, including preferences and timestamps. |
-| `ProjectResponse` | Interface | The comprehensive metadata and settings object returned for a project. |
-| `ProjectStats` | Interface | Contains aggregated statistics for a project, such as asset count and size. |
-| `AssetResponse` | Interface | Represents a single asset within a project, including metadata like SHA256 and paths. |
-| `ProjectAssetIndexResponse` | Interface | Aggregated response containing all assets and folders for a specific project. |
-| `LoginResponse` | Interface | The response object containing authentication tokens upon successful login. |
-| `HealthStatusResponse` | Interface | Response structure indicating the operational health status of the system. |
-| `MessageResponse` | Interface | A generic structure for returning status or informational messages from the API. |
+## Not here
+- The actual logic for handling API requests or routing: this is defined in handlers/controllers.
+- The implementation details of authentication tokens: defined in `main.ts` or related auth modules.
+- System-wide environment settings: referenced via `environment.ts`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** This file contains no executable logic; it is purely a collection of TypeScript interfaces and types used for data serialization and validation across the API boundary.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+Definitions only: no runtime flow. This file serves as a centralized repository of data contracts, defining the shape of data exchanged between the client and the server for operations like authentication, user management, and project/asset manipulation.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Modifying a Request Payload
+1. Update the relevant interface (e.g., `AuthLoginRequest`).
+2. Ensure the corresponding API endpoint handler is updated to expect the new fields.
+3. Verify that the client consuming this API is updated to send the new structure.
 
-**Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** None.
+### Changing a Response Structure
+1. Update the relevant response interface (e.g., `ProjectResponse`).
+2. Update the service or controller responsible for generating this response to populate the new fields.
+3. If the change affects serialization, ensure downstream consumers are compatible.
+
+## Contracts & pitfalls
+- This file is auto-generated; manual modification is strongly discouraged.
+- `CreateProjectRequest.name` must adhere to 1-100 characters.
+- `CreateProjectRequest.settings.version` must match the regex `^\d+\.\d+\.\d+$`.
+- `ProjectResponse.status` must be one of 'active', 'archived', or 'maintenance'.
+- `AssetTypeName` is derived from file extensions and must match one of the defined string literals.
+
+## Configuration
+No configuration.

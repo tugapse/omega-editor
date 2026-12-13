@@ -1,24 +1,36 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **scene-stats.spec** | [editor/scene/scene-stats.spec.ts](/editor/scene/scene-stats.spec.ts) |
+# scene-stats.spec.ts (`src/editor/scene/scene-stats.spec.ts`)
 
-This component serves as a unit test suite for the `sceneStats` and `compactCount` utilities. Its primary responsibility is to validate the correctness of these functions by simulating various scene configurations and asserting expected statistical outputs. It ensures that the scene statistics calculation correctly accounts for active entities, meshes, triangles, and instances while ignoring transient or inactive components.
+This file contains unit tests verifying the functionality of `sceneStats` and `compactCount` functions related to scene statistics calculation.
 
-This file functions as a testing harness within the application's quality assurance layer. It relies on the logic provided by [editor/scene/scene-stats.ts](/editor/scene/scene-stats.ts) to perform its checks. It interacts with mock implementations of engine components like `Scene`, `SceneEntity`, `MeshRendererBehaviour`, and `InstancedMeshRendererBehaviour` to create isolated test environments.
+## Look here to
+- verify the behavior of `sceneStats` when provided with no scene object
+- test how `sceneStats` counts entities, meshes, triangles, and instances, specifically excluding inactive entities
+- check the logic of `compactCount` for formatting large numerical counts (e.g., '12.3k', '2.5M')
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- The implementation details of `sceneStats` or `compactCount` (these are tested here, not defined).
+- The definitions of `Scene`, `SceneEntity`, `MeshRendererBehaviour`, or `InstancedMeshRendererBehaviour` (these are imported from `omega-game-engine`).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The file uses the `describe` and `it` functions from a testing framework to define test cases. It instantiates mock objects representing a `Scene` and various `SceneEntity` types to test the behavior of `sceneStats` and `compactCount`.
-- **Side Effects:** None. The code operates entirely within a controlled testing environment using mocks and assertions.
-- **Error Handling:** The tests assert expected outcomes (e.g., `expect(sceneStats(null).triangles).toBe(0)`), implicitly handling null or invalid inputs by checking for zero values.
+## How it works
+### Testing sceneStats calculation
+1. Call `sceneStats(null)` to verify zero counts when no scene is provided.
+2. Construct a mock `Scene` containing various `SceneEntity` objects, some with `MeshRendererBehaviour` and some with `InstancedMeshRendererBehaviour`.
+3. Call `sceneStats(scene)` on the constructed scene.
+4. Assert the resulting statistics (`s`) against expected values, ensuring inactive entities are excluded from entity counts, and that triangles/instances are summed correctly based on the attached behaviours.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Testing compactCount formatting
+1. Call `compactCount` with small integers to verify exact string representation.
+2. Call `compactCount` with larger integers to verify correct abbreviation formatting (e.g., 'k' for thousands, 'M' for millions).
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** [omega-game-engine](/omega-game-engine.md)
+## Changing it
+### Adjusting triangle/instance counting logic
+1. Modify the test setup within the second `it` block to alter the mock behaviours' `indexCount` or `instancesDrawn` values.
+2. Update the expected assertion values (`expect(s.triangles).toBe(...)` or `expect(s.instances).toBe(...)`) to match the new mock data.
+
+## Contracts & pitfalls
+- The test assumes that `SceneEntity.instanciate` and the behaviour constructors (`MeshRendererBehaviour`, `InstancedMeshRendererBehaviour`) behave as expected when mocked.
+- The test relies on the specific logic that only active entities are counted in `s.entities`.
+- The `compactCount` function must correctly handle the thresholds for 'k' and 'M' suffixes.
+
+## Configuration
+No configuration.

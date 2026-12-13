@@ -1,26 +1,32 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **authGuard** | [guards/auth.guard.ts](/guards/auth.guard.ts) |
+# AuthGuard (`guards/auth.guard.ts`)
 
-This component implements a route guard responsible for enforcing authentication checks before allowing navigation to protected routes. Its primary responsibility is to determine the user's logged-in status using the injected `AuthService` and either permit access or redirect the user to the login page.
+This file implements a route guard that determines if a user is authenticated before allowing navigation to a protected route, redirecting to `/login` otherwise.
 
-This guard functions as a gatekeeper within the application's routing system. It integrates with the routing mechanism to ensure that only authenticated users can access specific parts of the application, relying on the state managed by [AuthService](/app/api/services/auth.service.md) to make its authorization decision.
+## Look here to
+- How to enforce authentication on a specific route in the application routing configuration?
+- Where is the logic to check if a user is logged in for route protection?
+- How to change the redirect destination if authentication fails?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `authGuard` | Function | A `CanActivateFn` that checks authentication status. Returns `true` if authenticated, or a `UrlTree` redirecting to `/login` otherwise. |
+## Not here
+- The actual authentication state checking logic: handled by [app/api/services/auth.service.md](/app/api/services/auth.service.md).
+- The definition of the `/login` route: handled by the router configuration.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The function injects `AuthService` and `Router`. It calls `authService.isLoggedIn()`. If true, it returns `true`; otherwise, it returns a `UrlTree` parsed for the `/login` route.
-- **Side Effects:** Interacts with the routing system by potentially redirecting the user via `router.parseUrl('/login')`.
-- **Error Handling:** No explicit exception handling is present; relies on the underlying services to manage state correctly.
+## How it works
+### Checking Authentication Status
+1. The `authGuard` function is executed when a route is accessed.
+2. It injects `AuthService` and `Router`.
+3. It calls `authService.isLoggedIn()`.
+4. If `authService.isLoggedIn()` returns true, the guard returns `true`, allowing navigation.
+5. If `authService.isLoggedIn()` returns false, the guard returns `router.parseUrl('/login')`, triggering a redirect to the login page.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the Redirect Path
+1. Modify the return value in `authGuard` from `router.parseUrl('/login')` to the desired `UrlTree` path.
+2. Ensure the target route (`/login`) is correctly defined in the application routing setup.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/router`
-- **Internal:** [AuthService](/app/api/services/auth.service.md)
+## Contracts & pitfalls
+- The guard relies entirely on `authService.isLoggedIn()` returning the correct, up-to-date authentication status.
+- If `AuthService` fails to provide a valid state, this guard will default to redirecting to `/login`.
+
+## Configuration
+No configuration.

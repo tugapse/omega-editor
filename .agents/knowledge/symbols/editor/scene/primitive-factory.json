@@ -3,11 +3,11 @@
   "symbols": [
     {
       "id": "src/editor/scene/primitive-factory.ts#PrimitiveDefinition",
-      "label": "Interface",
+      "label": "Type",
       "name": "PrimitiveDefinition",
       "parent": "",
       "signature": "export interface PrimitiveDefinition { name: string; description: string; meshData: () => MeshData; }",
-      "description": "Defines the structure required for a primitive that the editor can add to a scene. It specifies the display name, a description, and a function that is responsible for building the geometric mesh data.",
+      "description": "Defines the structure for a primitive that the editor can instantiate from the scene menu. It holds metadata and a function to generate the associated mesh data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -17,11 +17,11 @@
     },
     {
       "id": "src/editor/scene/primitive-factory.ts#PRIMITIVES",
-      "label": "Variable",
+      "label": "Constant",
       "name": "PRIMITIVES",
       "parent": "",
       "signature": "export const PRIMITIVES: PrimitiveDefinition[] = [...]",
-      "description": "A constant array containing pre-configured instances of PrimitiveDefinition objects. Each entry defines a specific geometric shape available for scene creation, such as Cube, Sphere, or Torus.",
+      "description": "A catalog array containing all predefined geometric primitives available for use in the editor scene. Each entry specifies a name, description, and a function to build its mesh data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -34,14 +34,14 @@
       "label": "Function",
       "name": "capsuleProfile",
       "parent": "",
-      "signature": "function capsuleProfile(halfHeight: number, radius: number, steps = 8): [number, number][][]",
-      "description": "Calculates the profile points required for generating a capsule shape via lathe generation. It generates two sets of points: one for the main body and one for the caps, based on the provided half-height and radius.",
+      "signature": "function capsuleProfile(halfHeight: number, radius: number, steps = 8): [number, number][]",
+      "description": "Generates an array of [x, y] coordinates defining the profile shape of a capsule along the Y-axis for a lathe operation. It calculates points for both the top and bottom halves of the capsule.",
       "params": {
-        "halfHeight": "The half-height of the capsule.",
+        "halfHeight": "The half height of the straight part of the capsule.",
         "radius": "The radius of the capsule caps.",
-        "steps": "The number of steps to use for profile calculation, defaults to 8."
+        "steps": "The number of segments to use for profile generation, defaults to 8."
       },
-      "returns": "An array of coordinate pairs representing the capsule profile points.",
+      "returns": "An array of [number, number] tuples representing the profile points.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -53,20 +53,18 @@
       "name": "createPrimitiveEntity",
       "parent": "",
       "signature": "export async function createPrimitiveEntity(gl: WebGL2RenderingContext, primitive: PrimitiveDefinition, entityName: string): Promise<SceneEntity>",
-      "description": "Asynchronously constructs a complete, renderable SceneEntity based on a provided PrimitiveDefinition. It initializes the entity, generates the mesh data, creates a LitMaterial using a white texture, and attaches a MeshRendererBehaviour to the entity.",
+      "description": "Assembles a complete SceneEntity from a given PrimitiveDefinition, mimicking the demo scene setup. It instantiates the entity, creates a Mesh using the primitive's data, applies a white lit material, and attaches a MeshRendererBehaviour.",
       "params": {
-        "gl": "The WebGL2RenderingContext used for rendering operations.",
-        "primitive": "The PrimitiveDefinition specifying the shape to create.",
+        "gl": "The WebGL2RenderingContext required for rendering operations.",
+        "primitive": "The PrimitiveDefinition object specifying the geometry to create.",
         "entityName": "The desired name for the resulting SceneEntity."
       },
-      "returns": "A Promise resolving to the fully constructed SceneEntity.",
+      "returns": "A fully configured SceneEntity instance.",
       "raises": [],
-      "side_effects": "Interacts with the rendering context (gl) to load textures via Resources.for(gl).getTexture() and mutates the SceneEntity by adding a MeshRendererBehaviour.",
+      "side_effects": "Creates and configures several engine objects (Mesh, LitMaterial, MeshRendererBehaviour) and adds the renderer behaviour to the entity.",
       "calls": [
         "SceneEntity.instanciate",
-        "Resources.for(gl).getTexture",
-        "new LitShader(gl, material)",
-        "entity.addBehaviour"
+        "Resources.for(gl).getTexture"
       ],
       "docstring_drift": ""
     }

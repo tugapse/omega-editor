@@ -2,15 +2,13 @@
   "source_path": "/editor/inspectors/enum-inspector/enum-inspector.spec.ts",
   "symbols": [
     {
-      "id": "/editor/inspectors/enum-inspector/enum-inspector.spec.ts#describe",
+      "id": "editor/inspectors/enum-inspector/enum-inspector.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "parent": "",
       "signature": "describe('EnumInspector', () => { ... })",
-      "description": "Groups related tests for the EnumInspector component. It executes the provided callback function containing multiple test cases.",
-      "params": {
-        "EnumInspector": "The name of the suite being tested"
-      },
+      "description": "Groups related unit tests for the EnumInspector component. It sets up the testing environment before each test case runs.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -18,38 +16,37 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/enum-inspector/enum-inspector.spec.ts#beforeEach",
+      "id": "editor/inspectors/enum-inspector/enum-inspector.spec.ts#beforeEach",
       "label": "Function",
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Runs setup code before each test case within the 'EnumInspector' describe block. It configures the testing module, creates the component fixture, and triggers change detection.",
+      "description": "Executes setup logic before each test within the 'EnumInspector' describe block. It configures the testing module, compiles components, creates the component fixture, and triggers change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures the testing module and creates an instance of EnumInspector",
+      "side_effects": "configures the testing module, creates component fixture, triggers change detection",
       "calls": [
         "TestBed.configureTestingModule",
         "TestBed.compileComponents",
-        "TestBed.createComponent"
+        "TestBed.createComponent",
+        "fixture.detectChanges"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/enum-inspector/enum-inspector.spec.ts#it",
+      "id": "editor/inspectors/enum-inspector/enum-inspector.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines an individual test case within the test suite. This specific test asserts that the created component instance is truthy.",
-      "params": {
-        "should create": "A description of the test case"
-      },
+      "description": "Defines a single unit test case. This specific test asserts that the created component instance is truthy, verifying successful instantiation.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "expect"
+        "expect(component).toBeTruthy()"
       ],
       "docstring_drift": ""
     }

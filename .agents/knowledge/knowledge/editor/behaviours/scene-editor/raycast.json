@@ -6,33 +6,13 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "The Raycast utility class provides static geometric methods for 3D scene interaction within the editor. It specializes in converting 2D screen coordinates into a normalized 3D ray originating from the camera using matrix transformations. Furthermore, it implements a standard line-plane intersection calculation to determine where a ray strikes a defined plane, acting as a core low-level geometric service for scene selection and interaction."
+    "semantic_summary": "This utility module provides static methods for performing geometric raycasting operations within the scene editor context. It handles the complex mathematical conversions required to transform 2D screen coordinates into 3D world-space rays, supporting both perspective and orthographic camera models. Key functions include calculating ray direction, determining ray origins, and finding the intersection point between a ray and a defined plane."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/behaviours/scene-editor/raycast.ts#Raycast",
-      "label": "Class",
-      "name": "Raycast",
-      "signature": ""
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/raycast.ts#screenPointToRay",
-      "label": "Method",
-      "name": "screenPointToRay",
-      "signature": "public static screenPointToRay(camera: Camera, game: { webgl: WebGL2RenderingContext }, position: { x: number; y: number } = Mouse.mousePosition): vec3"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/raycast.ts#intersectRayWithPlane",
-      "label": "Method",
-      "name": "intersectRayWithPlane",
-      "signature": "public static intersectRayWithPlane(rayOrigin: vec3, rayDirection: vec3, planeOrigin: vec3, planeNormal: vec3): vec3 | null"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/behaviours/scene-editor/raycast.ts",
       "target": "/editor/behaviours/scene-editor/raycast.json",
-      "relation": "depends_on"
+      "relation": "imports"
     }
   ],
   "metadata": {

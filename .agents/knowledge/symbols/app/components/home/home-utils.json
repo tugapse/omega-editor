@@ -7,7 +7,7 @@
       "name": "ProjectSort",
       "parent": "",
       "signature": "export type ProjectSort = 'recent' | 'name' | 'created';",
-      "description": "Defines the valid criteria by which a list of projects can be sorted.",
+      "description": "Defines the possible sorting criteria for a list of projects.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "ProjectView",
       "parent": "",
       "signature": "export type ProjectView = 'grid' | 'list';",
-      "description": "Defines the valid display modes for a collection of projects.",
+      "description": "Defines the possible view modes for displaying projects.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,11 +35,11 @@
       "name": "isArchived",
       "parent": "",
       "signature": "export function isArchived(project: ProjectResponse): boolean",
-      "description": "Checks if a given project object has a status explicitly set to 'archived'.",
+      "description": "Checks if a given project is marked as archived by inspecting its status field.",
       "params": {
-        "project": "The project object to check"
+        "project": "The project response object to check"
       },
-      "returns": "true if the project status is 'archived', otherwise false.",
+      "returns": "true if the project status is 'archived', otherwise false",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -51,11 +51,11 @@
       "name": "lastActivity",
       "parent": "",
       "signature": "export function lastActivity(project: ProjectResponse): string",
-      "description": "Determines the most recent timestamp between a project's last opened time and its last updated time. It prioritizes the opened time if it is later than the updated time.",
+      "description": "Determines the timestamp of the last activity for a project by comparing its last opened and updated timestamps. It returns the later of the two timestamps.",
       "params": {
-        "project": "The project object containing timestamps"
+        "project": "The project response object"
       },
-      "returns": "The most recent timestamp string.",
+      "returns": "The timestamp string from the latest activity (lastOpenedAt or updatedAt)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -67,18 +67,16 @@
       "name": "filterProjects",
       "parent": "",
       "signature": "export function filterProjects(projects: ProjectResponse[], query: string, showArchived = false): ProjectResponse[]",
-      "description": "Filters an array of projects based on a text query and an archive visibility flag. It includes projects if they are not archived or if the `showArchived` flag is true, and if the query matches the project's name or description.",
+      "description": "Filters a list of projects based on a search query and whether archived projects should be included. It keeps projects if they are not archived (or if showArchived is true) AND if the query is empty or if the project name or description contains the query.",
       "params": {
-        "projects": "Array of project responses to filter",
-        "query": "The text string to search for (case-insensitive)",
-        "showArchived": "Boolean flag to include archived projects (defaults to false)"
+        "projects": "Array of project response objects to filter",
+        "query": "The search string to match against project names or descriptions",
+        "showArchived": "Boolean flag indicating whether archived projects should be included (default false)"
       },
-      "returns": "A new array containing only the projects that match the filtering criteria.",
+      "returns": "A new array containing only the projects that match the filtering criteria",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "isArchived"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -87,12 +85,12 @@
       "name": "sortProjects",
       "parent": "",
       "signature": "export function sortProjects(projects: ProjectResponse[], sort: ProjectSort): ProjectResponse[]",
-      "description": "Sorts an array of projects based on the specified criteria ('name', 'created', or 'recent'). It creates a copy of the input array before sorting to ensure immutability.",
+      "description": "Sorts an array of projects based on the specified criterion ('name', 'created', or 'recent'). It operates on a shallow copy of the input array to ensure immutability.",
       "params": {
-        "projects": "Array of project responses to sort",
-        "sort": "The sorting criterion ('recent', 'name', or 'created')"
+        "projects": "Array of project response objects to sort",
+        "sort": "The sorting strategy to apply ('recent', 'name', or 'created')"
       },
-      "returns": "A new, sorted array of project responses.",
+      "returns": "A new, sorted array of project response objects",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -106,12 +104,12 @@
       "name": "continueProjects",
       "parent": "",
       "signature": "export function continueProjects(projects: ProjectResponse[], max = 3): ProjectResponse[]",
-      "description": "Selects a maximum number of active, recent projects that have specific activity markers (lastOpenedAt, lastSceneId, lastSceneName). It sorts them by last opened time descendingly.",
+      "description": "Selects the top N projects that meet specific criteria: they must have a last opened date, a last scene ID, and a last scene name, and must not be archived. The results are sorted by last opened date descending.",
       "params": {
-        "projects": "Array of project responses to filter and select from",
-        "max": "The maximum number of projects to return (defaults to 3)"
+        "projects": "Array of project response objects",
+        "max": "The maximum number of projects to return (default 3)"
       },
-      "returns": "An array containing the top 'max' most recently active projects.",
+      "returns": "An array containing the top N qualifying projects",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -125,12 +123,12 @@
       "name": "projectSummary",
       "parent": "",
       "signature": "export function projectSummary(project: ProjectResponse, formatBytes: (n: number) => string): string",
-      "description": "Generates a concise summary string for a project, detailing scene count and file size if available. If the project stats are missing, it returns an empty string.",
+      "description": "Generates a human-readable summary string for a project, including scene count and total asset size if available. It returns an empty string if the project statistics are missing.",
       "params": {
-        "project": "The project object containing statistics",
-        "formatBytes": "A function used to format the raw size in bytes into a human-readable string"
+        "project": "The project response object containing statistics",
+        "formatBytes": "A function used to format a raw byte count into a human-readable string"
       },
-      "returns": "A summary string, such as \"3 scenes · 12 MB\", or an empty string.",
+      "returns": "A summary string like \"3 scenes · 12 MB\", or an empty string if stats are absent",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -142,12 +140,12 @@
       "name": "sceneToOpen",
       "parent": "",
       "signature": "export function sceneToOpen<T extends { id: string; updatedAt?: string }>(project: ProjectResponse, scenes: T[]): T | null",
-      "description": "Determines the most logical scene to open within a project by checking for the last opened scene ID, then the configured start scene ID, and finally falling back to the most recently updated scene.",
+      "description": "Determines the most appropriate scene to open within a project based on a defined priority chain. It first checks for the last scene ID, then the configured start scene, and finally selects the most recently updated scene from the provided list.",
       "params": {
-        "project": "The project object containing scene IDs",
-        "scenes": "Array of scene objects, each having an ID and optionally an updatedAt timestamp"
+        "project": "The project response object",
+        "scenes": "Array of scene objects, each having an ID and optional updatedAt timestamp"
       },
-      "returns": "The selected scene object, or null if no scene can be determined.",
+      "returns": "The matching scene object, or null if no scene matches any criteria",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -159,15 +157,17 @@
       "name": "relativeTime",
       "parent": "",
       "signature": "export function relativeTime(iso: string | null | undefined, now = new Date()): string",
-      "description": "Converts an ISO date string into a human-readable relative time string (e.g., \"5 min ago\"). If the input ISO string is null, undefined, or results in an invalid date, it returns an empty string.",
+      "description": "Calculates and returns a human-readable string indicating how long ago an event occurred based on an ISO date string. It checks predefined time thresholds (e.g., 'just now', '5 min ago') before falling back to a formatted date string.",
       "params": {
-        "iso": "The ISO date string to convert",
-        "now": "The reference date for comparison (defaults to the current date)"
+        "iso": "The ISO string representing the point in time",
+        "now": "The reference Date object for time calculation (defaults to current time)"
       },
-      "returns": "A relative time string or an empty string if the input is invalid.",
+      "returns": "A relative time string (e.g., '5 min ago') or a formatted date string, or an empty string if the input is invalid",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "tr"
+      ],
       "docstring_drift": ""
     },
     {
@@ -176,16 +176,18 @@
       "name": "projectNameError",
       "parent": "",
       "signature": "export function projectNameError(name: string, projects: ProjectResponse[], selfId?: string): string | null",
-      "description": "Validates a proposed project name against length constraints (max 100 characters) and checks for uniqueness against a list of existing projects, excluding the project identified by selfId.",
+      "description": "Validates a proposed project name to ensure it is not empty, not too long, and does not already exist among other projects in the provided list. It returns an error message string from the translation context if validation fails, or null if the name is valid.",
       "params": {
         "name": "The proposed project name",
-        "projects": "Array of existing project responses",
-        "selfId": "Optional ID of the current project being edited"
+        "projects": "Array of all project response objects",
+        "selfId": "The ID of the current project, used to exclude it from existence checks (optional)"
       },
-      "returns": "A descriptive error string if validation fails, or null if the name is valid.",
+      "returns": "An error message string if validation fails, or null if the name is acceptable",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "tr"
+      ],
       "docstring_drift": ""
     },
     {
@@ -194,11 +196,11 @@
       "name": "sceneFileName",
       "parent": "",
       "signature": "export function sceneFileName(name: string): string",
-      "description": "Converts a given scene name string into its corresponding file name by ensuring it ends with the '.scene' extension, unless it already has one.",
+      "description": "Ensures a given scene name string has the '.scene' extension appended if it does not already end with it, making it suitable for file system representation.",
       "params": {
-        "name": "The scene name string"
+        "name": "The base name of the scene"
       },
-      "returns": "The full file name, guaranteed to end in '.scene'.",
+      "returns": "The scene name string guaranteed to end with '.scene'",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -210,11 +212,11 @@
       "name": "sceneDisplayName",
       "parent": "",
       "signature": "export function sceneDisplayName(fileName: string): string",
-      "description": "Strips the '.scene' extension from a given scene file name to return the name intended for display.",
+      "description": "Removes the '.scene' extension from a file name string to return the displayable name for a scene.",
       "params": {
-        "fileName": "The scene file name string"
+        "fileName": "The full file name of the scene"
       },
-      "returns": "The scene name without the file extension.",
+      "returns": "The scene name without the file extension",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -226,12 +228,12 @@
       "name": "sceneNameError",
       "parent": "",
       "signature": "export function sceneNameError(name: string, taken: string[]): string | null",
-      "description": "Validates a proposed scene name against emptiness, illegal characters, and existing names within a provided list. It returns an error string if validation fails or null if successful.",
+      "description": "Validates a proposed scene name to ensure it is not empty, does not contain invalid filesystem characters, and is not already present in the list of taken names. It returns an error message string if validation fails, or null if the name is acceptable.",
       "params": {
         "name": "The proposed scene name",
-        "taken": "Array of scene names already taken"
+        "taken": "Array of scene names already in use"
       },
-      "returns": "A descriptive error string if validation fails, or null if the name is valid.",
+      "returns": "An error message string if validation fails, or null if the name is acceptable",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -245,12 +247,12 @@
       "name": "freeCopyName",
       "parent": "",
       "signature": "export function freeCopyName(base: string, taken: string[]): string",
-      "description": "Generates a unique name by appending sequential numbers (starting from 2) to a base name if that base name or subsequent numbered versions already exist in the provided list of taken names.",
+      "description": "Generates a unique name by appending an incrementing suffix (e.g., \" Name 2\") to a base name if that name is already present in the list of taken names. It performs case-insensitive checks against the taken list.",
       "params": {
         "base": "The original name to copy",
         "taken": "Array of names already in use"
       },
-      "returns": "A unique name string that is not present in the 'taken' list.",
+      "returns": "A unique name string",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -262,11 +264,11 @@
       "name": "projectHue",
       "parent": "",
       "signature": "export function projectHue(id: string): number",
-      "description": "Calculates a deterministic hue value between 0 and 359 based on the input project ID using a hashing algorithm.",
+      "description": "Calculates a deterministic hue value (0-359) for a project based on its unique ID string using a hashing algorithm.",
       "params": {
         "id": "The unique identifier of the project"
       },
-      "returns": "A deterministic hue value (0-359).",
+      "returns": "An integer representing the hue value between 0 and 359",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -278,11 +280,11 @@
       "name": "projectInitials",
       "parent": "",
       "signature": "export function projectInitials(name: string): string",
-      "description": "Generates a two-letter abbreviation from a project's name. If the name has only one word, it uses the first two letters; otherwise, it uses the first letter of the first word and the first letter of the second word.",
+      "description": "Generates a short, unique abbreviation (initials) for a project name. If the name has multiple words, it uses the first letter of the first two words; otherwise, it uses the first two letters of the single word.",
       "params": {
         "name": "The full name of the project"
       },
-      "returns": "A two-letter abbreviation string, or '?' if the name is empty or contains no recognizable words.",
+      "returns": "A two-character uppercase string representing the initials, or '?' if the name is empty",
       "raises": [],
       "side_effects": "",
       "calls": [],

@@ -1,0 +1,22 @@
+{
+  "source_path": "/app/random-id.ts",
+  "symbols": [
+    {
+      "id": "/app/random-id.ts#randomId",
+      "label": "Function",
+      "name": "randomId",
+      "parent": "",
+      "signature": "export function randomId(): string",
+      "description": "Generates a random RFC 4122 version 4 UUID. It first checks if the environment supports crypto.randomUUID(), returning that result if available. If not, it generates 16 random bytes using crypto.getRandomValues(), manually sets the version (0x40) and variant (0x80) bits, converts the bytes to a hexadecimal string, and formats it into the standard UUID structure (8-4-4-4-12).",
+      "params": {},
+      "returns": "a string representing the UUID",
+      "raises": [],
+      "side_effects": "reads from the crypto object to generate random bytes",
+      "calls": [
+        "crypto.randomUUID",
+        "crypto.getRandomValues"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

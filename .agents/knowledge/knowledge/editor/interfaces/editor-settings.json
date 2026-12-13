@@ -3,47 +3,15 @@
     "name": "EditorSettings",
     "source_path": "/editor/interfaces/editor-settings.ts",
     "doc_path": "/editor/interfaces/editor-settings.json",
-    "type": "class"
+    "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the comprehensive configuration structure for the entire editor environment, managing settings related to UI layout, rendering colors, and viewport behavior. It centralizes state management for persistent and transient editor configurations, such as camera parameters and visual overrides. The class handles serialization and deserialization, ensuring configuration integrity by migrating viewport quality settings during loading."
+    "semantic_summary": "This component defines the configuration structure for the editor environment, encompassing settings for the viewport camera, workspace layout, and rendering quality overrides. It implements serialization and deserialization logic to manage these settings when interacting with JSON data. It ensures default values are applied upon instantiation and handles the migration of viewport quality settings during loading from external sources."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/interfaces/editor-settings.ts#ViewportCameraSettings",
-      "label": "Interface",
-      "name": "ViewportCameraSettings",
-      "signature": "interface ViewportCameraSettings {"
-    },
-    {
-      "id": "/editor/interfaces/editor-settings.ts#DEFAULT_VIEWPORT_CAMERA",
-      "label": "Variable",
-      "name": "DEFAULT_VIEWPORT_CAMERA",
-      "signature": "export const DEFAULT_VIEWPORT_CAMERA: ViewportCameraSettings = {"
-    },
-    {
-      "id": "/editor/interfaces/editor-settings.ts#EditorSettings",
-      "label": "Class",
-      "name": "EditorSettings",
-      "signature": "export class EditorSettings extends JsonSerializable {"
-    },
-    {
-      "id": "/editor/interfaces/editor-settings.ts#toJsonObject",
-      "label": "Method",
-      "name": "toJsonObject",
-      "signature": "override toJsonObject(): JsonSerializedData"
-    },
-    {
-      "id": "/editor/interfaces/editor-settings.ts#fromJson",
-      "label": "Method",
-      "name": "fromJson",
-      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/interfaces/editor-settings.ts",
-      "target": "/editor/quality/quality-model.ts",
+      "target": "/editor/quality/quality-model.json",
       "relation": "imports"
     }
   ],

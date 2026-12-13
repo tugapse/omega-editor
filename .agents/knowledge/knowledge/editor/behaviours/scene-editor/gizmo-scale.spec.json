@@ -6,34 +6,8 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component functions as a unit test suite for the gizmoScreenScale function, validating its behavior in relation to camera distance and field of view. It asserts that the calculated scale factor correctly maintains a constant on-screen size as the object moves away from the camera. Edge case tests confirm that the function defaults to a scale of 1 when essential inputs like the camera or viewport dimensions are null or zero."
+    "semantic_summary": "This component serves as a unit test suite for the `gizmoScreenScale` function, verifying its behavior in scaling gizmo sizes based on camera distance and viewport dimensions. It specifically tests the relationship between field of view, distance, and screen size, asserting that scale changes predictably with distance. Edge cases, such as null camera inputs or zero viewport dimensions, are also validated to return a default scale of 1."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts#describe",
-      "label": "Function",
-      "name": "describe",
-      "signature": "describe('gizmoScreenScale', () => {})"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts#camera",
-      "label": "Function",
-      "name": "camera",
-      "signature": "function camera(): Camera"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('grows with the distance, so the size on screen stays the same', () => {})"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('is 1 without a camera or a viewport', () => {})"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts",

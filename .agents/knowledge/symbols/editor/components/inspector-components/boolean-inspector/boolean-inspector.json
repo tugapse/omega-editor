@@ -2,26 +2,28 @@
   "source_path": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts",
   "symbols": [
     {
-      "id": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#BooleanInspector",
+      "id": "src/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#BooleanInspector",
       "label": "Class",
       "name": "BooleanInspector",
       "parent": "",
       "signature": "export class BooleanInspector {",
-      "description": "Component that provides a UI element to display and toggle a boolean state within an inspector panel. It encapsulates the logic to manage a simple on/off switch, reacting to state changes by emitting an event.",
+      "description": "Component that renders a boolean input control using the Toggle component. It receives the current state via the 'active' input and emits a change event when the state is toggled.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "Toggle.emit"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#BooleanInspector.active",
+      "id": "src/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#BooleanInspector.active",
       "label": "Property",
       "name": "BooleanInspector.active",
       "parent": "BooleanInspector",
       "signature": "@Input() active: boolean = false;",
-      "description": "Receives the current boolean state of the inspector element from its parent component. Defaults to false.",
+      "description": "Input property that dictates the current boolean state displayed by the inspector component. It defaults to false if not provided.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +32,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#BooleanInspector.label",
+      "id": "src/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#BooleanInspector.label",
       "label": "Property",
       "name": "BooleanInspector.label",
       "parent": "BooleanInspector",
       "signature": "@Input() label: string = \"\";",
-      "description": "Receives the descriptive text label associated with the boolean state from its parent component. Defaults to an empty string.",
+      "description": "Input property that allows customization of the label displayed for the boolean input control. It defaults to an empty string.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +46,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#BooleanInspector.change",
+      "id": "src/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts#BooleanInspector.change",
       "label": "Property",
       "name": "BooleanInspector.change",
       "parent": "BooleanInspector",
       "signature": "@Output() change: EventEmitter<boolean> = new EventEmitter();",
-      "description": "Emits a new boolean value whenever the state is toggled by the user via the underlying Toggle component. This allows parent components to react to the state change.",
+      "description": "Output event emitter that broadcasts the new boolean value whenever the user interacts with the underlying Toggle component.",
       "params": {},
       "returns": "",
       "raises": [],

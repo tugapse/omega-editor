@@ -1,32 +1,47 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| OmegaLoggerPanelComponent | /editor/components/problems-panel/problems-panel.ts |
+# Problems Panel Component (`src/editor/components/problems-panel/problems-panel.ts`)
 
-This component is responsible for displaying and managing a real-time log panel within the editor interface. It subscribes to log events provided by the logging engine, allowing users to view, filter, and interact with recorded messages. Its primary function is to provide immediate feedback on system operations and errors during development or execution.
+This component is responsible for displaying, filtering, and managing the log entries retrieved from the `EngineLogger` service within the editor interface.
 
-This component functions as a dedicated UI service within the application's presentation layer. It utilizes the logging functionality exposed by [EngineLogger](/engine/logger.md) to populate its state, and it exposes several methods to control the display, such as filtering logs by level or clearing the entire log history.
+## Look here to
+- How to change the log refresh interval for the problems panel
+- Where to modify the filtering logic based on `selectedLevel`
+- How to clear all existing logs and reset the panel state
+- How to implement custom logic for determining if a log message contains a stack trace
+- Where to hook into the log retrieval process to change what is displayed
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `OmegaLoggerPanelComponent` | Class | Manages the state and rendering of the log panel. Implements `OnInit` and `OnDestroy`. |
-| `filteredLogs` | Getter | Returns the array of logs, optionally filtered based on the `selectedLevel`. |
-| `clearLogs()` | Method | Clears all stored logs via [EngineLogger](/engine/logger.md) and resets the component's internal state. |
-| `toggleExpand(index: number)` | Method | Toggles the expanded state for a specific log entry index. |
-| `hasStackTrace(message: string)` | Method | Checks if a given log message string contains a stack trace signature. |
-| `getLogSummary(message: string)` | Method | Extracts the summary portion of a log message, stopping before the stack trace. |
-| `getStackTrace(message: string)` | Method | Extracts the full stack trace portion from a log message. |
+## Not here
+- The core logging mechanism or log persistence: handled by [engine/logger.md](/engine/logger.md).
+- Internationalization strings: managed via [i18n/i18n.md](/i18n/i18n.md).
+- The component's HTML structure and styling: defined in `problems-panel.html` and `problems-panel.scss`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes by calling `refreshLogs()` and sets up a recurring interval (250ms) to continuously poll for new logs from `EngineLogger.getLogs()`. It maintains an internal set, `expandedIndices`, to track which log entries are expanded. Filtering logic is applied dynamically via the `filteredLogs` getter based on `selectedLevel`.
-- **Side Effects:** The component actively interacts with the external state managed by `EngineLogger` by calling `EngineLogger.getLogs()` and `EngineLogger.clear()`. It also uses `setInterval` to create a recurring background task.
-- **Error Handling:** No explicit exception handling is implemented within the component logic; reliance is placed on the underlying `EngineLogger` for error management.
+## How it works
+### Initialization and Polling
+1. Upon component initialization (`ngOnInit`), `refreshLogs()` is called immediately to populate `this.logs`.
+2. A `setInterval` loop is established in `ngOnInit` to call `refreshLogs()` every 250 milliseconds.
+3. On component destruction (`ngOnDestroy`), the polling interval is cleared to prevent memory leaks.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Log Refreshing
+1. `refreshLogs()` calls `EngineLogger.getLogs()` to fetch the current log array.
+2. It compares the length of the retrieved logs with `this.logs.length`.
+3. If the lengths differ, `this.logs` is updated to the new array, and `this.cdr.markForCheck()` is called to trigger a UI update.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/common`
-- **Internal:** [EngineLogger](/engine/logger.md)
+### Filtering and Display
+1. The `filteredLogs` getter checks `this.selectedLevel`. If it is "all", the entire `this.logs` array is returned; otherwise, it filters `this.logs` to only include entries matching `this.selectedLevel`.
+
+## Changing it
+### Adjusting Log Polling Frequency
+1. Modify the interval value (currently 250) within `ngOnInit` where `setInterval` is called.
+2. Ensure the corresponding cleanup logic in `ngOnDestroy` remains intact to prevent resource leaks.
+
+### Modifying Log Message Parsing
+1. Change the logic inside `getLogSummary(message: string)` to alter how the message is truncated before the stack trace.
+2. Change the logic inside `getStackTrace(message: string)` to alter how the stack trace is extracted after the marker `\n    at `.
+
+## Contracts & pitfalls
+- The component relies on `EngineLogger.getLogs()` returning an array matching the `LogEntry` structure (`{level: string, message: string, timestamp: number}`).
+- The polling mechanism relies on the assumption that log additions are discrete events that change the array length; if logs are modified in place without adding new entries, the UI might not update correctly.
+- The `hasStackTrace` method strictly relies on the presence of the substring `\n    at ` within the log message to identify a stack trace.
+- The component uses `ChangeDetectionStrategy.Eager`, meaning manual change detection calls (`this.cdr.markForCheck()`) are used to force updates when logs change.
+
+## Configuration
+No configuration.

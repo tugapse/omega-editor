@@ -1,24 +1,28 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **thumbnail-capture.spec.ts** | [editor/scene/thumbnail-capture.spec.ts](/editor/scene/thumbnail-capture.spec.ts) |
+# thumbnail-capture.spec.ts (editor/scene/thumbnail-capture.spec.ts)
 
-This component serves as a unit test suite for the `coverRect` function, which is responsible for calculating the appropriate bounding box (rectangle) for generating a thumbnail from a given source aspect ratio. Its primary responsibility is to validate that the cropping logic correctly adjusts dimensions and positions to maintain a target aspect ratio (16:9) while centering the crop within the source area.
+This file contains unit tests verifying the behavior of the `coverRect` function, which calculates a cropped rectangle based on aspect ratio requirements.
 
-This file acts as a testing utility within the application's testing layer. It relies on the implementation found in [thumbnail-capture](/editor/scene/thumbnail-capture.md) to verify its behavior under various input dimensions, ensuring the core thumbnail generation logic adheres to expected geometric constraints.
+## Look here to
+- verify the expected output of `coverRect` for specific input dimensions
+- test how `coverRect` handles wide aspect ratios (e.g., 16:9)
+- confirm the centering logic when cropping a view to a target aspect ratio
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- The implementation details of `coverRect` itself; that is in [editor/scene/thumbnail-capture.ts](/editor/scene/thumbnail-capture.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The file executes a series of tests using the `describe` and `it` functions from a testing framework. It calls the imported `coverRect` function with various width and height inputs (e.g., 1920x1080, 2000x800, 800x1000) and asserts that the returned object's coordinates (`x`, `y`) and dimensions (`w`, `h`) match mathematically expected values based on a 16:9 target ratio.
-- **Side Effects:** None. This file is purely for testing and does not interact with the network, filesystem, or external state.
-- **Error Handling:** None. The testing framework handles assertion failures.
+## How it works
+### Testing coverRect behavior
+1. The test suite executes `coverRect` with various input dimensions (e.g., 1920x1080, 2000x800, 800x1000).
+2. Assertions check if the returned rectangle (`{x, y, w, h}`) matches expected values, specifically verifying that the output maintains a 16:9 aspect ratio while fitting within the input bounds, centered appropriately.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Adjusting the aspect ratio target
+1. Modify the expected ratio calculation within the test assertions to reflect a different target aspect ratio.
+2. If the underlying logic in [editor/scene/thumbnail-capture.ts](/editor/scene/thumbnail-capture.md) needs to change to support the new ratio, update that implementation as well.
 
-**Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** [thumbnail-capture](/editor/scene/thumbnail-capture.md)
+## Contracts & pitfalls
+- The tests assume `coverRect` always returns a rectangle object with `x`, `y`, `w`, and `h` properties.
+- The tests rely on floating-point comparisons using `toBeCloseTo` for non-integer results.
+
+## Configuration
+No configuration.

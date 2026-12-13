@@ -2,12 +2,12 @@
   "source_path": "/editor/services/scene-tree.service.ts",
   "symbols": [
     {
-      "id": "/editor/services/scene-tree.service.ts#SceneTreeService",
+      "id": "editor/services/scene-tree.service.ts#SceneTreeService",
       "label": "Class",
       "name": "SceneTreeService",
       "parent": "",
-      "signature": "@Injectable({ providedIn: 'root' }) export class SceneTreeService {",
-      "description": "Service that manages the scene hierarchy and handles entity selection events within the application. It acts as a communication hub by exposing an event emitter for decoupled modules to subscribe to changes when an entity is selected.",
+      "signature": "export class SceneTreeService {",
+      "description": "Service that manages the scene tree structure and provides an event emitter for when a specific entity within that tree is selected. It is provided at the root level.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/scene-tree.service.ts#SceneTreeService.onEntitySelected",
+      "id": "editor/services/scene-tree.service.ts#SceneTreeService.onEntitySelected",
       "label": "Property",
       "name": "SceneTreeService.onEntitySelected",
       "parent": "SceneTreeService",
       "signature": "public onEntitySelected = new EventEmitter<SceneEntity>();",
-      "description": "Event emitter that broadcasts the SceneEntity whenever an entity is selected within the scene.",
+      "description": "An EventEmitter that broadcasts when a SceneEntity is selected within the scene tree. Consumers subscribe to this event to react to selection changes.",
       "params": {},
       "returns": "",
       "raises": [],

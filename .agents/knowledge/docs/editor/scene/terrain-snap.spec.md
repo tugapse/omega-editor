@@ -1,25 +1,51 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| terrain-snap.spec | [editor/scene/terrain-snap.spec.ts](/editor/scene/terrain-snap.spec.ts) |
+# terrain-snap.spec.ts (`src/editor/scene/terrain-snap.spec.ts`)
 
-This component serves as a comprehensive test suite for the terrain snapping and placement utilities within the game engine. Its primary responsibility is to validate the geometric logic of functions like `centredPosition`, `placeBeside`, `snapPosition`, and `stitchTerrain`, ensuring that terrain chunks interact correctly when placed near or adjacent to existing terrain structures.
+This file contains unit tests verifying the core geometric and procedural logic for terrain placement, snapping, and stitching operations within the scene editor.
 
-This file functions as a high-level integration test layer for the terrain management system. It relies heavily on the core engine components, specifically `SceneEntity` and `TerrainBehaviour`, to instantiate and manipulate terrain objects. The tested utilities, such as those found in `./terrain-snap`, are critical for procedural world generation and seamless terrain blending, fitting into the engine's core world construction service.
+## Look here to
+- verify the expected centered position calculation for a terrain chunk based on its grid size.
+- test the logic for placing a new terrain entity adjacent to existing terrains (e.g., placing east).
+- confirm that terrain edges correctly snap to nearby edges when within a specified proximity threshold.
+- check the behavior of `stitchTerrain` when merging two terrains, specifically height continuity at the shared boundary.
+- validate that `placeNewTerrain` correctly positions and merges a new terrain against a provided list of neighbors.
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- The implementation details of `SceneEntity` or `TerrainBehaviour` itself; these are imported from `omega-game-engine`.
+- The definition of the `box` helper function; it is local to this test file.
+- The actual rendering context (`gl`); it is mocked as `{}`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The file implements several test cases using the Jest/Jasmine framework (`describe`, `it`). It utilizes helper functions like `terrainEntity` to construct complex terrain objects by instantiating `SceneEntity` and attaching `TerrainBehaviour`. The tests verify geometric calculations (e.g., centering, snapping) and terrain blending logic (e.g., `stitchTerrain` behavior).
-- **Side Effects:** The tests involve instantiation of engine objects (`SceneEntity`, `TerrainBehaviour`) and manipulation of their internal state (e.g., `e.transform.setLocalPosition`, `tb.grid.add`). These operations simulate engine behavior but do not interact with external I/O.
-- **Error Handling:** Test assertions (`expect`) are used to verify expected outcomes; no explicit exception handling logic is present within the test structure itself.
+## How it works
+### Testing Centered Position
+1. A grid function is defined to create a `TerrainBehaviour` with a specified number of chunks (`nx`, `nz`).
+2. `centredPosition` is called on the resulting terrain to assert the expected world position relative to the origin based on the chunk dimensions.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Testing Terrain Placement and Snapping
+1. `placeBeside` is called with two bounding boxes to determine the placement spot, asserting the resulting coordinates.
+2. `snapPosition` is called with a target box, a potential position, and a list of neighbors, asserting if the position was snapped and the resulting coordinates.
 
-**Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** [omega-game-engine](/omega-game-engine.md) (Used for `SceneEntity` and `TerrainBehaviour`).
-- **Internal:** [./terrain-snap](/editor/scene/terrain-snap.md) (Used for `centredPosition`, `placeBeside`, `placeNewTerrain`, `snapPosition`, `stitchTerrain`).
+### Testing Terrain Stitching
+1. Two terrain entities (`hill` and `flat`) are created using `terrainEntity`.
+2. `stitchTerrain` is called, passing the `flat` terrain's behaviour and a list containing the `hill`'s behaviour.
+3. Assertions verify that the height at the shared edge matches the input height (64) and that the internal heights are correctly modified (e.g., `h[2]` is between 0 and 64).
+
+### Testing New Terrain Placement and Stitching
+1. Two terrains (`hill` and `fresh`) are created.
+2. `placeNewTerrain` is called, passing `fresh` and a list containing `hill`.
+3. Assertions verify that `fresh`'s world position is correctly offset (e.g., to 64) and that the height at the shared edge is correctly set to match the neighbor's edge height (64).
+
+## Changing it
+### Adjusting Snapping Distance
+1. Modify the distance parameter (e.g., `8`) passed to `snapPosition` in the test case.
+2. Update the expected results in the corresponding `expect` assertions to reflect the new snapping tolerance.
+
+### Changing Terrain Generation Parameters
+1. Modify the parameters passed to `terrainEntity` (e.g., `resolution: 16`, `size: 64`).
+2. Update the expected values in the `centredPosition` tests to match the new terrain dimensions.
+
+## Contracts & pitfalls
+- The `centredPosition` function relies on specific chunk sizing (e.g., 64x64 implied by the tests) to calculate the expected origin offset.
+- `stitchTerrain` assumes the terrains being stitched share a valid, contiguous edge where height continuity is expected.
+- `placeNewTerrain` assumes the provided neighbor list contains terrains whose boundaries align correctly with the new terrain's intended placement.
+
+## Configuration
+No configuration.

@@ -1,30 +1,39 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| ConfirmationService | [app/services/confirmation.service.ts](/app/services/confirmation.service.ts) |
+# ConfirmationService (`app/services/confirmation.service.ts`)
 
-This component is responsible for managing the lifecycle of user confirmation dialogues within the application. It provides a standardized mechanism for requesting user confirmation (e.g., "Are you sure you want to delete?") and subsequently receiving the user's response (true for confirmation, false for cancellation).
+This file manages the lifecycle of displaying and responding to user confirmation dialogs across the application.
 
-It acts as a centralized service layer, decoupling the UI components that need to prompt users from the actual mechanism of displaying and receiving the confirmation result. It integrates with other parts of the application by exposing observable streams that components can subscribe to, such as those managed by [ConfirmationService](/app/services/confirmation.service.md).
+## Look here to
+- How to trigger a confirmation dialog with custom text?
+- Where is the current confirmation request stream exposed?
+- How to signal the result (true/false) back to the service?
+- How to customize the default confirmation and cancel button texts?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `ConfirmationRequest` | Interface | Defines the structure for a confirmation prompt, including title, message, and optional button texts. |
-| `ConfirmationService` | Class | Manages the state and flow of confirmation requests and responses. |
-| `confirmationRequest$` | Observable | An observable stream that emits the details of the current confirmation request. |
-| `confirm(request: ConfirmationRequest): Observable<boolean>` | Method | Initiates a confirmation prompt using the provided request details and returns an observable stream that will emit the final boolean result. |
-| `respond(result: boolean): void` | Method | Informs the service of the user's decision (true or false), completing the current confirmation observable stream. |
+## Not here
+- The translation keys used for default texts: defined in [i18n/i18n.md](/i18n/i18n.md).
+- The definition of the `ConfirmationRequest` structure itself (though it is defined here).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The service uses two RxJS Subjects: `confirmationRequestSubject` to broadcast the details of the prompt, and `currentResultSubject` to manage the asynchronous result of the active prompt. When `confirm` is called, it sets up a new `currentResultSubject` and emits the request details. When `respond` is called, it emits the result to `currentResultSubject` and completes it.
-- **Side Effects:** None. The service operates purely on in-memory state managed via RxJS Subjects.
-- **Error Handling:** The service handles the completion of the previous result subject when a new confirmation is initiated (`if (this.currentResultSubject) { this.currentResultSubject.complete(); }`), ensuring that only one active result stream is processed at a time.
+## How it works
+### Triggering a Confirmation
+1. Call `ConfirmationService.confirm(request: ConfirmationRequest)` with the desired dialog content.
+2. If a previous confirmation is active (`this.currentResultSubject` exists), it is completed immediately.
+3. A new `Subject<boolean>` is initialized and stored as `this.currentResultSubject`.
+4. The `confirmationRequestSubject` is advanced with the request details, using translations from `scoped('app.services.confirmation')` if `confirmText` or `cancelText` are not provided in the input.
+5. The method returns `this.currentResultSubject.asObservable()`, allowing the caller to subscribe to the eventual result.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Responding to a Confirmation
+1. Call `ConfirmationService.respond(result: boolean)` when the user interacts with the dialog.
+2. If `this.currentResultSubject` is active, the provided `result` is pushed to it.
+3. The subject is then completed, and `this.currentResultSubject` is reset to `null`.
 
-**Module Dependencies:**
-- **Standard/External:** `rxjs`
-- **Internal:** None
+## Changing it
+### Changing default button texts
+1. Modify the logic inside `ConfirmationService.confirm` to override the use of `tr('button.confirm')` or `tr('button.cancel')` when constructing the payload sent to `confirmationRequestSubject.next()`.
+2. Ensure that the `ConfirmationRequest` interface is updated if new text fields are required.
+
+## Contracts & pitfalls
+- The caller must ensure that `respond()` is called exactly once for every subscription made via `confirm()`, or the result will never be emitted.
+- If `respond()` is called when `this.currentResultSubject` is null, the call is silently ignored.
+- The service relies on the `scoped` function from `../../i18n/i18n` to resolve default text strings.
+
+## Configuration
+No configuration.

@@ -1,29 +1,38 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TemplateCard | /app/components/home/template-card.ts |
+# TemplateCard (`src/app/components/home/template-card.ts`)
 
-This component is responsible for rendering a visual card representation of a specific project template within the application interface. It encapsulates the display logic for a template's name, description, and a representative icon or preview image, making it a reusable UI element for browsing available templates.
+This component displays a single project template, showing its icon, name, and description, and provides a mechanism to fetch its preview image.
 
-It functions as a presentation component, consuming data provided via an input property (`template`). It relies on the [ProjectService](/app/components/home/template-card.md) to handle asynchronous operations, specifically fetching a preview for the template, thereby integrating the display layer with the application's data fetching services.
+## Look here to
+- How to change the default icon displayed if a template ID is not found in `TEMPLATE_ICONS`?
+- Where is the logic to fetch the template preview image located?
+- How to modify the visual representation (styles) of the template card?
+- What input data structure (`ProjectTemplate`) must be provided to this component?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `TemplateCard` | Class | Renders a single template card. Requires a `ProjectTemplate` input. |
-| `template` | Input | Required input providing the `ProjectTemplate` object to be displayed. |
-| `icon` | Computed | Returns the appropriate icon class string based on the template's ID, defaulting to 'fa-cube'. |
-| `fetch` | Function | Returns a function that calls `ProjectService.getTemplatePreview` for the current template's ID. |
+## Not here
+- Project data fetching logic: Handled by `ProjectService` ([../../api/services/project.service.md](/src/app/api/services/project.service.md)).
+- Template model definition: Defined in `ProjectTemplate` ([../../api/models/omega-api.models.md](/src/app/api/models/omega-api.models.md)).
+- Picture rendering: Handled by the child component `Picture` ([./picture.md](/src/app/components/home/picture.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component uses Angular's `computed` function to derive the correct icon class from a static map (`TEMPLATE_ICONS`) based on the input template's ID. It injects `ProjectService` to expose a method (`fetch`) that initiates a template preview request.
-- **Side Effects:** The `fetch` method interacts with the network via the injected `ProjectService` to retrieve template preview data.
-- **Error Handling:** No explicit error handling is shown for the data fetching mechanism, relying on the underlying service implementation.
+## How it works
+### Rendering the Template Card
+1. The component receives a required `ProjectTemplate` via the `template` input.
+2. The `icon` computed property determines the appropriate Font Awesome class based on `template().id` using `TEMPLATE_ICONS`, defaulting to 'fa-cube'.
+3. The `fetch` function is defined to call `this.projects.getTemplatePreview(this.template().id)` via the injected `ProjectService`.
+4. The template renders the `app-picture` component, passing the template ID and the `fetch` function.
+5. The template displays `template().name` and conditionally displays `template().description` if it exists.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the default icon
+1. Modify the `TEMPLATE_ICONS` constant in `src/app/components/home/template-card.ts`.
+2. If a new default icon is needed when no match is found, update the fallback in the `icon` computed property.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [ProjectTemplate](/app/components/home/template-card.ts), [ProjectService](/app/components/home/template-card.ts), [Picture](/app/components/home/template-card.ts)
+### Modifying preview fetching
+1. Change the implementation of the `fetch` function within `TemplateCard` to call a different method on the injected `ProjectService`.
+
+## Contracts & pitfalls
+- The `template` input must always be provided; failure to do so will cause runtime errors.
+- The `icon` computed property relies on `TEMPLATE_ICONS` containing keys matching `ProjectTemplate.id`. If an ID is missing, it defaults to 'fa-cube'.
+- The component uses `ChangeDetectionStrategy.OnPush`, meaning updates rely on input changes or explicit change detection triggers.
+
+## Configuration
+No configuration.

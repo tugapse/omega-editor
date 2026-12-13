@@ -2,15 +2,13 @@
   "source_path": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts",
   "symbols": [
     {
-      "id": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts#describe",
+      "id": "src/editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "parent": "",
       "signature": "describe('BooleanInspector', () => { ... })",
       "description": "Defines a test suite for the BooleanInspector component, grouping related tests together.",
-      "params": {
-        "BooleanInspector": "The name of the test suite."
-      },
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -18,36 +16,37 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts#beforeEach",
+      "id": "src/editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts#beforeEach",
       "label": "Function",
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Executes setup code before each test case within the suite, configuring the Angular testing module and creating component instances.",
+      "description": "Executes setup logic before each test case within the suite. It configures the testing module, compiles components, creates a fixture, instantiates the component, and triggers change detection.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "configures the testing module and creates component instances",
       "calls": [
         "TestBed.configureTestingModule",
-        "TestBed.createComponent"
+        "TestBed.createComponent",
+        "fixture.detectChanges"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts#it",
+      "id": "src/editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines a single test case within the suite, asserting that the component instance is truthy after setup.",
-      "params": {
-        "should create": "The description of the test case."
-      },
+      "description": "Defines an individual test case within the suite. This specific test asserts that the instantiated component instance is truthy.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "expect.toBeTruthy"
+      ],
       "docstring_drift": ""
     }
   ]

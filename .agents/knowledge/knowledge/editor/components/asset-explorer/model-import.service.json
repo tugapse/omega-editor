@@ -6,82 +6,26 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the complete lifecycle for importing 3D model files (FBX, DAE) into the application's asset system, converting them into usable prefabs. It acts as a core bridge, interfacing with the game engine's model parsing logic (`modelToPrefab`) and persisting the resulting assets. It handles both creating new prefabs and updating existing ones, while also managing configuration via local storage for automatic imports."
+    "semantic_summary": "This service is responsible for orchestrating the import of 3D model files (FBX, DAE) into the editor environment, converting them into reusable prefab assets. It manages the entire lifecycle, including checking for existing prefabs, reading/updating asset content via an API, and resolving associated texture paths within the project structure. It supports both single and batch model imports, ensuring proper state management regarding auto-import behavior via local storage."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/components/asset-explorer/model-import.service.ts#isImportableModel",
-      "label": "Function",
-      "name": "isImportableModel",
-      "signature": "isImportableModel(name: string): boolean"
-    },
-    {
-      "id": "/editor/components/asset-explorer/model-import.service.ts#ModelImportReport",
-      "label": "Type",
-      "name": "ModelImportReport",
-      "signature": "interface ModelImportReport { model: FileEntry; prefab: { id: string; path: string } | null; settings: PrefabImportSettings; missingTextures: string[]; meshCount: number; materialCount: number; clipCount: number; reimported: boolean; error?: string; }"
-    },
-    {
-      "id": "/editor/components/asset-explorer/model-import.service.ts#ModelImportService",
-      "label": "Class",
-      "name": "ModelImportService",
-      "signature": "@Injectable({ providedIn: 'root' }) export class ModelImportService"
-    },
-    {
-      "id": "/editor/components/asset-explorer/model-import.service.ts#autoImport",
-      "label": "Property",
-      "name": "autoImport",
-      "signature": "get autoImport(): boolean"
-    },
-    {
-      "id": "/editor/components/asset-explorer/model-import.service.ts#prefabFor",
-      "label": "Method",
-      "name": "prefabFor",
-      "signature": "async prefabFor(model: FileEntry): Promise<FileEntry | null>"
-    },
-    {
-      "id": "/editor/components/asset-explorer/model-import.service.ts#readPrefab",
-      "label": "Method",
-      "name": "readPrefab",
-      "signature": "async readPrefab(prefab: FileEntry): Promise<PrefabData>"
-    },
-    {
-      "id": "/editor/components/asset-explorer/model-import.service.ts#importModel",
-      "label": "Method",
-      "name": "importModel",
-      "signature": "async importModel(model: FileEntry, settings?: PrefabImportSettings): Promise<ModelImportReport>"
-    },
-    {
-      "id": "/editor/components/asset-explorer/model-import.service.ts#importModels",
-      "label": "Method",
-      "name": "importModels",
-      "signature": "async importModels(models: FileEntry[]): Promise<ModelImportReport[]>"
-    },
-    {
-      "id": "/editor/components/asset-explorer/model-import.service.ts#resolveProjectImage",
-      "label": "Method",
-      "name": "resolveProjectImage",
-      "signature": "resolveProjectImage(path: string): string | undefined"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/components/asset-explorer/model-import.service.ts",
-      "target": "/app/api/services/asset.service.ts",
-      "relation": "imports"
+      "target": "/app/api/services/asset.service.json",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/components/asset-explorer/model-import.service.ts",
-      "target": "/editor/components/asset-explorer/assets-explorer.service.ts",
-      "relation": "imports"
+      "target": "/i18n/i18n.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {
-    "environment_variables": [
-      "omega.assetExplorer.autoImportModels"
-    ],
+    "environment_variables": [],
     "external_dependencies": [
-      "rxjs"
+      "rxjs",
+      "@angular/core",
+      "omega-game-engine"
     ],
     "has_side_effects": true
   }

@@ -2,41 +2,30 @@
   "source_path": "/editor/behaviours/scene-editor/gizmos-behaviour.ts",
   "symbols": [
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour",
       "label": "Class",
       "name": "GizmosBoxBehaviour",
       "parent": "",
       "signature": "export class GizmosBoxBehaviour extends RendererBehaviour {",
-      "description": "Manages the rendering and interaction logic for 3D manipulation gizmos attached to selected entities. It subscribes to editor state changes like GizmoMode and TransformSpace to ensure correct visual feedback and interaction handling.",
+      "description": "Service that manages the visual representation and interactive manipulation (translation, rotation, scaling) of selected entities within the scene editor using graphical gizmos. It subscribes to editor state changes to synchronize its internal gizmo mode and transform space.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state of SceneEntity transforms when dragging occurs; interacts with rendering context and GPU resources.",
+      "side_effects": "Subscribes to EditorService events and modifies entity transforms during interaction.",
       "calls": [
         "RendererBehaviour.initialize",
         "EditorService.gizmoMode.subscribe",
-        "EditorService.transformSpace.subscribe",
-        "CubePrimitive.vertices",
-        "MeshData.getBoundingBox",
-        "this.shader!.initialize",
-        "this.pickingShader.initialize",
-        "Texture.create",
-        "ConeHelper.draw",
-        "CubeHelper.draw",
-        "PlaneHelper.drawSolid",
-        "PlaneHelper.drawLines",
-        "TorusHelper.draw",
-        "ScaleBoxHelper.draw"
+        "EditorService.transformSpace.subscribe"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.selectedBoundingBoxColor",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.selectedBoundingBoxColor",
       "label": "Property",
       "name": "GizmosBoxBehaviour.selectedBoundingBoxColor",
       "parent": "GizmosBoxBehaviour",
       "signature": "public selectedBoundingBoxColor: Color = Colors.gray;",
-      "description": "Stores the color used for rendering the bounding box of the currently selected entity.",
+      "description": "Stores the color used for the bounding box of the currently selected entity.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -45,7 +34,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.selectedBoundingBoxLineWidth",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.selectedBoundingBoxLineWidth",
       "label": "Property",
       "name": "GizmosBoxBehaviour.selectedBoundingBoxLineWidth",
       "parent": "GizmosBoxBehaviour",
@@ -59,12 +48,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.selectedBoundingBox",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.selectedBoundingBox",
       "label": "Property",
       "name": "GizmosBoxBehaviour.selectedBoundingBox",
       "parent": "GizmosBoxBehaviour",
       "signature": "public selectedBoundingBox!: BoundingBox | null;",
-      "description": "Holds the calculated bounding box for the entity currently selected by the user.",
+      "description": "Holds the calculated bounding box for the currently selected entity.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -73,12 +62,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.selectedEntity",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.selectedEntity",
       "label": "Property",
       "name": "GizmosBoxBehaviour.selectedEntity",
       "parent": "GizmosBoxBehaviour",
       "signature": "private selectedEntity!: SceneEntity;",
-      "description": "References the SceneEntity that is currently selected in the editor.",
+      "description": "References the SceneEntity that is currently selected and whose gizmos are being displayed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -87,12 +76,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.gizmoMode",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.gizmoMode",
       "label": "Property",
       "name": "GizmosBoxBehaviour.gizmoMode",
       "parent": "GizmosBoxBehaviour",
       "signature": "private gizmoMode: GizmoMode = GizmoMode.Translate;",
-      "description": "Tracks the current mode of the gizmo (Translate, Rotate, or Scale) as set by user input.",
+      "description": "Tracks the current mode of the gizmo (Translate, Rotate, or Scale), initialized to Translate.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -101,12 +90,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.transformSpace",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.transformSpace",
       "label": "Property",
       "name": "GizmosBoxBehaviour.transformSpace",
       "parent": "GizmosBoxBehaviour",
       "signature": "private transformSpace: TransformSpace = TransformSpace.Local;",
-      "description": "Determines the coordinate system used for transformations (Local or World) when manipulating gizmos.",
+      "description": "Stores the current coordinate system context for gizmo operations, defaulting to Local space.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -115,12 +104,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.activeHandle",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.activeHandle",
       "label": "Property",
       "name": "GizmosBoxBehaviour.activeHandle",
       "parent": "GizmosBoxBehaviour",
       "signature": "private activeHandle: string | null = null;",
-      "description": "Stores the identifier of the gizmo handle currently being interacted with (clicked and dragged).",
+      "description": "Stores the ID of the gizmo handle currently being interacted with (dragged) by the user.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -129,12 +118,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.hoveredHandle",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.hoveredHandle",
       "label": "Property",
       "name": "GizmosBoxBehaviour.hoveredHandle",
       "parent": "GizmosBoxBehaviour",
       "signature": "private hoveredHandle: string | null = null;",
-      "description": "Stores the identifier of the gizmo handle currently under the mouse cursor.",
+      "description": "Stores the ID of the gizmo handle currently under the mouse cursor.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -143,12 +132,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.dragStartPoint",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.dragStartPoint",
       "label": "Property",
       "name": "GizmosBoxBehaviour.dragStartPoint",
       "parent": "GizmosBoxBehaviour",
       "signature": "private dragStartPoint = vec3.create();",
-      "description": "Stores the 3D world point where a drag operation began.",
+      "description": "A temporary vector used to store the 3D point where a drag interaction began.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -157,12 +146,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.dragStartEntityPosition",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.dragStartEntityPosition",
       "label": "Property",
       "name": "GizmosBoxBehaviour.dragStartEntityPosition",
       "parent": "GizmosBoxBehaviour",
       "signature": "private dragStartEntityPosition = vec3.create();",
-      "description": "Stores the initial world position of the entity before a drag operation started.",
+      "description": "Stores the initial world position of the entity before a translation drag starts.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -171,12 +160,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.dragStartEntityScale",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.dragStartEntityScale",
       "label": "Property",
       "name": "GizmosBoxBehaviour.dragStartEntityScale",
       "parent": "GizmosBoxBehaviour",
       "signature": "private dragStartEntityScale = vec3.create();",
-      "description": "Stores the initial scale of the entity before a scaling drag operation started.",
+      "description": "Stores the initial local scale of the entity before a scaling drag starts.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -185,12 +174,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.dragStartEntityRotation",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.dragStartEntityRotation",
       "label": "Property",
       "name": "GizmosBoxBehaviour.dragStartEntityRotation",
       "parent": "GizmosBoxBehaviour",
       "signature": "private dragStartEntityRotation = quat.create();",
-      "description": "Stores the initial rotation quaternion of the entity before a rotation drag operation started.",
+      "description": "Stores the initial local rotation quaternion of the entity before a rotation drag starts.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -199,12 +188,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.lastMousePosition",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.lastMousePosition",
       "label": "Property",
       "name": "GizmosBoxBehaviour.lastMousePosition",
       "parent": "GizmosBoxBehaviour",
       "signature": "private lastMousePosition = { x: 0, y: 0 };",
-      "description": "Keeps track of the mouse position from the previous frame to detect movement.",
+      "description": "Records the last known mouse coordinates to detect movement during interaction.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -213,12 +202,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.pixelReader",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.pixelReader",
       "label": "Property",
       "name": "GizmosBoxBehaviour.pixelReader",
       "parent": "GizmosBoxBehaviour",
       "signature": "private pixelReader?: AsyncPixelReader;",
-      "description": "An instance of AsyncPixelReader used to poll the GPU for pixel data without blocking the main thread.",
+      "description": "An optional instance of AsyncPixelReader used to poll the GPU for picked gizmo handles without stalling.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -227,12 +216,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.lastHoverMouseX",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.lastHoverMouseX",
       "label": "Property",
       "name": "GizmosBoxBehaviour.lastHoverMouseX",
       "parent": "GizmosBoxBehaviour",
       "signature": "private lastHoverMouseX = -1;",
-      "description": "Stores the X coordinate of the mouse from the last frame for hover detection.",
+      "description": "Stores the last recorded X coordinate of the mouse for hover detection.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -241,12 +230,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.lastHoverMouseY",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.lastHoverMouseY",
       "label": "Property",
       "name": "GizmosBoxBehaviour.lastHoverMouseY",
       "parent": "GizmosBoxBehaviour",
       "signature": "private lastHoverMouseY = -1;",
-      "description": "Stores the Y coordinate of the mouse from the last frame for hover detection.",
+      "description": "Stores the last recorded Y coordinate of the mouse for hover detection.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -255,12 +244,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.isDragging",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.isDragging",
       "label": "Property",
       "name": "GizmosBoxBehaviour.isDragging",
       "parent": "GizmosBoxBehaviour",
       "signature": "private isDragging = false;",
-      "description": "A boolean flag indicating whether the user is currently dragging a gizmo handle.",
+      "description": "A boolean flag indicating whether the user is currently dragging any gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -269,12 +258,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.dragThreshold",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.dragThreshold",
       "label": "Property",
       "name": "GizmosBoxBehaviour.dragThreshold",
       "parent": "GizmosBoxBehaviour",
       "signature": "private dragThreshold = 3;",
-      "description": "The minimum pixel distance the mouse must move before a drag operation is considered active.",
+      "description": "The minimum pixel distance the mouse must travel before a drag interaction is initiated.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -283,12 +272,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.gizmoSize",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.gizmoSize",
       "label": "Property",
       "name": "GizmosBoxBehaviour.gizmoSize",
       "parent": "GizmosBoxBehaviour",
       "signature": "private gizmoSize = 1.0;",
-      "description": "Defines the base size parameter for the gizmos.",
+      "description": "Controls the overall size factor of the drawn gizmos.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -297,12 +286,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.gizmoScale",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.gizmoScale",
       "label": "Property",
       "name": "GizmosBoxBehaviour.gizmoScale",
       "parent": "GizmosBoxBehaviour",
       "signature": "private gizmoScale = 1.5;",
-      "description": "A scaling factor applied to the gizmo dimensions during rendering.",
+      "description": "Controls the scaling factor applied to the gizmo visualization elements.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -311,7 +300,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.handlePointSize",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.handlePointSize",
       "label": "Property",
       "name": "GizmosBoxBehaviour.handlePointSize",
       "parent": "GizmosBoxBehaviour",
@@ -325,12 +314,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.coneHelper",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.coneHelper",
       "label": "Property",
       "name": "GizmosBoxBehaviour.coneHelper",
       "parent": "GizmosBoxBehaviour",
       "signature": "private coneHelper: ConeHelper;",
-      "description": "A helper instance used to draw cone shapes for gizmo handles.",
+      "description": "Helper object responsible for drawing cone shapes used in gizmo visualization.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -339,12 +328,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.cubeHelper",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.cubeHelper",
       "label": "Property",
       "name": "GizmosBoxBehaviour.cubeHelper",
       "parent": "GizmosBoxBehaviour",
       "signature": "private cubeHelper: CubeHelper;",
-      "description": "A helper instance used to draw cube primitives for gizmo visualization.",
+      "description": "Helper object responsible for drawing cube shapes used in gizmo visualization.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -353,12 +342,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.planeHelper",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.planeHelper",
       "label": "Property",
       "name": "GizmosBoxBehaviour.planeHelper",
       "parent": "GizmosBoxBehaviour",
       "signature": "private planeHelper: PlaneHelper;",
-      "description": "A helper instance used to draw planar surfaces for gizmo visualization.",
+      "description": "Helper object responsible for drawing plane shapes used in gizmo visualization.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -367,12 +356,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.visualTorusHelper",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.visualTorusHelper",
       "label": "Property",
       "name": "GizmosBoxBehaviour.visualTorusHelper",
       "parent": "GizmosBoxBehaviour",
       "signature": "private visualTorusHelper: TorusHelper;",
-      "description": "A helper instance used to draw the primary, visible torus shapes for rotation gizmos.",
+      "description": "Helper object used to draw the visual representation of rotation gizmo handles.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -381,12 +370,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.pickingTorusHelper",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.pickingTorusHelper",
       "label": "Property",
       "name": "GizmosBoxBehaviour.pickingTorusHelper",
       "parent": "GizmosBoxBehaviour",
       "signature": "private pickingTorusHelper: TorusHelper;",
-      "description": "A helper instance used to draw the larger, picking-specific torus shapes.",
+      "description": "Helper object used to draw the picking representation of rotation gizmo handles.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -395,12 +384,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.scaleBoxHelper",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.scaleBoxHelper",
       "label": "Property",
       "name": "GizmosBoxBehaviour.scaleBoxHelper",
       "parent": "GizmosBoxBehaviour",
       "signature": "private scaleBoxHelper: ScaleBoxHelper;",
-      "description": "A helper instance used to draw the bounding boxes for scaling gizmos.",
+      "description": "Helper object used to draw the scale box visualization for gizmos.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -409,12 +398,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.pickingTexture",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.pickingTexture",
       "label": "Property",
       "name": "GizmosBoxBehaviour.pickingTexture",
       "parent": "GizmosBoxBehaviour",
       "signature": "private pickingTexture: Texture;",
-      "description": "The texture used for GPU picking, which stores handle IDs for raycasting.",
+      "description": "The texture used to capture the rendering output for gizmo picking via raycasting.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -423,12 +412,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.pickingShader",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.pickingShader",
       "label": "Property",
       "name": "GizmosBoxBehaviour.pickingShader",
       "parent": "GizmosBoxBehaviour",
       "signature": "private pickingShader: Shader;",
-      "description": "The shader program dedicated to rendering gizmos for the purpose of picking.",
+      "description": "The shader program used specifically for rendering gizmos during the picking phase.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -437,12 +426,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_X",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_X",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_X",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_TRANSLATE_X = 1;",
-      "description": "A constant ID representing the X translation handle.",
+      "description": "Constant ID representing the X-axis translation gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -451,12 +440,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_Y",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_Y",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_Y",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_TRANSLATE_Y = 2;",
-      "description": "A constant ID representing the Y translation handle.",
+      "description": "Constant ID representing the Y-axis translation gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -465,12 +454,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_Z",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_Z",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_Z",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_TRANSLATE_Z = 3;",
-      "description": "A constant ID representing the Z translation handle.",
+      "description": "Constant ID representing the Z-axis translation gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -479,12 +468,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_SCALE_X",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_SCALE_X",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_SCALE_X",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_SCALE_X = 4;",
-      "description": "A constant ID representing the X scaling handle.",
+      "description": "Constant ID representing the X-axis scaling gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -493,12 +482,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_SCALE_Y",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_SCALE_Y",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_SCALE_Y",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_SCALE_Y = 5;",
-      "description": "A constant ID representing the Y scaling handle.",
+      "description": "Constant ID representing the Y-axis scaling gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -507,12 +496,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_SCALE_Z",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_SCALE_Z",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_SCALE_Z",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_SCALE_Z = 6;",
-      "description": "A constant ID representing the Z scaling handle.",
+      "description": "Constant ID representing the Z-axis scaling gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -521,12 +510,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_ROTATE_X",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_ROTATE_X",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_ROTATE_X",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_ROTATE_X = 7;",
-      "description": "A constant ID representing the X rotation handle.",
+      "description": "Constant ID representing the X-axis rotation gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -535,12 +524,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_ROTATE_Y",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_ROTATE_Y",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_ROTATE_Y",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_ROTATE_Y = 8;",
-      "description": "A constant ID representing the Y rotation handle.",
+      "description": "Constant ID representing the Y-axis rotation gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -549,12 +538,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_ROTATE_Z",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_ROTATE_Z",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_ROTATE_Z",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_ROTATE_Z = 9;",
-      "description": "A constant ID representing the Z rotation handle.",
+      "description": "Constant ID representing the Z-axis rotation gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -563,12 +552,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_XY",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_XY",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_XY",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_TRANSLATE_XY = 10;",
-      "description": "A constant ID representing the XY translation handle.",
+      "description": "Constant ID representing the XY plane translation gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -577,12 +566,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_XZ",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_XZ",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_XZ",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_TRANSLATE_XZ = 11;",
-      "description": "A constant ID representing the XZ translation handle.",
+      "description": "Constant ID representing the XZ plane translation gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -591,12 +580,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_YZ",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_YZ",
       "label": "Constant",
       "name": "GizmosBoxBehaviour.HANDLE_ID_TRANSLATE_YZ",
       "parent": "GizmosBoxBehaviour",
       "signature": "private readonly HANDLE_ID_TRANSLATE_YZ = 12;",
-      "description": "A constant ID representing the YZ translation handle.",
+      "description": "Constant ID representing the YZ plane translation gizmo handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -605,12 +594,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.mouseClaimed",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.mouseClaimed",
       "label": "Property",
       "name": "GizmosBoxBehaviour.mouseClaimed",
       "parent": "GizmosBoxBehaviour",
       "signature": "public mouseClaimed = false;",
-      "description": "Indicates whether the gizmo system has claimed mouse input, either through active handle selection or ongoing drag.",
+      "description": "Indicates whether the gizmos have claimed mouse input, either through active dragging or a previously active handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -619,12 +608,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.hoveredBoundingBoxColor",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.hoveredBoundingBoxColor",
       "label": "Property",
       "name": "GizmosBoxBehaviour.hoveredBoundingBoxColor",
       "parent": "GizmosBoxBehaviour",
       "signature": "public hoveredBoundingBoxColor: Color = Colors.grey;",
-      "description": "Stores the color used for rendering the bounding box when an entity is hovered over.",
+      "description": "Stores the color used for the bounding box of a hovered entity.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -633,7 +622,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.hoveredBoundingBoxLineWidth",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.hoveredBoundingBoxLineWidth",
       "label": "Property",
       "name": "GizmosBoxBehaviour.hoveredBoundingBoxLineWidth",
       "parent": "GizmosBoxBehaviour",
@@ -647,7 +636,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.hoveredBoundingBox",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.hoveredBoundingBox",
       "label": "Property",
       "name": "GizmosBoxBehaviour.hoveredBoundingBox",
       "parent": "GizmosBoxBehaviour",
@@ -661,12 +650,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.hoveredEntity",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.hoveredEntity",
       "label": "Property",
       "name": "GizmosBoxBehaviour.hoveredEntity",
       "parent": "GizmosBoxBehaviour",
       "signature": "private hoveredEntity!: SceneEntity;",
-      "description": "References the SceneEntity currently being hovered over.",
+      "description": "References the SceneEntity that is currently being hovered over.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -675,41 +664,40 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.constructor",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.constructor",
       "label": "Constructor",
-      "name": "GizmosBoxBehaviour.constructor",
+      "name": "GizmosBoxBehaviour",
       "parent": "GizmosBoxBehaviour",
       "signature": "constructor(gl: WebGL2RenderingContext, private editorService: EditorService):",
-      "description": "Initializes the GizmosBoxBehaviour by setting up rendering resources and subscribing to global editor state changes. It initializes shaders, textures, and helper objects.",
+      "description": "Initializes the GizmosBoxBehaviour by setting up rendering shaders, picking textures, and helper geometry. It subscribes to editor state changes to keep gizmo mode and transform space synchronized.",
       "params": {
         "gl": "The WebGL2RenderingContext required for rendering.",
-        "editorService": "The service providing access to global editor state."
+        "editorService": "The service providing access to editor state like gizmo mode and transform space."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes GL resources (shaders, textures); subscribes to EditorService events.",
+      "side_effects": "Initializes shaders, creates picking texture, and subscribes to EditorService events.",
       "calls": [
-        "ColorMaterial.new",
-        "Shader.new",
         "Shader.initialize",
-        "Texture.create",
-        "ConeHelper.new",
-        "CubeHelper.new",
-        "PlaneHelper.new",
-        "TorusHelper.new",
-        "ScaleBoxHelper.new",
-        "this.editorService.gizmoMode.subscribe",
-        "this.editorService.transformSpace.subscribe"
+        "AsyncPixelReader.create",
+        "ConeHelper.constructor",
+        "CubeHelper.constructor",
+        "PlaneHelper.constructor",
+        "TorusHelper.constructor",
+        "ScaleBoxHelper.constructor",
+        "this.createMesh",
+        "EditorService.gizmoMode.subscribe",
+        "EditorService.transformSpace.subscribe"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.createMesh",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.createMesh",
       "label": "Method",
       "name": "GizmosBoxBehaviour.createMesh",
       "parent": "GizmosBoxBehaviour",
       "signature": "protected createMesh():",
-      "description": "A placeholder method intended for creating the visual mesh assets for the gizmos, though its body is empty in the current implementation.",
+      "description": "Designated entry point for setting up the rendering geometry for the gizmos; currently implemented as an empty method.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -718,24 +706,40 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.setTargetEntity",
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.setTargetEntity",
       "label": "Method",
       "name": "GizmosBoxBehaviour.setTargetEntity",
       "parent": "GizmosBoxBehaviour",
       "signature": "public setTargetEntity(entity: SceneEntity | null):",
-      "description": "Sets the entity whose bounding box will be displayed. If an entity is provided, it calculates and stores the entity's bounding box; otherwise, it clears the selection state.",
+      "description": "Sets the entity whose bounding box and gizmos should be displayed. If an entity is provided, it calculates the entity's bounding box using its renderer's mesh data; otherwise, it clears the selection state.",
       "params": {
-        "entity": "The SceneEntity to set as the target, or null to clear the selection."
+        "entity": "The SceneEntity to select, or null to deselect."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal state (selectedBoundingBox, selectedEntity, activeHandle).",
+      "side_effects": "Sets internal state variables like selectedBoundingBox and selectedEntity.",
       "calls": [
-        "entity.getBehaviour(RendererBehaviour)",
-        "CubePrimitive.vertices",
+        "entity.getBehaviour",
         "MeshData.getBoundingBox"
       ],
       "docstring_drift": ""
-    }
-  ]
-}
+    },
+    {
+      "id": "/editor/behaviours/scene-editor/gizmos-behaviour.ts#GizmosBoxBehaviour.setHoveredEntity",
+      "label": "Method",
+      "name": "GizmosBoxBehaviour.setHoveredEntity",
+      "parent": "GizmosBoxBehaviour",
+      "signature": "public setHoveredEntity(entity: SceneEntity | null):",
+      "description": "Sets the entity that is currently being hovered over. If an entity is provided, it calculates and stores its bounding box; otherwise, it clears the hover state.",
+      "params": {
+        "entity": "The SceneEntity to hover over, or null to clear the hover state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets internal state variables like hoveredBoundingBox and hoveredEntity.",
+      "calls": [
+        "entity.getBehaviour",
+        "MeshData.getBoundingBox"
+      ],
+      "docstring_drift": ""
+    }]}

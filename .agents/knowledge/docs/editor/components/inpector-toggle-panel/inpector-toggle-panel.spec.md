@@ -1,24 +1,29 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| InpectorTogglePanel | [editor/components/inpector-toggle-panel/inpector-toggle-panel.spec.ts](/editor/components/inpector-toggle-panel/inpector-toggle-panel.spec.ts) |
+# InpectorTogglePanel (`editor/components/inpector-toggle-panel/inpector-toggle-panel.spec.ts`)
 
-This component test suite is responsible for verifying the basic instantiation and functionality of the `InpectorTogglePanel` component. It sets up a testing environment using Angular's `TestBed` to ensure that the component can be correctly created and initialized without runtime errors.
+This file contains unit tests for the `InpectorTogglePanel` component, ensuring its basic instantiation and existence during testing.
 
-This file serves as a unit test artifact for the `InpectorTogglePanel` component. It sits outside the main application logic flow, acting purely as a quality assurance layer to validate the component's structural integrity before integration testing.
+## Look here to
+- Verify the basic functionality of the `InpectorTogglePanel` component.
+- Check if `InpectorTogglePanel` initializes correctly within an Angular testing environment.
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- Component rendering logic: This is a test file, not the component implementation.
+- Application routing or state management: This file only tests the component in isolation.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The test suite uses `beforeEach` to configure the testing module, compile components, create an instance of `InpectorTogglePanel`, and trigger change detection. The primary test (`it('should create')`) asserts that the component instance is truthy.
-- **Side Effects:** None. The code operates entirely within the isolated testing framework environment.
-- **Error Handling:** None explicitly implemented; relies on the testing framework to report failures.
+## How it works
+### Component Initialization Test
+1. `TestBed.configureTestingModule` is called, importing `InpectorTogglePanel`.
+2. `TestBed.compileComponents` compiles the testing module.
+3. `TestBed.createComponent(InpectorTogglePanel)` creates the component fixture.
+4. `fixture.detectChanges()` triggers change detection.
+5. The `it('should create', ...)` block asserts that the created `component` instance is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [editor/components/inpector-toggle-panel/inpector-toggle-panel.spec.ts](/editor/components/inpector-toggle-panel/inpector-toggle-panel.spec.ts)
+## Contracts & pitfalls
+- The test relies on the successful compilation of the `InpectorTogglePanel` component definition.
+- The test assumes the Angular testing utilities (`TestBed`, `ComponentFixture`) are available and configured correctly.
+
+## Configuration
+No configuration.

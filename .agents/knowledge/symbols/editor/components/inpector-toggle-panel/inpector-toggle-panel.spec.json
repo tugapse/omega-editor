@@ -7,9 +7,9 @@
       "name": "describe",
       "parent": "",
       "signature": "describe('InpectorTogglePanel', () => { ... })",
-      "description": "Groups related tests for the InpectorTogglePanel component. It sets up the testing context for assertions.",
+      "description": "Groups related tests for the InpectorTogglePanel component. It executes the provided callback function containing test cases.",
       "params": {
-        "InpectorTogglePanel": "The name of the component being tested"
+        "InpectorTogglePanel": "The name of the suite being described"
       },
       "returns": "",
       "raises": [],
@@ -23,14 +23,16 @@
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Configures the testing module before each test runs. It sets up the Angular testing environment, compiles components, creates an instance of InpectorTogglePanel, and triggers change detection.",
+      "description": "Runs setup logic before each test case within the describe block. It configures the Angular testing module, compiles components, creates the component fixture, and triggers change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures the TestBed environment and creates component instances",
+      "side_effects": "configures the testing module, creates component fixture, triggers change detection",
       "calls": [
         "TestBed.configureTestingModule",
-        "TestBed.createComponent"
+        "TestBed.compileComponents",
+        "TestBed.createComponent",
+        "fixture.detectChanges"
       ],
       "docstring_drift": ""
     },
@@ -40,14 +42,16 @@
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines a single test case to verify that the InpectorTogglePanel instance is truthy after setup.",
+      "description": "Defines a single test case. This specific test asserts that the component instance created during setup is truthy, confirming successful instantiation.",
       "params": {
-        "should create": "The description of the test case"
+        "should create": "A description of the test case"
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "expect"
+      ],
       "docstring_drift": ""
     }
   ]

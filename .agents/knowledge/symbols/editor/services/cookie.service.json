@@ -7,11 +7,11 @@
       "name": "CookieService",
       "parent": "",
       "signature": "export class CookieService {",
-      "description": "Service that provides a standardized interface to manage HTTP cookies within the application environment. It encapsulates the browser's document.cookie API to reliably set, retrieve, and delete cookies with configurable expiration times.",
+      "description": "Service that provides methods to interact with browser cookies, allowing setting, retrieval, and deletion of cookie values via the document.cookie API.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Interacts directly with the browser's global document.cookie property, modifying client-side state.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -21,7 +21,7 @@
       "name": "CookieService.setCookie",
       "parent": "CookieService",
       "signature": "setCookie(name: string, value: string, days?: number): void",
-      "description": "Sets a cookie with the given name, value, and optional expiration in days. If days is provided, it calculates an expiration date in the future; otherwise, the cookie persists until cleared by the browser.",
+      "description": "Sets a cookie in the browser by constructing a string for document.cookie. If the optional 'days' parameter is provided, it calculates and appends an expiration date to the cookie string.",
       "params": {
         "name": "Cookie name",
         "value": "Cookie value",
@@ -29,7 +29,7 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Modifies the browser's document.cookie property.",
+      "side_effects": "Mutates the browser's document.cookie state",
       "calls": [],
       "docstring_drift": ""
     },
@@ -39,13 +39,13 @@
       "name": "CookieService.getCookie",
       "parent": "CookieService",
       "signature": "getCookie(name: string): string | null",
-      "description": "Retrieves the value of a cookie by its name. It parses the entire document.cookie string by splitting it by semicolons and iterating through the parts to find a match.",
+      "description": "Retrieves the value of a specific cookie by name from document.cookie. It splits the cookie string by semicolons and iterates through the parts to find a match.",
       "params": {
         "name": "Cookie name"
       },
-      "returns": "The cookie value, or null if no cookie with that name is found.",
+      "returns": "The cookie value as a string, or null if no cookie with the given name is found",
       "raises": [],
-      "side_effects": "Reads the browser's document.cookie property.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -55,13 +55,13 @@
       "name": "CookieService.deleteCookie",
       "parent": "CookieService",
       "signature": "deleteCookie(name: string): void",
-      "description": "Deletes a cookie specified by its name by setting its expiration to a time in the past (Max-Age=-99999999).",
+      "description": "Deletes a cookie by setting its expiration to the past using document.cookie. This forces the browser to immediately discard the cookie.",
       "params": {
         "name": "Cookie name"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Modifies the browser's document.cookie property to force immediate expiration.",
+      "side_effects": "Mutates the browser's document.cookie state",
       "calls": [],
       "docstring_drift": ""
     }

@@ -2,16 +2,16 @@
   "source_path": "/testing/test-providers.ts",
   "symbols": [
     {
-      "id": "testing/test-providers.ts#testProviders",
-      "label": "Constant",
+      "id": "src/testing/test-providers.ts#testProviders",
+      "label": "Variable",
       "name": "testProviders",
       "parent": "",
       "signature": "export const testProviders = [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([]), { provide: API_URL, useValue: 'http://localhost:5000/api' }];",
-      "description": "An array containing provider configurations necessary for setting up an Angular testing environment, including HTTP client mocking, router configuration, and a mock API URL.",
+      "description": "An array containing provider configurations necessary for setting up an Angular testing environment (TestBed). It configures the HTTP client with XHR capabilities, enables HTTP testing utilities, initializes the router with an empty configuration, and explicitly overrides the API_URL token to 'http://localhost:5000/api'.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "configures the testing environment by providing specific services and values to TestBed.",
       "calls": [
         "provideHttpClient",
         "withXhr",
