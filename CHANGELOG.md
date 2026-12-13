@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.13.0 (2026-12-13)
+
+### Added
+
+- Scene tree: context menu with registrable options; Cut, Copy and Paste (Ctrl+X / Ctrl+C / Ctrl+V), Duplicate (Ctrl+D, placed right below the original) and Delete, with toast feedback; multi-select, keyboard navigation, search, rename, undo, visibility and a prefab menu.
+- Viewport: 2D/3D toggle for the editor camera.
+- Omega Editor icon (favicon, apple touch icon, home logo), with its variants kept in `branding/`.
+- API docs: a Knowledge Viewer banner at the top of the docs index and a "🧠 Knowledge Viewer" toolbar link, re-added on every `npm run build-docs` by `scripts/docs-postbuild.mjs`, which also removes stale viewer bundles.
+
+### Changed
+
+- Theme and language pickers are icon dropdowns.
+- The floating Inspector joins the windows' stacking order.
+- Inspectors share one control look; the Transform Inspector shows one row per vector with coloured axis fields.
+- Terrain Inspector: collapsible Trees, Grass, Stones, Outcrops, Caves and Chunks sections; disabled plant panels are locked.
+- Regenerated API docs and project knowledge, with an updated Knowledge Viewer.
+
+### Fixed
+
+- The loading screen no longer stays up after a failed or stuck scene load.
+- Ctrl+S in the viewport no longer reaches the engine (the S moved the camera).
+- Back from the code editor returns to the scene with fresh scripts.
+- Open dropdown menus no longer slip behind the workspace resizer.
+- Entity Inspector: the prefab status and its buttons stack on two lines.
+- Scene tree tracks children by id and the add menu is translated.
+- Texts that had been added to generated i18n files moved into the catalogs.
+
 ## 0.12.0 (2026-12-12)
 
 ### Added
