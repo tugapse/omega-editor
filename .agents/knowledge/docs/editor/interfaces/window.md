@@ -1,24 +1,27 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| WindowConfig | [editor/interfaces/window.ts](/editor/interfaces/window.ts) |
+# WindowConfig (`src/editor/interfaces/window.ts`)
 
-This interface defines the structure for configuring a window component within the application. It encapsulates all necessary metadata and runtime properties required to instantiate and display a specific window instance, such as its unique identifier, display title, and associated UI elements.
+This file defines the `WindowConfig` interface, which structures the necessary metadata and component type for defining a window instance within the editor.
 
-This component serves as a data contract, primarily used by the window management service to correctly initialize and render various application windows. It acts as a configuration payload passed to the rendering layer, which relies on the structure defined here to correctly manage state and presentation, potentially interacting with components defined elsewhere, such as those managed by [editor/interfaces/window.md](/editor/interfaces/window.md).
+## Look here to
+- What properties define a window's appearance and behavior?
+- How should I structure the configuration object for a new editor window?
+- Where is the definition for window component types stored?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `WindowConfig` | Interface | Defines the structure for configuring a window, including ID, title, icon, and the component type to render. |
+## Not here
+- Runtime logic for creating or managing windows: This file only defines the data structure.
 
-## 3. Implementation Details & Side Effects
-Structural definitions only; no complex logic or side effects.
+## How it works
+Definitions only: no runtime flow. The file defines the `WindowConfig` interface, specifying fields like `id`, `title`, `iconName`, `footer`, `component`, and optional properties like `isMaximized` and `inputs`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Adding a new required window property
+1. Add the new property name to the `WindowConfig` interface in `src/editor/interfaces/window.ts`.
+2. Update any consuming code that initializes or reads `WindowConfig` to provide a value for the new property.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** None
+## Contracts & pitfalls
+- `id` must be a unique string identifier for the window.
+- `component` must be a valid Angular `Type<any>` to render the window content.
+- `zIndex` dictates the stacking order; higher values appear on top.
+
+## Configuration
+No configuration.

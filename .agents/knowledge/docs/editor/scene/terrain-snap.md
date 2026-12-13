@@ -1,34 +1,66 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TerrainSnap | [editor/scene/terrain-snap.ts](/editor/scene/terrain-snap.ts) |
+# Terrain Snap Logic (`src/editor/scene/terrain-snap.ts`)
 
-This component provides utility functions for managing the placement and interaction of terrain objects within a scene. Its primary responsibility is to calculate precise geometric positions for new terrains so they seamlessly abut existing terrains, ensuring that their ground surfaces meet correctly at shared boundaries. It also includes logic for smoothly blending terrain heights across these shared edges.
+This file contains utility functions for calculating the spatial relationships between terrains, specifically handling how new terrains are placed adjacent to existing ones and how their ground meshes are blended to meet at shared edges.
 
-This module functions as a geometric and placement service within the broader application architecture. It relies on core engine types like `TerrainBehaviour` and `SceneEntity` to perform calculations such as determining the bounding box (`Footprint`) of terrains, finding adjacent terrains (`otherTerrains`), and applying positional adjustments (`snapPosition`, `placeBeside`). The final height modification is handled by `stitchTerrain`, which interacts directly with terrain data structures.
+## Look here to
+- determine the correct world position for a new terrain to sit next to existing ones (`placeNewTerrain`).
+- calculate the exact bounding box footprint of a terrain given its position (`terrainFootprint`).
+- find all other terrains in a scene excluding a specific one (`otherTerrains`).
+- implement the snapping logic when moving a terrain to align its edges with others within a tolerance (`snapPosition`).
+- understand how the terrain height is smoothly blended at shared boundaries (`stitchTerrain`).
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `Footprint` | Interface | Defines a rectangular area on the ground using corner coordinates (x0, z0, x1, z1). |
-| `terrainFootprint` | Function | Calculates the world-space bounding box (`Footprint`) for a given `TerrainBehaviour` at an optional specified position. |
-| `otherTerrains` | Function | Filters a list of `SceneEntity` objects to return only those containing a `TerrainBehaviour`, excluding a specified terrain. |
-| `placeBeside` | Function | Determines the necessary offset (`x`, `z`) and adjacency index (`beside`) for a new terrain to be placed immediately next to the terrain that extends furthest in the positive X direction among a set of neighbors. |
-| `centredPosition` | Function | Calculates the world coordinates (`x`, `z`) that center a terrain's grid area onto the world origin. |
-| `placeNewTerrain` | Function | Orchestrates the placement of a new terrain entity into the scene, either centering it if no neighbors exist or placing it adjacent to the existing terrain cluster. |
-| `snapPosition` | Function | Adjusts a proposed position (`pos`) based on proximity to neighboring terrain footprints, snapping the position along axes where the distance is within a specified `threshold`. |
-| `stitchDistance` | Function | Calculates the maximum blending distance (in meters) used when stitching terrain heights, capped at a maximum value. |
-| `stitchTerrain` | Function | Modifies the height data of a terrain within a specified blending radius around its neighbors, ensuring height continuity at shared edges. |
+## Not here
+- The definition or implementation of `TerrainBehaviour` or `SceneEntity` itself (these are imported from `omega-game-engine`).
+- The specific logic for terrain height sampling (`t.heightAt(qx, qz, true)`), which relies on the neighbour's terrain implementation.
+- The mechanism for undoing height modifications, which relies on `terrain.beginStroke('heights')` and `terrain.endStroke()`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component uses geometric calculations based on terrain grid areas and world positions. `placeBeside` identifies the easternmost neighbor to define the placement vector. `stitchTerrain` iterates over grid cells near the terrain boundaries, calculating a weighted average of the neighbor's height and the terrain's current height to achieve a smooth transition.
-- **Side Effects:** `placeNewTerrain` and `stitchTerrain` directly mutate the state of `SceneEntity` transforms (setting local positions) and the height data within `TerrainBehaviour` instances.
-- **Error Handling:** `placeNewTerrain` checks if a `TerrainBehaviour` exists on the entity before proceeding. `stitchTerrain` checks if any neighboring boxes overlap the own terrain's footprint before attempting height modification.
+## How it works
+### Placing a New Terrain Centred
+1. Call `centredPosition(terrain)` to calculate the world coordinates for the terrain's center based on its grid area.
+2. Set the entity's local position to these calculated coordinates.
+3. Update the entity's matrices.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Placing a New Terrain Beside Others
+1. Call `otherTerrains(objects, terrain)` to gather all existing terrains in the scene except the one being placed.
+2. If `others` is not empty, calculate the footprint of the new terrain at the origin using `terrainFootprint(terrain, { x: 0, z: 0 })`.
+3. Use `placeBeside` to determine the required offset (`spot`) relative to the existing terrains.
+4. Determine the target height (`y`) from the neighbour identified by `spot.beside`.
+5. Set the entity's local position using the calculated `spot.x`, `y`, and `spot.z`.
+6. Update the entity's matrices.
+7. Call `stitchTerrain(terrain, others, false)` to blend the terrain heights against the neighbours.
 
-**Module Dependencies:**
-- **Standard/External:** `omega-game-engine` (Used for `gridArea`, `SceneEntity`, `TerrainBehaviour`).
-- **Internal:** [editor/scene/terrain-snap.ts](/editor/scene/terrain-snap.ts)
+### Snapping a Position
+1. Filter the list of `others` to find those that are near the proposed position using `near`.
+2. Calculate the necessary adjustment along the X-axis using `axis` based on the X-coordinates of the near neighbours.
+3. Calculate the necessary adjustment along the Z-axis using `axis` based on the Z-coordinates of the near neighbours.
+4. Return the new position, incorporating the calculated adjustments (or zero if no snap occurred), and a boolean indicating if any snapping occurred.
+
+### Stitching Terrain Heights
+1. Determine the blending distance using `stitchDistance(terrain)`.
+2. Identify neighbours whose footprints overlap with the own terrain's footprint using `terrainFootprint` and filtering.
+3. Iterate over every cell (`c`) in the terrain's grid.
+4. For each cell, iterate over its internal grid points (`i`, `j`).
+5. For each point, check all overlapping neighbours to find the closest neighbour edge (`d`) within the `blend` distance.
+6. If a target height is found, calculate the blending weight (`w`) based on the distance ratio (`s`).
+7. Update the cell's height: `c.heights[k] += (target - c.heights[k]) * w`.
+8. If any cell is touched, mark the terrain as changed and update its height version.
+
+## Changing it
+### Adjusting Terrain Placement Logic
+1. Modify `placeBeside` if the logic for determining the "furthest east" neighbour needs to change (e.g., prioritizing north/south).
+2. If the default placement height should be different, modify how `y` is retrieved in `placeNewTerrain` (currently uses `others[spot.beside].transform.worldPosition[1]`).
+3. Ensure `terrainFootprint` correctly accounts for scale if the grid area calculation needs adjustment.
+
+### Changing Height Blending Behavior
+1. Modify `stitchDistance` if the maximum blending distance should be altered (currently capped at 32 or `size / 4`).
+2. Adjust the `inset` value within `stitchTerrain` to change how close the sampling point is to the neighbour's edge.
+3. Change the blending curve calculation in `stitchTerrain` by modifying the weight calculation: `const s = dist / blend, w = 1 - s * s * (3 - 2 * s);`.
+
+## Contracts & pitfalls
+- `placeNewTerrain` assumes that if `others` is empty, the terrain should be placed at the world origin's center.
+- `stitchTerrain` relies on the neighbour's terrain having a valid `heightAt(qx, qz, true)` implementation for the blending to work.
+- The `snapPosition` logic assumes that the threshold comparison (`Math.abs(d) < bestDist`) correctly identifies the closest edge within the allowed tolerance.
+- `stitchTerrain` uses `terrain.history.save(c)` and `terrain.endStroke()` only if `undoable` is true; if `undoable` is false, height changes are permanent without history tracking.
+
+## Configuration
+No configuration.

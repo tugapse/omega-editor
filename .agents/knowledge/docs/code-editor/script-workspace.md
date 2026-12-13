@@ -1,35 +1,51 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **script-workspace.ts** | [code-editor/script-workspace.ts](/code-editor/script-workspace.ts) |
+# Script Workspace Management (`src/code-editor/script-workspace.ts`)
 
-This component defines constants and utility functions necessary for managing and interacting with user-defined script assets within the code editor environment. Its primary responsibility is to provide mechanisms for path manipulation, asset identification, and constructing a hierarchical tree structure representing the project's script files and folders.
+This file defines constants, utility functions, and logic for managing the structure and paths of user-defined scripts within the code editor environment.
 
-This file serves as a core utility module for the code editor's file system abstraction. It interfaces with external asset models defined in [app/api/models/omega-api.models.md] to validate assets and uses the `WorkspaceNode` structure to build the navigable view for the user. It acts as a service layer for script asset organization.
+## Look here to
+- Determine if a given asset is considered a script asset within the project structure.
+- Convert a virtual path into a file path relative to the `Scripts/` directory.
+- Validate and normalize user input strings into valid script paths ending in `.ts`.
+- Generate the hierarchical folder tree structure for the code editor's side panel from a list of script paths.
+- Derive a suitable class name from a script's file path.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `SCRIPTS_DIR` | Constant | String literal defining the root directory for user scripts. |
-| `ENTRY_SCRIPT` | Constant | String literal specifying the primary entry point script name. |
-| `BUNDLE_DIR` | Constant | String literal defining the directory where compiled bundles are saved. |
-| `BUNDLE_FILE` | Constant | String literal defining the name of the compiled script bundle file. |
-| `BUNDLE_PATH` | Constant | Concatenated path to the final compiled script bundle. |
-| `isScriptAsset` | Function | Checks if a given asset, based on its virtual path, belongs to the script directory and has a `.ts` or `.js` extension. |
-| `toScriptPath` | Function | Strips the `SCRIPTS_DIR` prefix from a virtual path if it exists, returning the relative script path. |
-| `normalizeScriptPath` | Function | Cleans user input string into a valid, relative script path (always ending in `.ts`), returning `null` if the input is invalid (empty, `.` or `..`). |
-| `buildWorkspaceTree` | Function | Constructs a `WorkspaceNode` tree structure from an array of script paths, organizing them into folders and files. |
-| `classNameFor` | Function | Converts a script file path into a PascalCase class name suitable for code generation. |
+## Not here
+- The definition of `AssetResponse` structure: found in [app/api/models/omega-api.models.md](/app/api/models/omega-api.models.md).
+- The mechanism for internationalization/translation lookups: found in [i18n/i18n.md](/i18n/i18n.md).
+- The entry point script definition: referenced as `main.ts` in the constant `ENTRY_SCRIPT`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `buildWorkspaceTree` function iterates over provided script paths, splitting them by `/` to traverse and build a nested tree structure represented by `WorkspaceNode`. `normalizeScriptPath` handles path sanitization by replacing backslashes, filtering empty segments, and ensuring the path ends with `.ts`.
-- **Side Effects:** None. The functions operate purely on input strings and return data structures.
-- **Error Handling:** `normalizeScriptPath` explicitly returns `null` if the input segments are empty or contain `.` or `..`, serving as a controlled failure mechanism for invalid paths.
+## How it works
+### Building the Workspace Tree
+1. Initialize the root `WorkspaceNode` using the translated label for scripts.
+2. Iterate over the provided `scriptPaths` array.
+3. For each `path`, split it into path `parts`.
+4. Traverse the `root` node, creating intermediate nodes as necessary, until the final node corresponding to the path is reached.
+5. After all paths are processed, the `sort` function is called recursively on the `root` to order children: directories come before files, and within those groups, sorting is alphabetical by name.
+6. The final sorted `root` node is returned.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Normalizing Script Path Input
+1. The input string is trimmed, and backslashes (`\`) are replaced with forward slashes (`/`).
+2. The string is split by `/`, and empty segments are filtered out.
+3. If the resulting segments array is empty, or if any segment is `.` or `..`, the function returns `null`.
+4. The segments are joined back into a path string.
+5. If the resulting path does not end with `.ts`, the extension is replaced with `.ts`.
+6. The final, normalized path is returned.
 
-**Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** [app/api/models/omega-api.models.md] (for `AssetResponse`), [code-editor/asset-code.models.md] (for `WorkspaceNode`).
+## Changing it
+### Changing Script Directory Constants
+1. Modify `SCRIPTS_DIR` if the root directory for user scripts needs to change.
+2. Update `ENTRY_SCRIPT` if the primary script file name changes.
+3. Update `BUNDLE_DIR` or `BUNDLE_FILE` if the output location for compiled assets needs adjustment.
+
+### Altering Path Normalization Rules
+1. Modify the regex in `normalizeScriptPath` to change how path separators are handled (e.g., supporting different separators).
+2. Adjust the segment filtering logic in `normalizeScriptPath` if different path components (like `.` or `..`) should be allowed or handled differently.
+
+## Contracts & pitfalls
+- `toScriptPath` assumes that if a path starts with `SCRIPTS_DIR`, the remainder is a valid relative path structure.
+- `normalizeScriptPath` strictly enforces that the output path must end in `.ts`.
+- `buildWorkspaceTree` relies on the `WorkspaceNode` structure having a non-null `children` array when traversing, which is guaranteed by the initialization logic.
+- `classNameFor` assumes that `scriptPath.split('/').pop()` will always yield a non-null string, which is true if `scriptPath` is non-empty.
+
+## Configuration
+No configuration.

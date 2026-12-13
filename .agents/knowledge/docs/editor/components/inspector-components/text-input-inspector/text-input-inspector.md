@@ -1,34 +1,44 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TextInputInspector | [editor/components/inspector-components/text-input-inspector/text-input-inspector.ts](/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts) |
+# TextInputInspector (`editor/components/inspector-components/text-input-inspector/text-input-inspector.ts`)
 
-This component is responsible for rendering a configurable text input field within an editor's inspector panel. It manages the display and capture of user input, allowing the user to modify a specific value associated with an editor element. It supports both standard text input and numeric input, offering fine-grained control over decimal precision for number fields.
+This component renders a text input element used within an inspector panel, supporting both direct text input and numerical input via drag gestures.
 
-It functions as a presentation and input handling component within the application's UI layer. It receives configuration via `@Input()` properties and communicates changes back to its parent component using the `@Output()` event emitter, which is crucial for updating the underlying data model managed elsewhere in the application.
+## Look here to
+- change how the input value is parsed when `isNumber` is true
+- modify the behavior when the input is manipulated via drag using `onDrag`
+- adjust the precision of numbers when using drag input by changing `numberDecimals`
+- change the component's visual presentation or reactivity by modifying its inputs or change detection strategy
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `TextInputInspector` | Class | Component responsible for rendering and handling text/number input in the inspector. |
-| `label` | Input | The descriptive label displayed next to the input field. |
-| `value` | Input | The current string or number value displayed in the input field. |
-| `isNumber` | Input | Boolean flag determining if the input should be treated and parsed as a number. |
-| `dragScale` | Input | A scaling factor applied when input is modified via drag events. |
-| `numberDecimals` | Input | The number of decimal places to retain when the input is numeric. |
-| `change` | Output | Emits the new value (`string | number`) whenever the input changes. |
-| `onChange` | Method | Handles standard input change events, updating the internal value and emitting the change event. |
-| `onDrag` | Method | Handles drag events, calculating a new numeric value based on delta and scale, and emitting the change event if `isNumber` is true. |
+## Not here
+- implementation details of mouse dragging: handled by [editor/directives/mouse-drag.directive.md](/editor/directives/mouse-drag.directive.md)
+- definition of the component's template structure: located in `./text-input-inspector.html`
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component handles two primary input mechanisms: standard DOM events via `onChange` and drag events via `onDrag`. `onChange` parses the input based on the `isNumber` flag. `onDrag` calculates a new value by adding the scaled delta to the current value, ensuring the result is rounded to `numberDecimals` if `isNumber` is true.
-- **Side Effects:** None. The component only reads inputs and emits output events; it does not interact with the filesystem, network, or global state outside of its component lifecycle.
-- **Error Handling:** The `onChange` method uses type assertion (`as any`) when accessing `$event.target.value` to handle the input value retrieval. The `onDrag` method uses `+this.value || 0` to safely coerce the current value to a number before calculation.
+## How it works
+### Handling standard text/number input change
+1. The user interacts with the input element, triggering the `onChange` method.
+2. `onChange` reads the raw value from the event target.
+3. If `isNumber` is true, the raw value is converted to a `Number`. Otherwise, it remains as is.
+4. The component's internal `this.value` is updated, and the `change` event is emitted with the new value.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Handling drag input change
+1. The component receives a `DragEventData` via the `onDrag` method.
+2. It checks if `this.isNumber` is true.
+3. If true, it calculates `newValue` by adding the scaled deltaX (`$event.deltaX * this.dragScale`) to the current `this.value`.
+4. `newValue` is fixed to `this.numberDecimals` precision and cast to a number.
+5. `this.value` is updated, and the `change` event is emitted with the new numerical value.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [editor/directives/mouse-drag.directive.ts](/editor/directives/mouse-drag.directive.ts)
+## Changing it
+### Altering number precision on drag
+1. Modify the `numberDecimals` input property to control the rounding precision.
+2. Ensure `onDrag` uses the new `this.numberDecimals` value for `toFixed()`.
+
+### Changing input type behavior
+1. Adjust the `isNumber` input property to switch between string and number handling.
+2. Verify that `onChange` correctly casts the input to `Number` when `isNumber` is true.
+
+## Contracts & pitfalls
+- The `onChange` method assumes the event target has a `value` property accessible as `any`.
+- When `isNumber` is true, the `onDrag` method relies on `this.value` being coercible to a number (`+this.value || 0`) for the initial calculation.
+- The component emits `string | number` via the `change` output, so consumers must handle both types.
+
+## Configuration
+No configuration.

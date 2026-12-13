@@ -3,64 +3,15 @@
     "name": "EditorInpector",
     "source_path": "/editor/inspectors/inpector-window/inpector.ts",
     "doc_path": "/editor/inspectors/inpector-window/inpector.json",
-    "type": "class"
+    "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "The EditorInpector component serves as the presentation controller for the editor's Inspector panel. It manages the display state, allowing the panel to operate either as a docked element in the main right panel or as a separate, movable floating window. It coordinates state changes by interacting with EditorService and EditorSettingsService to handle layout updates and configuration persistence."
+    "semantic_summary": "This component manages the display state of the Inspector panel, allowing it to operate either as a floating, movable window or as a docked panel within the editor's right sidebar. It initializes by setting up a watcher via SceneDirtyService to track native element changes and manages layer visibility using WindowService. The core logic involves toggling the floating state via EditorSettingsService, which persists changes and triggers a canvas resize upon docking."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/inspectors/inpector-window/inpector.ts#EditorInpector",
-      "label": "Class",
-      "name": "EditorInpector",
-      "signature": "class EditorInpector"
-    },
-    {
-      "id": "/editor/inspectors/inpector-window/inpector.ts#targetEntity",
-      "label": "Input",
-      "name": "targetEntity",
-      "signature": "@Input() targetEntity!: SceneEntity"
-    },
-    {
-      "id": "/editor/inspectors/inpector-window/inpector.ts#floating",
-      "label": "Input",
-      "name": "floating",
-      "signature": "@Input() floating = false"
-    },
-    {
-      "id": "/editor/inspectors/inpector-window/inpector.ts#floatX",
-      "label": "Variable",
-      "name": "floatX",
-      "signature": "readonly floatX = Math.max(0, window.innerWidth - FLOAT_WIDTH - FLOAT_MARGIN)"
-    },
-    {
-      "id": "/editor/inspectors/inpector-window/inpector.ts#floatY",
-      "label": "Variable",
-      "name": "floatY",
-      "signature": "readonly floatY = FLOAT_TOP"
-    },
-    {
-      "id": "/editor/inspectors/inpector-window/inpector.ts#constructor",
-      "label": "Method",
-      "name": "constructor",
-      "signature": "constructor(private editorService: EditorService, private editorSettings: EditorSettingsService)"
-    },
-    {
-      "id": "/editor/inspectors/inpector-window/inpector.ts#toggleFloating",
-      "label": "Method",
-      "name": "toggleFloating",
-      "signature": "toggleFloating()"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/inspectors/inpector-window/inpector.ts",
-      "target": "/editor/services/editor.service.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/inspectors/inpector-window/inpector.ts",
-      "target": "/editor/services/editor.settings.ts",
+      "target": "/editor/services/scene-dirty.service.ts",
       "relation": "depends_on"
     },
     {
@@ -71,26 +22,26 @@
     {
       "source": "/editor/inspectors/inpector-window/inpector.ts",
       "target": "/editor/services/editor.service.ts",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/inspectors/inpector-window/inpector.ts",
       "target": "/editor/services/editor.settings.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/inpector-window/inpector.ts",
+      "target": "/editor/services/window.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/inpector-window/inpector.ts",
+      "target": "/app/components/icon/icon.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/inpector-window/inpector.ts",
-      "target": "/app/components/icon/icon.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/inpector-window/inpector.ts",
-      "target": "/editor/inspectors/inpector-window/inspector-header/inspector-header.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/inpector-window/inpector.ts",
-      "target": "/editor/inspectors/entity-inspector/entity-inspector.md",
+      "target": "/editor/inspectors/inpector-window/inpector.json",
       "relation": "imports"
     }
   ],

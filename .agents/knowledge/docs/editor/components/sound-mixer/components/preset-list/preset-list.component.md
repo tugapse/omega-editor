@@ -1,30 +1,47 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| PresetListComponent | [editor/components/sound-mixer/components/preset-list/preset-list.component.ts](/editor/components/sound-mixer/components/preset-list/preset-list.component.ts) |
+# PresetListComponent (`src/editor/components/sound-mixer/components/preset-list/preset-list.component.ts`)
 
-This component is responsible for rendering a list of available synthesizer presets to the user interface. It displays key information for each preset, such as its name, waveform, frequency, and color classification, providing interactive elements for user actions like adding a new preset, editing an existing one, or previewing its sound.
+This component manages the display and interaction for lists of SynthPresets and SoundPatternPresets within the Sound Mixer, handling filtering, addition, editing, and drag operations.
 
-It functions as a presentation layer component within the sound mixer module. It consumes an array of `SynthPreset` objects via an input and emits events (`add`, `edit`, `preview`, `dragStart`) to notify parent components about user interactions, integrating it as a data display and interaction hub for preset management.
+## Look here to
+- change the available categories for filtering SynthPresets
+- implement logic for adding a new SynthPreset via the 'Add' button
+- modify how SoundPatternPresets are generated from a selection
+- adjust the drag-and-drop behavior for SynthPresets or SoundPatternPresets
+- change the visual representation or metadata displayed for presets/patterns
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `presets()` | Input | Required input providing the array of `SynthPreset` objects to be displayed. |
-| `add()` | Output | Emits an event when the user clicks the "+ Add" button. |
-| `edit()` | Output | Emits the `SynthPreset` object when the user clicks the edit action button. |
-| `preview()` | Output | Emits the `SynthPreset` object when the user clicks the preview action button. |
-| `dragStart()` | Output | Emits an event containing the drag event and the associated `SynthPreset` when dragging starts. |
+## Not here
+- the definition of `SynthPreset` or `SoundPatternPreset` structures ([editor/models/synth.types.md](/editor/models/synth.types.md)).
+- the internationalization strings used for labels and hints ([i18n/i18n.md](/i18n/i18n.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component iterates over the `presets` input array using an Angular `@for` loop to render individual preset items. Each item is configured to handle drag-and-drop events and click events, which trigger the respective output events.
-- **Side Effects:** None. The component is purely declarative, rendering UI based on input data and emitting events.
-- **Error Handling:** None explicitly implemented; relies on Angular's change detection and input validation.
+## How it works
+### Initial Load and Tab Selection
+1. The component initializes with `activeTab` set to 'presets'.
+2. The UI renders the appropriate view based on `activeTab()`: either the SynthPreset list or the SoundPatternPreset list.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Displaying SynthPresets (activeTab() === 'presets')
+1. The component iterates over `categories` to render filter chips.
+2. The `filteredPresets()` computed signal determines which presets to display based on `selectedCategory()`.
+3. For each preset, the UI renders actions (Edit, Duplicate, Remove) which emit corresponding events.
+4. Dragging a preset emits `dragStart`, and clicking emits `preview`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [editor/models/synth.types.ts](/editor/models/synth.types.md)
+### Displaying SoundPatternPresets (activeTab() === 'patterns')
+1. The UI renders a 'Save as Pattern' button, which is enabled only if `selectedCount()` is greater than 0.
+2. The component iterates over `patterns()` to render pattern items.
+3. Clicking a pattern emits `previewPattern`, and dragging a pattern emits `patternDragStart`.
+
+## Changing it
+### Adding a new SynthPreset
+1. Modify the template to change the logic or appearance of the button triggering `add.emit()`.
+2. Ensure the calling context handles the `add` output event correctly to create and inject a new `SynthPreset`.
+
+### Modifying Pattern Generation from Selection
+1. Change the logic within the handler for `saveSelectionAsPattern.emit()` (in the calling context) to alter how `SoundPatternPreset` is constructed from the current selection count.
+2. Update the template to reflect changes in the `selectedCount()` dependency for the button's disabled state.
+
+## Contracts & pitfalls
+- The `remove` button for SynthPresets is disabled if `presets().length <= 1`, enforcing a minimum of one preset.
+- The `removePattern` button relies on the existence of the pattern in the list to function.
+- The `filteredPresets()` computed signal relies on the `category` property existing on `SynthPreset` instances for filtering to work correctly.
+
+## Configuration
+No configuration.

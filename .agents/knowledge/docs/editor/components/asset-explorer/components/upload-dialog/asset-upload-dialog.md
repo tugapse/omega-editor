@@ -1,36 +1,56 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| AssetUploadDialogComponent | /editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts |
+# AssetUploadDialogComponent (`src/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts`)
 
-This component manages the user interface and logic for uploading multiple files simultaneously within the asset explorer context. Its primary responsibility is to handle file selection, track upload progress, manage naming conflicts, and coordinate the actual asset transfer to the project structure. It provides a mechanism for users to decide how to handle files that already exist in the target directory (rename, replace, or skip).
+This component manages the user interface and logic for uploading multiple files into a specified folder within the asset explorer, handling conflicts and progress tracking.
 
-Architecturally, this component functions as a specialized service/controller layer within the asset explorer feature set. It orchestrates interactions with the backend via [AssetService](/app/api/services/asset.service.md) to perform uploads, while also utilizing [ModelImportService](/editor/components/asset-explorer/components/upload-dialog/model-import.service.md) to determine if uploaded models should be automatically registered as prefabs. It exposes its results via the `finished` output.
+## Look here to
+- determine if this component is the correct place to handle file upload initiation for the current folder.
+- understand how file name conflicts are detected when uploading assets.
+- see how the upload process is throttled and executed concurrently.
+- find out how to change the default conflict resolution strategy for uploaded files.
+- check the conditions under which the upload dialog emits a finished or closed event.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `AssetUploadDialogComponent` | Class | Manages the state and lifecycle of the asset upload process. |
-| `UploadSummary` | Interface | Defines the summary data emitted upon completion, including counts and paths. |
-| `finished` | Output | Emits an `UploadSummary` when the upload process completes. |
-| `closed` | Output | Emits `void` when the dialog is closed, either manually or upon successful completion. |
-| `projectId` | Input | Required string identifying the project context for uploads. |
-| `folder` | Input | String specifying the target folder path, defaults to project root if empty. |
-| `folderLabel` | Input | String providing a human-readable label for the target folder. |
-| `namesIn` | Input | A function that takes a folder path and returns an array of existing names in that folder. |
-| `initialFiles` | Input | An array of `File` objects to start the upload process with. |
-| `setImportModels` | Method | Allows external control over whether uploaded 3D models should be automatically imported as prefabs. |
-| `cancel` | Method | Stops the ongoing upload process and emits the `closed` event. |
+## Not here
+- The definition of upload conflict modes: found in [app/api/models/omega-api.models.md](/app/api/models/omega-api.models.md).
+- The core logic for uploading a single asset: handled by [AssetService](/app/api/services/asset.service.md).
+- The mechanism for translating strings: managed by [i18n/i18n.md](/i18n/i18n.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component maintains an array of `UploadRow` objects, tracking the state (ready, uploading, done, etc.) and progress of each file. Uploads are executed concurrently using a fixed worker pool size (`CONCURRENCY = 3`). Before initiating an upload, it checks for naming conflicts using the provided `namesIn` function and the calculated destination path. The core upload logic relies on subscribing to an HTTP progress event stream provided by `AssetService`.
-- **Side Effects:** Interacts with the network via `AssetService.uploadAssetWithProgress` to transfer files. It reads configuration implicitly via injected services.
-- **Error Handling:** Upload failures are caught within the subscription, setting the row state to 'error' and storing a descriptive error message derived from the network error. The component uses `Promise.all` to manage concurrent workers and only emits `closed` if no rows ultimately end in an 'error' state.
+## How it works
+### Initializing Upload Queue
+1. `ngOnInit` checks `initialFiles()` input; if files exist, it calls `add()` to populate the `rows` signal.
+2. `add(files: File[])` adds new files to the `rows` signal, setting initial state to 'ready' and default conflict choice to 'rename', provided `running()` is false.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Starting the Upload Process
+1. `start()` checks if `running()` or `invalid()` is true; if so, it exits.
+2. It filters `rows` to create a `queue` of files in 'ready' or 'error' state.
+3. It launches `CONCURRENCY` workers using `Promise.all`.
+4. Each worker iteratively calls `uploadOne(row)` until the queue is empty.
+5. After all workers complete, `running()` is set to false, `done()` is set to true, and `finished` emits the summary if uploads occurred.
+6. If `failed()` is false, `closed` emits.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/common/http`
-- **Internal:** [app/api/models/omega-api.models.md](/app/api/models/omega-api.models.md), [app/api/services/asset.service.md](/app/api/services/asset.service.md), [editor/components/asset-explorer/components/upload-dialog/omega-dropzone.component.md](/editor/components/asset-explorer/components/upload-dialog/omega-dropzone.component.md), [editor/components/asset-explorer/components/upload-dialog/asset-paths.ts](/editor/components/asset-explorer/components/upload-dialog/asset-paths.ts), [editor/components/asset-explorer/components/upload-dialog/assets-explorer.service.ts](/editor/components/asset-explorer/components/upload-dialog/assets-explorer.service.md), [editor/components/asset-explorer/components/upload-dialog/model-import.service.md](/editor/components/asset-explorer/components/upload-dialog/model-import.service.md)
+### Uploading a Single File
+1. `uploadOne(row)` first checks for conflicts using `conflict(row)`.
+2. If a conflict exists and `row.choice` is 'skip', the row state is set to 'skipped', and `null` is resolved.
+3. Otherwise, it determines the `mode` ('replace' or 'rename') based on the conflict and `row.choice`.
+4. The row state is set to 'uploading', and `api.uploadAssetWithProgress` is called.
+5. Progress updates are handled via `HttpEventType.UploadProgress` by patching the row's progress.
+6. Upon `HttpEventType.Response`, the row state is set to 'done', and the virtual path is resolved and returned.
+7. Errors are caught, setting the row state to 'error' and logging the error message.
+
+## Changing it
+### Adjusting Concurrency Limit
+1. Change the constant `CONCURRENCY` at the top of the file to a new integer value.
+2. This change directly affects how many files are processed simultaneously in `start()`.
+
+### Modifying Conflict Detection Logic
+1. Modify the `conflict(row: UploadRow)` method.
+2. This method relies on `namesIn()` input and `destination(row)` logic.
+3. If you change how `namesIn()` is used, ensure the logic in `conflict()` correctly checks against the provided names for the calculated destination.
+
+## Contracts & pitfalls
+- The `namesIn()` input function must correctly map a folder path to an array of existing names for case-insensitive checking.
+- The `destination(row)` method relies on `uploadFolder` (from `../../asset-paths`) to correctly determine the target folder structure based on `folder()` and `sortByType()`.
+- The `start()` method relies on `conflict(row)` to correctly determine if a conflict exists before proceeding to upload.
+- If `finished` emits, the `paths` array contains the virtual paths returned by the successful HTTP responses.
+
+## Configuration
+No configuration.

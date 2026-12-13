@@ -60,6 +60,8 @@ export class EditorSettings extends JsonSerializable {
   };
   public viewport = {
     isEngineStatsVisible: false,
+    /** The Scene view's 2D mode (the editor camera only). */
+    is2D: false,
   };
   public viewportCamera: ViewportCameraSettings = { ...DEFAULT_VIEWPORT_CAMERA };
   /**

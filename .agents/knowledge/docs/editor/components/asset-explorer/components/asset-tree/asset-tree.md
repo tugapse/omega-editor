@@ -1,33 +1,40 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| AssetTreeComponent | [editor/components/asset-explorer/components/asset-tree/asset-tree.ts](/editor/components/asset-explorer/components/asset-tree/asset-tree.ts) |
+# AssetTreeComponent (`editor/components/asset-explorer/components/asset-tree/asset-tree.ts`)
 
-This component is responsible for rendering the hierarchical structure of project folders, representing the asset tree view. Its primary function is to allow users to navigate, expand, collapse, and interact with the folder structure, supporting drag-and-drop operations for moving or copying assets into folders.
+This component renders the project's folder structure, allowing users to navigate, expand/collapse, and perform drag-and-drop operations on folders.
 
-It serves as a core presentation component within the asset explorer interface. It consumes folder data via the `tree` input and emits events (`open`, `toggle`, `dropOnFolder`) that are consumed by parent controllers or services, such as those found in [editor/components/asset-explorer/components/asset-tree/asset-tree.md] itself, to manage state changes across the application.
+## Look here to
+- How to change the initial folder structure provided to the component?
+- Where to hook into folder opening or collapsing events?
+- How to modify the drag-and-drop behavior when hovering over a folder?
+- What inputs control the currently expanded folders in the tree view?
+- How to register a handler for when an item is dropped onto a folder?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `AssetTreeComponent` | Class | Component responsible for rendering the asset folder hierarchy. |
-| `tree` | Input | Required input providing the root `FolderNode` structure to display. |
-| `current` | Input | Optional input string representing the currently selected path. |
-| `expanded` | Input | Input providing a `ReadonlySet` of paths that are currently expanded. |
-| `open` | Output | Emits the path of a folder when it is clicked to open. |
-| `toggle` | Output | Emits the path of a folder when its expansion state is toggled. |
-| `menu` | Output | Emits an object containing the path and mouse event when a context menu is triggered. |
-| `dropOnFolder` | Output | Emits an object containing the target folder path and the drag event when an item is dropped onto a folder. |
+## Not here
+- The definition of a folder node: defined in [../../asset-paths](/editor/components/asset-explorer/components/asset-paths.md).
+- The logic determining if drag operations are allowed: handled by [../../asset-drag](/editor/components/asset-explorer/components/asset-drag.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component manages the visual state of the tree using inputs for the structure (`tree`) and expansion state (`expanded`). It handles drag-and-drop interactions by setting a `dropTarget` signal when `onDragOver` is called, and then emits the final drop event via `onDrop` when the drop occurs on a specific folder path.
-- **Side Effects:** Interacts with the DOM via event listeners (`onDragOver`, `onDrop`) to manage drag and drop state, and emits events that signal external state changes (opening, toggling, dropping).
-- **Error Handling:** None explicitly documented; relies on Angular's input validation for required properties.
+## How it works
+### Rendering the Asset Tree
+1. The component receives the root folder structure via the `tree` input.
+2. It uses the `expanded` input (a `ReadonlySet<string>`) to determine which folders are visible/expanded.
+3. User interactions trigger output events: `open` for folder clicks, `toggle` for expansion/collapse, and `menu` for context menus.
+4. Drag events are managed by `onDragOver`, which sets the `dropTarget` signal on the folder path if drag is permitted by `folderAcceptsDrag`.
+5. The `onDrop` handler is triggered, which clears the `dropTarget` and emits the `dropOnFolder` event containing the target folder path.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Modifying folder structure input
+1. Update the data structure provided to the `tree` input when instantiating `AssetTreeComponent`.
+2. Ensure the provided structure conforms to the `FolderNode` type defined in [../../asset-paths](/editor/components/asset-explorer/components/asset-paths.md).
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/common`, `@angular/core`
-- **Internal:** [editor/components/asset-explorer/components/asset-tree/asset-tree.ts](/editor/components/asset-explorer/components/asset-tree/asset-tree.ts) (via `FolderNode` and `asset-drag` imports)
+### Changing drag-and-drop logic
+1. Modify the `onDragOver` method to change the conditions under which `event.dataTransfer.dropEffect` is set.
+2. If the drag logic needs to change, review the implementation in [../../asset-drag](/editor/components/asset-explorer/components/asset-drag.md) as it is called within `onDragOver`.
+
+## Contracts & pitfalls
+- The `tree` input must be provided (`input.required<FolderNode>()`).
+- The `expanded` input must be a `ReadonlySet<string>` to correctly control visibility.
+- The component relies on external functions `folderAcceptsDrag` and `hasDraggedEntries` from [../../asset-drag](/editor/components/asset-explorer/components/asset-drag.md) to govern drag behavior.
+- The `dropOnFolder` output expects a `{ folder: string; event: DragEvent }` object.
+
+## Configuration
+No configuration.

@@ -1,0 +1,26 @@
+<ul class="menu-list" role="menu">
+  @for (node of items(); track node.id) {
+    @if (node.separatorBefore && !$first) {
+      <li class="sep" role="separator"></li>
+    }
+    <li
+      class="item"
+      role="menuitem"
+      [class.disabled]="node.disabled"
+      [class.has-children]="!!node.children"
+      [attr.aria-disabled]="node.disabled"
+      [attr.aria-haspopup]="node.children ? 'menu' : null"
+      (click)="pick(node, $event)"
+    >
+      <i class="fa-solid icon" [class]="node.icon ?? ''"></i>
+      <span class="label">{{ node.label }}</span>
+      @if (node.shortcut) {
+        <span class="shortcut">{{ node.shortcut }}</span>
+      }
+      @if (node.children) {
+        <i class="fa-solid fa-chevron-right arrow"></i>
+        <editor-popup-menu-list class="submenu" [class.flip]="flip()" [items]="node.children" [flip]="flip()" (picked)="picked.emit($event)" />
+      }
+    </li>
+  }
+</ul>

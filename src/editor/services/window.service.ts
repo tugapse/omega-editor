@@ -15,6 +15,12 @@ export class WindowService {
   // Start z-index at a base number
   private zIndexCounter = 100;
 
+  /**
+   * Floating panels that are not windows (e.g. the undocked Inspector) share the
+   * windows' stacking order: layer id -> z-index.
+   */
+  private layerZ = new Map<string, number>();
+
   open(config: Omit<WindowConfig, 'id' | 'zIndex'>) {
     const newWindow: WindowConfig = {
       ...config,
@@ -49,6 +55,24 @@ export class WindowService {
 
     this.windowsSubject.next(updatedWindows);
     this.activeWindowIdSubject.next(id);
+  }
+
+  /** Brings a floating panel that is not a window to the front of every window. */
+  raiseLayer(layerId: string) {
+    if (this.activeWindowIdSubject.value === layerId) return;
+    this.layerZ.set(layerId, ++this.zIndexCounter);
+    this.activeWindowIdSubject.next(layerId);
+  }
+
+  /** The z-index of a floating panel, or undefined before it was first raised. */
+  layerZIndex(layerId: string): number | undefined {
+    return this.layerZ.get(layerId);
+  }
+
+  /** Forgets a floating panel that closed or docked back. */
+  removeLayer(layerId: string) {
+    this.layerZ.delete(layerId);
+    if (this.activeWindowIdSubject.value === layerId) this.activeWindowIdSubject.next(null);
   }
 
   close(id: string) {

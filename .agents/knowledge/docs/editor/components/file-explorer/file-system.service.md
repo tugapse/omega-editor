@@ -1,28 +1,49 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| FileSystemService | /editor/components/file-explorer/file-system.service.ts |
+# FileSystemService (`editor/components/file-explorer/file-system.service.ts`)
 
-This component is responsible for simulating and managing the file system structure within the application environment. Its primary responsibility is to provide an observable stream of directory contents and a mechanism to retrieve the content of specific files, all based on a hardcoded mock data structure. It abstracts the complexity of file navigation and retrieval away from consuming components.
+This service manages the state and retrieval of file system data, currently implemented using a hardcoded mock structure.
 
-It functions as a service layer component within the application architecture, acting as a mock data provider for the file explorer view. It interacts with the application state via `currentDirectory$` and provides data access methods that would typically interface with a real backend or local storage, fitting into the data access/service pattern.
+## Look here to
+- How do I change the mock file system data structure or content?
+- Where is the logic to navigate to a specific directory path?
+- How can I retrieve the content of a file given its path?
+- What happens when `navigateToDirectory` is called with an invalid path?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `currentDirectory$` | Observable | An observable stream emitting an array of `FileNode` representing the contents of the currently viewed directory. |
-| `navigateToDirectory(path: string): void` | Method | Updates the current directory stream by simulating navigation to the specified path within the mock file system. |
-| `getFileContent(path: string): Observable<string>` | Method | Retrieves the simulated content of a file located at the given path, returning it as an observable string. |
+## Not here
+- The actual implementation of internationalization lookups: handled by [i18n/i18n.md](/i18n/i18n.md).
+- The application startup sequence: managed by [main.md](/main.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The service initializes by navigating to the root directory (`/`). Navigation is handled by recursively searching the `MOCK_FILE_SYSTEM` structure. `navigateToDirectory` uses RxJS operators (`of`, `delay`) to simulate asynchronous network latency before updating the `currentDirectorySubject`. `getFileContent` performs a similar lookup and simulation.
-- **Side Effects:** The code simulates asynchronous operations using `delay()`, which mimics network latency. It mutates the internal state managed by `currentDirectorySubject`.
-- **Error Handling:** If `navigateToDirectory` is called with a path that does not resolve to a directory, it falls back to emitting the contents of the root directory. `getFileContent` returns a specific string indicating if the path was not found.
+## How it works
+### Initialization Flow
+1. The `FileSystemService` constructor executes.
+2. It calls `navigateToDirectory('/')` to initialize the view with the root directory content.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Navigating Directory Flow
+1. `navigateToDirectory(path)` is called with a target `path`.
+2. `findNodeByPath` searches the `MOCK_FILE_SYSTEM` for the node matching `path`.
+3. An RxJS `of().pipe(delay(100))` simulates asynchronous retrieval.
+4. If the found `node` is a directory and has `children`, `this.currentDirectorySubject` emits the `node.children`.
+5. Otherwise (path not found or not a directory), `this.currentDirectorySubject` emits the children of the root `MOCK_FILE_SYSTEM`.
 
-**Module Dependencies:**
-- **Standard/External:** `rxjs`
-- **Internal:** [editor/components/file-explorer/file-explorer.model.md](/editor/components/file-explorer/file-explorer.model.md)
+### Getting File Content Flow
+1. `getFileContent(path)` is called with a file `path`.
+2. `findNodeByPath` locates the corresponding node in `MOCK_FILE_SYSTEM`.
+3. If the node is a file, a mock content string is constructed using `node.name`, `node.path`, and `node.size`.
+4. If the node is not found or not a file, the translation key `tr('info.mock_content', { path: path })` is used.
+5. An RxJS `of().pipe(delay(50))` simulates asynchronous file reading and emits the resulting string.
+
+## Changing it
+### Modifying Mock Data
+1. Update the structure or content within the `MOCK_FILE_SYSTEM` constant.
+2. Ensure any new paths or file types align with the expected `FileNode` structure.
+
+### Changing Directory Navigation Logic
+1. Modify the logic inside `navigateToDirectory` if the fallback behavior (defaulting to root) needs adjustment.
+2. If path resolution needs to be more complex than simple recursion, update `findNodeByPath`.
+
+## Contracts & pitfalls
+- `navigateToDirectory` relies on `findNodeByPath` successfully resolving a directory node; failure results in a fallback to root children.
+- `getFileContent` assumes that if a node is found but is not a file, it should return a mock info string via `tr('info.mock_content', ...)`.
+- The service relies entirely on the static `MOCK_FILE_SYSTEM` structure; any real implementation would require replacing this mock data source.
+
+## Configuration
+No configuration.

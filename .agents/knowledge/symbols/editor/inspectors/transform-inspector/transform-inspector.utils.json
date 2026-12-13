@@ -1,0 +1,64 @@
+{
+  "source_path": "/editor/inspectors/transform-inspector/transform-inspector.utils.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/transform-inspector/transform-inspector.utils.ts#TransformRow",
+      "label": "Enum",
+      "name": "TransformRow",
+      "parent": "",
+      "signature": "export enum TransformRow { Position = 0, Rotation = 1, Scale = 2 }",
+      "description": "Defines the fixed order of transform properties displayed in the inspector panel: Position, Rotation, and Scale.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/transform-inspector/transform-inspector.utils.ts#TRANSFORM_ROWS",
+      "label": "Constant",
+      "name": "TRANSFORM_ROWS",
+      "parent": "",
+      "signature": "export const TRANSFORM_ROWS: readonly { row: TransformRow; labelKey: string }[] = [ { row: TransformRow.Position, labelKey: 'title.position' }, { row: TransformRow.Rotation, labelKey: 'title.rotation' }, { row: TransformRow.Scale, labelKey: 'title.scale' } ]",
+      "description": "An array that maps the TransformRow enum values to their corresponding display labels using 'labelKey' strings, dictating the visual sequence in the inspector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/transform-inspector/transform-inspector.utils.ts#AXES",
+      "label": "Constant",
+      "name": "AXES",
+      "parent": "",
+      "signature": "export const AXES = ['x', 'y', 'z'] as const",
+      "description": "A constant array listing the supported axes for transformation: 'x', 'y', and 'z'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/transform-inspector/transform-inspector.utils.ts#formatAxisValue",
+      "label": "Function",
+      "name": "formatAxisValue",
+      "parent": "",
+      "signature": "export function formatAxisValue(value: number, decimals = 3): string",
+      "description": "Formats a numeric transform value into a string representation suitable for narrow fields. It rounds the value to the specified number of decimals and ensures that negative zero (-0) is displayed as '0'.",
+      "params": {
+        "value": "The numeric value to format",
+        "decimals": "The maximum number of decimal places to round to (default is 3)"
+      },
+      "returns": "A string representation of the formatted number, or the original string representation if the input is not finite.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

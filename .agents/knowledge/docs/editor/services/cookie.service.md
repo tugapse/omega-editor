@@ -1,28 +1,42 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| CookieService | [editor/services/cookie.service.ts](/editor/services/cookie.service.ts) |
+# CookieService (`editor/services/cookie.service.ts`)
 
-This component is responsible for providing a standardized interface to manage HTTP cookies within the application environment. Its primary function is to encapsulate the browser's `document.cookie` API, allowing developers to reliably set, retrieve, and delete cookies with configurable expiration times.
+This service provides methods to interact with browser cookies, allowing setting, retrieval, and deletion of cookie values via the `document.cookie` API.
 
-It functions as a core utility service within the application architecture, specifically designed to handle client-side state persistence via cookies. It abstracts the low-level DOM manipulation, making cookie operations accessible across various parts of the application, such as those managed by [editor/services/cookie.service.md](/editor/services/cookie.service.md).
+## Look here to
+- how to set a cookie with a specific expiration duration in days
+- how to retrieve the value of a cookie given its name
+- how to remove a cookie from the browser
+- what the default path for cookies set by this service is
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `setCookie(name: string, value: string, days?: number): void` | Method | Sets a cookie with the given name, value, and optional expiration in days. |
-| `getCookie(name: string): string | null` | Method | Retrieves the value of a cookie by its name, returning null if not found. |
-| `deleteCookie(name: string): void` | Method | Deletes a cookie specified by its name by setting its expiration to the past. |
+## Not here
+- logic for cookie parsing beyond simple string splitting
+- persistence mechanisms other than browser cookies
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `setCookie` method calculates an expiration date based on the provided days and constructs the necessary cookie string. `getCookie` parses the entire `document.cookie` string by splitting it by semicolons and iterating through the parts to find a match. `deleteCookie` sets a cookie with a maximum age of -99999999 to force immediate expiration.
-- **Side Effects:** Interacts directly with the browser's global `document.cookie` property, which constitutes a side effect on the client-side state/storage.
-- **Error Handling:** No explicit exception handling is implemented; operations rely on the browser's native cookie handling mechanisms.
+## How it works
+### Setting a Cookie
+1. `setCookie(name, value, days)` is called.
+2. If `days` is provided, an expiration date is calculated and formatted into the `expires` string.
+3. `document.cookie` is set to the string format: `${name}=${value || ''}${expires}; path=/`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Getting a Cookie
+1. `getCookie(name)` is called.
+2. `document.cookie` is split by semicolons to get all cookie strings.
+3. The code iterates through the parts, trimming leading whitespace.
+4. If a part starts with `${name}=`, the value is extracted and returned; otherwise, `null` is returned after checking all parts.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** None
+### Deleting a Cookie
+1. `deleteCookie(name)` is called.
+2. `document.cookie` is set to `${name}=; Max-Age=-99999999; path=/` to force immediate expiration.
+
+## Changing it
+### Changing Cookie Path
+1. Modify the hardcoded path `/` in `setCookie` and `deleteCookie` to a different value if cookies need to be scoped differently.
+
+## Contracts & pitfalls
+- Cookies are written directly to `document.cookie`, relying on browser implementation details.
+- The default cookie path for all operations is `/`.
+- `getCookie` assumes standard cookie formatting (name=value; other=other).
+- If `value` is empty in `setCookie`, it is set as an empty string in the cookie.
+
+## Configuration
+No configuration.

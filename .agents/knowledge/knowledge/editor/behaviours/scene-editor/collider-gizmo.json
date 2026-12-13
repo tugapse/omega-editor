@@ -1,57 +1,13 @@
 {
   "component": {
-    "name": "ColliderGizmo",
+    "name": "collider-gizmo",
     "source_path": "/editor/behaviours/scene-editor/collider-gizmo.ts",
     "doc_path": "/editor/behaviours/scene-editor/collider-gizmo.json",
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component, ColliderGizmo, is a visualization utility responsible for rendering the collision shapes of entities within the scene editor viewport. It manages the drawing of wireframes for various bounding volumes (boxes, spheres, capsules, cylinders) by transforming 3D local coordinates into world space and projecting them onto the 2D screen via TerrainOverlay. It allows developers to visually inspect physics setups by distinguishing between active, sensor, and default colliders."
+    "semantic_summary": "This component, ColliderGizmo, is responsible for rendering the visual wireframe representation of colliders associated with a selected entity and its descendants within the 3D scene viewport. It manages the drawing process by collecting all relevant ColliderBehaviour instances via depth-first traversal and projecting their local shapes into screen space using a TerrainOverlay. The gizmo dynamically colors the lines based on the collider's state (sensor, active, or default) and relies on external engine components for shape definitions and matrix transformations."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/behaviours/scene-editor/collider-gizmo.ts#ColliderGizmo",
-      "label": "Class",
-      "name": "ColliderGizmo",
-      "signature": "constructor(gl: WebGL2RenderingContext)"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/collider-gizmo.ts#setTarget",
-      "label": "Method",
-      "name": "setTarget",
-      "signature": "setTarget(entity: SceneEntity | null): void"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/collider-gizmo.ts#update",
-      "label": "Method",
-      "name": "update",
-      "signature": "update(): void"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/collider-gizmo.ts#destroy",
-      "label": "Method",
-      "name": "destroy",
-      "signature": "destroy(): void"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/collider-gizmo.ts#collect",
-      "label": "Method",
-      "name": "collect",
-      "signature": "private collect(): ColliderBehaviour[]"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/collider-gizmo.ts#circle",
-      "label": "Function",
-      "name": "circle",
-      "signature": "circle(c: [number, number, number], a: number, b: number, r: number, from = 0, to = Math.PI * 2, n = 32): Line"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/collider-gizmo.ts#shapeLines",
-      "label": "Function",
-      "name": "shapeLines",
-      "signature": "shapeLines(shape: ColliderShape): Line[]"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/behaviours/scene-editor/collider-gizmo.ts",
@@ -62,7 +18,8 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "gl-matrix"
+      "gl-matrix",
+      "omega-game-engine"
     ],
     "has_side_effects": true
   }

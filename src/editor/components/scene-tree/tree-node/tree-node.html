@@ -1,17 +1,20 @@
 <div
   class="tree-node"
   [id]="node.id"
-  [class.drop-inside]="isDropInside"
-  [class.drop-above]="isDropAbove"
-  [class.drop-below]="isDropBelow"
-  [class.selected]="selectedNodeId == node.id"
-  [draggable]="true"
+  [class.drop-inside]="dropPosition === 'inside'"
+  [class.drop-above]="dropPosition === 'above'"
+  [class.drop-below]="dropPosition === 'below'"
+  [class.selected]="host.isSelected(node.id)"
+  [class.inactive]="node.inactive"
+  [class.hidden-in-editor]="host.isHidden(node.id)"
+  [draggable]="!renaming"
   (dragstart)="onDragStart($event)"
   (dragover)="onDragOver($event)"
-  (dragleave)="onDragLeave($event)"
+  (dragleave)="onDragLeave()"
   (drop)="onDrop($event)"
-  (click)="onMouseUp(node, $event)"
-  (dblclick)="onDoubleClick(node, $event)"
+  (click)="onClick($event)"
+  (dblclick)="onDoubleClick($event)"
+  (contextmenu)="onContextMenu($event)"
 >
   <div class="tree-node-content">
     <span class="tree-node-toggle" [class.empty]="!hasChildren" (click)="hasChildren && toggleCollapsed($event)"
@@ -21,30 +24,52 @@
       }
     </span>
     <app-icon [iconName]="node.icon"></app-icon>
-    <div class="tree-node-name">{{ node.name }}</div>
+    @if (renaming) {
+      <input
+        #renameInput
+        class="tree-node-rename"
+        [value]="node.name"
+        (keydown)="onRenameKey($event, renameInput.value)"
+        (blur)="onRenameBlur(renameInput.value)"
+        (click)="$event.stopPropagation()"
+        (dblclick)="$event.stopPropagation()"
+      />
+    } @else {
+      <div class="tree-node-name" [title]="node.inactive ? tr('title.inactive') : ''">{{ node.name }}</div>
+    }
     @if (node.prefabUri) {
       <span class="prefab-badge" [title]="tr('title.prefab_badge')"><i class="fa-solid fa-cubes"></i></span>
     }
-    <app-icon
-      class="delete-icon"
-      iconName="fa-xmark"
-      (click)="onDeleteClick(node, $event)"
-      [title]="tr('title.delete')"
-    ></app-icon>
+    <span class="row-tools">
+      <app-icon
+        class="row-tool"
+        [class.on]="host.isLocked(node.id)"
+        [iconName]="host.isLocked(node.id) ? 'fa-lock' : 'fa-lock-open'"
+        [iconSize]="11"
+        (click)="onToggleLocked($event)"
+        [title]="host.isLocked(node.id) ? tr('title.unlock') : tr('title.lock')"
+      ></app-icon>
+      <app-icon
+        class="row-tool"
+        [class.on]="host.isHidden(node.id)"
+        [iconName]="host.isHidden(node.id) ? 'fa-eye-slash' : 'fa-eye'"
+        [iconSize]="11"
+        (click)="onToggleHidden($event)"
+        [title]="host.isHidden(node.id) ? tr('title.show') : tr('title.hide')"
+      ></app-icon>
+      <app-icon
+        class="row-tool delete-icon"
+        iconName="fa-xmark"
+        (click)="onDeleteClick($event)"
+        [title]="tr('title.delete')"
+      ></app-icon>
+    </span>
   </div>
 </div>
 @if (hasChildren && !collapsed) {
   <div class="tree-node-children">
-    @for (childNode of node.children; track childNode.name) {
-      <app-tree-node
-        [node]="childNode"
-        [selectedNodeId]="selectedNodeId"
-        (nodeSelected)="onNodeClick($event)"
-        (nodeFocused)="nodeFocused.emit($event)"
-        (nodeDropped)="onChildDropped($event)"
-        (assetDropped)="onChildAssetDropped($event)"
-        (nodeDeleted)="onChildDeleted($event)"
-      />
+    @for (childNode of node.children; track childNode.id) {
+      <app-tree-node [node]="childNode" />
     }
   </div>
 }

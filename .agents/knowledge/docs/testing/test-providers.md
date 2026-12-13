@@ -1,26 +1,35 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| testProviders | [testing/test-providers.ts](/testing/test-providers.ts) |
+# test-providers.ts (`src/testing/test-providers.ts`)
 
-This component defines a collection of providers necessary for setting up an Angular testing environment, specifically for use within `TestBed`. Its primary responsibility is to configure mock or testing-specific services, such as the HTTP client and router, ensuring that tests run in an isolated and predictable state without hitting real external services.
+This file defines the collection of providers necessary for setting up an Angular testing environment (`TestBed`).
 
-It serves as a configuration utility within the testing layer of the application. By providing these specific services, it allows components and services under test to be initialized correctly within the testing harness, relying on configurations defined in modules like [app/api/api-url.token.md] for API endpoint resolution.
+## Look here to
+- Configure the HTTP client for testing purposes in `TestBed`.
+- Override the `API_URL` during unit tests to point to a specific endpoint.
+- Set up the routing configuration for testing components.
+- Include custom string extensions in the testing context.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| testProviders | Array | An array containing provider configurations for Angular testing setup, including HTTP client mocking and router configuration. |
+## Not here
+- The definition of the `API_URL` token: see [app/api/api-url.token.md](/app/api/api-url.token.md).
+- The implementation of string extensions: see [app/extensions/string-extensions.md](/app/extensions/string-extensions.md).
+- The specific HTTP client configuration details: see @angular/common/http.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component constructs an array of Angular provider configurations. It uses `provideHttpClient(withXhr())` for HTTP setup, `provideHttpClientTesting()` for testing mocks, `provideRouter([])` for routing setup, and explicitly provides a mock value for `API_URL` pointing to a local development endpoint.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+### Setting up test providers
+1. The `testProviders` array is constructed by combining several provider functions.
+2. `provideHttpClient(withXhr())` sets up the HTTP client with XHR capabilities for testing.
+3. `provideHttpClientTesting()` enables specific testing utilities for HTTP requests.
+4. `provideRouter([])` initializes the router with an empty configuration.
+5. An object `{ provide: API_URL, useValue: 'http://localhost:5000/api' }` explicitly overrides the `API_URL` token with a hardcoded value for testing.
+6. The array is exported as `testProviders` for use in testing setups.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the default test API URL
+1. Modify the `useValue` within the object providing `API_URL` in `testProviders`.
+2. Ensure any components relying on this provider are updated to use the new URL if necessary.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/common/http`, `@angular/common/http/testing`, `@angular/router`
-- **Internal:** [app/api/api-url.token.md](/app/api/api-url.token.md), [app/extensions/string-extensions.md](/app/extensions/string-extensions.md)
+## Contracts & pitfalls
+- The `API_URL` provided here is hardcoded to `'http://localhost:5000/api'` and overrides any default configuration.
+- The router is initialized with an empty configuration (`[]`), meaning no routes are active by default in tests.
+
+## Configuration
+No configuration.

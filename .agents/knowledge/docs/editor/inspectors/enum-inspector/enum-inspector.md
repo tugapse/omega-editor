@@ -1,29 +1,33 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| EnumInspector | [editor/inspectors/enum-inspector/enum-inspector.ts](/editor/inspectors/enum-inspector/enum-inspector.ts) |
+# EnumInspector (`src/editor/inspectors/enum-inspector/enum-inspector.ts`)
 
-This component is designed to provide a user interface element for inspecting and selecting a value from a predefined set of enumerated options. Its primary responsibility is to encapsulate the logic for displaying a dropdown menu populated with structured items and managing the selection state based on an external numerical input.
+This component renders a dropdown selector for displaying and allowing selection of values from a predefined list of enum items.
 
-It functions as a presentation component within the application's editor suite. It relies on the `DropdownComponent` from [app/components/dropdown/dropdown.md] to render the selection mechanism, acting as a specialized wrapper that handles the specific data structure required for enum inspection.
+## Look here to
+- How to pass the label and list of items to the EnumInspector component
+- How to programmatically set the currently selected item in the EnumInspector
+- Where to listen for a change event when a user selects a new item in the dropdown
+- How to modify the structure of the items passed into the inspector
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `label` | Input | The string label displayed for the inspector component. |
-| `items` | Input | An array of `DropdownItem` objects representing the available enum values. |
-| `selected` | Input/Setter | Binds the component's selection to an external numerical value. The setter finds the corresponding `DropdownItem` based on the value. |
-| `change` | Output | Emits the selected `DropdownItem` when the user makes a selection via the dropdown. |
+## Not here
+- The implementation details of the dropdown UI itself ([app/components/dropdown/dropdown.md]).
+- How the component is used within the larger editor context.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component manages the display and selection state. The setter for `selected` performs a lookup within the `items` array to match the input number against the `value` property of the `DropdownItem`s.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+### Rendering the Enum Selector
+1. The component receives `label` (string) and `items` (DropdownItem[]) via `@Input`.
+2. The component uses the `selected` setter to determine the initial `_selected` item based on the input `value` (number).
+3. The component renders the dropdown using `DropdownComponent` (defined in `enum-inspector.html`).
+4. When the user interacts with the dropdown, the `change` `@Output` event emits the selected `DropdownItem`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the input structure
+1. Modify the expected structure of `DropdownItem` if the underlying data changes.
+2. Update the logic within the `selected` setter to correctly map the input `value` to the new item structure.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [app/components/dropdown/dropdown.md]
+## Contracts & pitfalls
+- The `selected` setter assumes the input `value` (number) corresponds to an item's `value` property (which is treated as a number via `+e.value == value`).
+- If no item matches the input `value`, the component defaults to selecting the first item in `items`.
+- The component relies on `DropdownComponent` to handle the visual selection and emit the correct `DropdownItem` on change.
+
+## Configuration
+No configuration.

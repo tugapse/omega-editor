@@ -2,23 +2,40 @@
   "source_path": "/editor/scene/default-scene.ts",
   "symbols": [
     {
-      "id": "/editor/scene/default-scene.ts#createDefaultScene",
+      "id": "src/editor/scene/default-scene.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.scene.default_scene');",
+      "description": "A translation function scoped to the 'editor.scene.default_scene' scope, used to retrieve localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/default-scene.ts#createDefaultScene",
       "label": "Function",
       "name": "createDefaultScene",
       "parent": "",
       "signature": "export function createDefaultScene(name: string): Scene",
-      "description": "Creates and configures a new Scene instance to serve as a baseline environment. It initializes the scene, assigns it a name, and programmatically adds both an ambient light and a directional light to ensure meshes are properly illuminated upon creation.",
+      "description": "Constructs and returns a new Scene object, pre-populated with default lighting elements like an ambient light and a directional light (sun). It sets the scene's name upon creation.",
       "params": {
-        "name": "The identifier for the scene"
+        "name": "The desired name for the new scene"
       },
       "returns": "A fully configured Scene object",
       "raises": [],
-      "side_effects": "Constructs and returns a new Scene object, which manages internal state.",
+      "side_effects": "Creates and configures new Scene and Light entities, adding them to the scene structure.",
       "calls": [
-        "Scene.new",
-        "Light.new",
-        "DirectionalLight.new",
-        "Scene.addEntity"
+        "new Scene()",
+        "new Light(tr('label.ambient_light'))",
+        "scene.addEntity(ambient)",
+        "new DirectionalLight(tr('label.directional_light'))",
+        "scene.addEntity(sun)"
       ],
       "docstring_drift": ""
     }

@@ -1,31 +1,65 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| ProjectPage | /app/components/home/project-page/project-page.ts |
+# ProjectPage (`app/components/home/project-page/project-page.ts`)
 
-This component is responsible for managing and displaying all aspects of a single project within the application. Its primary responsibility includes displaying project metadata (name, description), listing and managing associated scenes, and providing user interfaces for editing, duplicating, archiving, and deleting the project itself. It handles the state management for these various entities, including loading scenes asynchronously.
+This component manages the view and interactions for a single project, handling the display, editing, and lifecycle of its associated scenes.
 
-Architecturally, `ProjectPage` acts as a primary view controller for the project entity. It consumes data and services from various layers, such as `HomeService` for persistence operations, `AssetService` for fetching asset details, and `ConfirmationService` for user confirmations. It integrates several sub-components like [ProjectThumb](/app/components/home/project-page/project-thumb.md) and [Picture](/app/components/home/picture.md) to render the UI based on the project and its scenes.
+## Look here to
+- How to trigger the loading of scenes for a specific project ID
+- Where to modify the logic for renaming the project name or description
+- How to implement the workflow for creating a new scene or renaming an existing one
+- Where to hook into the menu actions (e.g., duplicate, export, archive) for a project
+- How to fetch scene thumbnails using `AssetService`
+- Where to adjust the sorting logic for displayed scenes
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `ProjectPage` | Class | Manages the state and interactions for a single project instance. |
-| `projectMenu()` | Function | Returns an array of `HomeMenuItem` objects defining actions available on the project level. |
-| `sceneMenu(scene: AssetResponse)` | Function | Returns an array of `HomeMenuItem` objects defining actions available on a specific scene. |
-| `formatBytes` | Function | Exposes the `formatBytes` utility function for byte size formatting. |
-| `relativeTime` | Function | Exposes the `relativeTime` utility function for time display. |
-| `sceneDisplayName` | Function | Exposes the `sceneDisplayName` utility function for scene naming. |
+## Not here
+- The definition of `ProjectResponse` or `AssetResponse` models ([app/components/home/project-page/project-page.ts](/app/components/home/project-page/project-page.md) relies on these types).
+- The implementation of project or scene manipulation logic (e.g., `update`, `duplicate`) is handled by `HomeService` ([app/components/home/project-page/project-page.ts](/app/components/home/project-page/project-page.md)).
+- The UI/UX for displaying the project menu is handled by `HomeMenu` ([app/components/home/project-page/project-page.ts](/app/components/home/project-page/project-page.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component utilizes Angular Signals (`signal`, `computed`) to manage reactive state for project and scene data. It employs an `effect` hook to automatically reload scenes when the bound project ID changes. Scene loading is managed via `loadScenes()`, which fetches scene data using `HomeService.listScenes()`. Editing logic for name and description involves setting temporary state, followed by asynchronous calls to `HomeService.update()` upon commitment. Scene manipulation (create, rename, trash) is handled via dedicated asynchronous methods that interact with `HomeService` and manage a `busyScene` state to prevent concurrent modifications.
-- **Side Effects:** The component interacts with the network via `HomeService` and `AssetService` (e.g., `loadScenes`, `assets.getThumbnail`). It reads and writes to external state managed by services like `ConfirmationService` and `HomeService`. It also manipulates the DOM directly using `document.querySelector` in methods like `startEditName()` and `focusSceneInput()`.
-- **Error Handling:** Errors during scene loading are caught, logged to the console, and presented to the user via `errorMessage` and `scenesError` signal. Commit operations (name, description, scene edits) check for validation errors (`projectNameError`, `sceneNameError`) and notify the user via `HomeService.notify()`. Scene deletion uses `ConfirmationService` to prompt the user before proceeding.
+## How it works
+### Initializing Project View
+1. The component initializes, setting up internal state signals for project editing (name/description) and scene management.
+2. An `effect` runs upon component initialization, monitoring the `project()` input.
+3. If the `project().id` changes from the previously loaded ID (`loadedFor`), the component resets editing states and calls `loadScenes()` to fetch the current scene list via `home.listScenes(this.project())`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Loading Scenes
+1. `loadScenes()` sets `scenesLoading` to true and `scenesError` to null.
+2. It calls `this.home.listScenes(this.project())`.
+3. On success, `this.scenes` is updated with the returned list; on failure, `scenesError` is set using `errorMessage`.
+4. `scenesLoading` is set to false in the `finally` block.
 
-**Module Dependencies:**
-- **Standard/External:** `rxjs`, `@angular/core`, `@angular/common`, `@angular/forms`, `@angular/router`.
-- **Internal:** [HomeService](/app/components/home/home.service.md), [ConfirmationService](/app/components/home/confirmation.service.md), [AssetService](/app/api/services/asset.service.md), [HomeMenu](/app/components/home/project-dialogs/home-menu.md), [ProjectThumb](/app/components/home/project-thumb.md), [Picture](/app/components/home/picture.md), [editor/components/asset-explorer/assets-explorer.service.md](/editor/components/asset-explorer/assets-explorer.service.md), [editor/components/asset-explorer/asset-paths.md](/editor/components/asset-explorer/asset-paths.md).
+### Committing Project Name Change
+1. `startEditName()` populates `nameText` with `project().name` and sets `editingName` to true, focusing the input element.
+2. `commitName()` checks if the name has changed and if `nameError()` is false.
+3. If valid, it calls `this.home.update(this.project(), { name })` and notifies success.
+
+### Committing Scene Rename
+1. `startRenameScene(scene)` sets `sceneEdit` to the scene's ID and populates `sceneText` with the scene's display name.
+2. `commitSceneEdit()` checks if editing is active and if the scene exists.
+3. If renaming, it calls `this.home.renameScene(this.project(), scene, this.sceneText())`.
+4. On success, `this.scenes` is updated by mapping the old list to replace the renamed scene, and `home.refresh(this.project())` is called.
+
+## Changing it
+### Modifying Scene Loading Behavior
+1. Change the logic inside `loadScenes()` to handle different API endpoints or parameters for scene retrieval.
+2. Ensure `this.home.listScenes()` is called with the correct `this.project()` instance.
+3. Update error handling logic within `loadScenes()` if the expected error structure changes.
+
+### Changing Project Menu Actions
+1. Modify `projectMenu()` to include or exclude specific menu items.
+2. If adding a new action, implement the corresponding handler in `onMenuPick()` (e.g., adding a new `else if` block).
+3. Ensure the new action calls the appropriate method on `this.home` (e.g., `this.home.exportZip(this.project())`).
+
+### Customizing Scene Thumbnail Fetching
+1. Modify `sceneFetch(sceneId)` to change the underlying service call.
+2. Change the line `f = () => this.assets.getThumbnail(this.project().id, sceneId);` to use a different method on `AssetService`.
+3. If caching logic needs adjustment, modify how `this.fetchers` is populated or checked.
+
+## Contracts & pitfalls
+- The component relies on `project()` input being present and valid for all operations.
+- Scene sorting (`sortedScenes`) strictly prioritizes the `lastSceneId` before falling back to `updatedAt` then `filename`.
+- Scene renaming requires the new name to pass validation against all *other* scenes in the project, as checked by `sceneError()`.
+- Changes to the structure of `ProjectResponse` or `AssetResponse` will break computed properties like `archived` or `lastSceneId`.
+- `commitSceneEdit()` uses `busyScene` to prevent concurrent edits, which must be respected by external callers.
+
+## Configuration
+No configuration.

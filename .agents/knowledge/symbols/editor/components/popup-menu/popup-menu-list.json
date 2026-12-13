@@ -1,0 +1,78 @@
+{
+  "source_path": "/editor/components/popup-menu/popup-menu-list.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/popup-menu/popup-menu-list.ts#PopupMenuList",
+      "label": "Class",
+      "name": "PopupMenuList",
+      "parent": "",
+      "signature": "export class PopupMenuList {",
+      "description": "Component that renders a single level of a popup menu, allowing items to be picked and supporting submenus that open on hover. It receives a list of menu items and emits an event when an item is selected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/popup-menu/popup-menu-list.ts#PopupMenuList.items",
+      "label": "Property",
+      "name": "PopupMenuList.items",
+      "parent": "PopupMenuList",
+      "signature": "readonly items = input.required<MenuNode[]>()",
+      "description": "Input property that provides the array of MenuNode objects to be rendered in the menu list.",
+      "params": {},
+      "returns": "MenuNode[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/popup-menu/popup-menu-list.ts#PopupMenuList.flip",
+      "label": "Property",
+      "name": "PopupMenuList.flip",
+      "parent": "PopupMenuList",
+      "signature": "readonly flip = input(false)",
+      "description": "Input property that controls the direction in which submenus open, defaulting to false (opening to the left).",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/popup-menu/popup-menu-list.ts#PopupMenuList.picked",
+      "label": "Property",
+      "name": "PopupMenuList.picked",
+      "parent": "PopupMenuList",
+      "signature": "readonly picked = output<MenuNode>()",
+      "description": "Output event emitter that signals when a user selects a valid menu item.",
+      "params": {},
+      "returns": "MenuNode",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/popup-menu/popup-menu-list.ts#PopupMenuList.pick",
+      "label": "Method",
+      "name": "PopupMenuList.pick",
+      "parent": "PopupMenuList",
+      "signature": "pick(node: MenuNode, event: MouseEvent): void",
+      "description": "Handles the click event on a menu item. It first stops event propagation, then checks if the node is disabled or has children; if neither is true, it emits the node via the 'picked' output.",
+      "params": {
+        "node": "The MenuNode object associated with the clicked item",
+        "event": "The MouseEvent object triggered by the click"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops event propagation",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

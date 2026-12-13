@@ -1,24 +1,30 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **Inpector** | [editor/inspectors/inpector-window/inpector.spec.ts](/editor/inspectors/inpector-window/inpector.spec.ts) |
+# Inpector.spec.ts (`editor/inspectors/inpector-window/inpector.spec.ts`)
 
-This component file serves as the unit test suite for the `EditorInpector` component. Its primary responsibility is to ensure that the `EditorInpector` component initializes correctly and functions as expected within an Angular testing environment. It sets up the necessary testing module configuration to isolate and validate the component's behavior.
+This file contains unit tests for the `EditorInpector` component, ensuring its basic instantiation and functionality are correct within an Angular testing environment.
 
-This file functions as a testing utility within the broader application architecture. It relies on the Angular testing framework and utilizes the `testProviders` defined in [testing/test-providers.md] to provide necessary dependencies during the test setup, allowing for isolated verification of the component logic.
+## Look here to
+- verify the basic instantiation of the `EditorInpector` component
+- test the setup process using `TestBed.configureTestingModule`
+- check if the component correctly initializes after running `fixture.detectChanges()`
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- The implementation details of `EditorInpector`: see [editor/inspectors/inpector-window/inpector.md](/editor/inspectors/inpector-window/inpector.md).
+- The definitions of test providers: see [testing/test-providers.md](/testing/test-providers.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component setup involves configuring the `TestBed` to import the `EditorInpector` and inject providers from `testProviders`. It then creates a component fixture and executes lifecycle hooks to instantiate and test the component instance.
-- **Side Effects:** None. This code executes within a controlled testing environment.
-- **Error Handling:** Standard testing framework assertions (`expect().toBeTruthy()`) are used to confirm expected behavior; no custom error handling is implemented within the test logic itself.
+## How it works
+### Component Initialization Test
+1. `TestBed.configureTestingModule` is called, importing `EditorInpector` and providing services from `testProviders`.
+2. `compileComponents()` runs to prepare the testing module.
+3. `TestBed.createComponent(EditorInpector)` creates the component instance and fixture.
+4. `fixture.detectChanges()` triggers the component's lifecycle hooks.
+5. The `it('should create', ...)` block asserts that the resulting `component` instance is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [testing/test-providers.md]
+## Contracts & pitfalls
+- The test relies on `testProviders` correctly supplying all necessary dependencies for `EditorInpector` to initialize without errors.
+- The test assumes the Angular testing environment (`TestBed`) is correctly configured and available.
+
+## Configuration
+No configuration.

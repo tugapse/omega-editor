@@ -1,29 +1,41 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| FrameStatsService | /editor/services/frame-stats.service.ts |
+# FrameStatsService (`src/editor/services/frame-stats.service.ts`)
 
-This component is responsible for tracking and exposing performance metrics related to the rendering frame rate of the application's canvas. It maintains a circular buffer (ring) to store the time duration between consecutive drawn frames and the precise timestamp of when each frame occurred. This data is crucial for visualizing performance trends over time.
+This service manages and exposes frame timing statistics, storing frame durations and timestamps in a ring buffer for performance monitoring.
 
-The `FrameStatsService` acts as a specialized service layer, decoupling the raw performance data collection from the rendering logic. It receives frame timing data, typically from the canvas component, and provides methods to query recent frame history or the latest calculated averages, which are then consumed by visualization components like those described in [editor/components/canvas/canvas.md](/editor/components/canvas/canvas.md).
+## Look here to
+- How to record the time between consecutive drawn frames for performance graphing.
+- Where to retrieve the average frame statistics updated once per second.
+- How to get the history of frame times for the last N seconds.
+- What the maximum capacity of the frame time ring buffer is.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `FrameStatsService` | Class | Manages the collection and retrieval of frame timing statistics. |
-| `latest` | Signal | Provides the most recent aggregated engine statistics, updated once per second. |
-| `push(ms: number, now: number)` | Method | Records a single frame's duration (`ms`) and its timestamp (`now`) into the internal ring buffer. |
-| `recent(seconds: number, now: number)` | Method | Retrieves an array of frame statistics for the specified duration, ordered from oldest to newest. |
+## Not here
+- The definition of `EngineStats` used for storing latest averages ([editor/components/canvas/canvas.md](/editor/components/canvas/canvas.md)).
+- The mechanism by which the canvas pushes frame times into this service.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The service uses a fixed-size `Float32Array` (`ring`) and `Float64Array` (`stamps`) to implement a circular buffer. The `push` method increments a head pointer modulo the capacity to store new data. The `recent` method iterates backward from the current count, calculating the age of each stored frame relative to the provided `now` timestamp to filter results within the requested `seconds`.
-- **Side Effects:** None. The service operates entirely in memory, manipulating internal arrays and Angular Signals.
-- **Error Handling:** None explicitly documented; standard JavaScript array/math operations are used.
+## How it works
+### Pushing a frame time
+1. Call `push(ms, now)` with the duration `ms` and current time `now`.
+2. The duration `ms` is stored in `this.ring` at the current `this.head` index.
+3. The timestamp `now` is stored in `this.stamps` at the same index.
+4. `this.head` is advanced circularly using modulo arithmetic (`(this.head + 1) % this.capacity`).
+5. `this.count` is incremented, capped at `this.capacity`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Retrieving recent frame statistics
+1. Call `recent(seconds, now)` specifying the time window in seconds.
+2. The function iterates backward from `this.count` down to 1.
+3. For each frame, it calculates the index `k` relative to the current `this.head`.
+4. It calculates the `age` of the frame by comparing `now` with the stored timestamp `this.stamps[k]`.
+5. If `age` is less than or equal to the requested `seconds`, the pair `[age, this.ring[k]]` is added to the output array.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [editor/components/canvas/canvas.md](/editor/components/canvas/canvas.md)
+## Changing it
+### Adjusting the frame history window
+1. Modify the `capacity` property in `FrameStatsService` to change the maximum number of frames stored.
+2. If changing capacity affects memory usage or expected performance, review usage patterns in components that call `recent()`.
+
+## Contracts & pitfalls
+- The `push` method must be called outside of Angular's zone to ensure accurate timing measurements.
+- The `recent` method assumes that the timestamps stored in `this.stamps` are monotonically increasing relative to the call to `recent()`.
+- The `latest` signal is updated by an external process (the canvas) on a fixed schedule (once per second).
+
+## Configuration
+No configuration.

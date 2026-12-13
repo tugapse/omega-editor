@@ -1,0 +1,75 @@
+{
+  "source_path": "/editor/components/scene-tree/tree-view.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/scene-tree/tree-view.ts#ListedNode",
+      "label": "Type",
+      "name": "ListedNode",
+      "parent": "",
+      "signature": "export interface ListedNode<T> { node: TreeNode<T>; parentId: string | null; }",
+      "description": "Represents a node as it appears in the rendered scene tree, containing the node itself and the ID of its parent.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/tree-view.ts#listedNodes",
+      "label": "Function",
+      "name": "listedNodes",
+      "parent": "",
+      "signature": "export function listedNodes<T>(nodes: TreeNode<T>[], isCollapsed: (node: TreeNode<T>) => boolean, parentId: string | null = null, out: ListedNode<T>[] = []): ListedNode<T>[]",
+      "description": "Recursively traverses a list of nodes to generate a flat list of visible nodes, respecting a collapse predicate. It adds each node to the output list along with its parent's ID, and only recurses into children if the node is not collapsed.",
+      "params": {
+        "nodes": "The array of nodes to traverse",
+        "isCollapsed": "A predicate function that determines if a given node is collapsed",
+        "parentId": "The ID of the parent node for the current level of recursion, defaults to null",
+        "out": "The accumulator array where results are collected, defaults to an empty array"
+      },
+      "returns": "The accumulated list of ListedNode objects representing visible nodes.",
+      "raises": [],
+      "side_effects": "Mutates the 'out' array passed as an argument.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/tree-view.ts#filterTree",
+      "label": "Function",
+      "name": "filterTree",
+      "parent": "",
+      "signature": "export function filterTree<T>(nodes: TreeNode<T>[], query: string): TreeNode<T>[]",
+      "description": "Filters a tree structure to include only nodes whose name matches the provided query string (case-insensitive). If the query is empty, it returns the original nodes. A node is included if its name matches the query or if any of its filtered children exist.",
+      "params": {
+        "nodes": "The array of nodes to filter",
+        "query": "The search string to match against node names"
+      },
+      "returns": "A new array of TreeNode objects containing only the matching nodes and their filtered children.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "filterTree"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/tree-view.ts#idsBetween",
+      "label": "Function",
+      "name": "idsBetween",
+      "parent": "",
+      "signature": "export function idsBetween<T>(listed: ListedNode<T>[], fromId: string, toId: string): string[]",
+      "description": "Determines the sequence of node IDs between two specified nodes within an already flattened and ordered list. It finds the indices of both IDs, ensures the start index is less than or equal to the end index, and returns an array of IDs from the slice.",
+      "params": {
+        "listed": "The array of ListedNode objects, assumed to be in screen order",
+        "fromId": "The ID of the starting node",
+        "toId": "The ID of the ending node"
+      },
+      "returns": "An array of strings containing the IDs of the nodes between fromId and toId, inclusive, or an empty array if either ID is not found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

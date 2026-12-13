@@ -1,33 +1,46 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| GameView | [editor/scene/game-view.ts](/editor/scene/game-view.ts) |
+# GameView (`src/editor/scene/game-view.ts`)
 
-This component defines utilities and types necessary for managing the visual presentation modes within the editor, specifically distinguishing between the editor's tool viewport and the in-game camera view. It provides functions to determine which camera should be active based on the current game state and handles the logic for calculating aspect ratios for rendering.
+This file manages the logic for determining the active camera in the game view and handles the configuration and calculation of screen aspect ratios for game rendering.
 
-It serves as a configuration and utility layer within the editor's scene management system. It interacts with the core engine concepts like `Camera` and `SceneEntity`, allowing the editor to switch context between viewing the scene structure and viewing the active game simulation, which is crucial for a cohesive development environment alongside components like [main.md](/main.md).
+## Look here to
+- determine which camera should be active in the game view based on runtime state and entity presence
+- implement the logic for fitting a specific aspect ratio within given screen dimensions
+- read or set the currently selected game aspect ratio from local storage
+- understand the relationship between `Camera` and `SceneEntity` in the context of the game view
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `ViewMode` | Type | Defines the possible viewing modes: 'scene' or 'game'. |
-| `gameViewCamera` | Function | Determines the appropriate camera to use for rendering based on running state, current camera, and editor camera. |
-| `makeMainCamera` | Function | Iterates through scene entities and sets a specified `Camera` instance as the main camera for the scene. |
-| `GAME_ASPECTS` | Constant | An array defining standard aspect ratios supported by the game view. |
-| `GameAspectId` | Type | A type alias representing the ID of a supported aspect ratio. |
-| `fitAspect` | Function | Calculates the largest bounding box of a given aspect ratio that fits within specified width and height dimensions. |
-| `readGameAspect` | Function | Retrieves the currently saved game aspect ID from local storage, defaulting to 'free'. |
-| `storeGameAspect` | Function | Saves a specified `GameAspectId` to local storage. |
+## Not here
+- The definition of `Camera` or `SceneEntity` itself (see `omega-game-engine`)
+- The internationalization translation functions (see [i18n/i18n.md](/i18n/i18n.md))
+- The main application entry point logic (see [main.md](/main.md))
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component implements logic for camera selection based on runtime flags and entity inclusion. It also contains geometric calculations to fit specific aspect ratios into a given viewport size. Aspect ratio persistence is managed via `localStorage`.
-- **Side Effects:** Reads from and writes to `localStorage` via `readGameAspect` and `storeGameAspect`.
-- **Error Handling:** `readGameAspect` uses a `try...catch` block to handle potential `localStorage` access errors, defaulting to 'free'. `storeGameAspect` uses a `try...catch` block to handle potential write errors, silently ignoring them.
+## How it works
+### Determining the active camera
+1. Check if the game is running (`running`) AND if a `current` camera exists AND if `current` is not the `editorCamera` AND if `current` is active AND if `current` is included in the provided `objects` array. If all true, return `current`.
+2. Otherwise, return the result of `Camera.findMain(objects)`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-- None
+### Calculating aspect fit
+1. Check if `ratio` is not greater than 0 OR if `width` or `height` are not positive. If true, return `{ width, height }` unchanged.
+2. If `width / height` is greater than `ratio`, calculate and return `{ width: Math.max(1, Math.round(height * ratio)), height }`.
+3. Otherwise, calculate and return `{ width, height: Math.max(1, Math.round(width / ratio)) }`.
 
-**Module Dependencies:**
-- **Standard/External:** `omega-game-engine`
-- **Internal:** None
+### Reading/Storing Game Aspect
+1. `readGameAspect()` attempts to retrieve the aspect ID from `localStorage` using `ASPECT_KEY`. If retrieval fails or the stored ID is not in `GAME_ASPECTS`, it defaults to `'free'`.
+2. `storeGameAspect(id)` attempts to set the provided `id` into `localStorage` using `ASPECT_KEY`, silently ignoring errors (e.g., in private window contexts).
+
+## Changing it
+### Modifying available aspect ratios
+1. Update the `GAME_ASPECTS` constant array with new ratio objects.
+2. If adding a new ratio, ensure the corresponding translation key is available in the i18n system.
+3. Update any consuming code that iterates over `GAME_ASPECTS` to handle the new structure if necessary.
+
+### Changing the default aspect ratio on load
+1. Modify the logic within `readGameAspect()` to change the fallback value from `'free'` to a different `GameAspectId` upon failure or absence in `localStorage`.
+
+## Contracts & pitfalls
+- `gameViewCamera` relies on `Camera.findMain(objects)` correctly identifying the main camera when the runtime conditions are not met.
+- `fitAspect` assumes that if `ratio` is 0, the result should be the full viewport dimensions (`{ width, height }`).
+- `readGameAspect` defaults to `'free'` if `localStorage` access fails or if the stored value is invalid against `GAME_ASPECTS`.
+- `storeGameAspect` silently ignores errors during `localStorage.setItem`, which may mask issues in restricted environments.
+
+## Configuration
+No configuration.

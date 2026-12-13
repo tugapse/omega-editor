@@ -6,32 +6,12 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component is a comprehensive test suite designed to validate the terrain generation and planning logic found in terrain-factory.ts. It rigorously tests functions like planHeightmapTerrain, heightmapGrid, and clampNewTerrain against various input dimensions and constraints. Its primary role is quality assurance, ensuring terrain chunks and resolutions adhere to predefined architectural limits."
+    "semantic_summary": "This component serves as a comprehensive unit test suite for terrain generation and planning utilities within the game engine. It validates functions like planHeightmapTerrain, heightmapGrid, and clampNewTerrain by executing scenarios involving heightmap creation via a 'ramp' function. The tests confirm correct chunk calculations, resolution scaling, and adherence to predefined terrain constraints, ensuring the integrity of the terrain factory logic."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/scene/terrain-factory.spec.ts#ramp",
-      "label": "Function",
-      "name": "ramp",
-      "signature": "function ramp(width: number, height: number): Heightmap"
-    },
-    {
-      "id": "/editor/scene/terrain-factory.spec.ts#describe",
-      "label": "Function",
-      "name": "describe",
-      "signature": "describe('terrain-factory', () => {})"
-    },
-    {
-      "id": "/editor/scene/terrain-factory.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('makes a block of 128 cells for each 128 pixels', () => {})"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/scene/terrain-factory.spec.ts",
-      "target": "/editor/scene/terrain-factory.ts",
+      "target": "/editor/scene/terrain-factory.spec.json",
       "relation": "imports"
     }
   ],

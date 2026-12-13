@@ -1,32 +1,44 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| HomeMenu | /app/components/home/project-dialogs/home-menu.ts |
+# HomeMenu (`app/components/home/project-dialogs/home-menu.ts`)
 
-This component is responsible for rendering a context-sensitive menu, typically displayed upon a right-click or via a dedicated menu button. Its primary function is to present a list of actionable items (`HomeMenuItem[]`) to the user, allowing them to select an option that triggers a specific action within the application.
+This component renders a contextual menu displaying a list of selectable items, handling positioning, user interaction, and automatic closing when the user clicks outside or presses Escape.
 
-It serves as a presentation layer component within the application's UI structure. It manages its own positioning relative to the viewport and handles user interactions—such as item selection, clicking outside the menu, or pressing the Escape key—to ensure the menu closes correctly. It relies on the `HomeMenuItem` interface to define the structure of the available options.
+## Look here to
+- change the minimum width or padding of the menu container
+- adjust the logic for calculating the menu's position (`left()` or `top()`) based on screen boundaries
+- modify the visual representation or behavior when a menu item is selected (`pick` method)
+- implement custom logic for when the menu should close (e.g., on specific key presses other than Escape)
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `HomeMenuItem` | Interface | Defines the structure for an individual menu item, including ID, label, icon, and optional properties like danger status or shortcuts. |
-| `HomeMenu` | Class | The main component responsible for rendering and managing the menu state. |
-| `items()` | Input | Required input providing the array of `HomeMenuItem` objects to be displayed in the menu. |
-| `x()` | Input | Optional input defining the horizontal screen position (x-coordinate) for the menu. |
-| `y()` | Input | Optional input defining the vertical screen position (y-coordinate) for the menu. |
-| `picked()` | Output | Emits the ID of the `HomeMenuItem` that the user selected. |
-| `closed()` | Output | Emits when the menu is dismissed, either by selection, outside click, or key press. |
+## Not here
+- The definition of what constitutes a menu item: this is defined by the `HomeMenuItem` interface.
+- The logic for triggering the menu's appearance or initial positioning: this component only renders the menu once it is provided with `items()`, `x()`, and `y()`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component calculates its display position (`left()` and `top()`) ensuring it stays within the viewport boundaries. It iterates over the provided `items` input to render buttons. The `pick` method stops propagation and emits the selected item's ID and signals closure. Event listeners handle dismissal when the user clicks outside the menu or presses Escape.
-- **Side Effects:** Interacts with the DOM via `@HostListener` to capture `document:mousedown`, `document:keydown.escape`, `window:blur`, and `window:resize` events, triggering state changes (menu closure).
-- **Error Handling:** The component relies on Angular's change detection and input validation. No explicit try/catch blocks are present for runtime errors; dismissal logic handles external events gracefully.
+## How it works
+### Rendering the Menu
+1. The component renders a `div` with the class `menu`, positioned absolutely using `left()` and `top()` derived from input coordinates.
+2. It iterates over the `items()` input array.
+3. For each item, it renders a `<button>` element.
+4. If `item.separated` is true, a separator `div` is rendered before the button.
+5. Clicking a button calls `pick(item, $event)`, which emits the item's ID via `picked` and emits `closed`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Handling External Clicks and Focus Loss
+1. The `@HostListener('document:mousedown')` captures clicks anywhere on the document. If the click target is outside the component's host element, `closed` is emitted.
+2. The `@HostListener('document:keydown.escape')` emits `closed` when the Escape key is pressed.
+3. The `@HostListener('window:blur')` and `@HostListener('window:resize')` emit `closed` when the window loses focus or resizes.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [app/components/home/project-dialogs/home-menu.md](/app/components/home/project-dialogs/home-menu.md)
+## Changing it
+### Adjusting Menu Sizing and Positioning
+1. Modify the CSS within the component's styles block to change `min-width` or padding on the `.menu` class.
+2. If the boundary checks need modification, update the `Math.max` and `Math.min` logic inside the `left()` or `top()` methods.
+
+### Changing Selection Behavior
+1. Modify the `pick` method to execute custom logic before or after emitting `picked.emit(item.id)`.
+2. If the menu should not close automatically upon selection, remove the `this.closed.emit()` call from the `pick` method.
+
+## Contracts & pitfalls
+- The `items()` input must always provide an array conforming to `HomeMenuItem`, which requires `id`, `label`, and `icon`.
+- The component relies on the host element being correctly positioned on the screen for `left()` and `top()` to function as expected.
+- The `pick` method explicitly calls `event.stopPropagation()` to prevent the click from triggering the `onOutside` listener immediately.
+- The menu closing logic relies on `window.innerWidth` and `window.innerHeight` being accurate at the time of the listener firing.
+
+## Configuration
+No configuration.

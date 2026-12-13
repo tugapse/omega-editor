@@ -7,4 +7,6 @@ export interface TreeNode<T> {
   object:T;
   /** The entity was placed from a prefab (its prefabUri). */
   prefabUri?: string;
+  /** The entity is not active (greyed in the tree). */
+  inactive?: boolean;
 }

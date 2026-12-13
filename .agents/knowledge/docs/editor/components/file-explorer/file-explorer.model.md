@@ -1,24 +1,32 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| FileNode, ContextMenuAction | [src/editor/components/file-explorer/file-explorer.model.ts](/src/editor/components/file-explorer/file-explorer.model.ts) |
+# FileExplorerModel (`editor/components/file-explorer/file-explorer.model.ts`)
 
-This component defines the structural interfaces necessary for representing file system entities and user interactions within the file explorer view. It establishes a contract for how file and directory data should be structured when traversing a directory tree.
+This file defines the structural interfaces used to represent file system nodes and context menu actions within the file explorer component.
 
-These interfaces serve as the foundational data model for the file explorer component, providing the structure that other parts of the application, such as the view rendering logic or action handlers, will consume when interacting with the file system state managed by components like [FileExplorer](/editor/components/file-explorer/file-explorer.md).
+## Look here to
+- Define the structure for a file or directory node in the explorer tree.
+- Add new metadata fields to a `FileNode` (e.g., permissions, modification date).
+- Define new actions available in the file explorer context menu.
+- Change the allowed types for a file system entry (`'file'` or `'directory'`).
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `FileNode` | Interface | Represents a single entry in the file system tree, containing metadata like name, path, and type. |
-| `ContextMenuAction` | Interface | Defines an action available in a context menu, specifying its unique ID, display label, and optional icon. |
+## Not here
+- The logic for reading the file system or rendering the explorer view.
+- The implementation of the context menu actions.
 
-## 3. Implementation Details & Side Effects
-Structural definitions only; no complex logic or side effects.
+## How it works
+Definitions only: no runtime flow. This file defines two interfaces: `FileNode` which describes a file system entry with properties like `name`, `path`, `type`, and optional `size`, `extension`, and `children`. It also defines `ContextMenuAction` which describes an action available in a context menu via `id`, `label`, and optional `icon`.
 
-## 4. Dependencies & Configuration
-No environment variables or external configurations required.
+## Changing it
+### Adding a new property to FileNode
+1. Modify the `FileNode` interface in `editor/components/file-explorer/file-explorer.model.ts`.
+2. Ensure any consuming components or services that deserialize or serialize this structure are updated to handle the new property.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** None
+### Adding a new ContextMenuAction
+1. Define the new action structure adhering to the `ContextMenuAction` interface in `editor/components/file-explorer/file-explorer.model.ts`.
+2. Update the component logic that renders the context menu to include the new action ID.
+
+## Contracts & pitfalls
+- The `type` field in `FileNode` must strictly be either `'file'` or `'directory'`.
+- `children` in `FileNode` must only contain other `FileNode` objects if `type` is `'directory'`.
+
+## Configuration
+No configuration.

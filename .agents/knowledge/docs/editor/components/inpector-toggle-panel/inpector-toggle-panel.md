@@ -1,32 +1,38 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| InpectorTogglePanel | [editor/components/inpector-toggle-panel/inpector-toggle-panel.ts](/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts) |
+# InpectorTogglePanel (`editor/components/inpector-toggle-panel/inpector-toggle-panel.ts`)
 
-This component is responsible for rendering a collapsible panel element within the editor interface. Its primary function is to manage the visibility state of a panel, allowing users to toggle its expanded or collapsed state via user interaction. It accepts several inputs to customize its behavior, such as a display title, initial state, and whether it is permitted to collapse.
+This component provides a reusable toggle panel interface, allowing parent components to control its visibility state and emit a toggle event.
 
-This component serves as a presentation layer element within the editor's UI structure. It relies on the [app/components/icon/icon.md](/app/components/icon/icon.md) component for rendering icons and emits a `toggle` event to notify parent components of any state changes, integrating it into the broader component hierarchy managed by the application.
+## Look here to
+- How to pass a custom title to the panel component
+- Where to set the initial collapsed state of the panel
+- How to trigger the panel's toggle action from the template
+- What inputs control whether the panel can be collapsed
+- How to make the panel align itself to the right side of its container
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `title` | Input | The string displayed as the title of the panel. Defaults to 'NoName'. |
-| `collapsed` | Input | The current collapsed state of the panel. Defaults to `false`. |
-| `isAbleToCollapse` | Input | A boolean determining if the panel can be collapsed. Defaults to `true`. |
-| `isChild` | Input | A boolean indicating if this panel is a child component. Defaults to `false`. |
-| `rightAlign` | Input | A boolean controlling the alignment of the panel elements. Defaults to `false`. |
-| `toggle` | Output | An event emitter that emits the new boolean state (`true` for collapsed, `false` for expanded) when the panel is toggled. |
-| `onToggle()` | Method | Toggles the internal `collapsed` state and emits the new state via the `toggle` output event. |
+## Not here
+- The visual representation of the panel: defined in `inpector-toggle-panel.html`.
+- The icon rendering logic: handled by the `Icon` component ([app/components/icon/icon.md](/app/components/icon/icon.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `onToggle` method inverts the current value of the `collapsed` input property and then emits this new value through the `toggle` output event.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+### Initializing the component
+1. The `InpectorTogglePanel` component is instantiated, receiving initial state via `@Input()` properties like `title`, `collapsed`, `isAbleToCollapse`, and `isChild`.
+2. The component renders using its template (`inpector-toggle-panel.html`) and styling (`inpector-toggle-panel.scss`).
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Toggling the panel state
+1. When the `onToggle()` method is called, the internal `collapsed` state is inverted (`this.collapsed = !this.collapsed`).
+2. The component emits the new state via the `toggle` `@Output()` event, passing the new boolean value.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** [app/components/icon/icon.md](/app/components/icon/icon.md)
+## Changing it
+### Changing the default title
+1. Update the default value for the `title` `@Input()` property in `inpector-toggle-panel.ts`.
+
+### Changing the default collapse behavior
+1. Modify the default value of the `collapsed` `@Input()` property in `inpector-toggle-panel.ts`.
+
+## Contracts & pitfalls
+- The component relies on the parent component correctly binding to the `toggle` `@Output()` event to react to state changes.
+- The `collapsed` state is managed internally but is also exposed via `@Input()`, implying external state synchronization might be necessary if the parent needs to control the state externally.
+- The `onToggle()` method mutates the internal `this.collapsed` state before emitting the event.
+
+## Configuration
+No configuration.

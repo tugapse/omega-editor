@@ -1,0 +1,153 @@
+{
+  "source_path": "/editor/inspectors/terrain-inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection",
+      "label": "Class",
+      "name": "TerrainPebblesSection",
+      "parent": "",
+      "signature": "export class TerrainPebblesSection {",
+      "description": "Component that manages the configuration and toggling of the TerrainPebblesBehaviour within the Terrain Inspector's Plants tab. It provides methods to modify pebble parameters and toggle terrain layers affecting pebble placement.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.pebbles",
+      "label": "Property",
+      "name": "TerrainPebblesSection.pebbles",
+      "parent": "TerrainPebblesSection",
+      "signature": "get pebbles(): TerrainPebblesBehaviour | undefined",
+      "description": "Retrieves the active TerrainPebblesBehaviour instance associated with the current terrain state.",
+      "params": {},
+      "returns": "the TerrainPebblesBehaviour instance, or undefined if not active",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.togglePebbles",
+      "label": "Method",
+      "name": "TerrainPebblesSection.togglePebbles",
+      "parent": "TerrainPebblesSection",
+      "signature": "togglePebbles(): void",
+      "description": "Toggles the presence of the TerrainPebblesBehaviour on the terrain entity. If it exists, it removes the behaviour; otherwise, it creates a new instance, initializes its layers using stonyLayers, and adds it to the entity. It notifies the scene of the update regardless of the outcome.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the terrain entity by adding or removing a behaviour, calls state.notifySceneUpdated()",
+      "calls": [
+        "TerrainInspectorStateService.notifySceneUpdated",
+        "TerrainPebblesBehaviour.removeBehaviour",
+        "TerrainPebblesBehaviour.addBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.setPebbles",
+      "label": "Method",
+      "name": "TerrainPebblesSection.setPebbles",
+      "parent": "TerrainPebblesSection",
+      "signature": "setPebbles(key: 'density' | 'radius' | 'clusters' | 'maxSlope' | 'variation' | 'seed', e: Event): void",
+      "description": "Updates a specified numeric parameter ('density', 'radius', etc.) on the pebbles behaviour if it exists and the input value is finite. It reads the value from the provided event target.",
+      "params": {
+        "key": "The specific parameter key to update ('density', 'radius', etc.)",
+        "e": "The DOM event object containing the input value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the pebbles behaviour object by setting a property",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.setPebbleSize",
+      "label": "Method",
+      "name": "TerrainPebblesSection.setPebbleSize",
+      "parent": "TerrainPebblesSection",
+      "signature": "setPebbleSize(end: 0 | 1, e: Event): void",
+      "description": "Updates one of the two size dimensions of the pebbles behaviour. It scales the input value by dividing it by 100 and enforces symmetry by setting the other size dimension to the same value if the initial sizes were unequal.",
+      "params": {
+        "end": "Index (0 or 1) of the size dimension to update",
+        "e": "The DOM event object containing the input value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the pebbles behaviour object by updating its size array",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.setPebbleColor",
+      "label": "Method",
+      "name": "TerrainPebblesSection.setPebbleColor",
+      "parent": "TerrainPebblesSection",
+      "signature": "setPebbleColor(e: Event): void",
+      "description": "Updates the color property of the pebbles behaviour by converting the hex value provided in the event target into a usable color format using fromHex.",
+      "params": {
+        "e": "The DOM event object containing the hex color value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the pebbles behaviour object by setting its color property",
+      "calls": [
+        "fromHex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.layerItems",
+      "label": "Method",
+      "name": "TerrainPebblesSection.layerItems",
+      "parent": "TerrainPebblesSection",
+      "signature": "layerItems(p: TerrainPebblesBehaviour): ChipToggleItem[]",
+      "description": "Generates an array of ChipToggleItem objects representing the terrain layers. It determines the active state for each layer based on whether its index is present in the pebbles behaviour's layers array.",
+      "params": {
+        "p": "The TerrainPebblesBehaviour instance to check layer status against"
+      },
+      "returns": "an array of ChipToggleItem objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.togglePebbleLayer",
+      "label": "Method",
+      "name": "TerrainPebblesSection.togglePebbleLayer",
+      "parent": "TerrainPebblesSection",
+      "signature": "togglePebbleLayer(i: number): void",
+      "description": "Toggles the inclusion of a specific layer index in the pebbles behaviour's active layers. If the index is already present, it is removed; otherwise, it is added and the layers array is numerically sorted.",
+      "params": {
+        "i": "The index of the terrain layer to toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the pebbles behaviour object by modifying its layers array",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.onBrushChange",
+      "label": "Method",
+      "name": "TerrainPebblesSection.onBrushChange",
+      "parent": "TerrainPebblesSection",
+      "signature": "onBrushChange(e: BrushChangeEvent): void",
+      "description": "Updates the terrain inspector state by setting a specific brush value based on the received BrushChangeEvent.",
+      "params": {
+        "e": "The BrushChangeEvent containing the key and value of the change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state managed by TerrainInspectorStateService",
+      "calls": [
+        "TerrainInspectorStateService.setBrushValue"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

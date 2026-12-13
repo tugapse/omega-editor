@@ -1,30 +1,40 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| InspectorHeader | [editor/components/inspector-components/inspector-header/inspector-header.ts](/editor/components/inspector-components/inspector-header/inspector-header.ts) |
+# InspectorHeader (`editor/components/inspector-components/inspector-header/inspector-header.ts`)
 
-This component is responsible for rendering the header section of the Inspector panel within the editor interface. Its primary function is to display contextual information, such as the entity being inspected, and to manage the panel's state, specifically whether it is floating or docked. It provides mechanisms for users to close the inspector and trigger state saving actions.
+This component renders the header for the inspector panel, managing its state (floating/docked) and providing controls to close it or signal state changes upon closing.
 
-It functions as a presentation component within the application's UI layer. It relies on services like [EditorService](/editor/services/editor.service.md) and [SceneTreeService](/editor/services/scene-tree.service.md) to interact with the core editor state, and it utilizes reusable UI elements like [Icon](/app/components/icon/icon.md) and [Toggle](/app/components/toggle/toggle.md).
+## Look here to
+- change the default window title displayed in the inspector header
+- implement logic for when the inspector panel should toggle between floating and docked modes
+- trigger a canvas resize after the inspector panel is closed
+- find the method responsible for notifying the scene tree that the selected entity has changed
+- trigger a save state request from the editor when the inspector is closed
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `entity` | Input | The `SceneEntity` object currently selected in the editor. |
-| `windowTitle` | Input | The title displayed in the inspector window, defaults to 'Inspector'. |
-| `floating` | Input | A boolean indicating if the inspector panel is currently floating. |
-| `toggleFloating` | Output | Emits a signal when the user interacts with the floating/docking control. |
-| `onClose()` | Method | Closes the inspector, notifies the scene tree of selection change, requests editor save state, and triggers a canvas resize. |
+## Not here
+- The definition of `SceneEntity`: see [omega-game-engine].
+- The implementation of the `EditorService`: see [editor/services/editor.service.md].
+- The implementation of the `SceneTreeService`: see [editor/services/scene-tree.service.md].
+- The translation keys used: see [i18n/i18n.md].
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component manages its state based on input properties (`entity`, `floating`). The `onClose` method orchestrates several state changes: it emits an event via `sceneTreeService` to deselect the entity, emits a request via `editorService` to save the current editor state, and schedules a canvas resize operation.
-- **Side Effects:** Interacts with the network/application state by emitting events via `EditorService` and `SceneTreeService`. It also triggers a canvas resize, which implies interaction with the rendering context.
-- **Error Handling:** No specific exception handling is implemented; it relies on the underlying services to manage state transitions.
+## How it works
+### Closing the Inspector Header
+1. The `onClose()` method is called.
+2. `this.sceneTreeService.onEntitySelected.emit()` is called to notify the scene tree of the entity selection change.
+3. `this.editorService.onEditorSaveStateRequest.emit()` is called to request a save state from the editor.
+4. A `setTimeout` is used to delay calling `this.editorService.requestCanvasResize()` by 30ms.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the default window title
+1. Update the `windowTitle` input binding in the template to use a different translation key or a hardcoded string.
+2. Ensure the `tr` object from `scoped('editor.inspector_components.inspector_header')` is correctly initialized if the translation context changes.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [EditorService](/editor/services/editor.service.md), [SceneTreeService](/editor/services/scene-tree.service.md), [Icon](/app/components/icon/icon.md), [Toggle](/app/components/toggle/toggle.md)
+### Modifying the close sequence
+1. Modify the `onClose()` method in `InspectorHeader`.
+2. Adjust the sequence of calls to `sceneTreeService.onEntitySelected.emit()`, `editorService.onEditorSaveStateRequest.emit()`, or the `setTimeout` call.
+
+## Contracts & pitfalls
+- The component relies on `SceneEntity` being correctly provided via the `entity` input.
+- The `onClose()` method assumes that calling `requestCanvasResize()` after a short delay (30ms) is the correct timing for the canvas to update after the inspector closes.
+- The `toggleFloating` output event is expected to be consumed by a parent component to manage the panel's state.
+
+## Configuration
+No configuration.

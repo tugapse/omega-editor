@@ -6,50 +6,12 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component functions as a unit test suite for validating the sceneStats and compactCount utilities within the game engine. It rigorously tests statistical calculations by simulating various scene configurations, including active, transient, and hidden entities. The tests ensure accurate counting of entities, meshes, triangles, and instances based on defined engine behaviors."
+    "semantic_summary": "This component serves as a unit test suite for scene statistics calculation functions, specifically testing `sceneStats` and `compactCount`. It verifies that `sceneStats` correctly aggregates entity counts, meshes, triangles, and instances from a mock scene, while strictly excluding inactive entities. It also validates `compactCount`'s ability to format large numerical values into abbreviated strings like 'k' or 'M'."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/scene/scene-stats.spec.ts#describe",
-      "label": "Function",
-      "name": "describe",
-      "signature": "describe('scene-stats', () => {})"
-    },
-    {
-      "id": "/editor/scene/scene-stats.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('counts nothing without a scene', () => {})"
-    },
-    {
-      "id": "/editor/scene/scene-stats.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('counts entities, meshes, triangles and instances, leaving inactive ones out', () => {})"
-    },
-    {
-      "id": "/editor/scene/scene-stats.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('writes large counts short', () => {})"
-    },
-    {
-      "id": "/editor/scene/scene-stats.spec.ts#sceneStats",
-      "label": "Function",
-      "name": "sceneStats",
-      "signature": "sceneStats(null)"
-    },
-    {
-      "id": "/editor/scene/scene-stats.spec.ts#compactCount",
-      "label": "Function",
-      "name": "compactCount",
-      "signature": "compactCount(950)"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/scene/scene-stats.spec.ts",
-      "target": "/editor/scene/scene-stats.ts",
+      "target": "/editor/scene/scene-stats.spec.json",
       "relation": "imports"
     }
   ],

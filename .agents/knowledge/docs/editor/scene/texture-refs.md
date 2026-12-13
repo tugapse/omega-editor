@@ -1,35 +1,43 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| Texture References | [editor/scene/texture-refs.ts](/editor/scene/texture-refs.ts) |
+# Texture References (`src/editor/scene/texture-refs.ts`)
 
-This component defines the constants, interfaces, and utility functions necessary for managing texture references within the editor environment. Its primary responsibility is to standardize how textures are identified, whether they are project-specific assets loaded from storage or predefined engine built-ins. It provides mechanisms to convert between asset IDs and their corresponding URI formats used within scene data.
+This file defines constants and utility functions for managing texture references within the editor, distinguishing between project assets and engine built-ins.
 
-This module acts as a core utility layer for texture handling, bridging the gap between abstract asset IDs and concrete resource paths. It integrates with engine-specific definitions found in `omega-game-engine` to provide access to built-in textures and defines the structure for assets being dragged into the editor, ensuring consistency across scene serialization and UI interaction.
+## Look here to
+- How do I construct the URI for a project asset ID?
+- What is the specific MIME type used for dragging assets into the editor?
+- How can I determine if a given asset object qualifies as a 2D texture?
+- Where is the list of default engine textures defined?
+- How do I extract the asset ID from a texture URI?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `ASSET_URI_PREFIX` | Constant | The string prefix used to denote project assets (`asset://`). |
-| `OMEGA_ASSET_DRAG_TYPE` | Constant | The MIME type used to identify assets during drag-and-drop operations. |
-| `MISSING_TEXTURE_URI` | Constant | The URI representing a missing or null texture slot. |
-| `DraggedAsset` | Interface | Defines the structure for an asset object carried during a drag operation, containing `id`, `name`, and `type`. |
-| `TextureChoice` | Interface | Defines the structure for a selectable texture, including its `uri`, display `name`, and optional `previewUrl`. |
-| `toAssetUri` | Function | Converts a given `assetId` string into its full asset URI format. |
-| `assetIdFromUri` | Function | Extracts the asset ID from a provided URI string, returning `null` if the URI does not match the asset prefix. |
-| `isTextureAsset` | Function | Determines if a given asset object qualifies as a 2D texture based on its type, assetType, or file extension. |
-| `BUILTIN_TEXTURES` | Constant | An array containing `TextureChoice` objects for all engine-provided built-in textures. |
-| `textureDisplayName` | Function | Generates a human-readable name for a texture URI, either using the built-in name or the last path segment. |
+## Not here
+- The definition of the `EditorResourceLoader` or JWT download mechanism ([editor/scene/texture-refs.ts](/editor/scene/texture-refs.md)).
+- The full list of built-in texture URIs or their corresponding URLs ([omega-game-engine]).
+- The translation keys used for displaying texture names ([i18n/i18n.md]).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The module relies on string manipulation (prefix checking, slicing, splitting) to parse and construct URIs. The `isTextureAsset` function performs type checking against predefined lists of image extensions and types. The `BUILTIN_TEXTURES` array is constructed by mapping engine-provided URIs to the `TextureChoice` interface.
-- **Side Effects:** None. The component is purely functional and deals only with in-memory data structures and string constants.
-- **Error Handling:** `assetIdFromUri` handles null, undefined, or non-prefixed URIs by returning `null`. `textureDisplayName` handles null/undefined URIs by returning 'None'.
+## How it works
+### Building BUILTIN_TEXTURES
+1. The code maps over the URIs provided by `BuiltinTextures` (white, black, normal).
+2. For each URI, it creates a `TextureChoice` object using the URI, a display name derived from `textureDisplayName`, and a preview URL derived from `builtinTextureUrl`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Resolving Texture Display Name
+1. `textureDisplayName` checks if the URI is null/undefined or matches `MISSING_TEXTURE_URI`, returning the translation for "none" if true.
+2. If the URI starts with `builtin://`, it returns the name segment after the prefix.
+3. Otherwise, it returns the last segment of the URI path, or the whole URI if no path segments exist.
 
-**Module Dependencies:**
-- **Standard/External:** `omega-game-engine`
-- **Internal:** None
+## Changing it
+### Adding a new engine built-in texture
+1. Update the `BuiltinTextures` enum (in `omega-game-engine`) with the new texture URI.
+2. Add the new URI to the array initialization within `BUILTIN_TEXTURES` in this file.
+
+### Changing the definition of a valid texture type
+1. Modify the `IMAGE_EXTENSIONS` array to include new file extensions.
+2. Update the logic within `isTextureAsset` if new asset types need to be explicitly recognized beyond MIME type checks.
+
+## Contracts & pitfalls
+- Project textures must be referenced using the `asset://<assetId>` format.
+- Engine built-in textures are always available and are referenced using `builtin://<name>`.
+- `textureDisplayName` relies on the URI structure: `builtin://` prefix takes precedence over path segment extraction.
+- `isTextureAsset` relies on the presence of `assetType`, `type`, or `mimeType` fields on the input asset object.
+
+## Configuration
+No configuration.

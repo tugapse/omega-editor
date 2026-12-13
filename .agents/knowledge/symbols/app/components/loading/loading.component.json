@@ -7,7 +7,7 @@
       "name": "LoadingOverlayComponent",
       "parent": "",
       "signature": "export class LoadingOverlayComponent {",
-      "description": "Component that displays a visual overlay to the user while asynchronous operations are in progress. It receives its visibility state and associated message content via inputs to manage user expectations during latency.",
+      "description": "Component that displays a loading overlay UI. It controls its visibility via an input boolean and can optionally display a localized status message provided through another input.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "LoadingOverlayComponent.visible",
       "parent": "LoadingOverlayComponent",
       "signature": "visible = input.required<boolean>()",
-      "description": "Input that dictates whether the overlay should be displayed. This input is required for the component to function.",
+      "description": "Input property that determines whether the loading overlay should be rendered. It must be provided at runtime.",
       "params": {},
       "returns": "boolean",
       "raises": [],
@@ -34,13 +34,31 @@
       "label": "Property",
       "name": "LoadingOverlayComponent.message",
       "parent": "LoadingOverlayComponent",
-      "signature": "message = input<string>('Loading Workspace Environment...')" ,
-      "description": "Optional input that provides the specific message to display during the loading state. It defaults to 'Loading Workspace Environment...'.",
+      "signature": "message = input<string>(tr('status.loading_message'))",
+      "description": "Input property that allows overriding the default loading message. If not provided, it defaults to the localized string resolved by the 'tr' function.",
       "params": {},
       "returns": "string",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/loading/loading.component.ts#tr",
+      "label": "Constant",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('app.loading');",
+      "description": "A localized translation function derived from the 'scoped' function, specifically configured for the 'app.loading' scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
       "docstring_drift": ""
     }
   ]

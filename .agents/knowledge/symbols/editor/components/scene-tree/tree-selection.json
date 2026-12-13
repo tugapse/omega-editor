@@ -1,0 +1,128 @@
+{
+  "source_path": "/editor/components/scene-tree/tree-selection.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/scene-tree/tree-selection.ts#TreeSelection",
+      "label": "Class",
+      "name": "TreeSelection",
+      "parent": "",
+      "signature": "export class TreeSelection {",
+      "description": "Manages the selection state within the scene tree by tracking multiple selected entity IDs, a primary focus ID, and a starting anchor ID for range selections. It provides methods to modify the selection based on user interactions like toggling, ranging, or pruning.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/tree-selection.ts#TreeSelection.size",
+      "label": "Property",
+      "name": "TreeSelection.size",
+      "parent": "TreeSelection",
+      "signature": "get size(): number {",
+      "description": "Returns the current count of entity IDs held in the selection set.",
+      "params": {},
+      "returns": "the number of selected IDs",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/tree-selection.ts#TreeSelection.has",
+      "label": "Method",
+      "name": "TreeSelection.has",
+      "parent": "TreeSelection",
+      "signature": "has(id: string): boolean {",
+      "description": "Checks if a specific entity ID is currently present in the selection set.",
+      "params": {
+        "id": "the entity ID to check for"
+      },
+      "returns": "true if the ID is in the set, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/tree-selection.ts#TreeSelection.list",
+      "label": "Method",
+      "name": "TreeSelection.list",
+      "parent": "TreeSelection",
+      "signature": "list(): string[] {",
+      "description": "Returns an array containing all entity IDs currently held in the selection set, ordered by their insertion sequence.",
+      "params": {},
+      "returns": "an array of selected entity IDs",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/tree-selection.ts#TreeSelection.only",
+      "label": "Method",
+      "name": "TreeSelection.only",
+      "parent": "TreeSelection",
+      "signature": "only(id: string | null): void {",
+      "description": "Replaces the entire selection with a single specified ID, or clears the selection if null is provided. It sets both the primary and anchor selection IDs to the provided value.",
+      "params": {
+        "id": "the entity ID to select, or null to clear the selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal set of IDs, primary, and anchor",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/tree-selection.ts#TreeSelection.toggle",
+      "label": "Method",
+      "name": "TreeSelection.toggle",
+      "parent": "TreeSelection",
+      "signature": "toggle(id: string): void {",
+      "description": "Adds the ID to the selection if it is not present, setting it as the primary. If the ID is already present, it removes it from the selection. If the removed ID was the primary, the primary is updated to the last remaining ID in the selection list, and the anchor is always set to the provided ID.",
+      "params": {
+        "id": "the entity ID to toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal set of IDs, primary, and anchor",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/tree-selection.ts#TreeSelection.range",
+      "label": "Method",
+      "name": "TreeSelection.range",
+      "parent": "TreeSelection",
+      "signature": "range(ids: string[], id: string): void {",
+      "description": "Replaces the current selection entirely with the provided array of IDs. It sets the primary ID to the provided ID, and sets the anchor to the existing anchor if one exists, otherwise it sets the anchor to the provided ID.",
+      "params": {
+        "ids": "an array of entity IDs to set as the new selection",
+        "id": "the entity ID that becomes the new primary focus"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal set of IDs, primary, and anchor",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/tree-selection.ts#TreeSelection.keepOnly",
+      "label": "Method",
+      "name": "TreeSelection.keepOnly",
+      "parent": "TreeSelection",
+      "signature": "keepOnly(exists: (id: string) => boolean): void {",
+      "description": "Filters the current selection by iterating over all IDs and removing any ID for which the provided predicate function returns false. If the primary or anchor IDs are removed, they are updated to the last remaining ID or null.",
+      "params": {
+        "exists": "a predicate function that returns true if the ID should be kept"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal set of IDs, primary, and anchor",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

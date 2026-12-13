@@ -7,15 +7,12 @@
       "name": "EditorResourceLoader",
       "parent": "",
       "signature": "class EditorResourceLoader implements ResourceLoader {",
-      "description": "Service that manages how the game engine loads resources within the editor environment. It intercepts resource loading requests, particularly those referencing project assets (`asset://<id>`), and handles them by downloading content via authenticated API calls. It maintains a cache of generated preview URLs for UI display.",
+      "description": "Service that implements the ResourceLoader interface to manage how the game engine loads project assets, differentiating between standard engine loading and authenticated project asset downloading.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Reads from the network via AssetService.getRawAssetContent and creates/revokes object URLs in memory.",
-      "calls": [
-        "AssetService.getRawAssetContent",
-        "Resources.setLoader"
-      ],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -24,11 +21,11 @@
       "name": "EditorResourceLoader.register",
       "parent": "EditorResourceLoader",
       "signature": "register(): void",
-      "description": "Registers this loader instance with the engine's Resources system, making it the active loader for resource requests.",
+      "description": "Registers this instance as the active loader for the engine's Resources system.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the global Resources system state.",
+      "side_effects": "",
       "calls": [
         "Resources.setLoader"
       ],
@@ -40,15 +37,15 @@
       "name": "EditorResourceLoader.loadText",
       "parent": "EditorResourceLoader",
       "signature": "async loadText(uri: string): Promise<string>",
-      "description": "Loads text content from a URI. If the URI resolves to a project asset ID, it downloads the content via the API; otherwise, it delegates the request to the engine's default loader.",
+      "description": "Loads text content from a URI. If the URI resolves to an asset ID, it downloads the asset content and returns it as text; otherwise, it delegates the loading to the engine's default loader.",
       "params": {
-        "uri": "The URI from which to load the text content"
+        "uri": "The URI of the resource to load"
       },
-      "returns": "the text content as a string",
+      "returns": "The text content of the resource",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "EditorResourceLoader.download",
+        "assetIdFromUri",
         "Resources.defaultLoader.loadText"
       ],
       "docstring_drift": ""
@@ -59,16 +56,16 @@
       "name": "EditorResourceLoader.loadBinary",
       "parent": "EditorResourceLoader",
       "signature": "async loadBinary(uri: string): Promise<ArrayBuffer>",
-      "description": "Loads binary data from a URI. If the URI resolves to a project asset ID, it downloads the content via the API; otherwise, it delegates the request to the engine's default loader.",
+      "description": "Loads binary content from a URI. If the URI resolves to an asset ID, it downloads the asset content and returns it as an ArrayBuffer; otherwise, it delegates the loading to the engine's default loader.",
       "params": {
-        "uri": "The URI from which to load the binary data"
+        "uri": "The URI of the resource to load"
       },
-      "returns": "the binary data as an ArrayBuffer",
+      "returns": "The binary content as an ArrayBuffer",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "EditorResourceLoader.download",
-        "Resources.defaultLoader.loadBinary"
+        "assetIdFromUri",
+        "Resources.defaultLoader.loadBinary!"
       ],
       "docstring_drift": ""
     },
@@ -78,15 +75,17 @@
       "name": "EditorResourceLoader.loadImage",
       "parent": "EditorResourceLoader",
       "signature": "async loadImage(uri: string): Promise<LoadedImage>",
-      "description": "Loads image data from a URI. If the URI points to a project asset, it downloads the blob via the API, creates a preview URL for UI display, and returns an ImageBitmap. Otherwise, it uses the default loader.",
+      "description": "Loads an image from a URI. If the URI resolves to an asset ID, it downloads the asset, creates an Object URL for previewing if necessary, and returns an ImageBitmap; otherwise, it delegates the loading to the engine's default loader.",
       "params": {
-        "uri": "The URI from which to load the image data"
+        "uri": "The URI of the resource to load"
       },
-      "returns": "the loaded image wrapped in a LoadedImage object",
+      "returns": "The loaded image as a LoadedImage",
       "raises": [],
-      "side_effects": "Creates an object URL in memory if the image is a project asset.",
+      "side_effects": "Creates an Object URL and stores it in internal previews map if the URI is not already tracked.",
       "calls": [
-        "EditorResourceLoader.download",
+        "assetIdFromUri",
+        "this.download",
+        "URL.createObjectURL",
         "createImageBitmap"
       ],
       "docstring_drift": ""
@@ -97,17 +96,17 @@
       "name": "EditorResourceLoader.previewUrl",
       "parent": "EditorResourceLoader",
       "signature": "previewUrl(uri: string | null | undefined): string | null",
-      "description": "Returns a URL suitable for an &lt;img&gt; tag. It returns a generated preview URL if the URI is a project asset, null if it's a render texture, or the built-in texture URL otherwise.",
+      "description": "Generates a URL suitable for displaying a texture URI in an image tag. It returns a stored preview URL if the URI is an asset, or a built-in texture URL if it is not a render texture URI.",
       "params": {
-        "uri": "The URI to check for a preview URL"
+        "uri": "The URI to generate a preview URL for"
       },
-      "returns": "a string URL, or null if no suitable URL exists",
+      "returns": "The preview URL string, or null if none can be generated",
       "raises": [],
       "side_effects": "",
       "calls": [
         "assetIdFromUri",
-        "isRenderTextureUri",
-        "builtinTextureUrl"
+        "builtinTextureUrl",
+        "isRenderTextureUri"
       ],
       "docstring_drift": ""
     },
@@ -117,12 +116,14 @@
       "name": "EditorResourceLoader.clearPreviews",
       "parent": "EditorResourceLoader",
       "signature": "clearPreviews(): void",
-      "description": "Releases all object URLs that were created for image previews, thereby freeing up associated memory resources.",
+      "description": "Releases all Object URLs stored in the internal previews map, preventing memory leaks when the editor state changes.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Revokes object URLs from the browser's memory.",
-      "calls": [],
+      "side_effects": "Revokes all Object URLs created by URL.createObjectURL.",
+      "calls": [
+        "URL.revokeObjectURL"
+      ],
       "docstring_drift": ""
     },
     {
@@ -131,18 +132,18 @@
       "name": "EditorResourceLoader.download",
       "parent": "EditorResourceLoader",
       "signature": "private async download(assetId: string): Promise<Blob>",
-      "description": "Fetches the raw asset content for a given asset ID. It first checks for an active project ID; if none is available, it throws an error. It then retrieves the content from the AssetService.",
+      "description": "Downloads the raw content of a specified asset ID. It first checks for an active project ID via EditorStateService; if none exists, it throws an error with a localized message.",
       "params": {
-        "assetId": "The unique identifier of the asset to download"
+        "assetId": "The ID of the asset to download"
       },
-      "returns": "the asset content as a Blob",
+      "returns": "The asset content as a Blob",
       "raises": [
-        "Error when no active project is available to load the asset"
+        "Error when no active project is found"
       ],
-      "side_effects": "Reads from the network via AssetService.getRawAssetContent.",
+      "side_effects": "",
       "calls": [
-        "EditorStateService.activeProject",
-        "AssetService.getRawAssetContent",
+        "this.editorState.activeProject",
+        "this.assetService.getRawAssetContent",
         "firstValueFrom"
       ],
       "docstring_drift": ""

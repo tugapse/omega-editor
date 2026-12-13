@@ -6,48 +6,27 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary UI element for displaying user-specific data within the application's navigation bar. It is responsible for managing the user session state by checking authentication status upon initialization. It fetches the user's profile via UserService and provides a mechanism to initiate logout, navigating the user to the login route upon successful sign-out."
+    "semantic_summary": "This component serves as the primary user interface element for displaying authenticated user information and providing core navigation controls, such as logout. It initializes by checking the authentication status and fetching user data via injected services. Upon logout, it clears the user state and programmatically redirects the user to the login page, managing state transitions based on service responses."
   },
-  "graph_nodes": [
-    {
-      "id": "/app/components/user-bar/user-bar.component.ts#UserBarComponent",
-      "label": "Class",
-      "name": "UserBarComponent",
-      "signature": "class UserBarComponent implements OnInit"
-    },
-    {
-      "id": "/app/components/user-bar/user-bar.component.ts#ngOnInit",
-      "label": "Method",
-      "name": "ngOnInit",
-      "signature": "ngOnInit(): void"
-    },
-    {
-      "id": "/app/components/user-bar/user-bar.component.ts#isLoggedIn",
-      "label": "Method",
-      "name": "isLoggedIn",
-      "signature": "isLoggedIn(): boolean"
-    },
-    {
-      "id": "/app/components/user-bar/user-bar.component.ts#onLogout",
-      "label": "Method",
-      "name": "onLogout",
-      "signature": "onLogout(): void"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/app/components/user-bar/user-bar.component.ts",
-      "target": "/app/components/user-bar/auth.service.md",
-      "relation": "depends_on"
+      "target": "/app/components/user-bar/user-bar.component.json",
+      "relation": "imports"
     },
     {
       "source": "/app/components/user-bar/user-bar.component.ts",
-      "target": "/app/components/user-bar/user.service.md",
-      "relation": "depends_on"
+      "target": "/editor/components/language-selector/language-selector.json",
+      "relation": "imports"
     },
     {
       "source": "/app/components/user-bar/user-bar.component.ts",
       "target": "/editor/components/theme-selector/theme-selector.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/user-bar/user-bar.component.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],

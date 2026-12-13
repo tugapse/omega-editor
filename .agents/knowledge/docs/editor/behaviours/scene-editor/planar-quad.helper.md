@@ -1,27 +1,42 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| PlanarQuadHelper | [editor/behaviours/scene-editor/planar-quad.helper.ts](/editor/behaviours/scene-editor/planar-quad.helper.ts) |
+# PlanarQuadHelper (`src/editor/behaviours/scene-editor/planar-quad.helper.ts`)
 
-This component is responsible for generating and managing the geometry data required to render a specific visual primitive: a solid L-shaped quad bracket. Its primary responsibility is to handle the low-level setup of vertex and index buffers on the WebGL context, allowing for efficient rendering of this fixed shape.
+This class is responsible for initializing and drawing a fixed, solid L-shaped quad bracket geometry using WebGL2.
 
-It functions as a specialized geometry utility within the scene editing system. It is instantiated with a WebGL2RenderingContext and provides a public method, `draw`, which utilizes a provided `Shader` object to render the pre-defined geometry, fitting into the rendering pipeline managed by components like [omega-game-engine](/omega-game-engine.md).
+## Look here to
+- How to draw the specific L-shaped quad bracket geometry?
+- Where is the WebGL setup for the planar quad stored?
+- How to use `PlanarQuadHelper` to render geometry in a scene?
+- What are the vertex and index data used for the quad?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| PlanarQuadHelper | Class | Manages the geometry for an L-shaped quad bracket. Constructed with a WebGL2RenderingContext. |
-| draw | Method | Renders the stored L-shaped quad using the provided shader object. |
+## Not here
+- Shader uniform definitions: found in `omega-game-engine` (`ShaderUniformsEnum`).
+- The main scene rendering loop: this class only handles the drawing primitive.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `init` method hardcodes the vertex coordinates and triangle indices for the L-shaped quad. These arrays are then used to create and populate `WebGLBuffer` objects (position and index buffers) on the GPU. The `draw` method retrieves the necessary attribute location from the shader and executes `gl.drawElements` to render the geometry.
-- **Side Effects:** Interacts directly with the WebGL2RenderingContext (`this.gl`) to create, bind, and buffer data to the GPU, which constitutes a direct interaction with the rendering hardware state.
-- **Error Handling:** The `draw` method includes checks to ensure the shader program is available (`if (!shader._shaderProgram) return;`) and that the position attribute location is valid (`if (posLoc === -1) return;`) before attempting rendering.
+## How it works
+### Initialization
+1. The `PlanarQuadHelper` is instantiated with a `WebGL2RenderingContext`.
+2. The `init()` method runs, defining fixed vertex data (12 vertices for the L-shape) and index data (12 indices).
+3. `this.positionBuffer` is created and populated with the vertex data using `gl.STATIC_DRAW`.
+4. `this.indexBuffer` is created and populated with the index data using `gl.STATIC_DRAW`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Drawing the Quad
+1. The `draw(shader: Shader)` method is called, requiring a valid `Shader` object.
+2. It retrieves the attribute location for `ShaderUniformsEnum.A_POSITION` from the shader's program.
+3. It binds `this.positionBuffer` to the ARRAY_BUFFER and configures the vertex attribute pointer (3 floats, no normalization, stride 0).
+4. It binds `this.indexBuffer` to the ELEMENT_ARRAY_BUFFER.
+5. It executes `gl.drawElements` using `TRIANGLES` with 12 elements.
+6. It disables the vertex attribute array after drawing.
 
-**Module Dependencies:**
-- **Standard/External:** `gl-matrix` (for `mat4`, `vec3`), `omega-game-engine` (for `Shader`, `ShaderUniformsEnum`).
-- **Internal:** None.
+## Changing it
+### Modifying the L-shape geometry
+1. Update the `vertices` array within the `init()` method to define the new coordinates.
+2. Update the `indices` array if the topology of the quad changes.
+3. Re-instantiate `PlanarQuadHelper` with the new data, or modify the buffer data directly if the helper instance is reused.
+
+## Contracts & pitfalls
+- The helper assumes the provided `Shader` object has a valid `_shaderProgram` property.
+- The `draw` method relies on `ShaderUniformsEnum.A_POSITION` existing and having a valid attribute location (`posLoc !== -1`).
+- The geometry is hardcoded; changing the shape requires modifying the fixed `vertices` and `indices` arrays in `init()`.
+
+## Configuration
+No configuration.

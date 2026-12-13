@@ -3,97 +3,12 @@
     "name": "BehaviourInspector",
     "source_path": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
     "doc_path": "/editor/inspectors/behaviour-inspector/behaviour-inspector.json",
-    "type": "class"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "The BehaviourInspector class serves as a specialized view controller within the editor, designed to manage and display properties of an EntityBehaviour instance. It extends ObjectInspector, aggregating various specialized inspector components like EnumInspector and BooleanInspector to render configuration fields dynamically. Its core logic involves selectively loading and rendering properties based on predefined rendering enums and boolean flags, while handling state mutations and removal requests via the ConfirmationService."
+    "semantic_summary": "This component acts as an inspector panel responsible for visualizing and allowing runtime modification of properties belonging to an EntityBehaviour instance within the editor environment. It dynamically loads properties, distinguishing between enum-based rendering and boolean toggles, by inspecting the provided EntityBehaviour object. It handles user interactions such as property changes and the removal of the behaviour instance from its parent object. The component relies heavily on other inspector components and the game engine's definition of behaviour properties."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector",
-      "label": "Class",
-      "name": "BehaviourInspector",
-      "signature": "extends ObjectInspector"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#_renderProperties",
-      "label": "Variable",
-      "name": "_renderProperties",
-      "signature": "ITargetProperty[]"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#_renderEnable",
-      "label": "Variable",
-      "name": "_renderEnable",
-      "signature": "ITargetProperty[]"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#constructor",
-      "label": "Method",
-      "name": "constructor",
-      "signature": "constructor(private confirmationService: ConfirmationService)"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#drawingEnums",
-      "label": "Variable",
-      "name": "drawingEnums",
-      "signature": "{ [key: string]: { key: string; value: number }[] }"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#renderBooleans",
-      "label": "Variable",
-      "name": "renderBooleans",
-      "signature": "string[]"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#denyProperties",
-      "label": "Variable",
-      "name": "denyProperties",
-      "signature": "string[]"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#behaviour",
-      "label": "Getter/Setter",
-      "name": "behaviour",
-      "signature": "set behaviour(value: EntityBehaviour)"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#get behaviour",
-      "label": "Getter",
-      "name": "behaviour",
-      "signature": "get behaviour()"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#loadProperties",
-      "label": "Method",
-      "name": "loadProperties",
-      "signature": "protected override loadProperties(): void"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#onEnumChanged",
-      "label": "Method",
-      "name": "onEnumChanged",
-      "signature": "onEnumChanged(item: ITargetProperty, $event: DropdownItem)"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#onDefaultChanged",
-      "label": "Method",
-      "name": "onDefaultChanged",
-      "signature": "onDefaultChanged(item: ITargetProperty, value: string | number | boolean | NumberRange | Color)"
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#onRemoveBehaviourRequested",
-      "label": "Method",
-      "name": "onRemoveBehaviourRequested",
-      "signature": "onRemoveBehaviourRequested()"
-    }
-  ],
   "graph_edges": [
-    {
-      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/inspectors/behaviour-inspector/object-inspector/object-inspector.ts",
-      "relation": "imports"
-    },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
       "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts",
@@ -111,37 +26,22 @@
     },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/app/components/dropdown/dropdown.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/app/components/icon/icon.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
       "target": "/app/services/confirmation.service.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/inspectors/behaviour-inspector/default-inspector/default-inspector.ts",
+      "target": "/../object-inspector/object-inspector.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/inspectors/behaviour-inspector/enum-inspector/enum-inspector.ts",
+      "target": "/../shader-inspector/shader-inspector.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/inspectors/behaviour-inspector/object-inspector/object-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/inspectors/behaviour-inspector/shader-inspector/shader-inspector.ts",
+      "target": "/i18n/i18n.ts",
       "relation": "imports"
     }
   ],

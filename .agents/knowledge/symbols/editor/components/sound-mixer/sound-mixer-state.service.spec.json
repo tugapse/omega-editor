@@ -1,0 +1,154 @@
+{
+  "source_path": "/editor/components/sound-mixer/sound-mixer-state.service.spec.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/sound-mixer/sound-mixer-state.service.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('SoundMixerStateService', () => {",
+      "description": "Groups related unit tests for the SoundMixerStateService. It sets up the test environment by initializing a fresh instance of SoundMixerStateService before each test case.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-mixer-state.service.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "parent": "",
+      "signature": "beforeEach(() => {",
+      "description": "Executes before each test case to ensure a clean state. It initializes a new instance of SoundMixerStateService and assigns it to the 'state' variable.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-mixer-state.service.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('adds notes preserving preset frequency and selects them', () => {",
+      "description": "Tests the functionality of adding notes from presets. It verifies that the created note retains the frequency and ID of the preset used, and that the note is marked as selected in the state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "state.presets",
+        "state.addNoteFromPreset",
+        "state.isSelected"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-mixer-state.service.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('selects multiple notes in a marquee range and moves them preserving offsets', () => {",
+      "description": "Tests the selection and movement of multiple notes within a specified time range. It selects notes, constructs a map of their original positions, and then applies a transformation to update their start times and track indices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "state.presets",
+        "state.addNoteFromPreset",
+        "state.selectInRange",
+        "state.selectedCount",
+        "state.moveNotes",
+        "state.sequence"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-mixer-state.service.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('copies, pastes, and duplicates selected notes with undo/redo', () => {",
+      "description": "Tests the sequence of copying, pasting, and managing history (undo/redo) for selected notes. It copies the current selection, pastes duplicates at a specified time and track, and then verifies the sequence length changes upon undo and redo operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "state.addNoteFromPreset",
+        "state.setSelection",
+        "state.copySelection",
+        "state.pasteAt",
+        "state.undo",
+        "state.redo",
+        "state.sequence"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-mixer-state.service.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('creates a compound pattern preset from selection and expands it on drop', () => {",
+      "description": "Tests the creation of a compound pattern from a selection of notes and its subsequent placement into the sequence. It verifies the structure of the generated pattern, including offsets, and confirms that placing it correctly updates the track count if necessary.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "state.presets",
+        "state.addNoteFromPreset",
+        "state.setSelection",
+        "state.createPatternFromSelection",
+        "state.placePattern",
+        "state.tracks",
+        "state.sequence"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-mixer-state.service.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('evaluates mute and solo audibility accurately', () => {",
+      "description": "Tests the logic for determining if a track is audible based on its mute and solo states. It toggles the mute state and then toggles the solo state to verify the correct audible status.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "state.isTrackAudible",
+        "state.toggleMute",
+        "state.toggleSolo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/sound-mixer-state.service.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('rescales note start times and durations proportionally when BPM changes', () => {",
+      "description": "Tests the proportional rescaling of note start times and durations when the BPM is changed. It sets an initial BPM, adds a note, changes the BPM, and asserts that the note's timing properties have been scaled correctly.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "state.bpm.set",
+        "state.addNoteFromPreset",
+        "state.setBpm",
+        "state.bpm",
+        "state.sequence"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

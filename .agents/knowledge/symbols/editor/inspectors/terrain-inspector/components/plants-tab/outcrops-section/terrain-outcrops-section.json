@@ -1,0 +1,210 @@
+{
+  "source_path": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection",
+      "label": "Class",
+      "name": "TerrainOutcropsSection",
+      "parent": "",
+      "signature": "export class TerrainOutcropsSection {",
+      "description": "Component that manages the configuration and toggling of TerrainOutcropsBehaviour within the Terrain Inspector's Plants tab, allowing users to control rock outcrop properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.tr",
+      "label": "Property",
+      "name": "TerrainOutcropsSection.tr",
+      "parent": "TerrainOutcropsSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the translation utility function imported from terrain-inspector.utils.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.hex",
+      "label": "Property",
+      "name": "TerrainOutcropsSection.hex",
+      "parent": "TerrainOutcropsSection",
+      "signature": "protected readonly hex = hex;",
+      "description": "A reference to the hex color utility function imported from terrain-inspector.utils.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.constructor",
+      "label": "Constructor",
+      "name": "TerrainOutcropsSection.constructor",
+      "parent": "TerrainOutcropsSection",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService) {}",
+      "description": "Initializes the component by receiving the TerrainInspectorStateService instance to manage terrain state.",
+      "params": {
+        "state": "The service responsible for managing the overall terrain inspector state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.outcrops",
+      "label": "Property",
+      "name": "TerrainOutcropsSection.outcrops",
+      "parent": "TerrainOutcropsSection",
+      "signature": "get outcrops(): TerrainOutcropsBehaviour | undefined {",
+      "description": "Retrieves the TerrainOutcropsBehaviour instance associated with the current terrain state, or undefined if none exists.",
+      "params": {},
+      "returns": "The TerrainOutcropsBehaviour instance, or undefined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.toggleOutcrops",
+      "label": "Method",
+      "name": "TerrainOutcropsSection.toggleOutcrops",
+      "parent": "TerrainOutcropsSection",
+      "signature": "toggleOutcrops(): void",
+      "description": "Toggles the presence of the TerrainOutcropsBehaviour on the terrain entity. If the behaviour exists, it is removed; otherwise, a new instance is added to the entity, and the scene state is notified of the update.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the terrain entity by adding or removing a behaviour, and calls state.notifySceneUpdated()",
+      "calls": [
+        "TerrainInspectorStateService.notifySceneUpdated"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.setOutcrops",
+      "label": "Method",
+      "name": "TerrainOutcropsSection.setOutcrops",
+      "parent": "TerrainOutcropsSection",
+      "signature": "setOutcrops(key: 'density' | 'cell' | 'clusters' | 'sink' | 'seed' | 'radius', e: Event): void",
+      "description": "Updates a scalar outcrop property (like density or radius) on the outcrops object if it exists and the provided value is a finite number. It reads the value from the event target element.",
+      "params": {
+        "key": "The specific scalar property key to update ('density', 'cell', 'clusters', 'sink', 'seed', or 'radius').",
+        "e": "The DOM event containing the input value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the outcrops object by setting a property value",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.setOutcropPair",
+      "label": "Method",
+      "name": "TerrainOutcropsSection.setOutcropPair",
+      "parent": "TerrainOutcropsSection",
+      "signature": "setOutcropPair(key: 'size' | 'slope', end: 0 | 1, e: Event): void",
+      "description": "Updates one end of an ordered pair (size or slope) on the outcrops object. It enforces the ordering constraint ([0] <= [1]) by potentially updating the other element in the pair if the new value violates the rule.",
+      "params": {
+        "key": "The specific pair property key ('size' or 'slope').",
+        "end": "The index (0 or 1) of the pair element to update.",
+        "e": "The DOM event containing the input value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the outcrops object by updating a pair of values",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.layerItems",
+      "label": "Method",
+      "name": "TerrainOutcropsSection.layerItems",
+      "parent": "TerrainOutcropsSection",
+      "signature": "layerItems(o: TerrainOutcropsBehaviour): ChipToggleItem[]",
+      "description": "Generates an array of ChipToggleItem objects representing all terrain layers. It checks if the layer index is present in the outcrops behaviour's layers array to determine the active state.",
+      "params": {
+        "o": "The TerrainOutcropsBehaviour instance to check layer inclusion against."
+      },
+      "returns": "An array of ChipToggleItem objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.toggleOutcropLayer",
+      "label": "Method",
+      "name": "TerrainOutcropsSection.toggleOutcropLayer",
+      "parent": "TerrainOutcropsSection",
+      "signature": "toggleOutcropLayer(i: number): void",
+      "description": "Toggles the inclusion of a specific layer index in the outcrops behaviour's layers array. If the index is present, it is filtered out; otherwise, it is added and the array is sorted numerically.",
+      "params": {
+        "i": "The index of the layer to toggle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the outcrops object by adding or removing a layer index from its layers array",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.toggleOutcropTextures",
+      "label": "Method",
+      "name": "TerrainOutcropsSection.toggleOutcropTextures",
+      "parent": "TerrainOutcropsSection",
+      "signature": "toggleOutcropTextures(): void",
+      "description": "Flips the boolean state of the terrainTextures property within the outcrops behaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the outcrops object by toggling terrainTextures",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.setOutcropColor",
+      "label": "Method",
+      "name": "TerrainOutcropsSection.setOutcropColor",
+      "parent": "TerrainOutcropsSection",
+      "signature": "setOutcropColor(e: Event): void",
+      "description": "Updates the color property of the outcrops object by converting the value from the event target element using the fromHex utility function.",
+      "params": {
+        "e": "The DOM event containing the color input value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the outcrops object by setting the color property",
+      "calls": [
+        "fromHex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/outcrops-section/terrain-outcrops-section.ts#TerrainOutcropsSection.onBrushChange",
+      "label": "Method",
+      "name": "TerrainOutcropsSection.onBrushChange",
+      "parent": "TerrainOutcropsSection",
+      "signature": "onBrushChange(e: BrushChangeEvent): void",
+      "description": "Handles changes originating from the terrain brush controls. It passes the key and value from the event to the state service to update the brush value.",
+      "params": {
+        "e": "The BrushChangeEvent containing the brush key and value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global terrain state via TerrainInspectorStateService.setBrushValue",
+      "calls": [
+        "TerrainInspectorStateService.setBrushValue"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

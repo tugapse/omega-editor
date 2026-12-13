@@ -10,6 +10,7 @@ import { EngineLogger } from "src/engine/logger";
 import { Icon } from "src/app/components/icon/icon";
 import { ConfirmationService } from "src/app/services/confirmation.service";
 import { scoped } from '../../../i18n/i18n';
+import { AXES, formatAxisValue, TRANSFORM_ROWS, TransformRow } from './transform-inspector.utils';
 
 const tr = scoped('editor.inspectors.transform_inspector');
 
@@ -22,10 +23,8 @@ const tr = scoped('editor.inspectors.transform_inspector');
 })
 export class TransformInspector {
   protected readonly tr = tr;
-
-  scaleX = 1;
-  scaleY = 1;
-  scaleZ = 1;
+  protected readonly rows = TRANSFORM_ROWS;
+  protected readonly axes = AXES;
 
   private valueScale = 0.1;
   private confirmService = inject(ConfirmationService);
@@ -54,10 +53,8 @@ export class TransformInspector {
         this.transform.rotate(x, y, z);
         break;
       case 2:
-        this.scaleX += x;
-        this.scaleY += y;
-        this.scaleZ += z;
-        this.transform.setLocalScale(this.scaleX, this.scaleY, this.scaleZ);
+        const s = this.transform.localScale;
+        this.transform.setLocalScale(s[0] + x, s[1] + y, s[2] + z);
         break;
     }
     this.transform.updateMatrices();
@@ -69,29 +66,46 @@ export class TransformInspector {
     this.transform = value.transform;
     this.transform.setDirty(true);
     this.transform.updateMatrices();
-    this.scaleX = this.transform.localScale[0];
-    this.scaleY = this.transform.localScale[1];
-    this.scaleZ = this.transform.localScale[2];
   }
   @Input() collapsed = false;
 
-  onPositionChanged(index: number, event: Event) {
-    const value = this.transform.localPosition;
-    value[index] = +(event.target as any).value;
-    this.transform.worldPosition = value;
-    this.transform.setLocalPosition(value[0], value[1], value[2]);
+  /** The value a field shows, rounded so long floats fit. */
+  displayValue(row: TransformRow, axis: number): string {
+    return formatAxisValue(this.vectorOf(row)[axis]);
   }
 
-  onRotationChanged(index: number, event: Event) {
-    const value = this.transform.localRotation;
-    value[index] = +(event.target as any).value;
-    this.transform.setLocalRotation(value[0], value[1], value[2]);
+  onValueChanged(row: TransformRow, axis: number, event: Event) {
+    const input = event.target as HTMLInputElement;
+    const typed = Number(input.value);
+    if (!Number.isFinite(typed)) {
+      input.value = this.displayValue(row, axis);
+      return;
+    }
+    const value = Array.from(this.vectorOf(row));
+    value[axis] = typed;
+    switch (row) {
+      case TransformRow.Position:
+        this.transform.setLocalPosition(value[0], value[1], value[2]);
+        break;
+      case TransformRow.Rotation:
+        this.transform.setLocalRotation(value[0], value[1], value[2]);
+        break;
+      case TransformRow.Scale:
+        this.transform.setLocalScale(value[0], value[1], value[2]);
+        break;
+    }
+    this.transform.updateMatrices();
   }
 
-  onScaleChanged(index: number, event: Event) {
-    const value = this.transform.localScale;
-    value[index] = +(event.target as any).value;
-    this.transform.setLocalScale(value[0], value[1], value[2]);
+  private vectorOf(row: TransformRow): ArrayLike<number> {
+    switch (row) {
+      case TransformRow.Position:
+        return this.transform.localPosition;
+      case TransformRow.Rotation:
+        return this.transform.localRotation;
+      case TransformRow.Scale:
+        return this.transform.localScale;
+    }
   }
 
   onReset() {

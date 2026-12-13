@@ -1,31 +1,29 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| AssetCodeModels | [code-editor/asset-code.models.ts](/code-editor/asset-code.models.ts) |
+# Asset Code Models (`code-editor/asset-code.models.ts`)
 
-This component defines the TypeScript interfaces used to structure data payloads for file operations and code compilation within the asset editor system. It establishes clear contracts for requests sent to the system, such as creating a new file or updating existing file content, ensuring type safety across the application boundary.
+This file defines the TypeScript interfaces used to structure data payloads for file creation, content updates, workspace representation, and compilation results within the code editor context.
 
-These models serve as the foundational data structures for the code editor service layer. They are consumed by controllers or services that handle file system interactions and compilation tasks, providing the necessary input and output structures for components like the [WorkspaceNode](/code-editor/asset-code.models.md) representation or the results returned by a compilation process.
+## Look here to
+- define the structure for requesting the creation of a new file
+- specify the data format returned when retrieving file content and language
+- model the structure of errors encountered during code compilation
+- represent the hierarchical structure of the entire workspace
+- define the input payload for updating an existing file's content
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `CreateFileRequest` | Interface | Defines the payload required to create a new code file, including its path and template. |
-| `UpdateFileContentRequest` | Interface | Defines the payload required to modify the content of an existing code file, specifying the path and new content. |
-| `WorkspaceNode` | Interface | Represents a node within the file system structure, containing metadata like name, relative path, and whether it is a directory. |
-| `FileContentResult` | Interface | Contains the result of retrieving file content, including the path, content string, and associated language. |
-| `CompileError` | Interface | A structure detailing a single compilation error, holding the error message text. |
-| `CompileResult` | Interface | Represents the outcome of a compilation attempt, indicating success status, a general message, and an array of specific errors. |
+## Not here
+- The logic for performing file creation or content updates (handled by service layers).
+- The actual implementation of code compilation (handled by external tools or services).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** Structural definition of data contracts using TypeScript interfaces. No runtime logic is present.
-- **Side Effects:** None
-- **Error Handling:** None
+## How it works
+Definitions only: no runtime flow. This file defines data structures used across the system for communication and state representation.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** None
+## Contracts & pitfalls
+- `CreateFileRequest` requires both `path` and `template` to be present for file creation.
+- `UpdateFileContentRequest` requires both `path` and `content` to be present for content modification.
+- `WorkspaceNode` structure relies on `relativePath` being accurate for navigation.
+- `CompileResult` must correctly distinguish between `success: true` (with `message`) and `success: false` (with `errors`).
+
+## Configuration
+No configuration.

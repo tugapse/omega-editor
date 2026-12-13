@@ -1,26 +1,35 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| NotFoundComponent | [app/components/not-found/not-found.component.ts](/app/components/not-found/not-found.component.ts) |
+# NotFoundComponent (app/components/not-found/not-found.component.ts)
 
-This component is responsible for displaying a custom "Not Found" page within the application when a requested route does not map to any defined endpoint. Its primary function is to provide a graceful fallback UI experience to the user instead of showing a browser error.
+This component displays a custom "Not Found" page for the application when a requested route does not match any defined path.
 
-It serves as a presentation layer component, fitting into the application's routing structure. It utilizes the [BackgroundVisualizationComponent](/app/components/not-found/background-visualization.component.md) to provide visual context on the error page and uses Angular's `RouterLink` for navigation elements.
+## Look here to
+- Change the template or styling of the 404 page.
+- Modify the internationalization keys used on the not-found page.
+- Update the components loaded on the not-found page, such as the background visualization.
+- Adjust the change detection strategy for this component.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `NotFoundComponent` | Class | A standalone Angular component that renders the 404 page structure. |
+## Not here
+- Routing logic for determining if a path is missing: handled by the router configuration.
+- The definition of the internationalization scope: found in [i18n/i18n.md](/i18n/i18n.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component is a structural container that imports necessary Angular directives (`RouterLink`) and child components (`BackgroundVisualizationComponent`) to render the error state defined in its template.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+### Rendering the Not Found Page
+1. The `NotFoundComponent` is instantiated, utilizing the `scoped('app.not_found')` translation object (`tr`).
+2. The component renders its structure defined in `not-found.component.html`, which includes a `RouterLink` for navigation and the `BackgroundVisualizationComponent`.
+3. Change detection runs eagerly due to `ChangeDetectionStrategy.Eager`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the 404 Visuals
+1. Modify the content within `not-found.component.html`.
+2. Adjust styling rules in `not-found.component.scss`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/router`
-- **Internal:** [BackgroundVisualizationComponent](/app/components/not-found/background-visualization.component.md)
+### Changing the Translation Keys
+1. Update the string keys referenced by `tr` in `not-found.component.ts` to match new keys in the i18n system.
+2. Ensure the corresponding translations are present in the i18n source files.
+
+## Contracts & pitfalls
+- The component relies on the existence of `BackgroundVisualizationComponent` being available in the imports array.
+- The component uses `ChangeDetectionStrategy.Eager`, meaning changes will be detected immediately, which may impact performance if the component grows complex.
+
+## Configuration
+No configuration.

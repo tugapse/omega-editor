@@ -32,6 +32,8 @@ export class EntityPicker extends RendererBehaviour {
   /** An icon drawn over the view (lights, cameras) at canvas pixels (x, y): it wins over meshes. */
   iconAt?: (x: number, y: number) => SceneEntity | null;
   dontNeedControlToSelect = true;
+  /** Entities the pick passes through (locked in the editor). */
+  skip?: (entity: SceneEntity) => boolean;
 
   private reader?: AsyncPixelReader;
   /** What is selected now (from anywhere: the viewport, the scene tree...). */
@@ -163,6 +165,8 @@ export class EntityPicker extends RendererBehaviour {
 
     for (const ob of obs) {
       count += 1;
+      // Hidden and locked entities are not picked: the click goes to what is behind.
+      if (!ob.show || this.skip?.(ob)) continue;
       const renderer = ob.getBehaviour(RendererBehaviour);
 
       if (

@@ -1,28 +1,50 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| PlaneHelper | [editor/behaviours/scene-editor/plane.helper.ts](/editor/behaviours/scene-editor/plane.helper.ts) |
+# PlaneHelper (`src/editor/behaviours/scene-editor/plane.helper.ts`)
 
-This component is responsible for generating and managing the geometric data required to render a planar surface within the scene editor. It pre-calculates the vertex positions, triangle indices (for solid rendering), and line indices (for structural visualization) based on a fixed grid structure. Its primary responsibility is to encapsulate the WebGL buffer setup and the drawing logic for a structured plane.
+This class manages the creation and rendering of a structured plane mesh, providing methods to draw both the solid surface and its internal grid lines using WebGL2.
 
-This class acts as a low-level rendering utility within the scene editor subsystem. It relies on the `WebGL2RenderingContext` to initialize its buffers and interacts with external rendering contexts provided by the `omega-game-engine` for drawing. It supports rendering both the filled surface and its underlying structural grid separately.
+## Look here to
+- How to modify the grid resolution of the plane (currently 3x3).
+- Where to find the WebGL buffers for the plane's vertices and indices.
+- How to draw only the solid face of the plane using `drawSolid`.
+- How to draw only the structural lines of the plane using `drawLines`.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `PlaneHelper` | Class | Manages the geometry and rendering buffers for a structured plane. Requires a `WebGL2RenderingContext` upon instantiation. |
-| `drawSolid(shader: Shader)` | Method | Renders the fully filled surface of the plane using the stored triangle indices. |
-| `drawLines(shader: Shader)` | Method | Renders the internal structural grid lines of the plane using the stored line indices. |
+## Not here
+- Shader definitions or uniform enumeration: These are imported from `omega-game-engine` (`Shader`, `ShaderUniformsEnum`).
+- The main scene rendering loop: This class only provides drawing functions that must be called by a higher-level renderer.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `init()` method constructs a 3x3 grid of vertices. It then iterates through this grid to populate two sets of indices: one for solid quads (rendered as triangles) and one for structural lines. These vertex and index arrays are then uploaded to dedicated `WebGLBuffer` objects (`positionBuffer`, `indexBuffer`, `lineIndexBuffer`). The `drawSolid` and `drawLines` methods bind these buffers and execute the appropriate WebGL drawing calls (`gl.drawElements`).
-- **Side Effects:** Interacts heavily with the WebGL context (`this.gl`) by creating, binding, and buffering GPU resources (buffers).
-- **Error Handling:** Checks if `shader._shaderProgram` is available before attempting to draw, returning early if it is null or undefined. It also checks if the attribute location (`posLoc`) is valid (`!== -1`) before proceeding with attribute setup.
+## How it works
+### Initialization Flow
+1. The `PlaneHelper` constructor receives a `WebGL2RenderingContext` (`gl`).
+2. The `init()` method runs, calculating vertices (`verts`), solid quad indices (`indices`), and line indices (`lineIndices`) based on a fixed 3x3 grid structure.
+3. `this.positionBuffer` is created and populated with `verts` data using `gl.STATIC_DRAW`.
+4. `this.indexBuffer` is created and populated with `indices` data for solid triangles.
+5. `this.lineIndexBuffer` is created and populated with `lineIndices` data for structural lines.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Drawing Solid Surface Flow
+1. `drawSolid(shader)` is called, requiring a valid `Shader` object.
+2. It retrieves the attribute location for `ShaderUniformsEnum.A_POSITION` from the shader program.
+3. The `positionBuffer` is bound, and vertex attributes are configured for 3 floats.
+4. The `indexBuffer` is bound, and `gl.drawElements(gl.TRIANGLES, 54, ...)` is executed.
+5. Vertex attributes are disabled.
 
-**Module Dependencies:**
-- **Standard/External:** `omega-game-engine`
-- **Internal:** None
+### Drawing Internal Lines Flow
+1. `drawLines(shader)` is called, requiring a valid `Shader` object.
+2. It retrieves the attribute location for `ShaderUniformsEnum.A_POSITION` from the shader program.
+3. The `positionBuffer` is bound, and vertex attributes are configured for 3 floats.
+4. The `lineIndexBuffer` is bound, and `gl.drawElements(gl.LINES, 72, ...)` is executed.
+5. Vertex attributes are disabled.
+
+## Changing it
+### Changing Plane Grid Resolution
+1. Modify the `divisions` variable inside the `init()` method constructor logic.
+2. Recalculate the expected number of elements (54 for solid, 72 for lines) if the change affects the hardcoded draw calls in `drawSolid` and `drawLines`.
+3. Ensure the `verts`, `indices`, and `lineIndices` arrays are correctly populated for the new division count.
+
+## Contracts & pitfalls
+- The constructor requires a valid `WebGL2RenderingContext` (`gl`).
+- `drawSolid` and `drawLines` rely on the provided `shader` object having a valid `_shaderProgram` property.
+- The drawing functions assume the vertex attribute location for `ShaderUniformsEnum.A_POSITION` exists; failure to find it results in an early exit.
+- The buffer data is set to `STATIC_DRAW`, implying the geometry is fixed and will not change during runtime.
+
+## Configuration
+No configuration.

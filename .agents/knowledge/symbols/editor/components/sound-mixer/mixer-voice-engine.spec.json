@@ -1,0 +1,75 @@
+{
+  "source_path": "/editor/components/sound-mixer/mixer-voice-engine.spec.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/sound-mixer/mixer-voice-engine.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('mixer-voice-engine', () => { ... })",
+      "description": "Groups related unit tests for the mixer-voice-engine module. It serves as a container for test suites.",
+      "params": {
+        "mixer-voice-engine": "The name of the test suite"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/mixer-voice-engine.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('computes non-overlapping attack/sustain/release bounds for normal notes', () => { ... })",
+      "description": "Defines a single unit test case. This specific test verifies that the timing bounds (attackEnd, sustainEnd, noteEnd, stopTime) calculated by computeEnvelopeTiming are non-overlapping for standard notes.",
+      "params": {
+        "computes non-overlapping attack/sustain/release bounds for normal notes": "The description of the test case"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "computeEnvelopeTiming"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/mixer-voice-engine.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('prevents envelope inversion for ultra-short arpeggio notes', () => { ... })",
+      "description": "Defines a unit test case to ensure that envelope inversion is correctly prevented when processing very short notes, specifically those with a low sustain time.",
+      "params": {
+        "prevents envelope inversion for ultra-short arpeggio notes": "The description of the test case"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "computeEnvelopeTiming"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/sound-mixer/mixer-voice-engine.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('uses faster attack for percussion noise hits', () => { ... })",
+      "description": "Defines a unit test case that asserts that percussion noise hits receive a faster attack timing compared to standard notes when using the timing calculation function.",
+      "params": {
+        "uses faster attack for percussion noise hits": "The description of the test case"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "computeEnvelopeTiming"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

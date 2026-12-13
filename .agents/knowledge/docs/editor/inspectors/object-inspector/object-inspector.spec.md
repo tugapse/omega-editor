@@ -1,24 +1,29 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| ObjectInspector | [editor/inspectors/object-inspector/object-inspector.spec.ts](/editor/inspectors/object-inspector/object-inspector.spec.ts) |
+# ObjectInspector (`editor/inspectors/object-inspector/object-inspector.spec.ts`)
 
-This component file serves as the unit test suite for the `ObjectInspector` class. Its primary responsibility is to verify that the `ObjectInspector` component initializes correctly and functions as expected within an Angular testing environment. It sets up the necessary testing module configuration to isolate and test the component's behavior.
+This file contains unit tests for the `ObjectInspector` component to verify its basic instantiation and functionality within an Angular testing environment.
 
-This file acts as a testing harness, not a production component. It integrates the `ObjectInspector` component alongside external test utilities provided by [testing/test-providers.md](/testing/test-providers.md) to ensure its structural integrity before deployment.
+## Look here to
+- verify the basic instantiation of the `ObjectInspector` component
+- test the setup process using `TestBed` and `testProviders`
+- confirm that the component instance is truthy after component creation
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- implementation details of `ObjectInspector`: see [editor/inspectors/object-inspector/object-inspector.md](/editor/inspectors/object-inspector/object-inspector.md)
+- definitions of test providers: see [testing/test-providers.md](/testing/test-providers.md)
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The test suite uses `TestBed.configureTestingModule` to set up the testing environment, imports the `ObjectInspector`, and provides necessary test providers. It then creates and instantiates the component fixture to run assertions.
-- **Side Effects:** None. The code executes within a controlled, isolated testing framework.
-- **Error Handling:** Standard Angular testing framework error handling is utilized; no custom error handling is implemented within this file.
+## How it works
+### Component Initialization Test
+1. `TestBed.configureTestingModule` is called, importing `ObjectInspector` and providing services from `testProviders`.
+2. `compileComponents()` is executed to prepare the testing module.
+3. `TestBed.createComponent(ObjectInspector)` creates the component instance.
+4. `fixture.detectChanges()` triggers change detection.
+5. The `it('should create', ...)` block asserts that `component` is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [testing/test-providers.md](/testing/test-providers.md)
+## Contracts & pitfalls
+- The test relies on `testProviders` correctly supplying necessary dependencies for `ObjectInspector` to initialize without errors.
+
+## Configuration
+No configuration.

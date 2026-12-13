@@ -6,37 +6,23 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "LoginComponent is the primary presentation and control layer for user authentication within the application. It manages the login form state using ReactiveFormsModule, capturing username and password credentials. Its core responsibility is executing the login sequence by calling AuthService, providing user feedback via LoadingService, and managing navigation upon success or displaying errors upon failure."
+    "semantic_summary": "This component serves as the primary controller for the user login interface, managing the submission and validation of credentials via a reactive form. It orchestrates the authentication process by calling AuthService and manages UI state, including loading indicators and error display, using LoadingService. Upon successful authentication, it navigates the user to the home route, while failures are captured and displayed to the user."
   },
-  "graph_nodes": [
-    {
-      "id": "/app/components/login/login.ts#LoginComponent",
-      "label": "Class",
-      "name": "LoginComponent",
-      "signature": "export class LoginComponent"
-    },
-    {
-      "id": "/app/components/login/login.ts#login",
-      "label": "Method",
-      "name": "login",
-      "signature": "public login(): void"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/app/components/login/login.ts",
-      "target": "/app/components/login/auth.service.md",
+      "target": "/app/services/loading.service.ts",
       "relation": "depends_on"
     },
     {
       "source": "/app/components/login/login.ts",
-      "target": "/app/services/loading.service.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/app/components/login/login.ts",
-      "target": "/app/components/login/background-visualization/background-visualization.component.md",
+      "target": "/app/components/login/login.json",
       "relation": "imports"
+    },
+    {
+      "source": "/app/components/login/login.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

@@ -1,24 +1,37 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| editor-view.spec.ts | /editor/scene/editor-view.spec.ts |
+# editor-view.spec.ts (`editor/scene/editor-view.spec.ts`)
 
-This component serves as a unit test suite for the `editor-view` module. Its primary responsibility is to validate the core functionalities of view creation, identification, and temporal selection logic implemented in the underlying view structures. It ensures that views are correctly instantiated with expected properties and that the logic for determining the "newer" view operates as designed.
+This file contains unit tests verifying the behavior of view creation, identification, and selection logic for editor views.
 
-This file fits into the testing layer of the application architecture. It relies on the exported functions from [editor/scene/editor-view.ts](/editor/scene/editor-view.ts) to exercise the system under test, verifying the correctness of the view object contract before integration.
+## Look here to
+- verify the output of `makeView` regarding the `forward` vector.
+- test the `isEditorView` function against various input structures.
+- confirm that `newerView` correctly selects the more recent view instance.
+- check edge cases for `newerView` when inputs are null or undefined.
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- The implementation details of `makeView` or `isEditorView` (these are tested, not defined here).
+- The definition of the view structure itself (see `editor/scene/editor-view.ts` for implementation).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The file uses the `describe` and `it` structures from a testing framework (implied) to define test cases. It calls `makeView` to create test instances, then asserts properties like `forward` vector, view type using `isEditorView`, and temporal precedence using `newerView`.
-- **Side Effects:** None. This is a pure unit test file.
-- **Error Handling:** None.
+## How it works
+### Making and checking views
+1. Call `makeView` with position, forward vector, and timestamp to create a view object `v`.
+2. Assert that `v.forward` matches the expected calculated vector `[0, 0, -1]`.
+3. Assert that `isEditorView(v)` returns true.
+4. Assert that non-conforming objects (e.g., `{ position: [0, 0], forward: [0, 0, 1], at: 'x' }`) return false for `isEditorView`.
+5. Assert that `null` returns false for `isEditorView`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Picking the newer view
+1. Call `newerView` with two valid views (`old` and `fresh`) and assert the newer view is returned.
+2. Call `newerView` with swapped views and assert the newer view is still returned.
+3. Call `newerView` with one undefined input and assert the defined view is returned.
+4. Call `newerView` with one invalid object and `null` and assert `null` is returned.
 
-**Module Dependencies:**
-- **Standard/External:** None (Relies on testing framework imports like `describe`, `it`, `expect`).
-- **Internal:** [editor/scene/editor-view.ts](/editor/scene/editor-view.ts)
+## Changing it
+No extension points: change the code directly.
+
+## Contracts & pitfalls
+- The test suite assumes that `makeView` correctly calculates the `forward` vector based on its internal logic.
+- The test relies on `isEditorView` strictly checking for the expected structure, as demonstrated by the negative test cases.
+
+## Configuration
+No configuration.

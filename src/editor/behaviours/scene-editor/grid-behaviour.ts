@@ -15,6 +15,8 @@ import {
 export class EditorGridBehaviour extends RendererBehaviour {
   public gridColor: Color = new Color(0.31, 0.31, 0.48);
   public gridLineWidt = 1.0;
+  /** The ground (XZ) in 3D; the XY plane the 2D view faces. */
+  public plane: 'xz' | 'xy' = 'xz';
 
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
@@ -56,8 +58,8 @@ export class EditorGridBehaviour extends RendererBehaviour {
     let toV = new Vector3();
 
     for (let x = -count; x <= count; x++) {
-      fromV.set(x, 0, -count);
-      toV.set(x, 0, count);
+      this.setPoint(fromV, x, -count);
+      this.setPoint(toV, x, count);
       this.drawLine(fromV, toV);
     }
   }
@@ -66,9 +68,15 @@ export class EditorGridBehaviour extends RendererBehaviour {
     let fromH = new Vector3();
     let toH = new Vector3();
     for (let z = -count; z <= count; z++) {
-      fromH.set(-count, 0, z);
-      toH.set(count, 0, z);
+      this.setPoint(fromH, -count, z);
+      this.setPoint(toH, count, z);
       this.drawLine(fromH, toH);
     }
+  }
+
+  /** A grid point from its two in-plane coordinates. */
+  private setPoint(out: Vector3, u: number, v: number) {
+    if (this.plane === 'xy') out.set(u, v, 0);
+    else out.set(u, 0, v);
   }
 }

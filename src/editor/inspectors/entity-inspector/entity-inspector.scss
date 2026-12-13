@@ -105,6 +105,11 @@
   }
 }
 
+// The generic `:host section` rule is a flex row; the prefab lines stack instead.
+:host section.prefab-box {
+  display: block;
+}
+
 .prefab-box {
   margin: 2px 0 6px;
   border-left: 2px solid var(--editor-panel-H-color);
@@ -113,5 +118,24 @@
     flex: 1;
     max-width: none;
     opacity: 0.8;
+  }
+
+  // Status text on its own line, its buttons on a second line below it,
+  // so the row never runs out of the panel.
+  .prefab-line:has(.prefab-actions) {
+    flex-wrap: wrap;
+    row-gap: 4px;
+
+    .muted {
+      flex-basis: 100%;
+    }
+  }
+
+  .prefab-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    flex: 1 0 100%;
   }
 }

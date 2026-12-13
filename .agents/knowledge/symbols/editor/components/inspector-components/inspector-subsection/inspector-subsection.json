@@ -1,0 +1,111 @@
+{
+  "source_path": "/editor/components/inspector-components/inspector-subsection/inspector-subsection.ts",
+  "symbols": [
+    {
+      "id": "src/editor/components/inspector-components/inspector-subsection/inspector-subsection.ts#InspectorSubsection",
+      "label": "Class",
+      "name": "InspectorSubsection",
+      "parent": "",
+      "signature": "export class InspectorSubsection {",
+      "description": "Component that provides a lightweight, collapsible sub-section structure used within inspector panels. It manages its own folded state change via an output event when its toggle method is called.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-subsection/inspector-subsection.ts#InspectorSubsection.title",
+      "label": "Property",
+      "name": "InspectorSubsection.title",
+      "parent": "InspectorSubsection",
+      "signature": "@Input() title = '';",
+      "description": "Input property that sets the title displayed for the subsection.",
+      "params": {
+        "title": "The title string for the subsection, defaults to an empty string."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-subsection/inspector-subsection.ts#InspectorSubsection.folded",
+      "label": "Property",
+      "name": "InspectorSubsection.folded",
+      "parent": "InspectorSubsection",
+      "signature": "@Input() folded = false;",
+      "description": "Input property that dictates the initial folded state of the subsection. If true, the subsection starts collapsed.",
+      "params": {
+        "folded": "The initial folded state, defaults to false."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-subsection/inspector-subsection.ts#InspectorSubsection.dirty",
+      "label": "Property",
+      "name": "InspectorSubsection.dirty",
+      "parent": "InspectorSubsection",
+      "signature": "@Input() dirty = false;",
+      "description": "Input property indicating whether the subsection content has been modified or is 'dirty'.",
+      "params": {
+        "dirty": "Indicates if the subsection is dirty, defaults to false."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-subsection/inspector-subsection.ts#InspectorSubsection.dirtyTitle",
+      "label": "Property",
+      "name": "InspectorSubsection.dirtyTitle",
+      "parent": "InspectorSubsection",
+      "signature": "@Input() dirtyTitle = '';",
+      "description": "Input property providing a specific title when the subsection is in a dirty state.",
+      "params": {
+        "dirtyTitle": "The title string to use when the subsection is dirty, defaults to an empty string."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-subsection/inspector-subsection.ts#InspectorSubsection.foldedChange",
+      "label": "Property",
+      "name": "InspectorSubsection.foldedChange",
+      "parent": "InspectorSubsection",
+      "signature": "@Output() foldedChange = new EventEmitter<boolean>();",
+      "description": "Output event emitter that signals a change in the subsection's folded state to its parent component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/components/inspector-components/inspector-subsection/inspector-subsection.ts#InspectorSubsection.toggle",
+      "label": "Method",
+      "name": "InspectorSubsection.toggle",
+      "parent": "InspectorSubsection",
+      "signature": "toggle(): void",
+      "description": "Emits the inverse of the current folded state through the foldedChange output event, effectively toggling the state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits an event via foldedChange",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

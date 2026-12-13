@@ -3,37 +3,11 @@
     "name": "RegisterComponent",
     "source_path": "/app/components/register/register.ts",
     "doc_path": "/app/components/register/register.json",
-    "type": "class"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the frontend logic for user registration, serving as a presentation layer controller. It manages the state of the registration form, including username, email, and password inputs, enforcing strict validation rules defined by constants. It interacts with AuthService to submit credentials and handles network responses, displaying user-friendly errors or navigating upon successful sign-up."
+    "semantic_summary": "This component manages the user registration workflow, handling form input validation using Angular Reactive Forms and enforcing specific username/password constraints. It orchestrates the submission process by calling the AuthService, managing loading and success states, and providing robust error extraction from HTTP responses. Upon successful registration, it triggers a timed navigation to the login page."
   },
-  "graph_nodes": [
-    {
-      "id": "/app/components/register/register.ts#RegisterComponent",
-      "label": "Class",
-      "name": "RegisterComponent",
-      "signature": ""
-    },
-    {
-      "id": "/app/components/register/register.ts#showError",
-      "label": "Method",
-      "name": "showError",
-      "signature": "showError(field: string): boolean"
-    },
-    {
-      "id": "/app/components/register/register.ts#register",
-      "label": "Method",
-      "name": "register",
-      "signature": "register()"
-    },
-    {
-      "id": "/app/components/register/register.ts#extractErrors",
-      "label": "Method",
-      "name": "extractErrors",
-      "signature": "extractErrors(err: HttpErrorResponse): string[]"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/app/components/register/register.ts",
@@ -42,8 +16,8 @@
     },
     {
       "source": "/app/components/register/register.ts",
-      "target": "/app/components/register/register.json",
-      "relation": "depends_on"
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
     }
   ],
   "metadata": {

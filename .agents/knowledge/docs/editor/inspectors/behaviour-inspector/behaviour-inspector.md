@@ -1,30 +1,53 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| BehaviourInspector | [src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts](/src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts) |
+# BehaviourInspector (`src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts`)
 
-This component is responsible for providing a detailed, interactive inspector panel specifically for managing and viewing the properties of an `EntityBehaviour`. It aggregates various specialized inspector components—such as boolean, text input, and enum selectors—to allow developers to modify the behaviour's configuration directly within the editor interface.
+This component is responsible for displaying and allowing modification of specific properties related to an `EntityBehaviour` instance within the editor interface.
 
-It functions as a specialized view controller within the application's editor architecture. By extending `ObjectInspector`, it inherits core inspection capabilities but overrides logic to specifically handle the properties associated with `EntityBehaviour` types, leveraging components like [BooleanInspector](/editor/components/inspector-components/boolean-inspector/boolean-inspector.md) and [EnumInspector](/../enum-inspector/enum-inspector.md) to render the correct UI elements for different data types.
+## Look here to
+- How to display properties derived from `RenderLayer`, `CullFace`, `DephFunction`, `FaceWinding`, or `NumberRange`?
+- Where to find the list of boolean properties that can be toggled on an `EntityBehaviour`?
+- How to trigger the removal of the `EntityBehaviour` instance from its parent?
+- How to update the `EntityBehaviour` properties when a user interacts with the inspector fields?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `BehaviourInspector` | Class | Extends `ObjectInspector` to manage and display properties of an `EntityBehaviour`. |
-| `behaviour` | Getter/Setter | Gets or sets the currently selected `EntityBehaviour` instance. Setting this triggers property loading. |
-| `onEnumChanged` | Method | Handles changes made to an enum property within the inspector. |
-| `onDefaultChanged` | Method | Handles changes made to a standard property (string, number, boolean, etc.) within the inspector. |
-| `onRemoveBehaviourRequested` | Method | Initiates the confirmation dialog to remove the associated behaviour from its parent entity. |
+## Not here
+- The definition of `EntityBehaviour` or its properties: defined in `omega-game-engine`.
+- The generic logic for property inspection: handled by `ObjectInspector` ([../object-inspector/object-inspector.md]).
+- The UI components used for input: `BooleanInspector` ([../components/inspector-components/boolean-inspector/boolean-inspector.md]) and `TextInputInspector` ([../components/inspector-components/text-input-inspector/text-input-inspector.md]).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes by defining mappings for various rendering enums (`RenderLayer`, `CullFace`, etc.). It then overrides `loadProperties` to selectively render properties: those defined in `drawingEnums` are rendered as enums, while properties listed in `renderBooleans` are rendered as boolean toggles. It maintains internal arrays, `_renderProperties` and `_renderEnable`, to hold the structured property data for rendering.
-- **Side Effects:** Interacts with the network/external state via `ConfirmationService` when `onRemoveBehaviourRequested` is called, which triggers a confirmation dialog. It also mutates the `EntityBehaviour` instance when `onDefaultChanged` is called.
-- **Error Handling:** The `onDefaultChanged` method explicitly checks if the incoming `value` is an `Event` instance and returns early if so, preventing potential errors during property assignment.
+## How it works
+### Loading Behaviour Properties
+1. The component receives an `EntityBehaviour` via the `behaviour` `@Input()`.
+2. The `behaviour` setter calls `loadProperties()`.
+3. `loadProperties()` first calls `super.loadProperties()`.
+4. It iterates over keys in `this.drawingEnums` (derived from `RenderLayer`, `CullFace`, etc.).
+5. For each enum key, it checks if the property exists on `this._selectedObject?.property`.
+6. If present, it constructs an `ITargetProperty` of type 'enum' and pushes it to `this._renderProperties`.
+7. It then iterates over `this.renderBooleans`.
+8. For each boolean name, it checks if the property exists on `this._selectedObject?.property`.
+9. If present, it constructs an `ITargetProperty` of type 'boolean' and pushes it to `this._renderEnable`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-- None
+### Handling Property Updates
+1. When an enum selection changes, `onEnumChanged` updates the property directly on `this._selectedObject!.property`.
+2. When a default value changes, `onDefaultChanged` updates the property on `this.behaviour[item.key]`.
+3. When removal is requested, `onRemoveBehaviourRequested` uses `confirmationService` to prompt the user; if confirmed, it calls `this.behaviour.parent.removeBehaviour(this.behaviour)`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `omega-game-engine`
-- **Internal:** [editor/components/inpector-toggle-panel/inpector-toggle-panel.ts](/editor/components/inpector-toggle-panel/inpector-toggle-panel.md), [editor/components/inspector-components/boolean-inspector/boolean-inspector.ts](/editor/components/inspector-components/boolean-inspector/boolean-inspector.md), [editor/components/inspector-components/text-input-inspector/text-input-inspector.ts](/editor/components/inspector-components/text-input-inspector/text-input-inspector.md), [app/components/dropdown/dropdown.ts](/app/components/dropdown/dropdown.md), [app/components/icon/icon.ts](/app/components/icon/icon.md), [app/services/confirmation.service.ts](/app/services/confirmation.service.md), [editor/inspectors/behaviour-inspector/default-inspector/default-inspector.ts](/editor/inspectors/behaviour-inspector/default-inspector/default-inspector.md), [editor/inspectors/behaviour-inspector/enum-inspector/enum-inspector.ts](/editor/inspectors/behaviour-inspector/enum-inspector/enum-inspector.md), [editor/inspectors/behaviour-inspector/object-inspector/object-inspector.ts](/editor/inspectors/behaviour-inspector/object-inspector/object-inspector.md), [editor/inspectors/behaviour-inspector/shader-inspector/shader-inspector.ts](/editor/inspectors/behaviour-inspector/shader-inspector/shader-inspector.md)
+## Changing it
+### Adding a new enum property type
+1. Add the new enum type to `omega-game-engine` if it's not already defined.
+2. Update `this.drawingEnums` in `BehaviourInspector` to map the new enum keys (e.g., `newEnumName`) to its corresponding values from the engine types.
+3. Ensure the new enum type is correctly castable in the mapping logic.
+
+### Adding a new boolean property to inspect
+1. Add the property name to the `this.renderBooleans` array.
+2. Ensure the property exists on the `EntityBehaviour` object in `omega-game-engine`.
+
+### Changing the removal confirmation message
+1. Update the translation key used in `onRemoveBehaviourRequested` within `tr('question.confirm_remove_behaviour', ...)`.
+
+## Contracts & pitfalls
+- The component relies on `this._selectedObject` being populated correctly upon receiving the `behaviour` input.
+- `onDefaultChanged` explicitly checks for `instanceof Event` and returns early; inputs that are events will not modify the behaviour.
+- `denyProperties` explicitly excludes several properties (`active`, `parent`, `mesh`, etc.) from inspection, which must remain consistent with the engine's structure.
+- The logic for populating `this.drawingEnums` relies on filtering keys where `Number.isNaN(+k)` is true for the respective engine enums.
+
+## Configuration
+No configuration.

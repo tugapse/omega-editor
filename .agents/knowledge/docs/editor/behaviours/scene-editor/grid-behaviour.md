@@ -1,26 +1,49 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| EditorGridBehaviour | [editor/behaviours/scene-editor/grid-behaviour.ts](/editor/behaviours/scene-editor/grid-behaviour.ts) |
+# EditorGridBehaviour (`src/editor/behaviours/scene-editor/grid-behaviour.ts`)
 
-This component is responsible for rendering a visual grid overlay within the scene editor environment. Its primary function is to draw a set of intersecting horizontal and vertical lines across the rendering space, providing a spatial reference framework for users interacting with the editor.
+This class implements a visual grid overlay within the scene editor, rendering lines based on configurable parameters.
 
-It functions as a specialized `RendererBehaviour`, meaning it hooks into the rendering pipeline to execute its drawing logic. It fits into the application's visual utility layer, providing a persistent, non-interactive graphical aid that overlays the main scene content, specifically rendering in the `POST_SCENE` layer.
+## Look here to
+- How to change the color of the grid lines being rendered.
+- Where to adjust the spacing or density of the grid lines (the count parameter).
+- How to switch the plane orientation for the grid projection ('xz' vs 'xy').
+- How to control the visibility of the grid overlay during rendering.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `EditorGridBehaviour` | Class | Manages the creation and rendering of the editor grid. Initializes shaders and meshes upon construction. |
+## Not here
+- The underlying geometry data structure for the grid: managed by `MeshData`.
+- The rendering context initialization: handled by the `RendererBehaviour` base class.
+- The specific implementation of line drawing primitives: handled by `drawLine`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `EditorGridBehaviour` initializes itself by setting up a `Shader` using a `ColorMaterial`. The `draw()` method is the primary execution point, which calls `drawHorizontalLines` and `drawVerticalLines` to iterate over a defined count (defaulting to 10) and draw lines using the internal `drawLine` method.
-- **Side Effects:** Interacts with the WebGL context (`this._gl`) for drawing operations, initializes and uses shaders, and sets rendering properties (`this.renderLayer`).
-- **Error Handling:** Checks if `this.shader?._shaderProgram` and `this.active` are truthy before drawing; if not, it returns early. It also checks for `this._initialized` to ensure `initialize()` is called only once.
+## How it works
+### Initialization and Setup
+1. The constructor initializes the `RendererBehaviour`, sets the rendering layer to `RenderLayer.POST_SCENE`, sets the depth function to `DephFunction.Less`, and calls `createMesh()` to set up the mesh structure.
+2. The `draw()` method acts as the entry point for rendering; it checks for shader availability and the `active` flag before proceeding.
+3. If not initialized, `initialize()` is called before drawing.
+4. The shader is used, the material color is set using `gridColor`, and `drawHorizontalLines(count)` followed by `drawVerticalLines(count)` are called to render the grid structure.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Drawing Vertical Lines
+1. The `drawVerticalLines(count)` method iterates from `-count` to `count` for the x-coordinate.
+2. For each x, it calculates the start point (`fromV`) at `(x, -count)` and the end point (`toV`) at `(x, count)` using `setPoint`.
+3. `drawLine(fromV, toV)` is called to render the line segment.
 
-**Module Dependencies:**
-- **Standard/External:** `gl-matrix`
-- **Internal:** [omega-game-engine](/omega-game-engine.md)
+### Drawing Horizontal Lines
+1. The `drawHorizontalLines(count)` method iterates from `-count` to `count` for the z-coordinate.
+2. For each z, it calculates the start point (`fromH`) at `(-count, z)` and the end point (`toH`) at `(count, z)` using `setPoint`.
+3. `drawLine(fromH, toH)` is called to render the line segment.
+
+## Changing it
+### Adjusting Grid Density
+1. Modify the `count` parameter passed to `drawHorizontalLines` or `drawVerticalLines` within the `draw()` method to change the number of lines drawn.
+
+### Changing Grid Color
+1. Modify the `gridColor` property in the constructor or instance scope to change the color used by `ColorMaterial`.
+
+### Changing Grid Plane
+1. Update the `plane` property (e.g., from `'xz'` to `'xy'`) to alter how coordinates are mapped when calling `setPoint`.
+
+## Contracts & pitfalls
+- The `draw()` method relies on `this.active` being true to execute rendering logic.
+- The `setPoint` method strictly enforces the coordinate mapping based on the `this.plane` value ('xy' vs 'xz').
+- The rendering relies on the `RendererBehaviour` correctly setting up the underlying WebGL context and shader pipeline.
+
+## Configuration
+No configuration.

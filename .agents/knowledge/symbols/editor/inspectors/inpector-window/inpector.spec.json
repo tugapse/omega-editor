@@ -7,7 +7,7 @@
       "name": "describe",
       "parent": "",
       "signature": "describe('Inpector', () => { ... })",
-      "description": "Defines a test suite for the 'Inpector' component, grouping related tests together.",
+      "description": "Groups related unit tests for the EditorInpector component. It sets up the testing environment before running individual tests.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -25,10 +25,9 @@
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures TestBed, creates ComponentFixture, triggers change detection",
+      "side_effects": "configures the testing module, creates component instance and fixture, triggers change detection",
       "calls": [
         "TestBed.configureTestingModule",
-        "TestBed.compileComponents",
         "TestBed.createComponent",
         "fixture.detectChanges"
       ],
@@ -40,13 +39,13 @@
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines an individual test case to verify that the 'Inpector' component is successfully created and truthy.",
+      "description": "Defines a single unit test case. This specific test asserts that the created component instance is truthy, confirming successful instantiation.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "expect(component).toBeTruthy()"
+        "expect"
       ],
       "docstring_drift": ""
     }

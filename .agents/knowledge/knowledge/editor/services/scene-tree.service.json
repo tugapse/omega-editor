@@ -6,22 +6,8 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "SceneTreeService acts as the central management service for the application's scene hierarchy. Its core responsibility is to manage and broadcast events related to entity selection within the game scene. It functions as a communication hub, exposing an EventEmitter to allow decoupled modules to subscribe to entity selection changes managed by the system."
+    "semantic_summary": "This service is responsible for managing the overall scene tree structure within the application. Its primary function is to expose an EventEmitter, `onEntitySelected`, which acts as the central notification mechanism. It allows other parts of the application to subscribe to events whenever a specific entity within the scene is selected by the user or system."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/services/scene-tree.service.ts#SceneTreeService",
-      "label": "Class",
-      "name": "SceneTreeService",
-      "signature": "class SceneTreeService"
-    },
-    {
-      "id": "/editor/services/scene-tree.service.ts#onEntitySelected",
-      "label": "Variable",
-      "name": "onEntitySelected",
-      "signature": "public onEntitySelected = new EventEmitter<SceneEntity>()"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/services/scene-tree.service.ts",

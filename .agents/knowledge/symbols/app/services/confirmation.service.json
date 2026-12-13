@@ -7,7 +7,7 @@
       "name": "ConfirmationRequest",
       "parent": "",
       "signature": "export interface ConfirmationRequest { title: string; message: string; confirmText?: string; cancelText?: string; }",
-      "description": "Defines the structure required for a confirmation prompt, specifying the title, the main message content, and optional custom texts for the confirmation and cancellation buttons.",
+      "description": "Defines the structure for a confirmation dialog request, containing the title, main message, and optional custom texts for the confirm and cancel buttons.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +20,8 @@
       "label": "Class",
       "name": "ConfirmationService",
       "parent": "",
-      "signature": "@Injectable({ providedIn: 'root' }) export class ConfirmationService { ... }",
-      "description": "Service that manages the lifecycle of user confirmation dialogues. It provides a centralized mechanism for requesting confirmation prompts and receiving the user's boolean response.",
+      "signature": "@Injectable({ providedIn: 'root' }) export class ConfirmationService {",
+      "description": "Service that manages the lifecycle of displaying and responding to user confirmation dialogs across the application. It handles triggering requests and receiving user responses.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "ConfirmationService.confirmationRequest$",
       "parent": "ConfirmationService",
       "signature": "public confirmationRequest$ = this.confirmationRequestSubject.asObservable();",
-      "description": "An observable stream that broadcasts the details of the currently active confirmation request as it is initiated.",
+      "description": "Exposes an Observable stream containing all confirmation requests that have been processed by the service.",
       "params": {},
       "returns": "Observable<ConfirmationRequest>",
       "raises": [],
@@ -49,14 +49,16 @@
       "name": "ConfirmationService.confirm",
       "parent": "ConfirmationService",
       "signature": "public confirm(request: ConfirmationRequest): Observable<boolean>",
-      "description": "Initiates a confirmation prompt using the provided request details. It first ensures any previous active result stream is completed, then broadcasts the request details and returns a new observable stream that will emit the final boolean result when the user responds.",
+      "description": "Triggers a new confirmation dialog request. If a previous request is active, it completes the existing result immediately. It initializes a new result subject and pushes the request details to the confirmation request subject, returning an observable for the eventual result.",
       "params": {
-        "request": "The structure containing the title, message, and optional button texts for the prompt."
+        "request": "The confirmation request object containing title, message, and optional button texts."
       },
-      "returns": "Observable<boolean> emitting the final user decision",
+      "returns": "Observable<boolean>",
       "raises": [],
-      "side_effects": "mutates the internal state by setting a new currentResultSubject",
-      "calls": [],
+      "side_effects": "mutates the internal state by setting this.currentResultSubject to a new Subject",
+      "calls": [
+        "tr"
+      ],
       "docstring_drift": ""
     },
     {
@@ -65,13 +67,13 @@
       "name": "ConfirmationService.respond",
       "parent": "ConfirmationService",
       "signature": "public respond(result: boolean): void",
-      "description": "Informs the service of the user's decision (true for confirmation, false for cancellation). It emits this result to the active result subject and then completes that subject, resetting the service state.",
+      "description": "Signals the result of a user interaction with the confirmation dialog. If an active result subject exists, it pushes the provided boolean result to it, completes the subject, and resets the internal state.",
       "params": {
-        "result": "The boolean outcome of the user's decision."
+        "result": "The boolean result (true for confirm, false for cancel) from the user interaction."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal state by emitting and completing the currentResultSubject",
+      "side_effects": "mutates the internal state by completing and resetting this.currentResultSubject",
       "calls": [],
       "docstring_drift": ""
     }

@@ -6,58 +6,8 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as a presentation layer UI element responsible for rendering a collapsible panel within the editor interface. Its core responsibility is managing the visibility state of the panel, allowing users to toggle its expanded or collapsed state. It accepts various inputs like title and collapse permissions and emits a 'toggle' event upon state change, integrating it into the application's component hierarchy."
+    "semantic_summary": "This component implements a reusable toggle panel interface, managing its visibility state internally while exposing controls via Angular @Input properties. It allows parent components to dictate the panel's title, initial collapsed state, and collapse permissions. The component emits a 'toggle' event upon state inversion, facilitating external reaction to visibility changes."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts#InpectorTogglePanel",
-      "label": "Class",
-      "name": "InpectorTogglePanel",
-      "signature": "export class InpectorTogglePanel"
-    },
-    {
-      "id": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts#title",
-      "label": "Input",
-      "name": "title",
-      "signature": "@Input() title: string = 'NoName'"
-    },
-    {
-      "id": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts#collapsed",
-      "label": "Input",
-      "name": "collapsed",
-      "signature": "@Input() collapsed: boolean = false"
-    },
-    {
-      "id": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts#isAbleToCollapse",
-      "label": "Input",
-      "name": "isAbleToCollapse",
-      "signature": "@Input() isAbleToCollapse: boolean = true"
-    },
-    {
-      "id": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts#isChild",
-      "label": "Input",
-      "name": "isChild",
-      "signature": "@Input() isChild: boolean = false"
-    },
-    {
-      "id": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts#rightAlign",
-      "label": "Input",
-      "name": "rightAlign",
-      "signature": "@Input() rightAlign = false"
-    },
-    {
-      "id": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts#toggle",
-      "label": "Output",
-      "name": "toggle",
-      "signature": "@Output() toggle = new EventEmitter<boolean>()"
-    },
-    {
-      "id": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts#onToggle",
-      "label": "Method",
-      "name": "onToggle",
-      "signature": "onToggle()"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts",

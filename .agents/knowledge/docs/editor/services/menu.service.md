@@ -1,26 +1,26 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| EditorSettingsService | [src/editor/services/menu.service.ts](/src/editor/services/menu.service.ts) |
+# EditorSettingsService (`src/editor/services/menu.service.ts`)
 
-This component serves as a service responsible for managing and providing access to application-wide editor settings. Its primary responsibility is to encapsulate the logic for retrieving, storing, and updating configurations that govern the editor's behavior across the application.
+This service provides the interface for accessing and managing editor settings within the application.
 
-It functions as a core service layer component within the application architecture. By being provided at the root level, it ensures that all other parts of the application can easily inject and utilize the centralized settings management provided by [EditorSettingsService](/editor/services/menu.service.md).
+## Look here to
+- How do I access the core editor settings object?
+- Where is the central point for managing application configuration?
+- What is the entry point for interacting with editor configuration?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| EditorSettingsService | Class | Provides access to application-wide editor configuration settings. |
+## Not here
+No relevant external dependencies are referenced in this file.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The class is decorated as an Angular injectable service, indicating it is designed to be managed by the dependency injection system. No specific internal logic is defined in the provided snippet.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+Definitions only: no runtime flow. This file defines the `EditorSettingsService` class, which is marked as injectable for root provision.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Instantiation
+The `EditorSettingsService` is instantiated via Angular's dependency injection system, provided globally via `@Injectable({ providedIn: 'root' })`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** None
+## Changing it
+No extension points: change the code directly.
+
+## Contracts & pitfalls
+No special contracts.
+
+## Configuration
+No configuration.

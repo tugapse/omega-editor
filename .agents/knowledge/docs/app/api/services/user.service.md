@@ -1,29 +1,43 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| UserService | /app/api/services/user.service.ts |
+# UserService (`src/app/api/services/user.service.ts`)
 
-This component is responsible for abstracting and managing all interactions with the backend API related to the currently authenticated user. Its primary responsibility is to provide a clean, service-oriented interface for fetching, updating, and retrieving specific data points belonging to the user, such as their profile details and personal preferences.
+This service handles all HTTP interactions required to retrieve and modify the authenticated user's profile and preferences via the backend API.
 
-It functions as a dedicated service layer within the application's architecture. It relies on the `HttpClient` to execute HTTP requests against endpoints defined by `API_URL`, effectively acting as the controller/service boundary between the application logic and the external RESTful API.
+## Look here to
+- How do I fetch the current user's profile data?
+- Where is the endpoint for updating only parts of the user profile?
+- How can I retrieve the user's specific preferences settings?
+- Which method should I use to completely overwrite the user preferences?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `getMe()` | Method | Retrieves the authenticated user's profile by making a GET request to `/api/users/me`. Returns an `Observable<UserResponse>`. |
-| `updateMe(payload: UpdateUserRequest)` | Method | Partially updates the user's profile by making a PATCH request to `/api/users/me`. Accepts an `UpdateUserRequest` payload and returns an `Observable<UserResponse>`. |
-| `getPreferences()` | Method | Retrieves the user's current preferences by making a GET request to `/api/users/me/preferences`. Returns an `Observable<UserPreferences>`. |
-| `updatePreferences(payload: UserPreferences)` | Method | Fully replaces the user's preferences by making a PUT request to `/api/users/me/preferences`. Accepts a `UserPreferences` payload and returns an `Observable<UserPreferences>`. |
+## Not here
+- The structure of the `UserResponse` or `UserPreferences` objects ([../models/omega-api.models.md](../models/omega-api.models.md)).
+- The base API URL configuration ([../api-url.token.md](../api-url.token.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The service utilizes dependency injection to obtain an `HttpClient` instance and the base API URL. Each public method constructs the specific endpoint URL (`/users/me` or `/users/me/preferences`) and executes the appropriate HTTP verb (`GET`, `PATCH`, `PUT`) against the backend.
-- **Side Effects:** Interacts with the network via `HttpClient` to make external API calls.
-- **Error Handling:** Relies on RxJS Observables; error handling for HTTP failures must be managed by the subscribing component/caller.
+## How it works
+### Retrieving User Profile
+1. `getMe()` calls `this.http.get<UserResponse>(this.userUrl)` to fetch the user profile from `/api/users/me`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-- `API_URL` — The base URL for the backend API. It is injected via dependency injection.
+### Partially Updating User Profile
+1. `updateMe(payload: UpdateUserRequest)` calls `this.http.patch<UserResponse>(this.userUrl, payload)` to send partial updates to `/api/users/me`.
 
-**Module Dependencies:**
-- **Standard/External:** `rxjs`, `@angular/common/http`
-- **Internal:** [../models/omega-api.models](/app/api/services/user.service.md) (Note: Models are imported but not explicitly linked in the manifest structure provided for this file, referencing the relative path structure).
+### Retrieving User Preferences
+1. `getPreferences()` calls `this.http.get<UserPreferences>(`${this.userUrl}/preferences`)` to fetch preferences from `/api/users/me/preferences`.
+
+### Fully Updating User Preferences
+1. `updatePreferences(payload: UserPreferences)` calls `this.http.put<UserPreferences>(${this.userUrl}/preferences, payload)` to send a full replacement of preferences to `/api/users/me/preferences`.
+
+## Changing it
+### Changing the User Profile Endpoint
+1. Modify `this.userUrl` definition in `UserService` if the base path changes.
+2. Update the logic within `getMe()` or `updateMe()` if the required HTTP method or response type changes.
+
+### Modifying Preference Endpoints
+1. Update the path construction in `getPreferences()` or `updatePreferences()` if the API structure for preferences changes.
+2. Ensure the payload types (`UserPreferences`) match the expected input/output for the respective `http.get` or `http.put` calls.
+
+## Contracts & pitfalls
+- All methods assume an `Authorization` header is present and correctly handled by an `HttpInterceptor`.
+- `updateMe` expects a partial update payload (`UpdateUserRequest`) for a PATCH request.
+- `updatePreferences` expects a complete replacement object (`UserPreferences`) for a PUT request.
+
+## Configuration
+No configuration.

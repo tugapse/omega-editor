@@ -1,0 +1,418 @@
+{
+  "source_path": "/editor/components/scene-tree/scene-tree-menu.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuContext",
+      "label": "Type",
+      "name": "SceneTreeMenuContext",
+      "parent": "",
+      "signature": "export interface SceneTreeMenuContext { entity: SceneEntity; entities: SceneEntity[]; scene: Scene; }",
+      "description": "Defines the context data available when the Scene Tree's context menu is opened. It holds the entity that was right-clicked, the selection of entities, and the current scene.",
+      "params": {
+        "entity": "The entity right-clicked.",
+        "entities": "What the options act on: the selection when the entity is in it, else the entity alone.",
+        "scene": "The current scene."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeRequest",
+      "label": "Type",
+      "name": "SceneTreeRequest",
+      "parent": "",
+      "signature": "export type SceneTreeRequest = | { kind: 'rename'; entity: SceneEntity } | { kind: 'create-child'; parent: SceneEntity; x: number; y: number };",
+      "description": "Represents a request originating from the Scene Tree for actions like renaming an entity or creating a child entity at specific coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService",
+      "label": "Class",
+      "name": "SceneTreeMenuService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class SceneTreeMenuService {",
+      "description": "Manages the context menu and keyboard shortcuts displayed within the Scene Tree component. It coordinates entity operations such as copy, paste, renaming, and prefab interaction by registering actions with a context menu registry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.registry",
+      "label": "Property",
+      "name": "SceneTreeMenuService.registry",
+      "parent": "SceneTreeMenuService",
+      "signature": "readonly registry = new ContextMenuRegistry<SceneTreeMenuContext>();",
+      "description": "Holds the ContextMenuRegistry instance used to register and build the context menu structure based on the provided context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.requests",
+      "label": "Property",
+      "name": "SceneTreeMenuService.requests",
+      "parent": "SceneTreeMenuService",
+      "signature": "readonly requests = new Subject<SceneTreeRequest>();",
+      "description": "A Subject used to emit SceneTreeRequest objects, allowing other parts of the application to react to requests initiated by the Scene Tree menu.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.constructor",
+      "label": "Constructor",
+      "name": "SceneTreeMenuService.constructor",
+      "parent": "SceneTreeMenuService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by registering all built-in context menu actions and shortcuts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTreeMenuService.registerBuiltIns"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.build",
+      "label": "Method",
+      "name": "SceneTreeMenuService.build",
+      "parent": "SceneTreeMenuService",
+      "signature": "build(context: SceneTreeMenuContext): MenuNode[] {",
+      "description": "Retrieves the final array of MenuNode objects that constitute the context menu by passing the current context to the internal registry.",
+      "params": {
+        "context": "The context data for the menu build."
+      },
+      "returns": "an array of MenuNode objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ContextMenuRegistry.build"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.copy",
+      "label": "Method",
+      "name": "SceneTreeMenuService.copy",
+      "parent": "SceneTreeMenuService",
+      "signature": "async copy(entities: SceneEntity[]): Promise<void> {",
+      "description": "Copies the specified entities to the clipboard. If no entities are provided, it shows a status toast indicating nothing was selected to copy.",
+      "params": {
+        "entities": "The array of entities to copy."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the clipboard state",
+      "calls": [
+        "EntityOpsService.take",
+        "EntityClipboardService.set",
+        "ToastService.show",
+        "SceneTreeMenuService.many"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.cut",
+      "label": "Method",
+      "name": "SceneTreeMenuService.cut",
+      "parent": "SceneTreeMenuService",
+      "signature": "async cut(entities: SceneEntity[]): Promise<void> {",
+      "description": "Cuts the specified entities by staging them in the clipboard and then removing them from the scene. If no entities are provided, it shows a status toast.",
+      "params": {
+        "entities": "The array of entities to cut."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the scene state and clipboard state",
+      "calls": [
+        "EntityOpsService.take",
+        "EntityClipboardService.set",
+        "EntityOpsService.remove",
+        "ToastService.show",
+        "SceneTreeMenuService.many"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.paste",
+      "label": "Method",
+      "name": "SceneTreeMenuService.paste",
+      "parent": "SceneTreeMenuService",
+      "signature": "async paste(parent: SceneEntity | null | undefined): Promise<void> {",
+      "description": "Pastes entities from the clipboard into the scene, optionally under a specified parent entity. It handles errors by logging them and showing a failure toast.",
+      "params": {
+        "parent": "The parent entity under which to paste, or null/undefined for the scene root."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the scene state",
+      "calls": [
+        "EntityClipboardService.hasEntity",
+        "EntityClipboardService.take",
+        "EntityOpsService.insert",
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.duplicate",
+      "label": "Method",
+      "name": "SceneTreeMenuService.duplicate",
+      "parent": "SceneTreeMenuService",
+      "signature": "async duplicate(entities: SceneEntity[]): Promise<void> {",
+      "description": "Duplicates the specified entities in the scene. It handles success cases by showing toasts indicating one or multiple entities were duplicated, and catches errors to show a failure toast.",
+      "params": {
+        "entities": "The array of entities to duplicate."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the scene state",
+      "calls": [
+        "EntityOpsService.duplicate",
+        "ToastService.show",
+        "SceneTreeMenuService.many"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.remove",
+      "label": "Method",
+      "name": "SceneTreeMenuService.remove",
+      "parent": "SceneTreeMenuService",
+      "signature": "async remove(entities: SceneEntity[]): Promise<void> {",
+      "description": "Deletes the specified entities and all their descendants from the scene. If entities are provided, it shows a toast confirming the deletion and hints at undoing the action.",
+      "params": {
+        "entities": "The array of entities to delete."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the scene state",
+      "calls": [
+        "EntityOpsService.remove",
+        "ToastService.show",
+        "SceneTreeMenuService.many"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.rename",
+      "label": "Method",
+      "name": "SceneTreeMenuService.rename",
+      "parent": "SceneTreeMenuService",
+      "signature": "rename(entity: SceneEntity, name: string): void {",
+      "description": "Renames a specific entity to the provided name, but only if the name is not empty or identical to the entity's current name. It calls the entity operations service to perform the change.",
+      "params": {
+        "entity": "The entity to be renamed.",
+        "name": "The new name for the entity."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the entity's name in the scene",
+      "calls": [
+        "EntityOpsService.rename",
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.move",
+      "label": "Method",
+      "name": "SceneTreeMenuService.move",
+      "parent": "SceneTreeMenuService",
+      "signature": "move(entities: SceneEntity[], target: SceneEntity, position: 'above' | 'below' | 'inside'): void {",
+      "description": "Moves a set of entities relative to a target entity, either placing them above, below, or inside it. It uses the entity operations service to execute the movement.",
+      "params": {
+        "entities": "The entities to move.",
+        "target": "The target entity for the move operation.",
+        "position": "The relative position ('above', 'below', or 'inside')."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the scene state",
+      "calls": [
+        "EntityOpsService.move",
+        "SceneTreeMenuService.many"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.moveToRoot",
+      "label": "Method",
+      "name": "SceneTreeMenuService.moveToRoot",
+      "parent": "SceneTreeMenuService",
+      "signature": "moveToRoot(entities: SceneEntity[]): void {",
+      "description": "Moves the specified entities to the root level of the scene. It calls the entity operations service and shows a toast notification upon successful movement.",
+      "params": {
+        "entities": "The entities to move to the root."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the scene state",
+      "calls": [
+        "EntityOpsService.move",
+        "ToastService.show",
+        "SceneTreeMenuService.many"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.createEmptyChild",
+      "label": "Method",
+      "name": "SceneTreeMenuService.createEmptyChild",
+      "parent": "SceneTreeMenuService",
+      "signature": "async createEmptyChild(parent: SceneEntity): Promise<void> {",
+      "description": "Creates a new, empty SceneEntity and adds it as a child to the specified parent entity. It sets the new entity's parent transform and records the action in the history service.",
+      "params": {
+        "parent": "The entity to which the new child should be attached."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the scene state",
+      "calls": [
+        "EditorService.scene.addEntity",
+        "SceneEntity.instanciate",
+        "EntityOpsService.added",
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.undo",
+      "label": "Method",
+      "name": "SceneTreeMenuService.undo",
+      "parent": "SceneTreeMenuService",
+      "signature": "async undo(): Promise<void> {",
+      "description": "Reverts the last recorded action in the scene history. It shows a toast indicating success or if there was nothing to undo, and catches errors to show a failure toast.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the scene state",
+      "calls": [
+        "SceneHistoryService.undo",
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.redo",
+      "label": "Method",
+      "name": "SceneTreeMenuService.redo",
+      "parent": "SceneTreeMenuService",
+      "signature": "async redo(): Promise<void> {",
+      "description": "Reapplies the last undone action from the scene history. It shows a toast indicating success or if there was nothing to redo, and catches errors to show a failure toast.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the scene state",
+      "calls": [
+        "SceneHistoryService.redo",
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.openPrefab",
+      "label": "Method",
+      "name": "SceneTreeMenuService.openPrefab",
+      "parent": "SceneTreeMenuService",
+      "signature": "private openPrefab(root: SceneEntity): void {",
+      "description": "Opens the scene file associated with a prefab instance. It extracts the asset ID from the entity's prefab URI and uses the asset explorer to find and open the corresponding file.",
+      "params": {
+        "root": "The entity instance that is a prefab."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "initiates file loading via the asset explorer",
+      "calls": [
+        "assetIdFromUri",
+        "AssetsExplorerService.findFile",
+        "AssetsExplorerService.openScene",
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.prefabAction",
+      "label": "Method",
+      "name": "SceneTreeMenuService.prefabAction",
+      "parent": "SceneTreeMenuService",
+      "signature": "private async prefabAction(action: () => Promise<unknown>, done: string): Promise<void> {",
+      "description": "Executes a provided asynchronous action within a try/catch block, showing a success toast if the action completes or a failure toast if an error occurs.",
+      "params": {
+        "action": "The asynchronous function to execute.",
+        "done": "The success message string to display."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "shows a toast notification",
+      "calls": [
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.many",
+      "label": "Method",
+      "name": "SceneTreeMenuService.many",
+      "parent": "SceneTreeMenuService",
+      "signature": "private many(entities: SceneEntity[], one: string, more: string): string {",
+      "description": "Generates a localized string indicating the count of entities. It returns a specific string for a single entity or a pluralized string for multiple entities.",
+      "params": {
+        "entities": "The array of entities.",
+        "one": "The string template for a single entity.",
+        "more": "The string template for multiple entities."
+      },
+      "returns": "a localized string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "i18n/i18n.scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/scene-tree/scene-tree-menu.service.ts#SceneTreeMenuService.registerBuiltIns",
+      "label": "Method",
+      "name": "SceneTreeMenuService.registerBuiltIns",
+      "parent": "SceneTreeMenuService",
+      "signature": "private registerBuiltIns(): void {",
+      "description": "Registers all default, built-in context menu actions and shortcuts into the service's registry. This includes actions like rename, copy, paste, and prefab interactions.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the internal registry state",
+      "calls": [
+        "ContextMenuRegistry.register",
+        "SceneTreeMenuService.copy",
+        "SceneTreeMenuService.cut",
+        "SceneTreeMenuService.paste",
+        "SceneTreeMenuService.duplicate",
+        "SceneTreeMenuService.createEmptyChild",
+        "SceneTreeMenuService.moveToRoot",
+        "SceneTreeMenuService.openPrefab",
+        "EntityOpsService.select",
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

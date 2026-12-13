@@ -1,42 +1,63 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| home-utils | /app/components/home/home-utils.ts |
+# Home Utilities (`src/app/components/home/home-utils.ts`)
 
-This component provides a collection of utility functions designed to manipulate, filter, sort, and summarize project data structures. Its primary responsibility is to encapsulate business logic related to project metadata, such as determining project activity, applying search queries, and generating display-friendly strings from complex data models.
+This file provides utility functions for manipulating, filtering, sorting, and summarizing project and scene data retrieved from the API.
 
-This module serves as a utility layer within the application architecture, specifically supporting the presentation and management of project listings, likely within a dashboard or home view. It operates on the `ProjectResponse` model imported from [omega-api.models](/api/models/omega-api.models.md), allowing components to interact with raw API data in a structured, predictable manner before rendering.
+## Look here to
+- determine if a `ProjectResponse` object represents an archived project
+- calculate the time since a project was last touched (opened or modified)
+- filter a list of projects based on a search query and archive visibility
+- sort projects by name, creation date, or last activity
+- find the most appropriate scene to open within a project given a list of scenes
+- generate a human-readable summary string for a project's statistics
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `ProjectSort` | Type | Defines valid sorting criteria for projects: 'recent', 'name', or 'created'. |
-| `ProjectView` | Type | Defines valid view modes for projects: 'grid' or 'list'. |
-| `isArchived` | Function | Checks if a given `ProjectResponse` has a status of 'archived'. |
-| `lastActivity` | Function | Determines the most recent timestamp between a project's `lastOpenedAt` and `updatedAt`. |
-| `filterProjects` | Function | Filters an array of `ProjectResponse` objects based on a text query and an archive visibility flag. |
-| `sortProjects` | Function | Sorts an array of `ProjectResponse` objects according to the specified `ProjectSort` criteria. |
-| `continueProjects` | Function | Selects a maximum number of active, recent projects that have specific activity markers. |
-| `projectSummary` | Function | Generates a concise summary string for a project, including scene count and file size. |
-| `sceneToOpen` | Function | Determines the most logical scene to open within a project based on last opened, start scene, or most recently updated scene. |
-| `relativeTime` | Function | Converts an ISO date string into a human-readable relative time string (e.g., "5 min ago"). |
-| `projectNameError` | Function | Validates a proposed project name against length constraints and existing names in the provided list. |
-| `sceneFileName` | Function | Converts a scene name into its corresponding file name, ensuring the `.scene` extension is present. |
-| `sceneDisplayName` | Function | Strips the `.scene` extension from a given scene file name to get a display name. |
-| `sceneNameError` | Function | Validates a proposed scene name against emptiness, illegal characters, and existing scene names. |
-| `freeCopyName` | Function | Generates a unique name by appending sequential numbers if a base name already exists in a list of taken names. |
-| `projectHue` | Function | Calculates a deterministic hue value (0-359) based on the project's unique ID. |
-| `projectInitials` | Function | Generates a two-letter abbreviation from a project's name, handling single-word names. |
+## Not here
+- API model definitions: These are imported from [../../api/models/omega-api.models](/api/models/omega-api.models.md).
+- Internationalization setup: The translation mechanism is provided by [../../../i18n/i18n](/i18n/i18n.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The functions implement various data transformation algorithms: string comparisons for sorting, filtering based on boolean and string inclusion checks, date arithmetic for relative time calculation, and deterministic hashing/string manipulation for generating IDs and names.
-- **Side Effects:** None. The component is purely functional, operating only on input parameters.
-- **Error Handling:** `relativeTime` handles invalid ISO date strings by returning an empty string. `projectNameError` and `sceneNameError` return `null` upon successful validation or a descriptive error string upon failure.
+## How it works
+### Filtering Projects
+1. `filterProjects` takes `projects`, `query`, and `showArchived`.
+2. It trims and lowercases the `query`.
+3. It filters the input array, keeping projects only if (`showArchived` is true OR the project is not archived) AND (the query is empty OR the project name/description includes the query).
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-- No environment variables or external configurations required.
+### Sorting Projects
+1. `sortProjects` takes `projects` and `sort` type (`'recent'`, `'name'`, `'created'`).
+2. It creates a shallow copy of the projects array.
+3. If `sort` is `'name'`, it sorts using `localeCompare` on the name.
+4. If `sort` is `'created'`, it sorts by `createdAt` descending, falling back to name comparison.
+5. If `sort` is `'recent'`, it sorts by `lastActivity` descending, falling back to name comparison.
 
-**Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** [omega-api.models](/api/models/omega-api.models.md)
+### Finding Scene to Open
+1. `sceneToOpen` attempts to find a scene in the provided `scenes` array based on a defined priority:
+    a. Scene matching `project.lastSceneId`.
+    b. Scene matching `project.settings?.startScene`.
+    c. The most recently updated scene from the entire `scenes` array.
+    d. Returns `null` if no scene matches any criteria.
+
+### Relative Time Calculation
+1. `relativeTime` takes an ISO string (`iso`) and an optional `now` Date object.
+2. If `iso` is null/undefined or invalid, it returns `''`.
+3. It calculates the difference in seconds (`s`).
+4. It checks thresholds sequentially: less than 60s (just now), less than 60m (minutes ago), less than 24h (hours ago), 1 day (yesterday), less than 30 days (days ago).
+5. If none of the above match, it returns the formatted date string.
+
+## Changing it
+### Modifying Project Filtering Logic
+1. Adjust the logic inside `filterProjects` to change how `query` matching works (e.g., switching from `includes` to regex matching).
+2. Ensure the `showArchived` flag correctly interacts with `isArchived(p)`.
+
+### Changing Sorting Criteria
+1. Modify the comparison functions within `sortProjects` for `'created'` or `'recent'` to use different fields or comparison logic.
+2. Remember that `sortProjects` operates on a copy of the input array.
+
+### Adjusting Scene Selection Priority
+1. Modify the conditional chain within `sceneToOpen` to change the fallback order (e.g., prioritizing `startScene` over `lastSceneId`).
+
+## Contracts & pitfalls
+- `lastActivity` relies on `project.lastOpenedAt` and `project.updatedAt` being valid date strings; if both are null, it returns `''`.
+- `relativeTime` returns `''` if the input ISO string cannot be parsed into a valid Date object.
+- `projectNameError` relies on the `projects` array passed in containing all relevant projects for the check against `selfId`.
+- `sceneNameError` assumes that `sceneFileName` correctly formats the name before checking against the `taken` list.
+
+## Configuration
+No configuration.

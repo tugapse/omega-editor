@@ -27,14 +27,18 @@
                 {{ tr('status.linked_overrides', { prefabOverrideCount: prefabOverrideCount, value1: prefabOverrideCount === 1 ? '' : 's' }) }}
               }
             </span>
-            <button class="prefab-btn" (click)="revertPrefab()" [disabled]="prefabBusy" [title]="tr('button.revert_changes_title')">{{ tr('button.revert') }}</button>
-            <button class="prefab-btn" (click)="applyToPrefab()" [disabled]="prefabBusy" [title]="tr('button.apply_to_prefab_title')">{{ tr('button.apply_to_prefab') }}</button>
-            <button class="prefab-btn" (click)="unlinkPrefab()" [disabled]="prefabBusy" [title]="tr('button.unlink_keep_entities_title')">{{ tr('button.unlink') }}</button>
+            <div class="prefab-actions">
+              <button class="prefab-btn" (click)="revertPrefab()" [disabled]="prefabBusy" [title]="tr('button.revert_changes_title')">{{ tr('button.revert') }}</button>
+              <button class="prefab-btn" (click)="applyToPrefab()" [disabled]="prefabBusy" [title]="tr('button.apply_to_prefab_title')">{{ tr('button.apply_to_prefab') }}</button>
+              <button class="prefab-btn" (click)="unlinkPrefab()" [disabled]="prefabBusy" [title]="tr('button.unlink_keep_entities_title')">{{ tr('button.unlink') }}</button>
+            </div>
           </div>
         } @else {
           <div class="line-item prefab-line">
             <span class="muted">{{ tr('status.not_linked_copy') }}</span>
-            <button class="prefab-btn" (click)="unlinkPrefab()" [title]="tr('button.forget_prefab_title')">{{ tr('button.forget') }}</button>
+            <div class="prefab-actions">
+              <button class="prefab-btn" (click)="unlinkPrefab()" [title]="tr('button.forget_prefab_title')">{{ tr('button.forget') }}</button>
+            </div>
           </div>
         }
       </section>

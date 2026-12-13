@@ -1,30 +1,50 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| AssetThumbnailService | /editor/components/asset-explorer/asset-thumbnail.service.ts |
+# AssetThumbnailService (`src/editor/components/asset-explorer/asset-thumbnail.service.ts`)
 
-This component is responsible for generating small, browser-rendered previews (thumbnails) of image assets used within the Asset Explorer. It manages a queue of thumbnail requests, ensuring that assets are downloaded, scaled down using the HTML Canvas API, and stored as blob URLs. The service uses content hashes (`sha`) to ensure that if an asset is replaced, a new thumbnail is generated, maintaining data integrity for the previews.
+This service manages the creation and caching of small, browser-generated previews (thumbnails) for image assets used in the Asset Explorer.
 
-It functions as a specialized service layer within the editor's asset management system. It relies on the [AssetService](/app/api/services/asset.service.md) to fetch the raw asset content or pre-generated thumbnails. It acts as a consumer of asset data, transforming it into viewable, cached representations that the UI components read via the `thumbs` signal.
+## Look here to
+- How to request a thumbnail for a specific asset ID and content hash (`sha`)
+- How to clear all cached thumbnails when switching projects
+- What limits exist on the size of assets that can be thumbnailed (`MAX_BYTES`)
+- How to get the full, un-thumbnailed image URL for an asset
+- How the concurrency limit (`CONCURRENCY`) affects thumbnail generation speed
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `AssetThumbnailService` | Class | Manages the lifecycle of thumbnail generation and retrieval. |
-| `thumbs` | Signal | A read-only signal holding a `ReadonlyMap<string, string>` mapping asset IDs to their corresponding thumbnail blob URLs. |
-| `request(projectId: string, id: string, sha: string, size: number, picture: boolean): void` | Method | Queues a thumbnail generation request for a specific asset. It returns early if the thumbnail is already known, failed, or if the asset size exceeds the configured limit. |
-| `fullImageUrl(projectId: string, id: string): Promise<string>` | Method | Fetches the full-size object URL for an image asset, which the caller is responsible for revoking. |
-| `clear(): void` | Method | Clears all cached thumbnails, known states, and the request queue, typically called when switching projects. |
+## Not here
+- The core logic for fetching raw asset content: handled by `AssetService` ([app/api/services/asset.service.md]).
+- The internationalization context used for error messages: handled by `i18n` ([i18n/i18n.md]).
+- The actual rendering logic of the Asset Explorer grid that consumes the `thumbs` signal.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The service maintains a concurrent queue (`queue`) limited by `CONCURRENCY`. The `pump` method manages this queue, launching `make` operations up to the concurrency limit. The `make` method fetches the asset content (either raw or pre-generated) and passes it to `scale`. The `scale` method uses `createImageBitmap` and the HTML Canvas API to resize the image to a fixed size (`THUMB_SIZE`), returning a new blob URL.
-- **Side Effects:** Reads from the network/API via `AssetService` to fetch asset content. Mutates the internal state (`thumbs`, `known`, `failed`, `queue`, `running`). Interacts with the browser environment by creating and manipulating `document.createElement('canvas')` and generating `URL.createObjectURL`.
-- **Error Handling:** If the `scale` operation fails for any reason, the asset ID and hash are added to the `failed` set, preventing future attempts for that specific asset/hash combination.
+## How it works
+### Requesting a Thumbnail
+1. `request(projectId, id, sha, size, picture)` is called to queue a thumbnail request.
+2. It checks if the thumbnail is already known (`this.known`), if it has previously failed (`this.failed`), or if the asset size exceeds `MAX_BYTES`.
+3. If valid, the request is added to `this.queue`, and `pump()` is called.
+4. `pump()` runs as long as the number of running tasks (`this.running`) is below `CONCURRENCY` and the queue is not empty.
+5. `pump()` dequeues a request and calls `make(next)`.
+6. `make(req)` attempts to fetch the asset content (either raw content or a scene picture via `this.assets.getThumbnail`).
+7. The blob is passed to `scale(blob)` to generate a scaled image blob URL.
+8. Upon success, the old thumbnail URL for that ID is revoked, the new URL is stored in `this.thumbs`, and `this.known` is updated.
+9. If `make` fails, the ID:SHA key is added to `this.failed`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-- None
+### Getting Full Image URL
+1. `fullImageUrl(projectId, id)` calls `this.assets.getRawAssetContent(projectId, id)` to get the raw asset blob.
+2. `URL.createObjectURL()` is used on the returned blob to generate and return the full URL.
 
-**Module Dependencies:**
-- **Standard/External:** `rxjs`
-- **Internal:** [AssetService](/app/api/services/asset.service.md)
+## Changing it
+### Adjusting Thumbnail Size and Limits
+1. Modify `THUMB_SIZE` constant to change the maximum side length of generated previews.
+2. Modify `CONCURRENCY` constant to change the maximum number of simultaneous thumbnail downloads.
+3. Modify `MAX_BYTES` constant to change the maximum file size allowed for thumbnail generation.
+
+### Changing Asset Fetching Behavior
+1. If the logic for fetching a scene picture needs modification, update the call within `make(req)` to use `this.assets.getThumbnail(req.projectId, req.id)` differently.
+2. If the logic for fetching raw content needs modification, update the call within `make(req)` to use `this.assets.getRawAssetContent(req.projectId, req.id)` differently.
+
+## Contracts & pitfalls
+- The caller of `fullImageUrl` is responsible for revoking the returned object URL when it is no longer needed.
+- The `request` method relies on `this.known` and `this.failed` to prevent redundant work; if these maps are manipulated externally, the service may process duplicates or ignore valid requests.
+- The `scale` function assumes `canvas.getContext('2d')` will succeed; failure here results in a thumbnail failure being recorded.
+- The `thumbs` signal must be read by components that are prepared to handle a potentially empty or incomplete map.
+
+## Configuration
+No configuration.

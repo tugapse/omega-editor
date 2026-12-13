@@ -2,12 +2,12 @@
   "source_path": "/editor/services/editor-state.service.ts",
   "symbols": [
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService",
       "label": "Class",
       "name": "EditorStateService",
       "parent": "",
       "signature": "export class EditorStateService {",
-      "description": "Service that manages the centralized state of the editor application. It holds and controls the current state, including the active project, selected assets, and view mode, providing reactive signals for observation.",
+      "description": "Service that manages the global state of the editor application, including the active project, selected assets, and current view modes. It provides methods to programmatically change the editor's state.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,112 +16,112 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.activeProject",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.activeProject",
       "label": "Property",
       "name": "EditorStateService.activeProject",
       "parent": "EditorStateService",
       "signature": "public activeProject = signal<IProject | null>(null);",
-      "description": "Signal that holds the currently active project object in the editor state.",
+      "description": "Signal holding the currently active project object, which can be null if no project is loaded.",
       "params": {},
-      "returns": "IProject | null",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.selectedAsset",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.selectedAsset",
       "label": "Property",
       "name": "EditorStateService.selectedAsset",
       "parent": "EditorStateService",
       "signature": "public selectedAsset = signal<IAsset | null>(null);",
-      "description": "Signal that holds the currently selected asset within the editor environment.",
+      "description": "Signal tracking the asset currently selected within the editor view, or null if none is selected.",
       "params": {},
-      "returns": "IAsset | null",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.openedFiles",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.openedFiles",
       "label": "Property",
       "name": "EditorStateService.openedFiles",
       "parent": "EditorStateService",
       "signature": "public openedFiles = signal<IAsset[]>([]);",
-      "description": "Signal containing an array of all assets that are currently open in the editor.",
+      "description": "Signal maintaining an array of all assets that are currently open in the editor.",
       "params": {},
-      "returns": "IAsset[]",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.isDirty",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.isDirty",
       "label": "Property",
       "name": "EditorStateService.isDirty",
       "parent": "EditorStateService",
       "signature": "public isDirty = signal<boolean>(false);",
-      "description": "Signal indicating whether the current editor state contains unsaved changes.",
+      "description": "Signal indicating whether the current editor state has unsaved changes.",
       "params": {},
-      "returns": "boolean",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.centralView",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.centralView",
       "label": "Property",
       "name": "EditorStateService.centralView",
       "parent": "EditorStateService",
       "signature": "public centralView = signal<'canvas' | 'assets' | 'code'>('canvas');",
-      "description": "Signal that determines which primary view ('canvas', 'assets', or 'code') is currently displayed in the central panel.",
+      "description": "Signal that controls the main view displayed in the editor, which can be 'canvas', 'assets', or 'code'.",
       "params": {},
-      "returns": "'canvas' | 'assets' | 'code'",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.footerTab",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.footerTab",
       "label": "Property",
       "name": "EditorStateService.footerTab",
       "parent": "EditorStateService",
-      "signature": "public footerTab = signal<'console' | 'assets' | 'null'>('null');",
-      "description": "Signal representing the selected tab in the bottom panel, which can be 'console', 'assets', or null.",
+      "signature": "public footerTab = signal<'console' | 'assets' | null>(null);",
+      "description": "Signal representing the tab selected in the bottom panel, which is null until the panel reads a saved choice.",
       "params": {},
-      "returns": "'console' | 'assets' | null",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.requestedScript",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.requestedScript",
       "label": "Property",
       "name": "EditorStateService.requestedScript",
       "parent": "EditorStateService",
       "signature": "public requestedScript = signal<string | null>(null);",
-      "description": "Signal storing the path of a script that the code editor should open; this value is cleared once the script is opened.",
+      "description": "Signal holding the path of a script that the code editor should open; this value is cleared implicitly by the system once the script is opened.",
       "params": {},
-      "returns": "string | null",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.openScript",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.openScript",
       "label": "Method",
       "name": "EditorStateService.openScript",
       "parent": "EditorStateService",
       "signature": "public openScript(scriptPath: string): void",
-      "description": "Sets the requested script path by updating the `requestedScript` signal and simultaneously changes the `centralView` to 'code' to display the specified script path.",
+      "description": "Opens the code editor to display a specific script file identified by its path. It sets the requestedScript signal to the provided path and simultaneously sets the centralView signal to 'code'.",
       "params": {
-        "scriptPath": "The path of the script to be displayed in the code editor."
+        "scriptPath": "The path of the script file to be opened in the code editor"
       },
       "returns": "",
       "raises": [],
@@ -130,14 +130,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.setCentralView",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.setCentralView",
       "label": "Method",
       "name": "EditorStateService.setCentralView",
       "parent": "EditorStateService",
       "signature": "public setCentralView(view: 'canvas' | 'assets' | 'code'): void",
-      "description": "Updates the `centralView` signal to reflect the specified view type ('canvas', 'assets', or 'code').",
+      "description": "Sets the main view of the editor to the specified view type ('canvas', 'assets', or 'code').",
       "params": {
-        "view": "The desired view type for the central panel."
+        "view": "The desired view mode for the central editor area"
       },
       "returns": "",
       "raises": [],
@@ -146,14 +146,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.setActiveProject",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.setActiveProject",
       "label": "Method",
       "name": "EditorStateService.setActiveProject",
       "parent": "EditorStateService",
       "signature": "public setActiveProject(project: IProject | null): void",
-      "description": "Sets or clears the currently active project by updating the `activeProject` signal with the provided project object or null.",
+      "description": "Sets the active project state of the service to the provided project object, or null if no project is active.",
       "params": {
-        "project": "The IProject object to set as active, or null to clear the active project."
+        "project": "The project object to set as active, or null"
       },
       "returns": "",
       "raises": [],
@@ -162,14 +162,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.setSelectedAsset",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.setSelectedAsset",
       "label": "Method",
       "name": "EditorStateService.setSelectedAsset",
       "parent": "EditorStateService",
       "signature": "public setSelectedAsset(asset: IAsset | null): void",
-      "description": "Sets or clears the currently selected asset by updating the `selectedAsset` signal with the provided asset object or null.",
+      "description": "Sets the currently selected asset within the editor to the provided asset object, or null.",
       "params": {
-        "asset": "The IAsset object to select, or null to deselect any asset."
+        "asset": "The asset object to set as selected, or null"
       },
       "returns": "",
       "raises": [],
@@ -178,14 +178,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.setOpenedFiles",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.setOpenedFiles",
       "label": "Method",
       "name": "EditorStateService.setOpenedFiles",
       "parent": "EditorStateService",
       "signature": "public setOpenedFiles(files: IAsset[]): void",
-      "description": "Replaces the entire list of currently opened files by setting the `openedFiles` signal to the provided array of assets.",
+      "description": "Replaces the entire list of opened files with the provided array of assets.",
       "params": {
-        "files": "The complete array of IAsset objects representing all currently open files."
+        "files": "An array of IAsset objects representing all currently open files"
       },
       "returns": "",
       "raises": [],
@@ -194,14 +194,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.addOpenedFile",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.addOpenedFile",
       "label": "Method",
       "name": "EditorStateService.addOpenedFile",
       "parent": "EditorStateService",
       "signature": "public addOpenedFile(file: IAsset): void",
-      "description": "Adds a new asset to the list of opened files, but it explicitly ignores any asset whose type is 'folder'.",
+      "description": "Adds a new asset to the list of opened files, provided the asset's type is not 'folder'. If the type is 'folder', the addition is skipped.",
       "params": {
-        "file": "The IAsset object to be added to the opened files list."
+        "file": "The IAsset object to add to the opened files list"
       },
       "returns": "",
       "raises": [],
@@ -210,14 +210,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.removeOpenedFile",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.removeOpenedFile",
       "label": "Method",
       "name": "EditorStateService.removeOpenedFile",
       "parent": "EditorStateService",
       "signature": "public removeOpenedFile(file: IAsset): void",
-      "description": "Removes a specified file from the opened files list by ID. If the removed file was the currently selected asset, it automatically sets the selection to the first remaining file in the list, or null if the list becomes empty.",
+      "description": "Removes a specified asset from the opened files list. If the removed file was the currently selected asset, it updates the selectedAsset to the first remaining file in the list, or null if the list becomes empty.",
       "params": {
-        "file": "The IAsset object to be removed from the opened files list."
+        "file": "The IAsset object to remove from the opened files list"
       },
       "returns": "",
       "raises": [],
@@ -226,14 +226,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/services/editor-state.service.ts#EditorStateService.setDirty",
+      "id": "src/editor/services/editor-state.service.ts#EditorStateService.setDirty",
       "label": "Method",
       "name": "EditorStateService.setDirty",
       "parent": "EditorStateService",
       "signature": "public setDirty(isDirty: boolean): void",
-      "description": "Updates the dirty state flag of the editor by setting the `isDirty` signal to the provided boolean value.",
+      "description": "Sets the dirty status of the editor state to the provided boolean value.",
       "params": {
-        "isDirty": "The new boolean state indicating if the editor has unsaved changes."
+        "isDirty": "The boolean value indicating if the editor state is dirty"
       },
       "returns": "",
       "raises": [],

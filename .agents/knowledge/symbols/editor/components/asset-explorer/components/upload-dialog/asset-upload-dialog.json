@@ -7,7 +7,7 @@
       "name": "ConflictChoice",
       "parent": "",
       "signature": "type ConflictChoice = 'rename' | 'replace' | 'skip';",
-      "description": "Defines the possible choices when a file name conflict is detected during upload.",
+      "description": "Defines the possible strategies for handling file name conflicts during an upload operation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "RowState",
       "parent": "",
       "signature": "type RowState = 'ready' | 'uploading' | 'done' | 'skipped' | 'error';",
-      "description": "Defines the possible states a file upload row can be in.",
+      "description": "Defines the possible states a file row can be in during the upload process.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "UploadRow",
       "parent": "",
       "signature": "interface UploadRow { id: number; file: File; name: string; state: RowState; progress: number; choice: ConflictChoice; error?: string; }",
-      "description": "Represents a single file being processed in the upload dialog, tracking its state and progress.",
+      "description": "Represents a single file item within the upload queue, tracking its metadata, state, and conflict resolution choice.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "UploadSummary",
       "parent": "",
       "signature": "export interface UploadSummary { uploaded: number; paths: string[]; importModels: boolean; }",
-      "description": "Defines the summary data emitted when the asset upload process completes, including counts and paths.",
+      "description": "Summarizes the results of a completed batch upload, including counts and the virtual paths of successfully uploaded files.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,7 +63,7 @@
       "name": "CONCURRENCY",
       "parent": "",
       "signature": "const CONCURRENCY = 3;",
-      "description": "Sets the maximum number of concurrent file uploads allowed during the process.",
+      "description": "Sets the maximum number of files that can be processed concurrently during the upload process.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -76,12 +76,12 @@
       "label": "Class",
       "name": "AssetUploadDialogComponent",
       "parent": "",
-      "signature": "export class AssetUploadDialogComponent implements OnInit",
-      "description": "Manages the state and lifecycle of the asset upload process. It orchestrates file selection, tracks progress, handles naming conflicts, and coordinates asset transfer via AssetService.",
+      "signature": "@Component({ selector: 'omega-asset-upload-dialog', standalone: true, imports: [OmegaDropzoneComponent], templateUrl: './asset-upload-dialog.html', styleUrls: ['./asset-upload-dialog.scss'], changeDetection: ChangeDetectionStrategy.OnPush }) export class AssetUploadDialogComponent implements OnInit {",
+      "description": "Manages the user interface and logic for uploading multiple files into a specified folder within the asset explorer. It handles conflict detection, progress tracking, and concurrent execution of uploads.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal state (rows, running, done) and emits completion/closure events.",
+      "side_effects": "Mutates the internal state (rows, running, done) and emits events upon completion or closure.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -91,7 +91,7 @@
       "name": "AssetUploadDialogComponent.projectId",
       "parent": "AssetUploadDialogComponent",
       "signature": "projectId = input.required<string>();",
-      "description": "Provides the required string identifying the project context for all uploads.",
+      "description": "Provides the unique identifier for the project context where the upload is occurring.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -105,7 +105,7 @@
       "name": "AssetUploadDialogComponent.folder",
       "parent": "AssetUploadDialogComponent",
       "signature": "folder = input('');",
-      "description": "Specifies the target folder path for uploads; defaults to the project root if empty.",
+      "description": "Specifies the folder path within the explorer where the files are intended to be uploaded; an empty string indicates the project root.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -119,7 +119,7 @@
       "name": "AssetUploadDialogComponent.folderLabel",
       "parent": "AssetUploadDialogComponent",
       "signature": "folderLabel = input('');",
-      "description": "Provides a human-readable label for the target folder.",
+      "description": "Provides a display label corresponding to the folder path.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -133,10 +133,8 @@
       "name": "AssetUploadDialogComponent.namesIn",
       "parent": "AssetUploadDialogComponent",
       "signature": "namesIn = input.required<(folder: string) => string[]>();",
-      "description": "A function provided by the caller that takes a folder path and returns an array of existing names within that folder for conflict checking.",
-      "params": {
-        "folder": "The folder path to check against"
-      },
+      "description": "Receives a function that returns an array of names already existing in a given folder path, used for conflict checking.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -149,7 +147,7 @@
       "name": "AssetUploadDialogComponent.initialFiles",
       "parent": "AssetUploadDialogComponent",
       "signature": "initialFiles = input<File[]>([]);",
-      "description": "An array of File objects provided at initialization to start the upload process with.",
+      "description": "Accepts an initial array of files to be added to the upload queue upon component initialization.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -163,7 +161,7 @@
       "name": "AssetUploadDialogComponent.finished",
       "parent": "AssetUploadDialogComponent",
       "signature": "finished = output<UploadSummary>();",
-      "description": "Emits an UploadSummary object when the entire upload process has successfully completed.",
+      "description": "Emits an event containing the summary of the upload operation once all files have been processed.",
       "params": {},
       "returns": "UploadSummary",
       "raises": [],
@@ -177,121 +175,123 @@
       "name": "AssetUploadDialogComponent.closed",
       "parent": "AssetUploadDialogComponent",
       "signature": "closed = output<void>();",
-      "description": "Emits a void signal when the dialog is closed, either manually or upon successful completion.",
+      "description": "Emits an event signaling that the upload dialog has been closed, typically when no failures occurred.",
       "params": {},
-      "returns": "void",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#ngOnInit",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.ngOnInit",
       "label": "Method",
       "name": "AssetUploadDialogComponent.ngOnInit",
       "parent": "AssetUploadDialogComponent",
       "signature": "ngOnInit(): void",
-      "description": "Initializes the component, specifically checking if initialFiles were provided and adding them to the internal row tracking.",
+      "description": "Initializes the component by checking the `initialFiles` input; if files are provided, it calls `add` to populate the internal upload queue.",
       "params": {},
-      "returns": "void",
+      "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "AssetUploadDialogComponent.add"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#add",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.add",
       "label": "Method",
       "name": "AssetUploadDialogComponent.add",
       "parent": "AssetUploadDialogComponent",
       "signature": "add(files: File[]): void",
-      "description": "Adds a batch of new files to the upload queue, provided the component is not currently running. It resets the done state and initializes new rows as 'ready'.",
+      "description": "Adds a batch of new files to the upload queue, provided the component is not currently running. It sets the initial state of these files to 'ready' and defaults the conflict choice to 'rename'.",
       "params": {
-        "files": "An array of File objects to be added to the upload queue"
+        "files": "An array of File objects to be added to the queue"
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal rows signal by adding new entries.",
+      "side_effects": "Mutates the internal `rows` signal by appending new file entries.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#remove",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.remove",
       "label": "Method",
       "name": "AssetUploadDialogComponent.remove",
       "parent": "AssetUploadDialogComponent",
       "signature": "remove(row: UploadRow): void",
-      "description": "Removes a specific file row from the tracking list.",
+      "description": "Removes a specific file row from the active upload queue.",
       "params": {
         "row": "The UploadRow object to be removed"
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal rows signal by filtering out the specified row.",
+      "side_effects": "Mutates the internal `rows` signal by filtering out the provided row.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#rename",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.rename",
       "label": "Method",
       "name": "AssetUploadDialogComponent.rename",
       "parent": "AssetUploadDialogComponent",
       "signature": "rename(row: UploadRow, name: string): void",
-      "description": "Updates the name of a specific file row after the user has chosen a new name.",
+      "description": "Updates the name of a specific file row after the user has chosen to rename it.",
       "params": {
         "row": "The UploadRow object whose name is to be changed",
         "name": "The new name for the file"
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal rows signal by updating the name property of the specified row.",
+      "side_effects": "Mutates the internal `rows` signal by patching the row with the new name.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#choose",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.choose",
       "label": "Method",
       "name": "AssetUploadDialogComponent.choose",
       "parent": "AssetUploadDialogComponent",
       "signature": "choose(row: UploadRow, choice: ConflictChoice): void",
-      "description": "Sets the conflict resolution choice (rename, replace, or skip) for a specific file row.",
+      "description": "Sets the conflict resolution choice for a specific file row.",
       "params": {
-        "row": "The UploadRow object for which the choice is being made",
-        "choice": "The chosen conflict resolution strategy"
+        "row": "The UploadRow object whose choice is being set",
+        "choice": "The ConflictChoice ('rename', 'replace', or 'skip') to apply"
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal rows signal by updating the choice property of the specified row.",
+      "side_effects": "Mutates the internal `rows` signal by patching the row with the selected choice.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#chooseAll",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.chooseAll",
       "label": "Method",
       "name": "AssetUploadDialogComponent.chooseAll",
       "parent": "AssetUploadDialogComponent",
       "signature": "chooseAll(choice: ConflictChoice): void",
-      "description": "Applies a single conflict resolution choice to all ready rows that currently have a naming conflict.",
+      "description": "Applies a given conflict resolution choice to all ready rows that currently have a conflict.",
       "params": {
-        "choice": "The conflict resolution strategy to apply to all applicable rows"
+        "choice": "The ConflictChoice to apply to all conflicting ready rows"
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal rows signal by updating the choice property for all conflicting, ready rows.",
+      "side_effects": "Mutates the internal `rows` signal by updating the choice property of relevant rows.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#destination",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.destination",
       "label": "Method",
       "name": "AssetUploadDialogComponent.destination",
       "parent": "AssetUploadDialogComponent",
       "signature": "destination(row: UploadRow): string",
-      "description": "Calculates the final destination path for a given file row, respecting the current folder context and sorting by file type.",
+      "description": "Calculates the target folder path for a given file row based on the current folder context and the file's name, potentially sorting by type.",
       "params": {
         "row": "The UploadRow object whose destination path is being calculated"
       },
-      "returns": "The calculated destination path string",
+      "returns": "The calculated destination folder path string",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -300,12 +300,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#conflict",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.conflict",
       "label": "Method",
       "name": "AssetUploadDialogComponent.conflict",
       "parent": "AssetUploadDialogComponent",
       "signature": "conflict(row: UploadRow): boolean",
-      "description": "Determines if a file row has a naming conflict. It checks against names already present in the target directory (via namesIn) and against other rows already queued for upload that might target the same name in the same location.",
+      "description": "Determines if a file conflict exists for a given row. It checks against names already present in the destination folder via `namesIn()` and against other rows already queued that target the same location with the same name.",
       "params": {
         "row": "The UploadRow object to check for conflicts"
       },
@@ -313,90 +313,91 @@
       "raises": [],
       "side_effects": "",
       "calls": [
+        "AssetUploadDialogComponent.destination",
         "namesIn"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#start",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.start",
       "label": "Method",
       "name": "AssetUploadDialogComponent.start",
       "parent": "AssetUploadDialogComponent",
-      "signature": "start(): Promise<void>",
-      "description": "Initiates the upload process. It filters for ready or error rows, executes uploads concurrently using a fixed worker pool, and emits the finished event upon completion if no errors occurred.",
+      "signature": "async start(): Promise<void>",
+      "description": "Initiates the entire upload process. It first checks if the component is running or if any files are invalid. If clear, it filters ready/error rows into a queue and launches concurrent workers to process them until the queue is empty. Upon completion, it emits the finished event if uploads occurred, and the closed event if no failures were recorded.",
       "params": {},
-      "returns": "A Promise that resolves when all uploads are processed",
+      "returns": "A Promise that resolves when all workers complete",
       "raises": [],
-      "side_effects": "Mutates internal state (running, done) and calls AssetService.uploadAssetWithProgress for each file.",
+      "side_effects": "Sets the running state to true, processes and mutates the `rows` signal, and emits `finished` or `closed` events.",
       "calls": [
-        "uploadOne"
+        "AssetUploadDialogComponent.uploadOne"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#uploadOne",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.uploadOne",
       "label": "Method",
       "name": "AssetUploadDialogComponent.uploadOne",
       "parent": "AssetUploadDialogComponent",
       "signature": "private uploadOne(row: UploadRow): Promise<string | null>",
-      "description": "Handles the upload of a single file row. It checks for conflicts and applies the chosen resolution mode ('skip', 'rename', or 'replace'). It subscribes to the progress stream from AssetService and resolves with the virtual path on success or null on failure.",
+      "description": "Handles the upload of a single file row. It first checks for conflicts; if the choice is 'skip', it marks the row as skipped and resolves immediately. Otherwise, it determines the upload mode ('replace' or 'rename') and calls `api.uploadAssetWithProgress`. Progress updates are patched during the upload, and upon HTTP response, the row is marked as 'done' and the virtual path is returned; errors result in the row being marked as 'error'.",
       "params": {
         "row": "The UploadRow object to be uploaded"
       },
-      "returns": "A Promise resolving to the file's virtual path string, or null if upload fails or is skipped",
+      "returns": "A Promise resolving to the virtual path string if successful, or null if skipped or failed",
       "raises": [],
-      "side_effects": "Performs network I/O via AssetService.uploadAssetWithProgress and mutates the row state/progress.",
+      "side_effects": "Mutates the row's state and progress within the `rows` signal, and performs network I/O via `api.uploadAssetWithProgress`.",
       "calls": [
-        "api.uploadAssetWithProgress"
+        "AssetService.uploadAssetWithProgress"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#patch",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.patch",
       "label": "Method",
       "name": "AssetUploadDialogComponent.patch",
       "parent": "AssetUploadDialogComponent",
       "signature": "private patch(row: UploadRow, changes: Partial<UploadRow>): void",
-      "description": "Updates the state of a specific file row immutably by merging provided changes into the existing row object.",
+      "description": "Updates a specific file row within the internal state by merging provided changes into the existing row data.",
       "params": {
-        "row": "The UploadRow object to be updated",
-        "changes": "A partial object containing the fields to change"
+        "row": "The UploadRow object being modified",
+        "changes": "A partial object containing the fields to update"
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal rows signal by updating a specific row's data.",
+      "side_effects": "Mutates the internal `rows` signal by mapping over the array and updating the target row.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#setImportModels",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.setImportModels",
       "label": "Method",
       "name": "AssetUploadDialogComponent.setImportModels",
       "parent": "AssetUploadDialogComponent",
       "signature": "setImportModels(on: boolean): void",
-      "description": "Allows external control to set whether uploaded 3D models should be automatically registered as prefabs. It updates both the component's internal signal and the ModelImportService.",
+      "description": "Sets the internal flag controlling whether uploaded 3D models should be automatically imported as prefabs, updating both the component's signal and the injected `ModelImportService`.",
       "params": {
-        "on": "Boolean indicating whether models should be imported as prefabs"
+        "on": "Boolean indicating whether models should be imported"
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal importModels signal and calls ModelImportService.autoImport.",
+      "side_effects": "Mutates the `importModels` signal and calls a method on `ModelImportService`.",
       "calls": [
-        "imports.autoImport"
+        "ModelImportService.autoImport"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#cancel",
+      "id": "/editor/components/asset-explorer/components/upload-dialog/asset-upload-dialog.ts#AssetUploadDialogComponent.cancel",
       "label": "Method",
       "name": "AssetUploadDialogComponent.cancel",
       "parent": "AssetUploadDialogComponent",
       "signature": "cancel(): void",
-      "description": "Stops the ongoing upload process immediately. If the process is not currently running, it emits the closed event.",
+      "description": "Stops the upload process if it is currently running. If not running, it emits the closed event.",
       "params": {},
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Emits the closed event if not running.",
+      "side_effects": "Emits the `closed` event if the upload is not active.",
       "calls": [],
       "docstring_drift": ""
     }

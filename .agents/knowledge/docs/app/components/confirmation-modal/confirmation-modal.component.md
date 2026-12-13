@@ -1,28 +1,35 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| ConfirmationModalComponent | [app/components/confirmation-modal/confirmation-modal.component.ts](/app/components/confirmation-modal/confirmation-modal.component.ts) |
+# ConfirmationModalComponent (app/components/confirmation-modal/confirmation-modal.component.ts)
 
-This component is responsible for displaying a modal dialog to the user, presenting a specific confirmation request received from the application's service layer. Its primary duty is to manage the lifecycle of this modal, subscribing to incoming confirmation requests and providing user interaction points (confirm/cancel).
+This component manages the display and interaction logic for a confirmation modal, subscribing to a global confirmation request stream.
 
-It functions as a presentation layer component, integrating with the application's state management via the [ConfirmationService](/app/components/confirmation-modal/confirmation-modal.component.md). It listens for requests and then calls methods on the service to relay the user's decision back into the application flow.
+## Look here to
+- How to trigger a confirmation modal display from another part of the application
+- Where to handle the user's affirmative or negative response to a confirmation prompt
+- How to ensure the subscription to `confirmationRequest$` is cleaned up when the component is destroyed
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `confirm()` | Method | Executes the confirmation action by calling `confirmationService.respond(true)` and then closes the modal. |
-| `cancel()` | Method | Executes the cancellation action by calling `confirmationService.respond(false)` and then closes the modal. |
-| `close()` | Method | Resets the internal `request` state to null, effectively closing the modal view. |
+## Not here
+- The definition of `ConfirmationRequest`: This structure is defined within `../../services/confirmation.service`.
+- The implementation of the response mechanism: The actual handling of `respond(boolean)` is in `../../services/confirmation.service`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes by subscribing to `confirmationService.confirmationRequest$`. When a request arrives, the component stores it in the `request` property. Upon user interaction, it calls the respective `respond` method on the service before calling `close()`.
-- **Side Effects:** Interacts with the application state via `ConfirmationService` (subscribing to an observable and calling methods on it).
-- **Error Handling:** The component handles subscription lifecycle management by unsubscribing in `ngOnDestroy` to prevent memory leaks.
+## How it works
+### Initialization and Subscription
+1. The component initializes by calling `ngOnInit()`.
+2. `ngOnInit()` subscribes to `this.confirmationService.confirmationRequest$` using `this.subscription`.
+3. Upon receiving a `request` from the stream, the component updates its local `this.request` property.
+### User Interaction Flow
+1. When the user clicks confirm, `confirm()` is called, which calls `this.confirmationService.respond(true)` and then calls `this.close()`.
+2. When the user clicks cancel, `cancel()` is called, which calls `this.confirmationService.respond(false)` and then calls `this.close()`.
+3. `close()` resets `this.request` to `null`, effectively hiding the modal state.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Modifying the response action
+1. Change the boolean passed to `this.confirmationService.respond()` within `confirm()` or `cancel()` to alter the outcome reported to the caller.
+2. Ensure that `this.close()` is called immediately after calling `respond()` to dismiss the modal after the response is sent.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `rxjs`
-- **Internal:** [ConfirmationService](/app/components/confirmation-modal/confirmation-modal.component.md)
+## Contracts & pitfalls
+- The component relies on `ConfirmationService` exposing a reactive stream (`confirmationRequest$`) to push requests into the component.
+- The component must unsubscribe from `confirmationRequest$` in `ngOnDestroy()` to prevent memory leaks.
+- The `close()` method must be called after calling `respond()` to ensure the UI reflects the response.
+
+## Configuration
+No configuration.

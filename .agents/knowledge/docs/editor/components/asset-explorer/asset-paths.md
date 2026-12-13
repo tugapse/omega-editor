@@ -1,58 +1,58 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| Asset Paths Helpers | /editor/components/asset-explorer/asset-paths.ts |
+# Asset Paths (`src/editor/components/asset-explorer/asset-paths.ts`)
 
-This component provides a collection of pure, testable utility functions and data structures necessary for managing and displaying assets within the Asset Explorer view. Its primary responsibility is to normalize, transform, and navigate asset metadata—such as converting raw API responses into structured entries, determining file types from extensions, and building hierarchical folder trees.
+This file provides pure, testable utility functions and data structures for representing, manipulating, and querying asset paths and entries within the Asset Explorer component.
 
-This module functions as a core utility layer within the application's data handling pipeline. It consumes raw asset data (like `AssetLike`) and transforms it into structured representations (`FileEntry`, `FolderEntry`) suitable for UI rendering. It interfaces with the broader application by providing standardized ways to query, sort, and represent the project's file system structure, which is consumed by components like the main explorer view.
+## Look here to
+- Determine the correct asset type for a file based on its extension.
+- Find out how to construct the folder tree structure from lists of files and folders.
+- Implement logic to check if a given path is inside another specified folder.
+- Find the function to generate a unique, non-conflicting name for a file.
+- Understand the structure of the `FileEntry` and `FolderEntry` interfaces.
+- See how to convert an API's `AssetLike` response into the internal `FileEntry` format.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `FileEntry` | Interface | Represents a single file as displayed in the explorer, including metadata like path, size, and type. |
-| `FolderEntry` | Interface | Represents a directory within the explorer, containing only name and path information. |
-| `AssetEntry` | Type | A union type representing either a `FileEntry` or a `FolderEntry`. |
-| `FolderNode` | Interface | Defines the structure for a hierarchical tree node, containing a name, path, and an array of children. |
-| `AssetLike` | Interface | A minimal shape mirroring the API's asset response structure required by the explorer. |
-| `SortKey` | Type | Defines the permissible keys used for sorting asset entries ('name', 'type', 'size', 'modified'). |
-| `GENERATED_FOLDER` | Constant | A string constant representing the folder name for editor-generated files ('Build'). |
-| `TYPE_LABELS` | Constant | A map from asset type strings to human-readable UI labels. |
-| `TYPE_ICONS` | Constant | A map from asset type strings to corresponding Font Awesome icon classes. |
-| `extensionOf` | Function | Extracts the file extension from a given filename string. |
-| `assetTypeOf` | Function | Determines the standardized asset type string based on a file's name extension. |
-| `typeLabel` | Function | Retrieves the user-friendly label for a given asset type string. |
-| `typeIcon` | Function | Retrieves the icon class name for a given asset type string. |
-| `splitName` | Function | Splits a filename into its base name and its extension. |
-| `joinPath` | Function | Concatenates a folder path and a file name, handling the root case. |
-| `parentPath` | Function | Returns the directory path immediately containing the given path. |
-| `baseName` | Function | Extracts the final component (file or folder name) from a full path. |
-| `isInside` | Function | Checks if a given path is either the folder itself or located within it. |
-| `isGenerated` | Function | Checks if a path falls within the editor's designated generated folder. |
-| `nameError` | Function | Validates a name string against a set of disallowed characters and patterns, returning an error message or null. |
-| `renamedName` | Function | Calculates the resulting name after a rename operation, preserving the original extension if applicable. |
-| `freeName` | Function | Generates a unique name by appending numeric suffixes (e.g., (1), (2)) if the initial name is already in use. |
-| `uploadFolder` | Function | Determines the correct destination folder for an uploaded file based on its type and current context. |
-| `toFileEntry` | Function | Converts an `AssetLike` API response object into the internal `FileEntry` structure. |
-| `allFolderPaths` | Function | Calculates a set of all unique folder paths implied by a list of file paths and explicit folder paths. |
-| `buildFolderTree` | Function | Constructs the complete, sorted `FolderNode` tree structure from lists of files and folders. |
-| `entriesIn` | Function | Retrieves all `AssetEntry` objects (files and subfolders) directly contained within a specified folder path. |
-| `searchEntries` | Function | Filters and returns all `AssetEntry` objects whose name matches a given query string, case-insensitively. |
-| `sortEntries` | Function | Sorts a list of `AssetEntry` objects based on a specified `SortKey` and direction. |
-| `entryKey` | Function | Generates a unique key string for an asset entry, distinguishing between files and folders. |
-| `breadcrumb` | Function | Generates an array of path segments representing the navigational path to a given folder. |
-| `formatBytes` | Function | Converts a raw byte count number into a human-readable string (e.g., "1.2 MB"). |
-| `formatDate` | Function | Converts an ISO date string into a localized, readable date and time string. |
+## Not here
+- The implementation of internationalization strings: handled by [i18n/i18n.md](/i18n/i18n.md).
+- The definition of the Asset Explorer component itself or its UI logic.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component relies heavily on string manipulation (path splitting, prefix checking) and mapping lookups (`TYPE_BY_EXTENSION`, `TYPE_LABELS`). Functions like `buildFolderTree` use iterative traversal and sorting algorithms to construct the hierarchy, while `freeName` employs a loop to ensure uniqueness against a provided set of taken names.
-- **Side Effects:** None. All functions are pure; they operate solely on input parameters and return new data structures without modifying external state, filesystem, or network resources.
-- **Error Handling:** `nameError` explicitly checks for empty names, leading/trailing spaces, reserved characters, and invalid sequences like `..`, returning a descriptive string error or `null` if the name is valid. Other functions handle missing data (e.g., `null` or `undefined` in `AssetLike`) by providing sensible defaults (e.g., `0` for size, `''` for paths).
+## How it works
+### Building the Folder Tree
+1. Call `allFolderPaths(files, folders)` to generate a `Set` containing every unique folder path implied by the provided `files` and explicit `folders`.
+2. Call `buildFolderTree(files, folders, rootName)`:
+    a. Initialize a root `FolderNode` at path `""`.
+    b. Iterate over the sorted paths from `allFolderPaths`.
+    c. For each path, create a `FolderNode` and map it to its parent's `children` array using `parentPath()`.
+    d. Recursively sort the children of every node using `sortTree()`.
+    e. Return the root `FolderNode`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Searching Entries
+1. Call `searchEntries(query, files, folderPaths)`:
+    a. Trim and lowercase the input `query`.
+    b. Filter `folderPaths` to find paths whose base name includes the query.
+    c. Filter `files` to find files whose name includes the query.
+    d. Return the combined list of matching folders and files.
 
-**Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** None.
+### Sorting Entries
+1. Call `sortEntries(entries, key, desc)`:
+    a. Compare entries based on `kind` (folders first).
+    b. If both are files, compare based on the specified `key` ('name', 'type', 'size', or 'modified').
+    c. If the key is 'type', use `typeLabel()` for comparison.
+    d. Apply descending order if `desc` is true.
+
+## Changing it
+### Changing the default upload folder behavior
+1. Modify the `DEFAULT_FOLDERS` constant to change where new uploads land by type.
+2. Update the logic within `uploadFolder` if the condition for using `DEFAULT_FOLDERS` needs refinement (e.g., changing the `sortAtRoot` default).
+
+### Modifying name validation rules
+1. Adjust the regular expression `INVALID_NAME` to allow or disallow specific characters in file/folder names.
+2. Update the error messages referenced by `tr()` if the validation failure messages need localization changes (requires changes in [i18n/i18n.md](/i18n/i18n.md)).
+
+## Contracts & pitfalls
+- Paths are virtual API paths and should not contain leading slashes; the project root is represented by `""`.
+- `FolderEntry` fields `missing` and `deletedAt` must remain `undefined` as per the contract for folders.
+- `isInside(path, folder)` relies on the `folder` path being correctly formatted (no trailing slash unless it's the root `""`).
+- `typeLabel()` falls back to `TYPE_LABELS['raw']` if an unknown type is passed.
+- `toFileEntry()` assumes `asset.originalPath` might be null/undefined and uses `asset.virtualPath` as a fallback for `folder` calculation.
+
+## Configuration
+No configuration.

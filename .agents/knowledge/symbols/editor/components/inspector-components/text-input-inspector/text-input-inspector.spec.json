@@ -2,15 +2,13 @@
   "source_path": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts",
   "symbols": [
     {
-      "id": "src/editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts#describe",
+      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "parent": "",
-      "signature": "describe('TextInputInspector', () => { ... })",
-      "description": "Groups related tests for the TextInputInspector component. It sets up the testing environment before running the individual test cases.",
-      "params": {
-        "TextInputInspector": "The name of the component being tested"
-      },
+      "signature": "describe('TextInputInspector', () => { ... });",
+      "description": "Groups related tests for the TextInputInspector component. It sets up the testing environment before running the specific tests within this block.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -18,36 +16,37 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts#beforeEach",
+      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts#beforeEach",
       "label": "Function",
       "name": "beforeEach",
       "parent": "",
-      "signature": "beforeEach(async () => { ... })",
+      "signature": "beforeEach(async () => { ... });",
       "description": "Executes setup logic before each test case. It configures the Angular testing module, creates a component fixture, instantiates the component, and triggers change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Configures the testing module, creates a component fixture, and instantiates the component.",
+      "side_effects": "configures the testing module and creates component instances",
       "calls": [
         "TestBed.configureTestingModule",
-        "TestBed.createComponent"
+        "TestBed.createComponent",
+        "fixture.detectChanges"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts#it",
+      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
-      "signature": "it('should create', () => { ... })",
-      "description": "Defines a single test case. This specific test asserts that the instantiated component instance is truthy, confirming its successful creation.",
-      "params": {
-        "should create": "A descriptive name for the test case"
-      },
+      "signature": "it('should create', () => { ... });",
+      "description": "Defines an individual test case. This specific test asserts that the component instance created during setup is truthy, confirming successful instantiation.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "expect(component).toBeTruthy()"
+      ],
       "docstring_drift": ""
     }
   ]

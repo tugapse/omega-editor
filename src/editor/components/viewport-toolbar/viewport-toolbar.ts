@@ -32,6 +32,8 @@ export class ViewportToolbar {
   readonly viewMode = this.editorService.viewMode;
   readonly aspect = this.editorService.gameAspect;
   readonly gizmoMode = toSignal(this.editorService.gizmoMode, { initialValue: GizmoMode.Translate });
+  /** The Scene view's 2D mode: only the editor camera changes. */
+  readonly is2D = this.editorService.viewport2D;
   readonly transformSpace = toSignal(this.editorService.transformSpace, { initialValue: TransformSpace.Local });
 
   get statsVisible(): boolean {
@@ -50,6 +52,10 @@ export class ViewportToolbar {
     this.editorService.setTransformSpace(
       this.transformSpace() === TransformSpace.World ? TransformSpace.Local : TransformSpace.World,
     );
+  }
+
+  toggle2D(): void {
+    this.editorService.setViewport2D(!this.is2D());
   }
 
   setAspect(id: GameAspectId): void {

@@ -6,34 +6,8 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "CircleHelper is a specialized geometry utility class designed to manage and render circle primitives within a WebGL rendering context. It encapsulates the creation of vertex and index buffers by generating circular geometry based on radius and segment count. Its primary role is to abstract low-level WebGL buffer management, providing methods to draw the geometry using a provided Shader object or to explicitly destroy the associated buffers to prevent memory leaks."
+    "semantic_summary": "This component, CircleHelper, is responsible for managing the lifecycle of circle geometry within a scene editor environment, utilizing WebGL buffers for efficient rendering. It handles the creation of vertex and index data based on specified radius and segment counts. The class provides methods to draw the circle using either line loops or points, and a destroy method to ensure proper release of GPU resources."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/behaviours/scene-editor/circle.helper.ts#CircleHelper",
-      "label": "Class",
-      "name": "CircleHelper",
-      "signature": ""
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/circle.helper.ts#createCircleGeometry",
-      "label": "Function",
-      "name": "createCircleGeometry",
-      "signature": "private createCircleGeometry(radius = 1.0, segments = 64): { vertices: number[], indices: number[] }"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/circle.helper.ts#draw",
-      "label": "Method",
-      "name": "draw",
-      "signature": "public draw(shader: Shader, pointSize: number = 1.0, asPoints: boolean = false): void"
-    },
-    {
-      "id": "/editor/behaviours/scene-editor/circle.helper.ts#destroy",
-      "label": "Method",
-      "name": "destroy",
-      "signature": "public destroy(): void"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/behaviours/scene-editor/circle.helper.ts",

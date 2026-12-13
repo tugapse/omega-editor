@@ -3,11 +3,12 @@ import { ChipToggleItem, ChipToggleList } from '@editor/components/inspector-com
 import { ErosionRules, TerrainErosionBehaviour } from 'omega-game-engine';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-inspector.utils';
+import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
 /** Hydraulic and thermal erosion rules section inside the Sculpt tab. */
 @Component({
   selector: 'editor-terrain-erosion-section',
-  imports: [ChipToggleList],
+  imports: [RangeFillDirective, ChipToggleList],
   templateUrl: './terrain-erosion-section.html',
   styleUrl: './terrain-erosion-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

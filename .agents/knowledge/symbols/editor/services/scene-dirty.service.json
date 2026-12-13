@@ -1,0 +1,101 @@
+{
+  "source_path": "/editor/services/scene-dirty.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/services/scene-dirty.service.ts#SceneDirtyService",
+      "label": "Class",
+      "name": "SceneDirtyService",
+      "parent": "",
+      "signature": "class SceneDirtyService {",
+      "description": "Service that tracks whether the currently open scene has unsaved changes. It manages the visual indicator (a dot next to the scene name) and updates the browser tab title based on the dirty state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.onSceneUpdated.subscribe",
+        "EditorService.sceneEdited.subscribe",
+        "SceneHistoryService.version"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/scene-dirty.service.ts#SceneDirtyService.dirty",
+      "label": "Property",
+      "name": "SceneDirtyService.dirty",
+      "parent": "SceneDirtyService",
+      "signature": "readonly dirty = signal(false);",
+      "description": "A signal indicating whether the open scene currently has unsaved changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/scene-dirty.service.ts#SceneDirtyService.constructor",
+      "label": "Constructor",
+      "name": "SceneDirtyService.constructor",
+      "parent": "SceneDirtyService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by subscribing to scene update and scene edit events from EditorService, and sets up effects to monitor scene history version and the dirty state to update the browser title.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "subscribes to EditorService events, sets up Angular effects that interact with document.title",
+      "calls": [
+        "EditorService.onSceneUpdated.subscribe",
+        "EditorService.sceneEdited.subscribe",
+        "SceneHistoryService.version"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/scene-dirty.service.ts#SceneDirtyService.markDirty",
+      "label": "Method",
+      "name": "SceneDirtyService.markDirty",
+      "parent": "SceneDirtyService",
+      "signature": "markDirty(): void {",
+      "description": "Sets the internal dirty state to true, indicating that the scene has unsaved changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'dirty' signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/scene-dirty.service.ts#SceneDirtyService.markClean",
+      "label": "Method",
+      "name": "SceneDirtyService.markClean",
+      "parent": "SceneDirtyService",
+      "signature": "markClean(): void {",
+      "description": "Sets the internal dirty state to false, typically called after the scene has been successfully saved or opened from the server.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'dirty' signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/services/scene-dirty.service.ts#SceneDirtyService.watchInspector",
+      "label": "Method",
+      "name": "SceneDirtyService.watchInspector",
+      "parent": "SceneDirtyService",
+      "signature": "watchInspector(root: HTMLElement): () => void {",
+      "description": "Attaches 'change' and 'input' event listeners to a specified root HTMLElement. If the event originates from an input, select, or textarea element, it calls markDirty(). It returns a cleanup function to remove these listeners.",
+      "params": {
+        "root": "The root HTMLElement of the inspector panel to monitor for changes"
+      },
+      "returns": "A function that, when called, removes the attached event listeners",
+      "raises": [],
+      "side_effects": "attaches event listeners to the provided HTMLElement, mutates the internal 'dirty' signal upon event firing",
+      "calls": [
+        "SceneDirtyService.markDirty"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

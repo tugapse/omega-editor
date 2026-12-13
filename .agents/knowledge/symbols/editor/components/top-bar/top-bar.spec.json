@@ -7,10 +7,8 @@
       "name": "describe",
       "parent": "",
       "signature": "describe('TopBar', () => { ... })",
-      "description": "Defines a test suite for the TopBar component, grouping related tests together.",
-      "params": {
-        "TopBar": "The name of the suite being described"
-      },
+      "description": "Groups related tests for the TopBar component. This function executes a suite of tests against the TopBar component.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -23,13 +21,14 @@
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Executes setup logic before each test case within the 'TopBar' suite. It configures the Angular testing module, creates the component fixture, and triggers change detection.",
+      "description": "Sets up the testing environment before each test case. It configures the Angular testing module, compiles components, creates a fixture for TopBar, and triggers change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures the testing module and creates component instances",
+      "side_effects": "configures TestBed, creates ComponentFixture, triggers change detection",
       "calls": [
         "TestBed.configureTestingModule",
+        "TestBed.compileComponents",
         "TestBed.createComponent",
         "fixture.detectChanges"
       ],
@@ -41,10 +40,8 @@
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines an individual test case within the 'TopBar' suite. This specific test asserts that the instantiated component instance is truthy.",
-      "params": {
-        "should create": "A description of the test case"
-      },
+      "description": "Defines a single test case within the TopBar test suite. This specific test asserts that the created component instance is truthy.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",

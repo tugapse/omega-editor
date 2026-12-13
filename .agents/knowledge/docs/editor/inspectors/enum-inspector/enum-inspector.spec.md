@@ -1,24 +1,30 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| EnumInspector | [editor/inspectors/enum-inspector/enum-inspector.spec.ts](/editor/inspectors/enum-inspector/enum-inspector.spec.ts) |
+# EnumInspectorSpec (`editor/inspectors/enum-inspector/enum-inspector.spec.ts`)
 
-This component file contains unit tests for the `EnumInspector` class, ensuring that the component initializes and functions correctly within an Angular testing environment. Its primary responsibility is to validate the instantiation and basic operational integrity of the `EnumInspector` logic.
+This file contains unit tests for the `EnumInspector` component, verifying its basic instantiation within an Angular testing environment.
 
-This file serves as a testing utility within the application's testing suite. It does not represent a runtime component but rather a verification layer for the `EnumInspector` class, which is expected to be part of the application's inspection or UI logic, potentially interacting with data structures defined elsewhere in the system.
+## Look here to
+- verify the basic functionality of the `EnumInspector` component
+- test the setup and initialization process for `EnumInspector`
+- check if `EnumInspector` creates successfully during testing
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- logic for how `EnumInspector` renders or interacts with the DOM (this is a unit test setup)
+- implementation details of `EnumInspector` itself (see [editor/inspectors/enum-inspector/enum-inspector.md](/editor/inspectors/enum-inspector/enum-inspector.md))
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The file utilizes Angular's `TestBed` to configure a testing module, creates an instance of `EnumInspector`, and runs a test case to assert that the component instance is truthy.
-- **Side Effects:** None. The execution is confined to the isolated testing environment provided by `@angular/core/testing`.
-- **Error Handling:** Standard testing framework assertions (`expect().toBeTruthy()`) are used to detect failures.
+## How it works
+### Testing EnumInspector Creation
+1. `TestBed.configureTestingModule` is called, importing `EnumInspector`.
+2. `compileComponents()` is executed to prepare the testing module.
+3. `TestBed.createComponent(EnumInspector)` creates the component instance and fixture.
+4. `fixture.detectChanges()` triggers change detection.
+5. The `it('should create', ...)` block asserts that `component` is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [./enum-inspector](/editor/inspectors/enum-inspector/enum-inspector.md)
+## Contracts & pitfalls
+- The test relies on the successful compilation of the Angular testing module.
+- The test only verifies existence (`toBeTruthy()`) and does not test rendering or data binding.
+
+## Configuration
+No configuration.

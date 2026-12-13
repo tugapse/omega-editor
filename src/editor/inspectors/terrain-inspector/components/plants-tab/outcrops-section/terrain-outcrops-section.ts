@@ -5,11 +5,13 @@ import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
 import { fromHex, hex, tr } from '../../../terrain-inspector.utils';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
+import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
+import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
 /** Rock outcrops (TerrainOutcropsBehaviour) configuration section inside the Plants tab. */
 @Component({
   selector: 'editor-terrain-outcrops-section',
-  imports: [ChipToggleList, TerrainPlantBrush],
+  imports: [RangeFillDirective, InpectorTogglePanel, ChipToggleList, TerrainPlantBrush],
   templateUrl: './terrain-outcrops-section.html',
   styleUrl: './terrain-outcrops-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

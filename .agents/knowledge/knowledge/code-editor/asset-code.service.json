@@ -6,88 +6,31 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "AssetCodeService manages user-defined script assets within a project environment, abstracting CRUD operations via AssetService. It is responsible for loading the entire script workspace, ensuring a default entry script exists, and handling publishing compiled code bundles. It interacts with HttpClient to fetch engine typings, acting as the primary service layer for script asset management."
+    "semantic_summary": "This service acts as the primary interface for managing user-defined scripts and compiled code bundles within a project context, abstracting interactions with the underlying asset API. It handles the loading of all script assets for a given project, ensuring a default entry script exists if missing. Furthermore, it provides functionality to publish a compiled code bundle to a specific path and retrieve its corresponding asset ID. It relies heavily on external asset services and configuration constants for path resolution."
   },
-  "graph_nodes": [
-    {
-      "id": "/code-editor/asset-code.service.ts#AssetCodeService",
-      "label": "Class",
-      "name": "AssetCodeService",
-      "signature": ""
-    },
-    {
-      "id": "/code-editor/asset-code.service.ts#ScriptFile",
-      "label": "Type",
-      "name": "ScriptFile",
-      "signature": "interface ScriptFile { path: string; assetId: string; content: string; }"
-    },
-    {
-      "id": "/code-editor/asset-code.service.ts#loadWorkspace",
-      "label": "Function",
-      "name": "loadWorkspace",
-      "signature": "async loadWorkspace(projectId: string): Promise<ScriptFile[]>"
-    },
-    {
-      "id": "/code-editor/asset-code.service.ts#createScript",
-      "label": "Function",
-      "name": "createScript",
-      "signature": "async createScript(projectId: string, path: string, content: string): Promise<ScriptFile>"
-    },
-    {
-      "id": "/code-editor/asset-code.service.ts#saveScript",
-      "label": "Function",
-      "name": "saveScript",
-      "signature": "async saveScript(projectId: string, file: ScriptFile, content: string): Promise<void>"
-    },
-    {
-      "id": "/code-editor/asset-code.service.ts#deleteScript",
-      "label": "Function",
-      "name": "deleteScript",
-      "signature": "async deleteScript(projectId: string, file: ScriptFile): Promise<void>"
-    },
-    {
-      "id": "/code-editor/asset-code.service.ts#engineTypings",
-      "label": "Function",
-      "name": "engineTypings",
-      "signature": "engineTypings(): Promise<string>"
-    },
-    {
-      "id": "/code-editor/asset-code.service.ts#publishBundle",
-      "label": "Function",
-      "name": "publishBundle",
-      "signature": "async publishBundle(projectId: string, code: string): Promise<void>"
-    },
-    {
-      "id": "/code-editor/asset-code.service.ts#findBundleAssetId",
-      "label": "Function",
-      "name": "findBundleAssetId",
-      "signature": "async findBundleAssetId(projectId: string): Promise<string | null>"
-    },
-    {
-      "id": "/code-editor/asset-code.service.ts#upload",
-      "label": "Method",
-      "name": "upload",
-      "signature": "private upload(projectId: string, virtualPath: string, content: string, type: string): Promise<AssetResponse>"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/code-editor/asset-code.service.ts",
-      "target": "/app/api/services/asset.service.ts",
-      "relation": "imports"
+      "target": "/app/api/services/asset.service.json",
+      "relation": "depends_on"
     },
     {
       "source": "/code-editor/asset-code.service.ts",
-      "target": "/app/api/models/omega-api.models.ts",
-      "relation": "imports"
+      "target": "/app/api/models/omega-api.models.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/code-editor/asset-code.service.ts",
+      "target": "/app/app-url.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "rxjs",
       "@angular/core",
-      "@angular/common/http"
+      "@angular/common/http",
+      "rxjs"
     ],
     "has_side_effects": true
   }

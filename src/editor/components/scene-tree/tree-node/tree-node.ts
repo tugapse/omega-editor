@@ -1,19 +1,14 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { SceneEntity } from 'omega-game-engine';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, Input, ViewChild } from '@angular/core';
 import { Icon } from 'src/app/components/icon/icon';
 import { TreeNode } from '../scene-node';
 import { OMEGA_ASSET_DRAG_TYPE } from '@editor/scene/texture-refs';
 import { OMEGA_ENTITY_DRAG_TYPE } from '@editor/components/asset-explorer/asset-drag';
+import { DropPosition, TREE_NODE_HOST } from './tree-node-host';
 import { scoped } from '../../../../i18n/i18n';
 
 const tr = scoped('editor.scene_tree.tree_node');
 
-/** An asset dropped on a tree node, and where relative to it. */
-export interface AssetDrop<T> {
-  assetId: string;
-  targetNode: TreeNode<T>;
-  dropPosition: 'above' | 'below' | 'inside';
-}
+export type { AssetDrop } from './tree-node-host';
 
 @Component({
   selector: 'app-tree-node',
@@ -22,68 +17,94 @@ export interface AssetDrop<T> {
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tree-node.scss',
 })
-export class TreeNodeComponent<T> {
+export class TreeNodeComponent {
   protected readonly tr = tr;
+  protected readonly host = inject(TREE_NODE_HOST);
 
-  @Input() node!: TreeNode<T>;
-  @Input() selectedNodeId: string = '';
+  @Input() node!: TreeNode<string>;
 
-  @Output() nodeDropped = new EventEmitter<{
-    draggedNode: TreeNode<T>;
-    targetNode: TreeNode<T>;
-    dropPosition: 'above' | 'below' | 'inside';
-  }>();
-  /** A prefab or model dragged from the Asset Explorer was dropped here. */
-  @Output() assetDropped = new EventEmitter<AssetDrop<T>>();
-  @Output() visibilityChange = new EventEmitter<TreeNode<T>>();
-  @Output() nodeSelected = new EventEmitter<TreeNode<T>>();
-  /** Double-clicked: the viewport frames it. */
-  @Output() nodeFocused = new EventEmitter<TreeNode<T>>();
-  @Output() nodeDeleted = new EventEmitter<TreeNode<T>>();
+  @ViewChild('renameInput') set renameInput(input: ElementRef<HTMLInputElement> | undefined) {
+    // Focused and selected once, when it appears.
+    if (input && input !== this.focusedInput) {
+      this.focusedInput = input;
+      // After the row is in the page (and the key that started the rename is done).
+      setTimeout(() => {
+        input.nativeElement.focus();
+        input.nativeElement.select();
+      });
+    }
+  }
+  private focusedInput?: ElementRef<HTMLInputElement>;
 
-  /** Collapsed state by node id; kept here because the tree is rebuilt on every scene change. */
-  private static collapsedById = new Map<string, boolean>();
-  /** Branches bigger than this (a model's skeleton) start collapsed. */
-  static readonly AUTO_COLLAPSE_DESCENDANTS = 10;
+  dropPosition: DropPosition | null = null;
 
   get hasChildren(): boolean {
     return !!this.node.children?.length;
   }
 
   get collapsed(): boolean {
-    const stored = TreeNodeComponent.collapsedById.get(this.node.id);
-    return stored ?? TreeNodeComponent.descendants(this.node) > TreeNodeComponent.AUTO_COLLAPSE_DESCENDANTS;
+    return !this.host.forceExpanded && this.host.isCollapsed(this.node);
+  }
+
+  get renaming(): boolean {
+    return this.host.renamingId === this.node.id;
   }
 
   toggleCollapsed(event: MouseEvent): void {
     event.stopPropagation();
-    TreeNodeComponent.collapsedById.set(this.node.id, !this.collapsed);
+    this.host.toggleCollapsed(this.node);
   }
 
-  private static descendants(node: TreeNode<unknown>): number {
-    return (node.children ?? []).reduce((n, c) => n + 1 + TreeNodeComponent.descendants(c), 0);
-  }
-
-  isDropAbove = false;
-  isDropBelow = false;
-  isDropInside = false;
-
-  onDeleteClick(node: TreeNode<T>, event: MouseEvent) {
+  onClick(event: MouseEvent): void {
+    event.preventDefault();
     event.stopPropagation();
-    this.nodeDeleted.emit(node);
+    if (!this.renaming) this.host.nodeClicked(this.node, event);
   }
 
-  onChildDeleted(node: TreeNode<T>) {
-    this.nodeDeleted.emit(node);
+  onDoubleClick(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.renaming) this.host.nodeDoubleClicked(this.node);
+  }
+
+  onContextMenu(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.host.nodeContextMenu(this.node, event);
+  }
+
+  onDeleteClick(event: MouseEvent): void {
+    event.stopPropagation();
+    this.host.nodeDeleted(this.node);
+  }
+
+  onToggleHidden(event: MouseEvent): void {
+    event.stopPropagation();
+    this.host.toggleHidden(this.node);
+  }
+
+  onToggleLocked(event: MouseEvent): void {
+    event.stopPropagation();
+    this.host.toggleLocked(this.node);
+  }
+
+  onRenameKey(event: KeyboardEvent, value: string): void {
+    event.stopPropagation();
+    if (event.key === 'Enter') this.host.renameDone(this.node, value);
+    else if (event.key === 'Escape') this.host.renameDone(this.node, null);
+  }
+
+  onRenameBlur(value: string): void {
+    // After Enter or Escape the edit is already over: the host ignores this.
+    if (this.renaming) this.host.renameDone(this.node, value);
   }
 
   onDragStart(event: DragEvent): void {
-    if (event.dataTransfer) {
-      event.dataTransfer.setData('application/json', JSON.stringify(this.node));
-      // Dropped on the Asset Explorer, the entity is saved as a prefab.
-      event.dataTransfer.setData(OMEGA_ENTITY_DRAG_TYPE, this.node.id);
-      event.dataTransfer.effectAllowed = 'copyMove';
-    }
+    if (this.renaming || !event.dataTransfer) return;
+    event.dataTransfer.setData('application/json', JSON.stringify({ id: this.node.id, name: this.node.name }));
+    // Dropped on the Asset Explorer, the entity is saved as a prefab.
+    event.dataTransfer.setData(OMEGA_ENTITY_DRAG_TYPE, this.node.id);
+    event.dataTransfer.effectAllowed = 'copyMove';
   }
 
   onDragOver(event: DragEvent): void {
@@ -92,85 +113,36 @@ export class TreeNodeComponent<T> {
     // Measure the node row itself, not the icon/label under the pointer.
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const y = event.clientY - rect.top;
-
-    this.isDropAbove = false;
-    this.isDropBelow = false;
-    this.isDropInside = false;
-
-    if (y < rect.height / 3) {
-      this.isDropAbove = true;
-    } else if (y > (rect.height / 3) * 2) {
-      this.isDropBelow = true;
-    } else {
-      this.isDropInside = true;
-    }
+    this.dropPosition = y < rect.height / 3 ? 'above' : y > (rect.height / 3) * 2 ? 'below' : 'inside';
   }
 
-  onDragLeave(event: DragEvent): void {
-    this.isDropAbove = false;
-    this.isDropBelow = false;
-    this.isDropInside = false;
+  onDragLeave(): void {
+    this.dropPosition = null;
   }
 
   onDrop(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
-
-    const dropPosition = this.isDropAbove ? 'above' : this.isDropBelow ? 'below' : 'inside';
+    const dropPosition = this.dropPosition ?? 'inside';
+    this.dropPosition = null;
     const assetJson = event.dataTransfer?.getData(OMEGA_ASSET_DRAG_TYPE);
     if (assetJson) {
       try {
-        this.assetDropped.emit({ assetId: JSON.parse(assetJson).id, targetNode: this.node, dropPosition });
+        this.host.assetDropped({ assetId: JSON.parse(assetJson).id, targetNode: this.node, dropPosition });
       } catch {
         /* not an asset */
       }
-    } else if (event.dataTransfer?.getData('application/json')) {
-      const draggedNode = JSON.parse(
-        event.dataTransfer.getData('application/json'),
-      );
-      if (draggedNode && draggedNode.id !== this.node.id) {
-        this.nodeDropped.emit({
-          draggedNode,
-          targetNode: this.node,
-          dropPosition,
-        });
+      return;
+    }
+    const json = event.dataTransfer?.getData('application/json');
+    if (!json) return;
+    try {
+      const draggedNode = JSON.parse(json);
+      if (draggedNode?.id && draggedNode.id !== this.node.id) {
+        this.host.nodeDropped({ draggedNode, targetNode: this.node, dropPosition });
       }
+    } catch {
+      /* not a tree node */
     }
-    this.isDropAbove = false;
-    this.isDropBelow = false;
-    this.isDropInside = false;
-  }
-
-  onChildAssetDropped(event: AssetDrop<T>): void {
-    this.assetDropped.emit(event);
-  }
-
-  onChildDropped(event: {
-    draggedNode: TreeNode<T>;
-    targetNode: TreeNode<T>;
-    dropPosition: 'above' | 'below' | 'inside';
-  }): void {
-    this.nodeDropped.emit(event);
-  }
-
-  onNodeClick(node: TreeNode<T>) {
-    if (node && node.id != this.selectedNodeId) {
-      console.debug('selected node', node);
-      this.nodeSelected.emit(node);
-    }
-  }
-
-  onDoubleClick(node: TreeNode<T>, event: MouseEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    this.onNodeClick(node);
-    this.nodeFocused.emit(node);
-  }
-
-  onMouseUp(node: TreeNode<T>, event: any) {
-    console.debug('Node mouse up', node);
-    this.onNodeClick(node);
-    event.preventDefault();
-    event.stopPropagation();
   }
 }

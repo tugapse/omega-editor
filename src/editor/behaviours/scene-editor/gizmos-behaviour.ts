@@ -764,6 +764,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       this.lastMousePosition.y = Mouse.mousePosition.y;
     } else if (!Mouse.mouseButtonDown[0]) {
       if (this.isDragging && this.activeHandle?.startsWith(GizmoMode.Translate)) this.stitchDroppedTerrain();
+      if (this.isDragging) this.editorService.sceneEdited.emit();
       this.activeHandle = null;
       this.isDragging = false;
     }
@@ -828,6 +829,9 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       vec3.set(this._planeNormal, 1, 0, 0);
       if (this.transformSpace === TransformSpace.Local)
         vec3.copy(this._planeNormal, this.selectedEntity.transform.right);
+    } else if (camera.cameraType === CameraType.ORTHOGRAPHIC) {
+      // Parallel rays: the screen plane faces straight back along the view.
+      vec3.negate(this._planeNormal, Raycast.viewDirection(camera));
     } else {
       vec3.sub(
         this._planeNormal,
@@ -838,7 +842,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
 
     const intersection = Raycast.intersectRayWithPlane(
-      camera.transform.worldPosition,
+      Raycast.screenPointToRayOrigin(camera),
       ray,
       this.selectedEntity.transform.worldPosition,
       this._planeNormal,
@@ -1186,7 +1190,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     if (isPlanar) {
       const intersection = Raycast.intersectRayWithPlane(
-        camera.transform.worldPosition,
+        Raycast.screenPointToRayOrigin(camera),
         ray,
         this.dragStartPoint,
         this._planeNormal,
@@ -1224,7 +1228,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     vec3.copy(this._planeNormal, camera.transform.forward);
     const intersection = Raycast.intersectRayWithPlane(
-      camera.transform.worldPosition,
+      Raycast.screenPointToRayOrigin(camera),
       ray,
       this.dragStartPoint,
       this._planeNormal,
@@ -1286,7 +1290,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     vec3.copy(this._planeNormal, camera.transform.forward);
     const intersection = Raycast.intersectRayWithPlane(
-      camera.transform.worldPosition,
+      Raycast.screenPointToRayOrigin(camera),
       ray,
       this.dragStartPoint,
       this._planeNormal,
@@ -1365,13 +1369,13 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     );
 
     const lastIntersection = Raycast.intersectRayWithPlane(
-      camera.transform.worldPosition,
+      Raycast.screenPointToRayOrigin(camera, this.lastMousePosition),
       lastRay,
       entityPosition,
       this._planeNormal,
     );
     const currentIntersection = Raycast.intersectRayWithPlane(
-      camera.transform.worldPosition,
+      Raycast.screenPointToRayOrigin(camera),
       ray,
       entityPosition,
       this._planeNormal,

@@ -6,64 +6,8 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This utility module provides geometric services for managing terrain placement and boundary continuity within a scene. It calculates bounding boxes (Footprint) and determines optimal placement offsets for new terrains relative to existing ones. Key functions include snapping positions to adjacent terrain edges and smoothly blending height data across shared boundaries using stitchTerrain, ensuring seamless terrain transitions."
+    "semantic_summary": "This utility module manages the spatial placement and height blending of terrain entities within a scene. It provides functions to calculate terrain footprints, determine appropriate placement locations relative to existing terrains, and implement edge-snapping logic for precise alignment. Crucially, it contains the 'stitchTerrain' function, which smoothly blends height values between adjacent terrains based on proximity to shared boundaries."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/scene/terrain-snap.ts#Footprint",
-      "label": "Type",
-      "name": "Footprint",
-      "signature": "interface Footprint { x0: number; z0: number; x1: number; z1: number; }"
-    },
-    {
-      "id": "/editor/scene/terrain-snap.ts#terrainFootprint",
-      "label": "Function",
-      "name": "terrainFootprint",
-      "signature": "export function terrainFootprint(terrain: TerrainBehaviour, at?: { x: number; z: number }): Footprint"
-    },
-    {
-      "id": "/editor/scene/terrain-snap.ts#otherTerrains",
-      "label": "Function",
-      "name": "otherTerrains",
-      "signature": "export function otherTerrains(objects: SceneEntity[], except?: TerrainBehaviour): TerrainBehaviour[]"
-    },
-    {
-      "id": "/editor/scene/terrain-snap.ts#placeBeside",
-      "label": "Function",
-      "name": "placeBeside",
-      "signature": "export function placeBeside(own: Footprint, others: Footprint[]): { x: number; z: number; beside: number }"
-    },
-    {
-      "id": "/editor/scene/terrain-snap.ts#centredPosition",
-      "label": "Function",
-      "name": "centredPosition",
-      "signature": "export function centredPosition(terrain: TerrainBehaviour): { x: number; z: number }"
-    },
-    {
-      "id": "/editor/scene/terrain-snap.ts#placeNewTerrain",
-      "label": "Function",
-      "name": "placeNewTerrain",
-      "signature": "export function placeNewTerrain(entity: SceneEntity, objects: SceneEntity[]): void"
-    },
-    {
-      "id": "/editor/scene/terrain-snap.ts#snapPosition",
-      "label": "Function",
-      "name": "snapPosition",
-      "signature": "export function snapPosition(own: Footprint, pos: { x: number; z: number }, others: Footprint[], threshold: number): { x: number; z: number; snapped: boolean }"
-    },
-    {
-      "id": "/editor/scene/terrain-snap.ts#stitchDistance",
-      "label": "Function",
-      "name": "stitchDistance",
-      "signature": "export function stitchDistance(terrain: TerrainBehaviour): number"
-    },
-    {
-      "id": "/editor/scene/terrain-snap.ts#stitchTerrain",
-      "label": "Function",
-      "name": "stitchTerrain",
-      "signature": "export function stitchTerrain(terrain: TerrainBehaviour, neighbours: TerrainBehaviour[], undoable = true): boolean"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/scene/terrain-snap.ts",
