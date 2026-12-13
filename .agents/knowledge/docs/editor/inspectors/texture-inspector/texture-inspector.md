@@ -1,29 +1,46 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TextureInspector | [editor/inspectors/texture-inspector/texture-inspector.ts](/editor/inspectors/texture-inspector/texture-inspector.ts) |
+# TextureInspector (`editor/inspectors/texture-inspector/texture-inspector.ts`)
 
-This component is responsible for providing a dedicated user interface panel within the editor environment to inspect and modify the properties of a selected `Texture` asset. It encapsulates the logic necessary to bind UI controls to the texture's underlying properties, such as filtering modes and wrapping modes.
+This component provides a specialized UI inspector for editing properties of a `Texture` object within the editor environment.
 
-It functions as a specialized inspector component, inheriting from [ObjectInspector](/editor/inspectors/object-inspector/object-inspector.md). It integrates various sub-components like [InpectorTogglePanel](/editor/inspectors/texture-inspector/inpector-toggle-panel/inpector-toggle-panel.md), [ObjectInspector](/editor/inspectors/object-inspector/object-inspector.md), and [EnumInspector](/editor/inspectors/enum-inspector/enum-inspector.md) to render the specific controls required for texture manipulation.
+## Look here to
+- How to change the default property handling when a texture property is modified via `onDefaultChanged`?
+- Where is the `previewUrl` for a texture generated from its `textureUri`?
+- How to map `TextureFilterMode` and `TextureWrapMode` to dropdown options in the inspector?
+- What properties of the texture are explicitly denied modification in the inspector?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `texture` | Getter | Returns the `Texture` object associated with the currently selected object property. |
-| `previewUrl` | Getter | Generates a usable URL for displaying the texture preview using the `EditorResourceLoader`. |
-| `onDefaultChanged` | Method | Handles changes from default property inspectors, updating the texture property and triggering a rebuild if the property is an enum. |
-| `onTextureEnumChange` | Method | Handles changes specifically related to texture wrapping or filtering modes, updating the texture parameters and requesting a canvas resize. |
+## Not here
+- The definition of `Texture` or its related enums (`TextureFilterMode`, `TextureWrapMode`): defined in `omega-game-engine`.
+- The implementation of resource loading for generating previews: handled by `EditorResourceLoader` ([editor/services/editor-resource-loader.service.md]).
+- The structure of the base inspector: inherited from `ObjectInspector` ([../object-inspector/object-inspector.md]).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes by mapping texture enums (`TextureFilterMode`, `TextureWrapMode`) into internal enum structures. It overrides property handling to specifically manage texture properties, ensuring that changes to enum-based properties trigger a texture rebuild. The `previewUrl` getter utilizes the injected `EditorResourceLoader` to resolve asset URIs into displayable URLs.
-- **Side Effects:** Interacts with the network/resource system via `EditorResourceLoader` to generate preview URLs. It also calls `this.editorService.requestCanvasResize()` in `onTextureEnumChange`, implying interaction with a global editor service state.
-- **Error Handling:** The `onDefaultChanged` method includes a guard clause to ignore events that are instances of `Event`.
+## How it works
+### Texture property access
+1. The component accesses the selected object's property as a `Texture` via the `texture` getter.
+2. The `previewUrl` getter uses `EditorResourceLoader` to generate a displayable URL from the texture's `textureUri`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Default property change handling
+1. `onDefaultChanged` receives a target property and a value (`$event`).
+2. If `$event` is not an `Event`, the texture's property is updated using `this.texture[targetProperty.key] = $event`.
+3. If the updated property key is in the internal enum map (`this._enums`), `this.texture.rebuild()` is called.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `omega-game-engine`
-- **Internal:** [editor/services/editor-resource-loader.service.ts](/editor/services/editor-resource-loader.service.ts), [editor/inspectors/object-inspector/object-inspector.md](/editor/inspectors/object-inspector/object-inspector.md), [editor/inspectors/texture-inspector/inpector-toggle-panel/inpector-toggle-panel.md](/editor/inspectors/texture-inspector/inpector-toggle-panel/inpector-toggle-panel.md), [editor/inspectors/enum-inspector/enum-inspector.md](/editor/inspectors/enum-inspector/enum-inspector.md), [app/components/dropdown/dropdown.md](/app/components/dropdown/dropdown.md)
+### Texture enum change handling
+1. `onTextureEnumChange` is called when a wrap or filter menu item is selected.
+2. Based on the `key` ("wrap" or "filter"), the corresponding texture parameter (`setMagFilter`/`setMinFilter` or `setWrapS`/`setWrapT`) is updated using the parsed value from `menuItem.value`.
+3. `this.texture.setTextureParameters()` is called, followed by `this.editorService.requestCanvasResize()`.
+
+## Changing it
+### Modifying texture parameter updates
+1. Update the logic within `onTextureEnumChange` to call different texture setter methods if new modes are introduced.
+2. If new modes are added, update the enum conversion logic in the constructor to map them correctly.
+
+### Changing which properties are editable
+1. Modify the `this.denyProperties` array in the constructor to include or exclude specific texture properties.
+
+## Contracts & pitfalls
+- The `texture` getter assumes `this._selectedObject` exists and that its property is of type `Texture`.
+- The `onDefaultChanged` logic relies on `this.texture.rebuild()` being the correct action when an enum-related property changes.
+- The `onTextureEnumChange` relies on `menuItem.value` being parsable as a number for setting texture parameters.
+- Properties listed in `denyProperties` are explicitly ignored by the inspector's standard change handlers.
+
+## Configuration
+No configuration.

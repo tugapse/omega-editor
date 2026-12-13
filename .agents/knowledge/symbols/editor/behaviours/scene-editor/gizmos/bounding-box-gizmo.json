@@ -7,7 +7,7 @@
       "name": "BoundingBoxGizmo",
       "parent": "",
       "signature": "export class BoundingBoxGizmo {",
-      "description": "Manages the visual representation and drawing logic for a bounding box within the scene editor. It holds configuration for the box's color and line width, and requires a RendererBehaviour instance to perform drawing operations.",
+      "description": "Gizmo responsible for visualizing the wireframe of a bounding box within the scene editor. It manages the drawing style (color and line width) and utilizes an injected renderer to perform the actual drawing operations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,9 +21,9 @@
       "name": "BoundingBoxGizmo.selectedBoundingBoxColor",
       "parent": "BoundingBoxGizmo",
       "signature": "public selectedBoundingBoxColor: Color = Colors.gray;",
-      "description": "Stores the color used to render the bounding box for the selected entity. It defaults to gray.",
+      "description": "Stores the color used to render the bounding box for the selected entity. This property can be modified to change the visual appearance of the box.",
       "params": {},
-      "returns": "Color",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -35,23 +35,23 @@
       "name": "BoundingBoxGizmo.selectedBoundingBoxLineWidth",
       "parent": "BoundingBoxGizmo",
       "signature": "public selectedBoundingBoxLineWidth = 3.0;",
-      "description": "Defines the thickness of the lines used to draw the bounding box wireframe. It defaults to 3.0.",
+      "description": "Defines the thickness of the lines used when drawing the bounding box. This value controls the visual weight of the wireframe.",
       "params": {},
-      "returns": "number",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts#BoundingBoxGizmo",
+      "id": "src/editor/behaviours/scene-editor/gizmos/bounding-box-gizmo.ts#BoundingBoxGizmo.constructor",
       "label": "Constructor",
-      "name": "BoundingBoxGizmo",
+      "name": "BoundingBoxGizmo.constructor",
       "parent": "BoundingBoxGizmo",
       "signature": "constructor(private renderer: RendererBehaviour) {}",
-      "description": "Initializes the BoundingBoxGizmo by injecting a RendererBehaviour instance, which is necessary for all subsequent drawing operations.",
+      "description": "Initializes the BoundingBoxGizmo by requiring an instance of a RendererBehaviour to handle all drawing operations.",
       "params": {
-        "renderer": "The RendererBehaviour instance used to execute drawing commands."
+        "renderer": "The renderer instance used to draw the bounding box."
       },
       "returns": "",
       "raises": [],
@@ -65,14 +65,14 @@
       "name": "BoundingBoxGizmo.drawBoundingBox",
       "parent": "BoundingBoxGizmo",
       "signature": "drawBoundingBox(boundingBox: BoundingBox, spacing = 0.1)",
-      "description": "Draws the wireframe representation of a given bounding box. It calculates the twelve edges connecting eight corner points, applying an optional spacing parameter to create padding around the box. It uses the injected renderer to draw these lines.",
+      "description": "Draws the wireframe representation of a given bounding box. It calculates eight corner points based on the box limits and an optional spacing, then uses the injected renderer to draw the connecting lines for two quads and the connecting horizontal lines.",
       "params": {
         "boundingBox": "The BoundingBox object whose wireframe is to be drawn.",
-        "spacing": "An optional padding value to offset the drawn box from the true bounding box extent (defaults to 0.1)."
+        "spacing": "An optional padding value applied around the bounding box coordinates, defaulting to 0.1."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Interacts with the rendering system via this.renderer to draw lines.",
+      "side_effects": "",
       "calls": [
         "this.renderer.drawLine"
       ],

@@ -1,28 +1,48 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **AssetsUploadTriggerService** | [editor/components/asset-explorer/assets-upload-triger.service.ts](/editor/components/asset-explorer/assets-upload-triger.service.ts) |
+# AssetsUploadTriggerService (`src/editor/components/asset-explorer/assets-upload-triger.service.ts`)
 
-This component is responsible for managing the lifecycle and presentation of the asset upload dialog within the application. Its primary responsibility is to provide a mechanism to trigger the display of the `AssetUploadDialogComponent` programmatically, allowing external parts of the application to initiate file uploads without direct knowledge of the dialog's internal state.
+This service manages the lifecycle of the `AssetUploadDialogComponent`, allowing it to be opened on top of the application and emitting a summary upon completion.
 
-It functions as a service layer component, acting as a controller for the UI interaction. It abstracts the complexity of dynamically creating, attaching, and managing the dialog component instance, ensuring that the upload process is initiated and its results are observable by consumers, such as those utilizing the [UploadSummary](/editor/components/asset-explorer/assets-upload-triger.service.md) interface.
+## Look here to
+- How to trigger the asset upload dialog for a specific project and folder.
+- What happens if the upload dialog is already open when `openUploadDialog` is called.
+- How to provide initial files or custom file name logic when opening the dialog.
+- Where to find the `UploadSummary` object emitted after a successful upload.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `UploadDialogOptions` | Interface | Defines the configuration required to open the upload dialog, including project ID, folder details, and file selection logic. |
-| `AssetsUploadTriggerService` | Class | Manages the opening and closing of the asset upload dialog. |
-| `openUploadDialog(options: UploadDialogOptions): Observable<UploadSummary>` | Method | Opens the upload dialog, passing configuration options. Returns an Observable that emits the `UploadSummary` upon successful completion of the upload process. |
+## Not here
+- The definition of `UploadSummary` or `AssetUploadDialogComponent` itself (see `./components/upload-dialog/asset-upload-dialog`).
+- Global application configuration settings (see [environment.md](/environment.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The service uses Angular's `ApplicationRef` and `EnvironmentInjector` to dynamically create and attach the `AssetUploadDialogComponent` to the `document.body`. It manages the dialog's state by subscribing to `finished` and `closed` events to emit the final `UploadSummary` or complete the observable stream. If the dialog is already open, it merges new files into the existing instance.
-- **Side Effects:** Interacts with the DOM by appending the dialog's host view to `document.body` and detaching/destroying it upon closure.
-- **Error Handling:** The service relies on the `finished` and `closed` observables from the dialog component to manage its lifecycle and completion.
+## How it works
+### Opening a new upload dialog
+1. `openUploadDialog` is called with `UploadDialogOptions`.
+2. The service checks if `this.open` is null (i.e., no dialog is currently open).
+3. If null, `createComponent` instantiates `AssetUploadDialogComponent`.
+4. Input properties (`projectId`, `folder`, `folderLabel`, `namesIn`, `initialFiles`) are set on the component reference.
+5. The component's `finished` observable is subscribed to, and when it emits a `summary`, it is passed to the returned `Subject`.
+6. The component's `closed` observable is subscribed to; upon emission, the subject is completed, the view is detached via `this.appRef.detachView`, and the service state (`this.open`) is reset to null.
+7. The component view is attached to the document body using `this.appRef.attachView` and appended to `document.body`.
+8. The returned `Subject`'s observable is returned to the caller.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Handling an already open dialog
+1. `openUploadDialog` is called, and `this.open` is not null.
+2. If `options.files` are provided, they are added to the existing dialog instance via `this.open.instance.add(options.files)`.
+3. The returned `Subject` is immediately completed, and the observable is returned.
 
-**Module Dependencies:**
-- **Standard/External:** `rxjs`, `@angular/core`
-- **Internal:** [editor/components/asset-explorer/assets-upload-triger.service.ts](/editor/components/asset-explorer/assets-upload-triger.service.ts) (Self-reference via component dependency)
+## Changing it
+### Modifying how an existing dialog handles new files
+1. Modify the logic inside the `if (this.open)` block within `openUploadDialog`.
+2. Ensure `options.files` are correctly processed by calling `this.open.instance.add(options.files)`.
+3. No other files need to change as this path bypasses component creation.
+
+### Changing the dialog's lifecycle management
+1. Modify the subscription logic for `ref.instance.closed` inside `openUploadDialog`.
+2. Adjust the cleanup steps: `this.appRef.detachView(ref.hostView)`, `ref.destroy()`, and setting `this.open = null`.
+3. This change affects how the dialog is removed from the DOM and service state.
+
+## Contracts & pitfalls
+- The service assumes `AssetUploadDialogComponent` correctly implements `finished` and `closed` observables.
+- If `openUploadDialog` is called rapidly, the logic handles subsequent calls by adding files to the existing dialog, but the caller must be aware that the returned observable will complete immediately without waiting for the dialog's natural completion.
+- The component view is manually appended to `document.body` via `(ref.hostView as any).rootNodes[0] as HTMLElement`, which relies on specific DOM structure assumptions.
+
+## Configuration
+No configuration.

@@ -6,52 +6,8 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "PictureCache is a service responsible for managing and caching image assets, specifically those requiring JWT authentication, by storing them as blob URLs. It ensures that the most recent version of a requested picture is downloaded and displayed while managing concurrent requests and version updates. It provides methods to load a picture by key and version, or to explicitly forget/remove a cached asset."
+    "semantic_summary": "This service manages the in-memory caching of picture URLs, storing them as blob URLs retrieved from an external API. It implements version tracking to ensure that only the most recent image is displayed, while older versions remain accessible until explicitly replaced. The service handles the lifecycle of cached items, including initiating downloads, revoking old URLs upon success, and clearing entries when associated contexts are removed."
   },
-  "graph_nodes": [
-    {
-      "id": "/app/services/picture-cache.service.ts#PictureCache",
-      "label": "Class",
-      "name": "PictureCache",
-      "signature": ""
-    },
-    {
-      "id": "/app/services/picture-cache.service.ts#urls",
-      "label": "Variable",
-      "name": "urls",
-      "signature": "readonly urls = signal<ReadonlyMap<string, string>>(new Map());"
-    },
-    {
-      "id": "/app/services/picture-cache.service.ts#versions",
-      "label": "Variable",
-      "name": "versions",
-      "signature": "private versions = new Map<string, string>();"
-    },
-    {
-      "id": "/app/services/picture-cache.service.ts#pending",
-      "label": "Variable",
-      "name": "pending",
-      "signature": "private pending = new Set<string>();"
-    },
-    {
-      "id": "/app/services/picture-cache.service.ts#failed",
-      "label": "Variable",
-      "name": "failed",
-      "signature": "private failed = new Set<string>();"
-    },
-    {
-      "id": "/app/services/picture-cache.service.ts#load",
-      "label": "Method",
-      "name": "load",
-      "signature": "load(key: string, version: string, fetch: () => Observable<Blob>): void"
-    },
-    {
-      "id": "/app/services/picture-cache.service.ts#forget",
-      "label": "Method",
-      "name": "forget",
-      "signature": "forget(key: string): void"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/app/services/picture-cache.service.ts",
@@ -62,6 +18,7 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
+      "@angular/core",
       "rxjs"
     ],
     "has_side_effects": true

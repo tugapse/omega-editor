@@ -1,26 +1,30 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| HealthService | [app/api/services/health.service.ts](/app/api/services/health.service.ts) |
+# HealthService (`app/api/services/health.service.ts`)
 
-This component is responsible for providing a standardized interface to check the operational status of the backend system. Its primary responsibility is to encapsulate the HTTP request logic required to query the system's health endpoint, ensuring that the application can reliably determine if dependent services are available.
+This service provides the functionality to check the operational status of the backend system via a dedicated health endpoint.
 
-It functions as a dedicated service layer component within the application architecture. It utilizes the `HttpClient` to communicate with the API endpoint defined in [../api-url.token](/app/api/services/api-url.token.md), and it returns data conforming to the structure defined in [../models/omega-api.models](/app/api/services/models/omega-api.models.md).
+## Look here to
+- How do I call the health check endpoint without authentication?
+- Where is the base URL for the health check API located?
+- How is the response structure for a health check defined?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `checkHealth()` | Method | Executes a GET request to the `/health` endpoint of the configured API URL and returns an Observable containing the `HealthStatusResponse`. |
+## Not here
+- The definition of the `HealthStatusResponse` model is in [../models/omega-api.models.md](/app/api/models/omega-api.models.md).
+- The base API URL configuration is managed by `API_URL` in [../api-url.token.md](/app/api/services/api-url.token.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `checkHealth` method constructs the full API URL by concatenating the base URL provided by `API_URL` with the `/health` path. It then uses the injected `HttpClient` to perform a GET request, expecting the response to be parsed as a `HealthStatusResponse`.
-- **Side Effects:** Interacts with the network by making an HTTP GET request.
-- **Error Handling:** Relies on RxJS/HttpClient mechanisms to handle network errors, which will propagate through the returned Observable.
+## How it works
+### Checking System Health
+1. `checkHealth()` is called, which uses the injected `HttpClient` to perform a GET request.
+2. The request targets the URL formed by concatenating the injected `apiUrl` and the `/health` path.
+3. The result is returned as an `Observable<HealthStatusResponse>`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the Health Endpoint Path
+1. Modify the string literal `/health` within the `checkHealth()` method in `app/api/services/health.service.ts`.
+2. Ensure the `HealthStatusResponse` model in [../models/omega-api.models.md](/app/api/models/omega-api.models.md) is updated to match any new response fields.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/common/http`, `rxjs`
-- **Internal:** [../api-url.token](/app/api/services/api-url.token.md), [../models/omega-api.models](/app/api/services/models/omega-api.models.md)
+## Contracts & pitfalls
+- The `checkHealth()` method assumes the endpoint at `${this.apiUrl}/health` is publicly accessible and requires no authentication token.
+- The service relies on the `API_URL` injection providing a valid, reachable base URL.
+
+## Configuration
+No configuration.

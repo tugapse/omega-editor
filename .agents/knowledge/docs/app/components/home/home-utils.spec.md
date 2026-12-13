@@ -1,24 +1,57 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| home-utils.spec | [app/components/home/home-utils.spec.ts](/app/components/home/home-utils.spec.ts) |
+# home-utils.spec.ts (`src/app/components/home/home-utils.spec.ts`)
 
-This component serves as a comprehensive unit test suite for the utility functions defined in `home-utils`. Its primary responsibility is to validate the correctness, edge-case handling, and expected behavior of various project management and scene manipulation utilities, such as sorting, filtering, naming conventions, and time calculations.
+This file contains unit tests for the utility functions within `home-utils`, verifying sorting, filtering, scene selection, naming conventions, and time calculations.
 
-This file functions as a testing harness within the application's quality assurance layer. It imports and tests functions like [sortProjects](/app/components/home/home-utils.md), [filterProjects](/app/components/home/home-utils.md), and [relativeTime](/app/components/home/home-utils.md) to ensure they integrate correctly with data models like [ProjectResponse](/api/models/omega-api.models.md).
+## Look here to
+- verify the expected sorting order when using `sortProjects` by 'recent', 'name', or 'created'
+- test the logic of `continueProjects` to determine which projects should be shown
+- check how `sceneToOpen` selects the next scene based on project settings or last activity
+- confirm the constraints enforced by `projectNameError` for project naming
+- validate the file naming conventions implemented by `sceneFileName` and `freeCopyName`
+- ensure `relativeTime` calculates time differences correctly for various time spans
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- The actual implementation of the utility functions themselves (see `src/app/components/home/home-utils.ts`).
+- The definition of the `ProjectResponse` model (see `../../api/models/omega-api.models`).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The file defines a helper function `project` to construct mock `ProjectResponse` objects for testing purposes. The core logic resides within the `describe` block, which executes multiple `it` blocks to assert specific behaviors of the imported utility functions against predefined test data.
-- **Side Effects:** None. This file is purely for testing and does not interact with the external environment, filesystem, or network.
-- **Error Handling:** The tests assert expected error conditions (e.g., `projectNameError` returning truthy values for invalid inputs) rather than implementing custom error handling within the test file itself.
+## How it works
+### Testing Project Sorting
+1. Input an array of project objects (e.g., `[opened, b, c]`).
+2. Call `sortProjects` with a sorting key ('recent', 'name', or 'created').
+3. Assert the resulting order of project IDs matches the expected sequence based on the chosen key.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Testing Project Filtering
+1. Input an array of project objects, potentially including archived ones.
+2. Call `filterProjects` with a search term and an optional flag to include archived projects.
+3. Assert the length or IDs of the returned array match the filter criteria.
 
-**Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** [app/components/home/home-utils.md](/app/components/home/home-utils.md), [api/models/omega-api.models.md](/api/models/omega-api.models.md)
+### Testing Scene Selection and Summary
+1. Call `sceneToOpen` providing a project and a list of available scenes.
+2. Assert the returned scene ID matches the expected logic (e.g., based on `startScene` setting or latest `updatedAt`).
+3. Call `projectSummary` providing a project and a formatting function.
+4. Assert the resulting summary string matches the expected format based on the project's stats.
+
+### Testing Naming and Time Utilities
+1. Call `projectNameError` with a proposed name and existing project list.
+2. Assert the function returns `true` if the name is invalid (e.g., empty, too long, or already exists).
+3. Call `sceneFileName` or `sceneDisplayName` to verify correct file/display name transformations.
+4. Call `relativeTime` with two timestamps and a reference date.
+5. Assert the returned string matches the expected relative time description.
+
+## Changing it
+### Adjusting Sorting Logic
+1. Modify the test data setup within `describe('home-utils', ...)` to reflect new project states.
+2. Update the expected results in the `it('sorts by last activity...')` block to match the desired new sorting outcome.
+
+### Changing Filtering Behavior
+1. Modify the test data setup within `describe('home-utils', ...)` to include new project statuses or names.
+2. Adjust the expected length or IDs in the `it('filters by name and description...')` block if the filtering logic needs to change its inclusion criteria.
+
+## Contracts & pitfalls
+- The test suite relies on the `project` helper function correctly constructing a `ProjectResponse` object with default settings (`environment: 'development', version: '1.0.0'`).
+- `sortProjects` expects specific keys ('recent', 'name', 'created') to be passed for correct ordering.
+- `sceneToOpen` relies on the presence of `lastSceneId` or `settings.startScene` to override default scene selection logic.
+- `projectNameError` assumes a maximum name length of 100 characters based on the test case `x.repeat(101)`.
+
+## Configuration
+No configuration.

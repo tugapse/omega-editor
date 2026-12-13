@@ -1,24 +1,34 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| SynthPreset & SynthNote | [editor/models/synth.types.ts](/editor/models/synth.types.ts) |
+# Synth Types (`src/editor/models/synth.types.ts`)
 
-This component defines the core data structures used to represent synthesizer presets and individual notes within the application's state. It establishes the schema for all parameters required to configure a sound synthesis patch, such as waveform, frequency, and various modulation effects.
+This file defines the core data structures and types used throughout the editor for representing synthesizer presets, individual notes, mixer tracks, and overall project data.
 
-These interfaces serve as the foundational data model for sound generation and playback within the system. They are consumed by components responsible for managing sound events, such as those found in [editor/models/synth.types.md](/editor/models/synth.types.md), ensuring type safety across the application's audio pipeline.
+## Look here to
+- define the structure for a reusable multi-sound preset (`SoundPatternPreset`)
+- specify the properties of a single synthesizer sound (`SynthPreset`)
+- determine the structure of the entire project state (`MixerProjectData`)
+- understand how a note relates back to its source preset (`SynthNote.presetId`)
+- define the possible categories for presets (`PresetCategory`)
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `SynthPreset` | Interface | Defines the complete set of parameters for a synthesizer patch, including waveform, frequency, and effect mixes. |
-| `SynthNote` | Interface | Extends `SynthPreset` by adding temporal and positional data necessary to schedule and track a specific note event. |
+## Not here
+- Logic for loading or saving the project data structure (See external persistence layers).
+- Implementation details for waveform generation (See `OscillatorType` definitions elsewhere).
 
-## 3. Implementation Details & Side Effects
-Structural definitions only; no complex logic or side effects.
+## How it works
+Definitions only: no runtime flow. This file defines several interfaces and types: `PresetCategory`, `SynthPreset`, `SynthNote`, `MixerTrack`, `PatternPresetNote`, `SoundPatternPreset`, `ClipboardNote`, `SnapSubdivision`, and `MixerProjectData`. These structures dictate the shape of data objects used across the editor components.
 
-## 4. Dependencies & Configuration
-No environment variables or external configurations required.
+## Changing it
+### Modifying SynthPreset properties
+1. Update the `SynthPreset` interface in `src/editor/models/synth.types.ts`.
+2. Ensure all consuming components (e.g., UI rendering logic) are updated to handle the new property.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** None
+### Adding a new PresetCategory
+1. Add a new string literal to the `PresetCategory` type in `src/editor/models/synth.types.ts`.
+2. Update any UI components that use `PresetCategory` for filtering or selection.
+
+## Contracts & pitfalls
+- `SynthNote.presetId` must correctly reference an existing `SynthPreset.id` if synchronization is required.
+- `MixerProjectData.version` is currently fixed at `1`; changes here require comprehensive migration logic.
+- `volume` in `MixerTrack` must remain within the linear range of 0 to 1.
+
+## Configuration
+No configuration.

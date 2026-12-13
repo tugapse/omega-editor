@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "LanguageSelector",
+    "source_path": "/editor/components/language-selector/language-selector.ts",
+    "doc_path": "/editor/components/language-selector/language-selector.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for rendering a language selection dropdown within the editor interface. It initializes its options by fetching available locales and determines the currently selected language based on the system state. Upon user selection, it triggers a locale change and subsequent page reload if the selected language differs from the current one, relying on external i18n services for state management."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/components/language-selector/language-selector.ts",
+      "target": "/editor/components/language-selector/language-selector.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/language-selector/language-selector.ts",
+      "target": "/app/components/dropdown/dropdown.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/language-selector/language-selector.ts",
+      "target": "/app/components/icon-dropdown/icon-dropdown.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/language-selector/language-selector.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

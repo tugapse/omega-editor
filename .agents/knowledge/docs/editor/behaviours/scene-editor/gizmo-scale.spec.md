@@ -1,24 +1,33 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| gizmoScreenScale | [editor/behaviours/scene-editor/gizmo-scale.spec.ts](/editor/behaviours/scene-editor/gizmo-scale.spec.ts) |
+# gizmo-scale.spec.ts (editor/behaviours/scene-editor/gizmo-scale.spec.ts)
 
-This component serves as a unit test suite for the `gizmoScreenScale` function, ensuring that the scaling logic correctly adjusts the perceived size of a gizmo based on its distance from the camera. Its primary responsibility is to validate the mathematical relationship between world-space size, camera parameters (like Field of View), and screen-space representation.
+This file contains unit tests verifying the behavior of the `gizmoScreenScale` function, specifically how it scales gizmo sizes based on camera distance and viewport dimensions.
 
-This file acts as a testing utility, not a runtime component. It validates the behavior of the `gizmoScreenScale` function, which is likely part of the core gizmo interaction logic found in [editor/behaviours/scene-editor/gizmo-scale.spec.md](/editor/behaviours/scene-editor/gizmo-scale.spec.md). It relies on mock or instantiated engine components like `Camera` to simulate rendering environments.
+## Look here to
+- verify the scaling factor calculation for `gizmoScreenScale` when distance changes
+- test the edge case where no camera or viewport dimensions are provided to `gizmoScreenScale`
+- confirm the relationship between field of view, distance, and screen size in `gizmoScreenScale`
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- The implementation details of `gizmoScreenScale` itself (it is tested here).
+- The definition of `Camera` or `omega-game-engine` types.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The tests verify two main scenarios: first, that the calculated scale factor increases proportionally with the distance from the camera, maintaining a constant on-screen size; and second, that the function returns a default scale of 1 when essential inputs (like camera or viewport size) are null or zero.
-- **Side Effects:** None. This file executes tests and assertions, which do not modify external state.
-- **Error Handling:** The tests implicitly check for expected behavior under null/zero inputs, asserting a return value of 1 in those edge cases.
+## How it works
+### Testing distance scaling
+1. A `Camera` instance is created with a fixed field of view (90 degrees).
+2. `gizmoScreenScale` is called twice: once with a small distance vector and once with a large distance vector.
+3. The ratio of the resulting scales (`far / near`) is asserted to be close to 10, confirming distance dependency.
+4. The scale calculated for the near distance is asserted against a value derived from the camera's field of view and the constant `GIZMO_SCREEN_PIXELS`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Testing null/zero inputs
+1. `gizmoScreenScale` is called with `null` as the camera argument, asserting the result is 1.
+2. `gizmoScreenScale` is called with a camera but a viewport width of 0, asserting the result is 1.
 
-**Module Dependencies:**
-- **Standard/External:** `omega-game-engine`
-- **Internal:** [editor/behaviours/scene-editor/gizmo-scale.spec.ts](/editor/behaviours/scene-editor/gizmo-scale.spec.ts) (via import of `./gizmos-behaviour`)
+## Changing it
+No extension points: change the code directly.
+
+## Contracts & pitfalls
+- The test relies on `GIZMO_SCREEN_PIXELS` being correctly defined for the expected viewport size.
+- The test assumes a specific relationship between FOV (90) and the expected screen size calculation.
+
+## Configuration
+No configuration.

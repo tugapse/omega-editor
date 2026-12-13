@@ -1,24 +1,30 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| EntityInspector | [editor/inspectors/entity-inspector/entity-inspector.spec.ts](/editor/inspectors/entity-inspector/entity-inspector.spec.ts) |
+# EntityInspectorSpec (`editor/inspectors/entity-inspector/entity-inspector.spec.ts`)
 
-This component file serves as a unit test suite for the `EntityInspector` class. Its primary responsibility is to verify that the `EntityInspector` component initializes correctly and functions as expected within a controlled testing environment.
+This file contains unit tests for the `EntityInspector` component, ensuring it initializes correctly within an Angular testing environment.
 
-This file acts as a testing utility, not a functional part of the application runtime. It relies on the Angular testing module (`TestBed`) and utilizes providers defined in [testing/test-providers.md](/testing/test-providers.md) to set up the necessary dependencies for testing the `EntityInspector` component.
+## Look here to
+- verify the basic instantiation of the `EntityInspector` component
+- test the setup process using `TestBed` and `testProviders`
+- confirm that the component instance is truthy after component creation
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- The implementation details of `EntityInspector` itself (see [editor/inspectors/entity-inspector/entity-inspector.md](/editor/inspectors/entity-inspector/entity-inspector.md)).
+- The contents or structure of the provided test dependencies (see [testing/test-providers.md](/testing/test-providers.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The code configures an Angular testing module using `TestBed.configureTestingModule`. It then creates a component fixture, instantiates the `EntityInspector`, and runs a single test case (`should create`) to assert that the component instance is truthy.
-- **Side Effects:** None. The execution is confined to the testing framework's environment.
-- **Error Handling:** Standard testing framework assertions handle failures; no custom error handling is implemented within this file.
+## How it works
+### Component Initialization Test
+1. `TestBed.configureTestingModule` is called, importing `EntityInspector` and providing `testProviders`.
+2. `compileComponents()` is executed to prepare the testing module.
+3. `TestBed.createComponent(EntityInspector)` creates the component fixture.
+4. `fixture.detectChanges()` triggers change detection on the component.
+5. The `it('should create', ...)` block asserts that the resulting `component` instance is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [testing/test-providers.md](/testing/test-providers.md)
+## Contracts & pitfalls
+- The test relies on `testProviders` being correctly configured to support the `EntityInspector` component.
+- The test assumes Angular's `TestBed` setup successfully compiles the component.
+
+## Configuration
+No configuration.

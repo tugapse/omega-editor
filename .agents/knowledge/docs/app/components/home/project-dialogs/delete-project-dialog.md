@@ -1,28 +1,46 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| DeleteProjectDialog | /app/components/home/project-dialogs/delete-project-dialog.ts |
+# DeleteProjectDialog (`src/app/components/home/project-dialogs/delete-project-dialog.ts`)
 
-This component is responsible for presenting a confirmation dialog to the user before permanently deleting a project. It enforces a strict confirmation mechanism by requiring the user to type the exact name of the project to proceed, ensuring accidental deletions are prevented.
+This component handles the user interaction flow for confirming and executing the deletion of a specific project.
 
-It functions as a presentation layer component within the application's home view, utilizing the [HomeService](/app/components/home/home.service.md) to execute the actual deletion request against the backend. It emits events upon successful deletion or when the dialog is closed.
+## Look here to
+- How do I trigger the deletion of a project from this dialog?
+- Where is the logic to verify the user typed the correct project name to confirm deletion?
+- How can I programmatically focus the confirmation input field after the dialog initializes?
+- What happens when the user clicks outside the dialog or presses Escape?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `project` | Input | Required input providing the `ProjectResponse` object for the project to be deleted. |
-| `deleted` | Output | Emitted when the project deletion process is successfully completed. |
-| `closed` | Output | Emitted when the dialog is closed by the user (e.g., clicking cancel or closing the modal). |
+## Not here
+- The definition of a `ProjectResponse` model: found in [../../../api/models/omega-api.models].
+- The implementation of the `HomeService` methods: found in [../home.service.md].
+- The translation keys used in the UI: managed by [i18n/i18n.md].
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component manages the state of the deletion process using signals (`typed` and `busy`). The `matches()` method compares the user's typed input against the project name. The `confirm()` method calls `this.home.remove(this.project())` after validation, setting the `busy` state during the asynchronous operation.
-- **Side Effects:** Interacts with the network via `this.home.remove()`. It also manipulates the DOM focus upon initialization using `setTimeout` and `ElementRef`.
-- **Error Handling:** The `confirm()` method checks `!this.matches() || this.busy()` to prevent execution if validation fails or if an operation is already in progress.
+## How it works
+### Deletion Confirmation Flow
+1. The component receives a `ProjectResponse` via the `project` input.
+2. The user types into the input field, updating the `typed` signal.
+3. The `matches()` method checks if `typed().trim()` equals `project().name.trim()`.
+4. When the submit button is clicked, `confirm()` is called.
+5. `confirm()` checks if `matches()` is true and `busy()` is false; otherwise, it exits.
+6. `busy` is set to true.
+7. `this.home.remove(this.project())` is called to execute the deletion via `HomeService`.
+8. `busy` is set to false.
+9. If `ok` is true from the service call, `deleted.emit()` is called.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Dialog Closing Flow
+1. The `close()` method is called when the backdrop is clicked, or the Escape key is pressed.
+2. `close()` checks if `busy()` is false; otherwise, it does nothing.
+3. If not busy, `closed.emit()` is called.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/forms`
-- **Internal:** [HomeService](/app/components/home/home.service.md)
+## Changing it
+### Modifying the deletion confirmation logic
+1. Adjust the comparison logic within the `matches()` method to change the required confirmation criteria.
+2. If changing the required input, ensure the associated translation keys in the i18n system are updated.
+3. Verify that the `confirm()` method correctly handles the state transitions (`busy` set to true/false) around the service call.
+
+## Contracts & pitfalls
+- The `project` input must always be provided (`input.required`).
+- The deletion is only executed if `typed()` exactly matches `project().name` after trimming whitespace.
+- The `busy` signal prevents multiple concurrent deletion attempts.
+- The dialog emits `closed` only if it is not currently busy performing an operation.
+
+## Configuration
+No configuration.

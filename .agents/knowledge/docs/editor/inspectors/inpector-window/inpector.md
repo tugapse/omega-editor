@@ -1,29 +1,44 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| EditorInpector | /editor/inspectors/inpector-window/inpector.ts |
+# EditorInpector (`src/editor/inspectors/inpector-window/inpector.ts`)
 
-This component is responsible for rendering the Inspector panel within the editor environment. It manages the display mode of the inspector, allowing it to either be docked within the main right panel or function as a separate, movable, and resizable floating window. Its primary responsibility is to present detailed information about a selected entity to the user.
+This component renders the Inspector panel, managing whether it appears as a floating window or is docked within the editor's right panel.
 
-This component acts as a presentation layer controller within the editor's UI architecture. It receives the target entity via an `@Input()` and coordinates its behavior by interacting with the [EditorService](/editor/services/editor.service.ts) and [EditorSettingsService](/editor/services/editor.settings.ts) to manage its state (floating vs. docked) and trigger necessary UI updates, such as canvas resizing.
+## Look here to
+- determine if the Inspector should behave as a floating window or be docked
+- find out how to programmatically bring the Inspector to the front layer
+- see how toggling the floating state affects the editor's right panel visibility
+- understand which entity the Inspector is currently inspecting
+- find the constants defining the floating window's size and position
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `EditorInpector` | Class | Manages the inspector's display state and content presentation. |
-| `targetEntity` | Input | The `SceneEntity` object whose properties are to be inspected. |
-| `floating` | Input | A boolean flag determining if the inspector should render as a floating window. |
-| `toggleFloating()` | Method | Toggles the floating state of the inspector, updating settings and requesting a canvas resize. |
+## Not here
+- The definition of `SceneEntity`: provided by `omega-game-engine`.
+- The logic for rendering individual entity properties: handled by `EntityInspector` ([../entity-inspector/entity-inspector.md]).
+- The mechanism for saving settings: handled by `EditorSettingsService` ([../editor/services/editor.settings.md]).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component calculates initial floating window positions (`floatX`, `floatY`) based on predefined constants. The `toggleFloating` method flips the `inspectorFloating` flag within the workspace settings, ensuring that if it switches to docked mode, the right panel is visible.
-- **Side Effects:** Interacts with the filesystem/global state via `EditorSettingsService` to save configuration changes. It also calls `editorService.requestCanvasResize()` to notify the rendering system of potential layout changes.
-- **Error Handling:** No explicit error handling is implemented; state changes rely on the services to manage internal consistency.
+## How it works
+### Initialization and Layer Management
+1. The component initializes, setting up a watcher via `SceneDirtyService` to track changes on the native element.
+2. If the `@Input() floating` property is true, `ngOnInit` calls `bringToFront()`, which uses `WindowService` to raise the `INSPECTOR_LAYER`'s Z-index.
+3. On destruction (`ngOnDestroy`), the watcher is stopped, and if the Inspector was floating, `WindowService` removes the `INSPECTOR_LAYER`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Toggling Floating State
+1. `toggleFloating()` reads the `workspace` settings from `EditorSettingsService`.
+2. It inverts the `workspace.inspectorFloating` flag.
+3. If the state switches to not floating (docked), it ensures `workspace.showRightpanel` is true.
+4. `EditorSettingsService.saveSettings()` persists the change, followed by a delayed call to `EditorService.requestCanvasResize()`.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** [EditorService](/editor/services/editor.service.ts), [EditorSettingsService](/editor/services/editor.settings.ts), [MovableDirective](/editor/directives/moveable.directive.ts), [InspectorHeader](/editor/inspectors/inpector-window/inspector-header/inspector-header.md), [EntityInspector](/editor/inspectors/entity-inspector/entity-inspector.md), [Icon](/app/components/icon/icon.md)
+## Changing it
+### Changing the Floating Window Size/Position
+1. Modify the constants `FLOAT_WIDTH`, `FLOAT_MARGIN`, or `FLOAT_TOP` at the top of the file.
+2. If the change requires a different layer name, update `INSPECTOR_LAYER` and ensure `WindowService` is aware of the new layer name.
+
+### Modifying the Docking/Floating Toggle Logic
+1. Update the logic within `toggleFloating()` to change how `workspace.inspectorFloating` is toggled or how `workspace.showRightpanel` is set.
+2. Ensure that `EditorSettingsService.saveSettings()` is called after any modification to the workspace settings.
+
+## Contracts & pitfalls
+- The Inspector relies on `SceneDirtyService` to correctly watch the native element provided during initialization.
+- When toggling to docked mode, the code explicitly forces `workspace.showRightpanel = true` if it was previously floating, which is a necessary contract for the UI to function correctly.
+- The floating window's position (`floatX`, `floatY`) is calculated based on `window.innerWidth` and fixed constants, meaning it is not dynamically responsive to window resizing unless `EditorService.requestCanvasResize()` is triggered.
+
+## Configuration
+No configuration.

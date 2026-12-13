@@ -1,32 +1,58 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| SettingsWindow | /editor/components/settings-window/settings-window.ts |
+# SettingsWindow (`src/editor/components/settings-window/settings-window.ts`)
 
-This component is responsible for rendering and managing the user interface for editing various configuration parameters within the editor application. It provides structured views for different settings sections, such as Viewport Camera properties, allowing users to adjust numerical values via sliders and input boxes.
+This component manages the user interface for editing various editor settings, primarily focusing on the viewport camera parameters, and persists these changes via the `EditorSettingsService`.
 
-It functions as a primary configuration view component within the application's settings subsystem. It interacts heavily with the [EditorSettingsService](/editor/services/editor.settings.md) to read and persist the current state, and utilizes the [WindowService](/editor/services/window.service.md) to manage related modal windows, such as the engine quality settings.
+## Look here to
+- change the default values for viewport camera settings like `fieldOfView` or `nearPlane`
+- implement a new section in the settings window, such as a new camera control group
+- modify how setting changes are persisted or applied after user input
+- adjust the logic for button state synchronization when setting `lookButton` or `panButton`
+- find the source of the available camera settings structure (`ViewportCameraSettings`)
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `SettingsWindow` | Class | Manages the state and presentation of editor settings. |
-| `openEngineQuality()` | Method | Opens the dedicated engine quality settings window using the injected `WindowService`. |
-| `camera` | Getter | Returns the current `ViewportCameraSettings` object for the viewport camera. |
-| `value(field: NumberField)` | Method | Retrieves the current numerical value for a specified setting field. |
-| `setNumber(field: NumberField, e: Event)` | Method | Updates a numerical setting based on user input, clamping the value between defined min/max, and applies the change. |
-| `setButton(key: 'lookButton' | 'panButton', e: Event)` | Method | Updates the selection for a camera control button, ensuring mutual exclusivity between look and pan buttons. |
-| `resetCamera()` | Method | Resets all viewport camera settings back to the predefined default values. |
+## Not here
+- The definition of the camera settings structure: found in [editor/interfaces/editor-settings.md](/editor/interfaces/editor-settings.md).
+- The mechanism for persisting and applying settings: handled by [editor/services/editor.settings.md](/editor/services/editor.settings.md).
+- The service responsible for managing open windows: located in [editor/services/window.service.md](/editor/services/window.service.ts).
+- Internationalization translations: managed by [i18n/i18n.md](/i18n/i18n.ts).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component maintains an internal state (`section`) to control which settings panel is visible. It exposes predefined arrays (`lensFields`, `moveFields`) defining the structure and constraints of the editable settings. When a user interacts with a field, the component validates the input, clamps the value within the defined bounds, and then calls `this.settingsService.apply()` to persist the change.
-- **Side Effects:** The component interacts with the external state managed by `EditorSettingsService` (reading/writing settings) and calls `openEngineQualityWindow` via `WindowService` to trigger external UI presentation.
-- **Error Handling:** Input validation is performed in `setNumber` by checking if the parsed value is finite (`!Number.isFinite(v)`). The `setNumber` method also clamps the input value to ensure it remains within the `min` and `max` constraints defined in the `NumberField` interface.
+## How it works
+### Initializing Settings Window
+1. The `SettingsWindow` component initializes with a default `section` set to `'viewportCamera'`.
+2. It exposes predefined arrays (`lensFields`, `moveFields`, `buttons`) containing configuration objects that map to specific camera settings keys.
+3. The constructor injects `EditorSettingsService` and `WindowService`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Retrieving Camera State
+1. The `camera` getter retrieves the current `ViewportCameraSettings` object from `this.settingsService.settings.viewportCamera`.
+2. The `value(field: NumberField)` method reads the current value for a given field key from the `camera` object.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/common`, `@angular/core`
-- **Internal:** [editor/interfaces/editor-settings.md](/editor/interfaces/editor-settings.md), [editor/services/window.service.md](/editor/services/window.service.md), [editor/services/editor.settings.md](/editor/services/editor.settings.md)
+### Updating Numeric Settings
+1. The `setNumber(field: NumberField, e: Event)` method reads the input value, validates it as a finite number, and clamps it between `field.min` and `field.max`.
+2. The updated value is applied to `this.camera[field.key]`, and `this.settingsService.apply()` is called to persist the change.
+
+### Updating Button States
+1. The `setButton(key: 'lookButton' | 'panButton', e: Event)` method reads the selected value.
+2. It checks if the *other* button's current state matches the new value; if so, it synchronizes the other button's state to match the current button's state.
+3. The current button's state is set to the new value, and `this.settingsService.apply()` is called.
+
+### Resetting Camera Settings
+1. The `resetCamera()` method overwrites the current `this.camera` object using `Object.assign` with the values from `DEFAULT_VIEWPORT_CAMERA`.
+2. `this.settingsService.apply()` is called to save the reset state.
+
+## Changing it
+### Adding a new numeric setting field
+1. Define a new entry in `lensFields` or `moveFields` using the `NumberField` interface, ensuring `key` matches a property in `ViewportCameraSettings`.
+2. Update the component's template (`settings-window.html`) to render the new field using the appropriate binding.
+3. If the setting requires a new default, update `DEFAULT_VIEWPORT_CAMERA` in [editor/interfaces/editor-settings.md](/editor/interfaces/editor-settings.md).
+
+### Implementing a new settings section
+1. Add a new entry to the `sections` array, defining the new `id`, `label`, and `icon`.
+2. Update the component's logic to handle the new `Section` type and potentially add new fields arrays corresponding to that section.
+
+## Contracts & pitfalls
+- The `setNumber` method enforces bounds checking (`Math.min(Math.max(v, field.min), field.max)`) before applying changes.
+- The `setButton` method relies on the contract that only one button can be active; it enforces this by potentially overwriting the other button's state if a conflict is detected.
+- Changes made via `setNumber` or `setButton` require calling `this.settingsService.apply()` to ensure persistence in the browser state.
+- The `camera` getter assumes that `this.settingsService.settings.viewportCamera` always exists and conforms to `ViewportCameraSettings`.
+
+## Configuration
+No configuration.

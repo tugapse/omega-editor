@@ -1,26 +1,45 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **routes** | [app/app.routes.ts](/app/app.routes.ts) |
+# App Routes (`src/app/app.routes.ts`)
 
-This component defines the routing structure for the application, mapping specific URL paths to corresponding UI components. It serves as the central configuration point for how the application navigates between different views, such as login, home, or the code editor.
+This file defines the application's routing configuration, mapping specific URL paths to corresponding Angular components and enforcing authentication guards where necessary.
 
-It functions as the primary routing configuration layer within the application architecture. It dictates which components are loaded based on the current URL, and it enforces access control to protected routes by utilizing the [guards/auth.guard.md](/guards/auth.guard.ts) guard for routes like 'home' and 'code/:project'.
+## Look here to
+- change the path for the login screen
+- add a new protected route that requires authentication
+- modify the default redirect path when the application loads
+- change which component handles the catch-all 404 page
+- adjust the route structure for accessing a specific project's code editor
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `routes` | Constant (Routes) | An array defining the application's routing configuration, including path definitions, associated components, and activation guards. |
+## Not here
+- authentication logic: handled by [guards/auth.guard.ts](/guards/auth.guard.md)
+- the implementation details of the Editor component: found in [editor/editor.md](/editor/editor.md)
+- the CodeWorkspaceComponent implementation: found in [code-editor/editor/code-editor.component.md](/code-editor/editor/code-editor.component.md)
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** Defines an array of route objects. Each object specifies a `path`, the `component` to render for that path, and optionally, an array of guards (`canActivate`) to control access. It includes a default redirect for the root path (`''`) and a wildcard route (`**`) to handle 404 scenarios.
-- **Side Effects:** None.
-- **Error Handling:** The wildcard route (`**`) directs all unmatched paths to the `NotFoundComponent`.
+## How it works
+### Initial Load Flow
+1. The router checks for an exact match for the current path.
+2. If the path is empty (`''`), it redirects to 'home' using `redirectTo: 'home', pathMatch: 'full'`.
+3. If no match is found, the route falls through to the wildcard path (`'**'`), loading `NotFoundComponent`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Protected Route Flow (e.g., '/home' or '/code/:project')
+1. The router matches the path (e.g., `/home`).
+2. The `canActivate: [authGuard]` is triggered.
+3. If `authGuard` permits activation, the corresponding component (`HomeComponent` or `CodeWorkspaceComponent`) is loaded.
+4. If `authGuard` denies activation, the route is blocked.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/router`
-- **Internal:** [guards/auth.guard.ts](/guards/auth.guard.ts), [editor/editor.md](/editor/editor.ts), [app/app.routes.md](/app/app.routes.ts), [code-editor/editor/code-editor.component.md](/code-editor/editor/code-editor.component.ts)
+## Changing it
+### Adding a new protected route
+1. Define the new path and component in the `routes` array.
+2. Add `canActivate: [authGuard]` to the new route object.
+3. Ensure the component being linked is correctly imported.
+
+### Changing the default landing page
+1. Modify the route object where `path: ''` to point to the desired component path.
+2. Update `redirectTo` and `pathMatch` as necessary.
+
+## Contracts & pitfalls
+- All routes requiring user access must include `canActivate: [authGuard]`.
+- The wildcard route (`'**'`) must be the last entry in the `routes` array to function as a fallback.
+- The `pathMatch: 'full'` on the root redirect ensures only an exact match triggers the redirect.
+
+## Configuration
+No configuration.

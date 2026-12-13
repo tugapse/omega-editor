@@ -1,28 +1,51 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| NumberRangeInspector | [editor/components/inspector-components/number-range-inspector/number-range-inspector.ts](/editor/components/inspector-components/number-range-inspector/number-range-inspector.ts) |
+# NumberRangeInspector (`editor/components/inspector-components/number-range-inspector/number-range-inspector.ts`)
 
-This component is responsible for rendering and managing a numerical range input interface within the editor environment. Its primary function is to allow users to visually and programmatically adjust a `NumberRange` object, providing both a native slider input and a custom drag-and-drop mechanism for fine-grained control.
+This component renders a UI element allowing users to inspect and modify a numerical range defined by the `NumberRange` object, supporting both slider interaction and label dragging.
 
-It serves as a presentation and interaction layer within the application's inspector panel. It consumes a `NumberRange` object via an `@Input()` and emits changes via the `rangeChange` `@Output()`, integrating directly with the state management system, likely coordinating updates with a parent component that manages the overall editor state or configuration.
+## Look here to
+- How to implement the virtual slide functionality by dragging the label element.
+- Where to hook into the native HTML input element changes for value updates.
+- How to ensure the UI updates correctly when the value is changed programmatically or via drag.
+- Where the `NumberRange` object's min/max/step constraints are enforced during updates.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `label` | Input | The descriptive text label displayed alongside the range inspector. |
-| `range` | Input | The `NumberRange` object whose value is being inspected and modified. |
-| `rangeChange` | Output | Emits the updated `NumberRange` object whenever a change occurs. |
+## Not here
+- The definition or structure of `NumberRange`: provided by `omega-game-engine`.
+- The HTML template structure: located in `./number-range-inspector.html`.
+- The styling rules: located in `./number-range-inspector.scss`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component implements two primary interaction modes: standard input handling via `onSliderChange` and `onInputChange`, and a custom label dragging feature initiated by `startLabelDrag`. The dragging logic calculates the change in value based on pixel displacement relative to a fixed range span (`pixelsForFullRange`) and applies clamping and rounding based on `range.step`. All state updates are wrapped within `NgZone.run()` to ensure Angular change detection is triggered correctly.
-- **Side Effects:** The component interacts with the DOM/Browser environment by manipulating the global `document.body` style (setting cursor and adding/removing `no-select` class) during label dragging. It also uses `Renderer2` to listen for global `mousemove` and `mouseup` events on the `window`.
-- **Error Handling:** The `clampAndRound` method ensures that any calculated value is constrained between `range.min` and `range.max`, and it respects the `range.step` for discrete adjustments.
+## How it works
+### Initializing and Rendering
+1. The component initializes, receiving `label` and `range` via `@Input()`.
+2. It sets up listeners for label dragging (`startLabelDrag`) or handles native input events (`onSliderChange`, `onInputChange`).
+3. The component uses `ChangeDetectionStrategy.Eager` to ensure immediate UI updates.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Label Drag Flow
+1. `startLabelDrag` is called on a mouse event, setting `isDraggingLabel = true` and capturing the initial mouse position (`lastX`).
+2. Global `mousemove` and `mouseup` listeners are attached to the `window` using `renderer.listen`.
+3. `handleLabelMove` calculates the change in position (`deltaX`) and maps this pixel change to a change in the range value based on `pixelsForFullRange` and `rangeSpan`.
+4. The calculated `newValue` is passed to `clampAndRound` to respect `range.min` and `range.max` and apply `range.step` rounding.
+5. If the value changes, `updateValue` is called, which emits `rangeChange` and updates the underlying slider element's value.
+6. `stopLabelDrag` is called on `mouseup`, cleaning up listeners and restoring the body cursor.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core` (Component, EventEmitter, Input, Output, ViewChild, ElementRef, Renderer2, OnDestroy, NgZone, ChangeDetectorRef, ChangeDetectionStrategy)
-- **Internal:** [omega-game-engine](/omega-game-engine.md)
+### Native Input Flow
+1. `onSliderChange` or `onInputChange` captures the event from the native input element.
+2. The input value is parsed to a float and passed to `updateValue`.
+3. `updateValue` validates the input, updates `this.range.value`, emits `rangeChange`, and manually sets the slider input's value to reflect the change.
+
+## Changing it
+### Adjusting the drag sensitivity
+1. Modify the `pixelsForFullRange` constant inside `handleLabelMove` to change how many pixels correspond to the full range span.
+2. If the range calculation logic needs to change, modify `handleLabelMove` to use different scaling factors.
+
+### Changing how value updates are propagated
+1. Modify `updateValue` to emit a different event or call a different service instead of `rangeChange.emit(this.range)`.
+2. If the slider UI needs to be updated differently after a value change, modify the logic inside `updateValue` that checks for `this.sliderInput?.nativeElement`.
+
+## Contracts & pitfalls
+- The component assumes `this.range` is always available when drag or input events fire; if `range` is null/undefined, operations will fail or silently return.
+- The `clampAndRound` method strictly enforces `range.min`, `range.max`, and `range.step` on any input value, preventing out-of-bounds or non-stepped values from being set.
+- Changes to the `NumberRange` structure (e.g., adding a new property) require updating the logic in `handleLabelMove` and `clampAndRound` to utilize the new data.
+- The component relies on `NgZone` to wrap state updates triggered by DOM events (`handleLabelMove`, `onSliderChange`) to ensure Angular change detection runs correctly.
+
+## Configuration
+No configuration.

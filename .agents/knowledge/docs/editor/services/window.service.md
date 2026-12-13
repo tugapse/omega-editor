@@ -1,32 +1,67 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| WindowService | [editor/services/window.service.ts](/editor/services/window.service.ts) |
+# WindowService (`src/editor/services/window.service.ts`)
 
-This component is responsible for managing the lifecycle, state, and visibility hierarchy of multiple application windows. It provides mechanisms to open new windows, focus existing ones, close specific windows, and maintain a global ordering (via `zIndex`) to determine which window is currently on top.
+This service manages the state, lifecycle, and stacking order (z-index) of editor windows and floating panels.
 
-It serves as a centralized state management service for the application's window system. It integrates with the application's core state flow, allowing other parts of the application to interact with the collection of active windows defined by the structure in [editor/interfaces/window.md](/editor/interfaces/window.md).
+## Look here to
+- how to programmatically open a window based on a component type
+- what controls the active window ID and its focus state
+- how to bring a specific window to the front (focusing)
+- how to manage the stacking order for non-window floating panels (layers)
+- how to close a window and automatically focus the next highest-ranked window
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `windows$` | Observable | An observable stream exposing the current array of all active `WindowConfig` objects. |
-| `activeWindowId$` | Observable | An observable stream exposing the ID of the currently focused window, or `null` if none are open. |
-| `open(config)` | Function | Creates and adds a new window to the service state, assigning it a unique ID and the next highest `zIndex`. |
-| `openOnce(config)` | Function | Attempts to find an existing window matching the provided component configuration; if found, it focuses it; otherwise, it opens a new one. |
-| `closeByComponent(component)` | Function | Iterates through all active windows and closes every window whose component matches the provided `component` identifier. |
-| `focus(id)` | Function | Brings the window identified by `id` to the front by updating its `zIndex` to the highest value. |
-| `close(id)` | Function | Removes the window identified by `id` from the active list. If the closed window was active, it attempts to focus the next highest-ranked window. |
+## Not here
+- the definition of a window configuration structure ([editor/interfaces/window.md]).
+- the mechanism for generating unique IDs ([app/random-id.md]).
+- the main application bootstrap process ([main.md]).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The service maintains two primary state streams: one for the list of all windows (`windowsSubject`) and one for the currently focused window ID (`activeWindowIdSubject`). The `zIndexCounter` is used to ensure that any window brought to the front receives a strictly higher index than previously existing windows, enforcing a clear focus hierarchy.
-- **Side Effects:** None. The service manages internal state via RxJS `BehaviorSubject`s and does not interact with the network, filesystem, or external processes.
-- **Error Handling:** The `close` method includes logic to handle the case where the last window is closed, correctly setting `activeWindowIdSubject` to `null`.
+## How it works
+### Opening a new window
+1. Call `open(config)` with window configuration (excluding ID/zIndex).
+2. A new `WindowConfig` is created, receiving a unique ID via `randomId()` and the next available `zIndex` from `zIndexCounter`.
+3. The new window is appended to the list managed by `windowsSubject`.
+4. The `activeWindowIdSubject` is updated to the new window's ID.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Opening or focusing a window
+1. Call `openOnce(config)` with desired component configuration.
+2. Check if a window matching `config.component` exists in `windowsSubject.value`.
+3. If found, call `focus(open.id)`.
+4. If not found, call `open(config)`.
 
-**Module Dependencies:**
-- **Standard/External:** `rxjs`
-- **Internal:** [editor/interfaces/window.md](/editor/interfaces/window.md)
+### Focusing a window
+1. Call `focus(id)` with the target window ID.
+2. If the ID is already active, exit immediately.
+3. The window matching `id` is mapped in `windowsSubject.value` to receive a new, incremented `zIndex` from `zIndexCounter`.
+4. `windowsSubject` is updated with the new z-indexed list.
+5. `activeWindowIdSubject` is set to `id`.
+
+### Closing a window
+1. Call `close(id)` with the window ID to remove.
+2. The window is filtered out of `windowsSubject.value` to create `remainingWindows`.
+3. If the closed window was the active one, and windows remain:
+    a. The `remainingWindows` are reduced to find the one with the highest `zIndex`.
+    b. `activeWindowIdSubject` is set to the ID of that top window.
+4. If no windows remain, `activeWindowIdSubject` is set to `null`.
+
+### Raising a floating layer
+1. Call `raiseLayer(layerId)` with the layer identifier.
+2. If the layer is already active, exit immediately.
+3. The `layerZ` map is updated with the layer ID and the next `zIndexCounter` value.
+4. `activeWindowIdSubject` is set to `layerId`.
+
+## Changing it
+### Modifying window opening logic
+1. Modify `open(config)` to change how `zIndex` is assigned (e.g., use a different starting value or calculation).
+2. Ensure any consuming code that relies on the initial `zIndex` behavior is updated.
+
+### Changing focus behavior on close
+1. Modify the logic within `close(id)` that determines the `topWindow` when the active window is closed.
+2. Update any tests or client code that assumes a specific window ordering after a close event.
+
+## Contracts & pitfalls
+- The `zIndexCounter` is a global state for both windows and layers; concurrent calls to `open`, `focus`, or `raiseLayer` without external synchronization will lead to incorrect stacking order.
+- `activeWindowIdSubject` can hold a string ID or `null`; logic relying on this must handle `null` correctly, especially after `close()` is called on the last window.
+- `openOnce` relies on `windowsSubject.value.find()` which reads the current state; if state changes between the find and the subsequent call to `open`, the behavior might be unexpected.
+- `raiseLayer` incorrectly uses `activeWindowIdSubject` to track layer focus; it should ideally track layers separately if layers and windows are meant to be mutually exclusive focus targets.
+
+## Configuration
+No configuration.

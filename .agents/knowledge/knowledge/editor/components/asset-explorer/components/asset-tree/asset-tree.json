@@ -6,32 +6,17 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "AssetTreeComponent is a core Angular component responsible for rendering the hierarchical structure of project assets, visualized as a tree view. It manages user interactions like expanding, collapsing, and handling drag-and-drop operations within the asset explorer interface. It consumes folder structure data via the 'tree' input and emits events for state changes like opening, toggling, or dropping items onto folders."
+    "semantic_summary": "This component is responsible for rendering the hierarchical structure of a project's assets, displaying folders in a navigable tree view. It manages user interactions such as folder opening, expansion/collapse, and context menu triggering. It also handles drag-and-drop operations, emitting events when an item is dropped onto a specific folder path."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/components/asset-explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent",
-      "label": "Class",
-      "name": "AssetTreeComponent",
-      "signature": "export class AssetTreeComponent {"
-    },
-    {
-      "id": "/editor/components/asset-explorer/components/asset-tree/asset-tree.ts#onDragOver",
-      "label": "Method",
-      "name": "onDragOver",
-      "signature": "onDragOver(event: DragEvent, path: string): void"
-    },
-    {
-      "id": "/editor/components/asset-explorer/components/asset-tree/asset-tree.ts#onDrop",
-      "label": "Method",
-      "name": "onDrop",
-      "signature": "onDrop(event: DragEvent, path: string): void"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/components/asset-explorer/components/asset-tree/asset-tree.ts",
-      "target": "/editor/components/asset-explorer/components/asset-tree/asset-tree.ts",
+      "target": "/editor/components/asset-explorer/components/asset-paths.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/asset-explorer/components/asset-tree/asset-tree.ts",
+      "target": "/editor/components/asset-explorer/components/asset-drag.md",
       "relation": "imports"
     }
   ],
@@ -41,6 +26,6 @@
       "@angular/common",
       "@angular/core"
     ],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

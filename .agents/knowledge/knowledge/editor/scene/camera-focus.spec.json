@@ -6,57 +6,13 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component functions as a unit test suite for camera focusing logic, specifically validating the mathematical integrity of functions like focusPosition and focusPointDistance. It executes deterministic tests using a testing framework to assert that camera positioning calculations adhere to expected geometric and trigonometric rules. Its role is purely validation, ensuring the core scene rendering pipeline calculations are correct."
+    "semantic_summary": "This component serves as a unit test suite for camera focusing mathematics, specifically verifying the behavior of `focusPosition` and `focusPointDistance` functions. It asserts expected geometric outcomes, such as how focus position scales with field of view (FOV) and how distances are calculated for various inputs. The tests confirm specific mathematical invariants and edge case handling, like NaN inputs."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/scene/camera-focus.spec.ts#describe",
-      "label": "Function",
-      "name": "describe",
-      "signature": "describe('camera-focus', () => {})"
-    },
-    {
-      "id": "/editor/scene/camera-focus.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('backs off along the view direction so the origin is centred', () => {})"
-    },
-    {
-      "id": "/editor/scene/camera-focus.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('goes far enough for the size to fit the field of view', () => {})"
-    },
-    {
-      "id": "/editor/scene/camera-focus.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('keeps about the distance when focusing a point', () => {})"
-    },
-    {
-      "id": "/editor/scene/camera-focus.spec.ts#vec3",
-      "label": "Type",
-      "name": "vec3",
-      "signature": "vec3.fromValues(10, 0, 0)"
-    },
-    {
-      "id": "/editor/scene/camera-focus.spec.ts#focusPosition",
-      "label": "Function",
-      "name": "focusPosition",
-      "signature": "focusPosition(vec3.fromValues(10, 0, 0), vec3.fromValues(0, 0, -2), 0, 60)"
-    },
-    {
-      "id": "/editor/scene/camera-focus.spec.ts#focusPointDistance",
-      "label": "Function",
-      "name": "focusPointDistance",
-      "signature": "focusPointDistance(30)"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/scene/camera-focus.spec.ts",
-      "target": "/editor/scene/camera-focus.md",
-      "relation": "depends_on"
+      "target": "/editor/scene/camera-focus.spec.json",
+      "relation": "imports"
     }
   ],
   "metadata": {

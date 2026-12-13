@@ -1,0 +1,161 @@
+{
+  "source_path": "/editor/inspectors/terrain-inspector/components/heightmap-section/terrain-heightmap-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/heightmap-section/terrain-heightmap-section.ts#TerrainHeightmapSection",
+      "label": "Class",
+      "name": "TerrainHeightmapSection",
+      "parent": "",
+      "signature": "export class TerrainHeightmapSection {",
+      "description": "Component that manages the UI and logic for importing, applying, and exporting heightmap data within the Terrain Inspector's Sculpt tab. It handles loading files, configuring options, and triggering terrain modifications.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/heightmap-section/terrain-heightmap-section.ts#TerrainHeightmapSection.hmPlan",
+      "label": "Property",
+      "name": "TerrainHeightmapSection.hmPlan",
+      "parent": "TerrainHeightmapSection",
+      "signature": "get hmPlan():",
+      "description": "Computes the heightmap plan by calling planHeightmapTerrain on the loaded heightmap map and current heightmap options, returning null if no heightmap is loaded.",
+      "params": {},
+      "returns": "the calculated heightmap plan, or null if no heightmap is loaded",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "terrain_factory.planHeightmapTerrain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/heightmap-section/terrain-heightmap-section.ts#TerrainHeightmapSection.loadHeightmap",
+      "label": "Method",
+      "name": "TerrainHeightmapSection.loadHeightmap",
+      "parent": "TerrainHeightmapSection",
+      "signature": "async loadHeightmap(e: Event): Promise<void>",
+      "description": "Loads a heightmap file from a user input event. It asynchronously reads the file, updates the component's state with the heightmap data and derived options, or sets an error if reading fails. It then triggers a change detection cycle.",
+      "params": {
+        "e": "The input event triggered by the user"
+      },
+      "returns": "a Promise that resolves when the loading process is complete",
+      "raises": [],
+      "side_effects": "mutates this.state.heightmap, this.state.hmOptions, and this.state.hmError; calls console.error on failure",
+      "calls": [
+        "terrain_factory.loadHeightmapFile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/heightmap-section/terrain-heightmap-section.ts#TerrainHeightmapSection.setHm",
+      "label": "Method",
+      "name": "TerrainHeightmapSection.setHm",
+      "parent": "TerrainHeightmapSection",
+      "signature": "setHm(key: 'width' | 'minHeight' | 'maxHeight', e: Event): void",
+      "description": "Updates a specific heightmap option (width, minHeight, or maxHeight) within the component's state by parsing the value from the provided event target.",
+      "params": {
+        "key": "The key of the heightmap option to modify",
+        "e": "The input event containing the new value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.state.hmOptions",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/heightmap-section/terrain-heightmap-section.ts#TerrainHeightmapSection.toggleHmSmooth",
+      "label": "Method",
+      "name": "TerrainHeightmapSection.toggleHmSmooth",
+      "parent": "TerrainHeightmapSection",
+      "signature": "toggleHmSmooth(): void",
+      "description": "Toggles the 'smooth' flag within the heightmap options state, changing whether the heightmap data is smoothed before application.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.state.hmOptions",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/heightmap-section/terrain-heightmap-section.ts#TerrainHeightmapSection.createFromHeightmap",
+      "label": "Method",
+      "name": "TerrainHeightmapSection.createFromHeightmap",
+      "parent": "TerrainHeightmapSection",
+      "signature": "createFromHeightmap(): void",
+      "description": "Initiates the process of creating new terrain from the loaded heightmap. It first checks for loaded data, prompts the user for confirmation, and if approved, rebuilds the terrain using the heightmap grid and updates the terrain sources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.state.terrain and this.state.heightmapSources; calls this.cdr.detectChanges()",
+      "calls": [
+        "confirmation.confirm",
+        "terrain_factory.rebuildTerrain",
+        "heightmapSources.set",
+        "this.state.notifySceneUpdated"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/heightmap-section/terrain-heightmap-section.ts#TerrainHeightmapSection.applyHeightmap",
+      "label": "Method",
+      "name": "TerrainHeightmapSection.applyHeightmap",
+      "parent": "TerrainHeightmapSection",
+      "signature": "applyHeightmap(): void",
+      "description": "Applies the loaded heightmap data as a stroke onto the existing terrain. It saves the current terrain history, determines whether to use a smoothed or raw map, and then executes the import operation before ending the stroke.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates terrain state by saving history and applying import; calls terrain.beginStroke and terrain.endStroke",
+      "calls": [
+        "terrain.beginStroke",
+        "terrain.history.save",
+        "omega-game-engine.smoothHeightmap",
+        "omega-game-engine.importHeightmap",
+        "terrain.endStroke"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/heightmap-section/terrain-heightmap-section.ts#TerrainHeightmapSection.exportPng",
+      "label": "Method",
+      "name": "TerrainHeightmapSection.exportPng",
+      "parent": "TerrainHeightmapSection",
+      "signature": "exportPng(): void",
+      "description": "Exports the current terrain grid as a PNG image. It retrieves the map data, creates an in-memory canvas, converts the raw map data to RGBA format, draws it onto the canvas, and triggers a download of the resulting blob.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "creates and manipulates a canvas element; triggers file download",
+      "calls": [
+        "omega-game-engine.exportHeightmap",
+        "omega-game-engine.heightmapToRgba",
+        "document.createElement",
+        "c.getContext('2d').putImageData",
+        "downloadBlob"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/heightmap-section/terrain-heightmap-section.ts#TerrainHeightmapSection.exportRaw",
+      "label": "Method",
+      "name": "TerrainHeightmapSection.exportRaw",
+      "parent": "TerrainHeightmapSection",
+      "signature": "exportRaw(): void",
+      "description": "Exports the current terrain grid as a raw R16 file. It retrieves the map data and uses heightmapToRaw to convert it into a Blob, which is then downloaded with a filename derived from the map dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "triggers file download",
+      "calls": [
+        "omega-game-engine.exportHeightmap",
+        "omega-game-engine.heightmapToRaw",
+        "downloadBlob"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

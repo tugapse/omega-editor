@@ -1,0 +1,64 @@
+{
+  "source_path": "/editor/services/entity-clipboard.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/services/entity-clipboard.service.ts#EntityClipboardService",
+      "label": "Class",
+      "name": "EntityClipboardService",
+      "parent": "",
+      "signature": "class EntityClipboardService {",
+      "description": "Service that manages the clipboard state for entities within the editor, tracking copied or cut entities and controlling whether pasted entities retain their original IDs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/entity-clipboard.service.ts#EntityClipboardService.hasEntity",
+      "label": "Property",
+      "name": "EntityClipboardService.hasEntity",
+      "parent": "EntityClipboardService",
+      "signature": "readonly hasEntity = computed(() => this.copied().length > 0);",
+      "description": "Computes whether there are any entity snapshots currently available in the clipboard by checking the length of the copied snapshots array.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/entity-clipboard.service.ts#EntityClipboardService.set",
+      "label": "Method",
+      "name": "EntityClipboardService.set",
+      "parent": "EntityClipboardService",
+      "signature": "set(snapshots: EntitySnapshot[], cut: boolean): void",
+      "description": "Updates the clipboard state by setting the provided snapshots and recording whether the operation was a cut (moving) operation.",
+      "params": {
+        "snapshots": "The array of entity snapshots to be placed in the clipboard",
+        "cut": "A boolean indicating if the operation was a cut (moving) rather than a copy"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal copied signal and the internal moving flag",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/services/entity-clipboard.service.ts#EntityClipboardService.take",
+      "label": "Method",
+      "name": "EntityClipboardService.take",
+      "parent": "EntityClipboardService",
+      "signature": "take(): { snapshots: EntitySnapshot[]; keepIds: boolean }",
+      "description": "Retrieves the current entity snapshots from the clipboard and determines if the IDs should be preserved upon pasting. It consumes the 'moving' state, resetting it to false immediately after retrieval.",
+      "params": {},
+      "returns": "An object containing the snapshots and a boolean indicating if IDs should be kept",
+      "raises": [],
+      "side_effects": "mutates the internal moving flag by setting it to false",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

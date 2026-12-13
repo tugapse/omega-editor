@@ -2,12 +2,12 @@
   "source_path": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts",
   "symbols": [
     {
-      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector",
+      "id": "editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector",
       "label": "Class",
       "name": "TextInputInspector",
       "parent": "",
       "signature": "export class TextInputInspector {",
-      "description": "Component responsible for rendering and handling text or number input within an editor's inspector panel. It manages the display and capture of user input, emitting changes to a parent component.",
+      "description": "Component that renders a text input element within an inspector panel. It supports handling both standard text/number input changes and numerical input changes via drag gestures.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.label",
+      "id": "editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.label",
       "label": "Property",
       "name": "TextInputInspector.label",
       "parent": "TextInputInspector",
       "signature": "@Input() label!: string;",
-      "description": "The descriptive label displayed next to the input field in the inspector.",
+      "description": "The label displayed for the text input component.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.value",
+      "id": "editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.value",
       "label": "Property",
       "name": "TextInputInspector.value",
       "parent": "TextInputInspector",
       "signature": "@Input() value!: string | number;",
-      "description": "The current string or number value displayed within the input field.",
+      "description": "The current value displayed in the text input. This can be either a string or a number.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.isNumber",
+      "id": "editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.isNumber",
       "label": "Property",
       "name": "TextInputInspector.isNumber",
       "parent": "TextInputInspector",
       "signature": "@Input() isNumber = false;",
-      "description": "A boolean flag that determines whether the input should be treated and parsed as a numeric value.",
+      "description": "Determines if the input should be treated as a numerical value. If true, input changes are parsed as numbers.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.dragScale",
+      "id": "editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.dragScale",
       "label": "Property",
       "name": "TextInputInspector.dragScale",
       "parent": "TextInputInspector",
       "signature": "@Input() dragScale = 1.0;",
-      "description": "A scaling factor applied when the input value is modified via drag events.",
+      "description": "A scaling factor applied to the deltaX during drag operations to control the rate of change.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.numberDecimals",
+      "id": "editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.numberDecimals",
       "label": "Property",
       "name": "TextInputInspector.numberDecimals",
       "parent": "TextInputInspector",
       "signature": "@Input() numberDecimals = 6;",
-      "description": "Specifies the number of decimal places to retain when the input value is numeric.",
+      "description": "Specifies the precision (number of decimal places) to which numerical values are rounded when modified via drag.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.change",
+      "id": "editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.change",
       "label": "Property",
       "name": "TextInputInspector.change",
       "parent": "TextInputInspector",
       "signature": "@Output() change = new EventEmitter<string | number>();",
-      "description": "An event emitter that broadcasts the new value (string or number) whenever the input field's value is modified.",
+      "description": "An event emitter that broadcasts the new value of the input whenever it changes, either via typing or dragging.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,34 +100,34 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.onChange",
+      "id": "editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.onChange",
       "label": "Method",
       "name": "TextInputInspector.onChange",
       "parent": "TextInputInspector",
       "signature": "onChange($event: Event)",
-      "description": "Handles standard input change events by retrieving the new value from the event target. It converts the value to a number if isNumber is true, updates the internal value, and emits the change event.",
+      "description": "Handles standard input changes. It reads the raw value from the event target; if `isNumber` is true, it converts the value to a Number; otherwise, it keeps it as is, updates the internal value, and emits the change event.",
       "params": {
-        "$event": "The DOM event object from the input change."
+        "$event": "The DOM event triggered by user interaction with the input element"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the component's internal 'value' property and emits an event.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.onDrag",
+      "id": "editor/components/inspector-components/text-input-inspector/text-input-inspector.ts#TextInputInspector.onDrag",
       "label": "Method",
       "name": "TextInputInspector.onDrag",
       "parent": "TextInputInspector",
       "signature": "onDrag($event: DragEventData)",
-      "description": "Handles drag events by calculating a new numeric value based on the delta X multiplied by dragScale, added to the current value. If isNumber is true, the result is rounded to the specified numberDecimals before emitting the change event.",
+      "description": "Handles value updates when the input is manipulated via dragging. If `isNumber` is true, it calculates a new value by adding the scaled deltaX to the current value, fixes this new value to the specified decimal precision, updates the internal value, and emits the change event.",
       "params": {
-        "$event": "The data object containing drag event information, including deltaX."
+        "$event": "Data structure containing drag event details, including deltaX"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the component's internal 'value' property and emits an event.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     }

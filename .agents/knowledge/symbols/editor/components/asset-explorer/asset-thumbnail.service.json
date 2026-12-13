@@ -2,12 +2,12 @@
   "source_path": "/editor/components/asset-explorer/asset-thumbnail.service.ts",
   "symbols": [
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#THUMB_SIZE",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#THUMB_SIZE",
       "label": "Constant",
       "name": "THUMB_SIZE",
       "parent": "",
       "signature": "const THUMB_SIZE = 160;",
-      "description": "Defines the largest side dimension, in pixels, for generated thumbnails.",
+      "description": "Defines the largest side length, in pixels, for generated thumbnail previews.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#CONCURRENCY",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#CONCURRENCY",
       "label": "Constant",
       "name": "CONCURRENCY",
       "parent": "",
       "signature": "const CONCURRENCY = 3;",
-      "description": "Sets the maximum number of thumbnail generation tasks that can run concurrently.",
+      "description": "Sets the maximum number of thumbnail generation tasks that can run simultaneously.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#MAX_BYTES",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#MAX_BYTES",
       "label": "Constant",
       "name": "MAX_BYTES",
       "parent": "",
       "signature": "const MAX_BYTES = 40 * 1024 * 1024;",
-      "description": "Specifies the maximum file size in bytes allowed for an asset to be eligible for thumbnail generation.",
+      "description": "Specifies the maximum file size allowed for an asset to be processed into a thumbnail; assets larger than this are skipped.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#ThumbRequest",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#ThumbRequest",
       "label": "Type",
       "name": "ThumbRequest",
       "parent": "",
       "signature": "interface ThumbRequest { projectId: string; id: string; sha: string; picture: boolean; }",
-      "description": "Defines the structure for a single thumbnail generation request, containing asset identifiers and metadata.",
+      "description": "Represents a request to generate a thumbnail, containing identifiers for the asset and metadata about the source (file hash or scene picture).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,29 +58,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService",
       "label": "Class",
       "name": "AssetThumbnailService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class AssetThumbnailService {",
-      "description": "Service that manages the lifecycle of thumbnail generation and retrieval for image assets within the Asset Explorer. It queues requests, downloads assets, scales them using the Canvas API, and stores the resulting blob URLs.",
+      "description": "Service that manages the creation and caching of small, browser-generated previews (thumbnails) for image assets used in the Asset Explorer. It queues requests and manages concurrency.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal state (thumbs, known, failed, queue, running); interacts with browser environment (URL.createObjectURL, document.createElement('canvas')); reads from network via AssetService.",
-      "calls": [
-        "AssetService.getRawAssetContent",
-        "AssetService.getThumbnail"
-      ],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.thumbs",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.thumbs",
       "label": "Property",
       "name": "AssetThumbnailService.thumbs",
       "parent": "AssetThumbnailService",
       "signature": "readonly thumbs = signal<ReadonlyMap<string, string>>(new Map());",
-      "description": "A read-only signal that holds a map linking asset IDs to their corresponding thumbnail blob URLs, which UI components consume.",
+      "description": "A signal holding the map where asset IDs are keyed to their corresponding generated thumbnail blob URLs.",
       "params": {},
       "returns": "ReadonlyMap<string, string>",
       "raises": [],
@@ -89,113 +86,167 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.request",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.known",
+      "label": "Property",
+      "name": "AssetThumbnailService.known",
+      "parent": "AssetThumbnailService",
+      "signature": "private known = new Map<string, string>();",
+      "description": "Internal map tracking which asset ID was last successfully thumbnailed, keyed by ID to the SHA it was made from.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.failed",
+      "label": "Property",
+      "name": "AssetThumbnailService.failed",
+      "parent": "AssetThumbnailService",
+      "signature": "private failed = new Set<string>();",
+      "description": "Internal set tracking keys (ID:SHA) of assets whose thumbnail generation attempts have previously failed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.queue",
+      "label": "Property",
+      "name": "AssetThumbnailService.queue",
+      "parent": "AssetThumbnailService",
+      "signature": "private queue: ThumbRequest[] = [];",
+      "description": "An array acting as a queue to hold pending thumbnail requests that need to be processed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.running",
+      "label": "Property",
+      "name": "AssetThumbnailService.running",
+      "parent": "AssetThumbnailService",
+      "signature": "private running = 0;",
+      "description": "A counter tracking the current number of thumbnail generation tasks actively running.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.request",
       "label": "Method",
       "name": "AssetThumbnailService.request",
       "parent": "AssetThumbnailService",
       "signature": "request(projectId: string, id: string, sha: string, size: number, picture = false): void",
-      "description": "Queues a thumbnail generation request for a specific asset. It returns early if the thumbnail is already known, has previously failed, or if the asset size exceeds the configured maximum limit. If accepted, it triggers the pump mechanism to process the queue.",
+      "description": "Queues a thumbnail request if the asset is not already known, has not previously failed, and its size is within limits. If valid, it adds the request to the queue and triggers the pump mechanism.",
       "params": {
-        "projectId": "The project ID associated with the asset.",
-        "id": "The unique identifier of the asset.",
-        "sha": "The content hash of the asset or the timestamp of the picture.",
-        "size": "The size of the asset in bytes.",
-        "picture": "Flag indicating if the asset is a saved picture instead of a file (defaults to false)."
+        "projectId": "The project identifier",
+        "id": "The asset identifier",
+        "sha": "The image's hash or the scene's picture hash",
+        "size": "The size of the asset in bytes",
+        "picture": "Flag indicating if the source is a saved scene picture (default false)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal request queue and triggers the pump mechanism.",
+      "side_effects": "mutates this.queue, this.known, and this.failed; calls this.pump()",
       "calls": [
         "AssetThumbnailService.pump"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.fullImageUrl",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.fullImageUrl",
       "label": "Method",
       "name": "AssetThumbnailService.fullImageUrl",
       "parent": "AssetThumbnailService",
       "signature": "async fullImageUrl(projectId: string, id: string): Promise<string>",
-      "description": "Fetches the full-size object URL for a specified image asset. The caller is responsible for revoking this URL after use to prevent memory leaks.",
+      "description": "Retrieves the raw asset content for a given asset ID and converts the resulting Blob into a full, usable object URL. The caller is responsible for revoking this URL later.",
       "params": {
-        "projectId": "The project ID.",
-        "id": "The asset ID."
+        "projectId": "The project identifier",
+        "id": "The asset identifier"
       },
-      "returns": "A Promise resolving to the full-size object URL string.",
+      "returns": "A Promise resolving to the full object URL string",
       "raises": [],
-      "side_effects": "Reads asset content from the network via AssetService and creates a browser object URL.",
+      "side_effects": "calls AssetService.getRawAssetContent, creates a URL object",
       "calls": [
         "AssetService.getRawAssetContent"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.clear",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.clear",
       "label": "Method",
       "name": "AssetThumbnailService.clear",
       "parent": "AssetThumbnailService",
       "signature": "clear(): void",
-      "description": "Clears all cached thumbnails, resets the known states, and empties the request queue. This is typically invoked when switching to a different project.",
+      "description": "Clears all cached thumbnails by revoking all existing object URLs and resetting the internal state, including the thumbs map, known assets, failed attempts, and the request queue.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Revokes all existing object URLs and clears internal state maps and the queue.",
-      "calls": [
-        "URL.revokeObjectURL"
-      ],
+      "side_effects": "revokes all object URLs, clears internal state maps and queues",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.pump",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.pump",
       "label": "Method",
       "name": "AssetThumbnailService.pump",
       "parent": "AssetThumbnailService",
       "signature": "private pump(): void",
-      "description": "Manages the concurrent processing of the thumbnail request queue. It loops as long as the concurrency limit has not been reached and the queue contains items, launching the 'make' operation for each available slot.",
+      "description": "Manages the execution loop for thumbnail generation. It continues to dequeue and start new tasks as long as the current running count is below the configured concurrency limit and the queue contains pending requests.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal running count and the queue, potentially calling 'make'.",
+      "side_effects": "mutates this.running and this.queue; calls this.make()",
       "calls": [
         "AssetThumbnailService.make"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.make",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.make",
       "label": "Method",
       "name": "AssetThumbnailService.make",
       "parent": "AssetThumbnailService",
       "signature": "private async make(req: ThumbRequest): Promise<void>",
-      "description": "Executes the core logic for creating a single thumbnail request. It fetches the asset content (raw or pre-generated), scales it into a bitmap, generates a blob URL, updates the internal state (thumbs, known), and handles errors by marking the request as failed.",
+      "description": "Processes a single thumbnail request. It fetches the asset content (either raw or scene picture), scales the blob into a thumbnail, updates the service's state with the new URL, or records the request as failed if any step throws an error.",
       "params": {
-        "req": "The ThumbRequest object containing asset details."
+        "req": "The ThumbRequest object containing asset details"
       },
-      "returns": "A Promise that resolves when the thumbnail operation is complete.",
+      "returns": "A Promise that resolves when the request is processed",
       "raises": [],
-      "side_effects": "Mutates the internal state (thumbs, known, failed); reads asset content via AssetService; interacts with browser APIs (createImageBitmap, URL.createObjectURL).",
+      "side_effects": "mutates this.thumbs, this.known, this.failed; calls AssetService.getThumbnail or AssetService.getRawAssetContent, calls this.scale()",
       "calls": [
-        "AssetService.getRawAssetContent",
         "AssetService.getThumbnail",
+        "AssetService.getRawAssetContent",
         "AssetThumbnailService.scale"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.scale",
+      "id": "/src/editor/components/asset-explorer/asset-thumbnail.service.ts#AssetThumbnailService.scale",
       "label": "Method",
       "name": "AssetThumbnailService.scale",
       "parent": "AssetThumbnailService",
       "signature": "private async scale(blob: Blob): Promise<string>",
-      "description": "Resizes a given asset blob into a thumbnail format using the HTML Canvas API. It calculates the necessary dimensions based on the bitmap's aspect ratio, draws the image, and returns a new blob URL for the scaled result.",
+      "description": "Generates a scaled image blob URL from an input Blob. It uses the HTML Canvas API to resize the image to fit within THUMB_SIZE while maintaining aspect ratio, and returns the resulting PNG blob URL.",
       "params": {
-        "blob": "The Blob object containing the asset data to be scaled."
+        "blob": "The input Blob containing the image data"
       },
-      "returns": "A Promise resolving to the generated thumbnail blob URL string.",
+      "returns": "A Promise resolving to the generated thumbnail object URL string",
       "raises": [
-        "Error when thumbnail failed"
+        "Error if canvas.toBlob fails"
       ],
-      "side_effects": "Interacts with browser environment by creating and manipulating a canvas element and generating a new object URL.",
+      "side_effects": "creates a canvas element, modifies the DOM, closes the image bitmap",
       "calls": [],
       "docstring_drift": ""
     }

@@ -2,20 +2,50 @@
   "source_path": "/main.ts",
   "symbols": [
     {
-      "id": "/main.ts#<module>",
+      "id": "/main.ts#",
       "label": "Function",
-      "name": "<module>",
+      "name": "loadLocale",
       "parent": "",
-      "signature": "",
-      "description": "Serves as the primary entry point for the entire application bootstrap process. It initializes and launches the Angular application instance using the configured application module and configuration settings, and registers the OmegaEngine library onto the browser's window object.",
+      "signature": "loadLocale(appUrl: string): Promise<void>",
+      "description": "Asynchronously loads the necessary locale data based on the provided URL. This function is called before application bootstrapping to ensure locale data is available for rendering.",
+      "params": {
+        "appUrl": "The URL from which to load the locale data"
+      },
+      "returns": "A Promise that resolves upon successful locale loading.",
+      "raises": [],
+      "side_effects": "Reads locale data based on the input URL.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/main.ts#",
+      "label": "Function",
+      "name": "bootstrapApplication",
+      "parent": "",
+      "signature": "bootstrapApplication(App: any, appConfig: any): void",
+      "description": "Starts the Angular application using the specified component and configuration. This is executed only after the locale data has been successfully loaded.",
+      "params": {
+        "App": "The main application component class",
+        "appConfig": "The configuration object for the application"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes and renders the Angular application.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/main.ts#",
+      "label": "Variable",
+      "name": "OmegaEngine",
+      "parent": "",
+      "signature": "import * as OmegaEngine from 'omega-game-engine';",
+      "description": "Imports the entire 'omega-game-engine' module, which is then assigned to the global window object.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Modifies the global 'window' object by assigning OmegaEngine to 'omega-game-engine'; initiates the Angular application lifecycle.",
-      "calls": [
-        "bootstrapApplication",
-        "console.error"
-      ],
+      "side_effects": "Sets the global 'omega-game-engine' object on the window.",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

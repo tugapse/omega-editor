@@ -7,11 +7,11 @@
       "name": "PlanarQuadHelper",
       "parent": "",
       "signature": "export class PlanarQuadHelper {",
-      "description": "Manages the geometry data required to render a solid L-shaped quad bracket. It initializes the necessary vertex and index buffers on the GPU upon construction.",
+      "description": "Helper class responsible for initializing and drawing a fixed, solid L-shaped quad bracket geometry using WebGL2. It manages the vertex and index buffers required for rendering the specific geometry.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Creates and populates WebGLBuffer objects (position and index buffers) on the GPU during initialization.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -21,13 +21,13 @@
       "name": "PlanarQuadHelper.constructor",
       "parent": "PlanarQuadHelper",
       "signature": "constructor(gl: WebGL2RenderingContext)",
-      "description": "Initializes the PlanarQuadHelper instance by storing the WebGL2RenderingContext and immediately calling the internal init method to set up geometry buffers.",
+      "description": "Initializes the helper instance by storing the WebGL2RenderingContext and immediately calling the init method to set up the geometry buffers.",
       "params": {
-        "gl": "The WebGL2RenderingContext used for GPU buffer operations"
+        "gl": "The WebGL2RenderingContext used for all rendering operations"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Stores the provided WebGL2RenderingContext and calls PlanarQuadHelper.init.",
+      "side_effects": "Initializes internal WebGL buffers (positionBuffer and indexBuffer) by calling init()",
       "calls": [
         "PlanarQuadHelper.init"
       ],
@@ -38,12 +38,12 @@
       "label": "Method",
       "name": "PlanarQuadHelper.init",
       "parent": "PlanarQuadHelper",
-      "signature": "private init() {",
-      "description": "Hardcodes the vertex coordinates and triangle indices defining an L-shaped quad bracket. It then creates and populates WebGLBuffer objects for both positions and indices on the GPU.",
+      "signature": "private init()",
+      "description": "Defines the fixed vertex and index data for the L-shaped quad bracket. It creates and populates the position and index WebGL buffers using STATIC_DRAW, making the geometry ready for rendering.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Interacts directly with the WebGL2RenderingContext to create, bind, and buffer vertex and index data to the GPU.",
+      "side_effects": "Creates and populates WebGLBuffer objects (positionBuffer and indexBuffer) on the provided WebGL2RenderingContext",
       "calls": [],
       "docstring_drift": ""
     },
@@ -52,16 +52,21 @@
       "label": "Method",
       "name": "PlanarQuadHelper.draw",
       "parent": "PlanarQuadHelper",
-      "signature": "public draw(shader: Shader) {",
-      "description": "Renders the stored L-shaped quad geometry using the provided shader object. It first checks if the shader program is valid and if the position attribute location is available before executing the draw call.",
+      "signature": "public draw(shader: Shader)",
+      "description": "Renders the stored L-shaped quad geometry using the provided shader. It retrieves the attribute location for A_POSITION, binds the position and index buffers, and executes gl.drawElements.",
       "params": {
-        "shader": "The Shader object used for rendering the geometry"
+        "shader": "The Shader object containing the necessary shader program and uniform information"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Binds the position and index buffers and executes gl.drawElements to render geometry to the rendering context.",
+      "side_effects": "Performs rendering operations on the WebGL context, binding and drawing buffers",
       "calls": [
-        "this.gl.getAttribLocation"
+        "this.gl.getAttribLocation",
+        "this.gl.bindBuffer",
+        "this.gl.vertexAttribPointer",
+        "this.gl.enableVertexAttribArray",
+        "this.gl.drawElements",
+        "this.gl.disableVertexAttribArray"
       ],
       "docstring_drift": ""
     }

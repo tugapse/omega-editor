@@ -2,13 +2,13 @@
   "source_path": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts",
   "symbols": [
     {
-      "id": "src/editor/behaviours/scene-editor/gizmo-scale.spec.ts#camera",
+      "id": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts#camera",
       "label": "Function",
       "name": "camera",
       "signature": "function camera(): Camera",
-      "description": "Creates and configures a Camera instance for testing purposes. It sets the field of view to 90 degrees and positions the camera at the origin.",
+      "description": "Creates and configures a new Camera instance for testing purposes. It sets the field of view to 90 degrees and positions the camera at the origin.",
       "params": {},
-      "returns": "A configured Camera instance",
+      "returns": "A configured Camera object",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -17,11 +17,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmo-scale.spec.ts#it",
-      "label": "Function",
+      "id": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts#it",
+      "label": "Method",
       "name": "it",
+      "parent": "describe",
       "signature": "it('grows with the distance, so the size on screen stays the same', () => { ... })",
-      "description": "Executes a test case to verify that the scale factor calculated by gizmoScreenScale increases proportionally with distance, maintaining a constant on-screen size.",
+      "description": "Tests the behavior of gizmoScreenScale by comparing the scale factor calculated at two different distances (near and far). It asserts that the ratio of these scales is close to 10, confirming distance dependency, and verifies the near scale against a calculation involving FOV and GIZMO_SCREEN_PIXELS.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -32,11 +33,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/behaviours/scene-editor/gizmo-scale.spec.ts#it",
-      "label": "Function",
+      "id": "/editor/behaviours/scene-editor/gizmo-scale.spec.ts#it",
+      "label": "Method",
       "name": "it",
+      "parent": "describe",
       "signature": "it('is 1 without a camera or a viewport', () => { ... })",
-      "description": "Executes a test case to verify that gizmoScreenScale returns a default scale of 1 when either the camera or the viewport width is null or zero.",
+      "description": "Tests the edge cases of gizmoScreenScale by asserting that it returns 1 when provided with null as the camera argument, or when the viewport width is zero.",
       "params": {},
       "returns": "",
       "raises": [],

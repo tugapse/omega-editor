@@ -1,0 +1,150 @@
+{
+  "source_path": "/editor/inspectors/terrain-inspector/terrain-inspector.utils.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.utils.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "export const tr = scoped('editor.inspectors.terrain_inspector');",
+      "description": "A translation function scoped to the 'editor.inspectors.terrain_inspector' namespace, used to retrieve localized strings from the internationalization system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped.scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.utils.ts#TerrainTab",
+      "label": "Type",
+      "name": "TerrainTab",
+      "parent": "",
+      "signature": "export type TerrainTab = 'sculpt' | 'paint' | 'layers' | 'plants' | 'caves' | 'chunks';",
+      "description": "A union type defining the possible navigation tabs within the terrain inspector interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.utils.ts#GROUND_NAMES",
+      "label": "Variable",
+      "name": "GROUND_NAMES",
+      "parent": "",
+      "signature": "export const GROUND_NAMES: Record<GroundKind, string> = { ... };",
+      "description": "A map that associates each available GroundKind with its localized string label, retrieved via the translation function 'tr'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.utils.ts#groundOptions",
+      "label": "Function",
+      "name": "groundOptions",
+      "parent": "",
+      "signature": "export function groundOptions(): { id: GroundKind; label: string }[]",
+      "description": "Generates an array of options suitable for UI display by iterating over all defined GROUND_KINDS and fetching their localized labels from GROUND_NAMES.",
+      "params": {},
+      "returns": "An array of objects, each containing the GroundKind ID and its localized label.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.utils.ts#hex",
+      "label": "Function",
+      "name": "hex",
+      "parent": "",
+      "signature": "export function hex(c: [number, number, number]): string",
+      "description": "Converts an RGB tuple (where values are expected to be normalized between 0 and 1) into a standard hexadecimal color string (e.g., '#RRGGBB').",
+      "params": {
+        "c": "An array containing three normalized color values: [R, G, B]."
+      },
+      "returns": "A string representing the color in hex format.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.utils.ts#fromHex",
+      "label": "Function",
+      "name": "fromHex",
+      "parent": "",
+      "signature": "export function fromHex(h: string): [number, number, number]",
+      "description": "Parses a 6-character hexadecimal color string (RRGGBB) and converts it into a normalized RGB tuple (where values are between 0 and 1).",
+      "params": {
+        "h": "The 6-character hex string to parse."
+      },
+      "returns": "A tuple containing the normalized [R, G, B] color values.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.utils.ts#plantChannelName",
+      "label": "Function",
+      "name": "plantChannelName",
+      "parent": "",
+      "signature": "export function plantChannelName(channel: PlantChannel): string",
+      "description": "Retrieves the localized name for a specific PlantChannel type by looking up the channel in a predefined map of translated strings.",
+      "params": {
+        "channel": "The PlantChannel enum member."
+      },
+      "returns": "The localized string name corresponding to the channel.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.utils.ts#renderGroundSwatch",
+      "label": "Function",
+      "name": "renderGroundSwatch",
+      "parent": "",
+      "signature": "export function renderGroundSwatch(kind: GroundKind): string",
+      "description": "Generates a data URL string representing a visual swatch for a given ground type. It retrieves the ground texture, renders it onto a 64x64 canvas, ensuring the alpha channel is opaque (255), and returns the resulting data URL.",
+      "params": {
+        "kind": "The GroundKind to render the swatch for."
+      },
+      "returns": "A data URL string pointing to the generated image.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "cachedGroundTexture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/terrain-inspector.utils.ts#downloadBlob",
+      "label": "Function",
+      "name": "downloadBlob",
+      "parent": "",
+      "signature": "export function downloadBlob(blob: Blob, name: string): void",
+      "description": "Triggers a browser download for a given Blob object with a specified filename. It creates an anchor element, sets its href to the blob's object URL, programmatically clicks it, and schedules the revocation of the object URL after 1000ms.",
+      "params": {
+        "blob": "The Blob object containing the data to be downloaded.",
+        "name": "The desired filename for the downloaded file."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the browser environment by creating and clicking an anchor element, and schedules resource cleanup via setTimeout.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

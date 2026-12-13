@@ -7,11 +7,11 @@
       "name": "isPlaceable",
       "parent": "",
       "signature": "export function isPlaceable(file: Pick<FileEntry, 'name' | 'type'>): boolean",
-      "description": "Determines if a given file entry is eligible for placement in the scene. It returns true if the file type is 'prefab', if the name ends with '.prefab', or if the name corresponds to an importable model.",
+      "description": "Determines if a given file entry is valid for placement in the scene. It returns true if the file type is 'prefab', if the name ends with '.prefab', or if the file name corresponds to an importable model.",
       "params": {
-        "file": "A file entry containing name and type properties"
+        "file": "A file entry containing name and type information"
       },
-      "returns": "boolean indicating placement eligibility",
+      "returns": "boolean indicating if the file is placeable",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -25,11 +25,11 @@
       "name": "isPlaceableModel",
       "parent": "",
       "signature": "export const isPlaceableModel = (name: string) => isImportableModel(name)",
-      "description": "Checks if a given asset name corresponds to an importable model. This function is marked as deprecated, suggesting models should now be placed via their prefab.",
+      "description": "A deprecated function wrapper that checks if a given model name is importable, as models are placed via their generated prefabs.",
       "params": {
-        "name": "The name of the asset to check"
+        "name": "The name of the file to check"
       },
-      "returns": "boolean",
+      "returns": "boolean indicating if the model name is importable",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -43,7 +43,7 @@
       "name": "AssetPlacementService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class AssetPlacementService {",
-      "description": "Service that manages the process of placing assets into the scene. It coordinates interactions between scene management, loading, and asset import pipelines.",
+      "description": "Service responsible for managing the logic of placing assets, such as prefabs and models, into the active scene from the Asset Explorer interface. It handles model import if necessary to generate a prefab.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -57,17 +57,17 @@
       "name": "AssetPlacementService.place",
       "parent": "AssetPlacementService",
       "signature": "async place(file: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null>",
-      "description": "Places a prefab or imports and places a model's prefab. If the file is a model, it first attempts to import it into a prefab format using ModelImportService. It then calls placePrefab to instantiate and place the resulting entity.",
+      "description": "Places an asset, which can be a model or a prefab. If the file is a model, it first checks if a prefab exists; if not, it attempts to import the model to generate a prefab before calling placePrefab. It returns the resulting SceneEntity or null.",
       "params": {
-        "file": "The asset file entry to place",
-        "parent": "Optional transform to place the entity under",
-        "at": "Optional world coordinates for placement"
+        "file": "The file entry to be placed",
+        "parent": "Optional transform entity under which the asset should be placed",
+        "at": "Optional world position vector for placement"
       },
-      "returns": "A Promise resolving to the resulting SceneEntity, or null if placement fails",
+      "returns": "The resulting SceneEntity, or null if placement fails or is not possible",
       "raises": [
-        "Error if model import fails, with a readable message"
+        "Error if model import fails"
       ],
-      "side_effects": "Mutates the scene graph via editorService.scene; emits scene update and selection events.",
+      "side_effects": "Mutates the scene state by placing an entity; shows/hides loading status",
       "calls": [
         "ModelImportService.prefabFor",
         "ModelImportService.importModel",
@@ -81,15 +81,15 @@
       "name": "AssetPlacementService.placePrefab",
       "parent": "AssetPlacementService",
       "signature": "async placePrefab(prefab: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null>",
-      "description": "Instantiates and places a known prefab into the scene. It reads the prefab data, instantiates the entity using the provided GL context and scene, and positions it either relative to a parent or in front of the camera if no parent is specified.",
+      "description": "Places a prefab into the scene, either under a specified parent or at a calculated world position. It retrieves asset data, instantiates the prefab using the GL context and scene, and emits scene update and entity selection events upon success.",
       "params": {
-        "prefab": "The prefab file entry to place",
-        "parent": "Optional transform to place the entity under",
-        "at": "Optional world coordinates for placement"
+        "prefab": "The file entry representing the prefab to place",
+        "parent": "Optional transform entity under which the asset should be placed",
+        "at": "Optional world position vector for placement"
       },
-      "returns": "A Promise resolving to the instantiated SceneEntity, or null if scene or GL context is missing",
+      "returns": "The root SceneEntity of the placed prefab, or null if the scene or GL context is unavailable",
       "raises": [],
-      "side_effects": "Mutates the scene graph via editorService.scene; emits scene update and selection events; controls loading indicator visibility.",
+      "side_effects": "Mutates the scene state by instantiating and positioning an entity; emits scene and selection events; shows/hides loading status",
       "calls": [
         "ModelImportService.readPrefab",
         "instantiatePrefab",
@@ -105,16 +105,17 @@
       "name": "AssetPlacementService.placeInFrontOfCamera",
       "parent": "AssetPlacementService",
       "signature": "private placeInFrontOfCamera(root: SceneEntity): void",
-      "description": "Positions the given scene entity on the ground (y=0) at a distance of 4 meters directly in front of the editor camera. It calculates the necessary world position based on the camera's eye position and forward vector.",
+      "description": "Positions the root entity 4 meters in front of the editor camera, ensuring the entity rests on the ground plane (Y=0). This is called when no parent and no specific world position are provided during prefab placement.",
       "params": {
-        "root": "The SceneEntity whose position needs to be set"
+        "root": "The SceneEntity whose position needs to be calculated and set"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the transform of the provided SceneEntity.",
+      "side_effects": "Mutates the transform of the provided SceneEntity",
       "calls": [
         "EditorService.camera.transform.worldPosition",
-        "EditorService.camera.transform.forward"
+        "EditorService.camera.transform.forward",
+        "root.transform.setLocalPosition"
       ],
       "docstring_drift": ""
     }

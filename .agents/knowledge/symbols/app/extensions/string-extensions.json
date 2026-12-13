@@ -2,16 +2,32 @@
   "source_path": "/app/extensions/string-extensions.ts",
   "symbols": [
     {
+      "id": "/app/extensions/string-extensions.ts#String",
+      "label": "Interface",
+      "name": "String",
+      "parent": "",
+      "signature": "interface String { capitalize(): string; }",
+      "description": "Defines an interface extension for the native JavaScript String object, adding a capitalize method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
       "id": "/app/extensions/string-extensions.ts#String.prototype.capitalize",
       "label": "Method",
       "name": "String.prototype.capitalize",
       "parent": "String",
-      "signature": "capitalize(): string",
-      "description": "Capitalizes the first character of the string instance it is called upon. It checks if the method already exists before defining it, ensuring idempotency. It returns the modified string.",
-      "params": {},
-      "returns": "the string with its first character capitalized",
+      "signature": "function (this: string): string",
+      "description": "Capitalizes the first character of the string instance it is called on. It achieves this by converting the first character to uppercase and concatenating it with the remainder of the string.",
+      "params": {
+        "this": "The string instance upon which the method is called"
+      },
+      "returns": "The string with its first character capitalized",
       "raises": [],
-      "side_effects": "Mutates the global String.prototype object by adding the capitalize method if it does not already exist.",
+      "side_effects": "Modifies the global String.prototype by adding the capitalize method if it does not already exist.",
       "calls": [],
       "docstring_drift": ""
     }

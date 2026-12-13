@@ -1,26 +1,33 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| Modal | [app/components/modal/modal.ts](/app/components/modal/modal.ts) |
+# Modal (`app/components/modal/modal.ts`)
 
-This component is responsible for rendering a reusable modal dialog interface within the application. Its primary function is to encapsulate the structure and behavior required to display overlay content to the user, typically for confirmations, detailed views, or forms.
+This file defines the Angular component responsible for rendering and managing the modal UI element.
 
-It serves as a presentation layer component, fitting into the UI structure alongside other presentation components like those defined in [app/components/modal/modal.md](/app/components/modal/modal.md). It manages its own rendering lifecycle using Angular's component lifecycle hooks.
+## Look here to
+- How to modify the modal's appearance or behavior?
+- Where is the localization string access point for the modal?
+- How to change the component's change detection strategy?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `Modal` | Class | Represents the modal dialog component. |
+## Not here
+- The specific HTML structure of the modal: defined in `./modal.html`.
+- The styling rules for the modal: defined in `./modal.scss`.
+- The implementation details of the translation service: located in [i18n/i18n.md](/i18n/i18n.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** Structural definition of an Angular component using the `@Component` decorator.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+### Component Initialization
+1. The `Modal` class is instantiated as an Angular component using the `@Component` decorator.
+2. The component initializes a private read-only property `tr` by calling `scoped('app.modal')` from the imported `scoped` function, which retrieves localized strings for the 'app.modal' scope.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Updating Modal Localization
+1. Modify the scope string passed to `scoped()` if the localization key changes.
+2. Update the `tr` property initialization within the `Modal` class constructor or property declaration.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** None
+### Changing Change Detection
+1. Modify the `changeDetection` property within the `@Component` decorator to change from `ChangeDetectionStrategy.Eager`.
+
+## Contracts & pitfalls
+- The component relies on the `scoped` function from `../../../i18n/i18n` to provide localized strings, which must be correctly configured in the i18n setup.
+- The component uses `ChangeDetectionStrategy.Eager`, meaning changes will be detected immediately, which impacts performance if the component becomes complex.
+
+## Configuration
+No configuration.

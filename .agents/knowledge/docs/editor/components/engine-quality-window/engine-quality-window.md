@@ -1,35 +1,64 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| EngineQualityWindow | /editor/components/engine-quality-window/engine-quality-window.ts |
+# EngineQualityWindow (`src/editor/components/engine-quality-window/engine-quality-window.ts`)
 
-This component is responsible for providing a detailed, interactive interface for users to adjust the rendering quality settings of the game engine. It manages two distinct modes of operation: 'preview' mode, which applies temporary overrides to the current view, and 'scene' mode, which directly modifies the persistent quality settings of the loaded scene.
+This file manages the UI and logic for the Engine Quality window, allowing users to adjust rendering quality settings either for the editor's live preview or for the actual scene being edited.
 
-It serves as a primary configuration control panel within the editor application. It interacts heavily with the [EngineQualityService](/editor/services/engine-quality.service.md) to manage settings, the [FrameStatsService](/editor/services/frame-stats.service.md) to display real-time performance graphs, and the [WindowService](/editor/services/window.service.md) to control its visibility.
+## Look here to
+- How to switch between 'preview' and 'scene' quality modes in the window.
+- Where to find the predefined quality presets and how to apply them.
+- How to programmatically open or focus the Engine Quality window.
+- How to modify the specific quality fields (e.g., 'renderScale', 'shadowMapSize') for either preview or scene.
+- Where the frame rate graph is drawn and how to adjust its rendering logic.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `QualityMode` | Type | Defines the operational mode: 'preview' or 'scene'. |
-| `QualityField` | Interface | Defines a single configurable setting, specifying its label, cost, kind, and whether it applies to the scene or preview. |
-| `QualityGroup` | Interface | Groups related `QualityField`s together, identified by an ID and label. |
-| `openEngineQualityWindow` | Function | Opens the Engine Quality window, or brings it to the front, using the provided [WindowService](/editor/services/window.service.md). |
-| `EngineQualityWindow` | Class | The main component managing the quality settings UI, handling state changes, and rendering performance graphs. |
+## Not here
+- The definitions of quality settings keys or types: found in [editor/quality/quality-model.md](/editor/quality/quality-model.md).
+- The service responsible for reading/writing scene values: [editor/services/engine-quality.service.md](/editor/services/engine-quality.service.md).
+- The service providing real-time frame statistics: [editor/services/frame-stats.service.md](/editor/services/frame-stats.service.md).
+- The implementation of the window opening mechanism: [editor/services/window.service.md](/editor/services/window.service.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component maintains state for quality settings in two modes ('preview' and 'scene'). It uses `requestAnimationFrame` for continuous rendering of a performance graph and sets up a recurring interval to periodically refresh the scene values from the [EngineQualityService](/editor/services/engine-quality.service.md). It calculates displayed values by applying factors and rounding based on the selected mode.
-- **Side Effects:** Interacts with the network/external state via the [EngineQualityService](/editor/services/engine-quality.service.md) to set and read scene/preview values. It reads/writes to the DOM via `ElementRef` to render the performance graph. It uses `window.setInterval` and `requestAnimationFrame`.
-- **Error Handling:** The `drawGraph` method includes checks for the existence of the canvas element and its context before attempting drawing operations.
+## How it works
+### Initialization and Lifecycle
+1. The `EngineQualityWindow` constructor calls `refreshScene()` to load initial scene values.
+2. `ngAfterViewInit` sets up two asynchronous loops:
+    a. A `requestAnimationFrame` loop runs to draw the frame time graph (`drawGraph`).
+    b. A `setInterval` loop runs every 500ms, calling `refreshScene()` and marking the component for change detection.
+3. `ngOnDestroy` cancels both the animation frame and the interval timer.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Updating Scene Values
+1. `refreshScene()` reads the current scene values via `this.quality.readScene()`.
+2. It then checks if the current scene values match a known preset using `matchingScene()` and updates `this.reference.scene` if a match is found.
+3. It also checks the current preview settings against presets using `matchingPreview()` and updates `this.reference.preview`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:**
-    - [omega-game-engine](/omega-game-engine)
-    - [FrameStatsService](/editor/services/frame-stats.service.md)
-    - [EngineQualityService](/editor/services/engine-quality.service.md)
-    - [WindowService](/editor/services/window.service.md)
-    - [quality-model](/editor/quality/quality-model.md)
+### User Interaction Flow (Setting a Value)
+1. A user interacts with a field (e.g., via `setNumber`, `setToggle`, or `setSelect`).
+2. The appropriate setter calls `this.set(f, value)`.
+3. If `this.mode` is 'scene', `this.quality.setScene(key, value)` is called, followed by `this.refreshScene()`.
+4. If `this.mode` is 'preview', `this.quality.setPreview(key, value)` is called.
+
+### Applying Presets
+1. `applyPreset(q)` sets the provided `RenderQuality` object `q` as the new reference (`this.reference[this.mode] = q`).
+2. If in 'preview' mode, `this.quality.applyPreviewPreset(q)` is called.
+3. If in 'scene' mode, `this.quality.applyScenePreset(q)` is called, followed by `this.refreshScene()`.
+
+## Changing it
+### Changing the default quality groups or fields
+1. Modify the `QUALITY_GROUPS` constant array in this file to add, remove, or alter groups and fields.
+2. If adding new fields, ensure the corresponding `SceneQualityKey` or `keyof QualityOverrides` exists in [editor/quality/quality-model.md](/editor/quality/quality-model.md).
+3. Update the internationalization keys referenced in the `get label()` and `get hint()` accessors using the `tr()` function from `i18n/i18n.ts`.
+
+### Modifying how preview overrides are calculated
+1. Change the logic within `raw(f)` to alter how the value is retrieved when `this.mode === 'preview'`.
+2. If changing the logic for how the slider defaults when no override exists, modify `sliderValue(f)`.
+
+### Adjusting graph rendering parameters
+1. Modify the `drawGraph()` method to change the time window (currently 10 seconds) or the target FPS lines (currently 60 and 30 FPS).
+2. Adjust the scaling logic within `drawGraph()` if the visual representation of frame times needs recalibration.
+
+## Contracts & pitfalls
+- The `QualityField` structure dictates whether a setting is applied to the scene (`f.scene`) or the preview (`f.preview`). Ensure both structures are correctly populated if both modes are intended to use the field.
+- When setting a numeric value, the input is clamped between `spec.min` and `spec.max` *before* being scaled by `spec.factor` in `setNumber`.
+- The `raw(f)` method returns `undefined` if the value is unset/not available in the current mode, which is used by `missing(f)` and `differs(f)`.
+- The `differs(f)` method relies on `matchingPreview` and `matchingScene` from [editor/quality/quality-model.md](/editor/quality/quality-model.md) to establish the baseline for comparison.
+- The component relies on `requestAnimationFrame` and `setInterval` being managed correctly via `ngOnDestroy` to prevent memory leaks.
+
+## Configuration
+No configuration.

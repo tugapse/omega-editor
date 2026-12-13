@@ -1,29 +1,44 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| EditorSettingsService | /editor/services/editor.settings.ts |
+# EditorSettingsService (`src/editor/services/editor.settings.ts`)
 
-This component is responsible for managing the application's editor configuration settings. Its primary duty is to provide a centralized, observable source for these settings, ensuring that the application state remains consistent across different parts of the system. It handles the persistence of these settings by reading from and writing to the browser's local storage.
+This service manages the application's editor settings, persisting them to local storage and broadcasting changes via an RxJS BehaviorSubject.
 
-The `EditorSettingsService` acts as a singleton service within the application architecture. It encapsulates the logic for loading initial settings from persistent storage, providing a reactive stream (`onSettingsChanged`) for components to subscribe to changes, and exposing methods to explicitly save and apply modifications to the settings object, which is defined in [editor/interfaces/editor-settings.md](/editor/interfaces/editor-settings.md).
+## Look here to
+- How to load or initialize the editor settings from local storage upon service instantiation.
+- Where to trigger a save of the current settings to local storage.
+- How to subscribe to changes in the editor settings across the application.
+- What the specific key used for local storage persistence is.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `settings` | Getter | Returns the current instance of `EditorSettings`. |
-| `onSettingsChanged` | BehaviorSubject | An observable stream that emits the current `EditorSettings` whenever a change is applied. |
-| `apply()` | Method | Persists the current settings to local storage and notifies all subscribers of the change. |
-| `saveSettings()` | Method | Serializes the current settings object and writes it to local storage under the key "omg_settings". |
+## Not here
+- The structure or definition of the settings object itself: defined in [editor/interfaces/editor-settings.md](/editor/interfaces/editor-settings.md).
+- The implementation of JSON serialization/deserialization for settings: handled within the `EditorSettings` interface.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** Upon instantiation, the service attempts to retrieve settings from `localStorage`. If data exists, it parses and populates the internal `_settings` object. If not, it initializes the settings and immediately saves them. The `apply()` method triggers a save and pushes the current state to the `onSettingsChanged` subject.
-- **Side Effects:** Reads from and writes to the browser's `localStorage`.
-- **Error Handling:** No explicit error handling for `JSON.parse` or `localStorage` operations is shown; failures in these operations will propagate as runtime errors.
+## How it works
+### Initialization Flow
+1. The `EditorSettingsService` constructor runs.
+2. It attempts to retrieve data using `localStorage.getItem(this.storageKey)`.
+3. If `item` exists, it parses the JSON and calls `this._settings.fromJson()` to populate the internal state.
+4. If `item` does not exist, it calls `this.saveSettings()` to write the default settings to local storage.
+5. A `BehaviorSubject` (`onSettingsChanged`) is initialized with the current state of `this._settings`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-- No environment variables or external configurations required.
+### Applying Changes Flow
+1. A consumer calls `apply()`.
+2. `this.saveSettings()` is called to persist the current state to local storage.
+3. `this.onSettingsChanged.next(this._settings)` broadcasts the updated settings to all subscribers.
 
-**Module Dependencies:**
-- **Standard/External:** `rxjs`
-- **Internal:** [editor/interfaces/editor-settings.md](/editor/interfaces/editor-settings.md)
+## Changing it
+### Modifying the Local Storage Key
+1. Change the value of `this.storageKey` in `EditorSettingsService`.
+2. Ensure any consuming components that rely on this key are updated if the change breaks backward compatibility.
+
+### Changing the Initialization Logic
+1. Modify the conditional logic within the constructor to alter the default behavior (e.g., always load defaults instead of checking local storage).
+2. If changing the default behavior, ensure `this.saveSettings()` is called appropriately to reflect the new default state immediately.
+
+## Contracts & pitfalls
+- The service relies on `localStorage` being available and functional.
+- The `EditorSettings` object must correctly implement `fromJson` and `toJsonObject` to ensure data integrity during serialization/deserialization.
+- Changes made via `apply()` are immediately persisted to `localStorage`.
+- The `onSettingsChanged` BehaviorSubject holds the current state; subscribers should handle potential initial state if they subscribe before the constructor completes (though the constructor ensures it is initialized).
+
+## Configuration
+No configuration.

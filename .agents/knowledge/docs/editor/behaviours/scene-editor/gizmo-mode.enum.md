@@ -1,24 +1,23 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| GizmoMode | [editor/behaviours/scene-editor/gizmo-mode.enum.ts](/editor/behaviours/scene-editor/gizmo-mode.enum.ts) |
+# GizmoMode (`editor/behaviours/scene-editor/gizmo-mode.enum.ts`)
 
-This component defines a set of discrete modes available for interactive manipulation within a scene editor environment. It enumerates the fundamental geometric transformations that a user can select to apply to an object in the 3D space.
+This file defines the discrete modes available for manipulating scene objects using a gizmo interface.
 
-This enum serves as a configuration constant, providing a strongly typed mechanism for other parts of the scene editor, such as the gizmo controller logic, to determine the intended operation. It is a foundational data type utilized by components like [SceneEditorController](/editor/behaviours/scene-editor/scene-editor.md) to manage user interaction states.
+## Look here to
+- What are the available modes for scene object manipulation?
+- How do I reference the specific string values for translation, rotation, or scaling?
+- Where is the definitive list of gizmo operation modes located?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| GizmoMode | Enum | Defines the available transformation modes: Translate, Rotate, and Scale. |
+## Not here
+(Fallback: omit the section when nothing relevant.)
 
-## 3. Implementation Details & Side Effects
-Structural definitions only; no complex logic or side effects.
+## How it works
+Definitions only: no runtime flow. This file defines the `GizmoMode` enumeration containing the string constants 'translate', 'rotate', and 'scale'.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** None
+## Contracts & pitfalls
+No special contracts.
+
+## Configuration
+No configuration.

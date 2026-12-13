@@ -1,33 +1,59 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| HomeComponent | /app/components/home/home.component.ts |
+# HomeComponent (`src/app/components/home/home.component.ts`)
 
-This component serves as the central hub for project management within the application, responsible for displaying lists of projects and routing to individual project views based on the URL parameters. It manages the state of which project is currently being viewed, allowing users to navigate between the main project list and detailed project pages seamlessly.
+This component serves as the central hub for the application, managing navigation between the project list view (`/home`) and individual project views (`/home/:project`).
 
-It acts as a high-level controller within the application's routing structure. It orchestrates interactions between the `HomeService` for data fetching and dialog management, and delegates rendering responsibilities to specialized components like [ProjectsPage](/app/components/home/projects-page/projects-page.md) and [ProjectPage](/app/components/home/project-page/project-page.md).
+## Look here to
+- How to trigger the navigation to a specific project page from the URL parameters?
+- Where is the logic to handle a project being deleted and redirecting the user?
+- How to ensure the view scrolls to the top when the component initializes or route changes?
+- Where is the global keyboard shortcut handler for focusing the search input?
+- How to handle the state when a project ID is present in the URL but not found in the loaded projects?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `HomeComponent` | Class | Manages the state and lifecycle for the home/projects view. |
-| `home` | Property | Injected instance of `HomeService` used to interact with project data and dialogs. |
-| `projectId` | Signal | A signal holding the ID of the currently selected project, derived from the route. |
-| `project` | Computed | A computed signal that returns the `ProjectResponse` object corresponding to the current `projectId`. |
-| `notFound` | Computed | A computed signal that evaluates to true if a `projectId` is set but no corresponding project data is loaded or found. |
-| `onCreated` | Method | Callback handler invoked when a new project is created, determining whether to open the editor or the main project page. |
-| `onDeleted` | Method | Callback handler invoked after a project deletion, navigating the user back to the main project list if a project was selected. |
-| `onKey` | Method | Host listener that captures global keydown events, specifically focusing the search input when the '/' key is pressed. |
+## Not here
+- The definition of `ProjectResponse` models: found in `../../api/models/omega-api.models`.
+- The implementation of project loading and dialog management: handled by `HomeService` ([./home.service.md](/src/app/components/home/home.service.md)).
+- The translation keys: managed by `scoped` from `../../../i18n/i18n`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes by subscribing to changes in the `ActivatedRoute`'s `paramMap` to set the `projectId` signal. It then calls `this.home.load()` to fetch initial project data. The `project` computed property derives the active project instance from the `projectId` signal using the injected `HomeService`.
-- **Side Effects:** Interacts with the browser's `window` object (`window.scrollTo`) and manipulates the DOM via the `@HostListener` for keyboard input. It also relies on the `Router` for navigation.
-- **Error Handling:** The `notFound` computed signal implicitly handles the case where a project ID exists but data loading fails or is incomplete, providing a state check for the UI.
+## How it works
+### Initialization and Route Subscription
+1. `ngOnInit` subscribes to `route.paramMap` using `takeUntilDestroyed(this.destroyRef)`.
+2. Upon parameter change, `projectId` signal is set from the 'project' parameter.
+3. `this.home.dialog.set(null)` clears any open dialogs.
+4. `window.scrollTo?.({ top: 0 })` forces a scroll to the top.
+5. `this.home.load()` is called to initiate the initial project data load.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Handling Project Creation Events
+1. `onCreated` receives an event containing a `ProjectResponse` and a boolean `openEditor`.
+2. `this.home.dialog.set(null)` closes any active dialog.
+3. If `event.openEditor` is true, `this.home.openInEditor(event.project)` is called.
+4. Otherwise, `this.home.openProjectPage(event.project)` is called.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/router`
-- **Internal:** [HomeService](/app/components/home/home.service.ts), [UserBarComponent](/app/components/home/user-bar/user-bar.component.md), [ProjectsPage](/app/components/home/projects-page/projects-page.md), [ProjectPage](/app/components/home/project-page/project-page.md), [NewProjectDialog](/app/components/home/project-dialogs/new-project-dialog.md), [DeleteProjectDialog](/app/components/home/project-dialogs/delete-project-dialog.md)
+### Handling Project Deletion
+1. `onDeleted` calls `this.home.dialog.set(null)` to close any active dialog.
+2. If `this.projectId()` has a value, `this.router.navigate(['/home'])` is executed to navigate back to the list view.
+
+### Global Keyboard Shortcut Listener
+1. The `@HostListener('document:keydown')` intercepts key presses.
+2. It checks if the pressed key is '/' AND if `this.home.dialog()` is active.
+3. It verifies the event target is not within an input, textarea, select, or contenteditable element.
+4. If conditions are met, it finds the element with class `.search input` and calls `event.preventDefault()` before focusing it.
+
+## Changing it
+### Modifying Project Navigation Logic
+1. Update the logic within `onCreated` to handle a new state or action when a project is created.
+2. If the action requires a different view, adjust the call to `this.home.openProjectPage(event.project)` or `this.home.openInEditor(event.project)`.
+3. Ensure that any necessary state cleanup is performed by calling `this.home.dialog.set(null)` before navigation.
+
+### Changing the Redirect After Deletion
+1. Modify the `onDeleted` method to navigate to a different route instead of `['/home']`.
+2. Update the call to `this.router.navigate()` with the new target path.
+3. Verify that `this.home.dialog.set(null)` is still called to maintain UI consistency.
+
+## Contracts & pitfalls
+- The component relies on `HomeService` to manage the state of the dialog (`this.home.dialog()`) and project data (`this.home.find()`, `this.home.loading()`, `this.home.loadError()`).
+- The `notFound` computed signal relies on `this.home.loading()` and `this.home.loadError()` being accurate reflections of the service state.
+- The keyboard shortcut listener assumes the existence of an element with class `.search input` in the DOM.
+- Navigation relies on `ActivatedRoute` providing a 'project' parameter for single-project views.
+
+## Configuration
+No configuration.

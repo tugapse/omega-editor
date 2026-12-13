@@ -1,33 +1,50 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **VectorInspector** | [editor/components/inspector-components/vector-inspector/vector-inspector.ts](/editor/components/inspector-components/vector-inspector/vector-inspector.ts) |
+# VectorInspector (`editor/components/inspector-components/vector-inspector/vector-inspector.ts`)
 
-This component is responsible for providing a user interface to inspect and modify vector data (Vector4, Vector3, or Vector2) within the editor environment. It encapsulates the logic for displaying vector components, allowing users to interact with the values either through dedicated input fields or via a visual gizmo.
+This component displays and allows editing of vector values (Vector4, Vector3, or Vector2) within the editor's inspector panel, supporting both direct input and gizmo manipulation.
 
-It serves as a specialized component within the editor's inspection panel architecture. It consumes vector data via `@Input()` properties and emits changes through the `vectorChanged` `@Output()`, integrating with the broader editor state management system, potentially interacting with components like [editor/components/inpector-toggle-panel/inpector-toggle-panel.md](/editor/components/inpector-toggle-panel/inpector-toggle-panel.md) for structural control.
+## Look here to
+- change how the vector values are updated when the gizmo is interacted with
+- modify the input properties like `vectorKeys` or `scale` for the inspector
+- adjust the change detection strategy for this component
+- implement a different default label for the vector inspector
+- change the formatting applied when a vector value is updated via text input
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `VectorInspector` | Class | Manages the display and modification of a vector input. |
-| `vectorKeys` | Input | An array of strings defining the keys associated with the vector components (e.g., ['x', 'y', 'z', 'w']). |
-| `vector` | Input | The vector data to be inspected and modified (Vector4, Vector3, or Vector2). |
-| `label` | Input | A string used as the title or label for the inspector component. |
-| `scale` | Input | A numerical scaling factor applied to the vector display. |
-| `vectorChanged` | Output | Emits the updated vector data whenever a change occurs. |
-| `onGizmoChanged` | Method | Handles changes originating from the vector gizmo, updating the internal vector state and emitting changes. |
-| `onVectorChanged` | Method | Handles changes from standard input fields, ensuring values are rounded to three decimal places before updating the vector state and emitting changes. |
+## Not here
+- The definition of `Vector4`, `Vector3`, or `Vector2` types: defined in `omega-game-engine`.
+- The implementation of the icon component: located in [app/components/icon/icon.md](/app/components/icon/icon.md).
+- The logic for toggling panels: handled by [editor/components/inpector-toggle-panel/inpector-toggle-panel.md](/editor/components/inpector-toggle-panel/inpector-toggle-panel.md).
+- Internationalization string lookups: managed by [i18n/i18n.md](/i18n/i18n.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component manages three internal states: `isGizmoMode`, `showGizmo`, and `collapsed`. It processes input changes via `onGizmoChanged` and `onVectorChanged`. Both handlers ensure that input values are not raw `Event` objects. `onVectorChanged` specifically performs type coercion and rounding (`toFixed(3)`) on the input value before updating the underlying vector structure.
-- **Side Effects:** Emits events (`vectorChanged`) which signal external systems to update the application state.
-- **Error Handling:** Both `onGizmoChanged` and `onVectorChanged` include checks (`if ($event.value instanceof Event) return;`) to prevent processing invalid event objects.
+## How it works
+### Initialization and Input Binding
+1. The component initializes with default states (`collapsed: true`) and receives vector data, keys, and scale via `@Input()` properties.
+2. The component renders its template, utilizing `TextInputInspector`, `EditorVectorGizmoComponent`, `Icon`, and `InpectorTogglePanel`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Gizmo Interaction Flow
+1. When `onGizmoChanged` is called from the gizmo component, it checks if the event value is an `Event`.
+2. If valid, it updates the corresponding element in `this.vector.vector` using the index provided in the event.
+3. It emits the updated vector via `this.vectorChanged`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [editor/components/inspector-components/vector-inspector/vector-inspector.ts](/editor/components/inspector-components/vector-inspector/vector-inspector.ts), [editor/components/inpector-toggle-panel/inpector-toggle-panel.ts](/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts), [app/components/icon/icon.ts](/app/components/icon/icon.ts)
+### Text Input Interaction Flow
+1. When `onVectorChanged` is called from a text input, it checks if the value is an `Event`.
+2. If valid, it parses the input value, rounds it to three decimal places using `toFixed(3)`, and updates the corresponding element in `this.vector.vector`.
+3. It emits the updated vector via `this.vectorChanged`.
+
+## Changing it
+### Changing Vector Update Logic
+1. Modify the logic inside `onGizmoChanged` to handle different event types or perform different transformations on `$event.value`.
+2. If the input type changes, ensure the type guard `if ($event.value instanceof Event) return;` is updated or removed.
+3. Update the corresponding component consuming `vectorChanged` if the emitted type changes.
+
+### Modifying Input Properties
+1. Change the default value of `scale` or `vectorKeys` in the component definition.
+2. If the default label needs changing, modify the usage of `tr('label.no_title')` or provide a new default string.
+
+## Contracts & pitfalls
+- The `vector` input must contain an object structure that supports indexed assignment (`this.vector.vector[index] = ...`).
+- Both `onGizmoChanged` and `onVectorChanged` explicitly guard against receiving `Event` objects; inputs must be primitive values or objects containing primitives.
+- Updates are immediately emitted via `vectorChanged`, meaning any consumer relying on stale data must handle asynchronous updates.
+- The text input handler enforces rounding to three decimal places (`toFixed(3)`), which is a hard constraint on input precision.
+
+## Configuration
+No configuration.

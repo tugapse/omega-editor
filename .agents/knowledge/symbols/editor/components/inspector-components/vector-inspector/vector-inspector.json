@@ -7,11 +7,145 @@
       "name": "VectorInspector",
       "parent": "",
       "signature": "export class VectorInspector {",
-      "description": "Component that manages the display and modification of a vector input, allowing users to interact with vector components via input fields or a visual gizmo. It consumes vector data via @Input() properties and emits changes through the vectorChanged @Output().",
+      "description": "Component that displays and allows editing of vector values (Vector4, Vector3, or Vector2) within the editor's inspector panel. It supports both direct input via text fields and manipulation via a gizmo.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Emits vectorChanged event when vector data is modified.",
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector.tr",
+      "label": "Property",
+      "name": "VectorInspector.tr",
+      "parent": "VectorInspector",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only property holding the localized string translation function for this component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector.isGizmoMode",
+      "label": "Property",
+      "name": "VectorInspector.isGizmoMode",
+      "parent": "VectorInspector",
+      "signature": "isGizmoMode: boolean = false;",
+      "description": "A boolean flag indicating whether the component is currently operating in gizmo mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector.showGizmo",
+      "label": "Property",
+      "name": "VectorInspector.showGizmo",
+      "parent": "VectorInspector",
+      "signature": "showGizmo: boolean = false;",
+      "description": "A boolean flag controlling the visibility of the vector gizmo.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector.collapsed",
+      "label": "Property",
+      "name": "VectorInspector.collapsed",
+      "parent": "VectorInspector",
+      "signature": "collapsed: boolean = true;",
+      "description": "A boolean flag determining if the component is collapsed or expanded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector.vectorKeys",
+      "label": "Property",
+      "name": "VectorInspector.vectorKeys",
+      "parent": "VectorInspector",
+      "signature": "@Input() vectorKeys = ['x', 'y', 'z', 'w'];",
+      "description": "Accepts an array of strings defining the keys associated with the vector components.",
+      "params": {
+        "vectorKeys": "Array of keys for vector components, defaults to ['x', 'y', 'z', 'w']"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector.vector",
+      "label": "Property",
+      "name": "VectorInspector.vector",
+      "parent": "VectorInspector",
+      "signature": "@Input() vector!: Vector4 | Vector3 | Vector2;",
+      "description": "Receives the vector data structure that the component will display and modify.",
+      "params": {
+        "vector": "The vector data object (Vector4, Vector3, or Vector2)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector.label",
+      "label": "Property",
+      "name": "VectorInspector.label",
+      "parent": "VectorInspector",
+      "signature": "@Input() label: string = tr('label.no_title');",
+      "description": "Accepts a string label to be displayed for the vector inspector, defaulting to a translated string.",
+      "params": {
+        "label": "The display label for the vector inspector, defaults to tr('label.no_title')"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector.scale",
+      "label": "Property",
+      "name": "VectorInspector.scale",
+      "parent": "VectorInspector",
+      "signature": "@Input() scale: number = 0.1;",
+      "description": "Accepts a numeric scale factor to be used when interacting with the vector gizmo.",
+      "params": {
+        "scale": "The scaling factor, defaults to 0.1"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/inspector-components/vector-inspector/vector-inspector.ts#VectorInspector.vectorChanged",
+      "label": "Property",
+      "name": "VectorInspector.vectorChanged",
+      "parent": "VectorInspector",
+      "signature": "@Output() vectorChanged = new EventEmitter<Vector4 | Vector3 | Vector2>();",
+      "description": "Emits the updated vector data whenever a change occurs through either the gizmo or text input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -21,13 +155,13 @@
       "name": "VectorInspector.onGizmoChanged",
       "parent": "VectorInspector",
       "signature": "onGizmoChanged($event: { index: number; value: any })",
-      "description": "Handles changes originating from the vector gizmo. It updates the internal vector state at the specified index with the new value and emits the updated vector data.",
+      "description": "Updates the vector component at a specified index when the gizmo is interacted with. It first checks if the event value is an Event object; if so, it returns early. If valid, it updates the corresponding element in this.vector.vector and emits the new vector state via vectorChanged.",
       "params": {
-        "$event": "An object containing the index and the new value from the gizmo event."
+        "$event": "An object containing the index and the value from the gizmo interaction"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal vector state and emits vectorChanged.",
+      "side_effects": "Mutates this.vector.vector by assigning the new value at the given index, and emits an event.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -37,14 +171,14 @@
       "name": "VectorInspector.onVectorChanged",
       "parent": "VectorInspector",
       "signature": "onVectorChanged(index: number, value: any)",
-      "description": "Handles changes from standard input fields. It coerces the input value to a number, rounds it to three decimal places, updates the vector state, and emits the updated vector data.",
+      "description": "Updates the vector component at a specified index when a value is changed via text input. It guards against Event objects, then parses the input value, rounds it to three decimal places using toFixed(3), updates the corresponding element in this.vector.vector, and emits the updated vector via vectorChanged.",
       "params": {
-        "index": "The index of the vector component being changed.",
-        "value": "The new value from the input field."
+        "index": "The index of the vector component to update",
+        "value": "The value received from the text input"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal vector state and emits vectorChanged.",
+      "side_effects": "Mutates this.vector.vector by assigning the rounded value at the given index, and emits an event.",
       "calls": [],
       "docstring_drift": ""
     }

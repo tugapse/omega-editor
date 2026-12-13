@@ -7,7 +7,7 @@
       "name": "ScriptFile",
       "parent": "",
       "signature": "export interface ScriptFile { path: string; assetId: string; content: string; }",
-      "description": "Defines the structure for a script asset, containing its path, asset ID, and content.",
+      "description": "Represents a user script asset within a project. It stores the script's relative path, its unique asset ID, and its content.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,22 +20,13 @@
       "label": "Class",
       "name": "AssetCodeService",
       "parent": "",
-      "signature": "@Injectable({ providedIn: 'root' }) export class AssetCodeService { private http = inject(HttpClient); private assets = inject(AssetService); }",
-      "description": "Service that manages user-defined script assets within a project environment. It abstracts asset management by interacting with the project's API services to load, save, delete, and publish code assets.",
+      "signature": "@Injectable({ providedIn: 'root' }) export class AssetCodeService { ... }",
+      "description": "Service that manages user scripts and the compiled code bundle for a project by interacting with the project's asset API. It handles loading, saving, and publishing scripts.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Interacts with the network via HttpClient and the injected AssetService; creates and uploads files to the backend asset system.",
-      "calls": [
-        "AssetService.listAssets",
-        "AssetService.getTextAssetContent",
-        "AssetCodeService.createScript",
-        "AssetCodeService.upload",
-        "AssetService.updateRawAssetContent",
-        "AssetService.deleteAsset",
-        "HttpClient.get",
-        "AssetService.uploadAsset"
-      ],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -44,13 +35,13 @@
       "name": "AssetCodeService.loadWorkspace",
       "parent": "AssetCodeService",
       "signature": "async loadWorkspace(projectId: string): Promise<ScriptFile[]>",
-      "description": "Retrieves all script assets for a given project ID. It filters assets to find script assets, concurrently fetches their content, and ensures the mandatory entry script exists by calling createScript if it is missing.",
+      "description": "Loads all user scripts for a given project ID. It first lists all assets, filters them to find script assets, concurrently fetches the content for each script, and ensures a default entry script exists; if not, it creates one.",
       "params": {
         "projectId": "The ID of the project whose workspace is being loaded"
       },
-      "returns": "An array of ScriptFile objects containing all script assets in the workspace",
+      "returns": "A promise resolving to an array of ScriptFile objects containing all project scripts.",
       "raises": [],
-      "side_effects": "Reads asset metadata and content from the backend asset system.",
+      "side_effects": "Reads asset metadata and content from the asset service; may create a new script asset.",
       "calls": [
         "AssetService.listAssets",
         "AssetService.getTextAssetContent",
@@ -64,15 +55,15 @@
       "name": "AssetCodeService.createScript",
       "parent": "AssetCodeService",
       "signature": "async createScript(projectId: string, path: string, content: string): Promise<ScriptFile>",
-      "description": "Uploads a new script asset to the project's asset storage, creating the necessary file structure. It returns a ScriptFile object containing the path, asset ID, and content of the newly created asset.",
+      "description": "Creates a new user script asset for a project. It uploads the provided content to the specified virtual path within the scripts directory and returns the resulting ScriptFile object.",
       "params": {
         "projectId": "The ID of the project",
-        "path": "The relative path of the script file",
-        "content": "The content string of the script"
+        "path": "The relative path of the script within the scripts directory",
+        "content": "The string content of the script"
       },
-      "returns": "The newly created ScriptFile object",
+      "returns": "A promise resolving to the newly created ScriptFile object.",
       "raises": [],
-      "side_effects": "Uploads a new asset to the backend asset system.",
+      "side_effects": "Uploads a new asset to the asset service.",
       "calls": [
         "AssetCodeService.upload"
       ],
@@ -84,15 +75,15 @@
       "name": "AssetCodeService.saveScript",
       "parent": "AssetCodeService",
       "signature": "async saveScript(projectId: string, file: ScriptFile, content: string): Promise<void>",
-      "description": "Updates the content of an existing script asset identified by its asset ID. It first updates the asset content via the service and then updates the local ScriptFile object's content property.",
+      "description": "Updates the content of an existing user script. It calls the asset service to update the raw content of the specified asset ID and then updates the local ScriptFile object's content.",
       "params": {
         "projectId": "The ID of the project",
-        "file": "The ScriptFile object representing the asset to update",
-        "content": "The new content string for the script"
+        "file": "The ScriptFile object representing the script to save",
+        "content": "The new string content for the script"
       },
-      "returns": "void",
+      "returns": "A promise that resolves when the update is complete.",
       "raises": [],
-      "side_effects": "Mutates the provided ScriptFile object's content property; updates the asset content on the backend.",
+      "side_effects": "Mutates the content of the provided ScriptFile object; updates asset content via the asset service.",
       "calls": [
         "AssetService.updateRawAssetContent"
       ],
@@ -104,14 +95,14 @@
       "name": "AssetCodeService.deleteScript",
       "parent": "AssetCodeService",
       "signature": "async deleteScript(projectId: string, file: ScriptFile): Promise<void>",
-      "description": "Removes a script asset from the project using its asset ID. It relies on the AssetService to perform the deletion operation.",
+      "description": "Removes a specific user script asset from the project. It calls the asset service to delete the asset identified by the provided ScriptFile.",
       "params": {
         "projectId": "The ID of the project",
-        "file": "The ScriptFile object containing the asset ID to delete"
+        "file": "The ScriptFile object of the script to delete"
       },
-      "returns": "void",
+      "returns": "A promise that resolves when the deletion is complete.",
       "raises": [],
-      "side_effects": "Deletes an asset from the backend asset system.",
+      "side_effects": "Deletes an asset via the asset service.",
       "calls": [
         "AssetService.deleteAsset"
       ],
@@ -123,11 +114,11 @@
       "name": "AssetCodeService.engineTypings",
       "parent": "AssetCodeService",
       "signature": "engineTypings(): Promise<string>",
-      "description": "Fetches the engine's single-file typings from a predefined API endpoint. This ensures the editor build matches the running engine.",
+      "description": "Fetches the engine's single-file typings from the configured asset URL. This ensures the editor uses typings that match the running engine.",
       "params": {},
-      "returns": "The string content of the engine typings file",
+      "returns": "A promise resolving to the text content of the engine typings file.",
       "raises": [],
-      "side_effects": "Performs a network GET request to fetch the typings.",
+      "side_effects": "Performs an HTTP GET request to fetch the typings.",
       "calls": [
         "HttpClient.get"
       ],
@@ -139,14 +130,14 @@
       "name": "AssetCodeService.publishBundle",
       "parent": "AssetCodeService",
       "signature": "async publishBundle(projectId: string, code: string): Promise<void>",
-      "description": "Uploads the compiled code bundle to the designated bundle path. If the path already exists, the upload operation replaces the existing content.",
+      "description": "Publishes the compiled code bundle for a project. It uploads the provided code content to the fixed bundle path, overwriting any existing asset at that location.",
       "params": {
         "projectId": "The ID of the project",
-        "code": "The compiled code content"
+        "code": "The string content of the compiled JavaScript bundle"
       },
-      "returns": "void",
+      "returns": "A promise that resolves when the bundle has been successfully uploaded.",
       "raises": [],
-      "side_effects": "Uploads or overwrites a file in the backend asset system.",
+      "side_effects": "Uploads/overwrites an asset at the BUNDLE_PATH via the asset service.",
       "calls": [
         "AssetCodeService.upload"
       ],
@@ -158,13 +149,13 @@
       "name": "AssetCodeService.findBundleAssetId",
       "parent": "AssetCodeService",
       "signature": "async findBundleAssetId(projectId: string): Promise<string | null>",
-      "description": "Locates the asset ID corresponding to the compiled bundle file within the project's asset index. Returns null if no such asset is found.",
+      "description": "Retrieves the asset ID corresponding to the compiled bundle file. It searches all assets for one whose virtual path matches the predefined BUNDLE_PATH, returning null if none is found.",
       "params": {
         "projectId": "The ID of the project"
       },
-      "returns": "The asset ID string, or null if the bundle asset does not exist",
+      "returns": "A promise resolving to the asset ID string, or null if the bundle asset does not exist.",
       "raises": [],
-      "side_effects": "Reads the asset index from the backend asset system.",
+      "side_effects": "Reads asset metadata from the asset service.",
       "calls": [
         "AssetService.listAssets"
       ],
@@ -176,16 +167,16 @@
       "name": "AssetCodeService.upload",
       "parent": "AssetCodeService",
       "signature": "private upload(projectId: string, virtualPath: string, content: string, type: string): Promise<AssetResponse>",
-      "description": "Helper method that constructs a File object from content and type, then uploads it to the specified virtual path within the project's asset storage. It automatically determines the file name and parent folder from the virtual path.",
+      "description": "Handles the low-level process of uploading content to the asset service. It constructs a File object from the content and uses the asset service to upload it to the specified virtual path, deriving the folder and file name from the path.",
       "params": {
         "projectId": "The ID of the project",
         "virtualPath": "The full virtual path where the asset should reside",
-        "content": "The content string of the asset",
-        "type": "The MIME type of the asset"
+        "content": "The string content to upload",
+        "type": "The MIME type of the content"
       },
-      "returns": "The AssetResponse object returned from the upload operation",
+      "returns": "A promise resolving to the AssetResponse object from the asset service.",
       "raises": [],
-      "side_effects": "Creates a File object and uploads it to the backend asset system.",
+      "side_effects": "Creates a File object; uploads/replaces an asset via the asset service.",
       "calls": [
         "AssetService.uploadAsset"
       ],

@@ -1,26 +1,41 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **appConfig** | [app/app.config.ts](/app/app.config.ts) |
+# app/app.config.ts (`app/app.config.ts`)
 
-This component defines the primary configuration object (`appConfig`) for an Angular application, centralizing the setup of core services and providers. Its main responsibility is to bootstrap the application environment by configuring routing, HTTP client capabilities, and providing necessary application-wide tokens.
+This file configures the application providers for Angular, setting up routing, HTTP client capabilities, and defining the base API URL.
 
-It serves as the foundational configuration layer for the application architecture. It integrates routing via [app/app.routes.ts](/app/app.routes.ts), sets up HTTP communication using interceptors like [app/api/auth.interceptor.ts](/app/api/auth.interceptor.ts), and injects environment-specific values, such as the base API URL derived from [environment.ts](/environment.md).
+## Look here to
+- change the global API endpoint used throughout the application
+- configure zone change detection behavior for the application
+- register or modify HTTP interceptors like `AuthInterceptor`
+- update the routing structure used by the application
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `appConfig` | Object | The main configuration object containing all service providers for the application. |
+## Not here
+- the definition of application routes: found in [app/app.routes.md](/src/app/app.routes.md)
+- the environment-specific configuration values: found in [environment.md](/src/environment.md)
+- the implementation details of the `AuthInterceptor`: found in [app/api/auth.interceptor.md](/src/app/api/auth.interceptor.md)
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes the application providers by calling various Angular configuration functions (`provideZoneChangeDetection`, `provideRouter`, `provideHttpClient`). It registers `AuthInterceptor` to automatically apply authentication logic to all outgoing HTTP requests and binds the configured API URL to the `API_URL` token.
-- **Side Effects:** None directly, but it configures services that will subsequently interact with the network (HTTP client).
-- **Error Handling:** None explicitly defined in this configuration file.
+## How it works
+### Application Initialization Flow
+1. The `appConfig` object is created, containing an array of providers.
+2. `provideZoneChangeDetection({ eventCoalescing: true })` is registered to manage change detection.
+3. `provideRouter(routes)` initializes the application router using routes defined in `routes`.
+4. `provideHttpClient(withXhr(), withInterceptorsFromDi())` sets up the HTTP client, enabling XHR and interceptor support.
+5. An entry is added to register `AuthInterceptor` via `HTTP_INTERCEPTORS` to apply authentication logic to HTTP requests.
+6. A provider for `API_URL` is set: it uses `environment.apiUrl` if present, otherwise it constructs the URL using `appUrl('api')`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-- `environment.apiUrl` — The base URL for the application environment, used to construct the full API endpoint.
+## Changing it
+### Modifying the Base API URL
+1. Update the logic within the provider for `API_URL` in `appConfig` to use a different source or calculation.
+2. Ensure that if `environment.apiUrl` is used, it correctly points to the intended backend service.
+3. Verify that the fallback logic using `appUrl('api')` correctly resolves the path relative to `<base href>`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/router`, `@angular/common/http`
-- **Internal:** [app/app.routes.ts](/app/app.routes.ts), [app/api/auth.interceptor.ts](/app/api/auth.interceptor.ts), [environment.ts](/environment.md)
+### Changing Zone Change Detection
+1. Modify the options passed to `provideZoneChangeDetection` within `appConfig`.
+2. If `eventCoalescing` needs to be disabled, change the value to `false`.
+
+## Contracts & pitfalls
+- The `AuthInterceptor` must correctly implement the `HTTP_INTERCEPTORS` contract for the application to function correctly.
+- The `API_URL` provider relies on the presence of `environment.apiUrl` or the correct resolution of `appUrl('api')` to prevent incorrect API calls.
+- The application relies on `provideRouter(routes)` being called with a valid route configuration.
+
+## Configuration
+- `environment.apiUrl`: Controls the base URL for the API if it is explicitly set in the environment configuration. Default when unset: The URL derived from `appUrl('api')`.

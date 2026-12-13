@@ -1,44 +1,45 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| NewTerrainDialog | /editor/components/new-terrain-dialog/new-terrain-dialog.ts |
+# NewTerrainDialog (`src/editor/components/new-terrain-dialog/new-terrain-dialog.ts`)
 
-This component is responsible for presenting a user interface dialog that allows the user to configure the parameters for generating a new terrain chunk. It manages the state related to the terrain's dimensions, chunk count, and resolution, providing controls for the user to define these properties before creation.
+This component renders the user interface for configuring the size and detail parameters when creating a new terrain block.
 
-It functions as a presentation layer component within the application architecture. It interacts with the [TerrainDialogService](/editor/services/terrain-dialog.service.md) to request and respond to user input, and it relies on constants and utility functions defined in [TerrainFactory](/editor/scene/terrain-factory.md) to validate and structure the configuration options.
+## Look here to
+- How to trigger the dialog and set initial options from the `TerrainDialogService`?
+- Where are the constraints like `MAX_NEW_TERRAIN_SIDE` and `MAX_NEW_TERRAIN_CHUNKS` defined and used?
+- How to programmatically update the terrain options from an input element change?
+- What logic determines if the resulting terrain is considered "heavy" based on chunks and resolution?
+- How to handle keyboard shortcuts (Escape/Enter) within the dialog?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `NewTerrainDialog` | Class | Manages the state and interaction for the new terrain creation dialog. |
-| `open` | Computed Signal | Boolean indicating whether the dialog is currently open based on the service request. |
-| `options` | Signal | Holds the current configuration options for the new terrain, initialized with defaults. |
-| `chunkSizes` | Readonly Property | Array containing predefined chunk size options. |
-| `resolutions` | Readonly Property | Array containing predefined resolution options. |
-| `maxSide` | Readonly Property | Maximum allowed side dimension for the terrain. |
-| `maxChunks` | Readonly Property | Maximum allowed number of terrain chunks. |
-| `width` | Computed Signal | Calculates the total width of the terrain based on chunk size and chunksX. |
-| `depth` | Computed Signal | Calculates the total depth of the terrain based on chunk size and chunksZ. |
-| `count` | Computed Signal | Calculates the total number of chunks (chunksX * chunksZ). |
-| `spacing` | Computed Signal | Calculates the spacing between chunks based on chunk size and resolution. |
-| `heavy` | Computed Signal | Determines if the terrain configuration is considered "heavy" based on chunk count and resolution. |
-| `set(key: keyof NewTerrainOptions, e: Event)` | Method | Updates a specific terrain option based on an input event, applying clamping. |
-| `pick(x: number, z: number)` | Method | Sets the chunksX and chunksZ options based on grid coordinates. |
-| `range(n: number)` | Method | Generates an array of sequential numbers from 1 up to `n`. |
-| `formatMetres(m: number)` | Method | Converts a numeric value (meters) into a human-readable string (e.g., "1.5 km"). |
-| `create()` | Method | Submits the current terrain options to the dialog service for creation. |
-| `cancel()` | Method | Closes the dialog by responding with null to the dialog service. |
-| `onKey(e: KeyboardEvent)` | Method | Handles global keyboard events, allowing 'Escape' to cancel or 'Enter' to create. |
+## Not here
+- The core logic for terrain creation or validation: handled by `clampNewTerrain` in [editor/scene/terrain-factory.md].
+- The mechanism for requesting or responding to the dialog: handled by `TerrainDialogService` ([editor/services/terrain-dialog.service.md]).
+- Internationalization strings: managed via `scoped` from [i18n/i18n.md].
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes its state using default values and uses an `effect` hook to automatically update the `options` signal whenever the `TerrainDialogService` requests a new configuration. Computed signals derive derived properties like total width, depth, and chunk count from the primary `options` signal. User input modifies the `options` signal, which triggers recalculations across all derived signals.
-- **Side Effects:** Interacts with the network/external state via the injected `TerrainDialogService` to request and respond to the dialog state. It also listens to global keyboard events via `@HostListener`.
-- **Error Handling:** The `set` method uses `clampNewTerrain` from [TerrainFactory](/editor/scene/terrain-factory.md) to ensure that any input value is validated and constrained before updating the state.
+## How it works
+### Initialization and Option Loading
+1. The component initializes, setting default options using `NEW_TERRAIN_DEFAULT`.
+2. An `effect` runs, checking `this.dialog.request()`. If a request object `r` exists, `this.options` is set using `clampNewTerrain(r)`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### User Interaction Flow
+1. User interacts with inputs, calling `set(key, e)` to update `this.options` after clamping.
+2. User clicks a grid picker, calling `pick(x, z)` to update `chunksX` and `chunksZ` in `this.options`.
+3. User presses Enter (and it's not a select element), calling `create()`, which calls `this.dialog.respond(clampNewTerrain(this.options()))`.
+4. User presses Escape, calling `cancel()`, which calls `this.dialog.respond(null)`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [TerrainFactory](/editor/scene/terrain-factory.md), [TerrainDialogService](/editor/services/terrain-dialog.service.md)
+## Changing it
+### Modifying the "Heavy" Terrain Calculation
+1. Locate the `heavy` computed property in `NewTerrainDialog`.
+2. Adjust the formula `this.count() * (this.options().resolution / 128) ** 2 > 64` to reflect new criteria.
+3. Ensure that `NEW_TERRAIN_RESOLUTIONS` in [editor/scene/terrain-factory.md] aligns with the expected resolution values used in the calculation.
+
+### Changing Default Terrain Parameters
+1. Modify the default values within `NEW_TERRAIN_DEFAULT` imported from [editor/scene/terrain-factory.md].
+2. If the change affects validation limits, update `MAX_NEW_TERRAIN_SIDE` or `MAX_NEW_TERRAIN_CHUNKS` in the same file.
+
+## Contracts & pitfalls
+- Input validation relies entirely on `clampNewTerrain` from [editor/scene/terrain-factory.md]; do not bypass this function when setting options.
+- The component relies on `TerrainDialogService` to manage the state of the dialog request (`this.dialog.request()`).
+- The `set` method assumes the input element's value can be parsed as a `Number`.
+- The `onKey` listener only triggers `create()` if the target is not an `HTMLSelectElement`.
+
+## Configuration
+No configuration.

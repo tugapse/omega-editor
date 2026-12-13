@@ -7,7 +7,7 @@
       "name": "BundleProblem",
       "parent": "",
       "signature": "export interface BundleProblem { path: string | null; line: number; column: number; text: string; }",
-      "description": "Defines the structure for reporting compilation issues encountered during the bundling process.",
+      "description": "Represents a single error reported by esbuild, storing the path, line, column, and error message text.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "BundleResult",
       "parent": "",
       "signature": "export interface BundleResult { code: string | null; errors: BundleProblem[]; warnings: BundleProblem[]; }",
-      "description": "Holds the final output of a compilation, containing the resulting bundled code, along with any reported errors and warnings.",
+      "description": "Holds the results of a script bundling operation, containing the generated code, and arrays of reported errors and warnings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,14 +35,12 @@
       "name": "BrowserCompilerService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class BrowserCompilerService { private esbuild: Promise<Esbuild> | null = null; }",
-      "description": "Manages the loading and execution of the esbuild-wasm compiler to bundle project scripts. It initializes the compiler only on the first compilation attempt.",
+      "description": "Service responsible for bundling project scripts into a single output using esbuild-wasm. It handles loading the wasm engine on the first compile and integrates custom scripts and the global omega-game-engine object.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes and uses esbuild-wasm, interacting with the global window object to read engine exports.",
-      "calls": [
-        "BrowserCompilerService.load"
-      ],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -51,20 +49,17 @@
       "name": "BrowserCompilerService.bundle",
       "parent": "BrowserCompilerService",
       "signature": "async bundle(files: Map<string, string>, entry: string): Promise<BundleResult>",
-      "description": "Compiles the provided script files into a single bundle starting from the given entry point. It uses esbuild-wasm, applying custom plugins to handle script resolution and engine integration.",
+      "description": "Bundles the project's scripts using esbuild-wasm. It first ensures the esbuild instance is loaded, then calls esbuild.build with configuration including script mapping and engine context injection. It returns the resulting code and any compilation problems, or re-throws the error if it's not an array of errors.",
       "params": {
-        "files": "A map where keys are script paths relative to Scripts/ and values are their contents.",
-        "entry": "The entry point script path for the compilation."
+        "files": "A map where script paths relative to Scripts/ map to their content.",
+        "entry": "The entry point for the script bundle."
       },
-      "returns": "A Promise resolving to a BundleResult containing the bundled code, errors, and warnings.",
-      "raises": [
-        "Throws the error if esbuild does not return an array of errors."
-      ],
-      "side_effects": "Asynchronously loads esbuild-wasm on first call; mutates the internal `this.esbuild` promise state.",
+      "returns": "The BundleResult containing the compiled code and any errors/warnings.",
+      "raises": [],
+      "side_effects": "",
       "calls": [
         "BrowserCompilerService.load",
-        "scriptsPlugin",
-        "engineGlobalPlugin"
+        "esbuild.build"
       ],
       "docstring_drift": ""
     },
@@ -74,11 +69,11 @@
       "name": "BrowserCompilerService.load",
       "parent": "BrowserCompilerService",
       "signature": "private load(): Promise<Esbuild>",
-      "description": "Loads the esbuild-wasm module and initializes it. It ensures that the loading process only happens once per instance.",
+      "description": "Loads the esbuild-wasm engine if it has not been initialized. It creates a promise that imports esbuild-wasm, initializes it using the application URL, and sets the worker flag. If initialization fails, it sets the internal esbuild state to null.",
       "params": {},
-      "returns": "A Promise that resolves to the initialized esbuild instance.",
+      "returns": "A Promise resolving to the initialized Esbuild instance.",
       "raises": [],
-      "side_effects": "Performs asynchronous import of 'esbuild-wasm' and initializes the WASM module.",
+      "side_effects": "Initializes the esbuild-wasm engine, potentially setting this.esbuild to null upon failure.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -88,9 +83,9 @@
       "name": "toProblem",
       "parent": "",
       "signature": "function toProblem(message: Message): BundleProblem",
-      "description": "Transforms an esbuild Message object into the internal BundleProblem structure.",
+      "description": "Converts an esbuild Message object into the internal BundleProblem structure, extracting file path, line, column, and text.",
       "params": {
-        "message": "The message object received from esbuild."
+        "message": "The esbuild Message object."
       },
       "returns": "A BundleProblem object.",
       "raises": [],
@@ -104,11 +99,11 @@
       "name": "engineExportNames",
       "parent": "",
       "signature": "export function engineExportNames(): string[]",
-      "description": "Retrieves and returns an array of valid export names from the global game engine object, which is expected to be present on the window object.",
+      "description": "Reads the global 'omega-game-engine' object from the window scope and returns an array of its keys, excluding 'default' and filtering for valid identifier names.",
       "params": {},
-      "returns": "An array of strings representing valid engine export keys.",
+      "returns": "An array of strings representing exportable engine names.",
       "raises": [],
-      "side_effects": "Reads the global `window` object to inspect the `omega-game-engine` object.",
+      "side_effects": "Reads the global window object state.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -118,13 +113,13 @@
       "name": "resolveScript",
       "parent": "",
       "signature": "export function resolveScript(files: Map<string, string>, importer: string, spec: string): string | null",
-      "description": "Resolves a script specification (like './x' or '../y/z') against the provided file map and importer path. It checks candidates in order: the spec itself, followed by `.ts`, `.js`, and finally `/index.ts`.",
+      "description": "Resolves a module specifier against an importer path within the provided script file map. It calculates the base directory, navigates path segments (handling '..'), and attempts to find a match in the files map for the specifier, or its .ts, .js, or /index.ts variants.",
       "params": {
-        "files": "A map containing script paths relative to Scripts/ and their contents.",
-        "importer": "The path of the file making the import.",
-        "spec": "The import specification string (e.g., './module')."
+        "files": "Map containing script paths to their content.",
+        "importer": "The path of the file performing the import.",
+        "spec": "The requested module specifier."
       },
-      "returns": "The resolved file path if found in the map, or null otherwise.",
+      "returns": "The resolved file path if found, or null otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -136,11 +131,11 @@
       "name": "scriptsPlugin",
       "parent": "",
       "signature": "function scriptsPlugin(files: Map<string, string>): Plugin",
-      "description": "Creates a custom esbuild plugin responsible for intercepting script imports. It resolves relative imports using `resolveScript` and loads content from the provided file map.",
+      "description": "Creates an esbuild plugin responsible for handling custom script imports. It intercepts resolution requests to map paths from the input 'files' map, and loads content for these paths using the 'omega-scripts' namespace.",
       "params": {
-        "files": "A map containing script paths relative to Scripts/ and their contents."
+        "files": "Map containing script paths to their content."
       },
-      "returns": "A Plugin object configured for esbuild.",
+      "returns": "An esbuild Plugin object.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -154,11 +149,11 @@
       "name": "engineGlobalPlugin",
       "parent": "",
       "signature": "function engineGlobalPlugin(exportNames: string[]): Plugin",
-      "description": "Creates a custom esbuild plugin that intercepts imports of 'omega-game-engine'. It injects code to expose the engine's global properties as module exports.",
+      "description": "Creates an esbuild plugin to inject the global omega-game-engine context into the bundle. It resolves imports targeting 'omega-game-engine' and loads content that exports specified properties from the global object.",
       "params": {
-        "exportNames": "An array of strings listing the names of the engine exports to expose."
+        "exportNames": "An array of names of engine exports to expose."
       },
-      "returns": "A Plugin object configured for esbuild.",
+      "returns": "An esbuild Plugin object.",
       "raises": [],
       "side_effects": "",
       "calls": []

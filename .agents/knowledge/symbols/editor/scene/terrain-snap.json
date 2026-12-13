@@ -2,12 +2,12 @@
   "source_path": "/editor/scene/terrain-snap.ts",
   "symbols": [
     {
-      "id": "/editor/scene/terrain-snap.ts#Footprint",
+      "id": "src/editor/scene/terrain-snap.ts#Footprint",
       "label": "Type",
       "name": "Footprint",
       "parent": "",
       "signature": "export interface Footprint { x0: number; z0: number; x1: number; z1: number; }",
-      "description": "Defines a rectangular area on the ground using corner coordinates (x0, z0, x1, z1).",
+      "description": "Represents a rectangular area on the ground in world coordinates (x, z).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,90 +16,87 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/terrain-snap.ts#terrainFootprint",
+      "id": "src/editor/scene/terrain-snap.ts#terrainFootprint",
       "label": "Function",
       "name": "terrainFootprint",
       "parent": "",
       "signature": "export function terrainFootprint(terrain: TerrainBehaviour, at?: { x: number; z: number }): Footprint",
-      "description": "Calculates the world-space bounding box (Footprint) for a given TerrainBehaviour. If no position 'at' is provided, it uses the terrain's current world position.",
+      "description": "Calculates the bounding box footprint of a terrain based on its grid area and current world position. If a specific position is provided, it uses that instead of the terrain's world position.",
       "params": {
-        "terrain": "The terrain behaviour instance to calculate the footprint for",
-        "at": "Optional world coordinates {x, z} to calculate the footprint at"
+        "terrain": "The terrain instance whose footprint is to be calculated.",
+        "at": "Optional world coordinates {x, z} to use as the reference point for the footprint calculation."
       },
-      "returns": "A Footprint object representing the terrain's bounding box in world space",
+      "returns": "A Footprint object defining the terrain's bounding box.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "gridArea"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/terrain-snap.ts#otherTerrains",
+      "id": "src/editor/scene/terrain-snap.ts#otherTerrains",
       "label": "Function",
       "name": "otherTerrains",
       "parent": "",
       "signature": "export function otherTerrains(objects: SceneEntity[], except?: TerrainBehaviour): TerrainBehaviour[]",
-      "description": "Filters a list of SceneEntity objects to return only those that possess a TerrainBehaviour, excluding a specified terrain if provided.",
+      "description": "Filters a list of scene entities to return only those that possess a TerrainBehaviour, excluding a specified terrain instance.",
       "params": {
-        "objects": "Array of SceneEntity objects to filter",
-        "except": "Optional TerrainBehaviour instance to exclude from the results"
+        "objects": "An array of SceneEntity objects in the scene.",
+        "except": "An optional TerrainBehaviour instance to exclude from the results."
       },
-      "returns": "An array of TerrainBehaviour instances that meet the criteria",
+      "returns": "An array of TerrainBehaviour instances that are not transient and are not the excluded terrain.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/terrain-snap.ts#placeBeside",
+      "id": "src/editor/scene/terrain-snap.ts#placeBeside",
       "label": "Function",
       "name": "placeBeside",
       "parent": "",
       "signature": "export function placeBeside(own: Footprint, others: Footprint[]): { x: number; z: number; beside: number }",
-      "description": "Determines the necessary offset (x, z) and adjacency index (beside) for a new terrain to be placed immediately next to the existing terrain cluster. It specifically targets the terrain that extends furthest in the positive X direction among the provided neighbors.",
+      "description": "Determines the required offset (x, z) for a new terrain to be placed adjacent to existing terrains, specifically positioning it next to the terrain that extends furthest east. It returns the offset and an index indicating which neighbour it is beside.",
       "params": {
-        "own": "The footprint of the terrain being placed",
-        "others": "An array of footprints of existing terrains"
+        "own": "The footprint of the terrain being placed.",
+        "others": "An array of footprints of the existing terrains."
       },
-      "returns": "An object containing the calculated x offset, z offset, and the index of the easternmost neighbor",
+      "returns": "An object containing the calculated x and z offsets, and the index of the neighbour it is beside.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/terrain-snap.ts#centredPosition",
+      "id": "src/editor/scene/terrain-snap.ts#centredPosition",
       "label": "Function",
       "name": "centredPosition",
       "parent": "",
       "signature": "export function centredPosition(terrain: TerrainBehaviour): { x: number; z: number }",
-      "description": "Calculates the world coordinates (x, z) that center a terrain's grid area onto the world origin. It uses a helper function to find the appropriate central grid chunk.",
+      "description": "Calculates the world coordinates for the center of a terrain based on its grid area settings. This is used to place a new terrain at the world origin center when no neighbours exist.",
       "params": {
-        "terrain": "The terrain behaviour instance whose position is to be centered"
+        "terrain": "The terrain instance whose center position is to be calculated."
       },
-      "returns": "An object containing the calculated world coordinates {x, z}",
+      "returns": "An object containing the calculated world x and z coordinates for the terrain's center.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/terrain-snap.ts#placeNewTerrain",
+      "id": "src/editor/scene/terrain-snap.ts#placeNewTerrain",
       "label": "Function",
       "name": "placeNewTerrain",
       "parent": "",
       "signature": "export function placeNewTerrain(entity: SceneEntity, objects: SceneEntity[]): void",
-      "description": "Orchestrates the placement of a new terrain entity into the scene. It first checks if the entity has a TerrainBehaviour; if not, it does nothing. If no neighbors exist, it centers the terrain at the world origin. Otherwise, it calculates a position adjacent to the existing cluster and then calls stitchTerrain to ensure height continuity.",
+      "description": "Places a new terrain entity into the scene, either at the world origin center if no neighbours exist, or adjacent to existing terrains at a height matching the neighbour's surface. It then calls stitchTerrain to blend heights with neighbours.",
       "params": {
-        "entity": "The SceneEntity that will become the new terrain",
-        "objects": "The collection of all SceneEntity objects in the scene"
+        "entity": "The SceneEntity representing the terrain to be placed.",
+        "objects": "The collection of all scene entities in the scene."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the local position of the entity's transform and updates its matrices.",
+      "side_effects": "Mutates the entity's local position and updates its matrices; calls stitchTerrain which may modify terrain heights.",
       "calls": [
-        "centredPosition",
         "otherTerrains",
         "terrainFootprint",
         "placeBeside",
@@ -108,59 +105,61 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/terrain-snap.ts#snapPosition",
+      "id": "src/editor/scene/terrain-snap.ts#snapPosition",
       "label": "Function",
       "name": "snapPosition",
       "parent": "",
       "signature": "export function snapPosition(own: Footprint, pos: { x: number; z: number }, others: Footprint[], threshold: number): { x: number; z: number; snapped: boolean }",
-      "description": "Adjusts a proposed position (pos) based on proximity to neighboring terrain footprints. It calculates potential adjustments along both X and Z axes, snapping the position if the distance to any neighbor's edge is within the specified threshold. It returns the adjusted position and a boolean indicating if any snapping occurred.",
+      "description": "Adjusts a proposed position (x, z) by calculating necessary shifts along the X and Z axes to align the terrain's edges with nearby terrains within a specified tolerance. It returns the adjusted position and a boolean indicating if any snapping occurred.",
       "params": {
-        "own": "The footprint of the terrain being moved",
-        "pos": "The proposed world position {x, z}",
-        "others": "An array of neighboring terrain footprints",
-        "threshold": "The maximum distance allowed for a position to be considered 'snapped'"
+        "own": "The footprint of the terrain being moved.",
+        "pos": "The proposed world position {x, z} for the terrain.",
+        "others": "An array of footprints of other terrains in the scene.",
+        "threshold": "The maximum distance allowed for an edge to be considered for snapping."
       },
-      "returns": "An object containing the final snapped x and z coordinates, and a boolean indicating if snapping occurred",
+      "returns": "An object containing the final snapped x and z coordinates, and a boolean indicating if a snap occurred.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/terrain-snap.ts#stitchDistance",
+      "id": "src/editor/scene/terrain-snap.ts#stitchDistance",
       "label": "Function",
       "name": "stitchDistance",
       "parent": "",
       "signature": "export function stitchDistance(terrain: TerrainBehaviour): number",
-      "description": "Calculates the maximum blending distance (in meters) used when stitching terrain heights. This distance is determined by the terrain's settings size divided by four, but it is capped at a maximum value of 32 meters.",
+      "description": "Calculates the maximum distance over which terrain height blending should occur, which is the minimum of 32 or one-quarter of the terrain's size.",
       "params": {
-        "terrain": "The terrain behaviour instance for which the distance is calculated"
+        "terrain": "The terrain instance used to determine the blending distance."
       },
-      "returns": "The calculated blending distance in meters",
+      "returns": "The maximum blending distance in meters.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/terrain-snap.ts#stitchTerrain",
+      "id": "src/editor/scene/terrain-snap.ts#stitchTerrain",
       "label": "Function",
       "name": "stitchTerrain",
       "parent": "",
       "signature": "export function stitchTerrain(terrain: TerrainBehaviour, neighbours: TerrainBehaviour[], undoable = true): boolean",
-      "description": "Modifies the height data of a terrain within a specified blending radius around its neighbors to ensure height continuity at shared edges. It first filters neighbors whose footprints overlap the terrain's footprint. If neighbors are found, it iterates over the terrain's grid cells, calculating a weighted average of the neighbor's height and the terrain's current height based on distance, and applies this change. It returns true if any height modification occurred.",
+      "description": "Smoothly blends the height of a terrain's surface near shared edges with its neighbours' heights. It iterates over grid cells, finds the closest neighbour edge within the blend distance, calculates a blending weight based on distance, and updates the cell's height. It returns true if any height change occurred.",
       "params": {
-        "terrain": "The primary terrain whose height data is being modified",
-        "neighbours": "An array of TerrainBehaviour instances adjacent to the primary terrain",
-        "undoable": "A boolean indicating whether the height changes should be recorded for undo operations"
+        "terrain": "The terrain whose height is being modified.",
+        "neighbours": "An array of neighbouring TerrainBehaviour instances.",
+        "undoable": "A boolean indicating whether height modifications should be tracked for undo operations."
       },
-      "returns": "A boolean indicating whether any height modification took place",
+      "returns": "A boolean indicating whether any height modification took place.",
       "raises": [],
-      "side_effects": "Mutates the height data within the terrain's grid and potentially modifies the terrain's transform matrices.",
+      "side_effects": "Mutates the terrain's height data, potentially saving history if undoable is true; updates terrain height version if changes occur.",
       "calls": [
         "terrainFootprint",
         "stitchDistance",
-        "terrain.heightAt"
+        "terrain.beginStroke",
+        "terrain.endStroke",
+        "terrain.history.save"
       ],
       "docstring_drift": ""
     }

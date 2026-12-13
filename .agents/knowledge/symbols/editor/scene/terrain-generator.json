@@ -7,7 +7,7 @@
       "name": "ReliefSettings",
       "parent": "",
       "signature": "export interface ReliefSettings { seed: number; scale: number; amplitude: number; base: number; octaves: number; persistence: number; ridges: number; sharpness: number; warp: number; island: number; }",
-      "description": "Defines all numerical parameters used by the terrain generator, controlling aspects like scale, height, and detail level.",
+      "description": "Defines the numerical parameters that control the generation of terrain relief, including scale, height amplitude, and layering details.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "ReliefKey",
       "parent": "",
       "signature": "export type ReliefKey = keyof ReliefSettings;",
-      "description": "A union type representing all valid keys present in the ReliefSettings interface.",
+      "description": "A type alias representing any key present in the ReliefSettings interface.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "RELIEF_DEFAULT",
       "parent": "",
       "signature": "export const RELIEF_DEFAULT: ReliefSettings = { seed: 1, scale: 256, amplitude: 60, base: 0, octaves: 5, persistence: 0.5, ridges: 0.3, sharpness: 1.4, warp: 0, island: 0, };",
-      "description": "Provides the default set of ReliefSettings values to be used when no specific configuration is provided.",
+      "description": "Provides a default set of parameters for terrain relief generation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "ReliefPreset",
       "parent": "",
       "signature": "export interface ReliefPreset { id: string; label: string; settings: Omit<ReliefSettings, 'seed'> }",
-      "description": "Defines a named preset for terrain settings, containing an ID, a display label, and the associated settings excluding the seed.",
+      "description": "Defines a predefined configuration for terrain generation, containing an ID, a human-readable label, and settings excluding the seed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -62,13 +62,15 @@
       "label": "Constant",
       "name": "RELIEF_PRESETS",
       "parent": "",
-      "signature": "export const RELIEF_PRESETS: ReliefPreset[] = [ { id: 'default', label: 'Default', settings: { ...RELIEF_DEFAULT } }, { id: 'hills', label: 'Hills', settings: { scale: 300, amplitude: 55, base: 10, octaves: 4, persistence: 0.45, ridges: 0, sharpness: 1, warp: 0.25, island: 0 } }, { id: 'mountains', label: 'Mountains', settings: { scale: 420, amplitude: 180, base: -4, octaves: 6, persistence: 0.48, ridges: 0.8, sharpness: 1.7, warp: 0.3, island: 0 } }, { id: 'island', label: 'Island', settings: { scale: 220, amplitude: 110, base: 22, octaves: 5, persistence: 0.47, ridges: 0.25, sharpness: 1.25, warp: 0.35, island: 0.9 } }, { id: 'plains', label: 'Plains', settings: { scale: 640, amplitude: 34, base: 14, octaves: 3, persistence: 0.4, ridges: 0, sharpness: 2.2, warp: 0.1, island: 0 } }, { id: 'canyons', label: 'Canyons', settings: { scale: 260, amplitude: 80, base: -10, octaves: 5, persistence: 0.42, ridges: 1, sharpness: 0.6, warp: 0.55, island: 0 } }, { id: 'dunes', label: 'Dunes', settings: { scale: 120, amplitude: 14, base: 4, octaves: 2, persistence: 0.35, ridges: 0.6, sharpness: 0.8, warp: 0.6, island: 0 } }, ];",
-      "description": "An array containing predefined, named configurations for terrain generation, each holding a set of settings.",
+      "signature": "export const RELIEF_PRESETS: ReliefPreset[] = [ { id: 'default', get label() { return tr('preset.default'); }, settings: { ...RELIEF_DEFAULT } }, { id: 'hills', get label() { return tr('preset.hills'); }, settings: { scale: 300, amplitude: 55, base: 10, octaves: 4, persistence: 0.45, ridges: 0, sharpness: 1, warp: 0.25, island: 0 } }, { id: 'mountains', get label() { return tr('preset.mountains'); }, settings: { scale: 420, amplitude: 180, base: -4, octaves: 6, persistence: 0.48, ridges: 0.8, sharpness: 1.7, warp: 0.3, island: 0 } }, { id: 'island', get label() { return tr('preset.island'); }, settings: { scale: 220, amplitude: 110, base: 22, octaves: 5, persistence: 0.47, ridges: 0.25, sharpness: 1.25, warp: 0.35, island: 0.9 } }, { id: 'plains', get label() { return tr('preset.plains'); }, settings: { scale: 640, amplitude: 34, base: 14, octaves: 3, persistence: 0.4, ridges: 0, sharpness: 2.2, warp: 0.1, island: 0 } }, { id: 'canyons', get label() { return tr('preset.canyons'); }, settings: { scale: 260, amplitude: 80, base: -10, octaves: 5, persistence: 0.42, ridges: 1, sharpness: 0.6, warp: 0.55, island: 0 } }, { id: 'dunes', get label() { return tr('preset.dunes'); }, settings: { scale: 120, amplitude: 14, base: 4, octaves: 2, persistence: 0.35, ridges: 0.6, sharpness: 0.8, warp: 0.6, island: 0 } ],",
+      "description": "An array containing various predefined terrain generation presets, each with a unique ID and a set of settings.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "tr.tr"
+      ],
       "docstring_drift": ""
     },
     {
@@ -77,7 +79,7 @@
       "name": "ReliefShapeKey",
       "parent": "",
       "signature": "export type ReliefShapeKey = Exclude<ReliefKey, 'seed'>;",
-      "description": "A union type representing all keys from ReliefSettings except for the 'seed' parameter.",
+      "description": "A type alias representing any key in ReliefSettings except for 'seed', used for defining slider fields.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -91,7 +93,7 @@
       "name": "ReliefField",
       "parent": "",
       "signature": "export interface ReliefField { key: ReliefShapeKey; label: string; hint: string; min: number; max: number; step: number; unit?: string; percent?: boolean; }",
-      "description": "Defines a single adjustable field used in the terrain inspector, specifying its key, label, range, and step size.",
+      "description": "Defines a single adjustable field (slider) for the terrain generator inspector, including its range and display properties.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -105,7 +107,7 @@
       "name": "ReliefGroup",
       "parent": "",
       "signature": "export interface ReliefGroup { label: string; fields: ReliefField[] }",
-      "description": "Groups related ReliefFields together for better organization within the terrain inspector UI.",
+      "description": "Groups related relief fields together for organization within the terrain inspector UI.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -118,13 +120,15 @@
       "label": "Constant",
       "name": "RELIEF_GROUPS",
       "parent": "",
-      "signature": "export const RELIEF_GROUPS: ReliefGroup[] = [ { label: 'Size', fields: [ { key: 'scale', label: 'Feature size', hint: 'Metres across the largest hills and valleys', min: 40, max: 1000, step: 10, unit: 'm' }, { key: 'amplitude', label: 'Height', hint: 'From the lowest valley to the highest peak', min: 0, max: 300, step: 1, unit: 'm' }, { key: 'base', label: 'Base', hint: 'The middle height', min: -100, max: 100, step: 1, unit: 'm' } ] }, { label: 'Features', fields: [ { key: 'octaves', label: 'Detail', hint: 'Layers of smaller bumps on the big shapes', min: 1, max: 8, step: 1 }, { key: 'persistence', label: 'Roughness', hint: 'How strong the small bumps are', min: 0.2, max: 0.75, step: 0.01, percent: true }, { key: 'ridges', label: 'Ridges', hint: 'Rolling hills to sharp crests', min: 0, max: 1, step: 0.01, percent: true } ] }, { label: 'Easing', fields: [ { key: 'sharpness', label: 'Height curve', hint: 'Under 1: rounded tops, plateaus. Over 1: flat valleys, steep peaks', min: 0.4, max: 3, step: 0.05 } ] }, { label: 'Shape', fields: [ { key: 'warp', label: 'Twist', hint: 'Bends the relief into winding valleys and ridges', min: 0, max: 1, step: 0.01, percent: true }, { key: 'island', label: 'Island', hint: 'Sinks the edges into a coast', min: 0, max: 1, step: 0.01, percent: true } ] }];",
-      "description": "An array defining the structure and content of the terrain generator's control groups for the UI.",
+      "signature": "export const RELIEF_GROUPS: ReliefGroup[] = [ { get label() { return tr('group.size'); }, fields: [ { key: 'scale', get label() { return tr('label.feature_size'); }, get hint() { return tr('hint.feature_size'); }, min: 40, max: 1000, step: 10, unit: 'm' }, { key: 'amplitude', get label() { return tr('label.height'); }, get hint() { return tr('hint.height'); }, min: 0, max: 300, step: 1, unit: 'm' }, { key: 'base', get label() { return tr('label.base'); }, get hint() { return tr('hint.base'); }, min: -100, max: 100, step: 1, unit: 'm' }, ] }, { get label() { return tr('group.features'); }, fields: [ { key: 'octaves', get label() { return tr('label.detail'); }, get hint() { return tr('hint.detail'); }, min: 1, max: 8, step: 1 }, { key: 'persistence', get label() { return tr('label.roughness'); }, get hint() { return tr('hint.roughness'); }, min: 0.2, max: 0.75, step: 0.01, percent: true }, { key: 'ridges', get label() { return tr('label.ridges'); }, get hint() { return tr('hint.ridges'); }, min: 0, max: 1, step: 0.01, percent: true }, ] }, { get label() { return tr('group.easing'); }, fields: [ { key: 'sharpness', get label() { return tr('label.height_curve'); }, get hint() { return tr('hint.height_curve'); }, min: 0.4, max: 3, step: 0.05 }, ] }, { get label() { return tr('group.shape'); }, fields: [ { key: 'warp', get label() { return tr('label.twist'); }, get hint() { return tr('hint.twist'); }, min: 0, max: 1, step: 0.01, percent: true }, { key: 'island', get label() { return tr('preset.island'); }, get hint() { return tr('label.island'); }, min: 0, max: 1, step: 0.01, percent: true }, ] ]",
+      "description": "An array organizing the terrain generator's adjustable fields into logical groups for the inspector UI.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "tr.tr"
+      ],
       "docstring_drift": ""
     },
     {
@@ -133,11 +137,11 @@
       "name": "reliefFrom",
       "parent": "",
       "signature": "export function reliefFrom(saved?: ReliefFieldOptions | null): ReliefSettings",
-      "description": "Converts optional saved field options into a complete ReliefSettings object by applying RELIEF_DEFAULT for any missing or non-finite values.",
+      "description": "Constructs a complete ReliefSettings object by merging default values with provided saved data. It overwrites default values only if the saved value is a finite number.",
       "params": {
-        "saved": "Optional field options structure, which may be null."
+        "saved": "Optional saved data object containing field values."
       },
-      "returns": "A fully populated ReliefSettings object.",
+      "returns": "A ReliefSettings object populated with defaults and any valid numbers from the saved data.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -149,12 +153,12 @@
       "name": "withPreset",
       "parent": "",
       "signature": "export function withPreset(settings: ReliefSettings, id: string): ReliefSettings",
-      "description": "Creates a new ReliefSettings object by merging the provided settings with the values from a specified preset ID, ensuring the original seed is preserved.",
+      "description": "Creates a new ReliefSettings object by merging the provided settings with the configuration of a specified preset. It preserves the original seed from the input settings.",
       "params": {
-        "settings": "The base ReliefSettings object.",
+        "settings": "The base ReliefSettings to modify.",
         "id": "The ID of the preset to apply."
       },
-      "returns": "A new ReliefSettings object incorporating the preset values.",
+      "returns": "A new ReliefSettings object combining the preset's values with the input settings' seed.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -166,11 +170,11 @@
       "name": "matchingReliefPreset",
       "parent": "",
       "signature": "export function matchingReliefPreset(settings: ReliefSettings): string | null",
-      "description": "Determines which preset, if any, closely matches the provided settings by comparing all parameters except the seed.",
+      "description": "Compares the provided settings against all defined presets to find a match. A match occurs if all non-seed settings are within a small floating-point tolerance (1e-6) of a preset's settings.",
       "params": {
-        "settings": "The ReliefSettings object to compare against presets."
+        "settings": "The settings object to check against presets."
       },
-      "returns": "The ID string of the matching preset, or null if no match is found.",
+      "returns": "The ID of the matching preset, or null if no match is found.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -182,26 +186,12 @@
       "name": "formatReliefValue",
       "parent": "",
       "signature": "export function formatReliefValue(f: ReliefField, v: number): string",
-      "description": "Formats a raw numerical value according to the display requirements specified in a ReliefField, applying percentage formatting or unit suffixes.",
+      "description": "Formats a numerical value according to the display configuration defined in a ReliefField. It displays as a percentage if 'percent' is true, or as a rounded number with unit if 'step' is >= 1, otherwise it displays with two decimal places.",
       "params": {
-        "f": "The ReliefField definition containing formatting rules.",
-        "v": "The raw numerical value to format."
+        "f": "The ReliefField definition specifying formatting rules.",
+        "v": "The numerical value to format."
       },
-      "returns": "A formatted string representation of the value.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/scene/terrain-generator.ts#ReliefPreview",
-      "label": "Interface",
-      "name": "ReliefPreview",
-      "parent": "",
-      "signature": "export interface ReliefPreview { rgba: Uint8ClampedArray; size: number; min: number; max: number }",
-      "description": "Structure holding the resulting texture data from a terrain preview calculation, including RGBA buffer, dimensions, and height range.",
-      "params": {},
-      "returns": "",
+      "returns": "A string representation of the formatted value.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -213,22 +203,22 @@
       "name": "reliefPreview",
       "parent": "",
       "signature": "export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112, biomes: BiomeOptions | null = null, overrides: BiomeOverride[] = [], flat = false): ReliefPreview",
-      "description": "Generates a visual preview of the terrain relief, either tinted by height or by associated biomes, based on provided settings and area. It calculates height differences for shading and returns the resulting RGBA texture data.",
+      "description": "Generates a visual preview of the terrain relief over a specified area. It calculates height, applies shading based on height differences and the 'flat' flag, and colors the output either by interpolating between predefined color ramps or by tinting based on biome weights if biomes are provided.",
       "params": {
-        "settings": "The parameters defining the terrain shape.",
-        "area": "The geographical area over which the preview is calculated.",
-        "size": "The resolution (size x size) of the preview image, defaults to 112.",
+        "settings": "The core settings defining the terrain shape.",
+        "area": "The geographical area over which the relief is calculated.",
+        "size": "The resolution (size x size) of the output preview (default 112).",
         "biomes": "Optional biome configuration to tint the preview.",
-        "overrides": "Optional biome overrides for the preview.",
-        "flat": "If true, the preview is tinted only by biomes without height shading."
+        "overrides": "Optional biome overrides for the calculation.",
+        "flat": "If true, the preview is colored only by biomes without applying light and shade calculations."
       },
-      "returns": "A ReliefPreview object containing the RGBA data, size, and height min/max.",
+      "returns": "A ReliefPreview object containing the RGBA buffer, size, minimum, and maximum height values.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "omega-game-engine.reliefField",
-        "omega-game-engine.sampleField",
-        "omega-game-engine.mix"
+        "reliefField",
+        "sampleField",
+        "mix"
       ],
       "docstring_drift": ""
     },
@@ -238,17 +228,35 @@
       "name": "biomeBar",
       "parent": "",
       "signature": "export function biomeBar(biomes: BiomeOptions, width: number): Uint8ClampedArray",
-      "description": "Generates a 1D color bar representing the distribution of biomes across a normalized range, using biome weights derived from the base configuration.",
+      "description": "Generates a 1D color bar representing the distribution of biomes across a width. For each point, it calculates the weighted average color of all biomes based on their distribution across the width.",
       "params": {
-        "biomes": "The BiomeOptions structure containing biome definitions.",
-        "width": "The desired width of the output color bar."
+        "biomes": "The biome options defining the color distribution.",
+        "width": "The desired width of the output bar."
       },
-      "returns": "A Uint8ClampedArray representing the color bar.",
+      "returns": "A Uint8ClampedArray where each 4 bytes represent an RGBA color.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "omega-game-engine.biomeWeightsFromBase"
+        "biomeWeightsFromBase"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/terrain-generator.ts#mix",
+      "label": "Function",
+      "name": "mix",
+      "parent": "",
+      "signature": "function mix(a: number[], b: number[], t: number): number[]",
+      "description": "Linearly interpolates between two color arrays (a and b) based on a blending factor t. It calculates the new color component by taking the original value plus the difference multiplied by t.",
+      "params": {
+        "a": "The starting color array.",
+        "b": "The ending color array.",
+        "t": "The interpolation factor (0 to 1)."
+      },
+      "returns": "A new color array representing the interpolated color.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -257,7 +265,7 @@
       "name": "BIOME_COLORS",
       "parent": "",
       "signature": "export const BIOME_COLORS: [number, number, number][] = [ [0.55, 0.72, 0.36], [0.3, 0.55, 0.25], [0.5, 0.45, 0.38], [0.88, 0.9, 0.94], ];",
-      "description": "A predefined array of default RGB color values (normalized 0 to 1) used for biomes that do not have specific color definitions.",
+      "description": "A fixed array of default RGB color values (normalized 0 to 1) used for biomes when no specific color is provided.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -271,7 +279,7 @@
       "name": "BiomeField",
       "parent": "",
       "signature": "export interface BiomeField { key: 'scale' | 'height' | 'offset' | 'blend' | 'spread'; label: string; hint: string; min: number; max: number; step: number; unit?: string; percent?: boolean; }",
-      "description": "Defines a single adjustable field specifically for biome parameters, including its key, label, and range constraints.",
+      "description": "Defines a field specifically for biome configuration, detailing its key, display labels, and numerical range.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -284,13 +292,15 @@
       "label": "Constant",
       "name": "BIOME_FIELDS",
       "parent": "",
-      "signature": "export const BIOME_FIELDS: BiomeField[] = [ { key: 'scale', label: 'Region size', hint: 'How big the biome regions are (metres across a low or high region): small makes many patches, large few wide areas. See the map below.', min: 300, max: 8000, step: 50, unit: 'm' }, { key: 'height', label: 'Noise height', hint: 'Also raises the high regions and lowers the low ones by up to this many metres in total, so mountains biomes sit higher (changes the relief)', min: 0, max: 400, step: 1, unit: 'm' }, { key: 'offset', label: 'Offset', hint: 'Moves the whole relief up or down (changes the relief, not the biomes)', min: -150, max: 150, step: 1, unit: 'm' }, { key: 'blend', label: 'Biome fade', hint: 'How gradually one biome turns into the next (its layers and plants mix over this share of the noise): 0% a hard edge, 30% a wide mix. See the bar and the map below.', min: 0, max: 0.3, step: 0.01, percent: true }, { key: 'spread', label: 'Chunk fade', hint: 'Chunks given a biome of their own (Chunks tab, biome brush): how far that biome reaches into the chunks around them', min: 0, max: 256, step: 4, unit: 'm' } ]",
-      "description": "An array defining the structure and content of the biome generator's control fields for the UI.",
+      "signature": "export const BIOME_FIELDS: BiomeField[] = [ { key: 'scale', get label() { return tr('hint.island'); }, get hint() { return tr('hint.region_size'); }, min: 300, max: 8000, step: 50, unit: 'm' }, { key: 'height', get label() { return tr('label.noise_height'); }, get hint() { return tr('hint.noise_height'); }, min: 0, max: 400, step: 1, unit: 'm' }, { key: 'offset', get label() { return tr('label.offset'); }, get hint() { return tr('hint.offset'); }, min: -150, max: 150, step: 1, unit: 'm' }, { key: 'blend', get label() { return tr('label.biome_fade'); }, get hint() { return tr('hint.biome_fade'); }, min: 0, max: 0.3, step: 0.01, percent: true }, { key: 'spread', get label() { return tr('label.chunk_fade'); }, get hint() { return tr('hint.chunk_fade'); }, min: 0, max: 256, step: 4, unit: 'm' }, ]",
+      "description": "An array defining the adjustable fields for biome configuration, including their display properties and numerical ranges.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "tr.tr"
+      ],
       "docstring_drift": ""
     },
     {
@@ -299,14 +309,12 @@
       "name": "startingBiomes",
       "parent": "",
       "signature": "export function startingBiomes(): BiomeOptions",
-      "description": "Returns the default configuration for biome options, initializing the terrain with standard biome settings.",
+      "description": "Returns the default configuration for biomes that should be active when terrain generation begins.",
       "params": {},
-      "returns": "A BiomeOptions object representing the default biome configuration.",
+      "returns": "A BiomeOptions object representing the initial biome state.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "omega-game-engine.defaultBiomes"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -315,16 +323,16 @@
       "name": "addBiome",
       "parent": "",
       "signature": "export function addBiome(o: BiomeOptions): BiomeOptions",
-      "description": "Adds a new biome to an existing BiomeOptions structure, ensuring that the boundaries of existing biomes are adjusted to accommodate the new layer.",
+      "description": "Adds a new biome to an existing biome configuration. It adjusts the 'upTo' values of existing biomes to ensure the new biome fits correctly between the previous biome and the top boundary.",
       "params": {
-        "o": "The current BiomeOptions object."
+        "o": "The existing BiomeOptions object."
       },
-      "returns": "A new BiomeOptions object including the added biome.",
+      "returns": "A new BiomeOptions object including the newly added biome.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "omega-game-engine.cloneBiomeOptions",
-        "omega-game-engine.makeBiome"
+        "cloneBiomeOptions",
+        "makeBiome"
       ],
       "docstring_drift": ""
     },
@@ -334,16 +342,16 @@
       "name": "removeBiome",
       "parent": "",
       "signature": "export function removeBiome(o: BiomeOptions, k: number): BiomeOptions",
-      "description": "Removes a biome at a specified index from the BiomeOptions structure, and adjusts the upper boundary of the final biome to 1.",
+      "description": "Removes a biome at a specified index from the biome configuration. It updates the 'upTo' value of the last remaining biome to ensure it covers the full range (1).",
       "params": {
-        "o": "The BiomeOptions object to modify.",
+        "o": "The existing BiomeOptions object.",
         "k": "The index of the biome to remove."
       },
-      "returns": "A new BiomeOptions object with the biome removed.",
+      "returns": "A new BiomeOptions object with the biome at index k removed.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "omega-game-engine.cloneBiomeOptions"
+        "cloneBiomeOptions"
       ],
       "docstring_drift": ""
     },
@@ -353,17 +361,17 @@
       "name": "setBiome",
       "parent": "",
       "signature": "export function setBiome(o: BiomeOptions, k: number, change: Partial<TerrainBiome>): BiomeOptions",
-      "description": "Modifies the properties of a specific biome at index k within BiomeOptions, recalculating and enforcing sequential boundary constraints for all biomes.",
+      "description": "Modifies the properties of a specific biome at index k within the biome configuration. It recalculates and adjusts the 'upTo' boundaries for all biomes to maintain sequential order and spacing.",
       "params": {
-        "o": "The BiomeOptions object.",
-        "k": "The index of the biome to change.",
-        "change": "A partial object containing the properties to update for the biome."
+        "o": "The existing BiomeOptions object.",
+        "k": "The index of the biome to modify.",
+        "change": "A partial object containing the biome properties to change."
       },
-      "returns": "A new BiomeOptions object with the specified biome modified.",
+      "returns": "A new BiomeOptions object with the specified biome updated.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "omega-game-engine.cloneBiomeOptions"
+        "cloneBiomeOptions"
       ],
       "docstring_drift": ""
     },
@@ -373,10 +381,10 @@
       "name": "biomeHasLayer",
       "parent": "",
       "signature": "export function biomeHasLayer(b: TerrainBiome, layer: number): boolean",
-      "description": "Checks if a specific biome configuration allows for the placement of a layer at the given layer index, either by having no layer list or by explicitly including the layer index.",
+      "description": "Checks if a given biome configuration permits a specific layer to be placed. It returns true if the biome has no layer list defined, or if the layer number is explicitly included in its list of allowed layers.",
       "params": {
-        "b": "The TerrainBiome object to check.",
-        "layer": "The layer index to test for."
+        "b": "The biome configuration to check.",
+        "layer": "The layer number being checked."
       },
       "returns": "True if the biome allows the layer, false otherwise.",
       "raises": [],
@@ -390,18 +398,18 @@
       "name": "toggleBiomeLayer",
       "parent": "",
       "signature": "export function toggleBiomeLayer(o: BiomeOptions, k: number, layer: number, layerCount: number): BiomeOptions",
-      "description": "Adds or removes a specified layer index from a biome's layer list within BiomeOptions. If the list becomes empty, it is set to undefined; otherwise, it is sorted.",
+      "description": "Toggles the inclusion of a specific layer in a biome's configuration. If the layer is present, it is removed; otherwise, it is added. It then checks if all layers are present across all biomes to determine if the layer list should be undefined.",
       "params": {
-        "o": "The BiomeOptions object.",
+        "o": "The existing BiomeOptions object.",
         "k": "The index of the biome to modify.",
-        "layer": "The layer index to add or remove.",
-        "layerCount": "The total number of possible layers."
+        "layer": "The layer number to toggle.",
+        "layerCount": "The total number of layers available."
       },
-      "returns": "A new BiomeOptions object with the layer list updated.",
+      "returns": "A new BiomeOptions object with the layer toggled in the specified biome.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "omega-game-engine.cloneBiomeOptions"
+        "cloneBiomeOptions"
       ],
       "docstring_drift": ""
     },
@@ -411,12 +419,12 @@
       "name": "sameBiomes",
       "parent": "",
       "signature": "export function sameBiomes(a: BiomeOptions | null | undefined, b: BiomeOptions | null | undefined): boolean",
-      "description": "Compares two BiomeOptions structures by serializing both to JSON strings and checking for equality, determining if they are identical.",
+      "description": "Compares two biome options objects to determine if they are structurally identical. It achieves this by serializing both objects to JSON strings and comparing the results.",
       "params": {
-        "a": "The first BiomeOptions structure, or null/undefined.",
-        "b": "The second BiomeOptions structure, or null/undefined."
+        "a": "The first biome options object (or null/undefined).",
+        "b": "The second biome options object (or null/undefined)."
       },
-      "returns": "True if both structures are identical, false otherwise.",
+      "returns": "True if both objects are structurally identical, false otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [],

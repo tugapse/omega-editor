@@ -2,14 +2,14 @@
   "source_path": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts",
   "symbols": [
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#EntryClick",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#EntryClick",
       "label": "Type",
       "name": "EntryClick",
       "parent": "",
       "signature": "export interface EntryClick { entry: AssetEntry; event: MouseEvent; }",
-      "description": "Defines the structure for an entry click event, containing the AssetEntry and the MouseEvent.",
+      "description": "Represents a click event on an asset entry, bundling the entry data with the associated mouse event.",
       "params": {
-        "entry": "The asset entry involved in the click",
+        "entry": "The asset entry that was clicked",
         "event": "The MouseEvent object from the click"
       },
       "returns": "",
@@ -19,26 +19,40 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent",
       "label": "Class",
       "name": "AssetGridComponent",
       "parent": "",
-      "signature": "@Component({ selector: 'app-asset-grid', standalone: true, templateUrl: './asset-grid.html', styleUrls: ['./asset-grid.scss'], imports: [NgTemplateOutlet], changeDetection: ChangeDetectionStrategy.OnPush }) export class AssetGridComponent implements AfterViewChecked { ... }",
-      "description": "Component that renders the contents of a directory—files and folders—in a visual grid format, optionally supporting a sortable list view. It manages the visual state based on input properties and reports user interactions like clicks and drags to its parent component.",
+      "signature": "export class AssetGridComponent implements AfterViewChecked {",
+      "description": "Component that renders files and folders from a provided list, displaying them either in a grid or a sortable list format. It manages user interactions like clicks and drags and reports these events to its parent explorer.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Interacts with the DOM via ElementRef to focus input fields during renaming; emits events that trigger external state changes in parent components.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.entries",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.tr",
+      "label": "Property",
+      "name": "AssetGridComponent.tr",
+      "parent": "AssetGridComponent",
+      "signature": "protected readonly tr = tr;",
+      "description": "A translation object used by the component for localized text, sourced from the 'editor.asset_explorer.asset_grid' scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.entries",
       "label": "Property",
       "name": "AssetGridComponent.entries",
       "parent": "AssetGridComponent",
-      "signature": "entries = input.required<AssetEntry[]>()",
-      "description": "Provides the files and folders of the current view as an array of AssetEntry objects that the component renders.",
+      "signature": "entries = input.required<AssetEntry[]>();",
+      "description": "Receives the array of AssetEntry objects that the component is responsible for rendering.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -47,12 +61,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.mode",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.mode",
       "label": "Property",
       "name": "AssetGridComponent.mode",
       "parent": "AssetGridComponent",
-      "signature": "mode = input<ViewMode>('grid')",
-      "description": "Determines the display mode of the component, defaulting to 'grid'.",
+      "signature": "mode = input<ViewMode>('grid');",
+      "description": "Determines the rendering style of the component, defaulting to 'grid' view.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -61,12 +75,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.selection",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.selection",
       "label": "Property",
       "name": "AssetGridComponent.selection",
       "parent": "AssetGridComponent",
-      "signature": "selection = input<ReadonlySet<string>>(new Set())",
-      "description": "Receives a set of selected asset IDs, which the component uses to highlight items.",
+      "signature": "selection = input<ReadonlySet<string>>(new Set());",
+      "description": "Receives a set of strings representing the currently selected asset entry IDs.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -75,12 +89,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.renaming",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.renaming",
       "label": "Property",
       "name": "AssetGridComponent.renaming",
       "parent": "AssetGridComponent",
-      "signature": "renaming = input<string | null>(null)",
-      "description": "Holds the ID of the asset currently being renamed, or null if no renaming is active.",
+      "signature": "renaming = input<string | null>(null);",
+      "description": "Provides the ID of the asset currently being renamed, or null if no renaming is active.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -89,11 +103,11 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.thumbs",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.thumbs",
       "label": "Property",
       "name": "AssetGridComponent.thumbs",
       "parent": "AssetGridComponent",
-      "signature": "thumbs = input<ReadonlyMap<string, string>>(new Map())",
+      "signature": "thumbs = input<ReadonlyMap<string, string>>(new Map());",
       "description": "Receives a map containing thumbnail URLs keyed by asset ID.",
       "params": {},
       "returns": "",
@@ -103,12 +117,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.showFolder",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.showFolder",
       "label": "Property",
       "name": "AssetGridComponent.showFolder",
       "parent": "AssetGridComponent",
-      "signature": "showFolder = input(false)",
-      "description": "A boolean flag that controls whether folder icons are displayed for each item.",
+      "signature": "showFolder = input(false);",
+      "description": "A boolean flag that controls whether the component displays folders (such as search results or trash folders).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -117,12 +131,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.sortKey",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.sortKey",
       "label": "Property",
       "name": "AssetGridComponent.sortKey",
       "parent": "AssetGridComponent",
-      "signature": "sortKey = input<SortKey>('name')",
-      "description": "Determines the current sorting criteria for the displayed assets, defaulting to 'name'.",
+      "signature": "sortKey = input<SortKey>('name');",
+      "description": "Defines the key used for sorting the displayed asset entries, defaulting to 'name'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -131,12 +145,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.sortDesc",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.sortDesc",
       "label": "Property",
       "name": "AssetGridComponent.sortDesc",
       "parent": "AssetGridComponent",
-      "signature": "sortDesc = input(false)",
-      "description": "A boolean flag indicating whether the assets should be sorted in descending order.",
+      "signature": "sortDesc = input(false);",
+      "description": "A boolean flag indicating whether the sorting order should be descending.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -145,12 +159,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.locked",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.locked",
       "label": "Property",
       "name": "AssetGridComponent.locked",
       "parent": "AssetGridComponent",
-      "signature": "locked = input<(entry: AssetEntry) => boolean>(() => false)",
-      "description": "Accepts a function that determines if a specific asset entry is locked and thus cannot be interacted with.",
+      "signature": "locked = input<(entry: AssetEntry) => boolean>(() => false);",
+      "description": "Receives a function that determines if a specific asset entry is locked, which is used to control interaction.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -159,12 +173,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.itemClick",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.itemClick",
       "label": "Output",
       "name": "AssetGridComponent.itemClick",
       "parent": "AssetGridComponent",
-      "signature": "itemClick = output<EntryClick>()",
-      "description": "Emits an EntryClick object when an asset entry is clicked.",
+      "signature": "itemClick = output<EntryClick>();",
+      "description": "Emits an event when an asset entry is clicked, providing the entry data and the mouse event.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -173,12 +187,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.itemOpen",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.itemOpen",
       "label": "Output",
       "name": "AssetGridComponent.itemOpen",
       "parent": "AssetGridComponent",
-      "signature": "itemOpen = output<AssetEntry>()",
-      "description": "Emits the AssetEntry when an entry is opened, typically when navigating into a folder.",
+      "signature": "itemOpen = output<AssetEntry>();",
+      "description": "Emits an event when an asset entry is opened.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -187,12 +201,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.itemMenu",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.itemMenu",
       "label": "Output",
       "name": "AssetGridComponent.itemMenu",
       "parent": "AssetGridComponent",
-      "signature": "itemMenu = output<EntryClick>()",
-      "description": "Emits an EntryClick object when an entry menu is triggered.",
+      "signature": "itemMenu = output<EntryClick>();",
+      "description": "Emits an event when a context menu is requested for an asset entry.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -201,12 +215,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.renameCommit",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.renameCommit",
       "label": "Output",
       "name": "AssetGridComponent.renameCommit",
       "parent": "AssetGridComponent",
-      "signature": "renameCommit = output<{ entry: AssetEntry; base: string }>()",
-      "description": "Emits an object containing the AssetEntry and the new base name upon successful renaming.",
+      "signature": "renameCommit = output<{ entry: AssetEntry; base: string }>();",
+      "description": "Emits an event when a rename operation is committed, providing the entry and the new base name.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -215,12 +229,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.renameCancel",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.renameCancel",
       "label": "Output",
       "name": "AssetGridComponent.renameCancel",
       "parent": "AssetGridComponent",
-      "signature": "renameCancel = output<void>()",
-      "description": "Emits a void signal when a renaming operation is cancelled.",
+      "signature": "renameCancel = output<void>();",
+      "description": "Emits an event when a rename operation is canceled (e.g., by pressing Escape).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -229,12 +243,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.itemDragStart",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.itemDragStart",
       "label": "Output",
       "name": "AssetGridComponent.itemDragStart",
       "parent": "AssetGridComponent",
-      "signature": "itemDragStart = output<{ entry: AssetEntry; event: DragEvent }>()",
-      "description": "Emits an object containing the AssetEntry and DragEvent when dragging starts.",
+      "signature": "itemDragStart = output<{ entry: AssetEntry; event: DragEvent }>();",
+      "description": "Emits an event when a drag operation starts on an asset entry, provided the entry is not currently being renamed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -243,12 +257,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.dropOnFolder",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.dropOnFolder",
       "label": "Output",
       "name": "AssetGridComponent.dropOnFolder",
       "parent": "AssetGridComponent",
-      "signature": "dropOnFolder = output<{ folder: string; event: DragEvent }>()",
-      "description": "Emits an object containing the target folder path and the DragEvent upon a successful drop.",
+      "signature": "dropOnFolder = output<{ folder: string; event: DragEvent }>();",
+      "description": "Emits an event when an item is dropped onto a folder, signaling the folder's path and the event.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -257,12 +271,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.sort",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.sort",
       "label": "Output",
       "name": "AssetGridComponent.sort",
       "parent": "AssetGridComponent",
-      "signature": "sort = output<SortKey>()",
-      "description": "Emits the current SortKey when the sorting criteria is changed.",
+      "signature": "sort = output<SortKey>();",
+      "description": "Emits the current sort key being used by the component.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -271,12 +285,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.visible",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.visible",
       "label": "Output",
       "name": "AssetGridComponent.visible",
       "parent": "AssetGridComponent",
-      "signature": "visible = output<FileEntry>()",
-      "description": "Emits a FileEntry when a thumbnail URL is generated or updated.",
+      "signature": "visible = output<FileEntry>();",
+      "description": "Emits a FileEntry when a thumbnail URL is unavailable and the entry is not deleted, prompting the parent to handle visibility logic.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -285,195 +299,318 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#ngAfterViewChecked",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.renameInput",
+      "label": "Property",
+      "name": "AssetGridComponent.renameInput",
+      "parent": "AssetGridComponent",
+      "signature": "@ViewChild('renameInput') renameInput?: ElementRef<HTMLInputElement>;",
+      "description": "A reference to the HTML input element used for renaming an asset entry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.focusedRename",
+      "label": "Property",
+      "name": "AssetGridComponent.focusedRename",
+      "parent": "AssetGridComponent",
+      "signature": "private focusedRename: string | null = null;",
+      "description": "Internal state tracking the ID of the asset currently focused for renaming.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.dropTarget",
+      "label": "Property",
+      "name": "AssetGridComponent.dropTarget",
+      "parent": "AssetGridComponent",
+      "signature": "readonly dropTarget = signal<string | null>(null);",
+      "description": "A signal that holds the path of the folder currently targeted by a drag operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.key",
+      "label": "Property",
+      "name": "AssetGridComponent.key",
+      "parent": "AssetGridComponent",
+      "signature": "readonly key = entryKey;",
+      "description": "Exposes the entryKey function for use within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.icon",
+      "label": "Property",
+      "name": "AssetGridComponent.icon",
+      "parent": "AssetGridComponent",
+      "signature": "readonly icon = typeIcon;",
+      "description": "Exposes the typeIcon function for use within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.label",
+      "label": "Property",
+      "name": "AssetGridComponent.label",
+      "parent": "AssetGridComponent",
+      "signature": "readonly label = typeLabel;",
+      "description": "Exposes the typeLabel function for use within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.bytes",
+      "label": "Property",
+      "name": "AssetGridComponent.bytes",
+      "parent": "AssetGridComponent",
+      "signature": "readonly bytes = formatBytes;",
+      "description": "Exposes the formatBytes function for formatting file sizes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.date",
+      "label": "Property",
+      "name": "AssetGridComponent.date",
+      "parent": "AssetGridComponent",
+      "signature": "readonly date = formatDate;",
+      "description": "Exposes the formatDate function for formatting dates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.ngAfterViewChecked",
       "label": "Method",
       "name": "AssetGridComponent.ngAfterViewChecked",
       "parent": "AssetGridComponent",
-      "signature": "ngAfterViewChecked(): void",
-      "description": "Focuses the rename input box if renaming is active and the input element is available. It resets the internal tracking state when renaming is no longer active.",
+      "signature": "ngAfterViewChecked(): void {",
+      "description": "Checks after the view has been checked to manage focus on the rename input field. If renaming is active and the input element is available, it focuses the input and selects the current renaming ID.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal state `this.focusedRename` and interacts with the DOM via `this.renameInput.nativeElement.focus()` and `this.renameInput.nativeElement.select()`.",
+      "side_effects": "mutates internal state `focusedRename` and interacts with the DOM via `renameInput`",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#editableName",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.editableName",
       "label": "Method",
       "name": "AssetGridComponent.editableName",
       "parent": "AssetGridComponent",
-      "signature": "editableName(entry: AssetEntry): string",
-      "description": "Calculates the displayable name for an asset entry. If the entry is a folder, it returns the full name; otherwise, it returns the base name, stripping the extension.",
+      "signature": "editableName(entry: AssetEntry): string {",
+      "description": "Determines the string that should be editable when renaming an asset. If the entry is a folder, it returns the full name; otherwise, it returns the base name (without extension).",
       "params": {
-        "entry": "The AssetEntry for which to determine the editable name"
+        "entry": "The asset entry to check"
       },
-      "returns": "the string representing the editable name",
+      "returns": "the editable name string",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "splitName"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#extension",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.extension",
       "label": "Method",
       "name": "AssetGridComponent.extension",
       "parent": "AssetGridComponent",
-      "signature": "extension(entry: AssetEntry): string",
-      "description": "Retrieves the file extension for an asset entry. It returns an empty string if the entry is a folder.",
+      "signature": "extension(entry: AssetEntry): string {",
+      "description": "Extracts the file extension from an asset entry. It returns an empty string if the entry is a folder.",
       "params": {
-        "entry": "The AssetEntry"
+        "entry": "The asset entry to check"
       },
       "returns": "the file extension string",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "splitName"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#folderOf",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.folderOf",
       "label": "Method",
       "name": "AssetGridComponent.folderOf",
       "parent": "AssetGridComponent",
-      "signature": "folderOf(entry: AssetEntry): string",
-      "description": "Determines the path of the folder containing the given asset entry. If the entry is a file, it uses the parent path of its original path; otherwise, it uses the parent path of its path.",
+      "signature": "folderOf(entry: AssetEntry): string {",
+      "description": "Calculates the path of the folder containing a given asset entry. If the entry is a file, it uses its original path to find the parent; otherwise, it uses the entry's path.",
       "params": {
-        "entry": "The AssetEntry"
+        "entry": "The asset entry"
       },
-      "returns": "the path string of the containing folder",
+      "returns": "the path of the containing folder",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "parentPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.thumb",
+      "label": "Method",
+      "name": "AssetGridComponent.thumb",
+      "parent": "AssetGridComponent",
+      "signature": "thumb(entry: AssetEntry): string | undefined {",
+      "description": "Generates the thumbnail URL for a file entry. It returns undefined if the entry is not a file or if it's not an image type and lacks a thumbnailAt flag. If a URL is not found in the provided thumbs map and the entry is not marked as deleted, it emits a 'visible' event.",
+      "params": {
+        "entry": "The asset entry"
+      },
+      "returns": "the thumbnail URL string, or undefined",
+      "raises": [],
+      "side_effects": "emits AssetGridComponent.visible if thumbnail is missing and entry is not deleted",
+      "calls": [
+        "this.thumbs"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.onRenameKey",
+      "label": "Method",
+      "name": "AssetGridComponent.onRenameKey",
+      "parent": "AssetGridComponent",
+      "signature": "onRenameKey(event: KeyboardEvent, entry: AssetEntry): void {",
+      "description": "Handles keyboard events during renaming. If the 'Enter' key is pressed, it emits a rename commit event with the current input value. If 'Escape' is pressed, it emits a rename cancel event.",
+      "params": {
+        "event": "The KeyboardEvent",
+        "entry": "The asset entry being renamed"
+      },
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#thumb",
-      "label": "Method",
-      "name": "AssetGridComponent.thumb",
-      "parent": "AssetGridComponent",
-      "signature": "thumb(entry: AssetEntry): string | undefined",
-      "description": "Generates or retrieves the thumbnail URL for an asset entry. It returns undefined if the entry is not a file or if it's not an image type and lacks a thumbnailAt flag. If a URL is not found in the internal map and the entry has not been deleted, it emits a 'visible' event.",
-      "params": {
-        "entry": "The AssetEntry"
-      },
-      "returns": "the thumbnail URL string, or undefined",
-      "raises": [],
-      "side_effects": "Emits the 'visible' output event if a thumbnail is missing and the entry is not deleted.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#onRenameKey",
-      "label": "Method",
-      "name": "AssetGridComponent.onRenameKey",
-      "parent": "AssetGridComponent",
-      "signature": "onRenameKey(event: KeyboardEvent, entry: AssetEntry): void",
-      "description": "Handles keyboard events during renaming. If the 'Enter' key is pressed, it emits a renameCommit event with the current input value. If the 'Escape' key is pressed, it emits a renameCancel event.",
-      "params": {
-        "event": "The KeyboardEvent object",
-        "entry": "The AssetEntry being renamed"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "Emits 'renameCommit' or 'renameCancel' outputs.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#onRenameBlur",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.onRenameBlur",
       "label": "Method",
       "name": "AssetGridComponent.onRenameBlur",
       "parent": "AssetGridComponent",
-      "signature": "onRenameBlur(event: FocusEvent, entry: AssetEntry): void",
-      "description": "Handles the blur event during renaming. If the entry matches the currently renamed entry, it emits a renameCommit event using the value from the input field.",
+      "signature": "onRenameBlur(event: FocusEvent, entry: AssetEntry): void {",
+      "description": "Handles the blur event on the rename input. If the entry being blurred matches the currently renaming entry, it commits the rename operation using the input's current value.",
       "params": {
-        "event": "The FocusEvent object",
-        "entry": "The AssetEntry"
+        "event": "The FocusEvent",
+        "entry": "The asset entry"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Emits 'renameCommit' output.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#onDragStart",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.onDragStart",
       "label": "Method",
       "name": "AssetGridComponent.onDragStart",
       "parent": "AssetGridComponent",
-      "signature": "onDragStart(event: DragEvent, entry: AssetEntry): void",
-      "description": "Initiates a drag operation for an asset entry, unless the entry is currently being renamed. If not renaming, it emits the itemDragStart event.",
+      "signature": "onDragStart(event: DragEvent, entry: AssetEntry): void {",
+      "description": "Initiates a drag operation on an asset entry, but prevents the drag from starting if the entry is currently being renamed. If allowed, it emits an itemDragStart event.",
       "params": {
-        "event": "The DragEvent object",
-        "entry": "The AssetEntry being dragged"
+        "event": "The DragEvent",
+        "entry": "The asset entry"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Prevents drag if renaming is active; emits 'itemDragStart' output.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#onDragOver",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.onDragOver",
       "label": "Method",
       "name": "AssetGridComponent.onDragOver",
       "parent": "AssetGridComponent",
-      "signature": "onDragOver(event: DragEvent, entry: AssetEntry): void",
-      "description": "Handles drag over events on an entry. It only proceeds if the entry is a folder and drag is acceptable. It prevents default browser behavior, sets the drop effect based on whether entries are being dragged, and updates the internal dropTarget signal to the entry's path.",
+      "signature": "onDragOver(event: DragEvent, entry: AssetEntry): void {",
+      "description": "Handles drag over events. It checks if the entry is a folder and accepts drag operations. If valid, it prevents default behavior, sets the drop effect on the dataTransfer, and updates the component's dropTarget signal to the folder's path.",
       "params": {
-        "event": "The DragEvent object",
-        "entry": "The AssetEntry being hovered over"
+        "event": "The DragEvent",
+        "entry": "The asset entry"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Prevents default browser behavior; sets `this.dropTarget` signal; emits 'dropOnFolder' if conditions met.",
-      "calls": [],
+      "side_effects": "mutates the internal `dropTarget` signal",
+      "calls": [
+        "folderAcceptsDrag",
+        "hasDraggedEntries"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#onDragLeave",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.onDragLeave",
       "label": "Method",
       "name": "AssetGridComponent.onDragLeave",
       "parent": "AssetGridComponent",
-      "signature": "onDragLeave(entry: AssetEntry): void",
-      "description": "Clears the internal dropTarget signal if the entry being left matches the current drop target.",
+      "signature": "onDragLeave(entry: AssetEntry): void {",
+      "description": "Clears the component's dropTarget signal if the entry leaving the drag zone matches the currently recorded dropTarget path.",
       "params": {
-        "entry": "The AssetEntry that the drag operation is leaving"
+        "entry": "The asset entry that left the drag zone"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal state `this.dropTarget`.",
+      "side_effects": "mutates the internal `dropTarget` signal",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#onDrop",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.onDrop",
       "label": "Method",
       "name": "AssetGridComponent.onDrop",
       "parent": "AssetGridComponent",
-      "signature": "onDrop(event: DragEvent, entry: AssetEntry): void",
-      "description": "Handles the drop event on an entry. It first ensures the entry is a folder, prevents default behavior, clears the dropTarget, and then emits the dropOnFolder event with the target folder path.",
+      "signature": "onDrop(event: DragEvent, entry: AssetEntry): void {",
+      "description": "Handles the drop event. It first checks if the dropped entry is a folder. If so, it emits a dropOnFolder event and clears the dropTarget signal.",
       "params": {
-        "event": "The DragEvent object",
-        "entry": "The AssetEntry that is the drop target"
+        "event": "The DragEvent",
+        "entry": "The asset entry that was dropped"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal state `this.dropTarget`; emits 'dropOnFolder' output.",
+      "side_effects": "mutates the internal `dropTarget` signal",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#sortArrow",
+      "id": "/editor/components/asset-explorer/components/asset-grid/asset-grid.ts#AssetGridComponent.sortArrow",
       "label": "Method",
       "name": "AssetGridComponent.sortArrow",
       "parent": "AssetGridComponent",
-      "signature": "sortArrow(key: SortKey): string",
-      "description": "Returns an arrow character ('▲' or '▼') indicating the current sort direction for a given key. It shows '▼' if the key matches the current sortKey and sortDesc is true, and '▲' otherwise.",
+      "signature": "sortArrow(key: SortKey): string {",
+      "description": "Generates the visual indicator (▲ or ▼) for a given sort key. It displays the down arrow if the provided key matches the current sort key and the sort direction is descending, otherwise it displays the up arrow.",
       "params": {
-        "key": "The SortKey to check for sorting status"
+        "key": "The SortKey to check for sorting"
       },
-      "returns": "a string representing the sort indicator",
+      "returns": "the appropriate arrow character string",
       "raises": [],
       "side_effects": "",
       "calls": [],

@@ -7,7 +7,7 @@
       "name": "describe",
       "parent": "",
       "signature": "describe('ThemeSelector', () => { ... })",
-      "description": "Groups related tests for the ThemeSelector component. It executes the provided callback function containing test cases.",
+      "description": "Groups related tests for the ThemeSelector component. It sets up the testing environment before running the individual test cases.",
       "params": {
         "ThemeSelector": "The name of the suite being tested"
       },
@@ -23,14 +23,16 @@
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Executes setup logic before each test case within the suite. It configures the Angular testing module, creates a component fixture, and instantiates the component.",
+      "description": "Executes setup logic before each test case within the 'ThemeSelector' describe block. It configures the testing module, compiles components, creates the fixture, and triggers change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures the testing environment and creates component instances",
+      "side_effects": "configures the testing module, creates component fixture, triggers change detection",
       "calls": [
         "TestBed.configureTestingModule",
-        "TestBed.createComponent"
+        "TestBed.compileComponents",
+        "TestBed.createComponent",
+        "fixture.detectChanges"
       ],
       "docstring_drift": ""
     },
@@ -40,15 +42,15 @@
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines a single test case within the suite. It asserts that the component instance is truthy after initialization.",
+      "description": "Defines an individual test case within the 'ThemeSelector' suite. This specific test asserts that the component instance is truthy after initialization.",
       "params": {
-        "should create": "A description of the specific test scenario"
+        "should create": "The description of the test case"
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "expect"
+        "expect(component).toBeTruthy()"
       ],
       "docstring_drift": ""
     }

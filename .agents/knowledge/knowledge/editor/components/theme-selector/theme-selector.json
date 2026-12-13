@@ -3,46 +3,32 @@
     "name": "ThemeSelector",
     "source_path": "/editor/components/theme-selector/theme-selector.ts",
     "doc_path": "/editor/components/theme-selector/theme-selector.json",
-    "type": "class"
+    "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "The ThemeSelector component manages the application's visual theming by providing a UI mechanism to select and apply CSS classes to the global document body. It initializes by checking localStorage for a saved theme, defaulting if none is found. It utilizes DropdownComponent for presentation and directly manipulates document.body.className, persisting user choices via localStorage."
+    "semantic_summary": "This component is responsible for managing and applying visual themes to the document body element within the editor context. It initializes by checking local storage for a saved theme, populating a list of available themes, and applying the default or saved theme upon construction. Theme changes are triggered via an item selection event, which updates the body's class name and persists the choice in local storage."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/components/theme-selector/theme-selector.ts#ThemeSelector",
-      "label": "Class",
-      "name": "ThemeSelector",
-      "signature": ""
-    },
-    {
-      "id": "/editor/components/theme-selector/theme-selector.ts#setTheme",
-      "label": "Method",
-      "name": "setTheme",
-      "signature": "setTheme(newThemeClass: string)"
-    },
-    {
-      "id": "/editor/components/theme-selector/theme-selector.ts#onItemSetected",
-      "label": "Method",
-      "name": "onItemSetected",
-      "signature": "onItemSetected($event: DropdownItem)"
-    },
-    {
-      "id": "/editor/components/theme-selector/theme-selector.ts#constructor",
-      "label": "Method",
-      "name": "constructor",
-      "signature": "constructor(@Inject(DOCUMENT) private document: Document)"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/components/theme-selector/theme-selector.ts",
-      "target": "/app/components/dropdown/dropdown.ts",
+      "target": "/app/components/dropdown/dropdown.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/theme-selector/theme-selector.ts",
+      "target": "/app/components/icon-dropdown/icon-dropdown.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/theme-selector/theme-selector.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],
   "metadata": {
-    "environment_variables": [],
+    "environment_variables": [
+      "omg_theme"
+    ],
     "external_dependencies": [
       "@angular/core"
     ],

@@ -1,33 +1,38 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TerrainDialogService | [editor/services/terrain-dialog.service.ts](/editor/services/terrain-dialog.service.ts) |
+# TerrainDialogService (`src/editor/services/terrain-dialog.service.ts`)
 
-This component manages the state and interaction flow for dialogs related to creating new terrains. It provides mechanisms to prompt the user for configuration options when initiating a new terrain, and to gather specific parameters when converting a loaded heightmap into a terrain.
+This service manages the state and interaction flow for dialogs related to creating new terrain, both from scratch and from a heightmap.
 
-It functions as a service layer within the application architecture, acting as a centralized state manager for user input prompts. It coordinates between the UI components that trigger these requests and the logic that consumes the resulting configuration data, such as that found in [editor/scene/terrain-factory.md](/editor/scene/terrain-factory.md).
+## Look here to
+- How to trigger the "New terrain" creation dialog and retrieve the user's input.
+- How to initiate the heightmap conversion dialog, providing a `LoadedHeightmap`.
+- Where to set the default options for a new terrain creation request.
+- How to handle the cancellation of either the new terrain or heightmap dialogs.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `HeightmapRequest` | Interface | Defines the structure for a heightmap request, containing the loaded heightmap and associated options. |
-| `TerrainDialogService` | Class | Manages the state and asynchronous prompting for terrain creation and heightmap conversion dialogs. |
-| `request` | Signal | A signal holding the current options for the "New terrain" popup, or null if closed. |
-| `heightmapRequest` | Signal | A signal holding the current request details for the heightmap popup, or null if closed. |
-| `ask()` | Function | Initiates the request for new terrain options, returning a Promise that resolves with the user's input or null. |
-| `respond(options: NewTerrainOptions | null): void` | Method | Processes the user's response to the "New terrain" prompt, updating internal state and resolving the pending Promise. |
-| `askHeightmap(loaded: LoadedHeightmap): Promise<HeightmapRequest | null>` | Function | Initiates the request for heightmap conversion details, returning a Promise that resolves with the request details or null. |
-| `respondHeightmap(answer: HeightmapRequest | null): void` | Method | Processes the user's response to the heightmap prompt, updating internal state and resolving the pending Promise. |
+## Not here
+- The definition of `LoadedHeightmap` or `HeightmapTerrainOptions` (see [editor/scene/terrain-factory.md](/editor/scene/terrain-factory.md)).
+- The logic for what happens *after* the options are received (terrain generation logic).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The service utilizes Angular Signals (`request`, `heightmapRequest`) to maintain the current state of open dialogs. It uses Promise resolution handlers (`resolve`, `resolveHeightmap`) to manage the asynchronous nature of the user interaction flow, allowing calling code to wait for a definitive user response.
-- **Side Effects:** None. The service manages internal state via signals and Promises; it does not interact with the network, filesystem, or external processes.
-- **Error Handling:** The service relies on the Promise mechanism. If a resolution function is called with `null`, it signals cancellation or no input from the user.
+## How it works
+### Requesting New Terrain Options
+1. Call `ask()`: This clears any previous resolution, sets the `request` signal to the stored `last` options, and returns a Promise waiting for resolution.
+2. Call `respond(options)`: This sets the `request` signal to `null`, captures the stored resolver, and executes it with the provided `options`. If `options` is present, it updates the internal `last` state.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Requesting Heightmap Conversion
+1. Call `askHeightmap(loaded)`: This clears any previous heightmap resolution, sets the `heightmapRequest` signal using the provided `loaded` heightmap and default options, and returns a Promise waiting for resolution.
+2. Call `respondHeightmap(answer)`: This sets the `heightmapRequest` signal to `null`, captures the stored resolver, and executes it with the provided `answer`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [editor/scene/terrain-factory.md](/editor/scene/terrain-factory.md)
+## Changing it
+### Modifying the default options for new terrain
+1. Update the initial state of `this.last` within `ask()` if you want to change the default options presented when the dialog is first opened.
+2. If the default options should change based on context, modify the logic within `ask()` to derive the initial state instead of relying solely on `this.last`.
+
+### Changing the heightmap options provided to the dialog
+1. Modify the call to `defaultHeightmapOptions(loaded)` inside `askHeightmap()` to incorporate custom logic or parameters before setting the `heightmapRequest` signal.
+
+## Contracts & pitfalls
+- The `ask()` and `askHeightmap()` methods return a Promise that resolves only once, based on the corresponding `respond()` or `respondHeightmap()` call.
+- If `respond()` or `respondHeightmap()` is called without a corresponding `ask()` or `askHeightmap()` call, the resolution will be lost or fail silently.
+- The `last` state is used as the default for the next call to `ask()`, meaning user choices are persisted across sessions until explicitly overridden.
+
+## Configuration
+No configuration.

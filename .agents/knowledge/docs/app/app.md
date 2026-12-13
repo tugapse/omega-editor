@@ -1,26 +1,41 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| App | [/app/app.ts](/app/app.ts) |
+# App Component (`src/app/app.ts`)
 
-This component serves as the root application container, responsible for initializing and managing the core game engine scene within the application lifecycle. Its primary duty is to subscribe to scene loading events from the editor service and subsequently set up the necessary rendering components, such as the camera, once a scene is available.
+This component serves as the root application shell, managing the lifecycle of the Omega game engine scene integration within the Angular application.
 
-Architecturally, this component acts as a high-level controller or service orchestrator. It integrates the `EditorService` to receive scene data, utilizes `OmegaCoreBridgeService` for initial setup tasks, and manages the lifecycle of the `Scene` object, ensuring proper cleanup via `ngOnDestroy`.
+## Look here to
+- How to hook into the scene loading process when the editor loads a scene?
+- Where is the main game engine scene object (`Scene`) stored and managed?
+- How to ensure the game engine scene is properly cleaned up when the application component is destroyed?
+- How to configure the main camera settings after a scene is loaded?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `App` | Class | The root component managing application state and scene lifecycle. |
+## Not here
+- The logic for loading or managing editor assets: handled by [editor/services/editor.service.md](/editor/services/editor.service.md).
+- The entry point for the entire application: defined in [main.md](/main.md).
+- The specific implementation details of the game engine components like `Camera` or `CanvasViewport`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** Upon initialization, the component subscribes to `editorService.onSceneLoaded`. When a scene is received, `initializeScene` is called, which sets the scene and then calls `setupCamera`. The `setupCamera` method configures the main camera object by enabling editor updates and setting the aspect ratio based on the canvas viewport dimensions.
-- **Side Effects:** Interacts with external services (`EditorService`, `OmegaCoreBridgeService`, `LoadingService`). It interacts with the rendering engine (`omega-game-engine`) by calling `scene.initialize()` and `scene.destroy()`.
-- **Error Handling:** None explicitly documented; relies on the underlying service/engine error handling.
+## How it works
+### Initialization and Setup
+1. The `App` constructor runs, immediately calling `this.omegaCoreBridge.runTestCalculation()`.
+2. It subscribes to `this.editorService.onSceneLoaded` to listen for scene events.
+3. When a scene is loaded, `onEditorLoadScene` is called, which sets the `scene` property and calls `initializeScene`.
+4. `initializeScene` sets the scene, calls `this.scene.initialize()`, and then calls `setupCamera`.
+5. `setupCamera` checks for `Camera.mainCamera`, sets `updateInEditor` to true, updates the camera at time 0, and sets the aspect ratio based on `CanvasViewport`.
+6. On component destruction (`ngOnDestroy`), `this.scene?.destroy()` is called to clean up the engine.
+7. On view initialization (`ngAfterViewInit`), `this.loadingService.hide()` is called to dismiss any loading indicators.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Modifying Camera Initialization Logic
+1. Modify `setupCamera` to change how `Camera.mainCamera` is accessed or configured.
+2. Ensure any changes to camera properties are reflected in the `CanvasViewport` dimensions if they are dependent on rendering size.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/router`, `omega-game-engine`
-- **Internal:** [editor/services/editor.service.md](/editor/services/editor.service.md), [app/app.md](/app/app.md)
+### Altering Scene Loading Subscription
+1. Change the subscription logic in the `App` constructor to listen for different events from `EditorService`.
+2. Update the `onEditorLoadScene` method signature if the incoming `Scene` object structure changes.
+
+## Contracts & pitfalls
+- The component relies on `EditorService` emitting a `Scene` object via `onSceneLoaded` before `ngAfterViewInit` runs, otherwise, `this.scene` might be undefined when `ngOnDestroy` is called.
+- The `setupCamera` method assumes `Camera.mainCamera` exists; it includes a guard clause (`if (!Camera.mainCamera) return;`) but external changes to the engine state could bypass this.
+- The component uses `ChangeDetectionStrategy.Eager`, meaning state changes are processed immediately, which is relevant for debugging component reactivity.
+
+## Configuration
+No configuration.

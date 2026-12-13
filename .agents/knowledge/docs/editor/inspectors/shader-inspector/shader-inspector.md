@@ -1,29 +1,45 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| ShaderInspector | /editor/inspectors/shader-inspector/shader-inspector.ts |
+# ShaderInspector (`src/editor/inspectors/shader-inspector/shader-inspector.ts`)
 
-This component is responsible for providing a dedicated inspection interface for `Shader` objects within the editor environment. It manages the display and modification of shader properties, specifically handling the selection and application of fragment and vertex shader sources.
+This component is responsible for displaying and allowing modification of properties specific to a `Shader` object within the editor interface.
 
-It functions as a specialized inspector, inheriting from [ObjectInspector](/editor/inspectors/object-inspector/object-inspector.md). It integrates various UI components, such as [InpectorTogglePanel](/editor/components/inpector-toggle-panel/inpector-toggle-panel.md) and [DropdownComponent](/app/components/dropdown/dropdown.md), to allow users to interact with the shader's configuration parameters.
+## Look here to
+- How to change the list of available fragment shaders shown in the dropdown.
+- Where to modify the logic that populates the `_shaderFraList` or `_shaderVertList`.
+- How to trigger a shader recompile after a URI selection is made.
+- What properties of a `Shader` are explicitly excluded from the inspector view.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `ShaderInspector` | Class | Extends ObjectInspector. Manages the state and UI for inspecting a Shader object. |
-| `shader` | Getter/Setter | Getter returns the current `Shader` instance. Setter accepts a `Shader` instance, initializes internal state, and populates shader source dropdown lists. |
-| `selectedFrag` | Getter | Returns the `DropdownItem` corresponding to the currently selected fragment shader URI. |
-| `selectedVert` | Getter | Returns the `DropdownItem` corresponding to the currently selected vertex shader URI. |
+## Not here
+- The definition of `Shader` or `ShaderSources`: found in `omega-game-engine`.
+- The implementation of the base `ObjectInspector`: found in `../object-inspector/object-inspector.md`.
+- The structure of the dropdown component itself: found in [app/components/dropdown/dropdown.md](/app/components/dropdown/dropdown.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `shader` setter is the primary entry point, which triggers the loading of properties via `loadProperties()`. This method iterates over the shader object's keys, filters them based on validity, and creates property view models using `super.createPropertyViewModel`. The `onShaderSelected` method updates the shader's URI based on the dropdown selection and calls `this._shader.recompile()`.
-- **Side Effects:** The component interacts with external state by calling `this._shader.recompile()`, which implies a potential recompilation side effect on the engine's state.
-- **Error Handling:** The `loadProperties` method checks if `this._selectedObject?.property` exists; if not, it sets `this._properties` to an empty array, providing a graceful fallback.
+## How it works
+### Initializing the Inspector
+1. The `ShaderInspector` extends `ObjectInspector` and initializes by pushing `'fragUri'` and `'vertexUri'` into `denyProperties` in the constructor.
+2. When the `shader` input property is set, the component stores the `Shader` object in `this._shader` and updates `this._selectedObject`.
+3. `loadProperties()` is called, which iterates over the `Shader` object's keys, filters them using `isPropertyValid`, and creates property view models via `super.createPropertyViewModel`.
+4. The `shader` setter then populates `_shaderFraList` by iterating over `ShaderSources.frag` keys, filtering out paths containing `/tools/` or `/functions/`, and excluding specific ignored keys.
+5. Similarly, `_shaderVertList` is populated by iterating over `ShaderSources.vertex` keys, filtering out paths containing `/functions/`, and excluding specific ignored keys.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Handling Property Changes
+1. When `onDefaultChanged` is called, the provided `value` is assigned directly to the corresponding property (`item.key`) on `this._shader`.
+2. When `onShaderSelected` is called, the selected URI value is assigned to either `fragUri` or `vertexUri` on `this._shader`, followed immediately by calling `this._shader.recompile()`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `omega-game-engine`
-- **Internal:** [ObjectInspector](/editor/inspectors/object-inspector/object-inspector.md), [InpectorTogglePanel](/editor/components/inpector-toggle-panel/inpector-toggle-panel.md), [DefaultInspector](/editor/inspectors/default-inspector/default-inspector.md), [MaterialInspector](/editor/inspectors/material-inspector/material-inspector.md), [DropdownComponent](/app/components/dropdown/dropdown.md)
+## Changing it
+### Modifying Shader URI Filtering
+1. Locate the `set shader(value: Shader)` method.
+2. Adjust the `ignored` array to include or exclude specific shader properties from the dropdown lists.
+3. Modify the filtering logic within the `.filter()` calls for `_shaderFraList` or `_shaderVertList` to change inclusion/exclusion criteria (e.g., changing path checks like `includes('/tools/')`).
+
+### Changing Property Loading Behavior
+1. Override `protected override loadProperties()` if custom logic is needed before standard property loading.
+2. If you need to change which properties are considered valid, modify the `isPropertyValid` check (which is inherited or assumed to be available on the base class).
+
+## Contracts & pitfalls
+- The `shader` setter relies on `ShaderSources.frag` and `ShaderSources.vertex` existing and containing the expected structures for URI listing.
+- The `onShaderSelected` method assumes that the index passed corresponds correctly to `['fragUri', 'vertexUri']`.
+- The `denyProperties` list in the constructor dictates which properties are skipped by `loadProperties()`.
+- The `onDefaultChanged` method assumes that the input `value` is not an instance of `Event`.
+
+## Configuration
+No configuration.

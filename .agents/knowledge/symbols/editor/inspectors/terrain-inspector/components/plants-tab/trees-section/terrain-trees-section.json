@@ -1,0 +1,116 @@
+{
+  "source_path": "/editor/inspectors/terrain-inspector/components/plants-tab/trees-section/terrain-trees-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/trees-section/terrain-trees-section.ts#TerrainTreesSection",
+      "label": "Class",
+      "name": "TerrainTreesSection",
+      "parent": "",
+      "signature": "export class TerrainTreesSection {",
+      "description": "Component that manages the configuration and toggling of TerrainVegetationBehaviour within the Terrain Inspector's Plants tab. It provides methods to toggle the behaviour, set its parameters, and handle brush input changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/trees-section/terrain-trees-section.ts#TerrainTreesSection.tr",
+      "label": "Property",
+      "name": "TerrainTreesSection.tr",
+      "parent": "TerrainTreesSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only property holding a reference to the translation utility function imported from the terrain-inspector utilities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/trees-section/terrain-trees-section.ts#TerrainTreesSection.constructor",
+      "label": "Constructor",
+      "name": "TerrainTreesSection.constructor",
+      "parent": "TerrainTreesSection",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService) {}",
+      "description": "Initializes the component by accepting and storing the TerrainInspectorStateService instance for state management.",
+      "params": {
+        "state": "The service responsible for managing the terrain inspector state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/trees-section/terrain-trees-section.ts#TerrainTreesSection.trees",
+      "label": "Property",
+      "name": "TerrainTreesSection.trees",
+      "parent": "TerrainTreesSection",
+      "signature": "get trees(): TerrainVegetationBehaviour | undefined {",
+      "description": "Retrieves the current TerrainVegetationBehaviour instance associated with the terrain state.",
+      "params": {},
+      "returns": "The TerrainVegetationBehaviour instance, or undefined if none is set.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/trees-section/terrain-trees-section.ts#TerrainTreesSection.toggleTrees",
+      "label": "Method",
+      "name": "TerrainTreesSection.toggleTrees",
+      "parent": "TerrainTreesSection",
+      "signature": "toggleTrees(): void",
+      "description": "Toggles the presence of TerrainVegetationBehaviour on the terrain entity. If behaviour exists, it is removed; otherwise, a new one is created with autoFill set to false and added to the entity. It concludes by notifying the scene of an update.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the terrain entity by adding or removing a behaviour; calls state service to notify scene update.",
+      "calls": [
+        "TerrainInspectorStateService.notifySceneUpdated",
+        "entity.removeBehaviour",
+        "entity.addBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/trees-section/terrain-trees-section.ts#TerrainTreesSection.setTrees",
+      "label": "Method",
+      "name": "TerrainTreesSection.setTrees",
+      "parent": "TerrainTreesSection",
+      "signature": "setTrees(key: 'density' | 'woods' | 'open' | 'seed', e: Event): void",
+      "description": "Updates a specific parameter of the existing TerrainVegetationBehaviour instance. It retrieves the current behaviour and sets the property corresponding to the provided key using the numeric value from the event target.",
+      "params": {
+        "key": "The configuration key to update ('density', 'woods', 'open', or 'seed').",
+        "e": "The DOM event object, expected to contain an HTMLInputElement."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the properties of the TerrainVegetationBehaviour instance.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/terrain-inspector/components/plants-tab/trees-section/terrain-trees-section.ts#TerrainTreesSection.onBrushChange",
+      "label": "Method",
+      "name": "TerrainTreesSection.onBrushChange",
+      "parent": "TerrainTreesSection",
+      "signature": "onBrushChange(e: BrushChangeEvent): void",
+      "description": "Updates the terrain state service with the values from a brush change event. It passes the key and value from the event object to the state service.",
+      "params": {
+        "e": "The BrushChangeEvent containing the key and value of the change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the shared state managed by TerrainInspectorStateService.",
+      "calls": [
+        "TerrainInspectorStateService.setBrushValue"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

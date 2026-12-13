@@ -1,31 +1,44 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **ProjectThumb** | [app/components/home/project-thumb.ts](/app/components/home/project-thumb.ts) |
+# ProjectThumb (`src/app/components/home/project-thumb.ts`)
 
-This component is responsible for rendering a visual representation of a specific project, which can be either a saved thumbnail image or a stylized initial set on a colored background. Its primary duty is to provide a consistent, visually rich preview for projects within the application interface.
+This component renders a visual thumbnail representation for a project, displaying either a saved picture or the project's initials on a colored background.
 
-It functions as a presentation component, taking project data as input to determine its display state. It relies on services like [ProjectService](/app/components/home/project-thumb.md) to fetch dynamic assets, fitting into the view layer responsible for displaying project summaries.
+## Look here to
+- change the aspect ratio or size of the project thumbnail using the `size` input
+- modify how the background color hue is calculated for a project ID
+- change the logic for fetching the project thumbnail image
+- update the visual styling (CSS) of the thumbnail component
+- alter how the initials are derived from the project name
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `ProjectThumb` | Class | Component class responsible for rendering project thumbnails. |
-| `project` | Input | Required input providing the `ProjectResponse` object for the project being displayed. |
-| `fetch` | Function | A method that calls `ProjectService.getThumbnail` to retrieve the project's thumbnail image. |
-| `size` | Input | Optional input defining the display size of the thumbnail ('normal', 'small', or 'tiny'). |
-| `hue` | Computed | A computed value derived from the project's ID, determining the color hue for styling. |
-| `initials` | Computed | A computed value derived from the project's name, generating the initials to display if no thumbnail is available. |
+## Not here
+- The definition of `ProjectResponse` is in `../../api/models/omega-api.models`.
+- The `ProjectService` methods, like `getThumbnail`, are defined in `../../api/services/project.service`.
+- The helper functions `projectHue` and `projectInitials` are located in `./home-utils`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component uses Angular's `inject` and `computed` functions to derive visual properties (hue and initials) based on the required `project` input. It exposes a `fetch` method that delegates the actual thumbnail retrieval to the injected `ProjectService`. The template dynamically renders either the fetched image or the initials based on the project data.
-- **Side Effects:** The `fetch` method explicitly interacts with the network by calling `this.projects.getThumbnail(this.project().id)`.
-- **Error Handling:** No specific exception handling logic is implemented within the component itself; reliance is placed on the underlying `ProjectService` for error management during fetching.
+## How it works
+### Rendering the Thumbnail
+1. The component receives a required `project` object via an input.
+2. It calculates the `hue` using `projectHue(this.project().id)`.
+3. It calculates the `initials` using `projectInitials(this.project().name)`.
+4. It determines the image fetching mechanism via the `fetch` function, which calls `this.projects.getThumbnail(this.project().id)`.
+5. The template renders an `<app-picture>` component, passing the calculated `hue`, the `fetch` function, and the `project().id` as a key.
+6. The component applies styling based on the `size` input ('normal', 'small', or 'tiny').
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Adjusting Thumbnail Size
+1. Modify the `size` input type or default value in `ProjectThumb`.
+2. Update the CSS rules within the component's `styles` block to reflect new size constraints (e.g., adding a `.medium` class).
+3. Ensure any consuming components correctly pass the new size string to the `size` input.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [ProjectResponse](/../../api/models/omega-api.models.md), [ProjectService](/../../api/services/project.service.md), [Picture](/./picture.md)
+### Changing Thumbnail Image Fetching
+1. Modify the `fetch` property definition in `ProjectThumb` to call a different method on `this.projects`.
+2. If the new method requires different parameters, update the `ProjectResponse` structure or the call signature.
+3. Verify that the `<app-picture>` component correctly handles the return type from the new fetch mechanism.
+
+## Contracts & pitfalls
+- The `project` input must always be provided, as it is marked as required.
+- The component relies on `projectHue` and `projectInitials` returning stable values based on the project ID/name.
+- The `fetch` function must return a function compatible with the `<app-picture>` component's expectation for image fetching.
+- The component uses `ChangeDetectionStrategy.OnPush`, meaning changes must be triggered by input changes or observable emissions.
+
+## Configuration
+No configuration.

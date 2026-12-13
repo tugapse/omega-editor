@@ -3,54 +3,27 @@
     "name": "AddBehaviourMenuComponent",
     "source_path": "/editor/components/add-behaviour-menu/add-behaviour-menu.ts",
     "doc_path": "/editor/components/add-behaviour-menu/add-behaviour-menu.json",
-    "type": "class"
+    "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component, AddBehaviourMenuComponent, serves as a presentation layer for selecting behaviors within an editor interface. It manages the visibility and interaction logic for a searchable menu, filtering a list of provided behaviors based on user input. It emits events upon selection or dismissal, coordinating state changes with its parent container."
+    "semantic_summary": "This component is responsible for rendering and managing a dynamic menu that lists available behaviors within the editor interface. It handles user interaction, including filtering behaviors based on a search query, and manages the menu's visibility state. A key architectural feature is portaling the menu to document.body to ensure it remains visible regardless of ancestor clipping or scrolling constraints."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/components/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent",
-      "label": "Class",
-      "name": "AddBehaviourMenuComponent",
-      "signature": "export class AddBehaviourMenuComponent"
-    },
-    {
-      "id": "/editor/components/add-behaviour-menu/add-behaviour-menu.ts#filteredBehaviours",
-      "label": "Getter",
-      "name": "filteredBehaviours",
-      "signature": "get filteredBehaviours(): ClassMetadata[]"
-    },
-    {
-      "id": "/editor/components/add-behaviour-menu/add-behaviour-menu.ts#onSearch",
-      "label": "Function",
-      "name": "onSearch",
-      "signature": "onSearch(event: Event): void"
-    },
-    {
-      "id": "/editor/components/add-behaviour-menu/add-behaviour-menu.ts#onDocumentClick",
-      "label": "Method",
-      "name": "onDocumentClick",
-      "signature": "@HostListener('document:click', ['$event']) onDocumentClick(event: MouseEvent): void"
-    },
-    {
-      "id": "/editor/components/add-behaviour-menu/add-behaviour-menu.ts#selectBehaviour",
-      "label": "Method",
-      "name": "selectBehaviour",
-      "signature": "selectBehaviour(behaviour: ClassMetadata, event: MouseEvent): void"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/components/add-behaviour-menu/add-behaviour-menu.ts",
       "target": "/editor/components/add-behaviour-menu/add-behaviour-menu.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/components/add-behaviour-menu/add-behaviour-menu.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/core"
+      "omega-game-engine"
     ],
     "has_side_effects": true
   }

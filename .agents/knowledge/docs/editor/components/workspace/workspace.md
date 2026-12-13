@@ -1,29 +1,37 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| WorkspaceComponent | [editor/components/workspace/workspace.ts](/editor/components/workspace/workspace.ts) |
+# WorkspaceComponent (`editor/components/workspace/workspace.ts`)
 
-This component is responsible for managing the layout and resizability of the main application workspace, which typically contains the editor panels. Its primary function is to provide interactive handles that allow users to dynamically adjust the widths of side panels (left and right) and the height of the footer area.
+This component manages the layout and resizability of the main editor workspace panels (left sidebar, right sidebar, and footer).
 
-It acts as a presentation layer controller within the application architecture. It utilizes the [EditorService](/editor/services/editor.service.md) to notify the core editor engine whenever a resize operation is finalized, ensuring the underlying rendering canvas adapts correctly to the new dimensions.
+## Look here to
+- change the initial dimensions of the left, right, or footer panels
+- implement custom resizing behavior for the workspace panels
+- trigger a canvas resize event after the user finishes resizing the workspace
+- modify the minimum size constraints for the panels during resizing
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `showLeft` | Input | Boolean flag controlling the visibility of the left panel. |
-| `showRight` | Input | Boolean flag controlling the visibility of the right panel. |
-| `showFooter` | Input | Boolean flag controlling the visibility of the footer area. |
-| `startResize(panel: 'left' | 'right' | 'footer', event: MouseEvent)` | Method | Initiates the resizing process for the specified panel by capturing initial mouse and dimension states. |
+## Not here
+- The core logic for editing content: handled by [EditorService](/editor/services/editor.service.md).
+- The HTML structure and styling: defined in `workspace.html` and `workspace.scss`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component tracks the state of resizing (`resizing`) and captures initial coordinates and dimensions upon `startResize`. The `onMouseMove` listener calculates the displacement ($\Delta x, \Delta y$) and updates the component's dimension properties (`leftWidth`, `rightWidth`, `footerHeight`) based on the direction of movement. Upon `onMouseUp`, the resizing state is cleared, and the `EditorService` is called to finalize the dimension change.
-- **Side Effects:** Interacts with the DOM by setting `document.body.style.cursor` during resizing. It calls `this.editorService.requestCanvasResize()` upon mouse up, which implies interaction with the application's rendering state.
-- **Error Handling:** No explicit exception handling is implemented; resizing logic relies on the presence of the `resizing` state flag to prevent erroneous calculations.
+## How it works
+### Resizing Flow
+1. The user initiates resizing by calling `startResize(panel, event)` on a panel boundary, which sets `this.resizing` and captures initial coordinates/sizes.
+2. The `@HostListener('document:mousemove')` captures mouse movement, and if `this.resizing` is set, it calculates `deltaX` and `deltaY`.
+3. Based on `this.resizing` ('left', 'right', or 'footer'), `leftWidth`, `rightWidth`, or `footerHeight` is updated, ensuring a minimum size of 50.
+4. The `@HostListener('document:mouseup')` is triggered, which resets `this.resizing` and calls `this.editorService.requestCanvasResize()` to notify the editor of the new dimensions.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Adjusting Panel Minimum Sizes
+1. Modify the `Math.max(50, ...)` calls within `onMouseMove` to change the minimum allowed size for the respective panel.
+2. If a different minimum size is required, update the corresponding initial size variables (`leftWidth`, `rightWidth`, `footerHeight`) if they are used as defaults.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [EditorService](/editor/services/editor.service.md)
+### Changing Resize Triggers
+1. Modify the `startResize` method to change which panel types ('left', 'right', 'footer') are supported for resizing.
+2. If new panel types are added, update the logic inside `onMouseMove` to handle the new `this.resizing` state and update the corresponding dimension.
+
+## Contracts & pitfalls
+- The component relies on `EditorService` to correctly process the dimension changes via `requestCanvasResize()`.
+- Resizing logic assumes that moving the mouse in a certain direction corresponds to increasing/decreasing the dimension as implemented (e.g., moving right increases `leftWidth`).
+- The component enforces a minimum size of 50 for all panels; this limit must be respected unless explicitly changed.
+
+## Configuration
+No configuration.

@@ -1,0 +1,132 @@
+{
+  "source_path": "/editor/context-menu/context-menu.model.spec.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/context-menu/context-menu.model.spec.ts#Ctx",
+      "label": "Type",
+      "name": "Ctx",
+      "parent": "",
+      "signature": "interface Ctx { kind: string; }",
+      "description": "Defines the context object structure used by context menu options, containing a 'kind' string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/context-menu/context-menu.model.spec.ts#option",
+      "label": "Function",
+      "name": "option",
+      "parent": "",
+      "signature": "const option = (id: string, path: string, extra: Partial<ContextMenuOption<Ctx>> = {}): ContextMenuOption<Ctx> => ({ id, path, run: () => {}, ...extra, });",
+      "description": "Creates a new context menu option object by accepting an ID, a path string, and optional extra properties. It initializes the run function to a no-op.",
+      "params": {
+        "id": "The unique identifier for the option.",
+        "path": "The path defining the option's location in the menu structure.",
+        "extra": "Partial properties to extend the base ContextMenuOption."
+      },
+      "returns": "A fully constructed ContextMenuOption<Ctx> object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/context-menu/context-menu.model.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('context menu model', () => { ... });",
+      "description": "Groups related unit tests together under the 'context menu model' suite.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/context-menu/context-menu.model.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('splits paths on \"/\" and drops empty parts', () => { ... });",
+      "description": "Executes a single test case verifying that the splitMenuPath function correctly handles path strings containing slashes and empty segments.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "splitMenuPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/context-menu/context-menu.model.spec.ts#it.1",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('nests options under submenus by path, with group icons', () => { ... });",
+      "description": "Tests the buildMenu function to ensure options are correctly nested based on their path, and that associated group icons are applied to submenu nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "buildMenu"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/context-menu/context-menu.model.spec.ts#it.2",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('shows only visible options, sorted by order, and marks disabled ones', () => { ... });",
+      "description": "Verifies that buildMenu filters options based on provided visibility and enabled predicates, and correctly marks options as disabled if the enabled predicate returns false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "buildMenu"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/context-menu/context-menu.model.spec.ts#it.3",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('runs an option with the context it was built for', () => { ... });",
+      "description": "Tests that when an option is executed via buildMenu, its run function receives the correct context object that was provided during the menu building process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "buildMenu"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/context-menu/context-menu.model.spec.ts#it.4",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('registers, replaces and removes options', () => { ... });",
+      "description": "Tests the lifecycle of the ContextMenuRegistry, ensuring that registering an option, subsequently registering another with the same ID (replacement), and finally calling the removal function works as expected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ContextMenuRegistry.register",
+        "ContextMenuRegistry.build"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

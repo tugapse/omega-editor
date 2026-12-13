@@ -1,27 +1,45 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| ThemeSelector | [editor/components/theme-selector/theme-selector.ts](/editor/components/theme-selector/theme-selector.ts) |
+# ThemeSelector (`src/editor/components/theme-selector/theme-selector.ts`)
 
-This component is responsible for providing a user interface mechanism to select and apply different visual themes to the application. It manages a predefined list of available themes, each associated with a specific CSS class name. Its primary function is to change the global appearance of the application based on the user's selection.
+This component manages the selection and application of visual themes to the document body element using a dropdown interface.
 
-This component acts as a presentation layer element within the application's UI structure. It utilizes the [DropdownComponent](/app/components/dropdown/dropdown.md) to present theme options and interacts directly with the global `document.body` to apply the selected theme class. It also persists the user's choice using `localStorage`.
+## Look here to
+- How to change the list of available themes or their descriptions.
+- Where to modify the logic that applies the theme class to the document body.
+- How to change the default theme loaded when the application starts.
+- Where the theme selection is persisted across sessions.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `setTheme(newThemeClass: string)` | Method | Applies the provided CSS class name to the `document.body`, changing the application's visual theme. |
-| `onItemSetected($event: DropdownItem)` | Method | Handles the event when a dropdown item is selected. It applies the theme, updates the internal state, and saves the selection to local storage. |
+## Not here
+- The definition of the `DropdownItem` structure: see [app/components/dropdown/dropdown.md](/app/components/dropdown/dropdown.md).
+- The implementation details of the `IconDropdown` component: see [app/components/icon-dropdown/icon-dropdown.md](/app/components/icon-dropdown/icon-dropdown.md).
+- The internationalization service implementation: see [i18n/i18n.md](/i18n/i18n.md).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes by reading a saved theme from `localStorage` or defaulting to the first available theme. It maps internal theme data objects into `DropdownItem` structures. The `setTheme` method directly manipulates the `className` property of the global `document.body`.
-- **Side Effects:** Reads from and writes to `localStorage` to persist the theme selection. It mutates the global `document.body` element's class list.
-- **Error Handling:** The constructor uses the non-null assertion operator (`!`) when finding the saved theme, implying that if `localStorage` returns an unexpected value, the application might crash during initialization.
+## How it works
+### Initialization and Theme Loading
+1. The `constructor` runs, injecting the `DOCUMENT` object.
+2. `this.items` is populated by mapping the hardcoded `this.data` array into `DropdownItem` objects.
+3. `localStorage.getItem('omg_theme')` retrieves a saved theme code, defaulting to an empty string if none is found.
+4. `this.selectedItem` is set by finding the matching theme code in `this.items`.
+5. `this.setTheme()` is called using the retrieved or default theme code to apply the initial theme class to `document.body`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-- None
+### Theme Selection Flow
+1. When an item is selected via `onItemSetected($event)`, the component calls `this.setTheme()` using the selected item's value.
+2. `this.setTheme(newThemeClass)` directly sets the `className` of `this.document.body` to the provided theme class string.
+3. `this.selectedItem` is updated to the selected event object.
+4. `localStorage.setItem('omg_theme', ...)` persists the selected theme code to local storage.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [app/components/dropdown/dropdown.ts](/app/components/dropdown/dropdown.md)
+## Changing it
+### Adding a New Theme Option
+1. Add a new object to the `this.data` array, providing a unique `code`, a `title` (using `tr('theme_selector.new_theme')`), and a `descri` (using `tr('theme_selector.new_theme_desc')`).
+2. Ensure the new theme code is valid for CSS application.
+3. If the theme needs a specific default behavior, update the logic in `constructor` or `setTheme`.
+
+### Changing Theme Persistence Key
+1. Modify the string used in `localStorage.getItem` and `localStorage.setItem` within `constructor` and `onItemSetected` respectively.
+
+## Contracts & pitfalls
+- The `setTheme` method relies on the theme class string passed to it being a valid CSS class name that the application expects to apply to `document.body`.
+- The constructor assumes that `this.items.find(...)` will always find a match for `savedTheme` if `savedTheme` is not empty, due to the non-null assertion (`!`).
+- The component relies on the existence of specific keys in the `tr` translation scope (`editor.theme_selector`).
+
+## Configuration
+No configuration.

@@ -1,24 +1,37 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| **main.ts** | [main.ts](/main.ts) |
+# main.ts (`src/main.ts`)
 
-This component serves as the primary entry point for the entire application bootstrap process. Its core responsibility is to initialize and launch the Angular application instance using the configured application module and configuration settings. It also handles the global registration of the `omega-game-engine` library onto the browser's `window` object.
+This file is responsible for initializing the application by loading localization data and then bootstrapping the main Angular application component.
 
-Architecturally, this file acts as the root initializer or bootstrap controller. It orchestrates the startup sequence by calling `bootstrapApplication` with the main application definition found in [App](/app/app.md) and its associated configuration from [app/app.config.md]. It also ensures necessary utility extensions, such as those in [app/extensions/string-extensions.md], are loaded before the application runs.
+## Look here to
+- change the initial URL used to load the correct locale
+- modify the application configuration used during bootstrap
+- alter the sequence of initialization steps before the application renders
+- hook into the global 'omega-game-engine' object
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- details on how the application component (`App`) is structured ([app/app.md](/app/app.md)).
+- the specific structure of the application configuration ([app/app.config.md](/app/app.config.md)).
+- the implementation of locale loading ([i18n/i18n.md](/i18n/i18n.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The logic involves importing necessary Angular bootstrapping functions and application definitions. It then calls `bootstrapApplication` to start the application, catching any initialization errors and logging them to the console. It also explicitly assigns the imported `OmegaEngine` to the global `window` object.
-- **Side Effects:** Interacts with the browser environment by calling `bootstrapApplication` and modifying the global `window` object.
-- **Error Handling:** Catches errors returned by `bootstrapApplication` and logs them using `console.error(err)`.
+## How it works
+### Application Bootstrap Flow
+1. `loadLocale(appUrl)` is called to asynchronously load the necessary locale data based on the URL provided by `appUrl`.
+2. Upon successful loading, `bootstrapApplication(App, appConfig)` is executed, starting the Angular application using the `App` component and `appConfig`.
+3. If `loadLocale` fails, the error is caught and logged to the console via `console.error(err)`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Changing the Initial Locale Source
+1. Modify the value exported by `appUrl` ([app/app-url.md](/app/app-url.md)).
+2. Verify that `loadLocale` correctly handles the new URL structure.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/platform-browser`
-- **Internal:** [app/app.config.md](/app/app.config.md), [app/app.md](/app/app.md), [app/extensions/string-extensions.md](/app/extensions/string-extensions.md)
+### Modifying Application Startup Dependencies
+1. Update the configuration object imported from `appConfig` ([app/app.config.md](/app/app.config.md)).
+2. Ensure any necessary side effects in `app/extensions/string-extensions.ts` ([app/extensions/string-extensions.md](/app/extensions/string-extensions.md)) are compatible with the new configuration.
+
+## Contracts & pitfalls
+- The application bootstrap is entirely dependent on the successful completion of `loadLocale(appUrl)`. Failure halts the rendering process.
+- The global `window['omega-game-engine']` is set immediately upon module load, before locale loading begins.
+- The `App` component relies on the locale being available before it renders correctly.
+
+## Configuration
+No configuration.

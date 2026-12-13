@@ -1,24 +1,29 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| BooleanInspector | [editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts](/editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts) |
+# BooleanInspectorSpec (`editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts`)
 
-This component file serves as a unit test suite for the `BooleanInspector` component. Its primary responsibility is to verify that the `BooleanInspector` component initializes correctly and adheres to expected structural integrity within the Angular testing environment.
+This file contains unit tests for the `BooleanInspector` component to verify its basic instantiation and functionality.
 
-This file acts as a testing utility within the broader application architecture, specifically validating the rendering and instantiation of the `BooleanInspector` component, which is presumably part of the inspector panel system.
+## Look here to
+- verify the basic creation of the `BooleanInspector` component
+- ensure the `BooleanInspector` component initializes correctly during testing setup
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- component rendering logic: This is a test file, not the component implementation.
+- data binding or interaction logic: Specific behavior tests are not present here.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The code uses `TestBed.configureTestingModule` to set up a testing module, compiles the components, creates an instance of `BooleanInspector`, and then executes tests to assert that the component instance is truthy.
-- **Side Effects:** None. The execution is confined to the isolated testing framework environment.
-- **Error Handling:** Standard Angular testing framework error handling is utilized; no custom error handling is implemented within this file.
+## How it works
+### Test Suite Execution
+1. `beforeEach`: Configures the testing module using `TestBed.configureTestingModule` including `BooleanInspector`.
+2. Compiles components.
+3. Creates a `BooleanInspector` fixture and component instance.
+4. Triggers change detection (`fixture.detectChanges()`).
+5. `it('should create')`: Asserts that the created `component` instance is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts](/editor/components/inspector-components/boolean-inspector/boolean-inspector.spec.ts)
+## Contracts & pitfalls
+- The test relies on Angular's testing module setup succeeding.
+- The test only verifies existence (`toBeTruthy()`) and does not test component inputs or outputs.
+
+## Configuration
+No configuration.

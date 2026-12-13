@@ -3,20 +3,18 @@
     "name": "environment",
     "source_path": "/environment.ts",
     "doc_path": "/environment.json",
-    "type": "module"
+    "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines the global configuration object named 'environment' for the application. It serves as a foundational constant, holding environment-specific settings like the 'production' flag and the 'apiUrl'. Its role is to standardize application behavior across different deployment contexts, ensuring consistent configuration access throughout the codebase."
+    "semantic_summary": "This component defines the static, global runtime configuration object named 'environment'. It serves as the central repository for application-wide settings, specifically controlling the operational mode via the 'production' boolean and setting the base URL for external API communication via 'apiUrl'. Its role is purely declarative, providing configuration constants rather than executing runtime logic."
   },
-  "graph_nodes": [
+  "graph_edges": [
     {
-      "id": "/environment.ts#environment",
-      "label": "Variable",
-      "name": "environment",
-      "signature": "export const environment = { production: false, apiUrl: '' }"
+      "source": "/environment.ts",
+      "target": "/environment.json",
+      "relation": "imports"
     }
   ],
-  "graph_edges": [],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],

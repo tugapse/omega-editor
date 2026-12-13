@@ -7,11 +7,11 @@
       "name": "AssetService",
       "parent": "",
       "signature": "export class AssetService {",
-      "description": "Service that encapsulates all client-side interactions with the backend API concerning project assets. It provides methods for listing, uploading, updating, deleting, and retrieving raw asset content by abstracting HTTP request complexity.",
+      "description": "Service that manages all HTTP interactions with the backend API related to project assets, including listing, uploading, updating, deleting, and retrieving asset content and metadata.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Interacts with the network via HttpClient for all operations.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -21,15 +21,15 @@
       "name": "AssetService.listAssets",
       "parent": "AssetService",
       "signature": "listAssets(projectId: string, type?: EngineAssetType, dir?: string): Observable<ProjectAssetIndexResponse>",
-      "description": "Retrieves an index of all assets for a given project. It constructs HttpParams to optionally filter the results by asset type or directory prefix before making a GET request to the assets endpoint.",
+      "description": "Retrieves an index of the project's assets, allowing filtering by asset type or directory prefix. It constructs HttpParams based on optional filters and executes a GET request to the assets endpoint.",
       "params": {
         "projectId": "The ID of the project.",
         "type": "Optional filter by asset type.",
         "dir": "Optional filter by virtual_path prefix."
       },
-      "returns": "An Observable emitting the ProjectAssetIndexResponse.",
+      "returns": "an Observable containing ProjectAssetIndexResponse",
       "raises": [],
-      "side_effects": "Performs a GET request to the backend API.",
+      "side_effects": "makes an HTTP GET request to the API",
       "calls": [
         "HttpClient.get"
       ],
@@ -41,19 +41,20 @@
       "name": "AssetService.uploadAsset",
       "parent": "AssetService",
       "signature": "uploadAsset(projectId: string, file: File, virtualPath?: string, assetType?: string, onConflict?: UploadConflictMode): Observable<AssetResponse>",
-      "description": "Uploads a file to a project by constructing a FormData object containing the file, optional virtual path, asset type, and conflict mode. It sends this data via a POST request to the assets endpoint.",
+      "description": "Uploads a file to a specified project by constructing a FormData object containing the file and optional metadata. It executes a POST request to the assets endpoint.",
       "params": {
         "projectId": "The ID of the project.",
         "file": "The file to upload.",
         "virtualPath": "The logical path for the asset.",
         "assetType": "Explicit override for the asset type.",
-        "onConflict": "The conflict resolution mode."
+        "onConflict": "The conflict resolution mode for the upload."
       },
-      "returns": "An Observable emitting the AssetResponse.",
+      "returns": "an Observable containing AssetResponse",
       "raises": [],
-      "side_effects": "Performs a POST request to the backend API.",
+      "side_effects": "makes an HTTP POST request to the API",
       "calls": [
-        "AssetService.uploadForm"
+        "AssetService.uploadForm",
+        "HttpClient.post"
       ],
       "docstring_drift": ""
     },
@@ -63,19 +64,20 @@
       "name": "AssetService.uploadAssetWithProgress",
       "parent": "AssetService",
       "signature": "uploadAssetWithProgress(projectId: string, file: File, folder: string, onConflict: UploadConflictMode, fileName = file.name): Observable<HttpEvent<AssetResponse>>",
-      "description": "Uploads a file to a project while reporting progress events. It constructs a FormData object and sends a POST request configured to report events, allowing the consumer to observe progress.",
+      "description": "Uploads a file while reporting progress events. It prepares the file, potentially renaming it, and sends a POST request configured to observe events, which includes progress updates.",
       "params": {
         "projectId": "The ID of the project.",
         "file": "The file to upload.",
         "folder": "The folder path where the asset should reside.",
-        "onConflict": "The conflict resolution mode.",
+        "onConflict": "The conflict resolution mode for the upload.",
         "fileName": "Name to store the file under (defaults to the file's own)."
       },
-      "returns": "An Observable emitting HttpEvent<AssetResponse>.",
+      "returns": "an Observable of HttpEvent<AssetResponse>",
       "raises": [],
-      "side_effects": "Performs a POST request to the backend API, reporting progress.",
+      "side_effects": "makes an HTTP POST request to the API",
       "calls": [
-        "AssetService.uploadForm"
+        "AssetService.uploadForm",
+        "HttpClient.post"
       ],
       "docstring_drift": ""
     },
@@ -85,16 +87,16 @@
       "name": "AssetService.uploadForm",
       "parent": "AssetService",
       "signature": "uploadForm(file: File, virtualPath?: string, assetType?: string, onConflict?: UploadConflictMode): FormData",
-      "description": "Constructs and returns a FormData object suitable for file uploads. It appends the file, and conditionally appends virtual path, asset type, and conflict mode if provided.",
+      "description": "Constructs a FormData object by appending the file, along with optional virtual path, asset type, and conflict mode parameters.",
       "params": {
         "file": "The file object to upload.",
         "virtualPath": "Optional logical path for the asset.",
         "assetType": "Optional asset type string.",
         "onConflict": "Optional conflict mode."
       },
-      "returns": "A FormData object.",
+      "returns": "a FormData object",
       "raises": [],
-      "side_effects": "Creates and mutates a FormData object.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -104,15 +106,15 @@
       "name": "AssetService.updateAsset",
       "parent": "AssetService",
       "signature": "updateAsset(projectId: string, assetId: string, payload: UpdateAssetRequest): Observable<AssetResponse>",
-      "description": "Updates the metadata or relocates an existing asset identified by its ID. It sends a PATCH request to the specific asset endpoint with the provided update payload.",
+      "description": "Updates the metadata of an existing asset by sending a PATCH request to the specific asset endpoint, using the provided payload.",
       "params": {
         "projectId": "The ID of the project.",
         "assetId": "The ID of the asset.",
         "payload": "The fields to update."
       },
-      "returns": "An Observable emitting the AssetResponse.",
+      "returns": "an Observable containing AssetResponse",
       "raises": [],
-      "side_effects": "Performs a PATCH request to the backend API.",
+      "side_effects": "makes an HTTP PATCH request to the API",
       "calls": [
         "HttpClient.patch"
       ],
@@ -124,15 +126,15 @@
       "name": "AssetService.deleteAsset",
       "parent": "AssetService",
       "signature": "deleteAsset(projectId: string, assetId: string, permanent = false): Observable<MessageResponse>",
-      "description": "Removes an asset from the database and storage. It sends a DELETE request, optionally including a 'permanent' flag in the parameters to force permanent deletion.",
+      "description": "Deletes an asset from the database and storage. If the 'permanent' flag is true, it sends a specific query parameter to ensure permanent deletion.",
       "params": {
         "projectId": "The ID of the project.",
         "assetId": "The ID of the asset.",
-        "permanent": "If true, the deletion is permanent."
+        "permanent": "Flag indicating if the deletion should be permanent (defaults to false)."
       },
-      "returns": "An Observable emitting the MessageResponse.",
+      "returns": "an Observable containing MessageResponse",
       "raises": [],
-      "side_effects": "Performs a DELETE request to the backend API.",
+      "side_effects": "makes an HTTP DELETE request to the API",
       "calls": [
         "HttpClient.delete"
       ],
@@ -144,13 +146,13 @@
       "name": "AssetService.listTrash",
       "parent": "AssetService",
       "signature": "listTrash(projectId: string): Observable<{ assets: AssetResponse[] }>",
-      "description": "Retrieves a list of assets that are currently located in the project's trash bin by making a GET request to the trash endpoint.",
+      "description": "Retrieves a list of assets currently located in the project's trash bin.",
       "params": {
         "projectId": "The ID of the project."
       },
-      "returns": "An Observable emitting an object containing an array of AssetResponse objects.",
+      "returns": "an Observable containing an object with an 'assets' array of AssetResponse objects",
       "raises": [],
-      "side_effects": "Performs a GET request to the backend API.",
+      "side_effects": "makes an HTTP GET request to the API",
       "calls": [
         "HttpClient.get"
       ],
@@ -162,14 +164,14 @@
       "name": "AssetService.restoreAsset",
       "parent": "AssetService",
       "signature": "restoreAsset(projectId: string, assetId: string): Observable<AssetResponse>",
-      "description": "Moves a specified asset from the trash back into active use by sending a POST request to the restore endpoint.",
+      "description": "Restores a specific asset from the trash by sending a POST request to the asset's restore endpoint.",
       "params": {
         "projectId": "The ID of the project.",
         "assetId": "The ID of the asset."
       },
-      "returns": "An Observable emitting the AssetResponse.",
+      "returns": "an Observable containing AssetResponse",
       "raises": [],
-      "side_effects": "Performs a POST request to the backend API.",
+      "side_effects": "makes an HTTP POST request to the API",
       "calls": [
         "HttpClient.post"
       ],
@@ -181,13 +183,13 @@
       "name": "AssetService.emptyTrash",
       "parent": "AssetService",
       "signature": "emptyTrash(projectId: string): Observable<{ removed: number }>",
-      "description": "Permanently deletes all assets currently residing in the project's trash bin by issuing a DELETE request to the trash endpoint.",
+      "description": "Empties the trash bin for a given project by sending a DELETE request to the trash endpoint.",
       "params": {
         "projectId": "The ID of the project."
       },
-      "returns": "An Observable emitting an object containing the count of removed assets.",
+      "returns": "an Observable containing an object indicating the number of removed items",
       "raises": [],
-      "side_effects": "Performs a DELETE request to the backend API.",
+      "side_effects": "makes an HTTP DELETE request to the API",
       "calls": [
         "HttpClient.delete"
       ],
@@ -199,14 +201,14 @@
       "name": "AssetService.getAssetUsages",
       "parent": "AssetService",
       "signature": "getAssetUsages(projectId: string, assetId: string): Observable<{ usages: AssetResponse[] }>",
-      "description": "Finds all other assets within the project that reference the specified asset by querying the usages endpoint.",
+      "description": "Retrieves a list of assets that reference the specified asset, typically used for tracking usages in scenes or prefabs.",
       "params": {
         "projectId": "The ID of the project.",
         "assetId": "The ID of the asset."
       },
-      "returns": "An Observable emitting an object containing an array of AssetResponse objects representing usages.",
+      "returns": "an Observable containing an object with an 'usages' array of AssetResponse objects",
       "raises": [],
-      "side_effects": "Performs a GET request to the backend API.",
+      "side_effects": "makes an HTTP GET request to the API",
       "calls": [
         "HttpClient.get"
       ],
@@ -223,9 +225,9 @@
         "projectId": "The ID of the project.",
         "path": "The path of the folder to create."
       },
-      "returns": "An Observable emitting an object containing the path of the newly created folder.",
+      "returns": "an Observable containing an object with the path of the created folder",
       "raises": [],
-      "side_effects": "Performs a POST request to the backend API.",
+      "side_effects": "makes an HTTP POST request to the API",
       "calls": [
         "HttpClient.post"
       ],
@@ -237,15 +239,15 @@
       "name": "AssetService.moveFolder",
       "parent": "AssetService",
       "signature": "moveFolder(projectId: string, from: string, to: string): Observable<{ path: string; moved: number }>",
-      "description": "Renames or moves a folder and all its contents by sending a PATCH request to the folders endpoint, specifying the source and destination paths.",
+      "description": "Renames or moves a folder, including all its contents, by sending a PATCH request. It relies on the backend to return a 409 error if the destination path already exists.",
       "params": {
         "projectId": "The ID of the project.",
         "from": "The source path of the folder.",
         "to": "The destination path of the folder."
       },
-      "returns": "An Observable emitting an object containing the path and the count of moved items.",
+      "returns": "an Observable containing an object detailing the path and number of moved items",
       "raises": [],
-      "side_effects": "Performs a PATCH request to the backend API.",
+      "side_effects": "makes an HTTP PATCH request to the API",
       "calls": [
         "HttpClient.patch"
       ],
@@ -257,14 +259,14 @@
       "name": "AssetService.deleteFolder",
       "parent": "AssetService",
       "signature": "deleteFolder(projectId: string, path: string): Observable<{ trashed: number }>",
-      "description": "Moves a folder and all its contents to the trash, and then removes the folder structure by sending a DELETE request to the folders endpoint.",
+      "description": "Deletes a folder and moves its contents to the trash by sending a DELETE request, specifying the path in the query parameters.",
       "params": {
         "projectId": "The ID of the project.",
         "path": "The path of the folder to delete."
       },
-      "returns": "An Observable emitting an object containing the count of trashed items.",
+      "returns": "an Observable containing an object indicating the number of trashed items",
       "raises": [],
-      "side_effects": "Performs a DELETE request to the backend API.",
+      "side_effects": "makes an HTTP DELETE request to the API",
       "calls": [
         "HttpClient.delete"
       ],
@@ -276,14 +278,14 @@
       "name": "AssetService.getRawAssetContent",
       "parent": "AssetService",
       "signature": "getRawAssetContent(projectId: string, assetId: string): Observable<Blob>",
-      "description": "Streams the raw binary content of an asset by making a GET request to the asset endpoint, explicitly setting the response type to Blob.",
+      "description": "Streams the raw binary content of an asset by making a GET request, explicitly setting the response type to 'blob'.",
       "params": {
         "projectId": "The ID of the project.",
         "assetId": "The ID of the asset."
       },
-      "returns": "An Observable emitting a Blob containing the raw asset content.",
+      "returns": "an Observable containing a Blob object",
       "raises": [],
-      "side_effects": "Performs a GET request to the backend API.",
+      "side_effects": "makes an HTTP GET request to the API",
       "calls": [
         "HttpClient.get"
       ],
@@ -295,14 +297,14 @@
       "name": "AssetService.getTextAssetContent",
       "parent": "AssetService",
       "signature": "getTextAssetContent(projectId: string, assetId: string): Observable<string>",
-      "description": "Streams the text content of an asset by making a GET request to the asset's text endpoint, explicitly setting the response type to text.",
+      "description": "Streams the raw text content of an asset by making a GET request to the specific text endpoint, setting the response type to 'text'.",
       "params": {
         "projectId": "The ID of the project.",
         "assetId": "The ID of the asset."
       },
-      "returns": "An Observable emitting the asset's content as a string.",
+      "returns": "an Observable containing a string",
       "raises": [],
-      "side_effects": "Performs a GET request to the backend API.",
+      "side_effects": "makes an HTTP GET request to the API",
       "calls": [
         "HttpClient.get"
       ],
@@ -314,14 +316,14 @@
       "name": "AssetService.getThumbnail",
       "parent": "AssetService",
       "signature": "getThumbnail(projectId: string, assetId: string): Observable<Blob>",
-      "description": "Retrieves the thumbnail image associated with an asset by making a GET request to the thumbnail endpoint, expecting a Blob response.",
+      "description": "Retrieves the thumbnail image associated with an asset, returning it as a Blob. It returns a 404 if no thumbnail exists.",
       "params": {
         "projectId": "The ID of the project.",
         "assetId": "The ID of the asset."
       },
-      "returns": "An Observable emitting a Blob containing the thumbnail image.",
+      "returns": "an Observable containing a Blob object",
       "raises": [],
-      "side_effects": "Performs a GET request to the backend API.",
+      "side_effects": "makes an HTTP GET request to the API",
       "calls": [
         "HttpClient.get"
       ],
@@ -333,15 +335,15 @@
       "name": "AssetService.saveThumbnail",
       "parent": "AssetService",
       "signature": "saveThumbnail(projectId: string, assetId: string, image: Blob): Observable<{ thumbnailAt: string }>",
-      "description": "Uploads or updates the thumbnail image for a specific asset by sending a PUT request to the thumbnail endpoint, setting the Content-Type header based on the image's type.",
+      "description": "Stores a thumbnail image for an asset by sending a PUT request. It attempts to derive the Content-Type from the image's type, defaulting to 'image/jpeg' if not available.",
       "params": {
         "projectId": "The ID of the project.",
         "assetId": "The ID of the asset.",
-        "image": "The Blob containing the image to save."
+        "image": "The Blob object representing the image to save."
       },
-      "returns": "An Observable emitting an object containing the location of the saved thumbnail.",
+      "returns": "an Observable containing the location string of the saved thumbnail",
       "raises": [],
-      "side_effects": "Performs a PUT request to the backend API.",
+      "side_effects": "makes an HTTP PUT request to the API",
       "calls": [
         "HttpClient.put"
       ],
@@ -353,15 +355,15 @@
       "name": "AssetService.updateRawAssetContent",
       "parent": "AssetService",
       "signature": "updateRawAssetContent(projectId: string, assetId: string, payload: UpdateAssetTextRequest): Observable<AssetResponse>",
-      "description": "Updates the text or code content of an asset by sending a PUT request to the asset's text endpoint, using the provided UpdateAssetTextRequest payload.",
+      "description": "Updates the text content of an asset by sending a PUT request to the text endpoint, using the provided payload.",
       "params": {
         "projectId": "The ID of the project.",
         "assetId": "The ID of the asset.",
-        "payload": "The data structure containing the new text content."
+        "payload": "The structure containing the new text content."
       },
-      "returns": "An Observable emitting the AssetResponse.",
+      "returns": "an Observable containing AssetResponse",
       "raises": [],
-      "side_effects": "Performs a PUT request to the backend API.",
+      "side_effects": "makes an HTTP PUT request to the API",
       "calls": [
         "HttpClient.put"
       ],
@@ -373,17 +375,17 @@
       "name": "AssetService.updateBinaryAssetContent",
       "parent": "AssetService",
       "signature": "updateBinaryAssetContent(projectId: string, assetId: string, file: File): Observable<AssetResponse>",
-      "description": "Replaces the binary content of an existing asset by constructing a FormData object containing the new file and sending a PUT request to the raw asset endpoint.",
+      "description": "Replaces the binary content of an existing asset by constructing a FormData object containing the new file and sending a PUT request to the raw content endpoint.",
       "params": {
         "projectId": "The ID of the project.",
         "assetId": "The ID of the asset.",
         "file": "The new file to upload."
       },
-      "returns": "An Observable emitting the AssetResponse.",
+      "returns": "an Observable containing AssetResponse",
       "raises": [],
-      "side_effects": "Performs a PUT request to the backend API.",
+      "side_effects": "makes an HTTP PUT request to the API",
       "calls": [
-        "AssetService.uploadForm"
+        "HttpClient.put"
       ],
       "docstring_drift": ""
     },
@@ -393,15 +395,15 @@
       "name": "AssetService.saveSceneAsset",
       "parent": "AssetService",
       "signature": "saveSceneAsset(projectId: string, assetId: string, sceneData: SceneData): Observable<AssetResponse>",
-      "description": "Updates the raw JSON content of a scene asset by serializing the provided SceneData object into a JSON string and sending it via a PUT request to the text endpoint.",
+      "description": "Updates the raw JSON content of a scene asset by serializing the provided SceneData object into a JSON string and sending it via a PUT request.",
       "params": {
         "projectId": "The ID of the project.",
         "assetId": "The ID of the asset.",
-        "sceneData": "The new scene data object."
+        "sceneData": "The new scene data as a JSON object."
       },
-      "returns": "An Observable emitting the AssetResponse.",
+      "returns": "an Observable containing AssetResponse",
       "raises": [],
-      "side_effects": "Performs a PUT request to the backend API.",
+      "side_effects": "makes an HTTP PUT request to the API",
       "calls": [
         "HttpClient.put"
       ],

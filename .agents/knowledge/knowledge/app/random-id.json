@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "random-id",
+    "source_path": "/app/random-id.ts",
+    "doc_path": "/app/random-id.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component provides a robust function, `randomId`, designed to generate a random RFC 4122 version 4 UUID. It intelligently checks for the availability of the native `crypto.randomUUID()` function, falling back to a manual implementation using `crypto.getRandomValues()` if the native method is absent. The fallback mechanism explicitly sets the version and variant bits to ensure strict RFC 4122 compliance before formatting the 16 bytes into the standard UUID string structure."
+  },
+  "graph_edges": [
+    {
+      "source": "/app/random-id.ts",
+      "target": "/app/random-id.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "crypto"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,33 +1,55 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| AssetCodeService | [src/code-editor/asset-code.service.ts](/src/code-editor/asset-code.service.ts) |
+# AssetCodeService (`src/code-editor/asset-code.service.ts`)
 
-This component is responsible for managing user-defined script assets within a project environment. Its primary responsibility is to load, save, delete, and publish code assets, treating them as text files stored under a specific directory structure (`Scripts/`). It abstracts the underlying asset management operations by interacting with the project's API services.
+This service manages user scripts and the compiled code bundle for a project by interacting with the project's asset API.
 
-It functions as a service layer component within the application architecture. It relies heavily on [AssetService](/app/api/services/asset.service.md) to perform CRUD operations on assets and uses `HttpClient` to fetch external resources like engine typings. It provides methods to manage the entire script workspace for a given project ID.
+## Look here to
+- How do I load all user scripts for a specific `projectId`?
+- Where is the logic to ensure `Scripts/main.ts` exists when loading the workspace?
+- How do I save or update the content of an existing user script?
+- What is the process for publishing the final compiled bundle as `Build/scripts.js`?
+- How can I retrieve the asset ID for the compiled bundle (`Build/scripts.js`)?
+- How do I fetch the engine's single-file typings (`omega-game-engine.d.ts`)?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `ScriptFile` | Interface | Defines the structure for a script asset, containing its path, asset ID, and content. |
-| `loadWorkspace(projectId: string): Promise<ScriptFile[]>` | Function | Retrieves all script assets for a given project ID, ensuring the entry script exists if missing. |
-| `createScript(projectId: string, path: string, content: string): Promise<ScriptFile>` | Function | Uploads a new script asset to the project's asset storage. |
-| `saveScript(projectId: string, file: ScriptFile, content: string): Promise<void>` | Function | Updates the content of an existing script asset. |
-| `deleteScript(projectId: string, file: ScriptFile): Promise<void>` | Function | Removes a script asset from the project. |
-| `engineTypings(): Promise<string>` | Function | Fetches the engine's single-file typings from a predefined API endpoint. |
-| `publishBundle(projectId: string, code: string): Promise<void>` | Function | Uploads the compiled code bundle to the designated bundle path. |
-| `findBundleAssetId(projectId: string): Promise<string | null>` | Function | Locates the asset ID corresponding to the compiled bundle file. |
+## Not here
+- The structure and definition of a script file: defined by the `ScriptFile` interface.
+- The implementation details of asset listing or content retrieval: handled by `AssetService` ([app/api/services/asset.service.md](/app/api/services/asset.service.md)).
+- The template used for creating new scripts: defined in `./script-templates`.
+- The URL construction for assets: handled by `appUrl` ([app/app-url.ts](/app/app-url.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The `loadWorkspace` method first lists all assets for a project, filters them to find script assets, and then concurrently fetches the content for each script. It checks if the mandatory entry script exists; if not, it calls `createScript` to generate a default template. Other methods handle atomic updates or deletions via the injected `AssetService`.
-- **Side Effects:** Interacts with the network via `HttpClient` (for `engineTypings`) and the injected `AssetService` (for all asset loading, saving, deleting, and uploading). It creates and uploads files to the backend asset system.
-- **Error Handling:** Relies on `firstValueFrom` to handle RxJS observables, implicitly propagating errors from the underlying API calls.
+## How it works
+### Loading the Workspace
+1. `loadWorkspace(projectId)` calls `this.assets.listAssets(projectId)` to get all assets.
+2. Assets are filtered using `isScriptAsset` to select only script assets.
+3. `Promise.all` concurrently maps script assets to fetch their content using `this.assets.getTextAssetContent(projectId, asset.id)`.
+4. After fetching, it checks if any returned file path matches `ENTRY_SCRIPT`.
+5. If `ENTRY_SCRIPT` is missing, `createScript` is called to generate and add the default script.
+6. The resulting array of `ScriptFile` objects is returned.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Publishing the Bundle
+1. `publishBundle(projectId, code)` calls the private `upload` method.
+2. `upload` constructs a `File` object from the provided `code` content.
+3. It then calls `this.assets.uploadAsset` targeting the `BUNDLE_PATH` (`Build/scripts.js`).
 
-**Module Dependencies:**
-- **Standard/External:** `rxjs`, `@angular/core`, `@angular/common/http`
-- **Internal:** [AssetService](/app/api/services/asset.service.md), [AssetResponse](/app/api/models/omega-api.models.md)
+### Finding the Bundle Asset ID
+1. `findBundleAssetId(projectId)` calls `this.assets.listAssets(projectId)` to get all assets.
+2. It searches the returned assets for one whose `virtualPath` matches `BUNDLE_PATH`.
+3. The asset ID is returned, or `null` if no matching asset is found.
+
+## Changing it
+### Modifying Script Loading Logic
+1. Adjust the filtering logic within `loadWorkspace` if script identification needs to change (e.g., changing reliance on `isScriptAsset`).
+2. If the default entry script name changes, update the `ENTRY_SCRIPT` constant in `./script-workspace`.
+3. Ensure `scriptTemplate` in `./script-templates` provides the correct default content structure.
+
+### Changing Bundle Publication Target
+1. Update the `BUNDLE_PATH` constant in `./script-workspace` to point to a new target location.
+2. If the content type changes, update the MIME type passed to `upload` within `publishBundle` or the `upload` helper.
+
+## Contracts & pitfalls
+- `loadWorkspace` assumes `this.assets.listAssets` returns an object containing an `assets` array.
+- `saveScript` requires the input `ScriptFile` object to have a valid `assetId` corresponding to an existing asset.
+- `publishBundle` overwrites any existing asset at `BUNDLE_PATH` if it exists, as `upload` replaces content for existing paths.
+- The `upload` helper relies on `virtualPath` structure to correctly derive the folder and file name for the underlying asset service call.
+
+## Configuration
+No configuration.

@@ -1,30 +1,38 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| MenuItemComponent | /editor/components/menu-item/menu-item.ts |
+# MenuItemComponent (`editor/components/menu-item/menu-item.ts`)
 
-This component is responsible for rendering a single, interactive item within a navigation or context menu structure. It manages the visibility state of sub-menus based on user hover events, providing a controlled interface for displaying hierarchical menu data.
+This component renders a single menu item, managing its open/close state via mouse events and emitting an event upon selection.
 
-It functions as a presentation component within the application's UI layer, specifically handling the display and interaction logic for individual menu entries. It consumes the structure defined by the `MenuItem` interface and emits events upon selection, which can then be handled by parent components like [MenuItemComponent](/editor/components/menu-item/menu-item.md).
+## Look here to
+- How to configure the `MenuItem` structure passed into the component.
+- How to trigger the `onItemClick` event when a user selects an item.
+- Where to adjust the hover delay for menu visibility using `_debounceTime`.
+- How to differentiate between root and non-root menu items using the `isRoot` input.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `MenuItem` | Interface | Defines the structure for a menu item, including its unique ID, display label, and optional array of child items. |
-| `MenuItemComponent` | Class | The main component responsible for rendering and managing the state of a single menu item. |
-| `item` | Input | Required input providing the `MenuItem` data structure for this instance. |
-| `isRoot` | Input | Optional boolean input indicating if the menu item is a top-level root element. |
-| `onItemClick` | Output | Emitted when the user clicks on a menu item, passing the selected `MenuItem`. |
+## Not here
+- The definition of the `MenuItem` interface itself (it is defined in this file).
+- The implementation details of the HTML template or SCSS styling.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component uses Angular Signals (`isOpen`) to manage the hover state. `onMouseEnter` sets `isOpen` to true immediately. `onMouseLeave` initiates a debounced timeout (`_debounceTime` of 250ms) to set `isOpen` to false, preventing flickering on rapid mouse movement. `onItemClickHandler` emits the click event unless the clicked item is the parent item itself and has children, preventing self-selection loops.
-- **Side Effects:** None. The component manages internal state via signals and emits events, but does not interact with the network, filesystem, or global external state.
-- **Error Handling:** No explicit exception handling is implemented; logic relies on input validation and conditional checks within `onItemClickHandler`.
+## How it works
+### Hovering to open menu
+1. `onMouseEnter()` is called, which clears any pending `leaveTimeout` and sets `isOpen` signal to `true`.
+2. `onMouseLeave()` is called, which sets a `leaveTimeout` using `_debounceTime` (250ms) to eventually set `isOpen` to `false`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Handling item click
+1. `onItemClickHandler(clickedItem: MenuItem)` receives the clicked item.
+2. It checks if the clicked item is a parent item (`currentItem.items` exists and has items) AND if the clicked item's ID matches the parent's ID. If both are true, the click is ignored (preventing navigation when clicking the parent itself).
+3. Otherwise, `onItemClick.emit(clickedItem)` is called, which signals the selection to the parent component.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`, `@angular/common`
-- **Internal:** [MenuItemComponent](/editor/components/menu-item/menu-item.md)
+## Changing it
+### Adjusting hover timing
+1. Modify the private field `_debounceTime` within `MenuItemComponent` to change the delay before the menu closes on mouse leave.
+
+### Modifying click behavior
+1. Change the logic inside `onItemClickHandler` to alter when `onItemClick.emit(clickedItem)` is called, potentially adding or removing the check for parent item self-selection.
+
+## Contracts & pitfalls
+- The `item` input must always be provided (`input.required<MenuItem>()`).
+- If `currentItem.items` exists and is non-empty, clicking the parent item itself (`clickedItem.id === currentItem.id`) will result in no action.
+- The component relies on the external caller to handle the menu tree closing logic after `onItemClick` is emitted, as the component itself emits the event upon final selection.
+
+## Configuration
+No configuration.

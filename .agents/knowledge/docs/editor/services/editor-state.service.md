@@ -1,41 +1,40 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| EditorStateService | /editor/services/editor-state.service.ts |
+# EditorStateService (`src/editor/services/editor-state.service.ts`)
 
-This component serves as the centralized state management service for the editor application. Its primary responsibility is to hold and manage the current state of the editor environment, including the active project, selected assets, list of opened files, and the current view mode. It provides reactive signals to allow various parts of the application to observe and react to changes in the editor's status.
+This service manages the global state of the editor application, including the active project, selected assets, and current view modes.
 
-This service acts as a core state container within the application architecture. It decouples the UI components from direct state manipulation by providing controlled methods to update the state, such as [EditorStateService.setActiveProject](/editor/services/editor-state.service.md) or [EditorStateService.setCentralView](/editor/services/editor-state.service.md). It is crucial for maintaining a consistent view across disparate parts of the editor interface.
+## Look here to
+- How do I programmatically open a specific script file in the code editor?
+- Where is the current state of the active project stored?
+- How can I update the list of files currently open in the editor?
+- What controls the main view displayed in the editor (canvas, assets, or code)?
+- How is the 'isDirty' status of the editor tracked?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `activeProject` | Signal<IProject \| null> | Holds the currently active project object. |
-| `selectedAsset` | Signal<IAsset \| null> | Holds the currently selected asset within the editor. |
-| `openedFiles` | Signal<IAsset[]> | An array holding all assets currently open in the editor. |
-| `isDirty` | Signal<boolean> | Indicates whether the current state has unsaved changes. |
-| `centralView` | Signal<'canvas' \| 'assets' \| 'code'> | Determines which primary view is currently displayed in the central panel. |
-| `footerTab` | Signal<'console' \| 'assets' \| null> | Represents the selected tab in the bottom panel. |
-| `requestedScript` | Signal<string \| null> | Stores the path of a script requested to be opened in the code editor. |
-| `openScript(scriptPath: string): void` | Function | Sets the `requestedScript` and changes the `centralView` to 'code' to display the specified script path. |
-| `setCentralView(view: 'canvas' \| 'assets' \| 'code'): void` | Function | Updates the `centralView` signal to the specified view type. |
-| `setActiveProject(project: IProject \| null): void` | Function | Sets or clears the currently active project. |
-| `setSelectedAsset(asset: IAsset \| null): void` | Function | Sets or clears the currently selected asset. |
-| `setOpenedFiles(files: IAsset[]): void` | Function | Replaces the entire list of opened files with the provided array. |
-| `addOpenedFile(file: IAsset): void` | Function | Adds a new asset to the list of opened files, ignoring folder types. |
-| `removeOpenedFile(file: IAsset): void` | Function | Removes a file by ID from the opened files list and updates the selected asset if the removed file was selected. |
-| `setDirty(isDirty: boolean): void` | Function | Updates the dirty state flag of the editor. |
+## Not here
+- Project definition structure: defined in `../interfaces/project.interface`.
+- Asset definition structure: defined in `../interfaces/asset.interface`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The service manages state transitions using Angular Signals. Methods like `addOpenedFile` use `update` to ensure atomic array modifications, while `removeOpenedFile` includes logic to automatically select the next available file upon removal.
-- **Side Effects:** None. The service manages internal application state via signals and does not interact with external systems like the network or filesystem.
-- **Error Handling:** No explicit exception handling is present; state updates rely on the integrity of the passed `IProject` and `IAsset` objects.
+## How it works
+### Setting the Code Editor View
+1. Call `openScript(scriptPath: string)` to set the `requestedScript` signal to the provided path.
+2. Simultaneously, set the `centralView` signal to `'code'`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Updating Opened Files
+1. To add a file, call `addOpenedFile(file: IAsset)`. This skips the addition if the file type is `'folder'`.
+2. To remove a file, call `removeOpenedFile(file: IAsset)`. This updates the `openedFiles` list and, if the removed file was the selected asset, it sets the `selectedAsset` to the first file remaining in `openedFiles` or `null`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [../interfaces/project.interface](/editor/services/editor-state.service.md) (Note: This link points to the service itself as per manifest constraints, but conceptually refers to the interface definition).
-- **Internal:** [../interfaces/asset.interface](/editor/services/editor-state.service.md) (Note: This link points to the service itself as per manifest constraints, but conceptually refers to the interface definition).
+## Changing it
+### Changing the default view mode
+1. Modify the initial value of the `centralView` signal in `EditorStateService`.
+2. If the change requires a different initial state, update the logic within `openScript` or `setCentralView` if they are called during initialization.
+
+### Implementing file selection logic
+1. Modify `removeOpenedFile(file: IAsset)` to change how the fallback asset is selected when a file is removed.
+2. Ensure that any component relying on `selectedAsset` is aware of the potential null state after removal.
+
+## Contracts & pitfalls
+- The `requestedScript` signal is cleared implicitly by the system when the script is opened, as per its description.
+- `addOpenedFile` explicitly ignores assets where `file.type === 'folder'`.
+- `removeOpenedFile` relies on `this.openedFiles()[0]` being a valid `IAsset` if the selected asset is removed.
+
+## Configuration
+No configuration.

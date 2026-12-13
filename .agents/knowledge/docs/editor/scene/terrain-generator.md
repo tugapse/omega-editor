@@ -1,51 +1,54 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TerrainGenerator | /editor/scene/terrain-generator.ts |
+# Terrain Generator (`src/editor/scene/terrain-generator.ts`)
 
-This component is responsible for defining the parameters and logic required to procedurally generate terrain relief. It encapsulates all the numerical controls—such as scale, amplitude, octaves, and sharpness—that define the shape, height, and features of a landscape. It also provides structures for defining presets and mapping these settings to user-facing controls.
+This file defines the data structures, presets, and core functions for generating and visualizing terrain relief based on noise settings and biome distribution.
 
-Architecturally, this file serves as a configuration and utility layer for terrain generation. It provides the core data structures (`ReliefSettings`, `ReliefPreset`, `ReliefGroup`) that feed into the engine's height calculation functions, such as those found in `omega-game-engine`. It acts as the interface between the editor's UI controls and the underlying mathematical terrain generation processes.
+## Look here to
+- Define or modify the default parameters for terrain generation (`RELIEF_DEFAULT`).
+- Implement a new preset for terrain generation by extending `RELIEF_PRESETS`.
+- Understand how to convert saved terrain data into active `ReliefSettings` using `reliefFrom`.
+- Change the visual output of the terrain preview by modifying `reliefPreview`.
+- Adjust the available sliders and their ranges for the terrain inspector by editing `RELIEF_GROUPS`.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `ReliefSettings` | Interface | Defines all numerical parameters used by the terrain generator (seed, scale, amplitude, etc.). |
-| `ReliefKey` | Type | A union of keys available in `ReliefSettings`. |
-| `RELIEF_DEFAULT` | Constant | The default set of `ReliefSettings` used when no specific values are provided. |
-| `ReliefPreset` | Interface | Defines a named preset for terrain settings, containing an ID, label, and settings (excluding seed). |
-| `RELIEF_PRESETS` | Constant | An array containing predefined, named configurations for terrain generation. |
-| `ReliefShapeKey` | Type | A union of keys from `ReliefSettings` excluding 'seed'. |
-| `ReliefField` | Interface | Defines a single adjustable field for the terrain inspector, including min/max/step values. |
-| `ReliefGroup` | Interface | Groups related `ReliefField`s together for organizational purposes in the UI. |
-| `RELIEF_GROUPS` | Constant | An array defining the structure and content of the terrain generator's control groups. |
-| `reliefFrom` | Function | Converts optional saved field options into a complete `ReliefSettings` object, applying defaults for missing values. |
-| `withPreset` | Function | Creates a new `ReliefSettings` object by merging a base setting with the values from a specified preset ID, preserving the original seed. |
-| `matchingReliefPreset` | Function | Determines which preset, if any, closely matches a given set of `ReliefSettings` (ignoring the seed). |
-| `formatReliefValue` | Function | Formats a raw numerical value according to the display requirements of a specific `ReliefField` (e.g., percentage or unit suffix). |
-| `ReliefPreview` | Interface | Structure holding the resulting texture data (RGBA array, size, min/max height) from a terrain preview calculation. |
-| `reliefPreview` | Function | Generates a visual preview of the terrain relief, either tinted by height or by associated biomes, based on provided settings and area. |
-| `biomeBar` | Function | Generates a 1D color bar representing the distribution of biomes across a normalized range. |
-| `BIOME_COLORS` | Constant | A predefined array of default RGB color values (0 to 1) used for biomes lacking specific color definitions. |
-| `BiomeField` | Interface | Defines a single adjustable field specifically for biome parameters. |
-| `BIOME_FIELDS` | Constant | An array defining the structure and content of the biome generator's control fields. |
-| `startingBiomes` | Function | Returns the default configuration for biome options. |
-| `addBiome` | Function | Adds a new biome to an existing `BiomeOptions` structure, adjusting boundaries as necessary. |
-| `removeBiome` | Function | Removes a biome at a specified index from `BiomeOptions`, adjusting boundaries. |
-| `setBiome` | Function | Modifies the properties of a specific biome within `BiomeOptions`, recalculating boundary constraints. |
-| `biomeHasLayer` | Function | Checks if a specific biome is configured to generate a layer at a given layer index. |
-| `toggleBiomeLayer` | Function | Adds or removes a specified layer index from a biome's layer list within `BiomeOptions`. |
-| `sameBiomes` | Function | Compares two `BiomeOptions` structures to determine if they are identical. |
+## Not here
+- The definition of the underlying terrain engine's height field: this is handled by `omega-game-engine`.
+- The internationalization strings used for labels and hints: these are sourced from `i18n/i18n.md`.
+- The specific implementation of biome color mapping: this relies on the constant `BIOME_COLORS`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component primarily defines data structures and utility functions for configuration management. The `reliefPreview` function implements the core height sampling and shading logic, calculating height differences (`dx`, `dz`) to determine shading intensity. Biome functions (`addBiome`, `setBiome`, etc.) manage the sequential boundary conditions of biome layers.
-- **Side Effects:** None. The functions operate purely on input data structures (`ReliefSettings`, `BiomeOptions`) and return new, modified structures or calculated arrays (`Uint8ClampedArray`, `ReliefPreview`).
-- **Error Handling:** `reliefFrom` handles missing or non-finite input values by falling back to `RELIEF_DEFAULT`. `withPreset` gracefully returns the original settings if the requested preset ID is not found.
+## How it works
+### Generating Relief Preview
+1. Call `reliefField` using the provided `settings` (which may include `biomes`) and the `area` to generate the raw relief field data (`f`).
+2. Sample the height from the field using `sampleField` to get `heights`, `min`, and `max`.
+3. Determine if biomes are present and if `flat` rendering is requested.
+4. If biomes are present, a tint function is created to color points based on biome weights (`w`) derived from `f.biomes`.
+5. Iterate over every cell (`i`, `j`) in the target `size x size` grid.
+6. Calculate the height `h` and normalized height `t`.
+7. Calculate shading based on height differences (`dx`, `dz`) and the `flat` flag.
+8. Determine the color: either using the biome tint function or interpolating between predefined color ramps based on `t`.
+9. Store the final RGBA values in the output `rgba` buffer.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Generating Biome Bar
+1. Iterate from `i = 0` to `width - 1`.
+2. For each index, calculate the biome weights (`w`) across the width using `biomeWeightsFromBase`.
+3. Calculate the weighted average color (`c`) across all biomes using the provided `biomes` options.
+4. Set the RGBA value in the output buffer for that index.
 
-**Module Dependencies:**
-- **Standard/External:** `omega-game-engine` (Used for `BiomeOptions`, `ReliefArea`, `reliefField`, `sampleField`, etc.)
-- **Internal:** None explicitly imported from other documented internal modules.
+## Changing it
+### Adjusting Terrain Slider Ranges
+1. Modify the `min`, `max`, or `step` values within the `fields` arrays inside `RELIEF_GROUPS`.
+2. If a new setting is needed, add a new entry to `ReliefSettings` and update `RELIEF_GROUPS` accordingly, ensuring the `key` matches.
+3. Update the corresponding translation keys in `i18n/i18n.ts` if new labels/hints are required.
+
+### Adding a New Terrain Preset
+1. Define a new object conforming to `ReliefPreset` structure.
+2. Populate its `settings` object with desired values, ensuring `seed` is omitted.
+3. Append this new preset to the `RELIEF_PRESETS` array.
+4. If the preset relies on new feature controls, update `RELIEF_GROUPS` to expose those settings.
+
+## Contracts & pitfalls
+- The `reliefPreview` function assumes that if `biomes` are provided, the `f.biomes` function will correctly populate the weight array `w` for the given coordinates.
+- The `matchingReliefPreset` relies on floating-point comparison (`Math.abs(p.settings[k] - settings[k]) < 1e-6`) to match presets; slight calculation differences may prevent a match.
+- `reliefFrom` assumes that any value present in `saved` that is a finite number should overwrite the default, otherwise the default is used.
+- The biome color interpolation in `reliefPreview` uses fixed color ramps; changing these requires modifying the hardcoded `mix` calls.
+
+## Configuration
+No configuration.

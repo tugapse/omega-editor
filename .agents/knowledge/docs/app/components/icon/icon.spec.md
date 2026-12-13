@@ -1,24 +1,30 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| Icon Test Suite | /app/components/icon/icon.spec.ts |
+# Icon (`app/components/icon/icon.spec.ts`)
 
-This component test suite is designed to verify the basic instantiation and functionality of the `Icon` component. Its primary responsibility is to ensure that the `Icon` component initializes correctly within an Angular testing environment.
+This file contains unit tests for the `Icon` component to verify its basic instantiation.
 
-This file serves as a unit test harness for the `Icon` component. It utilizes the Angular testing utilities to set up a minimal testing module, allowing assertions to be run against the component instance to confirm its structural integrity.
+## Look here to
+- verify the basic functionality of the `Icon` component
+- ensure the `Icon` component initializes correctly during testing
+- check if the `Icon` component is successfully created in the testing environment
 
-## 2. Public API & Interfaces
-This file contains no public exports.
+## Not here
+- component rendering logic: this is a test file, not the component itself.
+- application routing or state management: this test focuses only on component instantiation.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The test suite uses `TestBed.configureTestingModule` to set up the testing environment, creates an instance of the `Icon` component, and then runs a single test case (`it('should create')`) to assert that the component instance is truthy.
-- **Side Effects:** None. The execution is confined to the isolated testing framework environment.
-- **Error Handling:** No specific error handling is implemented within the test setup itself; standard testing framework assertions handle failures.
+## How it works
+### Testing Icon Component Creation
+1. `TestBed.configureTestingModule` is called, importing the `Icon` component.
+2. `TestBed.compileComponents` compiles the testing module.
+3. `TestBed.createComponent(Icon)` creates an instance of the component fixture.
+4. `fixture.detectChanges()` triggers change detection.
+5. The `it('should create', ...)` block asserts that the `component` instance is truthy.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core/testing`
-- **Internal:** [./icon](/app/components/icon/icon.md)
+## Contracts & pitfalls
+- The test relies on Angular's `TestBed` setup being correctly configured to import `Icon`.
+- The test only verifies existence (`toBeTruthy()`) and does not test component inputs, outputs, or lifecycle hooks beyond basic creation.
+
+## Configuration
+No configuration.

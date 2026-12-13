@@ -1,23 +1,25 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| IProject | [editor/interfaces/project.interface.ts](/editor/interfaces/project.interface.ts) |
+# IProject (`editor/interfaces/project.interface.ts`)
 
-This interface defines the structural contract for a project object within the application. It specifies the essential properties that any object representing a project must possess, such as a unique identifier, the name of its associated scene, and a configuration object.
+This interface defines the structure for a project object used within the editor system.
 
-This component serves as a foundational data contract, ensuring type safety across different parts of the system that interact with project data. It is used by services and controllers, such as those found in [editor/services/project_manager.ts](/editor/services/project_manager.ts), to maintain consistent data expectations.
+## Look here to
+- What properties must a project object have when passed around?
+- How is the project's configuration data structured?
+- Do I need to provide a name for a project?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `IProject` | Interface | Defines the structure for a project object, requiring `id` (string) and `scene` (string), and optionally allowing `name` (string) and `config` (any). |
+## Not here
+No relevant external dependencies are referenced in this file.
 
-## 3. Implementation Details & Side Effects
-Structural definitions only; no complex logic or side effects.
+## How it works
+Definitions only: no runtime flow. This file defines the contract for the `IProject` object structure.
 
-## 4. Dependencies & Configuration
-No environment variables or external configurations required.
+## Changing it
+No extension points: change the code directly.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** None
+## Contracts & pitfalls
+- The `id` and `scene` properties must always be present on any object conforming to `IProject`.
+- The `name` property is optional (`?`).
+- The `config` property is typed as `any`, meaning external validation or structure enforcement is not provided here.
+
+## Configuration
+No configuration.

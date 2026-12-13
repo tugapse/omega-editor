@@ -1,29 +1,38 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| ContextMenuComponent | [editor/components/context-menu/context-menu.component.ts](/editor/components/context-menu/context-menu.component.ts) |
+# ContextMenuComponent (`editor/components/context-menu/context-menu.component.ts`)
 
-This component is responsible for rendering and managing the visibility and interaction of a context menu within the application interface. It encapsulates the state required for the menu, including its position, visibility status, and the specific file node it pertains to. Its primary function is to listen for user interactions, such as clicks on the document body, to correctly dismiss itself or to relay user selections to the parent component.
+This component manages the visibility, position, and interaction lifecycle of the context menu displayed over a file node in the editor.
 
-It functions as a presentation and interaction layer within the application's UI structure. It receives its configuration via a required `model` state, which dictates its behavior, and emits events when a user selects an action, allowing higher-level components, such as those managing the file explorer, to execute the corresponding logic defined in [editor/components/file-explorer/file-explorer.model.md](/editor/components/file-explorer/file-explorer.model.md).
+## Look here to
+- How to programmatically show the context menu at a specific location for a given file node.
+- Where to handle the execution of a selected context menu action.
+- How to ensure the context menu closes when the user clicks outside of it.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `ContextMenuState` | Interface | Defines the structure for the context menu's state, including visibility, coordinates, associated node, and available actions. |
-| `ContextMenuComponent` | Class | The main component managing the menu's lifecycle and rendering. |
-| `actionExecuted` | Output | Emits an event containing the selected `ContextMenuAction` and the associated `FileNode` when an action is clicked. |
-| `onActionClick` | Method | Handles the click event on a menu item, emits the action, and closes the menu. |
+## Not here
+- The definition of a file node: see `FileNode` in `../file-explorer/file-explorer.model`.
+- The structure of available actions: see `ContextMenuAction` in `../file-explorer/file-explorer.model`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component uses a required `model` state to manage its internal state. It implements a global document click listener (`onDocumentClick`) to check if the click occurred outside the component's bounds, triggering a close action if necessary. When an action is clicked, it emits the selection and then closes the menu.
-- **Side Effects:** Interacts with the DOM via `ElementRef` to determine if a click occurred inside or outside the component boundary. It emits events to notify parent components of user interaction.
-- **Error Handling:** No explicit exception handling is shown; dismissal relies on checking the `isVisible` state and the target element containment.
+## How it works
+### Closing the menu on outside click
+1. The component listens for a `document:click` event via `@HostListener`.
+2. If `this.state().isVisible` is true, it checks if the click target is contained within the component's element (`this.elementRef.nativeElement.contains(event.target)`).
+3. If the click is outside, `this.close()` is called, which updates the state to set `isVisible` to false.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Executing a context menu action
+1. The `onActionClick` method is triggered when a menu item is clicked.
+2. It stops event propagation (`event.stopPropagation()`).
+3. It checks if `currentState.node` exists.
+4. If a node exists, it emits the action and node via the `actionExecuted` output event.
+5. Finally, it calls `this.close()`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** [editor/components/file-explorer/file-explorer.model.md](/editor/components/file-explorer/file-explorer.model.md)
+## Changing it
+### Modifying the menu visibility logic
+1. Update the logic within `onDocumentClick` if the condition for closing the menu needs refinement (e.g., adding checks for specific key presses).
+2. Ensure the component's state is correctly updated via `this.state.update` to reflect the new visibility status.
+
+## Contracts & pitfalls
+- The component relies on the `state` model being provided with a valid `ContextMenuState` object upon initialization.
+- The `actionExecuted` output relies on `currentState.node` being non-null when an action is clicked; failure to provide a node will result in no emission.
+- The component uses `ChangeDetectionStrategy.OnPush`, meaning state changes must be explicitly triggered via `this.state.update` or by providing a new state object.
+
+## Configuration
+No configuration.

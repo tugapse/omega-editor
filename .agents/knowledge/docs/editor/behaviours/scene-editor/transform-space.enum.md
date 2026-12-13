@@ -1,24 +1,27 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TransformSpace | [editor/behaviours/scene-editor/transform-space.enum.ts](/editor/behaviours/scene-editor/transform-space.enum.ts) |
+# TransformSpace (`editor/behaviours/scene-editor/transform-space.enum.ts`)
 
-This component defines a set of enumerated constants to specify the coordinate system context for transformations. It provides a clear, type-safe way to distinguish between local and world-space operations within the editor environment.
+This file defines the enumeration constants used to specify coordinate spaces for transformations within the scene editor.
 
-This enum serves as a fundamental data type used throughout the scene editing logic. It dictates how spatial data (like position or rotation) should be interpreted relative to the object itself versus the global scene coordinates, interfacing with components like those found in [editor/behaviours/scene-editor/transform-space.enum.md](/editor/behaviours/scene-editor/transform-space.enum.md) for consistent state management.
+## Look here to
+- What are the valid coordinate spaces for transformations in the scene editor?
+- Where can I find the definition for 'Local' or 'World' space?
+- How should I reference coordinate space types in other editor components?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| TransformSpace | Enum | Defines available coordinate spaces: Local and World. |
+## Not here
+(Fallback: omit the section when nothing relevant.)
 
-## 3. Implementation Details & Side Effects
-Structural definitions only; no complex logic or side effects.
+## How it works
+Definitions only: no runtime flow. This file defines the `TransformSpace` enum containing two string members: `Local` and `World`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Defining Coordinate Spaces
+The enum defines the two possible coordinate systems: `Local` and `World`.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** None
+## Changing it
+No extension points: change the code directly.
+
+## Contracts & pitfalls
+- The enum values must strictly be 'Local' or 'World' strings.
+- Any code consuming this enum must handle both defined members correctly.
+
+## Configuration
+No configuration.

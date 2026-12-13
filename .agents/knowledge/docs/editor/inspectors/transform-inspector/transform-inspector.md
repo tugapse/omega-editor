@@ -1,34 +1,58 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TransformInspector | [editor/inspectors/transform-inspector/transform-inspector.ts](/editor/inspectors/transform-inspector/transform-inspector.ts) |
+# TransformInspector (`src/editor/inspectors/transform-inspector/transform-inspector.ts`)
 
-This component is responsible for providing a user interface layer to manipulate the spatial properties (position, rotation, and scale) of a `SceneEntity` within the application's editor environment. It translates user interactions, such as dragging or input changes, into direct modifications of the entity's underlying `Transform` component.
+This component is responsible for providing a UI inspector panel that allows users to view and manipulate the position, rotation, and scale of a `SceneEntity`'s transform component via drag interactions and direct input fields.
 
-It functions as a specialized inspector panel, integrating with core engine concepts like `SceneEntity` and `Transform`. It relies on services like [ConfirmationService](/app/services/confirmation.service.md) for user confirmations and utilizes directives like [DragHandleDirective](/editor/directives/mouse-drag.directive.md) to capture interactive drag events.
+## Look here to
+- How to bind this inspector to a specific `SceneEntity` to modify its transform.
+- Where to implement logic for dragging transform values (Position, Rotation, Scale).
+- How to trigger the reset of an entity's transform to default values.
+- Where the display values for transform axes are formatted.
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `TransformInspector` | Class | Manages the display and modification of an entity's transform properties. |
-| `entity` | Input | Binds the component to a `SceneEntity` object, initializing the internal `transform` reference. |
-| `collapsed` | Input | A boolean flag controlling the visibility state of the inspector panel. |
+## Not here
+- The definition of `SceneEntity` or `Transform`: these are imported from `omega-game-engine`.
+- The implementation details of the drag handling: managed by `DragHandleDirective` ([editor/directives/mouse-drag.directive.md]).
+- The translation keys used for UI elements: managed by `scoped` from `i18n/i18n.ts`.
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component manages three primary interaction modes: direct input binding for position, rotation, and scale changes; drag-based manipulation via `onSpanDrag`, which calculates deltas and calls `performAction`; and a reset function that reverts transform values to identity (0, 0, 0 or 1, 1, 1). The `performAction` method routes the input delta to the appropriate transform method (`translate`, `rotate`, or `setLocalScale`).
-- **Side Effects:** The code mutates the state of the bound `Transform` object, which in turn updates the entity's world matrices via `transform.updateMatrices()`. It also interacts with the external state management via `ConfirmationService` for the reset operation.
-- **Error Handling:** The `onReset` method uses `ConfirmationService` to guard the state mutation, ensuring that transform reset only occurs if the user explicitly confirms the action.
+## How it works
+### Initializing Transform State
+1. The component receives a `SceneEntity` via the `entity` `@Input()`.
+2. The setter for `entity` extracts the `value.transform` and assigns it to `this.transform`.
+3. `this.transform.setDirty(true)` and `this.transform.updateMatrices()` are called immediately to reflect the entity's current state in the inspector.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+### Handling Drag Input
+1. When a drag event occurs, `onSpanDrag` is called with the side (0=X, 1=Y, 2=Z) and index.
+2. `onSpanDrag` calculates the change amount using `this.valueScale` and calls `performAction`.
+3. `performAction` uses the `index` to determine if the change affects translation (case 0), rotation (case 1), or scale (case 2) on `this.transform`.
+4. After modification, `this.transform.updateMatrices()` is called to apply the changes to the engine state.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:**
-    - [InpectorTogglePanel](/editor/inspectors/transform-inspector/inpector-toggle-panel.md)
-    - [DragHandleDirective](/editor/directives/mouse-drag.directive.md)
-    - [Icon](/app/components/icon/icon.md)
-    - [ConfirmationService](/app/services/confirmation.service.md)
-    - `omega-game-engine` (Used for `SceneEntity` and `Transform`)
-    - [EngineLogger](/engine/logger.md)
+### Handling Manual Value Input
+1. When a user changes an input field, `onValueChanged` is triggered.
+2. The input value is parsed to a finite number; if not, the display value is restored.
+3. Based on the `TransformRow` (Position, Rotation, or Scale), the corresponding setter (`setLocalPosition`, `setLocalRotation`, or `setLocalScale`) on `this.transform` is called.
+4. `this.transform.updateMatrices()` is called to commit the change.
+
+### Resetting Transform
+1. `onReset` calls `this.confirmService.confirm` ([app/services/confirmation.service.md]) to prompt the user.
+2. If confirmed, `this.transform` is explicitly set to local position (0,0,0), local rotation (0,0,0), and local scale (1,1,1).
+
+## Changing it
+### Modifying Drag Sensitivity
+1. Change the `this.valueScale` private property in `TransformInspector`.
+2. If the scale needs to be dynamic, consider moving it to an `@Input()` property.
+
+### Changing Transform Update Logic
+1. Modify the `performAction` method to call different setters on `this.transform` based on the `index` (0, 1, or 2).
+2. Ensure `this.transform.updateMatrices()` is called after any modification in `performAction`.
+
+### Changing Default Reset Values
+1. Modify the hardcoded values in `onReset` (e.g., changing `(0, 0, 0)` to something else).
+2. If the reset values should be configurable per entity, this component must be updated to accept a configuration object via an `@Input()`.
+
+## Contracts & pitfalls
+- The `entity` input must provide an object with a valid `transform` property of type `Transform`.
+- Changes made via `onSpanDrag` or `onValueChanged` must result in `this.transform.updateMatrices()` being called to persist the state.
+- The `transform` object relies on `omega-game-engine` methods (`setLocalPosition`, `updateMatrices`, etc.) behaving as expected.
+- Input values in `onValueChanged` must be finite numbers; non-finite inputs are rejected and reverted to the displayed string value.
+
+## Configuration
+No configuration.

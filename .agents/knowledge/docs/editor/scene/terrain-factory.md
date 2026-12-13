@@ -1,41 +1,66 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| TerrainFactory | /editor/scene/terrain-factory.ts |
+# Terrain Factory (`src/editor/scene/terrain-factory.ts`)
 
-This component provides a comprehensive set of utilities for generating terrain geometry, supporting both procedural (flat) and heightmap-derived terrains. Its primary responsibility is to translate raw height data—whether from a loaded file or defined parameters—into structured `TerrainGrid` objects and subsequently into usable `SceneEntity` components within the game engine.
+This file manages the creation and manipulation of terrain geometry, supporting both heightmap-derived terrain and procedurally generated flat terrain within the editor scene.
 
-This factory acts as a specialized construction service within the application's scene management layer. It interfaces with engine primitives like `TerrainGrid` and `SceneEntity` to build terrain assets. It relies on configuration data from `omega-game-engine` modules, such as `TerrainSettings`, to define the physical properties of the resulting terrain, ensuring consistency across different terrain generation methods.
+## Look here to
+- how to convert a loaded file (PNG/JPG/R16/RAW) into a usable `Heightmap` object
+- what parameters control the chunking and resolution when generating terrain from a heightmap
+- how to create a new, flat terrain grid with specific chunk sizes and resolutions
+- how to replace the existing blocks of a `TerrainBehaviour` with a new heightmap grid
+- what the `MAX_HEIGHTMAP_CHUNKS` limit imposes on heightmap terrain generation
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `LoadedHeightmap` | Interface | Defines the structure for a heightmap loaded from a file, including the map data, bit depth, and original file name. |
-| `HeightmapTerrainOptions` | Interface | Specifies parameters required to convert a heightmap into a terrain, including dimensions and height scaling. |
-| `HeightmapTerrainPlan` | Interface | Contains the resulting configuration plan for a heightmap terrain, detailing settings and chunk counts. |
-| `defaultHeightmapOptions` | Function | Calculates default terrain options based on a loaded heightmap, adjusting for bit depth. |
-| `planHeightmapTerrain` | Function | Determines the optimal chunk resolution (`chunksX`, `chunksZ`) for a heightmap based on a maximum chunk limit. |
-| `heightmapGrid` | Function | Creates a `TerrainGrid` instance by applying a heightmap to a grid structure and adjusting the height range for editing. |
-| `NewTerrainOptions` | Interface | Defines parameters for creating a procedurally flat terrain, including chunk size, resolution, and chunk counts. |
-| `NEW_TERRAIN_DEFAULT` | Constant | Default configuration object for creating a new, flat terrain. |
-| `NEW_TERRAIN_CHUNK_SIZES` | Constant | Array of supported chunk sizes for new terrain generation. |
-| `NEW_TERRAIN_RESOLUTIONS` | Constant | Array of supported resolutions for new terrain generation. |
-| `clampNewTerrain` | Function | Validates and clamps input `NewTerrainOptions` against predefined maximum limits and allowed discrete values. |
-| `newTerrainGrid` | Function | Constructs a `TerrainGrid` from a set of clamped procedural terrain options. |
-| `createTerrainEntity` | Function | Instantiates a `SceneEntity` and attaches a `TerrainBehaviour` to it, using either a provided `TerrainGrid` or derived settings. |
-| `rebuildTerrain` | Function | Replaces the existing block structure of a `TerrainBehaviour` with a new `TerrainGrid`, preserving higher-level terrain properties. |
-| `loadHeightmapFile` | Function | Asynchronously reads a local file (supporting `.r16`, `.raw`, or image formats) and converts it into a `LoadedHeightmap`. |
-| `pickHeightmapFile` | Function | Prompts the user via a file input dialog to select a heightmap file. |
+## Not here
+- the definition of `TerrainGrid` or `TerrainBehaviour` itself ([omega-game-engine]).
+- the specific implementation of heightmap smoothing or raw data conversion ([omega-game-engine]).
+- the global state management for terrain sources, which is tracked via `heightmapSources` (internal to this module).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component features two primary construction paths: heightmap-based generation (`planHeightmapTerrain`, `heightmapGrid`) which calculates optimal chunking based on aspect ratio and a maximum chunk count, and procedural generation (`newTerrainGrid`) which clamps user inputs to predefined discrete values. The `loadHeightmapFile` function handles file type detection and delegates parsing to specialized internal functions (`rawToHeightmap`, `rgbaToHeightmap`).
-- **Side Effects:** The code explicitly interacts with the filesystem/user interface via `pickHeightmapFile` (which triggers a browser file picker) and uses `File` objects provided by the caller in `loadHeightmapFile`. It also interacts with the rendering context (`WebGL2RenderingContext`) when creating a `SceneEntity`.
-- **Error Handling:** `loadHeightmapFile` throws an `Error` if the loaded heightmap width is less than 2. `pickHeightmapFile` resolves to `null` if the user cancels the file selection.
+## How it works
+### Generating Terrain from Heightmap
+1. Call `loadHeightmapFile(file)` to read a file, which determines if it's 8-bit (image) or 16-bit (raw) and returns a `LoadedHeightmap`.
+2. Call `defaultHeightmapOptions(loaded)` to derive initial `HeightmapTerrainOptions` based on the loaded map's bit depth.
+3. Call `planHeightmapTerrain(map, options)` to calculate the optimal `chunksX` and `chunksZ` based on the map's aspect ratio, constrained by `MAX_HEIGHTMAP_CHUNKS`.
+4. Call `heightmapGrid(loaded, options)`:
+    a. It first calls `planHeightmapTerrain` to get the plan.
+    b. It initializes a `TerrainGrid` using the plan's settings.
+    c. It iterates over the calculated chunks to populate the grid.
+    d. It imports the heightmap data into the grid using `importHeightmap`, applying smoothing if requested.
+    e. It widens the `heightRange` of the grid by a padding factor before returning the `TerrainGrid`.
+5. Finally, `createTerrainEntity(gl, name, grid)` wraps the resulting `TerrainGrid` into a `SceneEntity` using a `TerrainBehaviour`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-- None
+### Generating Flat Terrain
+1. Call `clampNewTerrain(options)` to validate and adjust input `NewTerrainOptions` against limits like `MAX_NEW_TERRAIN_SIDE` and `MAX_NEW_TERRAIN_CHUNKS`.
+2. Call `newTerrainGrid(options)`:
+    a. It first calls `clampNewTerrain` on the input options.
+    b. It initializes a `TerrainGrid` using the clamped options for size and resolution.
+    c. It iterates over the calculated chunks to populate the grid.
+    d. It returns the `TerrainGrid`.
+3. The resulting `TerrainGrid` is then passed to `createTerrainEntity` to form a `SceneEntity`.
 
-**Module Dependencies:**
-- **Standard/External:** `File`, `Uint8Array`, `WebGL2RenderingContext` (Browser APIs)
-- **Internal:** [omega-game-engine](/omega-game-engine.md)
+### Rebuilding Terrain
+1. Call `rebuildTerrain(terrain, grid)`:
+    a. It iterates over all existing blocks in `terrain.grid` and removes them.
+    b. It calls `terrain.sync()` and clears `terrain.caves` and `terrain.history`.
+    c. It replaces `terrain.grid` with the provided new `grid`.
+    d. It calls `terrain.sync()` and `terrain.applyLod()` to finalize the update.
+
+## Changing it
+### Adjusting Heightmap Chunking Limits
+1. Modify the constant `MAX_HEIGHTMAP_CHUNKS` in `src/editor/scene/terrain-factory.ts`.
+2. If the change affects performance expectations, review the logic inside `planHeightmapTerrain` to see how the resolution scaling (`resolution = 256`) is triggered.
+
+### Changing Default Terrain Generation Parameters
+1. Modify the constants `NEW_TERRAIN_DEFAULT`, `NEW_TERRAIN_CHUNK_SIZES`, or `NEW_TERRAIN_RESOLUTIONS` in `src/editor/scene/terrain-factory.ts`.
+2. If the clamping logic needs refinement, adjust the `MAX_NEW_TERRAIN_SIDE` constant and the logic within `clampNewTerrain`.
+
+### Modifying Heightmap Loading Behavior
+1. Change the file extension check in `loadHeightmapFile` if support for new file types is required.
+2. If the handling of 8-bit vs 16-bit data needs alteration, modify the logic within `loadHeightmapFile` or the associated conversion functions in `omega-game-engine`.
+
+## Contracts & pitfalls
+- `planHeightmapTerrain` assumes that if the aspect ratio calculation results in a zero denominator, the fallback `Math.max(map.width - 1, 1)` handles it safely.
+- `heightmapGrid` widens the height range by a fixed percentage (`0.25`) of the range difference, which might be too aggressive for very narrow height ranges.
+- `clampNewTerrain` uses `nearest` to select chunk sizes/resolutions, which is a rounding heuristic and not an exact match.
+- `rebuildTerrain` explicitly clears `terrain.caves` and `terrain.history`; any external system relying on these being preserved during a rebuild will fail.
+
+## Configuration
+No configuration.

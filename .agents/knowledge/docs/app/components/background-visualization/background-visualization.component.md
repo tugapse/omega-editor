@@ -1,27 +1,31 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| BackgroundVisualizationComponent | [app/components/background-visualization/background-visualization.component.ts](/app/components/background-visualization/background-visualization.component.ts) |
+# BackgroundVisualizationComponent (`app/components/background-visualization/background-visualization.component.ts`)
 
-This component is responsible for rendering a visual background element within the application interface, providing a dynamic or static backdrop to other UI elements. Its primary function is to display status information and control visual effects like star fields based on configuration inputs.
+This component is responsible for rendering a background visualization element, accepting configuration via inputs for status text and star visibility.
 
-It functions as a presentation layer component within the application architecture. It receives configuration data, such as the current system status text and a flag to enable star visualization, via its `@Input()` properties, allowing parent components to dictate its appearance and content.
+## Look here to
+- How to change the default status text displayed in the visualization?
+- Where can I control whether the star effect is visible?
+- How do I modify the component's rendering behavior or styling?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| `statusText` | Input | The string displayed to indicate the current system status. Defaults to 'SYSTEM STANDBY // AWAITING INPUT...'. |
-| `showStars` | Input | A boolean flag determining whether the star visualization effect should be active. Defaults to true. |
+## Not here
+- Logic for processing or updating the `statusText` content.
+- Implementation details of the visual rendering itself (handled in the template/styles).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The component is a standard Angular component definition that binds its template and styles. It relies on Angular's change detection mechanism, configured to Eager mode, to react to changes in its input properties.
-- **Side Effects:** None.
-- **Error Handling:** None.
+## How it works
+### Component Initialization
+1. The component is instantiated, using `ChangeDetectionStrategy.Eager`.
+2. It initializes with default values: `statusText` defaults to 'SYSTEM STANDBY // AWAITING INPUT...' and `showStars` defaults to `true`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Modifying Default Status Text
+1. Change the default value assigned to the `statusText` input property in `BackgroundVisualizationComponent`.
 
-**Module Dependencies:**
-- **Standard/External:** `@angular/core`
-- **Internal:** None
+### Changing Star Visibility Default
+1. Change the default value assigned to the `showStars` input property in `BackgroundVisualizationComponent`.
+
+## Contracts & pitfalls
+- The component relies on the template (`./background-visualization.component.html`) and styles (`./background-visualization.component.scss`) to define its visual output based on the inputs.
+- Inputs `statusText` and `showStars` must be provided or accepted by the parent component for the visualization to reflect the intended state.
+
+## Configuration
+No configuration.

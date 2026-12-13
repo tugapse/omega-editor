@@ -1,26 +1,35 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| createDefaultScene | [editor/scene/default-scene.ts](/editor/scene/default-scene.ts) |
+# Default Scene (`src/editor/scene/default-scene.ts`)
 
-This component is responsible for initializing and configuring a standard, ready-to-use scene object within the game engine environment. Its primary responsibility is to ensure that any meshes or entities added to this scene are properly illuminated from the start, preventing them from appearing entirely black due to a lack of lighting.
+This file is responsible for constructing and returning a default `Scene` object for the editor, pre-populated with necessary lighting elements.
 
-It functions as a scene factory, providing a baseline structure for new game environments. This scene object is designed to be integrated into the application's rendering pipeline, typically managed by a higher-level controller or scene manager which might utilize components like [Light](/omega-game-engine/Light) or [Scene](/omega-game-engine/Scene) from the engine library.
+## Look here to
+- How to initialize a new scene for the editor with a specific name?
+- What are the default lighting components included in a new scene?
+- How can I customize the initial setup of the default scene?
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| createDefaultScene | Function | Creates and returns a new `Scene` instance configured with default lighting (ambient and directional). Takes a string `name` for the scene's identifier. |
+## Not here
+- The definition or usage of `Scene` or `Light` objects: these come from `omega-game-engine`.
+- The translation keys used for light names: these are managed by the internationalization system ([i18n/i18n.md](/i18n/i18n.md)).
 
-## 3. Implementation Details & Side Effects
-- **Core Logic:** The function instantiates a new `Scene`, assigns it a name, and then programmatically adds two light entities: an ambient light and a directional light (simulating the sun). The directional light is configured with a white color and a specific rotation transform.
-- **Side Effects:** None, other than constructing and returning a new `Scene` object which manages internal state.
-- **Error Handling:** None explicitly implemented; relies on the underlying `omega-game-engine` to handle instantiation errors.
+## How it works
+### Creating the default scene
+1. `createDefaultScene` is called with a `name` string.
+2. A new `Scene` instance is created and its `name` property is set.
+3. An ambient `Light` is created using the translation key `label.ambient_light` and added to the scene.
+4. A `DirectionalLight` (the "sun") is created using the translation key `label.directional_light`.
+5. The sun's color is explicitly set to `Colors.white`, and its transform is rotated to (50, -30, 0).
+6. The sun entity is added to the scene.
+7. The fully configured `Scene` object is returned.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Modifying initial light properties
+1. Modify the `sun.color = Colors.white;` line to change the default color of the directional light.
+2. Adjust the `sun.transform.rotate(50, -30, 0);` call to change the default orientation of the sun.
+3. If changing the ambient light, modify the instantiation of the ambient `Light` object.
 
-**Module Dependencies:**
-- **Standard/External:** `omega-game-engine`
-- **Internal:** None
+## Contracts & pitfalls
+- The function assumes that the translation scope `editor.scene.default_scene` is correctly initialized via `scoped('editor.scene.default_scene')`.
+- The default rotation (50, -30, 0) is hardcoded for the directional light; changing this affects all default scenes.
+
+## Configuration
+No configuration.

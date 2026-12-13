@@ -1,24 +1,27 @@
-## 1. Overview & Purpose
-| Component | Source File |
-| :--- | :--- |
-| EngineAssetType | [editor/models/asset-types.ts](/editor/models/asset-types.ts) |
+# Asset Types (`editor/models/asset-types.ts`)
 
-This component defines a strongly typed enumeration, `EngineAssetType`, which serves as a canonical list of all recognized asset types within the engine system. It provides a fixed set of string identifiers for various digital resources that the engine must manage, such as textures, materials, and scenes.
+This file defines the enumeration `EngineAssetType`, which categorizes different types of assets managed by the engine.
 
-This enum acts as a fundamental data type used across the application to categorize and handle different types of loaded assets. It is a core data model component, referenced by services responsible for asset loading and resource management, such as those potentially found in [asset_manager](/path/to/asset_manager.md) or [scene_loader](/path/to/scene_loader.md).
+## Look here to
+- Add a new type of asset to the engine's asset system
+- Determine the valid types of assets supported by the editor
+- Check if a specific asset type is recognized by the system
 
-## 2. Public API & Interfaces
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| EngineAssetType | Enum | Defines the set of recognized asset types used throughout the engine. |
+## Not here
+- Logic for loading or saving assets (handled elsewhere)
+- Definitions of asset properties or metadata
 
-## 3. Implementation Details & Side Effects
-Structural definitions only; no complex logic or side effects.
+## How it works
+Definitions only: no runtime flow. This file defines the `EngineAssetType` enum containing static string identifiers for asset categories: `Texture`, `Material`, `Audio`, `Scene`, `MeshData`, `Font`, and `Shader`.
 
-## 4. Dependencies & Configuration
-**Environment & Configuration:**
-No environment variables or external configurations required.
+## Changing it
+### Adding a new asset type
+1. Add a new member to the `EngineAssetType` enum in `editor/models/asset-types.ts`.
+2. Update any consuming code that relies on a fixed list of asset types to recognize the new value.
 
-**Module Dependencies:**
-- **Standard/External:** None
-- **Internal:** None
+## Contracts & pitfalls
+- Any code consuming this enum must use the exact string values defined here (e.g., 'texture', 'material').
+- Adding a new type requires updating all downstream systems that validate or process asset types.
+
+## Configuration
+No configuration.

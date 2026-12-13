@@ -3,67 +3,11 @@
     "name": "DefaultInspector",
     "source_path": "/editor/inspectors/default-inspector/default-inspector.ts",
     "doc_path": "/editor/inspectors/default-inspector/default-inspector.json",
-    "type": "class"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "The DefaultInspector class acts as the central controller for displaying and editing properties within the editor interface. It dynamically renders appropriate input components based on the data type of the target property provided via the 'item' input. Its core function is to manage state changes by updating the target object and emitting a 'change' event, coordinating specialized handlers for various data types like string, vector, color, and enums."
+    "semantic_summary": "This component serves as the central UI container within the editor for inspecting and modifying properties of a target object. It orchestrates the rendering of specific inspector components based on the property type and manages the propagation of changes back to the target object. It handles various data types, including strings, numbers, vectors, colors, and enums, ensuring updates are correctly applied via an output event."
   },
-  "graph_nodes": [
-    {
-      "id": "/editor/inspectors/default-inspector/default-inspector.ts#DefaultInspector",
-      "label": "Class",
-      "name": "DefaultInspector",
-      "signature": ""
-    },
-    {
-      "id": "/editor/inspectors/default-inspector/default-inspector.ts#label",
-      "label": "Getter",
-      "name": "label",
-      "signature": ""
-    },
-    {
-      "id": "/editor/inspectors/default-inspector/default-inspector.ts#change",
-      "label": "Output",
-      "name": "change",
-      "signature": ""
-    },
-    {
-      "id": "/editor/inspectors/default-inspector/default-inspector.ts#_onPropertyChanged",
-      "label": "Method",
-      "name": "_onPropertyChanged",
-      "signature": "private _onPropertyChanged(propertyKey: string, value: any): void"
-    },
-    {
-      "id": "/editor/inspectors/default-inspector/default-inspector.ts#onValueChanged",
-      "label": "Method",
-      "name": "onValueChanged",
-      "signature": "onValueChanged(property: ITargetObject, value: string | number | boolean | NumberRange): void"
-    },
-    {
-      "id": "/editor/inspectors/default-inspector/default-inspector.ts#onVectorChanged",
-      "label": "Method",
-      "name": "onVectorChanged",
-      "signature": "onVectorChanged(property: ITargetObject, value: Vector4 | Vector3 | Vector2): void"
-    },
-    {
-      "id": "/editor/inspectors/default-inspector/default-inspector.ts#onColorChanged",
-      "label": "Method",
-      "name": "onColorChanged",
-      "signature": "onColorChanged(property: ITargetObject, value: Color): void"
-    },
-    {
-      "id": "/editor/inspectors/default-inspector/default-inspector.ts#onEnumChange",
-      "label": "Method",
-      "name": "onEnumChange",
-      "signature": "protected onEnumChange(key: string, menuItem: DropdownItem): void"
-    },
-    {
-      "id": "/editor/inspectors/default-inspector/default-inspector.ts#onRangeChange",
-      "label": "Method",
-      "name": "onRangeChange",
-      "signature": "protected onRangeChange(item: ITargetProperty, $event: NumberRange): void"
-    }
-  ],
   "graph_edges": [
     {
       "source": "/editor/inspectors/default-inspector/default-inspector.ts",
@@ -82,12 +26,12 @@
     },
     {
       "source": "/editor/inspectors/default-inspector/default-inspector.ts",
-      "target": "/editor/inspectors/default-inspector/color-inspector/color-inspector.json",
+      "target": "/editor/components/inspector-components/color-inspector/color-inspector.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/default-inspector/default-inspector.ts",
-      "target": "/editor/inspectors/default-inspector/enum-inspector/enum-inspector.json",
+      "target": "/editor/components/inspector-components/enum-inspector/enum-inspector.json",
       "relation": "imports"
     },
     {
@@ -97,14 +41,23 @@
     },
     {
       "source": "/editor/inspectors/default-inspector/default-inspector.ts",
+      "target": "/editor/inspectors/object-inspector/object-inspector.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/default-inspector/default-inspector.ts",
       "target": "/app/components/dropdown/dropdown.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/default-inspector/default-inspector.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/core",
       "omega-game-engine"
     ],
     "has_side_effects": true
