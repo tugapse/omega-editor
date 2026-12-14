@@ -9,7 +9,7 @@
  */
 
 /** What opening a file of a kind does. */
-export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'place' | 'download';
+export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'place' | 'download';
 
 /** An editor document: a JSON envelope with a format id and version (see editor-document.ts). */
 export interface AssetDocumentFormat {
@@ -53,6 +53,11 @@ export const ASSET_KINDS: readonly AssetKind[] = [
   {
     type: 'relief', extensions: ['relief'], icon: 'fa-mountain', labelKey: 'type_label.relief', folder: 'Terrain',
     text: true, editorOnly: true, open: 'terrain', document: { id: 'omega.relief', version: 1 },
+  },
+  {
+    // The recipe; the baked .prop.bin beside it is what the game reads (stored as raw).
+    type: 'prop', extensions: ['prop'], icon: 'fa-tree', labelKey: 'type_label.prop', folder: 'Props',
+    text: true, editorOnly: true, open: 'prop', document: { id: 'omega.prop', version: 1 },
   },
   { type: 'text', extensions: ['mat', 'json', 'txt', 'md', 'glsl', 'vert', 'frag', 'mtl'], icon: 'fa-file-lines', labelKey: 'type_label.text', text: true },
   { type: 'raw', extensions: [], icon: 'fa-file', labelKey: 'type_label.file' },

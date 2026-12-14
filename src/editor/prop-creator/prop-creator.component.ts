@@ -1,0 +1,88 @@
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
+import { EditorStateService } from '@editor/services/editor-state.service';
+import { RockRecipe } from '@editor/scene/props/prop-types';
+import { RockPanel } from './panels/rock-panel/rock-panel';
+import { SettingsPanel } from './panels/settings-panel/settings-panel';
+import { PropPreview } from './preview/prop-preview';
+import { PropCreatorState } from './prop-creator.state';
+import { tr } from './prop-creator.utils';
+
+/**
+ * The Prop Creator: a prop's recipe on the right, its bake in the preview on
+ * the left. Saving bakes and writes the .prop and the .prop.bin. Shown over
+ * the scene, like the code editor.
+ */
+@Component({
+  selector: 'editor-prop-creator',
+  imports: [PropPreview, RockPanel, SettingsPanel],
+  templateUrl: './prop-creator.component.html',
+  styleUrl: './prop-creator.component.scss',
+  providers: [PropCreatorState],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PropCreatorComponent implements OnInit, OnDestroy {
+  protected readonly tr = tr;
+  protected readonly state = inject(PropCreatorState);
+  private readonly editorState = inject(EditorStateService);
+  private readonly explorer = inject(AssetsExplorerService);
+
+  protected readonly aoOnly = signal(false);
+  protected readonly name = computed(() => this.state.file()?.path.split('/').pop()?.replace(/\.prop$/, '') ?? '');
+  protected readonly variants = computed(() => range(this.state.doc()?.variants ?? 0));
+  protected readonly levels = computed(() => range(this.state.doc()?.lod.levels ?? 0));
+  protected readonly rock = computed(() => (this.state.doc()?.generator === 'rock' ? (this.state.doc()!.recipe as RockRecipe) : null));
+  protected readonly shown = computed(() => {
+    const s = this.state.stats();
+    return s?.levels.find((l) => l.lod === this.state.lod()) ?? null;
+  });
+
+  constructor() {
+    // A prop asked to open (from the explorer), also while this is already shown.
+    effect(() => {
+      const req = this.editorState.requestedProp();
+      if (!req) return;
+      untracked(() => {
+        this.editorState.requestedProp.set(null);
+        void this.openRequested(req);
+      });
+    });
+  }
+
+  ngOnInit(): void {
+    window.addEventListener('keydown', this.onKey, true);
+  }
+
+  ngOnDestroy(): void {
+    window.removeEventListener('keydown', this.onKey, true);
+  }
+
+  protected async close(): Promise<void> {
+    if (this.state.dirty() && !(await this.explorer.ask(tr('question.discard_title'), tr('question.discard', { name: this.name() }), tr('button.discard')))) return;
+    this.state.close();
+  }
+
+  protected categoryLabel(): string {
+    const c = this.state.doc()?.category;
+    return c ? tr(`label.category_${c}`) : '';
+  }
+
+  private async openRequested(req: { id: string; path: string }): Promise<void> {
+    const current = this.state.file();
+    if (current?.id === req.id) return;
+    if (this.state.dirty() && !(await this.explorer.ask(tr('question.discard_title'), tr('question.discard', { name: this.name() }), tr('button.discard')))) return;
+    await this.state.open(req);
+  }
+
+  private readonly onKey = (e: KeyboardEvent): void => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      e.stopPropagation();
+      void this.state.save();
+    }
+  };
+}
+
+function range(n: number): number[] {
+  return Array.from({ length: n }, (_, i) => i);
+}

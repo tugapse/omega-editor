@@ -1,0 +1,110 @@
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, input, signal, viewChild } from '@angular/core';
+import { BakedMesh } from '@editor/scene/props/format/prop-vertex';
+import { OrbitView, PropPreviewRenderer } from './prop-preview-renderer';
+import { tr } from '../prop-creator.utils';
+
+/**
+ * The Prop Creator's preview: the baked mesh on its own canvas, turned by
+ * dragging and zoomed with the wheel. Draws only when something changed.
+ */
+@Component({
+  selector: 'editor-prop-preview',
+  template: `
+    <canvas #canvas (pointerdown)="onDown($event)" (pointermove)="onMove($event)" (pointerup)="onUp($event)"
+      (pointercancel)="onUp($event)" (wheel)="onWheel($event)"></canvas>
+    @if (failed()) {
+      <p class="failed">{{ tr('error.no_webgl') }}</p>
+    }
+  `,
+  styleUrl: './prop-preview.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PropPreview implements AfterViewInit, OnDestroy {
+  protected readonly tr = tr;
+  readonly mesh = input<BakedMesh | null>(null);
+  readonly texture = input<ImageData | ImageBitmap | null>(null);
+  readonly aoOnly = input(false);
+
+  private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  protected readonly failed = signal(false);
+  private renderer: PropPreviewRenderer | null = null;
+  private view: OrbitView = { yaw: 0.6, pitch: 0.35, distance: 2.6 };
+  private drag: { id: number; x: number; y: number } | null = null;
+  private frame = 0;
+  private resize?: ResizeObserver;
+
+  constructor() {
+    effect(() => {
+      const mesh = this.mesh();
+      if (this.renderer && mesh) this.renderer.setMesh(mesh);
+      this.redraw();
+    });
+    effect(() => {
+      const texture = this.texture();
+      if (this.renderer && texture) this.renderer.setTexture(texture);
+      this.redraw();
+    });
+    effect(() => {
+      const ao = this.aoOnly();
+      if (this.renderer) this.renderer.aoOnly = ao;
+      this.redraw();
+    });
+  }
+
+  ngAfterViewInit(): void {
+    const canvas = this.canvas().nativeElement;
+    try {
+      this.renderer = new PropPreviewRenderer(canvas);
+    } catch {
+      this.failed.set(true);
+      return;
+    }
+    const mesh = this.mesh();
+    if (mesh) this.renderer.setMesh(mesh);
+    const texture = this.texture();
+    if (texture) this.renderer.setTexture(texture);
+    this.renderer.aoOnly = this.aoOnly();
+    this.resize = new ResizeObserver(() => this.redraw());
+    this.resize.observe(canvas);
+    this.redraw();
+  }
+
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.frame);
+    this.resize?.disconnect();
+    this.renderer?.destroy();
+    this.renderer = null;
+  }
+
+  protected onDown(e: PointerEvent): void {
+    this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  }
+
+  protected onMove(e: PointerEvent): void {
+    if (!this.drag || this.drag.id !== e.pointerId) return;
+    this.view.yaw -= (e.clientX - this.drag.x) * 0.01;
+    this.view.pitch = Math.min(Math.max(this.view.pitch + (e.clientY - this.drag.y) * 0.01, -0.2), 1.45);
+    this.drag.x = e.clientX;
+    this.drag.y = e.clientY;
+    this.redraw();
+  }
+
+  protected onUp(e: PointerEvent): void {
+    if (this.drag?.id === e.pointerId) this.drag = null;
+  }
+
+  protected onWheel(e: WheelEvent): void {
+    e.preventDefault();
+    this.view.distance = Math.min(Math.max(this.view.distance * Math.exp(e.deltaY * 0.001), 0.8), 12);
+    this.redraw();
+  }
+
+  private redraw(): void {
+    if (!this.renderer || this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.renderer?.draw(this.view);
+    });
+  }
+}

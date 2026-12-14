@@ -1,0 +1,68 @@
+@let p = prop();
+<editor-inpector-toggle-panel [title]="tr('title.variants')">
+  <label class="row" [title]="tr('title.variant_count')">
+    {{ tr('label.variants') }}
+    <input type="range" min="1" [max]="maxVariants" step="1" [value]="p.variants" (input)="setVariants($event)">
+    <span>{{ p.variants }}</span>
+  </label>
+  <div class="row">
+    {{ tr('label.seed') }}
+    <span class="inline">
+      <input type="number" min="0" [value]="p.seed" (change)="setSeed($event)">
+      <button (click)="randomize.emit()" [title]="tr('title.randomize')"><i class="fa-solid fa-dice"></i></button>
+    </span>
+  </div>
+</editor-inpector-toggle-panel>
+
+<editor-inpector-toggle-panel [title]="tr('title.texture')">
+  <label class="row" [title]="tr('title.albedo')">
+    {{ tr('label.albedo') }}
+    <select [value]="albedoRef()" (change)="setAlbedo($event)">
+      <option value="">{{ tr('label.generated') }}</option>
+      @for (img of images(); track img.ref) {
+        <option [value]="img.ref" [selected]="img.ref === albedoRef()">{{ img.path }}</option>
+      }
+      @if (missingImage()) {
+        <option [value]="albedoRef()" selected>{{ tr('label.missing_image') }}</option>
+      }
+    </select>
+  </label>
+  <p class="hint">{{ tr('info.albedo') }}</p>
+</editor-inpector-toggle-panel>
+
+<editor-inpector-toggle-panel [title]="tr('title.collision')">
+  <label class="row">
+    {{ tr('label.collision') }}
+    <select (change)="setCollision($event)">
+      @for (k of collisions; track k) {
+        <option [value]="k" [selected]="k === p.collision.kind">{{ collisionLabel(k) }}</option>
+      }
+    </select>
+  </label>
+  @if (p.collision.kind === 'sphere') {
+    <label class="row" [title]="tr('title.min_size')">
+      {{ tr('label.min_size') }}
+      <input type="number" min="0" step="0.1" [value]="p.collision.minSize" (change)="setMinSize($event)">
+    </label>
+  }
+</editor-inpector-toggle-panel>
+
+<editor-inpector-toggle-panel [title]="tr('title.lod')">
+  <label class="row" [title]="tr('title.levels')">
+    {{ tr('label.levels') }}
+    <input type="range" min="1" [max]="maxLevels" step="1" [value]="p.lod.levels" (input)="setLevels($event)">
+    <span>{{ p.lod.levels }}</span>
+  </label>
+  <div class="distances">
+    @for (d of p.lod.distances; track $index) {
+      <label class="row">
+        {{ tr('label.level_from', { level: $index + 1 }) }}
+        <input type="number" min="1" step="5" [value]="d" (change)="setDistance($index, $event)">
+      </label>
+    }
+  </div>
+  <label class="row">
+    {{ tr('label.shadows') }}
+    <input type="checkbox" [checked]="p.shadows" (change)="setShadows($event)">
+  </label>
+</editor-inpector-toggle-panel>

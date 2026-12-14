@@ -245,6 +245,9 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'terrain':
         this.svc.openInTerrain(entry);
         return;
+      case 'prop':
+        this.svc.openProp(entry);
+        return;
     }
     if (isPlaceable(entry)) {
       await this.placeInScene(entry);
@@ -508,6 +511,8 @@ export class AssetsExplorerComponent implements OnDestroy {
       { id: 'newFolder', label: tr('menu.new_folder'), icon: 'fa-folder-plus' },
       { id: 'newScene', label: tr('menu.new_scene'), icon: 'fa-film' },
       { id: 'newScript', label: tr('menu.new_script'), icon: 'fa-file-code' },
+      { id: 'newPropStone', label: tr('menu.new_prop_stone'), icon: 'fa-tree' },
+      { id: 'newPropRock', label: tr('menu.new_prop_rock'), icon: 'fa-tree' },
       { id: 'upload', label: tr('menu.upload_files'), icon: 'fa-upload', separator: true },
       { id: 'importAll', label: tr('menu.create_prefabs_for_3d_models'), icon: 'fa-cubes', disabled: !this.svc.files().some((f) => isImportableModel(f.name)) },
       { id: 'refresh', label: tr('menu.refresh'), icon: 'fa-rotate', separator: true },
@@ -563,6 +568,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'code': return tr('menu.open_code_editor');
       case 'preview': return tr('menu.preview');
       case 'terrain': return tr('menu.open_in_terrain');
+      case 'prop': return tr('menu.open_in_prop_creator');
     }
     if (isPlaceable(entry)) return tr('menu.add_to_scene');
     return tr('menu.download');
@@ -630,6 +636,11 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.goTo(state.folder);
         await this.svc.newScript();
         break;
+      case 'newPropStone':
+      case 'newPropRock':
+        this.goTo(state.folder);
+        await this.svc.newProp(id === 'newPropStone' ? 'stone' : 'rock');
+        break;
       case 'upload':
         this.openUpload([], state.folder);
         break;
@@ -671,16 +682,17 @@ export class AssetsExplorerComponent implements OnDestroy {
   }
 
   /**
-   * Creates a new asset (folder, scene, or script) in the current directory.
-   * @param {'folder' | 'scene' | 'script'} kind The type of asset to create.
+   * Creates a new asset (folder, scene, script or prop) in the current directory.
+   * @param {'folder' | 'scene' | 'script' | 'stone' | 'rock'} kind The type of asset to create.
    * @returns {Promise<void>}
    */
-  async onNew(kind: 'folder' | 'scene' | 'script'): Promise<void> {
+  async onNew(kind: 'folder' | 'scene' | 'script' | 'stone' | 'rock'): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
     if (kind === 'folder') await this.svc.newFolder();
     if (kind === 'scene') await this.svc.newScene();
     if (kind === 'script') await this.svc.newScript();
+    if (kind === 'stone' || kind === 'rock') await this.svc.newProp(kind);
   }
 
   // ------------------------------------------------------------------ upload

@@ -31,6 +31,9 @@ import {
   toFileEntry,
 } from './asset-paths';
 import { appUrl } from 'src/app/app-url';
+import { writeProp } from '@editor/scene/props/prop-document';
+import { newProp, PropCategory } from '@editor/scene/props/prop-types';
+import { kindOfType } from './asset-kinds';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.assets_explorer');
@@ -676,6 +679,37 @@ export class AssetsExplorerService {
     const created = await this.createFile(file, folder, 'code');
     if (created) this.freshScripts.add(created.id);
     if (folder !== current) this.notify(tr('info.scripts_location_warning', { scriptsRoot: scriptsRoot, folder: joinPath(folder, name) }));
+  }
+
+  /**
+   * Creates a prop of a category (in the current folder, or Props/ at the
+   * root) and opens it in the Prop Creator.
+   * @param category The prop's category.
+   * @returns A promise that resolves when the prop is open.
+   */
+  async newProp(category: PropCategory): Promise<void> {
+    const id = this.projectId();
+    if (!id) return;
+    const folder = this.currentFolder() || kindOfType('prop').folder || '';
+    const name = freeName(`${tr(`list.new_prop_${category}`)}.prop`, this.namesIn(folder));
+    const file = new File([writeProp(newProp(category))], name, { type: 'application/json' });
+    try {
+      const created = await firstValueFrom(this.api.uploadAsset(id, file, folder ? `${folder}/` : '', 'prop', 'rename'));
+      if (this.currentFolder() !== folder) this.navigate(folder);
+      await this.refresh();
+      this.select(created.id);
+      this.editorState.openProp(created.id, created.virtualPath);
+    } catch (err) {
+      this.fail(err, tr('error.create_asset_failed', { name: file.name }));
+    }
+  }
+
+  /**
+   * Opens a prop in the Prop Creator.
+   * @param entry The prop file entry.
+   */
+  openProp(entry: FileEntry): void {
+    this.editorState.openProp(entry.id, entry.path);
   }
 
   /**

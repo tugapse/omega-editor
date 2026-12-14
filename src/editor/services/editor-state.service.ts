@@ -2,6 +2,9 @@ import { Injectable, signal } from '@angular/core';
 import { IProject } from '../interfaces/project.interface';
 import { IAsset } from '../interfaces/asset.interface';
 
+/** What fills the central panel. */
+export type CentralView = 'canvas' | 'assets' | 'code' | 'prop';
+
 /**
  * @description Manages the global state of the editor application, including the active project,
  * selected assets, opened files, and the current view state.
@@ -20,8 +23,8 @@ export class EditorStateService {
   public openedFiles = signal<IAsset[]>([]);
   /** Indicates whether any unsaved changes exist in the current state. */
   public isDirty = signal<boolean>(false);
-  /** Defines the primary view displayed in the central panel ('canvas', 'assets', or 'code'). */
-  public centralView = signal<'canvas' | 'assets' | 'code'>('canvas');
+  /** Defines the primary view displayed in the central panel ('canvas', 'assets', 'code' or the Prop Creator). */
+  public centralView = signal<CentralView>('canvas');
   /** Tab of the bottom panel; null until the panel reads the saved choice. */
   public footerTab = signal<'console' | 'assets' | null>(null);
   /** A script path (under Scripts/) that the code editor should open; this is cleared once the script is opened. */
@@ -40,6 +43,19 @@ export class EditorStateService {
     this.centralView.set('canvas');
   }
 
+  /** A prop asked to open in the Prop Creator (consumed by it). */
+  public requestedProp = signal<{ id: string; path: string } | null>(null);
+
+  /**
+   * Shows the Prop Creator with a prop.
+   * @param id The prop's asset id.
+   * @param path Its virtual path.
+   */
+  public openProp(id: string, path: string): void {
+    this.requestedProp.set({ id, path });
+    this.centralView.set('prop');
+  }
+
   /**
    * Shows the code editor with the specified script path.
    * @param scriptPath The path to the script file under the Scripts/ directory (e.g., "player.ts").
@@ -53,7 +69,7 @@ export class EditorStateService {
    * Sets the primary view displayed in the central panel.
    * @param view The view to set ('canvas', 'assets', or 'code').
    */
-  public setCentralView(view: 'canvas' | 'assets' | 'code'): void {
+  public setCentralView(view: CentralView): void {
     this.centralView.set(view);
   }
 
