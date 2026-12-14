@@ -21,6 +21,8 @@ export class MonacoService {
   private editorInstance: any;
 
   private extraLibs: Map<string, any> = new Map();
+  /** A revalidation of every script is already queued. */
+  private revalidateQueued = false;
 
   // 🎯 Engine Preprocessor Directive Maps
   /**
@@ -266,6 +268,8 @@ export class MonacoService {
       allowJs: true,
       checkJs: true,
     });
+    // Every script in the worker, not only the one being checked: imports between scripts resolve.
+    monaco.languages.typescript.typescriptDefaults.setEagerModelSync(true);
 
     const computedStyle = window.getComputedStyle(container);
     const background =
@@ -574,8 +578,28 @@ export class MonacoService {
       }
 
       targetModel = monaco.editor.createModel(content, langMapping, fileUri);
+      if (langMapping === 'typescript' || langMapping === 'javascript') this.revalidateScripts();
     }
     return targetModel;
+  }
+
+  /**
+   * Checks every script again, once, after the current batch of model changes.
+   * Monaco checks a model when it is created and when it changes, never when a
+   * file it imports appears or goes, so an importer kept "Cannot find module".
+   * Eager model sync puts every script in the TypeScript worker; without it the
+   * worker only had the file being checked and no import between scripts resolved.
+   */
+  public revalidateScripts(): void {
+    if (this.revalidateQueued) return;
+    this.revalidateQueued = true;
+    queueMicrotask(() => {
+      this.revalidateQueued = false;
+      const defaults = (window as any).monaco?.languages.typescript.typescriptDefaults;
+      defaults?.setEagerModelSync(true);
+      // Setting the same options fires onDidChange, which makes Monaco check every model again.
+      defaults?.setDiagnosticsOptions(defaults.getDiagnosticsOptions());
+    });
   }
 
   /**
@@ -624,7 +648,10 @@ export class MonacoService {
    */
   public disposeModel(path: string): void {
     const monaco = (window as any).monaco;
-    monaco?.editor.getModel(monaco.Uri.parse(`file:///${path}`))?.dispose();
+    const model = monaco?.editor.getModel(monaco.Uri.parse(`file:///${path}`));
+    if (!model) return;
+    model.dispose();
+    this.revalidateScripts();
   }
 
   /**
