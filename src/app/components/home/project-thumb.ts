@@ -7,6 +7,7 @@ import { Picture } from './picture';
 /**
  * A project's picture: a scene's thumbnail (taken when it is saved), else
  * its initials on a colour of its own (stable per project).
+ * @component
  */
 @Component({
   selector: 'app-project-thumb',
@@ -81,9 +82,28 @@ import { Picture } from './picture';
 })
 export class ProjectThumb {
   private projects = inject(ProjectService);
+  /**
+   * @input project - The project data to display.
+   * @type {ProjectResponse}
+   */
   readonly project = input.required<ProjectResponse>();
+  /**
+   * @returns {() => Promise<void>} A function to fetch the project's thumbnail.
+   */
   readonly fetch = () => this.projects.getThumbnail(this.project().id);
+  /**
+   * @input size - The display size of the thumbnail ('normal', 'small', or 'tiny').
+   * @type {'normal' | 'small' | 'tiny'}
+   */
   readonly size = input<'normal' | 'small' | 'tiny'>('normal');
+  /**
+   * @computed hue - Computes the hue value based on the project ID.
+   * @returns {number} The calculated hue value.
+   */
   readonly hue = computed(() => projectHue(this.project().id));
+  /**
+   * @computed initials - Computes the initials based on the project name.
+   * @returns {string} The calculated initials.
+   */
   readonly initials = computed(() => projectInitials(this.project().name));
 }

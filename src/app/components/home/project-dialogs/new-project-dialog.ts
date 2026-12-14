@@ -9,7 +9,12 @@ import { scoped } from '../../../../i18n/i18n';
 
 const tr = scoped('app.home.project_dialogs.new_project_dialog');
 
-/** New project: name, optional description, template; Enter creates, Esc closes. */
+/**
+ * New project: name, optional description, template; Enter creates, Esc closes.
+ * @component
+ * @description A dialog component used to initiate the creation of a new project.
+ * It allows the user to specify a project name, an optional description, and select a starting template.
+ */
 @Component({
   selector: 'app-new-project-dialog',
   imports: [FormsModule, TemplateCard],
@@ -18,40 +23,65 @@ const tr = scoped('app.home.project_dialogs.new_project_dialog');
   styleUrl: './home-dialogs.scss',
 })
 export class NewProjectDialog implements OnInit, AfterViewInit {
+  /** Translation scope for this component. */
   protected readonly tr = tr;
 
   /** The template picked before the dialog opened (empty-state cards). */
   readonly initialTemplate = input<string | undefined>(undefined);
+  /** Injected service for handling home-related operations, such as project creation. */
   readonly home = inject(HomeService);
-  /** The new project, and whether to open it in the editor right away. */
+  /** Emits the newly created project data and whether the editor should open immediately. */
   readonly created = output<{ project: ProjectResponse; openEditor: boolean }>();
+  /** Emits when the dialog is closed by the user. */
   readonly closed = output<void>();
 
+  /** ViewChild reference to the name input element for focusing. */
   @ViewChild('nameInput') nameInput?: ElementRef<HTMLInputElement>;
 
+  /** Signal holding the user-entered project name. */
   readonly name = signal('');
+  /** Signal holding the user-entered project description. */
   readonly description = signal('');
+  /** Signal holding the selected template name, defaults to 'empty'. */
   readonly template = signal('empty');
+  /** Signal indicating whether the editor should be opened upon creation. */
   readonly openEditor = signal(true);
+  /** Signal holding any API error message encountered during submission. */
   readonly busy = signal(false);
+  /** Signal holding the current API error message. */
   readonly apiError = signal<string | null>(null);
+  /** Signal tracking if the form fields have been interacted with. */
   readonly touched = signal(false);
 
+  /** Computed signal that checks for validation errors on the project name. */
   readonly nameError = computed(() => projectNameError(this.name(), this.home.projects()));
 
   constructor() {
     this.home.loadTemplates();
   }
 
+  /**
+   * Lifecycle hook called after component initialization.
+   * Sets the template signal if an initial template was provided via input.
+   */
   ngOnInit(): void {
     const t = this.initialTemplate();
     if (t) this.template.set(t);
   }
 
+  /**
+   * Lifecycle hook called after the view has been initialized.
+   * Focuses the name input field after a short delay to ensure DOM readiness.
+   */
   ngAfterViewInit(): void {
     setTimeout(() => this.nameInput?.nativeElement.focus());
   }
 
+  /**
+   * Handles the submission of the new project form.
+   * Validates inputs, calls the home service to create the project, and emits the result.
+   * @returns {Promise<void>} A promise that resolves when the submission process is complete.
+   */
   async submit(): Promise<void> {
     this.touched.set(true);
     if (this.nameError() || this.busy()) return;
@@ -67,6 +97,9 @@ export class NewProjectDialog implements OnInit, AfterViewInit {
     }
   }
 
+  /**
+   * Closes the dialog, but only if the submission process is not currently busy.
+   */
   close(): void {
     if (!this.busy()) this.closed.emit();
   }

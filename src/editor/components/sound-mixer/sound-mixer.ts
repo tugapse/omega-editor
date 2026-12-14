@@ -27,6 +27,13 @@ import { SoundMixerPlaybackService } from './sound-mixer.service';
 
 const tr = scoped('editor.sound_mixer');
 
+/**
+ * @component
+ * @description
+ * The SoundMixerComponent manages the entire sound mixing interface, including the timeline,
+ * preset management, sound design tools, and playback controls. It orchestrates state changes
+ * and interactions between various sub-components.
+ */
 @Component({
   selector: 'editor-sound-mixer',
   standalone: true,
@@ -67,8 +74,17 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
 
   externalDrag: SidebarDragPayload | null = null;
 
+  /**
+   * @computed
+   * @description Determines if there is an active project loaded in the editor state.
+   */
   readonly hasActiveProject = computed(() => !!this.editorState.activeProject()?.id);
 
+  /**
+   * @computed
+   * @description Determines the title displayed for the sound designer panel, based on whether
+   * a timeline note or a specific preset is being edited.
+   */
   readonly designerTitle = computed(() => {
     if (this.editingTimelineNoteId()) return tr('designer.timeline_note_edit');
     if (this.editingPresetId()) {
@@ -78,16 +94,30 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     return tr('group.designer_title');
   });
 
+  /**
+   * @method ngAfterViewInit
+   * @description Initializes the playback service by loading a default demo song using the current state's presets.
+   */
   ngAfterViewInit(): void {
     this.playback.loadDemoSong('chiptune_quest', this.state.presets());
   }
 
+  /**
+   * @method ngOnDestroy
+   * @description Stops any active sequence playback when the component is destroyed.
+   */
   ngOnDestroy(): void {
     this.playback.stopSequence();
   }
 
   // ---- Keyboard Shortcuts ----
 
+  /**
+   * @method onKeyDown
+   * @description Handles global keyboard events for actions like copy, paste, duplicate, undo, redo,
+   * and playback control, unless the designer or naming prompt is active.
+   * @param {KeyboardEvent} event - The keyboard event object.
+   */
   @HostListener('window:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
     if (this.isDesignerOpen() || this.isNamingPattern()) return;
@@ -137,14 +167,28 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
 
   // ---- Transport ----
 
+  /**
+   * @method triggerPlay
+   * @description Starts the sequence playback, ensuring the playhead is visible on the timeline upon start.
+   */
   triggerPlay(): void {
     this.playback.playSequence((t) => this.timeline?.ensurePlayheadVisible(t));
   }
 
+  /**
+   * @method onSeek
+   * @description Seeks the playback position to a specified time, ensuring the playhead is visible.
+   * @param {number} time - The time in the sequence to seek to.
+   */
   onSeek(time: number): void {
     this.playback.seekTo(time, (t) => this.timeline?.ensurePlayheadVisible(t));
   }
 
+  /**
+   * @method onBpmChange
+   * @description Updates the BPM of the project and rescales the playback sequence if the BPM has changed.
+   * @param {number} newBpm - The new beats per minute value.
+   */
   onBpmChange(newBpm: number): void {
     const ratio = this.state.setBpm(newBpm);
     if (ratio !== 1) {
@@ -154,6 +198,11 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
 
   // ---- Presets & Sound Designer ----
 
+  /**
+   * @method getDefaultPreset
+   * @description Creates a default, blank SynthPreset object for use in the sound designer.
+   * @returns {SynthPreset} A new default preset.
+   */
   getDefaultPreset(): SynthPreset {
     return {
       id: randomId(),
@@ -174,6 +223,11 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     };
   }
 
+  /**
+   * @method openDesigner
+   * @description Opens the sound designer panel to create a new preset or edit an existing one.
+   * @param {SynthPreset} [preset] - Optional preset to load for editing.
+   */
   openDesigner(preset?: SynthPreset): void {
     this.editingTimelineNoteId.set(null);
     if (preset) {
@@ -186,6 +240,11 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     this.isDesignerOpen.set(true);
   }
 
+  /**
+   * @method openDesignerForTimelineNote
+   * @description Opens the sound designer panel specifically to edit the preset associated with a timeline note.
+   * @param {SynthNote} note - The timeline note whose preset is to be edited.
+   */
   openDesignerForTimelineNote(note: SynthNote): void {
     this.editingPresetId.set(null);
     this.editingTimelineNoteId.set(note.id);
@@ -193,12 +252,21 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     this.isDesignerOpen.set(true);
   }
 
+  /**
+   * @method closeDesigner
+   * @description Closes the sound designer panel and resets the editing state.
+   */
   closeDesigner(): void {
     this.isDesignerOpen.set(false);
     this.editingTimelineNoteId.set(null);
     this.editingPresetId.set(null);
   }
 
+  /**
+   * @method savePreset
+   * @description Saves the current draft preset, either updating an existing preset or applying it to a timeline note.
+   * @param {SynthPreset} draft - The preset data to save.
+   */
   savePreset(draft: SynthPreset): void {
     const noteId = this.editingTimelineNoteId();
     if (noteId) {
@@ -209,6 +277,12 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     this.closeDesigner();
   }
 
+  /**
+   * @method onDragStartPreset
+   * @description Handles the start of a drag operation for a preset, setting up the drag payload.
+   * @param {DragEvent} event - The drag event.
+   * @param {SynthPreset} preset - The preset being dragged.
+   */
   onDragStartPreset(event: DragEvent, preset: SynthPreset): void {
     this.externalDrag = { type: 'preset', preset };
     if (event.dataTransfer) {
@@ -217,6 +291,12 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * @method onDragStartPattern
+   * @description Handles the start of a drag operation for a sound pattern, setting up the drag payload.
+   * @param {DragEvent} event - The drag event.
+   * @param {SoundPatternPreset} pattern - The pattern being dragged.
+   */
   onDragStartPattern(event: DragEvent, pattern: SoundPatternPreset): void {
     this.externalDrag = { type: 'pattern', pattern };
     if (event.dataTransfer) {
@@ -227,10 +307,18 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
 
   // ---- Selection, Clipboard & Pattern Creation ----
 
+  /**
+   * @method copySelected
+   * @description Copies the currently selected notes to the clipboard state.
+   */
   copySelected(): void {
     this.state.copySelection();
   }
 
+  /**
+   * @method pasteClipboard
+   * @description Pastes the contents of the clipboard state at the current playback time or at the end of the selection.
+   */
   pasteClipboard(): void {
     const selected = this.state.selectedNotes();
     const targetTime =
@@ -243,12 +331,21 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     this.state.pasteAt(targetTime, targetTrack);
   }
 
+  /**
+   * @method openPatternNamePrompt
+   * @description Initiates the process to name a new pattern based on the current selection.
+   */
   openPatternNamePrompt(): void {
     if (this.state.selectedCount() === 0) return;
     this.patternNameDraft.set(tr('label.pattern_name_prompt_2', { length: this.state.patterns().length + 1 }));
     this.isNamingPattern.set(true);
   }
 
+  /**
+   * @method confirmSavePattern
+   * @description Finalizes the creation of a new pattern using the drafted name and the current selection.
+   * @returns {void}
+   */
   confirmSavePattern(): void {
     const created = this.state.createPatternFromSelection(this.patternNameDraft());
     this.isNamingPattern.set(false);
@@ -260,6 +357,11 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
 
   // ---- Export & Project Persistence ----
 
+  /**
+   * @method saveWavToProject
+   * @description Renders the current sequence as a WAV audio blob and uploads it as an asset to the active project.
+   * @returns {Promise<void>} A promise that resolves when the upload is complete or rejects on failure.
+   */
   async saveWavToProject(): Promise<void> {
     const projectId = this.editorState.activeProject()?.id;
     if (!projectId || this.isSavingAsset()) return;
@@ -279,6 +381,11 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * @method saveProjectJson
+   * @description Exports the entire current state of the sound mixer project as a JSON file for local saving.
+   * @returns {void}
+   */
   saveProjectJson(): void {
     const data = this.state.toProjectData();
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -290,6 +397,12 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  /**
+   * @method loadProjectJson
+   * @description Loads a mixer project from a provided JSON file, stopping any current playback.
+   * @param {File} file - The file object containing the mixer project data.
+   * @returns {Promise<void>} A promise that resolves when the project is loaded or rejects on parsing error.
+   */
   async loadProjectJson(file: File): Promise<void> {
     try {
       const text = await file.text();
@@ -303,6 +416,11 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * @method clearTimeline
+   * @description Prompts the user for confirmation before clearing all notes and sequences from the timeline.
+   * @returns {void}
+   */
   clearTimeline(): void {
     if (!this.state.sequence().length) return;
     this.confirmation

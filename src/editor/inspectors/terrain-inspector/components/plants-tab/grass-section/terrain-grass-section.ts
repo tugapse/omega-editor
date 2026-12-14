@@ -8,7 +8,10 @@ import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plan
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
-/** Grass (TerrainGrassBehaviour) and grass kinds configuration section inside the Plants tab. */
+/**
+ * Grass (TerrainGrassBehaviour) and grass kinds configuration section inside the Plants tab.
+ * @component
+ */
 @Component({
   selector: 'editor-terrain-grass-section',
   imports: [RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush],
@@ -21,14 +24,30 @@ export class TerrainGrassSection {
   protected readonly hex = hex;
   protected readonly grassPresets = GRASS_PRESETS;
 
+  /**
+   * @private
+   * @type {number}
+   * Tracks the index of the currently open grass kind configuration.
+   */
   openKind = -1;
 
+  /**
+   * @param {TerrainInspectorStateService} state - The service managing the inspector state.
+   */
   constructor(protected readonly state: TerrainInspectorStateService) {}
 
+  /**
+   * Gets the current grass behaviour applied to the terrain.
+   * @returns {TerrainGrassBehaviour | undefined} The grass behaviour object, or undefined if none is applied.
+   */
   get grass(): TerrainGrassBehaviour | undefined {
     return this.state.grass;
   }
 
+  /**
+   * Toggles the grass behaviour on the terrain entity. If grass exists, it is removed; otherwise, a new one is added.
+   * @returns {void}
+   */
   toggleGrass(): void {
     const entity = this.state.terrain.parent;
     if (!entity) return;
@@ -45,11 +64,22 @@ export class TerrainGrassSection {
     this.state.notifySceneUpdated();
   }
 
+  /**
+   * Sets a specific property of the grass behaviour (density, radius, or patches) based on the input event.
+   * @param {'density' | 'radius' | 'patches'} key - The property key to set.
+   * @param {Event} e - The DOM event from the input element.
+   * @returns {void}
+   */
   setGrass(key: 'density' | 'radius' | 'patches', e: Event): void {
     const g = this.grass;
     if (g) g[key] = Number((e.target as HTMLInputElement).value);
   }
 
+  /**
+   * Adds a new grass kind preset to the existing grass behaviour.
+   * @param {GrassKind} preset - The grass kind preset to add.
+   * @returns {void}
+   */
   addGrassKind(preset: GrassKind): void {
     const g = this.grass;
     if (!g) return;
@@ -57,6 +87,11 @@ export class TerrainGrassSection {
     this.openKind = g.kinds.length - 1;
   }
 
+  /**
+   * Removes a grass kind at a specified index.
+   * @param {number} i - The index of the grass kind to remove.
+   * @returns {void}
+   */
   removeGrassKind(i: number): void {
     const g = this.grass;
     if (!g || g.kinds.length <= 1) return;
@@ -64,6 +99,13 @@ export class TerrainGrassSection {
     this.openKind = -1;
   }
 
+  /**
+   * Sets numerical properties (height, width, weight, tipAmount) for a specific grass kind.
+   * @param {number} i - The index of the grass kind to modify.
+   * @param {'height' | 'width' | 'weight' | 'tipAmount'} key - The property key.
+   * @param {Event} e - The DOM event from the input element.
+   * @returns {void}
+   */
   setKindNumber(i: number, key: 'height' | 'width' | 'weight' | 'tipAmount', e: Event): void {
     const g = this.grass;
     if (!g?.kinds[i]) return;
@@ -71,6 +113,13 @@ export class TerrainGrassSection {
     g.kinds = [...g.kinds];
   }
 
+  /**
+   * Sets color properties (color or tipColor) for a specific grass kind using a hex value.
+   * @param {number} i - The index of the grass kind to modify.
+   * @param {'color' | 'tipColor'} key - The property key.
+   * @param {Event} e - The DOM event from the input element.
+   * @returns {void}
+   */
   setKindColor(i: number, key: 'color' | 'tipColor', e: Event): void {
     const g = this.grass;
     if (!g?.kinds[i]) return;
@@ -78,11 +127,22 @@ export class TerrainGrassSection {
     g.kinds = [...g.kinds];
   }
 
+  /**
+   * Sets the name property for a specific grass kind.
+   * @param {number} i - The index of the grass kind to modify.
+   * @param {Event} e - The DOM event from the input element.
+   * @returns {void}
+   */
   setKindName(i: number, e: Event): void {
     const g = this.grass;
     if (g?.kinds[i]) g.kinds[i] = { ...g.kinds[i], name: (e.target as HTMLInputElement).value };
   }
 
+  /**
+   * Updates the brush control values based on a change event from the terrain brush.
+   * @param {BrushChangeEvent} e - The event containing the brush change details.
+   * @returns {void}
+   */
   onBrushChange(e: BrushChangeEvent): void {
     this.state.setBrushValue(e.key, e.value);
   }

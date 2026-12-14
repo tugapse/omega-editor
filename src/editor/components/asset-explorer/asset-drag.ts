@@ -7,34 +7,57 @@ export const OMEGA_ENTRIES_DRAG_TYPE = 'application/x-omega-asset-entries';
 /** Drag data carrying a scene entity's uuid (from the scene tree; dropped on the explorer it makes a prefab). */
 export const OMEGA_ENTITY_DRAG_TYPE = 'application/x-omega-entity';
 
-/** True when the drag carries a scene entity. */
+/**
+ * Checks if the current drag event contains data representing a scene entity.
+ * @param event The DragEvent object.
+ * @returns True if the drag carries a scene entity, false otherwise.
+ */
 export function hasDraggedEntity(event: DragEvent): boolean {
   return !!event.dataTransfer?.types.includes(OMEGA_ENTITY_DRAG_TYPE);
 }
 
-/** The dragged scene entity's uuid, or null. */
+/**
+ * Retrieves the UUID of the dragged scene entity.
+ * @param event The DragEvent object.
+ * @returns The scene entity's UUID as a string, or null if not found.
+ */
 export function draggedEntityId(event: DragEvent): string | null {
   return event.dataTransfer?.getData(OMEGA_ENTITY_DRAG_TYPE) || null;
 }
 
-/** True for drags a folder of the explorer accepts: entries to move, desktop files, scene entities. */
+/**
+ * Determines if the target folder accepts a drag operation.
+ * Accepts drags containing explorer entries, general files, or scene entities.
+ * @param event The DragEvent object.
+ * @returns True if the drag is acceptable for the folder, false otherwise.
+ */
 export function folderAcceptsDrag(event: DragEvent): boolean {
   return hasDraggedEntries(event) || hasDraggedFiles(event) || hasDraggedEntity(event);
 }
 
-/** True when the drag carries explorer entries. */
+/**
+ * Checks if the current drag event contains data representing explorer entries.
+ * @param event The DragEvent object.
+ * @returns True if the drag carries explorer entries, false otherwise.
+ */
 export function hasDraggedEntries(event: DragEvent): boolean {
   return !!event.dataTransfer?.types.includes(OMEGA_ENTRIES_DRAG_TYPE);
 }
 
-/** True when the drag carries files from the user's computer. */
+/**
+ * Checks if the current drag event contains data representing files from the user's computer.
+ * @param event The DragEvent object.
+ * @returns True if the drag carries files, false otherwise.
+ */
 export function hasDraggedFiles(event: DragEvent): boolean {
   return !!event.dataTransfer?.types.includes('Files');
 }
 
 /**
- * Fills the drag data for `entries`: the keys (for moves inside the
- * explorer) and, for a single file, the asset (texture slots, the viewport).
+ * Fills the drag data for explorer entries or a single file.
+ * Sets data for entry keys (for moves) and optionally for a single asset (for texture/viewport use).
+ * @param event The DragEvent object.
+ * @param entries An array of AssetEntry objects representing the items being dragged.
  */
 export function setDragData(event: DragEvent, entries: AssetEntry[]): void {
   const dt = event.dataTransfer;
@@ -49,7 +72,11 @@ export function setDragData(event: DragEvent, entries: AssetEntry[]): void {
   dt.effectAllowed = 'copyMove';
 }
 
-/** The entry keys of an explorer drag, or [] for any other drag. */
+/**
+ * Retrieves the keys of the explorer entries being dragged.
+ * @param event The DragEvent object.
+ * @returns An array of entry keys, or an empty array if the drag type is not entries.
+ */
 export function draggedKeys(event: DragEvent): string[] {
   try {
     const raw = event.dataTransfer?.getData(OMEGA_ENTRIES_DRAG_TYPE);
@@ -59,7 +86,11 @@ export function draggedKeys(event: DragEvent): string[] {
   }
 }
 
-/** The dragged asset ({ id, name, type }) of a single-file drag, or null. */
+/**
+ * Retrieves the asset details of a single-file drag.
+ * @param event The DragEvent object.
+ * @returns The dragged asset object ({ id, name, type }), or null if no single asset was dragged.
+ */
 export function draggedAsset(event: DragEvent): DraggedAsset | null {
   try {
     const raw = event.dataTransfer?.getData(OMEGA_ASSET_DRAG_TYPE);

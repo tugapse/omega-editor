@@ -12,9 +12,19 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.behaviours.scene_editor.terrain_edit.behaviour');
 
+/**
+ * @typedef {SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks'} TerrainTool
+ * @description Defines the various tools available for terrain editing.
+ */
 export type TerrainTool = SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks';
 
-/** The chunk tool: the free cells around the terrain are drawn in the viewport, and a click adds one. */
+/**
+ * @typedef {object} ChunkToolState
+ * @property { { cx: number; cz: number } | null } hover - The cell the inspector's grid points at, shown in the viewport too.
+ * @property { (cx: number, cz: number) => void } add - Function to add a chunk at the specified coordinates.
+ * @property { ((cx: number, cz: number) => void) | null } paintBiome - If set, a click paints the biome instead of adding chunks.
+ * @description State management for the chunk placement tool.
+ */
 export interface ChunkToolState {
   /** The cell the inspector's grid points at, shown in the viewport too. */
   hover: { cx: number; cz: number } | null;
@@ -24,12 +34,23 @@ export interface ChunkToolState {
   paintBiome: ((cx: number, cz: number) => void) | null;
 }
 
-/** A free cell beside the chunks: its corners in terrain space at the height of the ground beside it. */
+/**
+ * @typedef {object} FreeCell
+ * @property {number} cx - The X coordinate of the cell.
+ * @property {number} cz - The Z coordinate of the cell.
+ * @property {number} y - The calculated mean height of the cell's rim.
+ * @property {number} x0 - The minimum X coordinate of the cell.
+ * @property {number} z0 - The minimum Z coordinate of the cell.
+ * @property {number} x1 - The maximum X coordinate of the cell.
+ * @property {number} z1 - The maximum Z coordinate of the cell.
+ * @description Represents a free cell adjacent to existing terrain chunks.
+ */
 export interface FreeCell { cx: number; cz: number; y: number; x0: number; z0: number; x1: number; z1: number }
 
 /**
- * The cells a chunk can be added to, each at the mean height of the ground
- * along the edges it shares with chunks (so its outline sits on the terrain's rim).
+ * Calculates all free cells adjacent to the terrain chunks.
+ * @param {TerrainBehaviour} terrain - The terrain behaviour instance.
+ * @returns {FreeCell[]} An array of free cell definitions.
  */
 export function freeCells(terrain: TerrainBehaviour): FreeCell[] {
   const grid = terrain.grid, size = grid.settings.size;
@@ -52,7 +73,13 @@ export function freeCells(terrain: TerrainBehaviour): FreeCell[] {
   });
 }
 
-/** The free cell a terrain-space ray (origin, direction) meets first, at each cell's own height. */
+/**
+ * Finds the first free cell intersected by a terrain-space ray.
+ * @param {FreeCell[]} cells - Array of potential free cells.
+ * @param {ArrayLike<number>} o - Ray origin [x, y, z].
+ * @param {ArrayLike<number>} d - Ray direction [x, y, z].
+ * @returns {{ cell: FreeCell; t: number } | null} The intersected cell and the distance parameter t, or null if no intersection.
+ */
 export function freeCellOnRay(cells: FreeCell[], o: ArrayLike<number>, d: ArrayLike<number>): { cell: FreeCell; t: number } | null {
   let best: { cell: FreeCell; t: number } | null = null;
   if (Math.abs(d[1]) < 1e-6) return null;
@@ -65,16 +92,31 @@ export function freeCellOnRay(cells: FreeCell[], o: ArrayLike<number>, d: ArrayL
   return best;
 }
 
-/** The plant brush: trees or grass, painted in, out, or back to the layers. */
+/**
+ * @typedef {object} PlantToolState
+ * @property {PlantChannel} channel - The channel (e.g., grass, tree) to paint.
+ * @property {PlantPaintMode} mode - The painting mode (e.g., paint in, paint out).
+ * @description State for the plant placement tool.
+ */
 export interface PlantToolState {
   channel: PlantChannel;
   mode: PlantPaintMode;
 }
 
-/** What the cave tool does with a click: draw a cave node by node, edit one, dig a pit, or fill one. */
+/**
+ * @typedef {'create' | 'edit' | 'pit' | 'fill'} CaveMode
+ * @description Defines the action the cave tool performs on a click.
+ */
 export type CaveMode = 'create' | 'edit' | 'pit' | 'fill';
 
-/** The cave tool's state, owned by the terrain inspector and changed here by the mouse. */
+/**
+ * @typedef {object} CaveToolState
+ * @property {CaveMode} mode - The current mode of the cave tool.
+ * @property {CaveDraft} draft - The current cave draft being manipulated.
+ * @property {number} pitDepth - The depth for 'pit' operations in meters.
+ * @property {() => void} changed - Callback invoked after the draft or caves are modified.
+ * @description State management for the cave editing tool.
+ */
 export interface CaveToolState {
   mode: CaveMode;
   draft: CaveDraft;
@@ -84,7 +126,19 @@ export interface CaveToolState {
   changed: () => void;
 }
 
-/** What the terrain inspector has picked: the terrain, the tool and its settings. */
+/**
+ * @typedef {object} TerrainToolState
+ * @property {TerrainBehaviour} terrain - The terrain object being edited.
+ * @property {TerrainTool} tool - The currently selected editing tool.
+ * @property {number} layer - The terrain layer index being affected.
+ * @property {BrushSettings} brush - The settings for the brush (size, strength, etc.).
+ * @property {number} step - The step height for the 'terrace' tool.
+ * @property {StampShape} stampShape - The shape used for the 'stamp' tool.
+ * @property {CaveToolState} cave - State specific to the cave tool.
+ * @property {PlantToolState} plants - State specific to the plant tool.
+ * @property {ChunkToolState} chunks - State specific to the chunk tool.
+ * @description Aggregated state holding all necessary information for terrain editing operations.
+ */
 export interface TerrainToolState {
   terrain: TerrainBehaviour;
   tool: TerrainTool;
@@ -99,20 +153,34 @@ export interface TerrainToolState {
   chunks: ChunkToolState;
 }
 
-/** The brush sizes Ctrl + wheel goes between (m). */
+/**
+ * @type {tuple<number, number>}
+ * @description The range of brush sizes (minimum and maximum) controlled by Ctrl + wheel.
+ */
 export const BRUSH_SIZE_RANGE: [number, number] = [1, 80];
 
-/** The brush size after `notches` of the wheel (up makes it bigger), about 12% a notch, in whole metres. */
+/**
+ * Calculates the brush size based on the current radius and the number of wheel notches.
+ * @param {number} radius - The current brush radius.
+ * @param {number} notches - The number of wheel notches (positive for larger, negative for smaller).
+ * @returns {number} The calculated and clamped brush size in meters.
+ */
 export function wheelBrushSize(radius: number, notches: number): number {
   const next = radius * Math.pow(1.12, notches);
   const rounded = notches > 0 ? Math.max(Math.round(next), radius + 1) : Math.min(Math.round(next), radius - 1);
   return Math.min(Math.max(rounded, BRUSH_SIZE_RANGE[0]), BRUSH_SIZE_RANGE[1]);
 }
 
-/** The widest cave the tools dig (m): wider ones take long to make. */
+/**
+ * @type {number}
+ * @description The maximum radius allowed for cave digging operations in meters.
+ */
 export const MAX_CAVE_RADIUS = 20;
+/** @type {Record<string, string>} */
 const KIND_COLORS: Record<string, string> = { entrance: '#3ee08f', tunnel: '#ffaa3c', chamber: '#c77dff' };
-/** How near the mouse must be to a node's handle to pick it (renderer pixels). */
+/** @type {number}
+ * @description The pixel distance threshold used to determine if the mouse is close enough to a node handle for picking.
+ */
 const PICK = 14;
 
 /**
@@ -123,6 +191,7 @@ const PICK = 14;
  *
  * It also keeps every terrain's caves and plants up to date while the scene is
  * edited (the scene does not update entities then).
+ * @description Manages the visual feedback and interaction logic for all terrain editing modes.
  */
 export class TerrainEditBehaviour {
   public mouseClaimed = false;
@@ -139,6 +208,11 @@ export class TerrainEditBehaviour {
   private claimUntil = 0;
   private readonly overlay: TerrainOverlay;
 
+  /**
+   * Creates an instance of TerrainEditBehaviour.
+   * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
+   * @param {EditorService} editorService - The service providing access to the editor state.
+   */
   constructor(
     private gl: WebGL2RenderingContext,
     private editorService: EditorService,
@@ -149,7 +223,11 @@ export class TerrainEditBehaviour {
     (gl.canvas as HTMLCanvasElement).addEventListener?.('wheel', this.onWheel, { capture: true, passive: false });
   }
 
-  /** Ctrl + wheel resizes the brush while a terrain tool is on. */
+  /**
+   * Handles the wheel event to dynamically resize the brush when a terrain tool is active.
+   * @param {WheelEvent} e - The wheel event object.
+   * @private
+   */
   private readonly onWheel = (e: WheelEvent): void => {
     const s = this.editorService.terrainTool.value;
     if (!s || s.tool === 'chunks' || !(e.ctrlKey || e.metaKey) || !e.deltaY) return;
@@ -160,6 +238,10 @@ export class TerrainEditBehaviour {
     this.editorService.terrainHistoryChanged.emit();
   };
 
+  /**
+   * Updates the editor state, handles input, and redraws the overlay for the current frame.
+   * @param {number} dt - Delta time since the last frame.
+   */
   updateEditor(dt: number): void {
     this.refreshTerrains();
     const s = this.editorService.terrainTool.value;
@@ -202,7 +284,14 @@ export class TerrainEditBehaviour {
     this.drawOverlay(s);
   }
 
-  /** Sculpting, painting, terraces, erosion and plants: strokes while the button is held. */
+  /**
+   * Handles continuous brush operations like sculpting, painting, terracing, erosion, and planting.
+   * @param {TerrainToolState} s - The current terrain tool state.
+   * @param {vec3 | undefined} p - The world position where the mouse is pointing.
+   * @param {boolean} down - Whether the mouse button is currently held down.
+   * @param {number} dt - Delta time.
+   * @private
+   */
   private brushTool(s: TerrainToolState, p: vec3 | undefined, down: boolean, dt: number): void {
     s.terrain.showBrush(p ?? null, s.brush.radius);
     if (down && !this.stroking) {
@@ -223,7 +312,13 @@ export class TerrainEditBehaviour {
     else if (s.tool !== 'ramp' && s.tool !== 'stamp' && s.tool !== 'cave' && s.tool !== 'chunks') s.terrain.sculptAt(s.tool, p, s.brush, dt, this.target);
   }
 
-  /** A ramp from where the button goes down to where it comes up, each at its height. */
+  /**
+   * Handles the ramp tool, drawing a slope between two points.
+   * @param {TerrainToolState} s - The current terrain tool state.
+   * @param {vec3 | undefined} p - The world position where the mouse is pointing.
+   * @param {boolean} down - Whether the mouse button is currently held down.
+   * @private
+   */
   private rampTool(s: TerrainToolState, p: vec3 | undefined, down: boolean): void {
     s.terrain.showBrush(p ?? null, s.brush.radius);
     if (down) {
@@ -242,8 +337,13 @@ export class TerrainEditBehaviour {
   // ---- Chunks ----
 
   /**
-   * The free cells around the terrain, under the mouse or not. A click on one
-   * adds a chunk there; elsewhere the mouse is left to the picker and gizmos.
+   * Executes the chunk placement logic based on mouse interaction.
+   * @param {TerrainToolState} s - The current terrain tool state.
+   * @param {vec3} origin - Ray origin in world space.
+   * @param {vec3} dir - Ray direction in world space.
+   * @param {vec3 | undefined} ground - The ground hit point from raycasting.
+   * @param {boolean} pressed - Whether the mouse button was just pressed down.
+   * @private
    */
   private chunkTool(s: TerrainToolState, origin: vec3, dir: vec3, ground: vec3 | undefined, pressed: boolean): void {
     const terrain = s.terrain;
@@ -278,6 +378,13 @@ export class TerrainEditBehaviour {
     this.mouseClaimed = !!this.hoverCell || performance.now() < this.claimUntil;
   }
 
+  /**
+   * Draws the visual representation of free cells in the viewport.
+   * @param {CanvasRenderingContext2D} ctx - The 2D rendering context.
+   * @param {TerrainToolState} s - The current terrain tool state.
+   * @param {number} px - The pixel scale factor.
+   * @private
+   */
   private drawCells(ctx: CanvasRenderingContext2D, s: TerrainToolState, px: number): void {
     const m = s.terrain.transform.modelMatrix;
     const world = (x: number, y: number, z: number) => this.overlay.project(vec3.transformMat4(vec3.create(), vec3.fromValues(x, y, z), m));
@@ -329,7 +436,12 @@ export class TerrainEditBehaviour {
 
   // ---- Caves ----
 
-  /** The draft's space for a terrain: the ground (through holes), and world ↔ terrain. */
+  /**
+   * Defines the coordinate system and transformation helpers for cave drafting relative to a terrain.
+   * @param {TerrainBehaviour} terrain - The terrain instance providing the coordinate system.
+   * @returns {CaveDraftSpace} The space definition object.
+   * @static
+   */
   static caveSpace(terrain: TerrainBehaviour): CaveDraftSpace {
     return {
       ground: (x, z) => terrain.heightAt(x, z, true) ?? 0,
@@ -338,6 +450,14 @@ export class TerrainEditBehaviour {
     };
   }
 
+  /**
+   * Handles cave tool interactions, including node creation, linking, pit digging, and filling.
+   * @param {TerrainToolState} s - The current terrain tool state.
+   * @param {vec3 | undefined} p - The world position where the mouse is pointing.
+   * @param {boolean} pressed - Whether the mouse button is currently held down.
+   * @param {boolean} down - Whether the mouse button is currently held down (used for drag).
+   * @private
+   */
   private caveTool(s: TerrainToolState, p: vec3 | undefined, pressed: boolean, down: boolean): void {
     const c = s.cave;
     const terrain = s.terrain;
@@ -374,6 +494,14 @@ export class TerrainEditBehaviour {
     c.changed();
   }
 
+  /**
+   * Checks which node in the draft is closest to the mouse position.
+   * @param {CaveDraft} d - The cave draft.
+   * @param {CaveDraftSpace} space - The coordinate space.
+   * @param { { x: number; y: number } } m - The mouse screen coordinates.
+   * @returns {number} The index of the closest node, or -1 if none is close enough.
+   * @private
+   */
   private draftNodeAt(d: CaveDraft, space: CaveDraftSpace, m: { x: number; y: number }): number {
     let best = -1, bestD = PICK;
     d.nodes.forEach((n, i) => {
@@ -384,6 +512,15 @@ export class TerrainEditBehaviour {
     return best;
   }
 
+  /**
+   * Finds the closest node belonging to any other cave that is within picking distance of the mouse.
+   * @param {TerrainBehaviour} terrain - The terrain instance.
+   * @param {CaveDraft} d - The current draft.
+   * @param {CaveDraftSpace} space - The coordinate space.
+   * @param { { x: number; y: number } } m - The mouse screen coordinates.
+   * @returns {{ cave: TerrainCave; node: number } | undefined} The closest cave and node index, or undefined.
+   * @private
+   */
   private otherNodeAt(terrain: TerrainBehaviour, d: CaveDraft, space: CaveDraftSpace, m: { x: number; y: number }): { cave: TerrainCave; node: number } | undefined {
     let best: { cave: TerrainCave; node: number } | undefined, bestD = PICK;
     for (const cave of terrain.caves) {
@@ -400,6 +537,11 @@ export class TerrainEditBehaviour {
 
   // ---- Drawing over the viewport ----
 
+  /**
+   * Determines which overlays need to be drawn based on the current tool state.
+   * @param {TerrainToolState | null} s - The current terrain tool state.
+   * @private
+   */
   private drawOverlay(s: TerrainToolState | null): void {
     const caves = s?.tool === 'cave' && (s.cave.mode === 'create' || s.cave.mode === 'edit');
     const chunks = s?.tool === 'chunks' && this.cells.length > 0;
@@ -416,6 +558,15 @@ export class TerrainEditBehaviour {
     if (chunks) this.drawCells(ctx, s, px);
   }
 
+  /**
+   * Draws the visual representation of a ramp in the viewport.
+   * @param {CanvasRenderingContext2D} ctx - The 2D rendering context.
+   * @param {vec3} a - The starting point of the ramp.
+   * @param {vec3} b - The ending point of the ramp.
+   * @param {number} half - The brush radius used for scaling the ramp width.
+   * @param {number} px - The pixel scale factor.
+   * @private
+   */
   private drawRamp(ctx: CanvasRenderingContext2D, a: vec3, b: vec3, half: number, px: number): void {
     const dx = b[0] - a[0], dz = b[2] - a[2], len = Math.hypot(dx, dz);
     if (len < 1) return;
@@ -432,6 +583,13 @@ export class TerrainEditBehaviour {
     ctx.stroke();
   }
 
+  /**
+   * Draws the cave draft and existing cave nodes/links in the viewport.
+   * @param {CanvasRenderingContext2D} ctx - The 2D rendering context.
+   * @param {TerrainToolState} s - The current terrain tool state.
+   * @param {number} px - The pixel scale factor.
+   * @private
+   */
   private drawDraft(ctx: CanvasRenderingContext2D, s: TerrainToolState, px: number): void {
     const d = s.cave.draft, terrain = s.terrain;
     const space = TerrainEditBehaviour.caveSpace(terrain);
@@ -481,7 +639,11 @@ export class TerrainEditBehaviour {
 
   // ---- Keeping terrains up to date in edit mode ----
 
-  /** Caves, trees and grass of every terrain follow their changes while the scene is edited. */
+  /**
+   * Refreshes all terrain components (biomes, caves, textures, vegetation) across all terrains in the scene
+   * when the editor is active, ensuring visual consistency during editing.
+   * @private
+   */
   private refreshTerrains(): void {
     const scene = this.editorService.scene;
     if (!scene || scene.isRunning) return;
@@ -503,6 +665,11 @@ export class TerrainEditBehaviour {
     }
   }
 
+  /**
+   * Stops the current stroke operation and emits necessary change events.
+   * @param {TerrainBehaviour | undefined} terrain - The terrain whose stroke should be ended.
+   * @private
+   */
   private stop(terrain?: TerrainBehaviour): void {
     if (!this.stroking) return;
     this.stroking = false;
@@ -511,6 +678,10 @@ export class TerrainEditBehaviour {
     this.editorService.sceneEdited.emit();
   }
 
+  /**
+   * Cleans up event listeners and resources when the behaviour is destroyed.
+   * @private
+   */
   destroy(): void {
     (this.gl.canvas as HTMLCanvasElement).removeEventListener?.('wheel', this.onWheel, { capture: true });
     this.overlay.destroy();

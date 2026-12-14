@@ -1,10 +1,19 @@
 import { Shader, ShaderUniformsEnum } from 'omega-game-engine';
 
+/**
+ * @class CircleHelper
+ * @description Manages the creation, rendering, and destruction of a circle geometry using WebGL2.
+ * This helper abstracts the low-level buffer management required to draw a circle shape.
+ */
 export class CircleHelper {
   private vertexBuffer: WebGLBuffer;
   private indexBuffer: WebGLBuffer;
   private indexCount: number;
 
+  /**
+   * @constructor
+   * @param _gl The WebGL2RenderingContext used for all buffer operations.
+   */
   constructor(private _gl: WebGL2RenderingContext) {
     const { vertices, indices } = this.createCircleGeometry();
     this.indexCount = indices.length;
@@ -26,6 +35,14 @@ export class CircleHelper {
     );
   }
 
+  /**
+   * @private
+   * @method createCircleGeometry
+   * @description Generates the vertex and index data required to define a circle.
+   * @param radius The radius of the circle. Defaults to 1.0.
+   * @param segments The number of segments to approximate the circle. Defaults to 64.
+   * @returns An object containing the vertices (number[]) and indices (number[]).
+   */
   private createCircleGeometry(radius = 1.0, segments = 64) {
     const vertices: number[] = [];
     const indices: number[] = [];
@@ -40,6 +57,14 @@ export class CircleHelper {
     return { vertices, indices };
   }
 
+  /**
+   * @public
+   * @method draw
+   * @description Renders the circle geometry using the provided shader.
+   * @param shader The shader object to use for rendering.
+   * @param pointSize The size to use if rendering as points. Defaults to 1.0.
+   * @param asPoints If true, draws the circle as points; otherwise, draws it as a line loop. Defaults to false.
+   */
   public draw(
     shader: Shader,
     pointSize: number = 1.0,
@@ -91,6 +116,11 @@ export class CircleHelper {
     this._gl.disableVertexAttribArray(positionAttributeLocation);
   }
 
+  /**
+   * @public
+   * @method destroy
+   * @description Releases the WebGL buffers associated with this circle helper to prevent memory leaks.
+   */
   public destroy() {
     this._gl.deleteBuffer(this.vertexBuffer);
     this._gl.deleteBuffer(this.indexBuffer);

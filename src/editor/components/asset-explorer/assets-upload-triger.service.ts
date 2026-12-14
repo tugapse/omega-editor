@@ -2,11 +2,20 @@ import { ApplicationRef, ComponentRef, createComponent, EnvironmentInjector, inj
 import { Observable, Subject } from 'rxjs';
 import { AssetUploadDialogComponent, UploadSummary } from './components/upload-dialog/asset-upload-dialog';
 
+/**
+ * @interface UploadDialogOptions
+ * @description Defines the configuration options required to open the asset upload dialog.
+ */
 export interface UploadDialogOptions {
+  /** The ID of the project associated with the upload. */
   projectId: string;
+  /** The target folder path for the upload. */
   folder: string;
+  /** A human-readable label for the target folder. */
   folderLabel: string;
+  /** A function that determines the list of names present in the specified folder. */
   namesIn: (folder: string) => string[];
+  /** Optional array of files to be uploaded immediately. */
   files?: File[];
 }
 
@@ -14,6 +23,9 @@ export interface UploadDialogOptions {
  * Opens the upload dialog on top of everything (it is not part of any
  * window). Emits a summary after files were uploaded; completes when the
  * dialog closes.
+ * @description Manages the lifecycle and presentation of the asset upload dialog component.
+ * @injectable
+ * @providesIn 'root'
  */
 @Injectable({ providedIn: 'root' })
 export class AssetsUploadTriggerService {
@@ -21,6 +33,12 @@ export class AssetsUploadTriggerService {
   private readonly injector = inject(EnvironmentInjector);
   private open: ComponentRef<AssetUploadDialogComponent> | null = null;
 
+  /**
+   * Opens the asset upload dialog, returning an Observable that emits the upload summary upon completion.
+   * If a dialog is already open, it adds the provided files to the existing dialog and completes immediately.
+   * @param options Configuration options for the upload dialog.
+   * @returns An Observable<UploadSummary> that emits the summary when the dialog finishes or closes.
+   */
   openUploadDialog(options: UploadDialogOptions): Observable<UploadSummary> {
     const result$ = new Subject<UploadSummary>();
     if (this.open) {

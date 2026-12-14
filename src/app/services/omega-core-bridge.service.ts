@@ -4,16 +4,40 @@ import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('app.services.omega_core_bridge');
 
+/**
+ * @interface OmegaEngineExports
+ * @description Defines the structure for the exports provided by the Omega Engine Core,
+ * including potential access to mathematical functions.
+ */
 export interface OmegaEngineExports {
   OmegaCore?: {
     EngineMath?: {
+      /**
+       * Calculates a transformation value based on input coordinates and scale.
+       * @param x The x-coordinate.
+       * @param y The y-coordinate.
+       * @param scale The scaling factor.
+       * @returns The calculated transformation result.
+       */
       CalculateTransform: (x: number, y: number, scale: number) => number;
+      /**
+       * Pings the engine to check its status.
+       * @returns A status string from the engine.
+       */
       Ping: () => string;
     };
   };
   [key: string]: any;
 }
 
+/**
+ * @class OmegaCoreBridgeService
+ * @description Service responsible for bridging the Angular application environment
+ * with the underlying .NET WebAssembly engine core. It handles the initialization
+ * and exposure of engine functionalities.
+ * @injectable
+ * @providesIn root
+ */
 @Injectable({
   providedIn: "root",
 })
@@ -21,6 +45,12 @@ export class OmegaCoreBridgeService {
   private dotNetExports: OmegaEngineExports | null = null;
   private isInitialized = false;
 
+  /**
+   * Initializes the .NET WebAssembly runtime and retrieves the assembly exports.
+   * If already initialized, returns the existing exports immediately.
+   * @returns A Promise that resolves to the OmegaEngineExports object.
+   * @throws {Error} If the .NET WebAssembly runtime fails to initialize.
+   */
   async initializeEngine(): Promise<OmegaEngineExports> {
     if (this.isInitialized && this.dotNetExports) {
       return this.dotNetExports;
@@ -86,6 +116,11 @@ export class OmegaCoreBridgeService {
     }
   }
 
+  /**
+   * Executes a test calculation by first initializing the engine and then calling
+   * the CalculateTransform method if available.
+   * @returns A Promise resolving to the result of the calculation or the exports object.
+   */
   async runTestCalculation(): Promise<any> {
     const exports = await this.initializeEngine();
     console.log("Available C# Exports Object:", exports);
@@ -99,6 +134,15 @@ export class OmegaCoreBridgeService {
     return exports;
   }
 
+  /**
+   * Calculates a transformation value by invoking the engine's CalculateTransform method.
+   * Ensures the engine is initialized before calling the method.
+   * @param x The x-coordinate for the calculation.
+   * @param y The y-coordinate for the calculation.
+   * @param scale The scale factor for the calculation.
+   * @returns A Promise resolving to the calculated transformation number.
+   * @throws {Error} If the engine is initialized but the EngineMath functionality is not available.
+   */
   async calculateTransform(
     x: number,
     y: number,

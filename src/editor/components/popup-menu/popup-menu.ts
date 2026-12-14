@@ -60,6 +60,11 @@ export class PopupMenu implements AfterViewInit {
   readonly pos = signal({ left: 0, top: 0 });
   readonly flip = signal(false);
 
+  /**
+   * Implements AfterViewInit to calculate the initial positioning of the menu
+   * based on the provided viewport coordinates (x, y) and ensuring it stays
+   * within the viewport boundaries.
+   */
   ngAfterViewInit(): void {
     const menu = this.el.nativeElement.firstElementChild as HTMLElement;
     const w = menu.offsetWidth;
@@ -70,6 +75,11 @@ export class PopupMenu implements AfterViewInit {
     this.flip.set(left + w + SUBMENU_ROOM > window.innerWidth);
   }
 
+  /**
+   * Executes the action associated with the selected menu node.
+   * Emits the closed event immediately before execution.
+   * @param node The MenuNode that was picked.
+   */
   async run(node: MenuNode): Promise<void> {
     this.closed.emit();
     try {
@@ -79,16 +89,26 @@ export class PopupMenu implements AfterViewInit {
     }
   }
 
+  /**
+   * Closes the menu if the click target is outside the menu element.
+   * @param event The mouse down event.
+   */
   @HostListener('document:mousedown', ['$event'])
   onOutside(event: MouseEvent): void {
     if (!this.el.nativeElement.contains(event.target as Node)) this.closed.emit();
   }
 
+  /**
+   * Closes the menu when the Escape key is pressed.
+   */
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.closed.emit();
   }
 
+  /**
+   * Closes the menu when the window loses focus.
+   */
   @HostListener('window:blur')
   onBlur(): void {
     this.closed.emit();

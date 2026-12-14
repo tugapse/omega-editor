@@ -6,7 +6,12 @@ import { scoped } from '../../../../i18n/i18n';
 
 const tr = scoped('app.home.project_dialogs.delete_project_dialog');
 
-/** Deleting a project is for good: the name has to be typed to confirm. */
+/**
+ * Deleting a project is for good: the name has to be typed to confirm.
+ * @component
+ * @description A dialog component responsible for prompting the user to confirm the deletion of a project.
+ * It requires the project name to be typed into an input field to prevent accidental deletion.
+ */
 @Component({
   selector: 'app-delete-project-dialog',
   imports: [FormsModule],
@@ -39,22 +44,51 @@ export class DeleteProjectDialog implements AfterViewInit {
   protected readonly tr = tr;
 
   private home = inject(HomeService);
+  /**
+   * @input project - The project object to be deleted.
+   */
   readonly project = input.required<ProjectResponse>();
+  /**
+   * @output deleted - Emitted when the project deletion is successfully confirmed and executed.
+   */
   readonly deleted = output<void>();
+  /**
+   * @output closed - Emitted when the dialog is closed without confirming deletion (e.g., by clicking cancel or escape).
+   */
   readonly closed = output<void>();
   @ViewChild('confirmInput') confirmInput?: ElementRef<HTMLInputElement>;
 
+  /**
+   * @signal typed - Holds the text typed by the user for confirmation.
+   */
   readonly typed = signal('');
+  /**
+   * @signal busy - Indicates whether the deletion process is currently in progress.
+   */
   readonly busy = signal(false);
 
+  /**
+   * @method ngAfterViewInit
+   * @description Executes after the component's view has been initialized. Focuses the confirmation input field.
+   */
   ngAfterViewInit(): void {
     setTimeout(() => this.confirmInput?.nativeElement.focus());
   }
 
+  /**
+   * @method matches
+   * @description Checks if the text typed by the user matches the project name exactly (case-insensitive trimming).
+   * @returns {boolean} True if the typed value matches the project name, false otherwise.
+   */
   matches(): boolean {
     return this.typed().trim() === this.project().name.trim();
   }
 
+  /**
+   * @method confirm
+   * @description Attempts to delete the project after verifying the user's input.
+   * @returns {Promise<void>} A promise that resolves when the deletion attempt is complete.
+   */
   async confirm(): Promise<void> {
     if (!this.matches() || this.busy()) return;
     this.busy.set(true);
@@ -63,6 +97,10 @@ export class DeleteProjectDialog implements AfterViewInit {
     if (ok) this.deleted.emit();
   }
 
+  /**
+   * @method close
+   * @description Closes the dialog and emits the closed event, provided no deletion is currently in progress.
+   */
   close(): void {
     if (!this.busy()) this.closed.emit();
   }

@@ -5,19 +5,36 @@
  * A plain readPixels would stall until the whole frame is drawn, which with
  * a heavy scene (terrains filling the view) costs that frame's GPU time.
  */
+/**
+ * Manages asynchronous reading of a single pixel from the WebGL framebuffer.
+ * This class allows requesting pixel data without blocking the main thread
+ * while waiting for the GPU to complete the rendering operation.
+ */
 export class AsyncPixelReader {
   private buffer: WebGLBuffer | null = null;
   private fence: WebGLSync | null = null;
   private readonly pixel = new Uint8Array(4);
 
+  /**
+   * Creates an instance of AsyncPixelReader.
+   * @param gl The WebGL2RenderingContext to use for all operations.
+   */
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
-  /** Whether a read is still on its way (no new request is taken until it lands). */
+  /**
+   * Whether a read is still on its way (no new request is taken until it lands).
+   * @returns True if a pending read request exists, false otherwise.
+   */
   get busy(): boolean {
     return this.fence !== null;
   }
 
-  /** Starts reading pixel (x, y) of the framebuffer bound now. False while busy. */
+  /**
+   * Starts reading pixel (x, y) of the framebuffer bound now. False while busy.
+   * @param x The x-coordinate of the pixel to read.
+   * @param y The y-coordinate of the pixel to read.
+   * @returns True if the request was successfully initiated, false if the reader is currently busy.
+   */
   request(x: number, y: number): boolean {
     if (this.fence) return false;
     const gl = this.gl;
@@ -34,7 +51,10 @@ export class AsyncPixelReader {
     return true;
   }
 
-  /** The pixel (RGBA) once its read has landed, else null. Never waits. */
+  /**
+   * The pixel (RGBA) once its read has landed, else null. Never waits.
+   * @returns The pixel data as a Uint8Array (RGBA), or null if the read has not completed.
+   */
   poll(): Uint8Array | null {
     const gl = this.gl;
     if (!this.fence || gl.getSyncParameter(this.fence, gl.SYNC_STATUS) !== gl.SIGNALED) return null;
@@ -46,6 +66,9 @@ export class AsyncPixelReader {
     return this.pixel;
   }
 
+  /**
+   * Cleans up all associated WebGL resources (fence and buffer).
+   */
   destroy(): void {
     if (this.fence) this.gl.deleteSync(this.fence);
     if (this.buffer) this.gl.deleteBuffer(this.buffer);

@@ -14,6 +14,11 @@ export const USERNAME_MAX = 30;
 export const PASSWORD_MIN = 6;
 export const PASSWORD_MAX = 72;
 
+/**
+ * @component
+ * @description Component responsible for handling user registration.
+ * @selector app-register
+ */
 @Component({
   selector: 'app-register',
   templateUrl: './register.html',
@@ -53,12 +58,20 @@ export class RegisterComponent {
     });
   }
 
-  /** True when a field is invalid and the user has already interacted with it. */
+  /**
+   * Checks if a specific form field should display an error message.
+   * @param field The name of the form control field (e.g., 'username').
+   * @returns True if the control is invalid and the user has interacted with it (dirty or touched).
+   */
   showError(field: string): boolean {
     const control = this.registerForm.get(field);
     return !!control && control.invalid && (control.dirty || control.touched);
   }
 
+  /**
+   * Submits the registration form data to the authentication service.
+   * Handles form validation, submission state management, and error/success routing.
+   */
   register() {
     if (this.registerForm.invalid || this.submitting()) {
       this.registerForm.markAllAsTouched();
@@ -81,9 +94,10 @@ export class RegisterComponent {
   }
 
   /**
-   * Turns an API error into readable messages. Handles validation errors
-   * ({ errors: { Field: [msg] } }), { detail } / { message } bodies
-   * and an unreachable API.
+   * Turns an API error response into an array of readable user-facing messages.
+   * It handles various error structures from the backend (e.g., validation errors, detail/message fields, or network errors).
+   * @param err The HttpErrorResponse object received from the API call.
+   * @returns An array of strings containing the error messages.
    */
   private extractErrors(err: HttpErrorResponse): string[] {
     if (err.status === 0) {

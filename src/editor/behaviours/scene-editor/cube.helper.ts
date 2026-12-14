@@ -7,9 +7,21 @@ import {
   ColorMaterial,
 } from 'omega-game-engine';
 
+/**
+ * @class CubeHelper
+ * @description A utility class responsible for creating and managing a standard cube mesh
+ * used within the scene editor. It handles the geometry definition and provides methods
+ * for drawing the cube using specified shaders and colors.
+ */
 export class CubeHelper {
   public mesh!: Mesh;
 
+  /**
+   * @constructor
+   * @param _gl The WebGL2RenderingContext used for rendering operations.
+   * @param shader The primary shader used for drawing the cube.
+   * @param pickingShader The shader used specifically for picking operations on the cube.
+   */
   constructor(
     private _gl: WebGL2RenderingContext,
     private shader: Shader,
@@ -19,15 +31,30 @@ export class CubeHelper {
     this.initialize();
   }
 
+  /**
+   * @private
+   * @description Initializes the necessary buffers for both the main shader and the picking shader
+   * using the mesh data.
+   */
   private initialize() {
     this.shader.initBuffers(this._gl, this.mesh.meshData);
     this.pickingShader.initBuffers(this._gl, this.mesh.meshData);
   }
 
+  /**
+   * @private
+   * @description Binds the buffers associated with a given shader.
+   * @param shader The shader whose buffers need to be bound.
+   */
   private bind(shader: Shader) {
     shader.bindBuffers();
   }
 
+  /**
+   * @private
+   * @description Creates the geometric data for the cube mesh.
+   * @param size The side length of the cube. Defaults to 0.2.
+   */
   private createMesh(size = 0.2): void {
     const halfSize = size / 2;
     const vertices: vec3[] = [
@@ -86,6 +113,13 @@ export class CubeHelper {
     this.mesh.meshData = new MeshData(vertices, [], [], indices);
   }
 
+  /**
+   * @public
+   * @description Draws the cube mesh using the provided transformation matrix, color, and shader.
+   * @param transformMatrix The 4x4 matrix defining the object's transformation.
+   * @param color The Color object to apply to the cube.
+   * @param shader The Shader instance to use for rendering.
+   */
   public draw(transformMatrix: mat4, color: Color, shader: Shader) {
     if (!shader?._shaderProgram) return;
 

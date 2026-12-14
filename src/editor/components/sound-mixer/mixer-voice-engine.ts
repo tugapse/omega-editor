@@ -1,26 +1,50 @@
 import { SynthPreset } from '@editor/models/synth.types';
 
+/**
+ * @interface EnvelopeTiming
+ * @description Defines the critical timestamps for shaping the amplitude envelope of a sound.
+ */
 export interface EnvelopeTiming {
+  /** @description Time when the attack phase ends. */
   attackEnd: number;
+  /** @description Time when the sustain phase ends. */
   sustainEnd: number;
+  /** @description The absolute time when the note duration ends. */
   noteEnd: number;
+  /** @description The time when the voice is fully stopped (after release). */
   stopTime: number;
 }
 
+/**
+ * @interface ActiveVoice
+ * @description Represents a currently playing, managed audio voice.
+ */
 export interface ActiveVoice {
+  /** @readonly @description The scheduled time when this voice is intended to stop. */
   readonly stopTime: number;
-  /** Smoothly fades out over ~12ms and stops the voice without clicking. */
+  /**
+   * @description Smoothly fades out over ~12ms and stops the voice without clicking.
+   * @param {BaseAudioContext} ctx The audio context to perform the fade on.
+   */
   fadeOutAndStop(ctx: BaseAudioContext): void;
-  /** Immediately disconnects every Web Audio node owned by this voice. */
+  /**
+   * @description Immediately disconnects every Web Audio node owned by this voice.
+   */
   dispose(): void;
 }
 
+/** @type {WeakMap<BaseAudioContext, AudioBuffer>} */
 const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
+/** @type {Map<number, Float32Array<ArrayBuffer>>} */
 const distortionCurves = new Map<number, Float32Array<ArrayBuffer>>();
 
 /**
  * Computes click-free attack/sustain/release timestamps that never invert or
  * overlap even for very short notes (e.g. 1/16th arpeggio hits).
+ * @param {number} startTime The time when the note starts.
+ * @param {number} rawDuration The raw duration of the note.
+ * @param {boolean} isNoise Whether the sound source is white noise.
+ * @returns {EnvelopeTiming} The calculated envelope timing structure.
  */
 export function computeEnvelopeTiming(
   startTime: number,
@@ -38,6 +62,11 @@ export function computeEnvelopeTiming(
   return { attackEnd, sustainEnd, noteEnd, stopTime };
 }
 
+/**
+ * Retrieves or generates a pre-allocated white noise buffer for a given audio context.
+ * @param {BaseAudioContext} ctx The audio context.
+ * @returns {AudioBuffer} The white noise buffer.
+ */
 function getWhiteNoiseBuffer(ctx: BaseAudioContext): AudioBuffer {
   let buf = noiseBuffers.get(ctx);
   if (!buf) {
@@ -52,6 +81,11 @@ function getWhiteNoiseBuffer(ctx: BaseAudioContext): AudioBuffer {
   return buf;
 }
 
+/**
+ * Retrieves or generates a distortion curve (WaveShaper data) based on the distortion amount.
+ * @param {number} amount The desired distortion amount (0.0 to 1.0).
+ * @returns {Float32Array<ArrayBuffer>} The pre-calculated distortion curve samples.
+ */
 function getDistortionCurve(amount: number): Float32Array<ArrayBuffer> {
   const key = Math.round(amount * 100);
   let curve = distortionCurves.get(key);
@@ -73,6 +107,17 @@ function getDistortionCurve(amount: number): Float32Array<ArrayBuffer> {
  * Click-free, leak-free Web Audio voice trigger.
  * Tracks every node created for a voice (source, LFO, envelope, filter, panner,
  * distortion, reverb/delay sends) and disconnects all of them when the voice ends.
+ * @param {BaseAudioContext} ctx The audio context.
+ * @param {AudioNode} destination The final audio destination node.
+ * @param {AudioNode | undefined} reverbBus The reverb send bus, if applicable.
+ * @param {AudioNode | undefined} delayBus The delay send bus, if applicable.
+ * @param {Omit<SynthPreset, 'id'>} note The synthesizer preset configuration for this voice.
+ * @param {number} startTime The scheduled start time for the note.
+ * @param {object} [options={}] Configuration options for the voice.
+ * @param {number} [options.prevFrequency] The frequency from the previous note for glide.
+ * @param {number} [options.gainScale] A multiplier applied to the overall voice gain.
+ * @param {(voice: ActiveVoice) => void} [options.onEnded] Callback executed when the voice finishes.
+ * @returns {ActiveVoice} The managed voice object controlling playback.
  */
 export function triggerManagedVoice(
   ctx: BaseAudioContext,

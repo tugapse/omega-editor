@@ -33,6 +33,10 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.assets_explorer');
 
+/**
+ * @interface MenuState
+ * @description Defines the state for the context menu displayed in the Asset Explorer.
+ */
 interface MenuState {
   x: number;
   y: number;
@@ -43,7 +47,14 @@ interface MenuState {
   folder: string;
 }
 
-/** Opens the Asset Explorer docked in the footer (View → Asset Explorer). */
+/**
+ * Opens the Asset Explorer docked in the footer (View → Asset Explorer).
+ * @param settings The service managing editor settings.
+ * @param windows The service managing application windows.
+ * @param editor The main editor service instance.
+ * @param state The service managing the global editor state.
+ * @returns void
+ */
 export function showDockedAssetExplorer(settings: EditorSettingsService, windows: WindowService, editor: EditorService, state: EditorStateService): void {
   settings.settings.workspace.showFooter = true;
   settings.settings.workspace.footerTab = 'assets';
@@ -58,6 +69,7 @@ export function showDockedAssetExplorer(settings: EditorSettingsService, windows
  * details bar, context menus, keyboard shortcuts and drag and drop. State
  * and actions live in AssetsExplorerService, so the docked panel and the
  * floating window show the same thing.
+ * @component
  */
 @Component({
   selector: 'app-assets-explorer',
@@ -71,7 +83,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   protected readonly tr = tr;
 
   /** True in the footer, false in a floating window. */
-  docked = input(false);
+  readonly docked = input(false);
 
   readonly svc = inject(AssetsExplorerService);
   readonly thumbs = inject(AssetThumbnailService);
@@ -98,18 +110,29 @@ export class AssetsExplorerComponent implements OnDestroy {
   /** Project images, to pick textures a model did not find. */
   readonly images = computed(() => this.svc.files().filter((f) => f.type === 'image'));
 
+  /**
+   * Checks if a given asset entry is locked.
+   * @param entry The asset entry to check.
+   * @returns boolean True if the entry is locked.
+   */
   readonly locked = (entry: AssetEntry) => this.svc.isLocked(entry);
   readonly bytes = formatBytes;
   readonly date = formatDate;
   readonly typeName = typeLabel;
 
-  /** The single selected file, for the details bar. */
+  /**
+   * The single selected file, for the details bar.
+   * @returns {FileEntry | null} The selected file entry, or null if not a single file.
+   */
   readonly selectedFile = computed(() => {
     const sel = this.svc.selectedEntries();
     return sel.length === 1 && sel[0].kind === 'file' ? (sel[0] as FileEntry) : null;
   });
 
-  /** The single selected folder, for the details bar. */
+  /**
+   * The single selected folder, for the details bar.
+   * @returns {{ name: string, path: string, count: number, size: number } | null} The selected folder summary, or null.
+   */
   readonly selectedFolder = computed(() => {
     const sel = this.svc.selectedEntries();
     if (sel.length !== 1 || sel[0].kind !== 'folder') return null;
@@ -118,6 +141,10 @@ export class AssetsExplorerComponent implements OnDestroy {
     return { name: sel[0].name, path, count: files.length, size: files.reduce((n, f) => n + f.size, 0) };
   });
 
+  /**
+   * Summary of the current selection, including count and total size of selected files.
+   * @returns {string} A string summarizing the selection.
+   */
   readonly selectionSummary = computed(() => {
     const sel = this.svc.selectedEntries();
     const files = sel.filter((e): e is FileEntry => e.kind === 'file');
@@ -125,6 +152,10 @@ export class AssetsExplorerComponent implements OnDestroy {
     return `${sel.length} selected` + (files.length ? ` · ${formatBytes(size)}` : '');
   });
 
+  /**
+   * Summary of the contents of the current project directory (folders and files).
+   * @returns {string} A string summarizing the project contents.
+   */
   readonly folderSummary = computed(() => {
     const entries = this.svc.entries();
     const folders = entries.filter((e) => e.kind === 'folder').length;
@@ -135,6 +166,10 @@ export class AssetsExplorerComponent implements OnDestroy {
     return parts.join(', ');
   });
 
+  /**
+   * Retrieves the usage information for the currently selected file.
+   * @returns {object | undefined} The usage data, or undefined if no file is selected.
+   */
   readonly usagesOfSelected = computed(() => {
     const file = this.selectedFile();
     return file ? this.svc.usages().get(file.id) : undefined;
@@ -157,12 +192,21 @@ export class AssetsExplorerComponent implements OnDestroy {
     });
   }
 
+  /**
+   * Lifecycle hook called when the component is destroyed. Closes any open preview.
+   * @returns void
+   */
   ngOnDestroy(): void {
     this.closePreview();
   }
 
   // ------------------------------------------------------------- item clicks
 
+  /**
+   * Handles a click event on an asset entry.
+   * @param {EntryClick} event The click event containing the entry and event details.
+   * @returns void
+   */
   onItemClick({ entry, event }: EntryClick): void {
     this.focus();
     this.svc.clickSelect(entry, event.ctrlKey || event.metaKey, event.shiftKey);
@@ -171,7 +215,11 @@ export class AssetsExplorerComponent implements OnDestroy {
     }
   }
 
-  /** Double-click / Enter: folders open, scenes load, scripts go to the code editor, models go in the scene, images preview. */
+  /**
+   * Handles double-click or Enter key press on an asset entry.
+   * @param {AssetEntry} entry The asset entry to open or act upon.
+   * @returns {Promise<void>} A promise that resolves when the action is complete.
+   */
   async open(entry: AssetEntry): Promise<void> {
     if (this.svc.showTrash()) return;
     if (entry.kind === 'folder') {
@@ -201,7 +249,11 @@ export class AssetsExplorerComponent implements OnDestroy {
     await this.svc.download(entry);
   }
 
-  /** Adds a prefab (or a model, through its prefab) to the open scene. */
+  /**
+   * Adds a prefab (or a model, through its prefab) to the open scene.
+   * @param {FileEntry} entry The file entry to place.
+   * @returns {Promise<void>} A promise that resolves when placement is complete.
+   */
   async placeInScene(entry: FileEntry): Promise<void> {
     try {
       const root = await this.placement.place(entry);
@@ -216,7 +268,11 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   // ------------------------------------------------------------- model import
 
-  /** Imports models as prefabs and shows the report. */
+  /**
+   * Imports multiple models as prefabs and updates the import reports.
+   * @param {FileEntry[]} models An array of model file entries to import.
+   * @returns {Promise<void>}
+   */
   async importModels(models: FileEntry[]): Promise<void> {
     if (!models.length) return;
     this.importReports.set(models.map((model) => ({ model, prefab: null, settings: {}, missingTextures: [], meshCount: 0, materialCount: 0, clipCount: 0, reimported: false })));
@@ -230,6 +286,11 @@ export class AssetsExplorerComponent implements OnDestroy {
     }
   }
 
+  /**
+   * Reimports a specific model using provided settings.
+   * @param {{ report: ModelImportReport; settings: PrefabImportSettings }} params Object containing the report and settings.
+   * @returns {Promise<void>}
+   */
   async reimport({ report, settings }: { report: ModelImportReport; settings: PrefabImportSettings }): Promise<void> {
     this.importBusy.set(tr('status.reimporting', { name: report.model.name }));
     try {
@@ -241,17 +302,29 @@ export class AssetsExplorerComponent implements OnDestroy {
     }
   }
 
+  /**
+   * Places the prefab resulting from a model import into the scene.
+   * @param {ModelImportReport} report The import report containing prefab information.
+   * @returns {Promise<void>}
+   */
   async placeImported(report: ModelImportReport): Promise<void> {
     const prefab = report.prefab ? this.svc.findFile(report.prefab.id) : undefined;
     if (prefab) await this.placeInScene(prefab);
   }
 
+  /**
+   * Closes the model import dialog and resets the report state.
+   * @returns void
+   */
   closeImport(): void {
     this.importReports.set(null);
     this.focus();
   }
 
-  /** Models of the project that have no prefab yet. */
+  /**
+   * Finds all models in the project that do not currently have an associated prefab.
+   * @returns {Promise<FileEntry[]>} A promise resolving to an array of models without prefabs.
+   */
   private async modelsWithoutPrefab(): Promise<FileEntry[]> {
     const models = this.svc.files().filter((f) => isImportableModel(f.name) && !f.missing);
     const without: FileEntry[] = [];
@@ -259,7 +332,12 @@ export class AssetsExplorerComponent implements OnDestroy {
     return without;
   }
 
-  /** A scene entity dropped on the explorer: saved as a prefab in `folder`, and linked to it. */
+  /**
+   * Creates a prefab asset from a scene entity and saves it in the specified folder.
+   * @param {string} entityId The UUID of the entity in the scene.
+   * @param {string} folder The target folder path for the new prefab.
+   * @returns {Promise<void>}
+   */
   async createPrefabFromEntity(entityId: string, folder: string): Promise<void> {
     const projectId = this.svc.projectId();
     const entity = this.editor.scene?.objects.find((e) => e.uuid === entityId);
@@ -280,6 +358,11 @@ export class AssetsExplorerComponent implements OnDestroy {
     }
   }
 
+  /**
+   * Requests a thumbnail for a given file entry.
+   * @param {FileEntry} file The file entry for which to request the thumbnail.
+   * @returns {void}
+   */
   onThumbVisible(file: FileEntry): void {
     const id = this.svc.projectId();
     if (!id) return;
@@ -289,6 +372,11 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   // ----------------------------------------------------------------- preview
 
+  /**
+   * Opens a preview for an image file.
+   * @param {FileEntry} file The image file entry.
+   * @returns {Promise<void>}
+   */
   async showPreview(file: FileEntry): Promise<void> {
     const id = this.svc.projectId();
     if (!id) return;
@@ -301,6 +389,10 @@ export class AssetsExplorerComponent implements OnDestroy {
     }
   }
 
+  /**
+   * Revokes the object URL and clears the preview state.
+   * @returns void
+   */
   closePreview(): void {
     const p = this.preview();
     if (p) URL.revokeObjectURL(p.url);
@@ -309,6 +401,12 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   // ------------------------------------------------------------------ rename
 
+  /**
+   * Commits a rename operation for an asset entry.
+   * @param {AssetEntry} entry The entry being renamed.
+   * @param {string} base The new name base.
+   * @returns {Promise<void>}
+   */
   async commitRename(entry: AssetEntry, base: string): Promise<void> {
     if (this.svc.renaming() !== entryKey(entry)) return;
     this.svc.renaming.set(null);
@@ -317,11 +415,20 @@ export class AssetsExplorerComponent implements OnDestroy {
     else this.focus();
   }
 
+  /**
+   * Cancels the current rename operation.
+   * @returns void
+   */
   cancelRename(): void {
     this.svc.renaming.set(null);
     this.focus();
   }
 
+  /**
+   * Initiates the rename process for a specified asset entry.
+   * @param {AssetEntry | undefined} entry The entry to rename, or undefined to cancel.
+   * @returns void
+   */
   startRename(entry: AssetEntry | undefined): void {
     if (!entry || this.svc.isLocked(entry) || this.svc.showTrash()) return;
     this.svc.select(entryKey(entry));
@@ -330,6 +437,11 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   // ------------------------------------------------------------------- menus
 
+  /**
+   * Opens the context menu for selected items.
+   * @param {EntryClick} event The click event containing the entry and event details.
+   * @returns void
+   */
   openItemMenu({ entry, event }: EntryClick): void {
     event.preventDefault();
     event.stopPropagation();
@@ -338,6 +450,11 @@ export class AssetsExplorerComponent implements OnDestroy {
     this.showMenu(event, this.itemActions(targets), targets, parentPath(entry.path));
   }
 
+  /**
+   * Opens the context menu for the background area of the explorer.
+   * @param {MouseEvent} event The mouse event where the background was clicked.
+   * @returns void
+   */
   openBackgroundMenu(event: MouseEvent): void {
     event.preventDefault();
     if (this.svc.showTrash()) {
@@ -348,6 +465,11 @@ export class AssetsExplorerComponent implements OnDestroy {
     this.showMenu(event, this.backgroundActions(), [], this.svc.currentFolder());
   }
 
+  /**
+   * Opens the context menu specific to a folder in the tree view.
+   * @param {{ path: string; event: MouseEvent }} params Object containing the path and mouse event.
+   * @returns void
+   */
   openTreeMenu({ path, event }: { path: string; event: MouseEvent }): void {
     event.preventDefault();
     event.stopPropagation();
@@ -359,12 +481,24 @@ export class AssetsExplorerComponent implements OnDestroy {
     this.showMenu(event, this.itemActions([entry]), [entry], parentPath(path));
   }
 
+  /**
+   * Displays the context menu at the given coordinates with specified actions and targets.
+   * @param {MouseEvent} event The mouse event providing coordinates.
+   * @param {MenuAction[]} actions The list of actions available in the menu.
+   * @param {AssetEntry[]} targets The entries the menu applies to.
+   * @param {string} folder The folder context for the menu.
+   * @returns void
+   */
   private showMenu(event: MouseEvent, actions: MenuAction[], targets: AssetEntry[], folder: string): void {
     const box = this.root?.nativeElement.getBoundingClientRect();
     this.newMenuOpen.set(false);
     this.menu.set({ x: event.clientX - (box?.left ?? 0), y: event.clientY - (box?.top ?? 0), actions, targets, folder });
   }
 
+  /**
+   * Gets the default actions available when clicking on the background of the explorer.
+   * @returns {MenuAction[]} An array of background menu actions.
+   */
   private backgroundActions(): MenuAction[] {
     return [
       { id: 'newFolder', label: tr('menu.new_folder'), icon: 'fa-folder-plus' },
@@ -376,6 +510,11 @@ export class AssetsExplorerComponent implements OnDestroy {
     ];
   }
 
+  /**
+   * Gets the context-specific actions available for selected asset entries.
+   * @param {AssetEntry[]} targets The entries to which actions apply.
+   * @returns {MenuAction[]} An array of item menu actions.
+   */
   private itemActions(targets: AssetEntry[]): MenuAction[] {
     if (this.svc.showTrash()) {
       return [
@@ -407,6 +546,11 @@ export class AssetsExplorerComponent implements OnDestroy {
     return actions;
   }
 
+  /**
+   * Provides a user-friendly label for an asset entry based on its type.
+   * @param {AssetEntry} entry The asset entry.
+   * @returns {string} The localized label.
+   */
   private openLabel(entry: AssetEntry): string {
     if (entry.kind === 'folder') return tr('menu.open_folder');
     if (entry.type === 'scene') return tr('menu.open_scene');
@@ -417,6 +561,11 @@ export class AssetsExplorerComponent implements OnDestroy {
     return tr('menu.download');
   }
 
+  /**
+   * Executes the action selected from the context menu.
+   * @param {string} id The ID of the action to perform.
+   * @returns {Promise<void>}
+   */
   async onMenuPick(id: string): Promise<void> {
     const state = this.menu();
     this.menu.set(null);
@@ -495,15 +644,30 @@ export class AssetsExplorerComponent implements OnDestroy {
     }
   }
 
+  /**
+   * Navigates the explorer to a specific folder, respecting current state constraints.
+   * @param {string} folder The target folder path.
+   * @returns void
+   */
   private goTo(folder: string): void {
     if (this.svc.currentFolder() !== folder || this.svc.searching() || this.svc.showTrash()) this.svc.navigate(folder);
   }
 
+  /**
+   * Loads and notifies the user about the usage of a specific file.
+   * @param {FileEntry} file The file whose usages are to be checked.
+   * @returns {Promise<void>}
+   */
   async showUsages(file: FileEntry): Promise<void> {
     const users = await this.svc.loadUsages(file);
     this.svc.notify(users.length ? tr('status.used_by', { name: file.name, value1: users.map((u) => u.path).join(', ') }) : tr('status.not_used_by_any_scene_2', { name: file.name }));
   }
 
+  /**
+   * Creates a new asset (folder, scene, or script) in the current directory.
+   * @param {'folder' | 'scene' | 'script'} kind The type of asset to create.
+   * @returns {Promise<void>}
+   */
   async onNew(kind: 'folder' | 'scene' | 'script'): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
@@ -514,6 +678,12 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   // ------------------------------------------------------------------ upload
 
+  /**
+   * Opens the file upload dialog, either for the current folder or a specified one.
+   * @param {File[]} files Optional array of files to pre-select for upload.
+   * @param {string} folder The target folder path for the upload.
+   * @returns {void}
+   */
   openUpload(files: File[] = [], folder = this.svc.currentFolder()): void {
     const projectId = this.svc.projectId();
     if (!projectId) return;
@@ -538,12 +708,21 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   // ----------------------------------------------------------- drag and drop
 
+  /**
+   * Sets up drag data when an item starts being dragged.
+   * @param {{ entry: AssetEntry; event: DragEvent }} params Drag start event details.
+   * @returns void
+   */
   onItemDragStart({ entry, event }: { entry: AssetEntry; event: DragEvent }): void {
     if (!this.svc.selection().has(entryKey(entry))) this.svc.select(entryKey(entry));
     setDragData(event, this.svc.selectedEntries());
   }
 
-  /** A drop on a folder (tile, tree row or breadcrumb): move entries there, or upload desktop files into it. */
+  /**
+   * Handles dropping items onto a folder (tile, tree row or breadcrumb).
+   * @param {{ folder: string; event: DragEvent }} params Drop event details.
+   * @returns {Promise<void>}
+   */
   async onDropOnFolder({ folder, event }: { folder: string; event: DragEvent }): Promise<void> {
     this.resetDesktopDrag();
     const entityId = draggedEntityId(event);
@@ -562,31 +741,55 @@ export class AssetsExplorerComponent implements OnDestroy {
     await this.svc.move(entries, folder);
   }
 
+  /**
+   * Handles drag over events on the breadcrumb navigation.
+   * @param {DragEvent} event The drag event.
+   * @returns void
+   */
   onCrumbDragOver(event: DragEvent): void {
     if (!folderAcceptsDrag(event)) return;
     event.preventDefault();
     event.stopPropagation();
   }
 
+  /**
+   * Handles drag enter event on the root area (used to track desktop drag).
+   * @param {DragEvent} event The drag event.
+   * @returns void
+   */
   onRootDragEnter(event: DragEvent): void {
     if (!hasDraggedFiles(event)) return;
     this.dragDepth++;
     this.desktopDrag.set(true);
   }
 
+  /**
+   * Handles drag leave event on the root area (used to track desktop drag).
+   * @param {DragEvent} event The drag event.
+   * @returns void
+   */
   onRootDragLeave(event: DragEvent): void {
     if (!hasDraggedFiles(event)) return;
     this.dragDepth = Math.max(0, this.dragDepth - 1);
     if (!this.dragDepth) this.desktopDrag.set(false);
   }
 
+  /**
+   * Handles drag over event on the root area, setting the drop effect.
+   * @param {DragEvent} event The drag event.
+   * @returns void
+   */
   onRootDragOver(event: DragEvent): void {
     if ((!hasDraggedFiles(event) && !hasDraggedEntity(event)) || this.svc.showTrash()) return;
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
   }
 
-  /** Desktop files dropped anywhere else in the explorer go to the current folder; scene entities become prefabs there. */
+  /**
+   * Handles dropping items onto the root area of the explorer.
+   * @param {DragEvent} event The drag event.
+   * @returns {void}
+   */
   onRootDrop(event: DragEvent): void {
     const entityId = draggedEntityId(event);
     if (entityId && !this.svc.showTrash()) {
@@ -601,6 +804,10 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (files.length && !this.svc.showTrash()) this.openUpload(files, this.svc.searching() ? '' : this.svc.currentFolder());
   }
 
+  /**
+   * Resets the internal drag tracking state.
+   * @returns void
+   */
   private resetDesktopDrag(): void {
     this.dragDepth = 0;
     this.desktopDrag.set(false);
@@ -608,10 +815,19 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   // ---------------------------------------------------------------- keyboard
 
+  /**
+   * Focuses the root element of the explorer.
+   * @returns void
+   */
   focus(): void {
     this.root?.nativeElement.focus({ preventScroll: true });
   }
 
+  /**
+   * Handles keyboard input events within the explorer.
+   * @param {KeyboardEvent} event The keyboard event.
+   * @returns void
+   */
   onKeydown(event: KeyboardEvent): void {
     if (this.svc.renaming() || this.preview() || this.importReports()) {
       if (this.preview() && event.key === 'Escape') this.closePreview();
@@ -659,12 +875,15 @@ export class AssetsExplorerComponent implements OnDestroy {
     }
     if (handled) {
       event.preventDefault();
-      // Keep editor shortcuts (play, gizmos…) from seeing keys meant for the explorer.
+      // Keep editor shortcuts (play, gizmos...) from seeing keys meant for the explorer.
       event.stopPropagation();
     }
   }
 
-  /** Tiles in the first row of the grid. */
+  /**
+   * Calculates the number of columns in the grid view based on tile positioning.
+   * @returns {number} The calculated number of columns, minimum 1.
+   */
   private gridColumns(): number {
     const tiles = this.root?.nativeElement.querySelectorAll<HTMLElement>('.tile');
     if (!tiles?.length) return 1;
@@ -674,25 +893,42 @@ export class AssetsExplorerComponent implements OnDestroy {
     return Math.max(1, cols);
   }
 
+  /**
+   * Scrolls the currently selected element into the viewport.
+   * @returns void
+   */
   private scrollSelectionIntoView(): void {
     setTimeout(() => this.root?.nativeElement.querySelector('.selected')?.scrollIntoView({ block: 'nearest' }));
   }
 
   // ------------------------------------------------------------------ toolbar
 
+  /**
+   * Sets the search query in the explorer service.
+   * @param {string} value The search string.
+   * @returns void
+   */
   onSearch(value: string): void {
     this.svc.query.set(value);
     if (value) this.svc.showTrash.set(false);
     this.svc.clearSelection();
   }
 
+  /**
+   * Toggles the visibility of the "New Asset" menu.
+   * @param {MouseEvent} event The mouse event.
+   * @returns void
+   */
   toggleNewMenu(event: MouseEvent): void {
     event.stopPropagation();
     this.menu.set(null);
     this.newMenuOpen.update((v) => !v);
   }
 
-  /** Floating window → footer, or footer → floating window. */
+  /**
+   * Toggles the view between the docked footer panel and a floating window.
+   * @returns void
+   */
   toggleDock(): void {
     if (this.docked()) {
       this.settings.settings.workspace.footerTab = 'console';
@@ -704,12 +940,21 @@ export class AssetsExplorerComponent implements OnDestroy {
     }
   }
 
+  /**
+   * Handles a click on the background area of the explorer panel.
+   * @returns void
+   */
   onBackgroundClick(): void {
     this.focus();
     this.svc.clearSelection();
     this.newMenuOpen.set(false);
   }
 
+  /**
+   * Starts the resizing interaction for the asset tree panel.
+   * @param {MouseEvent} event The mouse event initiating the drag.
+   * @returns void
+   */
   startTreeResize(event: MouseEvent): void {
     event.preventDefault();
     const startX = event.clientX;
@@ -723,5 +968,9 @@ export class AssetsExplorerComponent implements OnDestroy {
     document.addEventListener('mouseup', up);
   }
 
+  /**
+   * Utility function to join paths.
+   * @type {Function}
+   */
   readonly joinPath = joinPath;
 }

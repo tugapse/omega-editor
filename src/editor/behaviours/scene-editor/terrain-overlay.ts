@@ -15,6 +15,7 @@ export class TerrainOverlay {
   /**
    * Takes every overlay's canvas off the page (the viewport is gone: the
    * code view is open). Each comes back on its next frame.
+   * @returns {void}
    */
   static releaseAll(): void {
     for (const overlay of TerrainOverlay.live) overlay.release();
@@ -24,11 +25,18 @@ export class TerrainOverlay {
   private ctx: CanvasRenderingContext2D | null = null;
   private readonly viewProj = mat4.create();
 
+  /**
+   * Creates an instance of TerrainOverlay.
+   * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context associated with the viewport.
+   */
   constructor(private gl: WebGL2RenderingContext) {
     TerrainOverlay.live.add(this);
   }
 
-  /** Starts a frame: matches the viewport and clears it (null when there is no viewport). */
+  /**
+   * Starts a frame: matches the viewport and clears it (null when there is no viewport).
+   * @returns {CanvasRenderingContext2D | null} The 2D rendering context, or null if the overlay should be released.
+   */
   begin(): CanvasRenderingContext2D | null {
     const target = this.gl.canvas as HTMLCanvasElement;
     // A viewport no longer on the page draws nothing over it.
@@ -58,25 +66,39 @@ export class TerrainOverlay {
     return ctx;
   }
 
-  /** How many pixels of the canvas there are to one renderer pixel (for line widths). */
+  /**
+   * How many pixels of the canvas there are to one renderer pixel (for line widths).
+   * @returns {number} The pixel scale factor.
+   */
   get pixelScale(): number {
     return Math.max(CanvasViewport.rendererWidth, 1) / Math.max((this.gl.canvas as HTMLCanvasElement).clientWidth || 1, 1);
   }
 
-  /** A world point in the renderer's pixels, or null behind the camera. */
+  /**
+   * Projects a world point into the renderer's pixel coordinates.
+   * @param {ArrayLike<number>} p - The world point coordinates [x, y, z, w].
+   * @returns {[number, number] | null} The projected pixel coordinates [x, y], or null if the point is behind the camera.
+   */
   project(p: ArrayLike<number>): [number, number] | null {
     const c = vec4.transformMat4(vec4.create(), [p[0], p[1], p[2], 1], this.viewProj);
     if (c[3] <= 0.01) return null;
     return [(c[0] / c[3] * 0.5 + 0.5) * CanvasViewport.rendererWidth, (0.5 - c[1] / c[3] * 0.5) * CanvasViewport.rendererHeight];
   }
 
-  /** Takes the canvas off the page (begin() puts a new one back). */
+  /**
+   * Takes the canvas off the page (begin() puts a new one back).
+   * @returns {void}
+   */
   release(): void {
     this.canvas?.remove();
     this.canvas = null;
     this.ctx = null;
   }
 
+  /**
+   * Cleans up the overlay, releasing the canvas and removing itself from the live set.
+   * @returns {void}
+   */
   destroy(): void {
     this.release();
     TerrainOverlay.live.delete(this);

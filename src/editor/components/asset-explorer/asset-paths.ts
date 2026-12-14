@@ -33,6 +33,7 @@ export interface FileEntry {
   thumbnailAt?: string;
 }
 
+/** Represents a folder entry in the asset explorer. */
 export interface FolderEntry {
   kind: 'folder';
   name: string;
@@ -42,8 +43,10 @@ export interface FolderEntry {
   deletedAt?: undefined;
 }
 
+/** Union type representing any entry (file or folder) in the asset explorer. */
 export type AssetEntry = FileEntry | FolderEntry;
 
+/** Represents a node in the hierarchical folder tree. */
 export interface FolderNode {
   name: string;
   path: string;
@@ -66,6 +69,7 @@ export interface AssetLike {
   thumbnailAt?: string;
 }
 
+/** Defines the possible keys for sorting asset entries. */
 export type SortKey = 'name' | 'type' | 'size' | 'modified';
 
 /** Files the editor generates (the compiled scripts): not renamed, moved or deleted by hand. */
@@ -74,7 +78,7 @@ export const GENERATED_FOLDER = 'Build';
 /** Characters the API refuses in a name. */
 const INVALID_NAME = /[<>:"|?*\\/\x00-\x1F]/;
 
-/** Same table as the API's AssetTypes::assetType. */
+/** Same table as the API's AssetTypes::assetType. Maps file extensions to asset types. */
 const TYPE_BY_EXTENSION: Record<string, string> = {
   scene: 'scene',
   prefab: 'prefab',
@@ -125,55 +129,107 @@ const DEFAULT_FOLDERS: Record<string, string> = {
   font: 'Fonts',
 };
 
+/**
+ * Extracts the file extension from a given name.
+ * @param name The file name string.
+ * @returns The extension (including the dot, or an empty string if none found).
+ */
 export function extensionOf(name: string): string {
   const dot = name.lastIndexOf('.');
   return dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
 }
 
-/** The asset type the API will give a file with this name. */
+/**
+ * Determines the asset type based on the file name's extension.
+ * @param name The file name string.
+ * @returns The corresponding asset type string, defaulting to 'raw'.
+ */
 export function assetTypeOf(name: string): string {
   return TYPE_BY_EXTENSION[extensionOf(name)] ?? 'raw';
 }
 
+/**
+ * Retrieves the user-friendly label for a given asset type.
+ * @param type The asset type string.
+ * @returns The localized label, defaulting to the 'raw' label.
+ */
 export function typeLabel(type: string): string {
   return TYPE_LABELS[type] ?? TYPE_LABELS['raw'];
 }
 
+/**
+ * Retrieves the Font Awesome icon class name for a given asset type.
+ * @param type The asset type string.
+ * @returns The icon class name, defaulting to the 'raw' icon.
+ */
 export function typeIcon(type: string): string {
   return TYPE_ICONS[type] ?? TYPE_ICONS['raw'];
 }
 
-/** "wood.albedo.png" → { base: "wood.albedo", ext: ".png" }; ".gitignore" has no extension. */
+/**
+ * Splits a file name into its base name and extension.
+ * @param name The full file name.
+ * @returns An object containing the base name and the extension (including the dot).
+ */
 export function splitName(name: string): { base: string; ext: string } {
   const dot = name.lastIndexOf('.');
   if (dot <= 0) return { base: name, ext: '' };
   return { base: name.slice(0, dot), ext: name.slice(dot) };
 }
 
+/**
+ * Joins a folder path and a file/folder name to create a full path.
+ * @param folder The parent folder path (can be empty for root).
+ * @param name The name of the item.
+ * @returns The combined path string.
+ */
 export function joinPath(folder: string, name: string): string {
   return folder ? `${folder}/${name}` : name;
 }
 
+/**
+ * Returns the parent directory path of a given path.
+ * @param path The full path.
+ * @returns The parent path, or an empty string if the path is at the root.
+ */
 export function parentPath(path: string): string {
   const slash = path.lastIndexOf('/');
   return slash < 0 ? '' : path.slice(0, slash);
 }
 
+/**
+ * Extracts the base name (the last component) from a full path.
+ * @param path The full path.
+ * @returns The name of the file or folder at the end of the path.
+ */
 export function baseName(path: string): string {
   return path.slice(path.lastIndexOf('/') + 1);
 }
 
-/** True when `path` is `folder` or inside it. */
+/**
+ * Checks if a given path is within or is the specified folder.
+ * @param path The path to check.
+ * @param folder The folder path to check against.
+ * @returns True if the path is inside or is the folder, false otherwise.
+ */
 export function isInside(path: string, folder: string): boolean {
   return folder === '' || path === folder || path.startsWith(folder + '/');
 }
 
-/** Files under Build/ are produced by the editor. */
+/**
+ * Checks if a path falls within the editor's generated content folder.
+ * @param path The path to check.
+ * @returns True if the path is inside the GENERATED_FOLDER and is not the root path.
+ */
 export function isGenerated(path: string): boolean {
   return isInside(path, GENERATED_FOLDER) && path !== '';
 }
 
-/** Why a file or folder name cannot be used, or null when it is fine. */
+/**
+ * Validates a name string against editor naming conventions.
+ * @param name The name to validate.
+ * @returns A localized error message string if invalid, or null if valid.
+ */
 export function nameError(name: string): string | null {
   const trimmed = name.trim();
   if (!trimmed) return tr('error.name_empty');
@@ -185,15 +241,24 @@ export function nameError(name: string): string | null {
 }
 
 /**
- * The name a rename produces. Files keep their extension: the user edits the
- * base name only ("rock" on "wood.png" gives "rock.png").
+ * Generates the resulting name after a rename operation.
+ * Files retain their original extension; only the base name is changed.
+ * @param oldName The original name.
+ * @param newBase The new base name provided by the user.
+ * @param isFolder True if the item being renamed is a folder.
+ * @returns The new, fully qualified name.
  */
 export function renamedName(oldName: string, newBase: string, isFolder: boolean): string {
   if (isFolder) return newBase;
   return newBase + splitName(oldName).ext;
 }
 
-/** "x.png" → the first of "x.png", "x (1).png", "x (2).png"… that is not in `taken`. */
+/**
+ * Finds the next available name for a file, ensuring it doesn't conflict with existing names.
+ * @param name The initial name to check.
+ * @param taken An iterable collection of names already in use.
+ * @returns A unique name that is not present in the `taken` set.
+ */
 export function freeName(name: string, taken: Iterable<string>): string {
   const used = new Set(Array.from(taken, (n) => n.toLowerCase()));
   if (!used.has(name.toLowerCase())) return name;
@@ -205,12 +270,23 @@ export function freeName(name: string, taken: Iterable<string>): string {
   }
 }
 
-/** Folder for an upload: the current one, or the type's default folder when uploading at the root. */
+/**
+ * Determines the appropriate folder for a new upload.
+ * @param currentFolder The folder where the upload is currently being performed.
+ * @param fileName The name of the file being uploaded.
+ * @param sortAtRoot If true, uses default type folders if uploading at the root.
+ * @returns The target folder path.
+ */
 export function uploadFolder(currentFolder: string, fileName: string, sortAtRoot = true): string {
   if (currentFolder || !sortAtRoot) return currentFolder;
   return DEFAULT_FOLDERS[assetTypeOf(fileName)] ?? '';
 }
 
+/**
+ * Converts an AssetLike object (from the API) into a FileEntry object used by the explorer UI.
+ * @param asset The raw asset data from the API.
+ * @returns A structured FileEntry object.
+ */
 export function toFileEntry(asset: AssetLike): FileEntry {
   return {
     kind: 'file',
@@ -230,7 +306,12 @@ export function toFileEntry(asset: AssetLike): FileEntry {
   };
 }
 
-/** Every folder path implied by the files plus the explicit (possibly empty) folders. */
+/**
+ * Calculates all unique folder paths implied by a list of files and explicit folders.
+ * @param files An array of FileEntry objects.
+ * @param folders An array of explicitly provided folder paths.
+ * @returns A Set containing all necessary folder paths, including the root path "".
+ */
 export function allFolderPaths(files: Pick<FileEntry, 'path'>[], folders: string[] = []): Set<string> {
   const paths = new Set<string>();
   const add = (folder: string) => {
@@ -244,7 +325,13 @@ export function allFolderPaths(files: Pick<FileEntry, 'path'>[], folders: string
   return paths;
 }
 
-/** The folder tree (folders only), sorted by name, rooted at the project (path ""). */
+/**
+ * Constructs the complete folder tree structure from file paths and explicit folder paths.
+ * @param files An array of FileEntry objects (used to determine file locations).
+ * @param folders An array of explicitly provided folder paths.
+ * @param rootName The name to assign to the project root node.
+ * @returns The root FolderNode representing the entire project structure.
+ */
 export function buildFolderTree(files: Pick<FileEntry, 'path'>[], folders: string[], rootName: string): FolderNode {
   const root: FolderNode = { name: rootName, path: '', children: [] };
   const nodes = new Map<string, FolderNode>([['', root]]);
@@ -262,7 +349,13 @@ export function buildFolderTree(files: Pick<FileEntry, 'path'>[], folders: strin
   return root;
 }
 
-/** Subfolders and files directly in `folder`. */
+/**
+ * Retrieves all asset entries (files and subfolders) directly contained within a specified folder.
+ * @param folder The path of the folder to inspect.
+ * @param files An array of all file entries in the project.
+ * @param folderPaths A Set containing all known folder paths.
+ * @returns An array of AssetEntry objects located directly in the specified folder.
+ */
 export function entriesIn(folder: string, files: FileEntry[], folderPaths: Set<string>): AssetEntry[] {
   const subfolders: FolderEntry[] = [];
   for (const path of folderPaths) {
@@ -271,7 +364,13 @@ export function entriesIn(folder: string, files: FileEntry[], folderPaths: Set<s
   return [...subfolders, ...files.filter((f) => parentPath(f.path) === folder)];
 }
 
-/** Files and folders anywhere in the project whose name contains `query` (case-insensitive). */
+/**
+ * Searches all assets (files and folders) whose name contains the given query string, case-insensitively.
+ * @param query The search term.
+ * @param files An array of all file entries in the project.
+ * @param folderPaths A Set containing all known folder paths.
+ * @returns An array of matching AssetEntry objects.
+ */
 export function searchEntries(query: string, files: FileEntry[], folderPaths: Set<string>): AssetEntry[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
@@ -281,7 +380,14 @@ export function searchEntries(query: string, files: FileEntry[], folderPaths: Se
   return [...folders, ...files.filter((f) => f.name.toLowerCase().includes(q))];
 }
 
-/** Folders first, then by the key; `desc` reverses within each group. */
+/**
+ * Sorts an array of asset entries based on a specified key.
+ * Folders always appear before files. Sorting within groups is handled by the key.
+ * @param entries The array of AssetEntry objects to sort.
+ * @param key The criteria for sorting ('name', 'type', 'size', or 'modified').
+ * @param desc If true, the sorting order is reversed (descending).
+ * @returns A new, sorted array of AssetEntry objects.
+ */
 export function sortEntries(entries: AssetEntry[], key: SortKey, desc = false): AssetEntry[] {
   const byName = (a: AssetEntry, b: AssetEntry) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
   const compare = (a: AssetEntry, b: AssetEntry): number => {
@@ -298,11 +404,21 @@ export function sortEntries(entries: AssetEntry[], key: SortKey, desc = false): 
   return [...entries].sort(compare);
 }
 
+/**
+ * Generates a unique key for an asset entry for use in maps or sets.
+ * @param entry The AssetEntry.
+ * @returns A string key, distinguishing between files (using ID) and folders (using path).
+ */
 export function entryKey(entry: AssetEntry): string {
   return entry.kind === 'file' ? entry.id : 'folder:' + entry.path;
 }
 
-/** The parts of a breadcrumb for `folder`: the root, then each folder down to it. */
+/**
+ * Generates the sequence of breadcrumb parts leading up to a specific folder.
+ * @param folder The target folder path.
+ * @param rootName The name of the project root.
+ * @returns An array of objects detailing the name and path for each segment of the breadcrumb.
+ */
 export function breadcrumb(folder: string, rootName: string): { name: string; path: string }[] {
   const parts = [{ name: rootName, path: '' }];
   let path = '';
@@ -313,6 +429,11 @@ export function breadcrumb(folder: string, rootName: string): { name: string; pa
   return parts;
 }
 
+/**
+ * Formats a raw byte count into a human-readable string (e.g., "1.5 MB").
+ * @param bytes The size in bytes.
+ * @returns A formatted string representation of the size.
+ */
 export function formatBytes(bytes: number): string {
   if (!bytes) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB'];
@@ -321,6 +442,11 @@ export function formatBytes(bytes: number): string {
   return `${i === 0 ? value : value.toFixed(value < 10 ? 1 : 0)} ${units[i]}`;
 }
 
+/**
+ * Converts an ISO date string into a localized, readable date and time string.
+ * @param iso The ISO date string.
+ * @returns A formatted date string, or an empty string if the input is invalid.
+ */
 export function formatDate(iso: string): string {
   if (!iso) return '';
   const date = new Date(iso);

@@ -6,6 +6,9 @@
 /**
  * Represents user-configurable preferences.
  * Corresponds to the `UserPreferences` schema.
+ * @property {('dark' | 'light')} theme - The visual theme preference.
+ * @property {boolean} notificationsEnabled - Whether notifications are enabled for the user.
+ * @property {Record<string, string>} editorSettings - A map of custom editor settings.
  */
 export interface UserPreferences {
   theme: 'dark' | 'light';
@@ -18,6 +21,9 @@ export interface UserPreferences {
 /**
  * Represents the payload for a user registration request.
  * Corresponds to `POST /api/auth/register`.
+ * @property {string} username - The desired username for the new account.
+ * @property {string} email - The user's email address.
+ * @property {string} password - The user's chosen password.
  */
 export interface AuthRegisterRequest {
   username: string;
@@ -28,6 +34,8 @@ export interface AuthRegisterRequest {
 /**
  * Represents the payload for a user login request.
  * Corresponds to `POST /api/auth/login`.
+ * @property {string} username - The username for authentication.
+ * @property {string} password - The password associated with the username.
  */
 export interface AuthLoginRequest {
   username: string;
@@ -44,6 +52,8 @@ export interface AuthLogoutRequest {}
 /**
  * Represents the payload for updating a user's profile.
  * Corresponds to `PATCH /api/users/me`.
+ * @property {string} [username] - Optional new username.
+ * @property {string} [email] - Optional new email address.
  */
 export interface UpdateUserRequest {
   username?: string;
@@ -53,6 +63,12 @@ export interface UpdateUserRequest {
 /**
  * Represents the payload for creating a new project.
  * Corresponds to `POST /api/projects`.
+ * @property {string} name - The name of the project (1-100 chars).
+ * @property {string} [description] - An optional description for the project (Max 500 chars).
+ * @property {object} [settings] - Optional project settings.
+ * @property {('development' | 'staging' | 'production')} [settings.environment] - The deployment environment.
+ * @property {string} [settings.version] - The project version string (Regex ^\d+\.\d+\.\d+$).
+ * @property {string} [template] - Project template id (GET /api/project-templates). Defaults to "empty".
  */
 export interface CreateProjectRequest {
   name: string; // 1-100 chars
@@ -66,6 +82,13 @@ export interface CreateProjectRequest {
 }
 
 /** A starting point for new projects, served by GET /api/project-templates. */
+/**
+ * @property {string} id - Unique identifier for the template.
+ * @property {string} name - Display name of the template.
+ * @property {string} [description] - Optional description of the template.
+ * @property {number} order - The display order of the template.
+ * @property {boolean} [preview] - Indicates if a preview image is available (GET /api/project-templates/{id}/preview).
+ */
 export interface ProjectTemplate {
   id: string;
   name: string;
@@ -78,6 +101,13 @@ export interface ProjectTemplate {
 /**
  * Represents the payload for updating an existing project.
  * Corresponds to `PATCH /api/projects/{project_id}`.
+ * @property {string} [name] - Optional new project name.
+ * @property {string} [description] - Optional new project description.
+ * @property {'active' | 'archived'} [status] - The new status of the project.
+ * @property {object} [settings] - Optional project settings updates.
+ * @property {('development' | 'staging' | 'production')} [settings.environment] - The environment to set.
+ * @property {string} [settings.version] - The version string to set.
+ * @property {string | null} [settings.startScene] - The asset ID of the starting scene; null clears it.
  */
 export interface UpdateProjectRequest {
   name?: string;
@@ -94,6 +124,9 @@ export interface UpdateProjectRequest {
 /**
  * Represents the payload for updating an asset's metadata.
  * Corresponds to `PATCH /api/projects/{project_id}/assets/{asset_id}`.
+ * @property {string} [virtualPath] - The new virtual path for the asset.
+ * @property {AssetTypeName} [assetType] - The new determined type of the asset.
+ * @property {'fail' | 'rename'} [onConflict] - Defines behavior when the virtualPath already exists.
  */
 export interface UpdateAssetRequest {
   virtualPath?: string;
@@ -111,6 +144,7 @@ export type UploadConflictMode = 'replace' | 'rename' | 'fail';
 /**
  * Represents the payload for updating the text content of an asset.
  * Corresponds to `PUT /api/projects/{project_id}/assets/{asset_id}/text`.
+ * @property {string} text - The new text content for the asset.
  */
 export interface UpdateAssetTextRequest {
   text: string;
@@ -119,6 +153,7 @@ export interface UpdateAssetTextRequest {
 /**
  * Represents the structured JSON data for a scene asset.
  * While it can contain any properties, this provides a specific type for clarity.
+ * @extends {Record<string, any>}
  */
 export interface SceneData extends Record<string, any> {}
 
@@ -127,6 +162,12 @@ export interface SceneData extends Record<string, any> {}
 /**
  * Represents the full user profile object returned by the API.
  * Corresponds to the `UserResponse` schema.
+ * @property {string} id - The user's unique identifier (UUID).
+ * @property {string} username - The user's chosen username.
+ * @property {string} email - The user's email address.
+ * @property {UserPreferences} preferences - The user's configured preferences.
+ * @property {string} createdAt - Timestamp when the user was created (ISO-8601).
+ * @property {string} updatedAt - Timestamp of the last profile update (ISO-8601).
  */
 export interface UserResponse {
   id: string; // UUID
@@ -140,6 +181,23 @@ export interface UserResponse {
 /**
  * Represents a project's metadata and settings.
  * Corresponds to the `ProjectResponse` schema.
+ * @property {string} id - Unique identifier for the project (UUID).
+ * @property {string} slug - A URL-friendly identifier for the project.
+ * @property {string} ownerId - The UUID of the project owner.
+ * @property {string} name - The name of the project.
+ * @property {string | null} description - The project description.
+ * @property {'active' | 'archived' | 'maintenance'} status - The current operational status of the project.
+ * @property {object} settings - The project's configuration settings.
+ * @property {'development' | 'staging' | 'production'} settings.environment - The environment setting.
+ * @property {string} settings.version - The project version string.
+ * @property {string | null} [settings.startScene] - The asset ID of the scene the project starts with.
+ * @property {string} createdAt - Timestamp when the project was created (ISO-8601).
+ * @property {string} updatedAt - Timestamp of the last modification (ISO-8601).
+ * @property {string | null} [lastOpenedAt] - Timestamp of the last time a scene was opened in the editor.
+ * @property {string | null} [lastSceneId] - The ID of the last opened scene.
+ * @property {string | null} [lastSceneName] - The file name of the last opened scene; null if deleted or not found.
+ * @property {ProjectStats} [stats] - Statistical data about the project contents.
+ * @property {{assetId: string; updatedAt: string} | null} [thumbnail] - The project's thumbnail, referencing a specific asset.
  */
 export interface ProjectResponse {
   id: string; // UUID
@@ -168,6 +226,12 @@ export interface ProjectResponse {
 }
 
 /** Counted without the trash. */
+/**
+ * @property {number} sceneCount - Total number of scenes in the project.
+ * @property {number} assetCount - Total number of assets in the project.
+ * @property {number} sizeBytes - Total size of all project files in bytes.
+ * @property {boolean} missingFiles - Flag indicating if the project structure exists but files are missing from storage.
+ */
 export interface ProjectStats {
   sceneCount: number;
   assetCount: number;
@@ -179,6 +243,20 @@ export interface ProjectStats {
 /**
  * Represents a single asset within a project.
  * Corresponds to the `AssetResponse` schema.
+ * @property {string} id - Unique identifier for the asset (UUID).
+ * @property {string} filename - The file name of the asset.
+ * @property {string} virtualPath - The logical path of the asset within the project.
+ * @property {AssetTypeName | string} assetType - The determined type of the asset.
+ * @property {string} mimeType - The MIME type of the asset.
+ * @property {number} sizeBytes - The size of the asset in bytes.
+ * @property {string} sha256 - The SHA256 checksum of the asset content.
+ * @property {string} [previewUrl] - Optional URL for a preview of the asset.
+ * @property {string} createdAt - Timestamp when the asset was created (ISO-8601).
+ * @property {string} updatedAt - Timestamp of the last modification (ISO-8601).
+ * @property {boolean} [missing] - True if the row exists but the file is gone from storage.
+ * @property {string} [deletedAt] - Timestamp when the asset was moved to the trash.
+ * @property {string} [originalPath] - The original path from the source upload.
+ * @property {string} [thumbnailAt] - Timestamp when the asset's thumbnail was captured (only for scenes/prefabs).
  */
 export interface AssetResponse {
   id: string; // UUID
@@ -203,6 +281,11 @@ export interface AssetResponse {
 /**
  * Represents the aggregated index of assets for a project.
  * Corresponds to the `ProjectAssetIndexResponse` schema.
+ * @property {string} projectId - The UUID of the project being indexed.
+ * @property {number} totalAssets - The total count of assets in the project.
+ * @property {number} totalSizeBytes - The total size of all assets in the project in bytes.
+ * @property {AssetResponse[]} assets - An array containing all asset responses for the project.
+ * @property {string[]} [folders] - An optional list of explicitly defined folders within the project.
  */
 export interface ProjectAssetIndexResponse {
   projectId: string; // UUID
@@ -215,6 +298,9 @@ export interface ProjectAssetIndexResponse {
 
 /**
  * Represents the response from a successful login request.
+ * @property {string} token - The primary authentication token.
+ * @property {string} accessToken - The access token used for API calls.
+ * @property {'bearer'} tokenType - The type of token being issued.
  */
 export interface LoginResponse {
   token: string;
@@ -225,6 +311,7 @@ export interface LoginResponse {
 /**
  * Represents the health status of the system.
  * Corresponds to `GET /health`.
+ * @property {string} status - The current operational status of the service (e.g., "ok", "degraded").
  */
 export interface HealthStatusResponse {
   status: string;
@@ -233,6 +320,7 @@ export interface HealthStatusResponse {
 /**
  * Represents a generic success message response from the API.
  * Corresponds to `POST /api/auth/logout` and other actions.
+ * @property {string} message - A human-readable confirmation or status message.
  */
 export interface MessageResponse {
   message: string;

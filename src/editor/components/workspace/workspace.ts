@@ -2,6 +2,11 @@ import { Component, Input, HostListener, ChangeDetectionStrategy } from '@angula
 
 import { EditorService } from '@editor/services/editor.service';
 
+/**
+ * @description Component responsible for managing the layout and resizing behavior of the editor workspace.
+ * It controls the dimensions of the left panel, right panel, and footer area, allowing users to drag
+ * boundaries to resize these sections dynamically.
+ */
 @Component({
   selector: 'workspace',
   standalone: true,
@@ -11,8 +16,20 @@ import { EditorService } from '@editor/services/editor.service';
   styleUrls: ['./workspace.scss'],
 })
 export class WorkspaceComponent {
+  /**
+   * @description Controls the visibility of the left panel.
+   * @type {boolean}
+   */
   @Input() showLeft = true;
+  /**
+   * @description Controls the visibility of the right panel.
+   * @type {boolean}
+   */
   @Input() showRight = true;
+  /**
+   * @description Controls the visibility of the footer area.
+   * @type {boolean}
+   */
   @Input() showFooter = true;
 
   leftWidth = 250;
@@ -28,8 +45,18 @@ export class WorkspaceComponent {
   private startRightWidth = 0;
   private startFooterHeight = 0;
 
+  /**
+   * @description Constructs the WorkspaceComponent, injecting the EditorService for canvas resizing requests.
+   * @param {EditorService} editorService - Service responsible for editor operations.
+   */
   constructor(private editorService: EditorService) {}
 
+  /**
+   * @description Initiates the resizing process when a resize handle is clicked.
+   * Captures the initial mouse position and current dimensions to calculate subsequent changes.
+   * @param {('left' | 'right' | 'footer')} panel - The panel boundary being resized.
+   * @param {MouseEvent} event - The mouse event object from the click.
+   */
   startResize(panel: 'left' | 'right' | 'footer', event: MouseEvent) {
     event.preventDefault();
     this.resizing = panel;
@@ -44,6 +71,11 @@ export class WorkspaceComponent {
     document.body.style.cursor = panel === 'footer' ? 'ns-resize' : 'ew-resize';
   }
 
+  /**
+   * @description Handles mouse movement across the document while resizing is active.
+   * Updates the component's width/height properties based on mouse delta.
+   * @param {MouseEvent} event - The current mouse event object.
+   */
   @HostListener('document:mousemove', ['$event'])
   onMouseMove(event: MouseEvent) {
     if (!this.resizing) return;
@@ -64,6 +96,11 @@ export class WorkspaceComponent {
     }
   }
 
+  /**
+   * @description Finalizes the resizing operation when the mouse button is released.
+   * Resets the resizing state and notifies the EditorService to adjust the canvas size.
+   * @hostListener
+   */
   @HostListener('document:mouseup')
   onMouseUp() {
     if (this.resizing) {

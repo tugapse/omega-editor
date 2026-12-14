@@ -1,6 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InspectorSubsection } from './inspector-subsection';
 
+/**
+ * @description Tests the InspectorSubsection component functionality.
+ * This suite verifies that the component initializes correctly, handles state changes
+ * like toggling its folded state via the header, and correctly displays a dirty indicator
+ * when the 'dirty' input property is set to true.
+ */
 describe('InspectorSubsection', () => {
   let component: InspectorSubsection;
   let fixture: ComponentFixture<InspectorSubsection>;

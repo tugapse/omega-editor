@@ -10,12 +10,18 @@ import { SceneHistoryService } from './scene-history.service';
  * What counts as a change: the scene's structure (anything that emits
  * `onSceneUpdated`, and every step of the scene history), a gizmo drag or a
  * terrain stroke (`sceneEdited`), and any field edited in the inspector.
+ * @injectable
+ * @providesIn 'root'
  */
 @Injectable({ providedIn: 'root' })
 export class SceneDirtyService {
   private readonly editorService = inject(EditorService);
   private readonly history = inject(SceneHistoryService);
 
+  /**
+   * A signal indicating whether the current scene has unsaved changes.
+   * @type {Signal<boolean>}
+   */
   readonly dirty = signal(false);
 
   constructor() {
@@ -31,16 +37,27 @@ export class SceneDirtyService {
     });
   }
 
+  /**
+   * Marks the scene as having unsaved changes.
+   */
   markDirty(): void {
     this.dirty.set(true);
   }
 
-  /** Just saved or just opened from the server. */
+  /**
+   * Marks the scene as clean, typically after a successful save or load.
+   */
   markClean(): void {
     this.dirty.set(false);
   }
 
-  /** Inside the inspector a field changed (any input, select or checkbox). */
+  /**
+   * Attaches event listeners to a given root element to watch for changes
+   * made in inspector fields (inputs, selects, textareas).
+   *
+   * @param root The HTMLElement element to monitor for changes.
+   * @returns A cleanup function that removes the event listeners.
+   */
   watchInspector(root: HTMLElement): () => void {
     const onChange = (event: Event) => {
       if ((event.target as HTMLElement | null)?.closest('input, select, textarea')) this.markDirty();

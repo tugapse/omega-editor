@@ -53,6 +53,11 @@ const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, Terrai
 /** Their registered names (class names are minified in production builds). */
 const TERRAIN_PART_NAMES = new Set(['TerrainVegetationBehaviour', 'TerrainGrassBehaviour', 'TerrainPebblesBehaviour', 'TerrainOutcropsBehaviour', 'TerrainErosionBehaviour']);
 
+/**
+ * @description Inspector component responsible for displaying and allowing modification of properties
+ * and behaviours of a selected SceneEntity within the editor. It handles entity-specific logic
+ * such as prefab linking and terrain part management.
+ */
 @Component({
   selector: 'editor-entity-inspector',
   imports: [
@@ -76,9 +81,16 @@ const TERRAIN_PART_NAMES = new Set(['TerrainVegetationBehaviour', 'TerrainGrassB
 export class EntityInspector extends ObjectInspector {
   protected readonly tr = tr;
 
+  /**
+   * @description Throws an error because the default change handler is not implemented for this inspector.
+   */
   onDefaultChange() {
     throw new Error(tr('error.method_not_implemented'));
   }
+  /**
+   * @description Properties that should be excluded from the inspector display.
+   * @type {string[]}
+   */
   @Input() excludeProperties = [
     'name',
     'active',
@@ -106,28 +118,44 @@ export class EntityInspector extends ObjectInspector {
   prefabBusy = false;
   private countedFor: SceneEntity | null = null;
 
-  /** The linked instance the entity is part of (itself or an ancestor), or null. */
+  /**
+   * @description Gets the root entity instance associated with the current entity, if it is part of a prefab.
+   * @returns {SceneEntity | null} The instance root, or null if not linked.
+   */
   get instanceRoot(): SceneEntity | null {
     return this.entity ? prefabInstanceRoot(this.entity) : null;
   }
 
-  /** The root of the prefab copy shown in the Prefab line: a linked instance, or an unlinked copy's root. */
+  /**
+   * @description Gets the root of the prefab copy shown in the Prefab line. This is either the linked instance root
+   * or the entity itself if it is an unlinked copy.
+   * @returns {SceneEntity | null} The prefab root entity, or null.
+   */
   get prefabRoot(): SceneEntity | null {
     return this.instanceRoot ?? (this.entity?.prefabUri ? this.entity : null);
   }
 
+  /**
+   * @description Checks if the current entity is part of a prefab instance.
+   * @returns {boolean} True if the entity has an instance root.
+   */
   get isLinked(): boolean {
     return !!this.instanceRoot;
   }
 
-  /** The prefab's file in the explorer, or null. */
+  /**
+   * @description Retrieves the FileEntry for the prefab associated with this entity from the Asset Explorer.
+   * @returns {FileEntry | null} The corresponding file entry, or null.
+   */
   get prefabFile(): FileEntry | null {
     const uri = this.prefabRoot?.prefabUri;
     const id = uri?.startsWith('asset://') ? uri.slice(8) : null;
     return id ? (this.explorer.findFile(id) ?? null) : null;
   }
 
-  /** Counts the overrides once per selected instance. */
+  /**
+   * @description Counts the overrides for the selected prefab instance, ensuring the count is only calculated once per instance root.
+   */
   countOverrides(): void {
     const root = this.instanceRoot;
     if (root === this.countedFor) return;
@@ -141,7 +169,9 @@ export class EntityInspector extends ObjectInspector {
     });
   }
 
-  /** Shows the prefab in the Asset Explorer (docked tab). */
+  /**
+   * @description Navigates the Asset Explorer to the prefab's folder and selects the prefab file.
+   */
   showPrefab(): void {
     const file = this.prefabFile;
     if (!file) return;
@@ -150,30 +180,48 @@ export class EntityInspector extends ObjectInspector {
     this.editorState.footerTab.set('assets');
   }
 
+  /**
+   * @description Emits an event to select the instance root in the scene tree.
+   */
   selectInstanceRoot(): void {
     const root = this.instanceRoot;
     if (root) this.sceneTreeService.onEntitySelected.emit(root);
   }
 
+  /**
+   * @description Reverts the current entity's overrides back to the original prefab definition.
+   * @returns {Promise<void>} A promise that resolves when the reversion is complete.
+   */
   async revertPrefab(): Promise<void> {
     const root = this.instanceRoot;
     if (!root) return;
     await this.run(() => this.links.revert(root));
   }
 
+  /**
+   * @description Applies the current entity's overrides to the original prefab definition.
+   * @returns {Promise<void>} A promise that resolves when the application is complete.
+   */
   async applyToPrefab(): Promise<void> {
     const root = this.instanceRoot;
     if (!root) return;
     await this.run(() => this.links.applyToPrefab(root));
   }
 
-  /** Forgets where the entities came from (they stay as they are). */
+  /**
+   * @description Unlinks the entity from its prefab source, keeping the current instance state.
+   */
   unlinkPrefab(): void {
     const root = this.prefabRoot;
     if (root) this.links.unlink(root);
     this.countedFor = null;
   }
 
+  /**
+   * @description Executes an asynchronous action related to prefab operations, managing busy state and error reporting.
+   * @param {() => Promise<unknown>} action The asynchronous function to execute.
+   * @returns {Promise<void>} A promise that resolves when the action is finished.
+   */
   private async run(action: () => Promise<unknown>): Promise<void> {
     this.prefabBusy = true;
     this.cdrPrefab.markForCheck();
@@ -190,6 +238,10 @@ export class EntityInspector extends ObjectInspector {
   objectsToshow: ITargetProperty[] = [];
   _isScene = false;
 
+  /**
+   * @description Prepares the list of properties to be displayed in the inspector based on the entity's current state.
+   * @param {SceneEntity} entity The entity whose properties are to be inspected.
+   */
   private prepareProperties(entity: SceneEntity) {
     if (entity) {
       this.objectsToshow = Object.keys(entity)
@@ -198,6 +250,10 @@ export class EntityInspector extends ObjectInspector {
     }
   }
 
+  /**
+   * @description Sets the target entity for the inspector, triggering property preparation and resetting prefab tracking.
+   * @param {SceneEntity} entity The entity to inspect.
+   */
   @Input() set targetEntity(entity: SceneEntity) {
     // Count a prefab instance's changes again each time it is shown.
     this.countedFor = null;
@@ -212,6 +268,9 @@ export class EntityInspector extends ObjectInspector {
   menuX = 0;
   menuY = 0;
 
+  /**
+   * @description Constructor initializes internal mappings for enums and sets default exclusions.
+   */
   constructor() {
     super();
     this._enums['cameraType'] = this.convertEnumToObject(CameraType);
@@ -221,6 +280,10 @@ export class EntityInspector extends ObjectInspector {
     this.excludeProperties.push('aspectRatio');
   }
 
+  /**
+   * @description Handles changes to the entity's name property.
+   * @param {any} value The new name value.
+   */
   onNameChanged(value: any): void {
     if (!this.entity) return;
     if (value instanceof Event) return;
@@ -228,11 +291,20 @@ export class EntityInspector extends ObjectInspector {
     this.updateScene();
   }
 
+  /**
+   * @description Handles changes to the entity's tag property.
+   * @param {any} value The new tag value.
+   */
   onTagChanged(value: any): void {
     if (!this.entity) return;
     this.entity.tag = value;
   }
 
+  /**
+   * @description Overrides the standard value change handler to apply changes directly to the entity and property model.
+   * @param {any} entityProperty Metadata about the entity property being changed.
+   * @param {string | number | boolean} value The new value.
+   */
   override onValueChanged(
     entityProperty: any,
     value: string | number | boolean,
@@ -244,12 +316,23 @@ export class EntityInspector extends ObjectInspector {
     entityProperty.property[entityProperty.key] = value;
   }
 
+  /**
+   * @description Overrides the standard color change handler to apply the new color to the entity.
+   * @param {ITargetObject} entityProperty Metadata about the entity property.
+   * @param {Color} value The new color value.
+   */
   override onColorChanged(entityProperty: ITargetObject, value: Color): void {
     if (!this.entity) return;
     this.entity[entityProperty.key] = value;
     // entityProperty.property[entityProperty.key] = value;
   }
 
+  /**
+   * @description Maps a raw entity property key to a structured ITargetProperty object for display in the inspector.
+   * @param {SceneEntity} entity The entity containing the property.
+   * @param {string} key The key of the property.
+   * @returns {ITargetProperty} The structured property object.
+   */
   private mapProperty(entity: SceneEntity, key: string): ITargetProperty {
     const isEnum = !!this._enums[key];
 
@@ -264,12 +347,21 @@ export class EntityInspector extends ObjectInspector {
     };
   }
 
+  /**
+   * @description Determines if a property key is valid for display in the inspector, respecting private status and exclusion lists.
+   * @param {string} key The property key to validate.
+   * @returns {boolean} True if the property is valid for display.
+   */
   protected override isPropertyValid(key: string): boolean {
     return (
       this.isNotPrivate(key) && this.excludeProperties.includes(key) == false
     );
   }
 
+  /**
+   * @description Opens the "Add Behaviour" menu when clicked on the inspector, positioning it relative to the click event.
+   * @param {MouseEvent} event The mouse event object.
+   */
   onAddBehaviourRequested(event: MouseEvent) {
     event.stopPropagation();
     const target = event.currentTarget as HTMLElement;
@@ -288,23 +380,37 @@ export class EntityInspector extends ObjectInspector {
     this.isAddBehaviourMenuOpen = true;
   }
 
+  /**
+   * @description Checks if a given behaviour instance is a physics-related behaviour (Collider or RigidBody).
+   * @param {EntityBehaviour} behaviour The behaviour to check.
+   * @returns {boolean} True if the behaviour is physics-related.
+   */
   isPhysics(behaviour: EntityBehaviour): boolean {
     return behaviour instanceof ColliderBehaviour || behaviour instanceof RigidBodyBehaviour;
   }
 
+  /**
+   * @description Checks if a given behaviour instance is a terrain behaviour.
+   * @param {EntityBehaviour} behaviour The behaviour to check.
+   * @returns {boolean} True if the behaviour is a terrain behaviour.
+   */
   isTerrain(behaviour: EntityBehaviour): boolean {
     return behaviour instanceof TerrainBehaviour;
   }
 
   /**
-   * A terrain's companions (trees, grass, pebbles, outcrops, erosion) are
-   * edited, added and removed in the terrain's own inspector: not listed
-   * again as behaviours.
+   * @description Checks if a behaviour is a terrain part (e.g., grass, pebbles) and if the entity possesses a TerrainBehaviour.
+   * @param {EntityBehaviour} behaviour The behaviour to check.
+   * @returns {boolean} True if the behaviour is a terrain part and the entity has a TerrainBehaviour.
    */
   isTerrainPart(behaviour: EntityBehaviour): boolean {
     return TERRAIN_PARTS.some((type) => behaviour instanceof type) && !!this.entity?.getBehaviour(TerrainBehaviour);
   }
 
+  /**
+   * @description Adds a new behaviour instance to the entity based on the selected metadata.
+   * @param {ClassMetadata} behaviour The metadata of the behaviour to add.
+   */
   onBehaviourSelected(behaviour: ClassMetadata) {
     if (!this.entity) return;
     const instance = ObjectInstanciator.instanciateObjectFromJsonData(
@@ -317,11 +423,21 @@ export class EntityInspector extends ObjectInspector {
     }
   }
 
+  /**
+   * @description Handles changes to an enum property value.
+   * @param {string} key The property key.
+   * @param {DropdownItem} menuItem The selected dropdown item.
+   */
   override onEnumChange(key: string, menuItem: DropdownItem) {
     this.entity![key] = menuItem.value;
     this.editorService.requestCanvasResize();
   }
 
+  /**
+   * @description Handles changes to a default property value, applying it to the entity and triggering scene updates if necessary (e.g., for main camera).
+   * @param {ITargetProperty} item Metadata about the property being changed.
+   * @param {string | number | boolean | NumberRange | Color} value The new value.
+   */
   onDefaultChanged(
     item: ITargetProperty,
     value: string | number | boolean | NumberRange | Color,

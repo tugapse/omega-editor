@@ -6,7 +6,16 @@ export interface ListedNode<T> {
   parentId: string | null;
 }
 
-/** The nodes on screen, top to bottom: the children of collapsed nodes are left out. */
+/**
+ * The nodes on screen, top to bottom: the children of collapsed nodes are left out.
+ *
+ * @template T The type of data held by the nodes.
+ * @param {TreeNode<T>[]} nodes The array of nodes to process.
+ * @param {(node: TreeNode<T>) => boolean} isCollapsed A function determining if a node is collapsed.
+ * @param {string | null} [parentId=null] The ID of the parent node.
+ * @param {ListedNode<T>[]} [out=[]] The array to accumulate the results into.
+ * @returns {ListedNode<T>[]} The array containing the listed nodes.
+ */
 export function listedNodes<T>(
   nodes: TreeNode<T>[],
   isCollapsed: (node: TreeNode<T>) => boolean,
@@ -24,6 +33,11 @@ export function listedNodes<T>(
  * The nodes whose name has `query` (case ignored), with the nodes above them
  * so they keep their place; a node that matches keeps only the children that
  * match too. An empty query keeps everything.
+ *
+ * @template T The type of data held by the nodes.
+ * @param {TreeNode<T>[]} nodes The array of nodes to filter.
+ * @param {string} query The search string.
+ * @returns {TreeNode<T>[]} The array of filtered nodes.
  */
 export function filterTree<T>(nodes: TreeNode<T>[], query: string): TreeNode<T>[] {
   const q = query.trim().toLowerCase();
@@ -38,7 +52,15 @@ export function filterTree<T>(nodes: TreeNode<T>[], query: string): TreeNode<T>[
   return result;
 }
 
-/** The ids listed from `fromId` to `toId`, both included, in screen order (empty if either is not listed). */
+/**
+ * The ids listed from `fromId` to `toId`, both included, in screen order (empty if either is not listed).
+ *
+ * @template T The type of data held by the nodes.
+ * @param {ListedNode<T>[]} listed The array of nodes listed in screen order.
+ * @param {string} fromId The ID of the starting node.
+ * @param {string} toId The ID of the ending node.
+ * @returns {string[]} An array of node IDs between fromId and toId, inclusive.
+ */
 export function idsBetween<T>(listed: ListedNode<T>[], fromId: string, toId: string): string[] {
   const a = listed.findIndex((l) => l.node.id === fromId);
   const b = listed.findIndex((l) => l.node.id === toId);

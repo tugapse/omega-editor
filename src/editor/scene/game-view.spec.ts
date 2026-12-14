@@ -1,6 +1,12 @@
 import { Camera, SceneEntity } from 'omega-game-engine';
 import { fitAspect, gameViewCamera, makeMainCamera } from './game-view';
 
+/**
+ * Creates a new Camera instance with a specified name and optional main flag.
+ * @param {string} name - The name to assign to the camera.
+ * @param {boolean} [isMain=false] - Whether this camera should be considered the primary camera.
+ * @returns {Camera} A newly configured Camera object.
+ */
 function cam(name: string, isMain = false): Camera {
   const c = new Camera();
   c.name = name;
@@ -8,6 +14,9 @@ function cam(name: string, isMain = false): Camera {
   return c;
 }
 
+/**
+ * @description Tests the functionality of the game view logic, including camera selection and aspect fitting.
+ */
 describe('game view', () => {
   const editor = cam('Editor');
 
@@ -43,6 +52,9 @@ describe('game view', () => {
   });
 });
 
+/**
+ * @description Tests the aspect fitting utility function.
+ */
 describe('fitAspect', () => {
   it('fills the area for Free', () => {
     expect(fitAspect(800, 600, 0)).toEqual({ width: 800, height: 600 });

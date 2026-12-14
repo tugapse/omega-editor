@@ -52,6 +52,10 @@ export function defaultHeightmapOptions(loaded: LoadedHeightmap): HeightmapTerra
  * Blocks of about a pixel per vertex (resolution 128, or 256 for large
  * images), at most MAX_HEIGHTMAP_CHUNKS of them. The blocks are square, so
  * the depth follows the image's proportions in whole blocks.
+ *
+ * @param map The heightmap data.
+ * @param options The configuration options for terrain generation.
+ * @returns {HeightmapTerrainPlan} The plan detailing terrain settings and chunk dimensions.
  */
 export function planHeightmapTerrain(map: Heightmap, options: HeightmapTerrainOptions): HeightmapTerrainPlan {
   // Along z, as many blocks as keep the image's proportions best.
@@ -89,6 +93,10 @@ export function planHeightmapTerrain(map: Heightmap, options: HeightmapTerrainOp
  * A grid of blocks with the heightmap written over it (stretched to fit).
  * The saved height range is then widened, so the ground can still be raised
  * and dug with the brushes.
+ *
+ * @param loaded The loaded heightmap data.
+ * @param options The configuration options for terrain generation.
+ * @returns {TerrainGrid} The generated terrain grid.
  */
 export function heightmapGrid(loaded: LoadedHeightmap, options: HeightmapTerrainOptions): TerrainGrid {
   const plan = planHeightmapTerrain(loaded.map, options);
@@ -121,7 +129,12 @@ export const NEW_TERRAIN_RESOLUTIONS = [32, 64, 128, 256];
 export const MAX_NEW_TERRAIN_SIDE = 16;
 export const MAX_NEW_TERRAIN_CHUNKS = 128;
 
-/** The options made safe: a listed size and detail, and 1 to MAX blocks a side, MAX_NEW_TERRAIN_CHUNKS in all. */
+/**
+ * The options made safe: a listed size and detail, and 1 to MAX blocks a side, MAX_NEW_TERRAIN_CHUNKS in all.
+ *
+ * @param o The raw terrain options.
+ * @returns {NewTerrainOptions} The clamped and validated terrain options.
+ */
 export function clampNewTerrain(o: NewTerrainOptions): NewTerrainOptions {
   const nearest = (list: number[], v: number) => list.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
   const side = (v: number) => Math.min(Math.max(Math.round(Number.isFinite(v) ? v : 1), 1), MAX_NEW_TERRAIN_SIDE);
@@ -136,7 +149,12 @@ export function clampNewTerrain(o: NewTerrainOptions): NewTerrainOptions {
   };
 }
 
-/** A flat grid of chunksX × chunksZ blocks. */
+/**
+ * A flat grid of chunksX × chunksZ blocks.
+ *
+ * @param options The desired configuration for the new terrain.
+ * @returns {TerrainGrid} The newly created terrain grid.
+ */
 export function newTerrainGrid(options: NewTerrainOptions): TerrainGrid {
   const o = clampNewTerrain(options);
   const grid = new TerrainGrid({
@@ -151,7 +169,14 @@ export function newTerrainGrid(options: NewTerrainOptions): TerrainGrid {
   return grid;
 }
 
-/** A terrain entity: one flat block, or the blocks of a heightmap. */
+/**
+ * A terrain entity: one flat block, or the blocks of a heightmap.
+ *
+ * @param gl The WebGL2 rendering context.
+ * @param name The name to assign to the entity.
+ * @param grid Optional TerrainGrid if the terrain is derived from a heightmap.
+ * @returns {SceneEntity} The created terrain entity.
+ */
 export function createTerrainEntity(gl: WebGL2RenderingContext, name: string, grid?: TerrainGrid): SceneEntity {
   const entity = SceneEntity.instanciate(name);
   const terrain = new TerrainBehaviour(gl, grid ? grid.settings : undefined);
@@ -163,6 +188,9 @@ export function createTerrainEntity(gl: WebGL2RenderingContext, name: string, gr
 /**
  * Replaces a terrain's blocks with a heightmap's. The caves and the undo
  * history go with the old ground; the layers, painting rules and plants stay.
+ *
+ * @param terrain The TerrainBehaviour instance whose terrain is to be replaced.
+ * @param grid The new TerrainGrid derived from the heightmap.
  */
 export function rebuildTerrain(terrain: TerrainBehaviour, grid: TerrainGrid): void {
   for (const c of terrain.grid.all()) terrain.grid.remove(c.cx, c.cz);
@@ -174,7 +202,13 @@ export function rebuildTerrain(terrain: TerrainBehaviour, grid: TerrainGrid): vo
   terrain.applyLod();
 }
 
-/** Reads a .r16/.raw file (16-bit, square) or an image (its red channel). */
+/**
+ * Reads a .r16/.raw file (16-bit, square) or an image (its red channel).
+ *
+ * @param file The File object selected by the user.
+ * @returns {Promise<LoadedHeightmap>} A promise that resolves with the loaded heightmap data.
+ * @throws {Error} If the file is too small.
+ */
 export async function loadHeightmapFile(file: File): Promise<LoadedHeightmap> {
   if (/\.(r16|raw)$/i.test(file.name)) {
     const map = rawToHeightmap(new Uint8Array(await file.arrayBuffer()));
@@ -192,7 +226,11 @@ export async function loadHeightmapFile(file: File): Promise<LoadedHeightmap> {
   return { map, bits: 8, fileName: file.name };
 }
 
-/** Opens the file picker for a heightmap; null when it is cancelled. Call it from a click. */
+/**
+ * Opens the file picker for a heightmap; null when it is cancelled. Call it from a click.
+ *
+ * @returns {Promise<File | null>} A promise that resolves with the selected File object or null if cancelled.
+ */
 export function pickHeightmapFile(): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input');
@@ -207,5 +245,6 @@ export function pickHeightmapFile(): Promise<File | null> {
 /**
  * The heightmap each terrain was last made from in this session, so its
  * inspector can show the form again with it (not saved with the scene).
+ * @type {WeakMap<TerrainBehaviour, { loaded: LoadedHeightmap; options: HeightmapTerrainOptions }>}
  */
 export const heightmapSources = new WeakMap<TerrainBehaviour, { loaded: LoadedHeightmap; options: HeightmapTerrainOptions }>();

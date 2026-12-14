@@ -1,10 +1,14 @@
 import { mat4, vec3 } from 'gl-matrix';
 import { RendererBehaviour, Scene, SceneEntity, SkyboxRenderer, TerrainBehaviour } from 'omega-game-engine';
 
-/** Where a dropped asset lands: on what the ray met, or in front of the camera. */
+/**
+ * @interface DropPoint
+ * @description Where a dropped asset lands: on what the ray met, or in front of the camera.
+ */
 export interface DropPoint {
+  /** @type {vec3} The world coordinates where the drop occurred. */
   point: vec3;
-  /** The entity the ray met (null: nothing, the asset goes in front of the camera). */
+  /** @type {SceneEntity | null} The entity the ray met (null: nothing, the asset goes in front of the camera). */
   entity: SceneEntity | null;
 }
 
@@ -17,6 +21,11 @@ const AIR_DISTANCE = 5;
  * (world origin, unit direction) meets among the scene's meshes and
  * terrains; otherwise the ground in front of the camera, or a few metres
  * along the ray when the ground is far or behind.
+ *
+ * @param {Scene} scene The scene containing all objects to check against.
+ * @param {vec3} origin The starting point of the ray in world space.
+ * @param {vec3} direction The direction vector of the ray in world space.
+ * @returns {DropPoint} The calculated drop point.
  */
 export function dropPoint(scene: Scene, origin: vec3, direction: vec3): DropPoint {
   const hit = raycastScene(scene, origin, direction);
@@ -28,7 +37,14 @@ export function dropPoint(scene: Scene, origin: vec3, direction: vec3): DropPoin
   return { point: vec3.scaleAndAdd(vec3.create(), origin, direction, AIR_DISTANCE), entity: null };
 }
 
-/** The nearest mesh or terrain surface on the ray, or null. */
+/**
+ * The nearest mesh or terrain surface on the ray, or null.
+ *
+ * @param {Scene} scene The scene to perform the raycast against.
+ * @param {vec3} origin The ray origin in world space.
+ * @param {vec3} direction The ray direction in world space.
+ * @returns {DropPoint | null} The DropPoint if a hit occurs, otherwise null.
+ */
 export function raycastScene(scene: Scene, origin: vec3, direction: vec3): DropPoint | null {
   let best: DropPoint | null = null;
   let bestT = Infinity;
@@ -62,6 +78,14 @@ export function raycastScene(scene: Scene, origin: vec3, direction: vec3): DropP
  * The world distance along the ray to the nearest triangle of a mesh drawn
  * with `model`, or Infinity (also when no nearer than `maxT`). The ray is
  * taken into the mesh's space, so scaled meshes need no vertex transforms.
+ *
+ * @param {ArrayLike<number>[]} vertices The vertex data of the mesh.
+ * @param {ArrayLike<number> | undefined} indices The index data of the mesh.
+ * @param {mat4} model The model matrix transforming mesh space to world space.
+ * @param {vec3} origin The ray origin in world space.
+ * @param {vec3} direction The ray direction in world space.
+ * @param {number} [maxT=Infinity] The maximum distance to check against.
+ * @returns {number} The distance along the ray to the nearest hit, or Infinity.
  */
 export function raycastMesh(
   vertices: ArrayLike<number>[],
@@ -93,7 +117,15 @@ export function raycastMesh(
   return nearest < maxT ? nearest : Infinity;
 }
 
-/** Whether the (mesh-space) ray meets the mesh's bounding sphere before `maxT`. */
+/**
+ * Whether the (mesh-space) ray meets the mesh's bounding sphere before `maxT`.
+ *
+ * @param {ArrayLike<number>[]} vertices The mesh vertices.
+ * @param {vec3} o The ray origin in mesh space.
+ * @param {vec3} d The ray direction in mesh space.
+ * @param {number} maxT The maximum distance to check against.
+ * @returns {boolean} True if the ray intersects the bounding sphere within maxT.
+ */
 function hitsBounds(vertices: ArrayLike<number>[], o: vec3, d: vec3, maxT: number): boolean {
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
@@ -114,7 +146,16 @@ function hitsBounds(vertices: ArrayLike<number>[], o: vec3, d: vec3, maxT: numbe
   return vec3.length(closest) <= radius + 1e-6;
 }
 
-/** Möller–Trumbore, both faces: t along `d` from `o`, or Infinity. */
+/**
+ * Möller–Trumbore, both faces: t along `d` from `o`, or Infinity.
+ *
+ * @param {vec3} o The ray origin in mesh space.
+ * @param {vec3} d The ray direction in mesh space.
+ * @param {ArrayLike<number>} a The first vertex of the triangle.
+ * @param {ArrayLike<number>} b The second vertex of the triangle.
+ * @param {ArrayLike<number>} c The third vertex of the triangle.
+ * @returns {number} The distance t along the ray to the intersection, or Infinity.
+ */
 export function rayTriangle(o: vec3, d: vec3, a: ArrayLike<number>, b: ArrayLike<number>, c: ArrayLike<number>): number {
   const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
   const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];

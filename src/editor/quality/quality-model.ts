@@ -14,6 +14,10 @@ import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('editor.quality.quality_model');
 
+/**
+ * @type {Array<{id: RenderQuality; label: string}>}
+ * @description Defines the available quality presets for rendering.
+ */
 export const QUALITIES: { id: RenderQuality; label: string }[] = [
   { id: RenderQuality.Low, label: 'Low' },
   { id: RenderQuality.Medium, get label() { return tr('quality.preset_medium'); } },
@@ -21,11 +25,22 @@ export const QUALITIES: { id: RenderQuality; label: string }[] = [
   { id: RenderQuality.Ultra, get label() { return tr('quality.preset_ultra'); } },
 ];
 
-/** Overrides keys that multiply a scene number (the rest replace a choice or set metres). */
+/**
+ * @type {Array<string>}
+ * @description Keys that represent multipliers applied to a scene's numerical settings.
+ */
 export const MULTIPLIER_KEYS = ['renderScale', 'shadowDistance', 'terrainLodBias', 'grassRadius', 'grassDensity', 'treeDensity'] as const;
+/**
+ * @typedef {typeof MULTIPLIER_KEYS[number]} MultiplierKey
+ * @description A type alias for keys that can be used as multipliers.
+ */
 export type MultiplierKey = (typeof MULTIPLIER_KEYS)[number];
 
-/** A scene's quality: its pipeline settings and its terrains' (undefined: no such behaviour; 'mixed': they differ). */
+/**
+ * @interface SceneQuality
+ * @description Defines the set of quality parameters that can be set on a scene, covering both
+ * render pipeline settings and terrain-specific behaviours.
+ */
 export interface SceneQuality {
   renderScale: number;
   dynamicResolution: boolean;
@@ -44,15 +59,28 @@ export interface SceneQuality {
   treeDensity?: number | 'mixed';
   treeShadows?: boolean | 'mixed';
 }
+/**
+ * @type {keyof SceneQuality}
+ * @description Type alias for keys within the SceneQuality interface.
+ */
 export type SceneQualityKey = keyof SceneQuality;
+/**
+ * @typedef {number | boolean | 'mixed' | undefined} SceneValue
+ * @description The possible types for values within SceneQuality.
+ */
 export type SceneValue = number | boolean | 'mixed' | undefined;
 
+/**
+ * Rounds a number to three decimal places.
+ * @param v The number to round.
+ * @returns The rounded number.
+ */
 const round = (v: number) => Math.round(v * 1000) / 1000;
 
 /**
- * A preset as preview overrides: choices and metres as the preset has them,
- * numbers as a share of High's (1 is left out: "as the scene"). Tree density
- * is never in a preset.
+ * Creates a set of preview overrides based on a specific RenderQuality preset.
+ * @param q The RenderQuality preset to base the overrides on.
+ * @returns {QualityOverrides} The calculated overrides.
  */
 export function previewPreset(q: RenderQuality): QualityOverrides {
   const p = QUALITY_PRESETS[q], h = QUALITY_PRESETS[RenderQuality.High];
@@ -75,19 +103,33 @@ export function previewPreset(q: RenderQuality): QualityOverrides {
   });
 }
 
-/** The same overrides with the unset ones (undefined, null) left out. */
+/**
+ * Cleans up an overrides object by removing any keys whose values are undefined or null.
+ * @param o The QualityOverrides object to clean.
+ * @returns {QualityOverrides} A new object containing only defined and non-null values.
+ */
 export function clean(o: QualityOverrides): QualityOverrides {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(o)) if (v !== undefined && v !== null) out[k] = v;
   return out as QualityOverrides;
 }
 
+/**
+ * Checks if two values are approximately equal, handling floating-point comparisons.
+ * @param a The first value.
+ * @param b The second value.
+ * @returns True if the values are considered equal, false otherwise.
+ */
 function same(a: unknown, b: unknown): boolean {
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 1e-6;
   return a === b;
 }
 
-/** The preview preset these overrides are, or null. */
+/**
+ * Determines which RenderQuality preset matches the given set of overrides.
+ * @param o The QualityOverrides object to check against presets.
+ * @returns {RenderQuality | null} The matching RenderQuality ID, or null if no match is found.
+ */
 export function matchingPreview(o: QualityOverrides): RenderQuality | null {
   const mine = clean(o);
   for (const { id } of QUALITIES) {
@@ -98,7 +140,12 @@ export function matchingPreview(o: QualityOverrides): RenderQuality | null {
   return null;
 }
 
-/** The value a scene preset gives `key` (undefined for keys presets leave alone). */
+/**
+ * Retrieves the value for a specific SceneQualityKey from a given RenderQuality preset.
+ * @param q The RenderQuality preset.
+ * @param key The SceneQualityKey whose value is desired.
+ * @returns {SceneValue} The corresponding value from the preset, or undefined if not applicable/set in the preset.
+ */
 export function presetSceneValue(q: RenderQuality, key: SceneQualityKey): SceneValue {
   const p = QUALITY_PRESETS[q];
   switch (key) {
@@ -112,7 +159,11 @@ export function presetSceneValue(q: RenderQuality, key: SceneQualityKey): SceneV
   }
 }
 
-/** The scene preset these values are (terrain values a scene has none of are ignored), or null. */
+/**
+ * Determines which RenderQuality preset matches the current state of a SceneQuality object.
+ * @param s The SceneQuality object representing the scene's current state.
+ * @returns {RenderQuality | null} The matching RenderQuality ID, or null if no match is found.
+ */
 export function matchingScene(s: SceneQuality): RenderQuality | null {
   for (const { id } of QUALITIES) {
     const ok = (Object.keys(s) as SceneQualityKey[]).every((k) => {
@@ -124,13 +175,21 @@ export function matchingScene(s: SceneQuality): RenderQuality | null {
   return null;
 }
 
+/**
+ * @interface TerrainParts
+ * @description Aggregates the various behaviour components associated with terrains in a scene.
+ */
 interface TerrainParts {
   terrains: TerrainBehaviour[];
   grass: TerrainGrassBehaviour[];
   trees: TerrainVegetationBehaviour[];
 }
 
-/** The scene's terrains, grass and trees behaviours. */
+/**
+ * Extracts all terrain, grass, and tree behaviour components from a given scene.
+ * @param scene The scene object.
+ * @returns {TerrainParts} An object containing arrays of terrain, grass, and tree behaviours.
+ */
 export function terrainParts(scene: Scene): TerrainParts {
   const parts: TerrainParts = { terrains: [], grass: [], trees: [] };
   for (const e of scene.objects ?? []) {
@@ -143,12 +202,22 @@ export function terrainParts(scene: Scene): TerrainParts {
   return parts;
 }
 
-/** One value for all, 'mixed' when they differ, undefined when there are none. */
+/**
+ * Calculates a common value from a list of values, handling mixed states.
+ * @template T
+ * @param list An array of values of type T.
+ * @returns {T | 'mixed' | undefined} The common value, 'mixed' if values differ, or undefined if the list is empty.
+ */
 function common<T extends number | boolean>(list: T[]): T | 'mixed' | undefined {
   if (!list.length) return undefined;
   return list.every((v) => same(v, list[0])) ? list[0] : 'mixed';
 }
 
+/**
+ * Reads the current quality settings from a scene, aggregating pipeline settings and terrain behaviours.
+ * @param scene The scene object to read quality from.
+ * @returns {SceneQuality} An object containing the aggregated quality settings.
+ */
 export function readSceneQuality(scene: Scene): SceneQuality {
   const s = scene.renderPipeline.settings;
   const { terrains, grass, trees } = terrainParts(scene);
@@ -164,7 +233,13 @@ export function readSceneQuality(scene: Scene): SceneQuality {
   };
 }
 
-/** Sets one value on the scene: the pipeline's, or every terrain's (grass's, trees'). */
+/**
+ * Writes a specific quality value to the scene, applying it either to the pipeline settings or to all relevant terrain components.
+ * @param scene The scene object to modify.
+ * @param key The SceneQualityKey specifying which value to set.
+ * @param value The new value (number or boolean).
+ * @void
+ */
 export function writeSceneQuality(scene: Scene, key: SceneQualityKey, value: number | boolean): void {
   const s = scene.renderPipeline.settings;
   const { terrains, grass, trees } = terrainParts(scene);
@@ -189,14 +264,22 @@ export function writeSceneQuality(scene: Scene, key: SceneQualityKey, value: num
   }
 }
 
-/** Sets a preset on the scene (pipeline and every terrain). */
+/**
+ * Applies a specific RenderQuality preset directly to the scene.
+ * @param scene The scene object to modify.
+ * @param q The RenderQuality preset to apply.
+ * @void
+ */
 export function applyScenePreset(scene: Scene, q: RenderQuality): void {
   scene.applyQuality(q);
 }
 
 /**
- * Takes preview overrides into the scene: multipliers multiply the scene's
- * numbers, choices and metres replace its values.
+ * Applies preview overrides to the scene's current settings. Multipliers scale existing values,
+ * while direct values replace them.
+ * @param scene The scene object to modify.
+ * @param o The QualityOverrides object containing the overrides.
+ * @void
  */
 export function copyPreviewToScene(scene: Scene, o: QualityOverrides): void {
   const s = scene.renderPipeline.settings;
@@ -225,7 +308,10 @@ export function copyPreviewToScene(scene: Scene, o: QualityOverrides): void {
   }
 }
 
-/** What Reset brings back in scene mode: the scene's values as they were when it was opened. */
+/**
+ * @interface SceneQualitySnapshot
+ * @description A snapshot of the scene's quality settings at a specific point in time, used for undo/redo or restoration.
+ */
 export interface SceneQualitySnapshot {
   pipeline: Record<string, unknown>;
   terrains: [TerrainBehaviour, number, boolean][];
@@ -233,6 +319,11 @@ export interface SceneQualitySnapshot {
   trees: [TerrainVegetationBehaviour, number, boolean][];
 }
 
+/**
+ * Captures the current quality state of a scene into a snapshot.
+ * @param scene The scene object to snapshot.
+ * @returns {SceneQualitySnapshot} The resulting snapshot object.
+ */
 export function snapshotSceneQuality(scene: Scene): SceneQualitySnapshot {
   const { terrains, grass, trees } = terrainParts(scene);
   return {
@@ -243,7 +334,12 @@ export function snapshotSceneQuality(scene: Scene): SceneQualitySnapshot {
   };
 }
 
-/** Adds to a snapshot the terrains (grass, trees) made since, as they are now: before a change touches them. */
+/**
+ * Extends an existing snapshot by adding any terrain, grass, or tree behaviours that have been added to the scene since the snapshot was taken.
+ * @param snap The existing SceneQualitySnapshot to extend.
+ * @param scene The current scene object.
+ * @void
+ */
 export function extendSnapshot(snap: SceneQualitySnapshot, scene: Scene): void {
   const now = snapshotSceneQuality(scene);
   const add = <T extends [object, ...unknown[]]>(into: T[], from: T[]) => {
@@ -255,6 +351,12 @@ export function extendSnapshot(snap: SceneQualitySnapshot, scene: Scene): void {
   add(snap.trees, now.trees);
 }
 
+/**
+ * Restores the scene's quality settings using a provided snapshot.
+ * @param scene The scene object to restore quality on.
+ * @param snap The SceneQualitySnapshot containing the desired state.
+ * @void
+ */
 export function restoreSceneQuality(scene: Scene, snap: SceneQualitySnapshot): void {
   for (const [k, v] of Object.entries(snap.pipeline)) writeSceneQuality(scene, k as SceneQualityKey, v as number | boolean);
   for (const [t, lod, tri] of snap.terrains) { t.lodBias = lod; t.material.triplanar = tri; t.applyLod(); }
@@ -263,9 +365,10 @@ export function restoreSceneQuality(scene: Scene, snap: SceneQualitySnapshot): v
 }
 
 /**
- * Settings saved before the preview existed (`viewportQuality`) as preview
- * overrides: the defaults (100%, the scene's dynamic resolution, 150 m) are
- * left out, as "as the scene".
+ * Migrates quality settings from an older viewport quality structure to the new QualityOverrides format.
+ * Defaults (100%, scene's dynamic resolution, 150m) are omitted from the overrides.
+ * @param old The old viewport quality object, which may be undefined.
+ * @returns {QualityOverrides} The migrated overrides object.
  */
 export function migrateViewportQuality(old: { renderScale?: number; dynamicResolution?: boolean; terrainDetailDistance?: number } | undefined): QualityOverrides {
   if (!old) return {};

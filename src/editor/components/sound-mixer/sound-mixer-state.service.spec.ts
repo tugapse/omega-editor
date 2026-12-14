@@ -1,12 +1,26 @@
 import { SoundMixerStateService } from './sound-mixer-state.service';
 
+/**
+ * @description Test suite for SoundMixerStateService.
+ * This suite verifies the core functionalities of the state management service,
+ * including note addition, selection, movement, pattern creation,
+ * audio state toggling (mute/solo), and BPM-related time scaling.
+ */
 describe('SoundMixerStateService', () => {
   let state: SoundMixerStateService;
 
+  /**
+   * @description Sets up a fresh instance of SoundMixerStateService before each test.
+   */
   beforeEach(() => {
     state = new SoundMixerStateService();
   });
 
+  /**
+   * @description Tests the functionality of adding a note derived from a preset.
+   * Verifies that the note inherits the correct frequency and preset ID,
+   * and that the note is automatically marked as selected.
+   */
   it('adds notes preserving preset frequency and selects them', () => {
     const kick = state.presets()[0];
     const note = state.addNoteFromPreset(kick, 0.5, 0);
@@ -15,6 +29,11 @@ describe('SoundMixerStateService', () => {
     expect(state.isSelected(note.id)).toBeTrue();
   });
 
+  /**
+   * @description Tests selecting a range of notes and subsequently moving them.
+   * Ensures that the movement operation correctly applies time and track index offsets
+   * to all selected notes while maintaining their relative positions.
+   */
   it('selects multiple notes in a marquee range and moves them preserving offsets', () => {
     const [p1, p2] = state.presets();
     const n1 = state.addNoteFromPreset(p1, 0.5, 0);
@@ -37,6 +56,10 @@ describe('SoundMixerStateService', () => {
     expect(updated2.trackIndex).toBe(3);
   });
 
+  /**
+   * @description Tests the full lifecycle of copy, paste, and duplication operations,
+   * including the ability to undo and redo these actions.
+   */
   it('copies, pastes, and duplicates selected notes with undo/redo', () => {
     const kick = state.presets()[0];
     const n1 = state.addNoteFromPreset(kick, 0, 0);
@@ -56,6 +79,11 @@ describe('SoundMixerStateService', () => {
     expect(state.sequence().length).toBe(4);
   });
 
+  /**
+   * @description Tests the creation of a compound pattern from a selection of notes.
+   * It verifies the structure of the resulting pattern and then tests placing that pattern,
+   * ensuring track creation logic is triggered if necessary.
+   */
   it('creates a compound pattern preset from selection and expands it on drop', () => {
     const [p1, p2] = state.presets();
     const n1 = state.addNoteFromPreset(p1, 1.0, 1);
@@ -77,6 +105,11 @@ describe('SoundMixerStateService', () => {
     expect(placed[1].trackIndex).toBe(6);
   });
 
+  /**
+   * @description Tests the accurate evaluation of audio visibility based on mute and solo states.
+   * Confirms that toggling mute correctly silences a track, and soloing another track
+   * correctly overrides the mute state for audibility checks.
+   */
   it('evaluates mute and solo audibility accurately', () => {
     expect(state.isTrackAudible(0)).toBeTrue();
     state.toggleMute(0);
@@ -87,6 +120,10 @@ describe('SoundMixerStateService', () => {
     expect(state.isTrackAudible(1)).toBeTrue();
   });
 
+  /**
+   * @description Tests the dynamic rescaling of note timing when the BPM is changed.
+   * Verifies that both start times and durations are scaled proportionally based on the BPM ratio.
+   */
   it('rescales note start times and durations proportionally when BPM changes', () => {
     state.bpm.set(120);
     const kick = state.presets()[0];

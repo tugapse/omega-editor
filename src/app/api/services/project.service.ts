@@ -14,6 +14,7 @@ import {
 /**
  * Service for handling all project-related API interactions.
  * It provides methods for creating, listing, retrieving, updating, and deleting projects.
+ * @injectable()
  */
 @Injectable({
   providedIn: 'root',
@@ -36,6 +37,7 @@ export class ProjectService {
   /**
    * Lists the templates a project can be created from.
    * Corresponds to GET /api/project-templates
+   * @returns An observable array of available project templates.
    */
   listTemplates(): Observable<ProjectTemplate[]> {
     return this.http.get<ProjectTemplate[]>(`${this.apiUrl}/project-templates`);

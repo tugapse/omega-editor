@@ -10,6 +10,11 @@ const MAX_ACTIVE_VOICES = 48;
 const SCHEDULER_INTERVAL_MS = 25;
 const LOOKAHEAD_SEC = 0.16;
 
+/**
+ * @class SoundMixerPlaybackService
+ * @description Manages the playback, scheduling, and rendering of musical sequences using the Web Audio API.
+ * It handles timing, polyphony management, and provides methods for live playback, previewing, and exporting audio.
+ */
 @Injectable()
 export class SoundMixerPlaybackService {
   private audioService = inject(AudioService);
@@ -38,6 +43,10 @@ export class SoundMixerPlaybackService {
 
   private engine!: AudioEngine;
 
+  /**
+   * @constructor
+   * Initializes the service and sets up an Angular effect to keep track gains synchronized with state changes.
+   */
   constructor() {
     // Keep live track gains and master gain synchronized while audio is running.
     effect(() => {
@@ -55,6 +64,11 @@ export class SoundMixerPlaybackService {
     });
   }
 
+  /**
+   * @method initAudio
+   * @description Initializes the AudioService and returns the underlying AudioContext.
+   * @returns {AudioContext} The initialized AudioContext.
+   */
   private initAudio(): AudioContext {
     this.audioService.init();
     this.engine = this.audioService.engine;
@@ -63,6 +77,12 @@ export class SoundMixerPlaybackService {
     return ctx;
   }
 
+  /**
+   * @method getTrackGain
+   * @description Retrieves or creates a GainNode for a specific track index, connecting it to the synth bus.
+   * @param {number} trackIndex The index of the track.
+   * @returns {GainNode} The GainNode associated with the track.
+   */
   private getTrackGain(trackIndex: number): GainNode {
     let gain = this.trackGains.get(trackIndex);
     if (!gain) {
@@ -75,6 +95,11 @@ export class SoundMixerPlaybackService {
     return gain;
   }
 
+  /**
+   * @method trackVoice
+   * @description Manages the set of currently active voices, enforcing the polyphony cap by stopping the oldest voice if the limit is reached.
+   * @param {ActiveVoice} voice The voice instance to track.
+   */
   private trackVoice(voice: ActiveVoice): void {
     // Enforce polyphony cap so rapid/overlapping notes never saturate the audio thread.
     if (this.activeVoices.size >= MAX_ACTIVE_VOICES) {
@@ -87,6 +112,11 @@ export class SoundMixerPlaybackService {
     this.activeVoices.add(voice);
   }
 
+  /**
+   * @method previewPreset
+   * @description Previews a single synth preset sound immediately.
+   * @param {SynthPreset} preset The preset to preview.
+   */
   previewPreset(preset: SynthPreset) {
     const ctx = this.initAudio();
     const voice = triggerManagedVoice(
@@ -103,7 +133,11 @@ export class SoundMixerPlaybackService {
     this.trackVoice(voice);
   }
 
-  /** Previews a compound multi-sound pattern at its relative offsets. */
+  /**
+   * @method previewPattern
+   * @description Previews a compound multi-sound pattern by scheduling all notes in the pattern relative to a base time.
+   * @param {SoundPatternPreset} pattern The pattern to preview.
+   */
   previewPattern(pattern: SoundPatternPreset) {
     if (!pattern.notes.length) return;
     const ctx = this.initAudio();
@@ -129,6 +163,11 @@ export class SoundMixerPlaybackService {
     }
   }
 
+  /**
+   * @method playSequence
+   * @description Starts the playback of the entire sequence, setting up the scheduling loop and playhead animation.
+   * @param {(time: number) => void} onFrameUpdate Callback executed on every animation frame with the current song time.
+   */
   playSequence(onFrameUpdate: (time: number) => void) {
     if (this.sequence().length === 0) return;
     const ctx = this.initAudio();
@@ -153,6 +192,11 @@ export class SoundMixerPlaybackService {
     this.animatePlayhead(onFrameUpdate);
   }
 
+  /**
+   * @method scheduleWindow
+   * @description Schedules upcoming notes within a lookahead window based on the current playback time.
+   * This function is called repeatedly by the scheduler timer.
+   */
   private scheduleWindow(): void {
     if (!this.isPlaying() || this.isPaused()) return;
     const ctx = this.engine.getContext();
@@ -206,6 +250,10 @@ export class SoundMixerPlaybackService {
     this.scheduledSongCursor = Math.max(this.scheduledSongCursor, windowEndSongTime);
   }
 
+  /**
+   * @method pauseSequence
+   * @description Pauses playback, recording the current playback time.
+   */
   pauseSequence() {
     if (!this.isPlaying() || this.isPaused()) return;
 
@@ -216,6 +264,10 @@ export class SoundMixerPlaybackService {
     this.cleanupActivePlayback();
   }
 
+  /**
+   * @method stopSequence
+   * @description Stops playback, resets the playback time, and cleans up all active audio resources.
+   */
   stopSequence() {
     this.isPlaying.set(false);
     this.isPaused.set(false);
@@ -225,6 +277,12 @@ export class SoundMixerPlaybackService {
     this.frameCallback?.(0);
   }
 
+  /**
+   * @method seekTo
+   * @description Jumps playback to a specific time, optionally resuming playback if it was previously active.
+   * @param {number} time The target song time.
+   * @param {(time: number) => void} onFrameUpdate Callback executed on every animation frame with the current song time.
+   */
   seekTo(time: number, onFrameUpdate: (time: number) => void) {
     this.frameCallback = onFrameUpdate;
     const wasPlaying = this.isPlaying() && !this.isPaused();
@@ -239,7 +297,12 @@ export class SoundMixerPlaybackService {
     }
   }
 
-  /** Re-anchors active playback cleanly after BPM rescales note timings by `ratio`. */
+  /**
+   * @method rescaleForBpm
+   * @description Adjusts the current playback position based on a BPM ratio change, re-anchoring the sequence if playing.
+   * @param {number} ratio The scaling factor for the tempo.
+   * @param {(time: number) => void} onFrameUpdate Callback executed on every animation frame with the current song time.
+   */
   rescaleForBpm(ratio: number, onFrameUpdate: (time: number) => void): void {
     if (ratio === 1) return;
     const scaledPos = this.playbackTime() * ratio;
@@ -251,6 +314,10 @@ export class SoundMixerPlaybackService {
     }
   }
 
+  /**
+   * @method cleanupActivePlayback
+   * @description Stops the scheduler timer, cancels the playhead animation, and stops all currently playing voices.
+   */
   private cleanupActivePlayback() {
     if (this.schedulerTimerId !== null) {
       clearInterval(this.schedulerTimerId);
@@ -269,6 +336,11 @@ export class SoundMixerPlaybackService {
     this.activeVoices.clear();
   }
 
+  /**
+   * @method animatePlayhead
+   * @description Runs a requestAnimationFrame loop to update the visual playback time (playhead) based on the AudioContext time.
+   * @param {(time: number) => void} onFrameUpdate Callback executed on every animation frame with the current song time.
+   */
   private animatePlayhead(onFrameUpdate: (time: number) => void) {
     const update = () => {
       if (!this.isPlaying() || this.isPaused()) return;
@@ -296,7 +368,11 @@ export class SoundMixerPlaybackService {
     this.playheadAnimationId = requestAnimationFrame(update);
   }
 
-  /** Renders the audible sequence (respecting mute/solo/track volume) into a WAV Blob. */
+  /**
+   * @method renderWavBlob
+   * @description Renders the entire audible sequence into an OfflineAudioContext and returns it as a WAV Blob.
+   * @returns {Promise<Blob | null>} A promise that resolves to the WAV Blob, or null if rendering fails.
+   */
   async renderWavBlob(): Promise<Blob | null> {
     const seq = this.sequence().filter((n) => this.state.isTrackAudible(n.trackIndex));
     if (seq.length === 0) return null;
@@ -368,6 +444,11 @@ export class SoundMixerPlaybackService {
     }
   }
 
+  /**
+   * @method exportWav
+   * @description Triggers the rendering of the sequence to a WAV Blob and automatically downloads it.
+   * @param {string} [fileName='SoundMixer_...wav'] The desired name for the exported file.
+   */
   async exportWav(fileName = `SoundMixer_${Date.now()}.wav`) {
     const wavBlob = await this.renderWavBlob();
     if (!wavBlob) return;
@@ -384,6 +465,12 @@ export class SoundMixerPlaybackService {
     }, 100);
   }
 
+  /**
+   * @method getReverbIR
+   * @description Generates a simple impulse response buffer for reverb effect.
+   * @param {BaseAudioContext} ctx The AudioContext to use for sample rate reference.
+   * @returns {AudioBuffer} The generated impulse response buffer.
+   */
   private getReverbIR(ctx: BaseAudioContext): AudioBuffer {
     const sampleRate = ctx.sampleRate;
     const length = sampleRate * 2.0;
@@ -398,7 +485,13 @@ export class SoundMixerPlaybackService {
     return impulse;
   }
 
-  private audioBufferToWav(abuffer: AudioBuffer) {
+  /**
+   * @method audioBufferToWav
+   * @description Converts an AudioBuffer into a standard WAV Blob format.
+   * @param {AudioBuffer} abuffer The buffer to convert.
+   * @returns {Blob} The resulting WAV Blob.
+   */
+  private audioBufferToWav(abuffer: AudioBuffer): Blob {
     let numOfChan = abuffer.numberOfChannels,
       length = abuffer.length * numOfChan * 2 + 44,
       buffer = new ArrayBuffer(length),
@@ -447,6 +540,13 @@ export class SoundMixerPlaybackService {
     return new Blob([buffer], { type: 'audio/wav' });
   }
 
+  /**
+   * @method loadDemoSong
+   * @description Loads a pre-configured sequence based on a specified genre type, generating a full sequence that fits the target duration.
+   * @param {string} type The genre identifier (e.g., 'techno', 'synthwave').
+   * @param {SynthPreset[]} presets An array of available synth presets to use for the demo.
+   * @param {number} [targetDuration=8.0] The desired total length of the generated song in seconds.
+   */
   loadDemoSong(
     type: string,
     presets: SynthPreset[],

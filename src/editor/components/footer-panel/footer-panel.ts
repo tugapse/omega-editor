@@ -7,9 +7,17 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.footer_panel');
 
+/**
+ * @typedef {'console' | 'assets'} FooterTab
+ * @description Defines the possible tabs available in the editor's footer panel.
+ */
 type FooterTab = 'console' | 'assets';
 
-/** The bottom panel: the console and the Asset Explorer as tabs (the choice is remembered). */
+/**
+ * The bottom panel component, which displays either the console output or the Asset Explorer,
+ * allowing the user to switch between them via tabs.
+ * @component
+ */
 @Component({
   selector: 'editor-footer-panel',
   standalone: true,
@@ -78,17 +86,35 @@ type FooterTab = 'console' | 'assets';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditorFooterPanelComponent {
+  /**
+   * @readonly
+   * @private
+   * The translation function scoped to the footer panel context.
+   */
   protected readonly tr = tr;
 
   private settings = inject(EditorSettingsService);
   private state = inject(EditorStateService);
-  /** Set by the tabs, the View menu and the explorer's dock button (see showDockedAssetExplorer). */
+  /**
+   * @readonly
+   * @computed
+   * Determines the currently active tab in the footer panel, defaulting to 'console' if not set.
+   * @returns {FooterTab} The active tab identifier.
+   */
   readonly tab = computed<FooterTab>(() => this.state.footerTab() ?? 'console');
 
+  /**
+   * Initializes the component. If the footer tab state is null, it sets the initial tab
+   * based on the user's saved settings, defaulting to 'console'.
+   */
   constructor() {
     if (this.state.footerTab() === null) this.state.footerTab.set(this.settings.settings.workspace.footerTab ?? 'console');
   }
 
+  /**
+   * Selects a new tab for the footer panel, updates the state, and persists the change in settings.
+   * @param {FooterTab} tab The tab to select ('console' or 'assets').
+   */
   select(tab: FooterTab): void {
     this.state.footerTab.set(tab);
     this.settings.settings.workspace.footerTab = tab;

@@ -7,12 +7,16 @@ import {
 } from "omega-game-engine";
 import { clean, migrateViewportQuality } from "@editor/quality/quality-model";
 
-/** How the editor's own camera (the viewport's) looks and moves. */
+/**
+ * Defines the camera and movement parameters for the editor's viewport.
+ * @interface ViewportCameraSettings
+ */
 export interface ViewportCameraSettings {
   /** Vertical field of view (degrees). */
   fieldOfView: number;
   /** Near and far clipping planes (m). */
   nearPlane: number;
+  /** Near and far clipping planes (m). */
   farPlane: number;
   /** Top speed with W/A/S/D/Q/E (m/s), and its multiplier while Shift is held. */
   moveSpeed: number;
@@ -29,6 +33,10 @@ export interface ViewportCameraSettings {
   panButton: number;
 }
 
+/**
+ * Default configuration settings for the viewport camera.
+ * @type {ViewportCameraSettings}
+ */
 export const DEFAULT_VIEWPORT_CAMERA: ViewportCameraSettings = {
   fieldOfView: 65,
   nearPlane: 0.01,
@@ -43,12 +51,19 @@ export const DEFAULT_VIEWPORT_CAMERA: ViewportCameraSettings = {
   panButton: 1,
 };
 
+/**
+ * Holds all configurable settings for the editor environment.
+ * Implements JsonSerializable for persistence.
+ * @class EditorSettings
+ * @extends {JsonSerializable}
+ */
 export class EditorSettings extends JsonSerializable {
   public viewportClearColor: Color;
   public gridColor: Color;
   public selectedBoundingBoxColor: Color;
   public hoveredBoundingBoxColor: Color;
 
+  /** Configuration for the editor's workspace layout. */
   public workspace = {
     showLeftpanel: true,
     showRightpanel: true,
@@ -58,18 +73,25 @@ export class EditorSettings extends JsonSerializable {
     /** Tab shown in the footer: the console or the Asset Explorer. */
     footerTab: 'console' as 'console' | 'assets',
   };
+  /** Configuration related to the editor's viewport rendering. */
   public viewport = {
     isEngineStatsVisible: false,
     /** The Scene view's 2D mode (the editor camera only). */
     is2D: false,
   };
+  /** Camera settings for the editor's viewport. */
   public viewportCamera: ViewportCameraSettings = { ...DEFAULT_VIEWPORT_CAMERA };
   /**
    * The Engine Quality window's preview: overrides on top of the scene's own
    * quality, for the editor's view only (never saved with a scene).
+   * @type {QualityOverrides}
    */
   public preview: QualityOverrides = {};
 
+  /**
+   * Creates an instance of EditorSettings with default values.
+   * @constructor
+   */
   constructor() {
     super("EditorSettings");
     this.gridColor = Colors.black;
@@ -78,10 +100,18 @@ export class EditorSettings extends JsonSerializable {
     this.viewportClearColor = Colors.dimGray;
   }
 
+  /**
+   * Serializes the current settings object into a JSON structure.
+   * @returns {JsonSerializedData} The serialized data.
+   */
   override toJsonObject(): JsonSerializedData {
     return { ...this.serializeAutomatically(), preview: clean(this.preview) };
   }
 
+  /**
+   * Populates the settings object from a deserialized JSON structure.
+   * @param {JsonSerializedData} jsonObject The data to load settings from.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     const { preview, viewportQuality, ...rest } = jsonObject as JsonSerializedData;

@@ -13,6 +13,12 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.inspectors.material_inspector');
 
+/**
+ * @component
+ * @description
+ * Inspector component responsible for editing the properties of a ColorMaterial.
+ * It manages standard material properties and provides specialized handling for texture slots.
+ */
 @Component({
   selector: 'editor-material-inspector',
   imports: [
@@ -27,8 +33,15 @@ const tr = scoped('editor.inspectors.material_inspector');
   styleUrl: './material-inspector.scss',
 })
 export class MaterialInspector extends ObjectInspector {
+  /**
+   * @property {string} tr - Translation scope for the inspector.
+   */
   protected readonly tr = tr;
 
+  /**
+   * @input material - The ColorMaterial instance to be inspected and edited.
+   * @param {ColorMaterial} value - The material object.
+   */
   @Input() set material(value: ColorMaterial) {
     this._selectedObject = {
       key: value.className,
@@ -39,11 +52,21 @@ export class MaterialInspector extends ObjectInspector {
     this.loadProperties();
   }
 
+  /**
+   * @property {ColorMaterial} _material - The currently selected material instance.
+   */
   _material!: ColorMaterial;
 
-  /** Texture properties of the material (e.g. mainTex, normalTex), set or not. */
+  /**
+   * @property {string[]} textureKeys - An array of keys corresponding to texture properties in the material.
+   */
   textureKeys: string[] = [];
 
+  /**
+   * @method loadProperties
+   * @description Loads the properties of the selected material, separating standard properties from texture properties.
+   * It also determines all relevant texture keys based on saved data and current properties.
+   */
   protected override loadProperties(): void {
     if (!this._selectedObject?.property) {
       this._properties = [];
@@ -65,15 +88,32 @@ export class MaterialInspector extends ObjectInspector {
     this._properties = properties.filter((p) => p.type !== 'texture');
   }
 
+  /**
+   * @method textureOf
+   * @description Retrieves the Texture object associated with a given key from the material.
+   * @param {string} key - The texture property key.
+   * @returns {Texture | null} The texture if found, otherwise null.
+   */
   textureOf(key: string): Texture | null {
     const value = (this._material as any)?.[key];
     return value instanceof Texture ? value : null;
   }
 
-  /** Textures this inspector assigned, per material and slot, so it can let go of them. */
+  /**
+   * @private
+   * @static held - A WeakMap used to track texture resources held by this inspector instance for a specific material.
+   * This prevents resource leaks by allowing the inspector to release previously held textures.
+   */
   private static held = new WeakMap<object, Map<string, ResourceHandle<Texture>>>();
 
-  /** Assigns the chosen texture; "None" uses the magenta missing texture. */
+  /**
+   * @method onTextureSelected
+   * @description Assigns a chosen texture to a specific material key.
+   * It acquires the texture resource, releases any previously held texture for that slot, updates the material, and reloads properties.
+   * @param {string} key - The texture slot key.
+   * @param {TextureChoice | null} choice - The choice object containing the texture URI or null for missing.
+   * @returns {Promise<void>} A promise that resolves when the texture has been successfully assigned.
+   */
   async onTextureSelected(key: string, choice: TextureChoice | null) {
     const uri = choice?.uri ?? MISSING_TEXTURE_URI;
     try {
@@ -90,6 +130,12 @@ export class MaterialInspector extends ObjectInspector {
     }
   }
 
+  /**
+   * @method onDefaultChanged
+   * @description Handles changes to standard, non-texture properties of the material.
+   * @param {ITargetProperty} item - The property being changed.
+   * @param {string | number | boolean | NumberRange | Color} value - The new value for the property.
+   */
   onDefaultChanged(
     item: ITargetProperty,
     value: string | number | boolean | NumberRange | Color,

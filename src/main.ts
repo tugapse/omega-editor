@@ -1,3 +1,7 @@
+/**
+ * Entry point for the Omega Editor application.
+ * This script initializes the application by loading the specified locale and then bootstrapping the Angular application.
+ */
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';

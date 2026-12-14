@@ -18,6 +18,11 @@ const tr = scoped('editor.editor_main_menu');
 /** Menu items that change the workspace layout (saved, and the canvas resized). */
 const PANEL_ITEMS = ['leftSidebar', 'rightSidebar', 'footer', 'inspectorFloating'];
 
+/**
+ * @component
+ * @description The main menu component for the editor, providing access to various editor functions
+ * such as Undo/Redo, viewing different windows (Sound Mixer, Asset Explorer), and adjusting workspace panels.
+ */
 @Component({
   selector: 'editor-main-menu',
   imports: [MenuItemComponent],
@@ -26,13 +31,27 @@ const PANEL_ITEMS = ['leftSidebar', 'rightSidebar', 'footer', 'inspectorFloating
   styleUrl: './editor-main-menu.scss',
 })
 export class EditorMainMenu {
+  /**
+   * @input items - Additional menu items to display in the main menu.
+   */
   @Input() items: MenuItem[] = [];
+  /**
+   * @output menuItemClicked - Emitted when any menu item is clicked.
+   */
   @Output() menuItemClicked: EventEmitter<MenuItem> =
     new EventEmitter<MenuItem>();
 
   displayItems: MenuItem[] = [];
   private readonly sceneActions = inject(SceneTreeMenuService);
 
+  /**
+   * @constructor
+   * Initializes the component by creating the default set of menu items.
+   * @param windowService - Service for managing editor windows.
+   * @param editorSettings - Service for managing editor settings.
+   * @param editorStateService - Service for managing the overall editor state.
+   * @param editorService - Service for general editor operations.
+   */
   constructor(
     private readonly windowService: WindowService,
     private editorSettings: EditorSettingsService,
@@ -42,6 +61,11 @@ export class EditorMainMenu {
     this.createMenuItems();
   }
 
+  /**
+   * @method createMenuItems
+   * Populates the internal displayItems array with predefined menu structures (Edit, View)
+   * and appends any custom items provided via the @Input().
+   */
   createMenuItems() {
     this.displayItems.push({
       id: 'edit',
@@ -82,6 +106,11 @@ export class EditorMainMenu {
     this.displayItems.push(...this.items);
   }
 
+  /**
+   * @method onMenuItemClick
+   * Handles the logic executed when a specific menu item is clicked.
+   * @param menuItem - The MenuItem object that was clicked.
+   */
   onMenuItemClick(menuItem: MenuItem) {
     switch (menuItem.id) {
       case 'undo':

@@ -27,8 +27,14 @@ import { scoped } from '../../../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.asset_grid');
 
+/**
+ * @interface EntryClick
+ * @description Represents a click event on an asset entry.
+ */
 export interface EntryClick {
+  /** The asset entry that was clicked. */
   entry: AssetEntry;
+  /** The mouse event associated with the click. */
   event: MouseEvent;
 }
 
@@ -36,6 +42,7 @@ export interface EntryClick {
  * The files and folders of the current view, as a grid of tiles with
  * thumbnails or as a sortable list. Renders state and reports gestures; the
  * explorer decides what they do.
+ * @component
  */
 @Component({
   selector: 'app-asset-grid',
@@ -48,25 +55,96 @@ export interface EntryClick {
 export class AssetGridComponent implements AfterViewChecked {
   protected readonly tr = tr;
 
+  /**
+   * @input entries
+   * @description The array of asset entries to display in the grid.
+   */
   entries = input.required<AssetEntry[]>();
+  /**
+   * @input mode
+   * @description The current view mode (e.g., 'grid' or 'list').
+   */
   mode = input<ViewMode>('grid');
+  /**
+   * @input selection
+   * @description A set of IDs representing currently selected entries.
+   */
   selection = input<ReadonlySet<string>>(new Set());
+  /**
+   * @input renaming
+   * @description The ID of the entry currently being renamed, or null.
+   */
   renaming = input<string | null>(null);
+  /**
+   * @input thumbs
+   * @description A map containing thumbnail URLs keyed by asset ID.
+   */
   thumbs = input<ReadonlyMap<string, string>>(new Map());
-  /** Show each item's folder (search results, trash). */
+  /**
+   * @input showFolder
+   * @description Whether to show the folder icon for items like search results or trash.
+   */
   showFolder = input(false);
+  /**
+   * @input sortKey
+   * @description The key used for sorting the entries (e.g., 'name').
+   */
   sortKey = input<SortKey>('name');
+  /**
+   * @input sortDesc
+   * @description Whether the sorting order is descending.
+   */
   sortDesc = input(false);
+  /**
+   * @input locked
+   * @description A function that determines if a specific entry is locked and cannot be modified.
+   */
   locked = input<(entry: AssetEntry) => boolean>(() => false);
 
+  /**
+   * @output itemClick
+   * @description Emitted when an entry is clicked.
+   */
   itemClick = output<EntryClick>();
+  /**
+   * @output itemOpen
+   * @description Emitted when an entry is opened (e.g., a folder is navigated into).
+   */
   itemOpen = output<AssetEntry>();
+  /**
+   * @output itemMenu
+   * @description Emitted when the context menu is requested for an entry.
+   */
   itemMenu = output<EntryClick>();
+  /**
+   * @output renameCommit
+   * @description Emitted when renaming an entry is committed.
+   */
   renameCommit = output<{ entry: AssetEntry; base: string }>();
+  /**
+   * @output renameCancel
+   * @description Emitted when renaming an entry is cancelled.
+   */
   renameCancel = output<void>();
+  /**
+   * @output itemDragStart
+   * @description Emitted when an entry starts being dragged.
+   */
   itemDragStart = output<{ entry: AssetEntry; event: DragEvent }>();
+  /**
+   * @output dropOnFolder
+   * @description Emitted when an item is dropped onto a folder.
+   */
   dropOnFolder = output<{ folder: string; event: DragEvent }>();
+  /**
+   * @output sort
+   * @description Emitted when the sorting criteria are changed.
+   */
   sort = output<SortKey>();
+  /**
+   * @output visible
+   * @description Emitted when an entry's thumbnail is determined to be visible.
+   */
   visible = output<FileEntry>();
 
   @ViewChild('renameInput') renameInput?: ElementRef<HTMLInputElement>;
@@ -79,6 +157,11 @@ export class AssetGridComponent implements AfterViewChecked {
   readonly bytes = formatBytes;
   readonly date = formatDate;
 
+  /**
+   * @method ngAfterViewChecked
+   * @description Called after the view has been checked. Manages focusing the rename input field
+   * when renaming is active.
+   */
   ngAfterViewChecked(): void {
     // Focus the rename box once, with the name (not the extension) selected.
     const renaming = this.renaming();
@@ -91,20 +174,43 @@ export class AssetGridComponent implements AfterViewChecked {
     if (!renaming) this.focusedRename = null;
   }
 
-  /** The editable part of the name: files keep their extension. */
+  /**
+   * @method editableName
+   * @description Returns the portion of the entry's name that is editable. Files retain their extension.
+   * @param entry The asset entry.
+   * @returns The base name of the entry.
+   */
   editableName(entry: AssetEntry): string {
     return entry.kind === 'folder' ? entry.name : splitName(entry.name).base;
   }
 
+  /**
+   * @method extension
+   * @description Returns the file extension of the entry, or an empty string if it's a folder.
+   * @param entry The asset entry.
+   * @returns The file extension string.
+   */
   extension(entry: AssetEntry): string {
     return entry.kind === 'folder' ? '' : splitName(entry.name).ext;
   }
 
+  /**
+   * @method folderOf
+   * @description Determines the path of the folder containing the given entry.
+   * @param entry The asset entry.
+   * @returns The path string of the containing folder.
+   */
   folderOf(entry: AssetEntry): string {
     if (entry.kind === 'file') return entry.originalPath ? parentPath(entry.originalPath) : entry.folder;
     return parentPath(entry.path);
   }
 
+  /**
+   * @method thumb
+   * @description Retrieves the thumbnail URL for an asset entry if it is a file.
+   * @param entry The asset entry.
+   * @returns The thumbnail URL string, or undefined if not applicable or available.
+   */
   thumb(entry: AssetEntry): string | undefined {
     if (entry.kind !== 'file') return undefined;
     // Images are scaled down here; scenes and prefabs have a picture taken when saved.
@@ -114,16 +220,37 @@ export class AssetGridComponent implements AfterViewChecked {
     return url;
   }
 
+  /**
+   * @method onRenameKey
+   * @description Handles keyboard events during renaming, committing on Enter or cancelling on Escape.
+   * @param event The keyboard event.
+   * @param entry The asset entry being renamed.
+   * @returns void
+   */
   onRenameKey(event: KeyboardEvent, entry: AssetEntry): void {
     event.stopPropagation();
     if (event.key === 'Enter') this.renameCommit.emit({ entry, base: (event.target as HTMLInputElement).value });
     if (event.key === 'Escape') this.renameCancel.emit();
   }
 
+  /**
+   * @method onRenameBlur
+   * @description Handles blur events during renaming, committing the new name.
+   * @param event The focus event.
+   * @param entry The asset entry being renamed.
+   * @returns void
+   */
   onRenameBlur(event: FocusEvent, entry: AssetEntry): void {
     if (this.renaming() === entryKey(entry)) this.renameCommit.emit({ entry, base: (event.target as HTMLInputElement).value });
   }
 
+  /**
+   * @method onDragStart
+   * @description Handles the start of a drag operation, preventing drag if renaming is active.
+   * @param event The drag event.
+   * @param entry The asset entry being dragged.
+   * @returns void
+   */
   onDragStart(event: DragEvent, entry: AssetEntry): void {
     if (this.renaming() === entryKey(entry)) {
       event.preventDefault();
@@ -132,6 +259,13 @@ export class AssetGridComponent implements AfterViewChecked {
     this.itemDragStart.emit({ entry, event });
   }
 
+  /**
+   * @method onDragOver
+   * @description Handles drag over an entry, setting the drop target if the entry is a folder and drag is allowed.
+   * @param event The drag event.
+   * @param entry The asset entry being hovered over.
+   * @returns void
+   */
   onDragOver(event: DragEvent, entry: AssetEntry): void {
     if (entry.kind !== 'folder' || !event.dataTransfer) return;
     if (!folderAcceptsDrag(event)) return;
@@ -141,10 +275,23 @@ export class AssetGridComponent implements AfterViewChecked {
     this.dropTarget.set(entry.path);
   }
 
+  /**
+   * @method onDragLeave
+   * @description Handles drag leaving an entry, clearing the drop target if it matches the entry's path.
+   * @param entry The asset entry that was left.
+   * @returns void
+   */
   onDragLeave(entry: AssetEntry): void {
     if (this.dropTarget() === entry.path) this.dropTarget.set(null);
   }
 
+  /**
+   * @method onDrop
+   * @description Handles the drop event onto a folder, emitting the drop action.
+   * @param event The drag event.
+   * @param entry The folder onto which the item was dropped.
+   * @returns void
+   */
   onDrop(event: DragEvent, entry: AssetEntry): void {
     if (entry.kind !== 'folder') return;
     event.preventDefault();
@@ -153,6 +300,12 @@ export class AssetGridComponent implements AfterViewChecked {
     this.dropOnFolder.emit({ folder: entry.path, event });
   }
 
+  /**
+   * @method sortArrow
+   * @description Determines the visual indicator (▲ or ▼) for the sort arrow based on current sorting state.
+   * @param key The sort key to check.
+   * @returns The appropriate arrow character string.
+   */
   sortArrow(key: SortKey): string {
     return this.sortKey() === key ? (this.sortDesc() ? '▼' : '▲') : '';
   }

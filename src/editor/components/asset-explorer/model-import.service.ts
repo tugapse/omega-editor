@@ -12,21 +12,36 @@ const tr = scoped('editor.asset_explorer.model_import');
 /** Model files the engine can read (and so import as prefabs). */
 export const IMPORTABLE_MODEL = /\.(fbx|dae)$/i;
 
+/**
+ * Checks if a given file name matches the pattern for an importable 3D model.
+ * @param name The name of the file to check.
+ * @returns True if the name matches an importable model extension, false otherwise.
+ */
 export function isImportableModel(name: string): boolean {
   return IMPORTABLE_MODEL.test(name);
 }
 
+/**
+ * Defines the report structure returned after attempting to import a model.
+ */
 export interface ModelImportReport {
+  /** The original model file entry. */
   model: FileEntry;
   /** The prefab asset made or updated (null when the import failed). */
   prefab: { id: string; path: string } | null;
+  /** The settings used for the prefab import. */
   settings: PrefabImportSettings;
+  /** List of textures that were missing during the import process. */
   missingTextures: string[];
+  /** The count of meshes contained in the imported model. */
   meshCount: number;
+  /** The count of materials contained in the imported model. */
   materialCount: number;
+  /** The count of animation clips contained in the imported model. */
   clipCount: number;
   /** True when an existing prefab was updated (its id kept, so scenes keep pointing at it). */
   reimported: boolean;
+  /** An error message if the import failed. */
   error?: string;
 }
 
@@ -37,6 +52,7 @@ const AUTO_IMPORT_KEY = 'omega.assetExplorer.autoImportModels';
  * (`modelToPrefab`) and saves `<name>.prefab` next to it. A model that
  * already has a prefab updates it in place (same id), with the settings it
  * was imported with unless new ones are given.
+ * @injectable
  */
 @Injectable({ providedIn: 'root' })
 export class ModelImportService {
@@ -44,7 +60,11 @@ export class ModelImportService {
   private editor = inject(EditorService);
   private explorer = inject(AssetsExplorerService);
 
-  /** Whether uploads of models create their prefab (remembered in this browser). */
+  /**
+   * Gets whether uploads of models automatically create their prefab.
+   * This setting is persisted in local storage.
+   * @returns True if auto-import is enabled, false otherwise.
+   */
   get autoImport(): boolean {
     try {
       return localStorage.getItem(AUTO_IMPORT_KEY) !== 'false';
@@ -53,6 +73,10 @@ export class ModelImportService {
     }
   }
 
+  /**
+   * Sets whether uploads of models automatically create their prefab.
+   * @param on True to enable auto-import, false to disable.
+   */
   set autoImport(on: boolean) {
     try {
       localStorage.setItem(AUTO_IMPORT_KEY, String(on));
@@ -62,8 +86,10 @@ export class ModelImportService {
   }
 
   /**
-   * The prefab made from `model`: a prefab file that refers to it, preferring
-   * one next to it with the same base name.
+   * Finds the existing prefab associated with a given model file.
+   * It prefers a prefab located next to the model with the same base name.
+   * @param model The model file entry.
+   * @returns A promise that resolves to the FileEntry of the prefab, or null if none is found.
    */
   async prefabFor(model: FileEntry): Promise<FileEntry | null> {
     const users = await this.explorer.loadUsages(model);
@@ -74,7 +100,12 @@ export class ModelImportService {
     return live.find((p) => p.path.toLowerCase() === expected) ?? live[0];
   }
 
-  /** Reads and parses a prefab asset. */
+  /**
+   * Reads and parses the content of a prefab asset file.
+   * @param prefab The FileEntry of the prefab to read.
+   * @returns A promise that resolves to the parsed PrefabData.
+   * @throws Error if no project is open or if the asset content is not valid prefab data.
+   */
   async readPrefab(prefab: FileEntry): Promise<PrefabData> {
     const projectId = this.explorer.projectId();
     if (!projectId) throw new Error(tr('error.no_project_open'));
@@ -87,6 +118,9 @@ export class ModelImportService {
   /**
    * Imports one model. `settings` replaces the import settings (otherwise
    * those of its existing prefab, or the defaults).
+   * @param model The model file to import.
+   * @param settings Optional settings to override the default or existing prefab settings.
+   * @returns A promise that resolves to a ModelImportReport detailing the outcome.
    */
   async importModel(model: FileEntry, settings?: PrefabImportSettings): Promise<ModelImportReport> {
     const projectId = this.explorer.projectId();
@@ -147,7 +181,11 @@ export class ModelImportService {
     return report;
   }
 
-  /** Imports several models one after the other (they share the GPU and the network). */
+  /**
+   * Imports several models one after the other (they share the GPU and the network).
+   * @param models An array of FileEntry objects representing the models to import.
+   * @returns A promise that resolves to an array of ModelImportReport objects.
+   */
   async importModels(models: FileEntry[]): Promise<ModelImportReport[]> {
     const reports: ModelImportReport[] = [];
     for (const model of models) reports.push(await this.importModel(model));
@@ -158,6 +196,8 @@ export class ModelImportService {
    * A COLLADA model's textures are separate files ("textures/body.png"):
    * find a project image with the same name, preferring one whose folder
    * path also matches.
+   * @param path The texture path provided by the model import process.
+   * @returns A string referencing the asset ID if a match is found, or undefined.
    */
   resolveProjectImage(path: string): string | undefined {
     const normalized = path.replace(/\\/g, '/');

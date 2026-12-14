@@ -8,7 +8,11 @@ import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plan
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
-/** Stones / pebbles (TerrainPebblesBehaviour) configuration section inside the Plants tab. */
+/**
+ * Stones / pebbles (TerrainPebblesBehaviour) configuration section inside the Plants tab.
+ * This component manages the visual and behavioral configuration for pebble/stone terrain features
+ * within the terrain inspector panel.
+ */
 @Component({
   selector: 'editor-terrain-pebbles-section',
   imports: [RangeFillDirective, InpectorTogglePanel, ChipToggleList, TerrainPlantBrush],
@@ -20,12 +24,23 @@ export class TerrainPebblesSection {
   protected readonly tr = tr;
   protected readonly hex = hex;
 
+  /**
+   * @param state The service managing the overall terrain inspector state.
+   */
   constructor(protected readonly state: TerrainInspectorStateService) {}
 
+  /**
+   * Gets the current TerrainPebblesBehaviour instance from the state.
+   * @returns TerrainPebblesBehaviour | undefined The pebble behaviour object, or undefined if not active.
+   */
   get pebbles(): TerrainPebblesBehaviour | undefined {
     return this.state.pebbles;
   }
 
+  /**
+   * Toggles the presence of the TerrainPebblesBehaviour on the terrain entity.
+   * If it exists, it is removed; otherwise, a new one is created and added.
+   */
   togglePebbles(): void {
     const entity = this.state.terrain.parent;
     if (!entity) return;
@@ -40,12 +55,22 @@ export class TerrainPebblesSection {
     this.state.notifySceneUpdated();
   }
 
+  /**
+   * Sets a specific numerical property of the pebbles behaviour (e.g., density, radius).
+   * @param key The property key to modify ('density', 'radius', 'clusters', 'maxSlope', 'variation', 'seed').
+   * @param e The event object from the input element.
+   */
   setPebbles(key: 'density' | 'radius' | 'clusters' | 'maxSlope' | 'variation' | 'seed', e: Event): void {
     const p = this.pebbles;
     const v = Number((e.target as HTMLInputElement).value);
     if (p && Number.isFinite(v)) p[key] = v;
   }
 
+  /**
+   * Sets the size parameters of the pebbles behaviour.
+   * @param end Index (0 or 1) corresponding to the size to modify.
+   * @param e The event object from the input element.
+   */
   setPebbleSize(end: 0 | 1, e: Event): void {
     const p = this.pebbles;
     const v = Number((e.target as HTMLInputElement).value) / 100;
@@ -56,11 +81,20 @@ export class TerrainPebblesSection {
     p.size = size;
   }
 
+  /**
+   * Sets the color of the pebbles behaviour using a hex code from the input.
+   * @param e The event object from the color input element.
+   */
   setPebbleColor(e: Event): void {
     const p = this.pebbles;
     if (p) p.color = fromHex((e.target as HTMLInputElement).value);
   }
 
+  /**
+   * Generates an array of ChipToggleItem objects representing the terrain layers.
+   * @param p The TerrainPebblesBehaviour instance.
+   * @returns ChipToggleItem[] An array of items for layer selection.
+   */
   layerItems(p: TerrainPebblesBehaviour): ChipToggleItem[] {
     return this.state.layers.map((l, i) => ({
       label: l.name,
@@ -68,12 +102,20 @@ export class TerrainPebblesSection {
     }));
   }
 
+  /**
+   * Toggles the activation state of a specific terrain layer for pebbles.
+   * @param i The index of the layer to toggle.
+   */
   togglePebbleLayer(i: number): void {
     const p = this.pebbles;
     if (!p) return;
     p.layers = p.layers.includes(i) ? p.layers.filter((l) => l !== i) : [...p.layers, i].sort((a, b) => a - b);
   }
 
+  /**
+   * Updates the terrain brush state based on a change event from the brush controls.
+   * @param e The BrushChangeEvent containing the key and value of the change.
+   */
   onBrushChange(e: BrushChangeEvent): void {
     this.state.setBrushValue(e.key, e.value);
   }

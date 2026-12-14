@@ -6,12 +6,21 @@ import {
   Vector3,
 } from 'omega-game-engine';
 
+/**
+ * @class BoundingBoxGizmo
+ * @description Manages the visual representation (gizmo) of a bounding box in the scene editor.
+ * It handles the drawing logic for wireframe visualization.
+ */
 export class BoundingBoxGizmo {
   /** The color of the bounding box for the selected entity. */
   public selectedBoundingBoxColor: Color = Colors.gray;
   /** The line width for the selected entity's bounding box. */
   public selectedBoundingBoxLineWidth = 3.0;
 
+  /**
+   * Creates an instance of BoundingBoxGizmo.
+   * @param renderer The renderer behaviour responsible for drawing primitives.
+   */
   constructor(private renderer: RendererBehaviour) {}
 
   /**

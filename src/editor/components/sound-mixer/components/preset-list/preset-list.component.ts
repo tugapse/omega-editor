@@ -4,6 +4,11 @@ import { scoped } from '../../../../../i18n/i18n';
 
 const tr = scoped('editor.sound_mixer.preset_list');
 
+/**
+ * @description Component responsible for displaying and managing lists of Synth Presets and Sound Pattern Presets.
+ * It allows users to filter presets by category, preview items, and interact with them (edit, duplicate, remove).
+ * @type {Component}
+ */
 @Component({
   selector: 'app-preset-list',
   standalone: true,
@@ -133,10 +138,26 @@ const tr = scoped('editor.sound_mixer.preset_list');
   styleUrl: './preset-list.component.scss',
 })
 export class PresetListComponent {
+  /**
+   * @description Translation utility instance scoped to the preset list module.
+   * @type {typeof tr}
+   */
   protected readonly tr = tr;
 
+  /**
+   * @description Signal tracking the currently active tab ('presets' or 'patterns').
+   * @type {Signal<'presets' | 'patterns'>}
+   */
   readonly activeTab = signal<'presets' | 'patterns'>('presets');
+  /**
+   * @description Signal tracking the currently selected category filter ('all' or a specific PresetCategory).
+   * @type {Signal<'all' | PresetCategory>}
+   */
   readonly selectedCategory = signal<'all' | PresetCategory>('all');
+  /**
+   * @description Defines the available categories for filtering presets.
+   * @type {Array<{id: 'all' | PresetCategory; label: string}>}
+   */
   readonly categories: { id: 'all' | PresetCategory; label: string }[] = [
     { id: 'all', label: 'All' },
     { id: 'drums', label: tr('label.category_drums') },
@@ -145,26 +166,86 @@ export class PresetListComponent {
     { id: 'fx', label: 'FX' },
   ];
 
+  /**
+   * @description Required input providing the array of available SynthPresets.
+   * @param {SynthPreset[]} presets - The list of synth presets.
+   */
   presets = input.required<SynthPreset[]>();
+  /**
+   * @description Optional input providing the array of available SoundPatternPresets.
+   * @param {SoundPatternPreset[]} patterns - The list of sound pattern presets.
+   */
   patterns = input<SoundPatternPreset[]>([]);
+  /**
+   * @description Input indicating the number of items currently selected for pattern creation.
+   * @param {number} selectedCount - The count of selected items.
+   */
   selectedCount = input<number>(0);
 
+  /**
+   * @description Computed value that filters the available presets based on the currently selected category.
+   * @returns {SynthPreset[]} The filtered list of presets.
+   */
   readonly filteredPresets = computed(() => {
     const cat = this.selectedCategory();
     const list = this.presets();
     return cat === 'all' ? list : list.filter((p) => p.category === cat);
   });
 
+  /**
+   * @description Output event emitted when the user requests to add a new preset.
+   * @event add
+   */
   add = output<void>();
+  /**
+   * @description Output event emitted when a specific SynthPreset is selected for editing.
+   * @param {SynthPreset} preset - The preset to edit.
+   */
   edit = output<SynthPreset>();
+  /**
+   * @description Output event emitted when a specific SynthPreset is selected for duplication.
+   * @param {SynthPreset} preset - The preset to duplicate.
+   */
   duplicate = output<SynthPreset>();
+  /**
+   * @description Output event emitted when a specific SynthPreset is selected for removal.
+   * @param {SynthPreset} preset - The preset to remove.
+   */
   remove = output<SynthPreset>();
+  /**
+   * @description Output event emitted when a specific SynthPreset is clicked for previewing.
+   * @param {SynthPreset} preset - The preset to preview.
+   */
   preview = output<SynthPreset>();
+  /**
+   * @description Output event emitted when a preset starts being dragged.
+   * @param {{ event: DragEvent; preset: SynthPreset }} payload - The drag event and the associated preset.
+   */
   dragStart = output<{ event: DragEvent; preset: SynthPreset }>();
 
+  /**
+   * @description Output event emitted when the user saves the current selection as a new pattern.
+   * @event saveSelectionAsPattern
+   */
   saveSelectionAsPattern = output<void>();
+  /**
+   * @description Output event emitted when a specific SoundPatternPreset is clicked for previewing.
+   * @param {SoundPatternPreset} pattern - The pattern to preview.
+   */
   previewPattern = output<SoundPatternPreset>();
+  /**
+   * @description Output event emitted when a specific SoundPatternPreset is selected for duplication.
+   * @param {SoundPatternPreset} pattern - The pattern to duplicate.
+   */
   duplicatePattern = output<SoundPatternPreset>();
+  /**
+   * @description Output event emitted when a specific SoundPatternPreset is selected for removal.
+   * @param {SoundPatternPreset} pattern - The pattern to remove.
+   */
   removePattern = output<SoundPatternPreset>();
+  /**
+   * @description Output event emitted when a pattern starts being dragged.
+   * @param {{ event: DragEvent; pattern: SoundPatternPreset }} payload - The drag event and the associated pattern.
+   */
   patternDragStart = output<{ event: DragEvent; pattern: SoundPatternPreset }>();
 }

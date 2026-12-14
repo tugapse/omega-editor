@@ -12,8 +12,14 @@ const CONCURRENCY = 3;
 /** Images larger than this are not thumbnailed (the icon is shown instead). */
 const MAX_BYTES = 40 * 1024 * 1024;
 
+/**
+ * @interface ThumbRequest
+ * @description Defines the necessary parameters for requesting a thumbnail generation.
+ */
 interface ThumbRequest {
+  /** The ID of the project containing the asset. */
   projectId: string;
+  /** The unique ID of the asset. */
   id: string;
   /** The image's hash, or when a scene's picture was taken. */
   sha: string;
@@ -27,6 +33,9 @@ interface ThumbRequest {
  * a blob URL. Keyed by asset id and content hash, so a replaced image gets a
  * new thumbnail. `thumbs` is a signal the grid reads; asking for a thumbnail
  * that is not ready yet queues it.
+ * @class AssetThumbnailService
+ * @description Manages the generation and caching of thumbnail previews for assets.
+ * @injectable
  */
 @Injectable({ providedIn: 'root' })
 export class AssetThumbnailService {
@@ -44,6 +53,11 @@ export class AssetThumbnailService {
    * Queues a thumbnail unless it is ready, queued or failed: of an image
    * asset (`sha` its hash), or with `picture` the saved picture of a scene or
    * prefab (`sha` when it was taken).
+   * @param projectId The ID of the project.
+   * @param id The ID of the asset.
+   * @param sha The content hash or picture timestamp.
+   * @param size The size parameter for scaling (though not explicitly used in scaling logic here, it's part of the signature).
+   * @param picture If true, requests a saved picture instead of raw content.
    */
   request(projectId: string, id: string, sha: string, size: number, picture = false): void {
     const key = `${id}:${sha}`;
@@ -53,13 +67,21 @@ export class AssetThumbnailService {
     this.pump();
   }
 
-  /** Full-size object URL of an image asset (for the preview); the caller revokes it. */
+  /**
+   * Full-size object URL of an image asset (for the preview); the caller revokes it.
+   * @param projectId The ID of the project.
+   * @param id The ID of the asset.
+   * @returns A Promise resolving to the full image URL string.
+   */
   async fullImageUrl(projectId: string, id: string): Promise<string> {
     const blob = await firstValueFrom(this.assets.getRawAssetContent(projectId, id));
     return URL.createObjectURL(blob);
   }
 
-  /** Forgets every thumbnail (another project opened). */
+  /**
+   * Forgets every thumbnail (another project opened).
+   * Revokes all existing object URLs and clears the internal state.
+   */
   clear(): void {
     this.thumbs().forEach((url) => URL.revokeObjectURL(url));
     this.thumbs.set(new Map());
@@ -68,6 +90,10 @@ export class AssetThumbnailService {
     this.queue = [];
   }
 
+  /**
+   * Processes the queue by starting new thumbnail generation tasks up to the concurrency limit.
+   * This method recursively calls itself after each task completes to check for more work.
+   */
   private pump(): void {
     while (this.running < CONCURRENCY && this.queue.length) {
       const next = this.queue.shift()!;
@@ -79,6 +105,12 @@ export class AssetThumbnailService {
     }
   }
 
+  /**
+   * Executes the thumbnail generation process for a single request.
+   * Fetches the asset content, scales it, and updates the internal thumbnail map upon success.
+   * @param req The ThumbRequest object containing asset details.
+   * @returns A Promise that resolves when the thumbnail operation is complete (success or failure).
+   */
   private async make(req: ThumbRequest): Promise<void> {
     try {
       const blob = await firstValueFrom(
@@ -96,6 +128,12 @@ export class AssetThumbnailService {
     }
   }
 
+  /**
+   * Scales a raw Blob asset into a thumbnail image Blob, and returns a URL for it.
+   * @param blob The raw image data as a Blob.
+   * @returns A Promise resolving to the Blob URL string of the scaled thumbnail.
+   * @throws Error if the canvas conversion fails.
+   */
   private async scale(blob: Blob): Promise<string> {
     const bitmap = await createImageBitmap(blob);
     const ratio = Math.min(1, THUMB_SIZE / Math.max(bitmap.width, bitmap.height));

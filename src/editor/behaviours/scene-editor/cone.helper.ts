@@ -1,10 +1,20 @@
 import { Shader, ShaderUniformsEnum } from 'omega-game-engine';
 
+/**
+ * @class ConeHelper
+ * @description Manages the geometry and rendering pipeline for a cone mesh.
+ * It handles the creation of vertex and index buffers for a cone shape
+ * and provides a method to draw the cone using a provided shader.
+ */
 export class ConeHelper {
   private vertexBuffer: WebGLBuffer;
   private indexBuffer: WebGLBuffer;
   private indexCount: number;
 
+  /**
+   * @constructor
+   * @param {WebGL2RenderingContext} _gl The WebGL2 rendering context used for buffer creation.
+   */
   constructor(private _gl: WebGL2RenderingContext) {
     const { vertices, indices } = this.createConeGeometry();
     this.indexCount = indices.length;
@@ -26,6 +36,15 @@ export class ConeHelper {
     );
   }
 
+  /**
+   * @private
+   * @method createConeGeometry
+   * @description Generates the vertex and index data required to define a cone shape.
+   * @param {number} [radius=0.1] The radius of the cone's base.
+   * @param {number} [height=0.3] The height of the cone.
+   * @param {number} [segments=16] The number of segments used to approximate the circular base.
+   * @returns {{vertices: number[], indices: number[]}} An object containing the vertex and index arrays.
+   */
   private createConeGeometry(radius = 0.1, height = 0.3, segments = 16) {
     const vertices: number[] = [0, height, 0]; // Tip of the cone
     const indices: number[] = [];
@@ -49,6 +68,12 @@ export class ConeHelper {
     return { vertices, indices };
   }
 
+  /**
+   * @public
+   * @method draw
+   * @description Renders the cone geometry using the provided shader program.
+   * @param {Shader} shader The shader object containing the necessary program and uniforms.
+   */
   public draw(shader: Shader) {
     if (!shader?._shaderProgram) return;
 

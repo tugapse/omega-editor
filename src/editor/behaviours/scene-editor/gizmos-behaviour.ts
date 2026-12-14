@@ -35,6 +35,12 @@ import { TransformSpace } from './transform-space.enum';
 import { AsyncPixelReader } from './async-pixel-reader';
 import { otherTerrains, snapPosition, stitchTerrain, terrainFootprint } from '../../scene/terrain-snap';
 
+/**
+ * @class GizmosBoxBehaviour
+ * @description Manages the visual representation and interactive manipulation (translation, rotation, scaling)
+ * of selected entities within the scene editor. It handles mouse picking, drag operations, and visual feedback
+ * for bounding boxes and gizmos.
+ */
 export class GizmosBoxBehaviour extends RendererBehaviour {
   public selectedBoundingBoxColor: Color = Colors.gray;
   public selectedBoundingBoxLineWidth = 3.0;
@@ -139,6 +145,11 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   private readonly _bbBottomRightFar = new Vector3(0, 0, 0);
   private readonly _bbBottomRightNear = new Vector3(0, 0, 0);
 
+  /**
+   * @constructor
+   * @param {WebGL2RenderingContext} gl The WebGL2 rendering context.
+   * @param {EditorService} editorService The service providing editor state management.
+   */
   constructor(
     gl: WebGL2RenderingContext,
     private editorService: EditorService,
@@ -184,8 +195,17 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     });
   }
 
+  /**
+   * @method createMesh
+   * @description Placeholder for mesh creation logic.
+   */
   protected createMesh() {}
 
+  /**
+   * @method setTargetEntity
+   * @description Sets the entity whose bounding box and gizmos should be displayed.
+   * @param {SceneEntity | null} entity The entity to select, or null to deselect.
+   */
   public setTargetEntity(entity: SceneEntity | null) {
     if (entity == null) {
       this.selectedBoundingBox = null;
@@ -205,6 +225,11 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.selectedEntity = entity;
   }
 
+  /**
+   * @method setHoveredEntity
+   * @description Sets the entity that is currently being hovered over, updating its bounding box visualization.
+   * @param {SceneEntity | null} entity The entity to hover over, or null to clear hover state.
+   */
   public setHoveredEntity(entity: SceneEntity | null) {
     if (entity == null) {
       this.hoveredBoundingBox = null;
@@ -225,6 +250,11 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.hoveredEntity = entity;
   }
 
+  /**
+   * @method draw
+   * @description The main rendering loop function. Draws the selected entity's bounding box,
+   * the gizmo for the selected entity, and the bounding box for the hovered entity.
+   */
   public override draw(): void {
     if (!this.shader?._shaderProgram) return;
     if (!this._initialized) super.initialize();
@@ -264,10 +294,19 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._gl.lineWidth(1);
   }
 
+  /**
+   * @method updateEditor
+   * @description Updates the behaviour based on elapsed time, primarily handling keyboard input for mode switching.
+   * @param {number} elapsed The time elapsed since the last frame.
+   */
   public override updateEditor(elapsed: number): void {
     this.handleKeyboardInput();
   }
 
+  /**
+   * @method handleKeyboardInput
+   * @description Processes keyboard input to change the gizmo mode or transform space.
+   */
   private handleKeyboardInput() {
     if (Keybord.keyDown['1']) {
       this.gizmoMode = GizmoMode.Translate;
@@ -288,6 +327,11 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
   }
 
+  /**
+   * @method drawGizmo
+   * @description Renders the active gizmo based on the current `gizmoMode`.
+   * @param {mat4} gizmoTransform The transformation matrix for the gizmo.
+   */
   private drawGizmo() {
     if (!this.shader?._shaderProgram) return;
     this._gl.lineWidth(3);
@@ -313,6 +357,11 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._gl.lineWidth(1);
   }
 
+  /**
+   * @method drawTranslateGizmo
+   * @description Draws the translation gizmo, including 1D arrows and 2D planes.
+   * @param {mat4} gizmoTransform The transformation matrix for the gizmo.
+   */
   private drawTranslateGizmo(gizmoTransform: mat4) {
     const origin = this._origin;
 
@@ -516,6 +565,11 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._gl.enable(this._gl.CULL_FACE);
   }
 
+  /**
+   * @method drawScaleGizmo
+   * @description Draws the scaling gizmo, showing three axes represented by scale boxes.
+   * @param {mat4} gizmoTransform The transformation matrix for the gizmo.
+   */
   private drawScaleGizmo(gizmoTransform: mat4) {
     const origin = this._origin;
     const boxScale = this.gizmoSize * 0.15; // Clean, constant visual size
@@ -617,6 +671,11 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.scaleBoxHelper.draw(this.shader);
   }
 
+  /**
+   * @method drawRotateGizmo
+   * @description Draws the rotation gizmo, showing three axes represented by tori.
+   * @param {mat4} gizmoTransform The transformation matrix for the gizmo.
+   */
   private drawRotateGizmo(gizmoTransform: mat4) {
     const gizmoSize = this.gizmoSize * 1.2;
 
@@ -680,6 +739,10 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.visualTorusHelper.draw(this.shader!);
   }
 
+  /**
+   * @method handleGizmoInteraction
+   * @description Manages the state machine for gizmo interaction: picking, hovering, and dragging.
+   */
   private handleGizmoInteraction() {
     this.mouseClaimed = !!this.activeHandle || this.isDragging;
 
@@ -770,7 +833,11 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
   }
 
-  /** The handle a picked id stands for (none for 0). */
+  /**
+   * @method applyHoveredHandle
+   * @description Maps a picked handle ID (number) to a string identifier used internally for interaction.
+   * @param {number} handleId The ID returned from the picking texture.
+   */
   private applyHoveredHandle(handleId: number): void {
     this.hoveredHandle = null;
     switch (handleId) {
@@ -813,6 +880,10 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
   }
 
+  /**
+   * @method setDragStartPoint
+   * @description Calculates the intersection point of the mouse ray with the plane defined by the active gizmo handle.
+   */
   private setDragStartPoint() {
     const camera = Camera.mainCamera;
     const ray = Raycast.screenPointToRay(camera, { webgl: this._gl });
@@ -852,6 +923,12 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
   }
 
+  /**
+   * @method drawPickingGizmo
+   * @description Renders the gizmo using the picking shader to allow for mouse interaction detection.
+   * @param {mat4} gizmoTransform The transformation matrix for the gizmo.
+   * @returns {number} A placeholder return value (0).
+   */
   private drawPickingGizmo(gizmoTransform: mat4): number {
     switch (this.gizmoMode) {
       case GizmoMode.Translate:
@@ -1163,6 +1240,10 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     return 0;
   }
 
+  /**
+   * @method dragTranslateEntity
+   * @description Handles the movement of the selected entity based on the active translation handle.
+   */
   private dragTranslateEntity() {
     if (!this.activeHandle || !this.selectedEntity) return;
 
@@ -1253,7 +1334,11 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
   }
 
-  /** A terrain being moved meets the other terrains' edges when it comes near them. */
+  /**
+   * @method snapTerrain
+   * @description Adjusts the entity's position to snap to adjacent terrain footprints if Alt key is held.
+   * @param {vec3} position The current position vector to potentially snap.
+   */
   private snapTerrain(position: vec3): void {
     const terrain = this.selectedEntity?.getBehaviour(TerrainBehaviour);
     if (!terrain || Keybord.keyDown['alt']) return;
@@ -1266,7 +1351,10 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     position[2] = snapped.z;
   }
 
-  /** After a terrain is dropped against others, its ground meets theirs at the edge (one undo step). */
+  /**
+   * @method stitchDroppedTerrain
+   * @description Executes terrain stitching logic if the entity was moved and released.
+   */
   private stitchDroppedTerrain(): void {
     const terrain = this.selectedEntity?.getBehaviour(TerrainBehaviour);
     if (!terrain) return;
@@ -1277,6 +1365,10 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
   }
 
+  /**
+   * @method dragScaleEntity
+   * @description Handles the scaling of the selected entity based on the active scale handle.
+   */
   private dragScaleEntity() {
     if (!this.activeHandle || !this.selectedEntity) return;
 
@@ -1320,6 +1412,10 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
   }
 
+  /**
+   * @method dragRotateEntity
+   * @description Handles the rotation of the selected entity based on the active rotation handle.
+   */
   private dragRotateEntity() {
     if (!this.activeHandle || !this.selectedEntity) return;
 
@@ -1420,9 +1516,9 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   protected override setCameraMatrices(): void {}
 
   /**
-   * Where the gizmo is drawn (and picked): at the entity, turned with it in
-   * local space, and scaled so it keeps the same size on screen whatever the
-   * distance or the entity's scale, so far entities can be moved too.
+   * @method updateGizmoTransform
+   * @description Calculates the necessary transformation matrix for the gizmo, ensuring it scales correctly
+   * based on screen distance to maintain visual size.
    */
   private updateGizmoTransform(): void {
     const t = this.selectedEntity.transform;
@@ -1435,6 +1531,13 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     mat4.scale(this._gizmoTransform, this._gizmoTransform, [k, k, k]);
   }
 
+  /**
+   * @method setMatrices
+   * @description Sets the model and world matrices on the shader for rendering the gizmo or bounding box.
+   * @param {Transform} transform The entity's transform object.
+   * @param {mat4} [modelMatrix] Optional specific model matrix to use.
+   * @param {Shader} [shader] The shader to apply the matrices to.
+   */
   setMatrices(
     transform: Transform,
     modelMatrix?: mat4,
@@ -1449,6 +1552,12 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
   }
 
+  /**
+   * @method drawBoundingBox
+   * @description Draws the wireframe bounding box around the given bounding box data.
+   * @param {BoundingBox} boundingBox The box to draw.
+   * @param {number} [spacing=0.1] The spacing offset around the box edges.
+   */
   drawBoundingBox(boundingBox: BoundingBox, spacing = 0.1) {
     const { min_x, min_y, min_z, max_x, max_y, max_z } = boundingBox;
 
@@ -1494,6 +1603,10 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.drawLine(this._bbBottomLeftNear, this._bbBottomRightNear);
   }
 
+  /**
+   * @method refreshTexture
+   * @description Checks if the picking texture dimensions match the current viewport and recreates it if necessary.
+   */
   private refreshTexture() {
     if (
       this.pickingTexture.width !== CanvasViewport.rendererWidth ||
@@ -1514,8 +1627,13 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 export const GIZMO_SCREEN_PIXELS = 90;
 
 /**
- * The scale that makes a 1-unit gizmo at `position` GIZMO_SCREEN_PIXELS tall
- * on a viewport `viewportHeight` pixels high (1 without a camera).
+ * @function gizmoScreenScale
+ * @description Calculates the necessary scaling factor to ensure a 1-unit gizmo appears at a fixed screen size
+ * regardless of the entity's distance from the camera.
+ * @param {Camera | null | undefined} camera The active camera.
+ * @param {ArrayLike<number>} position The world position of the gizmo.
+ * @param {number} viewportHeight The height of the rendering viewport in pixels.
+ * @returns {number} The calculated screen scale factor.
  */
 export function gizmoScreenScale(camera: Camera | null | undefined, position: ArrayLike<number>, viewportHeight: number): number {
   if (!camera || viewportHeight <= 0) return 1;
@@ -1531,4 +1649,3 @@ export function gizmoScreenScale(camera: Camera | null | undefined, position: Ar
   }
   return Math.max((worldHeight / viewportHeight) * GIZMO_SCREEN_PIXELS, 1e-4);
 }
-

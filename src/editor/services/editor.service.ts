@@ -32,6 +32,12 @@ import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('editor.services.editor');
 
+/**
+ * @class EditorService
+ * @description Manages the core state, rendering context, and interaction logic for the editor environment.
+ * It handles scene loading, camera manipulation (3D/2D), engine lifecycle, and synchronization with editor settings.
+ * @injectable()
+ */
 @Injectable({ providedIn: "root" })
 export class EditorService {
   private _gameEngine!: Engine | null;
@@ -41,57 +47,91 @@ export class EditorService {
   private codeService = inject(AssetCodeService);
   public readonly resourceLoader = inject(EditorResourceLoader);
 
+  /** Emitted when a scene is successfully loaded into the editor. */
   public onSceneLoaded = new EventEmitter<Scene>();
+  /** Emitted when the scene is set to play mode. */
   public onScenePlay = new EventEmitter<Scene>();
+  /** Emitted when the scene is set to pause mode. */
   public onScenePause = new EventEmitter<Scene>();
+  /** Emitted when the scene is set to stop mode. */
   public onSceneStop = new EventEmitter<Scene>();
+  /** Emitted whenever the scene state is updated (e.g., entity added/modified). */
   public onSceneUpdated = new EventEmitter<Scene>();
-  /** The scene was edited in place (a gizmo drag, a terrain stroke): it has unsaved changes. */
+  /** Emitted when the scene has been edited in place (e.g., gizmo drag, terrain stroke), indicating unsaved changes. */
   public sceneEdited = new EventEmitter<void>();
+  /** Emitted when the user requests the editor to save the current state. */
   public onEditorSaveStateRequest = new EventEmitter();
+  /** Emitted to signal the current running state of the editor/scene. */
   public editorRunningState = new EventEmitter<boolean>();
 
+  /** Emitted when the WebGL2RenderingContext is successfully created. */
   public onRenderingContextCreated = new EventEmitter<WebGL2RenderingContext>();
+  /** BehaviorSubject notifying subscribers of requested canvas resize dimensions. */
   public onCanvasRequestResize = new BehaviorSubject<{
     width: number;
     height: number;
   }>({ width: 0, height: 0 });
+  /** Emitted when the canvas needs to be reset (e.g., after a resize event). */
   public onCanvasRequestReset = new EventEmitter();
 
+  /** BehaviorSubject providing the current GL context for rendering. */
   public onRenderFrame = new BehaviorSubject<WebGL2RenderingContext | null>(
     null,
   );
+  /** BehaviorSubject providing the current frame count. */
   public onUpdateFrame = new BehaviorSubject<number>(0);
-  /** Just before the scene renders (the canvas's GL context). */
+  /** Subject emitting the GL context just before a rendering frame begins. */
   public onBeforeRender = new Subject<WebGL2RenderingContext>();
 
+  /** BehaviorSubject controlling the active gizmo mode. */
   public gizmoMode = new BehaviorSubject<GizmoMode>(GizmoMode.Translate);
-  /** The terrain tool picked in the terrain inspector (null: none, the mouse selects as usual). */
+  /** BehaviorSubject holding the currently selected terrain tool state. */
   public terrainTool = new BehaviorSubject<TerrainToolState | null>(null);
-  /** A terrain stroke ended (undo and redo can change). */
+  /** Emitted when the terrain history (undo/redo) has changed. */
   public terrainHistoryChanged = new EventEmitter<void>();
+  /** BehaviorSubject controlling the current transformation space (Local/World). */
   public transformSpace = new BehaviorSubject<TransformSpace>(
     TransformSpace.Local,
   );
   private _canvas!: HTMLCanvasElement | null;
+  /**
+   * Sets the underlying HTMLCanvasElement used for rendering.
+   * @param canvas The canvas element.
+   */
   public setCanvas(canvas: HTMLCanvasElement) {
     this._canvas = canvas;
   }
 
   private _gl!: WebGL2RenderingContext;
 
+  /**
+   * Gets the currently loaded Scene object.
+   * @returns {Scene} The current scene.
+   */
   public get scene(): Scene {
     return this.currentScene;
   }
 
+  /**
+   * Gets the current editor camera instance.
+   * @returns {Camera} The editor camera.
+   */
   public get camera(): Camera {
     return this._camera;
   }
 
+  /**
+   * Gets the active WebGL2RenderingContext.
+   * @returns {WebGL2RenderingContext} The GL context.
+   */
   public get gl(): WebGL2RenderingContext {
     return this._gl;
   }
 
+  /**
+   * Gets or creates the main Game Engine instance.
+   * @returns {Engine | null} The game engine instance.
+   */
   public get gameEngine(): Engine | null {
     if (!this._gameEngine) {
       this._gameEngine = new Engine();
@@ -120,17 +160,28 @@ export class EditorService {
     );
   }
 
+  /**
+   * Callback executed when the rendering context is available.
+   * @param gl The WebGL2RenderingContext.
+   */
   onGlContextCreated(gl: WebGL2RenderingContext) {
     console.log("onGlContextCreated");
     this._gl = gl;
   }
 
+  /**
+   * Loads a new scene into the editor.
+   * @param scene The scene object to load.
+   */
   loadScene(scene: Scene) {
     this.currentScene = scene;
     this.gameEngine?.loadScene(scene);
     this.onSceneLoaded.emit(scene);
   }
 
+  /**
+   * Requests a resize of the rendering canvas based on current viewport dimensions.
+   */
   requestCanvasResize() {
     this.onCanvasRequestResize.next({
       width: CanvasViewport.rendererWidth,
@@ -138,31 +189,60 @@ export class EditorService {
     });
   }
 
+  /**
+   * Requests the scene to enter play mode.
+   * @param scene Optional scene to play.
+   */
   requestScenePlay(scene?: Scene) {
     this.onScenePlay.emit(scene);
   }
 
+  /**
+   * Requests the scene to enter pause mode.
+   * @param scene Optional scene to pause.
+   */
   requestScenePause(scene?: Scene) {
     this.onScenePause.emit(scene);
   }
 
+  /**
+   * Requests the scene to stop playback.
+   * @param scene Optional scene to stop.
+   */
   requestSceneStop(scene?: Scene) {
     this.onSceneStop.emit(scene);
   }
 
+  /**
+   * Sets the active gizmo mode for editor interactions.
+   * @param mode The desired GizmoMode.
+   */
   public setGizmoMode(mode: GizmoMode) {
     this.gizmoMode.next(mode);
   }
 
+  /**
+   * Sets the active transformation space for editor operations.
+   * @param space The desired TransformSpace.
+   */
   public setTransformSpace(space: TransformSpace) {
     this.transformSpace.next(space);
   }
 
+  /**
+   * Toggles the visibility of specific workspace panels.
+   * @param panel The panel to toggle ("left", "right", or "footer").
+   * @param visible Whether the panel should be visible.
+   */
   public setToggleWorkspacePanel(
     panel: "left" | "right" | "footer",
     visible: boolean,
   ) {}
 
+  /**
+   * Initializes the default editor camera settings.
+   * Sets up the camera, applies the EditorCameraBehaviour, and sets it as the main camera.
+   */
   protected initializeEditorCamera() {
     this._camera = new Camera();
     this._camera.name = tr('label.editor_camera');
@@ -179,12 +259,16 @@ export class EditorService {
     () => this._camera,
     (position, forward) => this.placeCamera(position, forward, false),
   );
-  /** The Scene view's 2D mode: the editor camera is orthographic and faces the XY plane. */
+  /**
+   * Signal indicating whether the editor is currently in 2D orthographic view mode.
+   */
   public readonly viewport2D = signal(false);
 
   /**
    * Switches the editor camera (never a scene's) between the 3D and the 2D
    * view, remembering the choice in the editor settings unless `persist` is false.
+   * @param on True to switch to 2D view, false to switch to 3D view.
+   * @param persist If true, updates and saves the setting; otherwise, the change is local.
    */
   public setViewport2D(on: boolean, persist = true): void {
     if (this.viewport2D() === on) return;
@@ -197,19 +281,33 @@ export class EditorService {
     this.editorSettings.saveSettings();
   }
 
-  /** Scene: the editor camera and its tools. Game: what the scene's camera sees. */
+  /**
+   * Signal indicating the current view mode ("scene" or "game").
+   */
   public readonly viewMode = signal<ViewMode>("scene");
-  /** In the Game view, whether the scene has a camera to look through. */
+  /**
+   * Signal indicating if the active scene lacks a camera for the Game view.
+   */
   public readonly gameCameraMissing = signal(false);
 
-  /** The Game view's screen shape (remembered in this browser). */
+  /**
+   * Signal holding the current aspect ratio ID for the Game view, persisted in the browser.
+   */
   public readonly gameAspect = signal<GameAspectId>(readGameAspect());
 
+  /**
+   * Sets the active game aspect ID and persists it.
+   * @param id The GameAspectId to set.
+   */
   public setGameAspect(id: GameAspectId): void {
     this.gameAspect.set(id);
     storeGameAspect(id);
   }
 
+  /**
+   * Switches the editor's view mode between "scene" and "game".
+   * @param mode The target ViewMode.
+   */
   public setViewMode(mode: ViewMode): void {
     if (this.viewMode() === mode) return;
     this.viewMode.set(mode);
@@ -217,10 +315,9 @@ export class EditorService {
   }
 
   /**
-   * Before each frame: the camera the viewport draws through becomes
-   * Camera.mainCamera (shaders, LOD and the sky read it) and takes the
-   * canvas's aspect ratio. In the Game view without a scene camera the
-   * editor camera stays, behind the "no camera" notice.
+   * Before each frame: ensures the correct camera is set as the main camera
+   * and updates the camera's aspect ratio based on the canvas dimensions.
+   * This logic adapts based on whether the view is "scene" or "game".
    */
   public prepareFrame(): void {
     const scene = this.currentScene;
@@ -241,8 +338,9 @@ export class EditorService {
   }
 
   /**
-   * A camera where the editor camera is, marked as the scene's main one
-   * (the Game view's "Add Camera").
+   * Creates and adds a new camera entity to the scene, positioning it where the editor camera is,
+   * and sets it as the scene's main camera (useful for "Add Camera" functionality).
+   * @returns {Camera | null} The newly created camera, or null if no scene is loaded.
    */
   public addGameCamera(): Camera | null {
     const scene = this.currentScene;
@@ -261,6 +359,12 @@ export class EditorService {
     return camera;
   }
 
+  /**
+   * Generates a unique name for an entity within a specific scene context.
+   * @param scene The scene context.
+   * @param base The base name string.
+   * @returns {string} The unique entity name.
+   */
   private uniqueName(scene: Scene, base: string): string {
     return uniqueEntityName(scene.objects.map((e) => e.name), base);
   }
@@ -268,8 +372,9 @@ export class EditorService {
   private focusFrame = 0;
 
   /**
-   * Frames an entity (Unity's F): the camera slides, without turning, until
-   * the entity's origin is in the middle of the view, as far as its size needs.
+   * Frames an entity (Unity's F): smoothly moves the camera to center the entity in the view,
+   * adjusting distance based on the entity's size.
+   * @param entity The entity to focus on, or undefined if none is selected.
    */
   public focusEntity(entity: SceneEntity | null | undefined): void {
     const camera = this._camera;
@@ -284,9 +389,9 @@ export class EditorService {
   }
 
   /**
-   * Centres a point (a spot on the terrain) without turning: the camera
-   * slides along its view direction, keeping about the distance it had
-   * (between 8 and 80 m).
+   * Centres a specific world point (e.g., a terrain spot) without changing the camera's orientation.
+   * The camera slides along its current view direction to frame the point at a standard distance.
+   * @param point The world position to focus on.
    */
   public focusPoint(point: vec3): void {
     const camera = this._camera;
@@ -300,6 +405,10 @@ export class EditorService {
     this.slideCamera(vec3.scaleAndAdd(vec3.create(), point, forward, -distance));
   }
 
+  /**
+   * Animates the camera smoothly from its current position to a target position using requestAnimationFrame.
+   * @param to The target world position vector.
+   */
   private slideCamera(to: vec3): void {
     const camera = this._camera;
     const from = vec3.clone(camera.transform.worldPosition);
@@ -315,7 +424,11 @@ export class EditorService {
     this.focusFrame = requestAnimationFrame(step);
   }
 
-  /** Puts an entity (a scene camera) where the editor's camera is, looking the same way (Unity's Align With View). */
+  /**
+   * Aligns a target entity's position and rotation to match the current editor camera's pose.
+   * This effectively "snaps" the entity to the camera's view.
+   * @param entity The entity whose transform should be updated.
+   */
   public alignWithView(entity: SceneEntity): void {
     const camera = this._camera;
     if (!camera) return;
@@ -325,7 +438,10 @@ export class EditorService {
     entity.transform.updateMatrices();
   }
 
-  /** Where the editor's camera is and looks (to save with the scene). */
+  /**
+   * Retrieves the current camera pose as an EditorView object, which can be saved with a scene.
+   * @returns {EditorView | null} The current view state, or null if no camera is available.
+   */
   public currentView(): EditorView | null {
     const camera = this._camera;
     if (!camera) return null;
@@ -335,15 +451,19 @@ export class EditorService {
     return makeView(camera.transform.worldPosition, camera.transform.forward);
   }
 
-  /** Puts the editor's camera at a saved view. */
+  /**
+   * Applies a previously saved EditorView state to the current editor camera.
+   * @param view The EditorView object containing the desired position and forward vector.
+   */
   public applyView(view: EditorView): void {
     this.placeCamera(vec3.fromValues(...view.position), vec3.fromValues(...view.forward));
   }
 
   /**
-   * A scene opened with no saved view: the camera looks at everything it
-   * draws (from the front, a little above), as far as it needs to see it all.
-   * False when the scene draws nothing yet.
+   * Calculates the optimal camera position and orientation to frame the entire scene bounds.
+   * This is used when a scene is opened without a saved view.
+   * @param scene The scene whose bounds are to be framed.
+   * @returns {boolean} True if framing was successful, false otherwise.
    */
   public frameScene(scene: Scene): boolean {
     const camera = this._camera;
@@ -356,6 +476,13 @@ export class EditorService {
     return true;
   }
 
+  /**
+   * Moves and orients the editor camera to a specified position and direction.
+   * If adapt2D is true, the position/forward vectors are adjusted for 2D mode.
+   * @param position The target world position.
+   * @param forward The target forward direction vector.
+   * @param adapt2D If true, applies 2D view transformations.
+   */
   private placeCamera(position: vec3, forward: vec3, adapt2D = true): void {
     if (adapt2D) ({ position, forward } = this.view2D.adaptView(position, forward));
     const camera = this._camera;
@@ -366,7 +493,10 @@ export class EditorService {
     camera.getBehaviour(CameraFlyBehaviour)?.initialize();
   }
 
-  /** The settings window's camera options on the editor's camera (not a scene's). */
+  /**
+   * Applies camera settings from the ViewportCameraSettings object to the editor camera.
+   * @param c The camera settings object.
+   */
   public applyViewportCamera(c: ViewportCameraSettings) {
     const camera = this._camera;
     camera.fieldOfView = c.fieldOfView;
@@ -385,13 +515,19 @@ export class EditorService {
   }
 
   /**
-   * The Engine Quality window's preview on the engine's host layer: only the
-   * editor's view changes, the scenes are never touched and never save it.
+   * Applies rendering quality overrides for the editor preview layer.
+   * This only affects the editor's view, not the saved scene data.
+   * @param preview The quality overrides object.
    */
   public applyPreviewQuality(preview: QualityOverrides) {
     EngineQuality.host = { ...preview };
   }
 
+  /**
+   * Reloads the entire game engine runtime by fetching the latest compiled scripts
+   * for the active project from the backend.
+   * @returns {Promise<Engine | null>} A promise that resolves to the new Engine instance, or null on failure.
+   */
   public async reloadEngineRuntime(): Promise<Engine | null> {
     const project = this.editorStateService.activeProject();
     if (!project?.id) {

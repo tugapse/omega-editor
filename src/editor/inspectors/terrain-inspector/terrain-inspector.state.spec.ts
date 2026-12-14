@@ -6,6 +6,10 @@ import { TerrainBehaviour } from 'omega-game-engine';
 import { BehaviorSubject } from 'rxjs';
 import { TerrainInspectorStateService } from './terrain-inspector.state';
 
+/**
+ * Creates a mock implementation of TerrainBehaviour for testing purposes.
+ * @returns {TerrainBehaviour} A mock terrain object.
+ */
 function makeMockTerrain(): TerrainBehaviour {
   return {
     material: { layers: [{ name: 'Grass', ground: 'grass' }, { name: 'Rock', ground: 'rock' }] },
@@ -22,19 +26,33 @@ function makeMockTerrain(): TerrainBehaviour {
   } as unknown as TerrainBehaviour;
 }
 
-/** The service injects optional dependencies in field initializers, so it must be built in an injection context. */
+/**
+ * Creates an instance of TerrainInspectorStateService within an Angular injection context.
+ * @param {EditorService} editorService The service required for injection.
+ * @returns {TerrainInspectorStateService} A new instance of the state service.
+ */
 function createState(editorService: EditorService): TerrainInspectorStateService {
   return TestBed.runInInjectionContext(() => new TerrainInspectorStateService(editorService));
 }
 
+/**
+ * @description Tests the functionality of TerrainInspectorStateService, ensuring state persistence,
+ * tool activation, and proper interaction with the EditorService are handled correctly.
+ * @type {describe}
+ */
 describe('TerrainInspectorStateService', () => {
+  /**
+   * @type {object} Mocked EditorService dependencies for testing.
+   */
   let editorService: {
     terrainTool: BehaviorSubject<unknown>;
     terrainHistoryChanged: EventEmitter<void>;
     onSceneUpdated: EventEmitter<unknown>;
     scene: unknown;
   };
+  /** @type {TerrainInspectorStateService} The state service instance under test. */
   let state: TerrainInspectorStateService;
+  /** @type {TerrainBehaviour} The mock terrain object used across tests. */
   let terrain: TerrainBehaviour;
 
   beforeEach(() => {
@@ -55,6 +73,10 @@ describe('TerrainInspectorStateService', () => {
     state.destroy();
   });
 
+  /**
+   * @description Verifies that setting and clearing the active tool correctly updates the EditorService's terrainTool BehaviorSubject.
+   * @test
+   */
   it('publishes and clears active tool state on EditorService', () => {
     state.setTool('raise');
     expect((editorService.terrainTool.value as { tool: string } | null)?.tool).toBe('raise');
@@ -63,6 +85,10 @@ describe('TerrainInspectorStateService', () => {
     expect(editorService.terrainTool.value).toBeNull();
   });
 
+  /**
+   * @description Checks that switching the inspector tab to 'chunks' automatically sets the active tool to 'chunks' and updates the EditorService.
+   * @test
+   */
   it('activates chunks tool automatically when switching to chunks tab', () => {
     state.setTab('chunks');
     expect(state.tab).toBe('chunks');
@@ -70,6 +96,10 @@ describe('TerrainInspectorStateService', () => {
     expect((editorService.terrainTool.value as { tool: string } | null)?.tool).toBe('chunks');
   });
 
+  /**
+   * @description Confirms that the inspector state (tab, brush values, fold status) is correctly persisted across service destruction and recreation.
+   * @test
+   */
   it('persists and restores inspector memory per terrain instance', () => {
     state.setTab('layers');
     state.setBrushValue('radius', 42);

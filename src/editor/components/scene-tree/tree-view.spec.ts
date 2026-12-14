@@ -1,11 +1,34 @@
 import { TreeNode } from './scene-node';
 import { filterTree, idsBetween, listedNodes } from './tree-view';
 
+/**
+ * @typedef {object} TreeNode
+ * @property {string} id - Unique identifier for the node.
+ * @property {string} name - Display name of the node.
+ * @property {string} icon - Icon associated with the node.
+ * @property {string} object - Identifier for the underlying object.
+ * @property {TreeNode<string>[]} [children] - Array of child nodes.
+ */
+
+/**
+ * Creates a new TreeNode instance.
+ * @param {string} id - The unique ID of the node.
+ * @param {TreeNode<string>[]} [children] - Optional array of child nodes.
+ * @returns {TreeNode<string>} The newly created node.
+ */
 const node = (id: string, children?: TreeNode<string>[]): TreeNode<string> => ({ id, name: id, icon: '', object: id, children });
 
+/**
+ * @description Tests the functionality of the tree view utilities (listedNodes, filterTree, idsBetween).
+ * @type {void}
+ */
 describe('tree view', () => {
   const tree = [node('a', [node('a1'), node('a2', [node('deep')])]), node('b')];
 
+  /**
+   * @description Tests that listedNodes correctly lists nodes top to bottom along with their parent IDs.
+   * @type {void}
+   */
   it('lists the open nodes top to bottom with their parents', () => {
     const listed = listedNodes(tree, (n) => n.id === 'a2');
     expect(listed.map((l) => l.node.id)).toEqual(['a', 'a1', 'a2', 'b']);
@@ -13,6 +36,10 @@ describe('tree view', () => {
     expect(listed[3].parentId).toBeNull();
   });
 
+  /**
+   * @description Tests that filterTree correctly keeps matching nodes and all their ancestors.
+   * @type {void}
+   */
   it('keeps the matches and the nodes above them', () => {
     const filtered = filterTree(tree, 'DEE');
     expect(filtered.map((n) => n.id)).toEqual(['a']);
@@ -21,6 +48,10 @@ describe('tree view', () => {
     expect(filterTree(tree, '  ')).toBe(tree);
   });
 
+  /**
+   * @description Tests that idsBetween correctly finds all node IDs between two specified nodes in the traversal order.
+   * @type {void}
+   */
   it('gives the ids between two listed nodes in either direction', () => {
     const listed = listedNodes(tree, () => false);
     expect(idsBetween(listed, 'deep', 'a1')).toEqual(['a1', 'a2', 'deep']);

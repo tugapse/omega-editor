@@ -16,9 +16,16 @@ import {
 import { CylinderPrimitive, TorusPrimitive } from './procedural-primitives';
 import { scoped } from '../../i18n/i18n';
 
+/**
+ * @type {import('./primitive-factory').PrimitiveDefinition[]}
+ * @description A collection of predefined primitive shapes available for instantiation in the scene editor.
+ */
 const tr = scoped('editor.scene.primitive_factory');
 
-/** A primitive the editor can add to a scene from the scene tree "+" menu. */
+/**
+ * A primitive the editor can add to a scene from the scene tree "+" menu.
+ * @interface
+ */
 export interface PrimitiveDefinition {
   /** Menu label and base name of the created entity. */
   name: string;
@@ -27,6 +34,10 @@ export interface PrimitiveDefinition {
   meshData: () => MeshData;
 }
 
+/**
+ * @type {PrimitiveDefinition[]}
+ * @description The array containing all available primitive definitions for scene creation.
+ */
 export const PRIMITIVES: PrimitiveDefinition[] = [
   {
     get name() { return tr('primitive.cube'); },
@@ -80,7 +91,13 @@ export const PRIMITIVES: PrimitiveDefinition[] = [
   },
 ];
 
-/** The outline of a capsule along Y for a lathe: half its straight part and the radius of its caps, top to bottom. */
+/**
+ * The outline of a capsule along Y for a lathe: half its straight part and the radius of its caps, top to bottom.
+ * @param {number} halfHeight - Half the height of the straight section of the capsule.
+ * @param {number} radius - The radius of the capsule caps.
+ * @param {number} [steps=8] - The number of segments to use for the profile curve.
+ * @returns {[number, number][]} An array of [x, y] points defining the capsule profile.
+ */
 function capsuleProfile(halfHeight: number, radius: number, steps = 8): [number, number][] {
   const out: [number, number][] = [];
   for (let i = 0; i <= steps; i++) {
@@ -97,6 +114,10 @@ function capsuleProfile(halfHeight: number, radius: number, steps = 8): [number,
 /**
  * Creates a primitive the same way the demo scene does: an empty entity
  * holding a MeshRendererBehaviour with the mesh and a plain white lit material.
+ * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
+ * @param {PrimitiveDefinition} primitive - The definition of the primitive to create.
+ * @param {string} entityName - The desired name for the resulting scene entity.
+ * @returns {Promise<SceneEntity>} A promise that resolves to the newly created SceneEntity.
  */
 export async function createPrimitiveEntity(
   gl: WebGL2RenderingContext,

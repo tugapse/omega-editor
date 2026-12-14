@@ -16,6 +16,7 @@ import { EngineAssetType } from '@editor/models/asset-types';
 /**
  * Service for handling all asset-related API interactions within a project.
  * It provides methods for listing, uploading, updating, deleting, and retrieving raw asset content.
+ * @injectable()
  */
 @Injectable({
   providedIn: 'root',
@@ -31,6 +32,7 @@ export class AssetService {
    * @param projectId The ID of the project.
    * @param type Optional filter by asset type.
    * @param dir Optional filter by virtual_path prefix.
+   * @returns {Observable<ProjectAssetIndexResponse>} An observable emitting the project asset index.
    */
   listAssets(
     projectId: string,
@@ -55,6 +57,8 @@ export class AssetService {
    * @param file The file to upload.
    * @param virtualPath The logical path for the asset.
    * @param assetType Explicit override for the asset type.
+   * @param onConflict Conflict resolution mode for existing assets.
+   * @returns {Observable<AssetResponse>} An observable emitting the response upon successful upload.
    */
   uploadAsset(
     projectId: string,
@@ -71,7 +75,12 @@ export class AssetService {
    * Same as uploadAsset, reporting progress: emits HttpEvents (upload
    * progress, then the response with the AssetResponse body). The type comes
    * from the file extension.
+   * @param projectId The ID of the project.
+   * @param file The file to upload.
+   * @param folder The folder path where the asset should reside.
+   * @param onConflict Conflict resolution mode for existing assets.
    * @param fileName Name to store the file under (defaults to the file's own).
+   * @returns {Observable<HttpEvent<AssetResponse>>} An observable emitting progress events and the final response.
    */
   uploadAssetWithProgress(
     projectId: string,
@@ -88,6 +97,14 @@ export class AssetService {
     });
   }
 
+  /**
+   * Constructs the FormData object for asset upload requests.
+   * @param file The file object to append.
+   * @param virtualPath Optional logical path for the asset.
+   * @param assetType Optional explicit asset type.
+   * @param onConflict Optional conflict resolution mode.
+   * @returns {FormData} The constructed FormData object.
+   */
   private uploadForm(file: File, virtualPath?: string, assetType?: string, onConflict?: UploadConflictMode): FormData {
     const formData = new FormData();
     formData.append('file', file, file.name);
@@ -109,6 +126,7 @@ export class AssetService {
    * @param projectId The ID of the project.
    * @param assetId The ID of the asset.
    * @param payload The fields to update.
+   * @returns {Observable<AssetResponse>} An observable emitting the updated asset response.
    */
   updateAsset(
     projectId: string,
@@ -126,6 +144,8 @@ export class AssetService {
    * Corresponds to DELETE /api/projects/{project_id}/assets/{asset_id}
    * @param projectId The ID of the project.
    * @param assetId The ID of the asset.
+   * @param permanent If true, the deletion is permanent (bypassing trash).
+   * @returns {Observable<MessageResponse>} An observable emitting the deletion confirmation message.
    */
   deleteAsset(projectId: string, assetId: string, permanent = false): Observable<MessageResponse> {
     const url = `${this.baseUrl}/${projectId}/assets/${assetId}`;
@@ -142,16 +162,17 @@ export class AssetService {
     return this.http.post<AssetResponse>(`${this.baseUrl}/${projectId}/assets/${assetId}/restore`, null);
   }
 
+  /** Empties the trash bin for the specified project. */
   emptyTrash(projectId: string): Observable<{ removed: number }> {
     return this.http.delete<{ removed: number }>(`${this.baseUrl}/${projectId}/assets/trash`);
   }
 
-  /** Text assets (scenes, materials…) that refer to the asset as asset://<id>. */
+  /** Text assets (scenes, materials...) that refer to the asset as asset://<id>. */
   getAssetUsages(projectId: string, assetId: string): Observable<{ usages: AssetResponse[] }> {
     return this.http.get<{ usages: AssetResponse[] }>(`${this.baseUrl}/${projectId}/assets/${assetId}/usages`);
   }
 
-  /** Creates an empty folder. */
+  /** Creates an empty folder within the project's asset structure. */
   createFolder(projectId: string, path: string): Observable<{ path: string }> {
     return this.http.post<{ path: string }>(`${this.baseUrl}/${projectId}/assets/folders`, { path });
   }
@@ -161,7 +182,7 @@ export class AssetService {
     return this.http.patch<{ path: string; moved: number }>(`${this.baseUrl}/${projectId}/assets/folders`, { from, to });
   }
 
-  /** Moves the folder's files to the trash and removes the folder. */
+  /** Moves the folder's files to the trash and removes the folder structure. */
   deleteFolder(projectId: string, path: string): Observable<{ trashed: number }> {
     return this.http.delete<{ trashed: number }>(`${this.baseUrl}/${projectId}/assets/folders`, { params: { path } });
   }
@@ -170,6 +191,7 @@ export class AssetService {
    * Corresponds to GET /api/projects/{project_id}/assets/{asset_id}
    * @param projectId The ID of the project.
    * @param assetId The ID of the asset.
+   * @returns {Observable<Blob>} An observable emitting the asset content as a Blob.
    */
   getRawAssetContent(projectId: string, assetId: string): Observable<Blob> {
     const url = `${this.baseUrl}/${projectId}/assets/${assetId}`;
@@ -178,10 +200,11 @@ export class AssetService {
     });
   }
   /**
-   * Streams the raw binary content of an asset.
-   * Corresponds to GET /api/projects/{project_id}/assets/{asset_id}
+   * Streams the raw text content of an asset.
+   * Corresponds to GET /api/projects/{project_id}/assets/{asset_id}/text
    * @param projectId The ID of the project.
    * @param assetId The ID of the asset.
+   * @returns {Observable<string>} An observable emitting the asset content as a string.
    */
   getTextAssetContent(projectId: string, assetId: string): Observable<string> {
     const url = `${this.baseUrl}/${projectId}/assets/${assetId}/text`;
@@ -205,7 +228,8 @@ export class AssetService {
    * Corresponds to PUT /api/projects/{project_id}/assets/{asset_id}/text
    * @param projectId The ID of the project.
    * @param assetId The ID of the asset.
-   * @param payload The new text content.
+   * @param payload The new text content payload.
+   * @returns {Observable<AssetResponse>} An observable emitting the updated asset response.
    */
   updateRawAssetContent(
     projectId: string,
@@ -222,6 +246,7 @@ export class AssetService {
    * @param projectId The ID of the project.
    * @param assetId The ID of the asset.
    * @param file The new file to upload.
+   * @returns {Observable<AssetResponse>} An observable emitting the updated asset response.
    */
   updateBinaryAssetContent(
     projectId: string,
@@ -240,6 +265,7 @@ export class AssetService {
    * @param projectId The ID of the project.
    * @param assetId The ID of the asset.
    * @param sceneData The new scene data as a JSON object.
+   * @returns {Observable<AssetResponse>} An observable emitting the updated asset response.
    */
   saveSceneAsset(
     projectId: string,

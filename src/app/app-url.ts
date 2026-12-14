@@ -4,6 +4,12 @@
  *
  *   appUrl('assets/wasm/dotnet.js')  // https://host/omega/assets/wasm/dotnet.js
  */
+/**
+ * Calculates the absolute URL for a given path relative to the document's base URI.
+ *
+ * @param path The relative path to resolve.
+ * @returns The fully qualified absolute URL string.
+ */
 export function appUrl(path: string): string {
   return new URL(path.replace(/^\/+/, ''), document.baseURI).href;
 }

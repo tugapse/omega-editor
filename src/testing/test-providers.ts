@@ -4,7 +4,12 @@ import { provideRouter } from '@angular/router';
 import { API_URL } from '../app/api/api-url.token';
 import '../app/extensions/string-extensions';
 
-/** What the app config provides, for TestBed: HTTP (testing backend), router and API URL. */
+/**
+ * @description Provides the necessary configuration providers for Angular testing environments (TestBed).
+ * This array configures the HTTP client to use a testing backend, sets up the router,
+ * and injects the application's API URL for testing purposes.
+ * @type {Array<any>}
+ */
 export const testProviders = [
   provideHttpClient(withXhr()),
   provideHttpClientTesting(),

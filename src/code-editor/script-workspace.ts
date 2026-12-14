@@ -13,11 +13,21 @@ export const BUNDLE_DIR = 'Build/';
 export const BUNDLE_FILE = 'scripts.js';
 export const BUNDLE_PATH = BUNDLE_DIR + BUNDLE_FILE;
 
+/**
+ * Checks if a given asset is a script asset located within the designated scripts directory.
+ * @param asset The asset response object containing the virtual path.
+ * @returns True if the asset path starts with SCRIPTS_DIR and ends with .ts or .js, false otherwise.
+ */
 export function isScriptAsset(asset: Pick<AssetResponse, 'virtualPath'>): boolean {
   return asset.virtualPath.startsWith(SCRIPTS_DIR) && /\.(ts|js)$/.test(asset.virtualPath);
 }
 
-/** `Scripts/behaviours/Player.ts` → `behaviours/Player.ts`. */
+/**
+ * Converts a virtual path from the code editor format to a script path relative to Scripts/.
+ * Example: `Scripts/behaviours/Player.ts` → `behaviours/Player.ts`.
+ * @param virtualPath The full virtual path of the asset.
+ * @returns The path relative to the Scripts/ directory.
+ */
 export function toScriptPath(virtualPath: string): string {
   return virtualPath.startsWith(SCRIPTS_DIR) ? virtualPath.slice(SCRIPTS_DIR.length) : virtualPath;
 }
@@ -26,6 +36,8 @@ export function toScriptPath(virtualPath: string): string {
  * Cleans a file name typed by the user into a script path relative to Scripts/:
  * forward slashes, no leading slash, always `.ts`. Returns null for empty names
  * and for `.`/`..` segments.
+ * @param input The raw string input from the user.
+ * @returns The normalized script path string, or null if the input is invalid (empty or contains '.'/'..').
  */
 export function normalizeScriptPath(input: string): string | null {
   const segments = input.trim().replace(/\\/g, '/').split('/').filter((s) => s !== '');
@@ -39,7 +51,11 @@ export function normalizeScriptPath(input: string): string | null {
   return path;
 }
 
-/** Folder tree for the code editor's side panel; folders first, then files, by name. */
+/**
+ * Folder tree for the code editor's side panel; folders first, then files, by name.
+ * @param scriptPaths An array of script paths to build the tree structure from.
+ * @returns A WorkspaceNode representing the root of the script workspace tree.
+ */
 export function buildWorkspaceTree(scriptPaths: string[]): WorkspaceNode {
   const root: WorkspaceNode = { name: tr('label.scripts'), relativePath: '', isDirectory: true, children: [] };
 
@@ -66,7 +82,12 @@ export function buildWorkspaceTree(scriptPaths: string[]): WorkspaceNode {
   return root;
 }
 
-/** Class name for a new script: `behaviours/player-input.ts` → `PlayerInput`. */
+/**
+ * Generates a PascalCase class name suitable for a script based on its file path.
+ * Example: `behaviours/player-input.ts` → `PlayerInput`.
+ * @param scriptPath The full path of the script file.
+ * @returns The derived class name string.
+ */
 export function classNameFor(scriptPath: string): string {
   const base = scriptPath.split('/').pop()!.replace(/\.ts$/, '');
   const name = base

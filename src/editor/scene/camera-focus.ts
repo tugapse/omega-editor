@@ -1,11 +1,25 @@
 import { vec3 } from 'gl-matrix';
 import { RendererBehaviour, Scene, SceneEntity } from 'omega-game-engine';
 
-/** Distance when the entity draws nothing (an empty, a light, a camera). */
+/**
+ * Distance when the entity draws nothing (an empty, a light, a camera).
+ * @type {number}
+ */
 const EMPTY_DISTANCE = 8;
+/**
+ * Minimum distance for camera focusing calculations.
+ * @type {number}
+ */
 const MIN_DISTANCE = 3;
 
-/** How big what an entity and its children draw is: the radius of a sphere around it, or 0. */
+/**
+ * Calculates the effective radius of an entity and its descendants within a scene,
+ * considering the entity's position relative to the camera's origin.
+ *
+ * @param {Scene | null | undefined} scene The scene context.
+ * @param {SceneEntity} entity The entity to check the radius for.
+ * @returns {number} The calculated maximum radius.
+ */
 export function entityRadius(scene: Scene | null | undefined, entity: SceneEntity): number {
   const origin = entity.transform.worldPosition;
   const sphere = { center: vec3.create(), radius: 0 };
@@ -20,6 +34,13 @@ export function entityRadius(scene: Scene | null | undefined, entity: SceneEntit
   return radius;
 }
 
+/**
+ * Checks if entity 'e' is a descendant of 'root' or is 'root' itself.
+ *
+ * @param {SceneEntity} e The entity to check.
+ * @param {SceneEntity} root The potential ancestor.
+ * @returns {boolean} True if 'e' is under 'root', false otherwise.
+ */
 function isUnder(e: SceneEntity, root: SceneEntity): boolean {
   for (let x: SceneEntity | null | undefined = e; x; x = x.transform.parent?.parentEntity) {
     if (x === root) return true;
@@ -28,9 +49,14 @@ function isUnder(e: SceneEntity, root: SceneEntity): boolean {
 }
 
 /**
- * Where the camera goes to frame `target` (world) without turning: back
- * along its view direction `forward`, far enough for a sphere of `radius`
- * to fit its vertical field of view (degrees).
+ * Calculates the ideal camera position required to frame a target point
+ * without changing the camera's orientation (i.e., keeping the view direction constant).
+ *
+ * @param {vec3} target The world position the camera should focus on.
+ * @param {vec3} forward The current forward direction vector of the camera.
+ * @param {number} radius The effective radius of the object being focused on.
+ * @param {number} fieldOfView The vertical field of view in degrees.
+ * @returns {vec3} The calculated position for the camera.
  */
 export function focusPosition(target: vec3, forward: vec3, radius: number, fieldOfView: number): vec3 {
   const half = (Math.max(fieldOfView, 10) * Math.PI) / 360;
@@ -39,7 +65,12 @@ export function focusPosition(target: vec3, forward: vec3, radius: number, field
   return vec3.scaleAndAdd(vec3.create(), target, f, -distance);
 }
 
-/** How far the camera stays from a focused point: about where it was, between 8 and 80 m. */
+/**
+ * Clamps the camera distance to a sensible range (8m to 80m), ensuring it remains finite.
+ *
+ * @param {number} current The current camera distance.
+ * @returns {number} The clamped and validated distance.
+ */
 export function focusPointDistance(current: number): number {
   return Math.min(80, Math.max(8, Number.isFinite(current) ? current : 20));
 }

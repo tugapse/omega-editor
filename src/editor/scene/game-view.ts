@@ -10,6 +10,12 @@ export type ViewMode = 'scene' | 'game';
  * The camera the Game view draws through. While the game plays, a scene
  * camera its scripts made the main one (Camera.setMainCamera) is kept;
  * otherwise it is the scene's main camera (Camera.findMain), or null.
+ *
+ * @param objects The array of scene entities to search within.
+ * @param current The currently active camera instance.
+ * @param editorCamera The camera used by the editor interface.
+ * @param running Whether the game simulation is currently running.
+ * @returns The camera to use for rendering, or null if none is determined.
  */
 export function gameViewCamera(
   objects: readonly SceneEntity[],
@@ -21,7 +27,12 @@ export function gameViewCamera(
   return Camera.findMain(objects);
 }
 
-/** Marks `camera` as the scene's main camera and unmarks the others. */
+/**
+ * Marks `camera` as the scene's main camera and unmarks the others.
+ *
+ * @param objects The array of scene entities containing cameras.
+ * @param camera The specific camera instance to set as main.
+ */
 export function makeMainCamera(objects: readonly SceneEntity[], camera: Camera): void {
   for (const entity of objects) {
     if (entity instanceof Camera) entity.isMain = entity === camera;
@@ -42,6 +53,11 @@ export type GameAspectId = (typeof GAME_ASPECTS)[number]['id'];
 /**
  * The largest box of `ratio` (width / height) that fits in `width` × `height`,
  * in whole pixels; the whole area for 0 (Free).
+ *
+ * @param width The total available width.
+ * @param height The total available height.
+ * @param ratio The desired aspect ratio (width / height).
+ * @returns An object containing the calculated width and height in pixels.
  */
 export function fitAspect(width: number, height: number, ratio: number): { width: number; height: number } {
   if (!(ratio > 0) || width <= 0 || height <= 0) return { width, height };
@@ -51,6 +67,12 @@ export function fitAspect(width: number, height: number, ratio: number): { width
 
 const ASPECT_KEY = 'omega.gameAspect';
 
+/**
+ * Reads the currently saved game aspect ratio from local storage.
+ * Defaults to 'free' if no value is found or if the stored value is invalid.
+ *
+ * @returns The stored GameAspectId, or 'free'.
+ */
 export function readGameAspect(): GameAspectId {
   try {
     const v = localStorage.getItem(ASPECT_KEY);
@@ -60,6 +82,11 @@ export function readGameAspect(): GameAspectId {
   }
 }
 
+/**
+ * Stores the specified game aspect ratio ID into local storage.
+ *
+ * @param id The GameAspectId to save.
+ */
 export function storeGameAspect(id: GameAspectId): void {
   try { localStorage.setItem(ASPECT_KEY, id); } catch { /* private window */ }
 }

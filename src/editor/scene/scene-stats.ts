@@ -1,9 +1,18 @@
+/**
+ * @file SceneStats.ts
+ * @description Provides utility functions for gathering and compacting statistics about the contents of a game scene,
+ * such as the number of entities, meshes, triangles, and lights present.
+ */
 // What is in the scene, for the Engine Stats panel: entities, meshes,
 // triangles, instances, lights and terrain chunks. A plain walk over the
 // scene's entities, run once a second with the frame averages: it reads what
 // the renderers already know and touches nothing.
 import { InstancedMeshRendererBehaviour, Light, RendererBehaviour, Scene, TerrainChunkRenderer } from 'omega-game-engine';
 
+/**
+ * @interface SceneStats
+ * @description Defines the structure for holding various performance and content statistics of a scene.
+ */
 export interface SceneStats {
   /** Entities saved with the scene (the ones made at run time, such as terrain chunks, left out). */
   entities: number;
@@ -22,6 +31,11 @@ export interface SceneStats {
 /** WebGL's TRIANGLES. */
 const TRIANGLES = 0x0004;
 
+/**
+ * Calculates the statistics for a given scene.
+ * @param scene The scene object to analyze, or null/undefined if none is provided.
+ * @returns An object conforming to SceneStats containing the scene's metrics.
+ */
 export function sceneStats(scene: Scene | null | undefined): SceneStats {
   const out: SceneStats = { entities: 0, allEntities: 0, meshes: 0, triangles: 0, instances: 0, lights: 0, terrainChunks: 0 };
   if (!scene) return out;
@@ -45,7 +59,11 @@ export function sceneStats(scene: Scene | null | undefined): SceneStats {
   return out;
 }
 
-/** A count as the panel shows it: 1234 → 1.2k, 2500000 → 2.5M. */
+/**
+ * Converts a raw numerical count into a compact, human-readable string format (e.g., 1234 -> "1.2k", 2500000 -> "2.5M").
+ * @param n The number to compact.
+ * @returns A string representation of the number in compact form.
+ */
 export function compactCount(n: number): string {
   if (n >= 1e6) return `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M`;
   if (n >= 1e4) return `${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1)}k`;

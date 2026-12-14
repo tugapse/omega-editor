@@ -12,9 +12,20 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.engine_quality_window');
 
+/**
+ * Defines the operational mode for the quality settings window.
+ * @readonly
+ * @enum {string}
+ */
 export type QualityMode = 'preview' | 'scene';
 
-interface Option { value: number; label: string }
+/**
+ * Represents a single configurable setting field within the quality window.
+ */
+interface Option {
+  value: number;
+  label: string;
+}
 
 /**
  * One setting. In scene mode it edits `scene` (the scene's value); in preview
@@ -31,12 +42,19 @@ export interface QualityField {
   preview?: { key: keyof QualityOverrides; min?: number; max?: number; step?: number; unit?: string; factor?: number };
 }
 
-interface QualityGroup { id: string; label: string; fields: QualityField[] }
+/**
+ * Groups related quality fields together in the UI.
+ */
+interface QualityGroup {
+  id: string;
+  label: string;
+  fields: QualityField[];
+}
 
 const MAP_SIZES: Option[] = [
-  { value: ShadowMapSize.Small, label: '1024²' },
-  { value: ShadowMapSize.Medium, label: '2048²' },
-  { value: ShadowMapSize.Large, label: '4096²' },
+  { value: ShadowMapSize.Small, label: '10242' },
+  { value: ShadowMapSize.Medium, label: '20482' },
+  { value: ShadowMapSize.Large, label: '40962' },
 ];
 const FILTERS: Option[] = [
   { value: ShadowFilter.Hard, get label() { return tr('group.shadow_filter_hard'); } },
@@ -44,6 +62,10 @@ const FILTERS: Option[] = [
   { value: ShadowFilter.Softer, get label() { return tr('group.shadow_filter_softer'); } },
 ];
 
+/**
+ * Defines all predefined groups of quality settings available in the editor.
+ * @type {QualityGroup[]}
+ */
 export const QUALITY_GROUPS: QualityGroup[] = [
   {
     id: 'resolution', get label() { return tr('group.resolution'); }, fields: [
@@ -132,7 +154,7 @@ export const QUALITY_GROUPS: QualityGroup[] = [
       {
         get label() { return tr('group.grass_density'); }, get cost() { return tr('group.shadow_map_cost'); }, kind: 'range',
         get hint() { return tr('group.grass_density_hint'); },
-        scene: { key: 'grassDensity', min: 0, max: 8, step: 0.1, unit: '/m²' },
+        scene: { key: 'grassDensity', min: 0, max: 8, step: 0.1, unit: '/m2' },
         preview: { key: 'grassDensity', min: 10, max: 200, step: 5, get unit() { return tr('group.render_scale_unit'); }, factor: 100 },
       },
       {
@@ -159,6 +181,7 @@ export function openEngineQualityWindow(windows: WindowService): void {
  * The engine's level of detail, set by eye: the stats strip and frame-time
  * graph on top, then presets and the settings in groups, in two modes: the
  * editor's preview (overrides, this browser only) and the scene's own.
+ * @component
  */
 @Component({
   selector: 'editor-engine-quality-window',
@@ -198,6 +221,10 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     this.refreshScene();
   }
 
+  /**
+   * Lifecycle hook called after the component's view has been initialized.
+   * Sets up the animation loop for the frame graph and the periodic scene refresh timer.
+   */
   ngAfterViewInit(): void {
     this.zone.runOutsideAngular(() => {
       const loop = (t: number) => {
@@ -209,40 +236,73 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     });
   }
 
+  /**
+   * Lifecycle hook called when the component is destroyed.
+   * Cleans up the animation frame request and the interval timer.
+   */
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame);
     clearInterval(this.timer);
   }
 
+  /**
+   * Switches the operational mode of the quality window between 'preview' (overrides) and 'scene' (actual scene values).
+   * @param mode The new QualityMode to switch to.
+   */
   setMode(mode: QualityMode): void {
     this.mode = mode;
     this.refreshScene();
   }
 
+  /**
+   * Toggles the collapsed/expanded state of a specific quality group.
+   * @param id The ID of the group to toggle.
+   */
   toggleGroup(id: string): void {
     if (this.folded.has(id)) this.folded.delete(id); else this.folded.add(id);
   }
 
+  /**
+   * Filters the fields of a group based on the current mode.
+   * In 'scene' mode, all fields are shown. In 'preview' mode, only fields with a preview definition are shown.
+   * @param group The QualityGroup to filter.
+   * @returns An array of QualityField objects relevant to the current mode.
+   */
   fieldsFor(group: QualityGroup): QualityField[] {
     return this.mode === 'scene' ? group.fields : group.fields.filter((f) => f.preview);
   }
 
   // ---- Values ----
 
-  /** The raw value a field shows: the scene's, or the override (undefined: as the scene). */
+  /**
+   * Retrieves the raw value for a field.
+   * If in 'scene' mode, returns the scene's value.
+   * If in 'preview' mode, returns the override value from the quality service.
+   * @param f The QualityField.
+   * @returns The raw value (number, boolean, 'mixed', or undefined).
+   */
   raw(f: QualityField): number | boolean | 'mixed' | undefined {
     if (this.mode === 'scene') return this.sceneValues?.[f.scene.key];
     return this.quality.preview[f.preview!.key] as number | boolean | undefined;
   }
 
-  /** The field's number as shown (× factor), or null when unset or mixed. */
+  /**
+   * Calculates the value as it should be displayed, applying any scaling factor.
+   * @param f The QualityField.
+   * @returns The displayed value, rounded to three decimal places, or null if not a number.
+   */
   shown(f: QualityField): number | null {
     const v = this.raw(f), spec = this.spec(f);
     if (typeof v !== 'number') return null;
     return Math.round(v * (spec.factor ?? 1) * 1000) / 1000;
   }
 
-  /** The slider sits at 100% (or the scene's own value) when the preview has nothing. */
+  /**
+   * Determines the value presented in the slider control.
+   * If an override exists, it shows the overridden value. Otherwise, it shows the scene's value or a default.
+   * @param f The QualityField.
+   * @returns The value to be displayed on the slider.
+   */
   sliderValue(f: QualityField): number {
     const shown = this.shown(f);
     if (shown !== null) return shown;
@@ -255,20 +315,38 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     return spec.min ?? 0;
   }
 
+  /**
+   * Gets the appropriate specification (scene or preview) for the field based on the current mode.
+   * @param f The QualityField.
+   * @returns The relevant specification object.
+   */
   spec(f: QualityField) {
     return this.mode === 'scene' ? f.scene : f.preview!;
   }
 
-  /** The scene has no terrain (grass, trees) for this field. */
+  /**
+   * Checks if the scene has no corresponding value for this field.
+   * @param f The QualityField.
+   * @returns True if the scene value is undefined.
+   */
   missing(f: QualityField): boolean {
     return this.mode === 'scene' && this.raw(f) === undefined;
   }
 
+  /**
+   * Checks if the raw value for the field is marked as 'mixed'.
+   * @param f The QualityField.
+   * @returns True if the raw value is 'mixed'.
+   */
   isMixed(f: QualityField): boolean {
     return this.raw(f) === 'mixed';
   }
 
-  /** The value differs from the reference preset's. */
+  /**
+   * Determines if the current value differs from the reference preset value.
+   * @param f The QualityField.
+   * @returns True if the value differs from the reference.
+   */
   differs(f: QualityField): boolean {
     const v = this.raw(f), q = this.matching ?? this.reference[this.mode];
     if (q === null) return v !== undefined;
@@ -283,6 +361,12 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     return typeof v === 'number' ? Math.abs(v - Number(want)) > 1e-6 : v !== want;
   }
 
+  /**
+   * Sets the numerical value of a field based on user input from an event.
+   * Clamps the value according to the field's specification limits.
+   * @param f The QualityField.
+   * @param e The DOM event from the input element.
+   */
   setNumber(f: QualityField, e: Event): void {
     const input = e.target as HTMLInputElement;
     const shown = Number(input.value);
@@ -292,22 +376,40 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     this.set(f, clamped / (spec.factor ?? 1));
   }
 
+  /**
+   * Sets the toggle state of a field based on user input from an event.
+   * @param f The QualityField.
+   * @param e The DOM event from the input element.
+   */
   setToggle(f: QualityField, e: Event): void {
     const el = e.target as HTMLInputElement | HTMLSelectElement;
     if (el instanceof HTMLInputElement) { this.set(f, el.checked); return; }
     this.set(f, el.value === '' ? undefined : el.value === 'on');
   }
 
+  /**
+   * Sets the selected value of a field based on user input from an event.
+   * @param f The QualityField.
+   * @param e The DOM event from the select element.
+   */
   setSelect(f: QualityField, e: Event): void {
     const v = (e.target as HTMLSelectElement).value;
     this.set(f, v === '' ? undefined : Number(v));
   }
 
-  /** Back to "as the scene" (preview only). */
+  /**
+   * Resets a field in preview mode back to "as the scene" (i.e., undefined override).
+   * @param f The QualityField.
+   */
   clear(f: QualityField): void {
     this.set(f, undefined);
   }
 
+  /**
+   * Internal method to apply the determined value to the appropriate service (scene or preview).
+   * @param f The QualityField.
+   * @param value The value to set.
+   */
   private set(f: QualityField, value: number | boolean | undefined): void {
     if (this.mode === 'scene') {
       if (value === undefined) return;
@@ -318,6 +420,11 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * Converts the raw value into a string representation for toggle UI ('on', 'off', or '').
+   * @param f The QualityField.
+   * @returns The state string.
+   */
   toggleState(f: QualityField): '' | 'on' | 'off' {
     const v = this.raw(f);
     return v === true ? 'on' : v === false ? 'off' : '';
@@ -325,40 +432,69 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
 
   // ---- Presets ----
 
+  /**
+   * Retrieves the currently matching preset quality based on the current mode.
+   * @returns The matching RenderQuality object or null.
+   */
   get matching(): RenderQuality | null {
     if (this.mode === 'preview') return matchingPreview(this.quality.preview);
     return this.sceneValues ? matchingScene(this.sceneValues) : null;
   }
 
+  /**
+   * Applies a specific RenderQuality preset to the current mode.
+   * @param q The RenderQuality preset to apply.
+   */
   applyPreset(q: RenderQuality): void {
     this.reference[this.mode] = q;
     if (this.mode === 'preview') this.quality.applyPreviewPreset(q);
     else { this.quality.applyScenePreset(q); this.refreshScene(); }
   }
 
+  /**
+   * Applies the quality suggested by the engine's analysis.
+   */
   auto(): void {
     this.applyPreset(this.quality.suggestedQuality());
   }
 
+  /**
+   * Gets the label corresponding to the engine's suggested quality.
+   * @returns The label string, or an empty string if not found.
+   */
   get suggestedLabel(): string {
     return QUALITIES.find((q) => q.id === this.quality.suggestedQuality())?.label ?? '';
   }
 
+  /**
+   * Checks if any preview overrides have been applied.
+   * @returns True if preview overrides exist.
+   */
   get previewActive(): boolean {
     return Object.keys(this.quality.preview).length > 0;
   }
 
+  /**
+   * Copies all current preview overrides into the actual scene settings.
+   */
   copyToScene(): void {
     this.quality.copyPreviewToScene();
     this.reference.preview = null;
     this.refreshScene();
   }
 
+  /**
+   * Resets the quality settings to their default state, either for preview or scene mode.
+   */
   reset(): void {
     if (this.mode === 'preview') { this.quality.resetPreview(); this.reference.preview = null; }
     else { this.quality.resetScene(); this.refreshScene(); }
   }
 
+  /**
+   * Refreshes the internal state by reading the latest scene values and recalculating
+   * the matching presets for both scene and preview modes.
+   */
   private refreshScene(): void {
     this.sceneValues = this.quality.readScene();
     // While the values match a preset, it is the one to compare with, also after they leave it.
@@ -370,18 +506,28 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
 
   // ---- Stats ----
 
+  /**
+   * Retrieves the latest frame statistics reported by the frame stats service.
+   * @returns The latest FrameStats object.
+   */
   get stats() {
     return this.frames.latest();
   }
 
-  /** The GPU time as shown: "n/a" where the browser cannot measure it. */
+  /**
+   * Gets the GPU time as a formatted string. Returns '—' if data is unavailable.
+   * @returns The GPU time in milliseconds, or 'n/a' if measurement is unavailable.
+   */
   get gpu(): string {
     const s = this.stats;
     if (!s) return '—';
     return s.gpuTimeMs === null ? 'n/a' : s.gpuTimeMs.toFixed(2);
   }
 
-  /** The last 10 s of frame times, drawn with 16.7 and 33.3 ms lines. */
+  /**
+   * Draws the frame time graph onto the canvas element.
+   * This function runs outside of Angular's change detection cycle.
+   */
   private drawGraph(): void {
     const canvas = this.graph?.nativeElement;
     if (!canvas) return;

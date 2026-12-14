@@ -10,9 +10,23 @@ import { scoped } from '../../../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.upload_dialog.asset_upload_dialog');
 
+/**
+ * Defines the possible choices when a file upload encounters a name conflict.
+ * @readonly
+ * @enum {string}
+ */
 type ConflictChoice = 'rename' | 'replace' | 'skip';
+
+/**
+ * Defines the possible states for an individual file upload row.
+ * @readonly
+ * @enum {string}
+ */
 type RowState = 'ready' | 'uploading' | 'done' | 'skipped' | 'error';
 
+/**
+ * Represents a single file item within the upload dialog.
+ */
 interface UploadRow {
   id: number;
   file: File;
@@ -23,11 +37,15 @@ interface UploadRow {
   error?: string;
 }
 
+/**
+ * Summary object detailing the results of a batch upload operation.
+ */
 export interface UploadSummary {
+  /** The total number of files successfully uploaded. */
   uploaded: number;
   /** Paths of the uploaded files (the explorer selects them). */
   paths: string[];
-  /** Import the uploaded 3D models as prefabs. */
+  /** Flag indicating whether uploaded 3D models should be imported as prefabs. */
   importModels: boolean;
 }
 
@@ -36,9 +54,10 @@ const CONCURRENCY = 3;
 
 /**
  * Upload dialog: the files go to the folder the user is in (at the project
- * root, optionally sorted into Textures/Models/… by type). The type comes
+ * root, optionally sorted into Textures/Models/... by type). The type comes
  * from the extension. A name already in use asks: keep both, replace or skip.
  * Each file shows its progress; failures stay listed, the rest still upload.
+ * @component
  */
 @Component({
   selector: 'omega-asset-upload-dialog',
@@ -51,33 +70,48 @@ const CONCURRENCY = 3;
 export class AssetUploadDialogComponent implements OnInit {
   protected readonly tr = tr;
 
+  /** The ID of the project where assets are being uploaded. */
   projectId = input.required<string>();
   /** Folder the explorer is showing ("" = project root). */
   folder = input('');
+  /** Label corresponding to the current folder view. */
   folderLabel = input('');
-  /** Names already used in a folder (case-insensitive check). */
+  /** Function providing an array of names already used in a specific folder (case-insensitive check). */
   namesIn = input.required<(folder: string) => string[]>();
+  /** Initial list of files to be processed upon component initialization. */
   initialFiles = input<File[]>([]);
 
+  /** Emitted when the upload process completes. */
   finished = output<UploadSummary>();
+  /** Emitted when the dialog is closed, regardless of upload status. */
   closed = output<void>();
 
   private api = inject(AssetService);
   private imports = inject(ModelImportService);
   private nextId = 0;
 
+  /** Signal holding the current list of upload rows. */
   readonly rows = signal<UploadRow[]>([]);
+  /** Signal controlling whether files are sorted by type. */
   readonly sortByType = signal(true);
+  /** Signal indicating if the upload process is currently running. */
   readonly running = signal(false);
+  /** Signal indicating if all processing (successful or failed) is complete. */
   readonly done = signal(false);
   /** Make a prefab for each uploaded 3D model (remembered). */
   readonly importModels = signal(this.imports.autoImport);
+  /** Computed signal: true if any row is an importable model and has not been skipped. */
   readonly hasModels = computed(() => this.rows().some((r) => isImportableModel(r.name) && r.state !== 'skipped'));
 
+  /** Computed signal: true if the current folder is the project root. */
   readonly atRoot = computed(() => this.folder() === '');
+  /** Computed signal: rows that are ready to upload or have encountered an error. */
   readonly pending = computed(() => this.rows().filter((r) => r.state === 'ready' || r.state === 'error'));
+  /** Computed signal: rows that are ready and have a name conflict. */
   readonly conflicts = computed(() => this.rows().filter((r) => r.state === 'ready' && this.conflict(r)));
+  /** Computed signal: true if any ready row has a name error. */
   readonly invalid = computed(() => this.rows().some((r) => r.state === 'ready' && !!nameError(r.name)));
+  /** Computed signal: the count of rows that have failed during upload. */
   readonly failed = computed(() => this.rows().filter((r) => r.state === 'error').length);
 
   readonly icon = typeIcon;
@@ -86,10 +120,18 @@ export class AssetUploadDialogComponent implements OnInit {
   readonly typeOf = assetTypeOf;
   readonly nameProblem = nameError;
 
+  /**
+   * Lifecycle hook called after component initialization.
+   * Initializes the row list if initial files are provided.
+   */
   ngOnInit(): void {
     if (this.initialFiles().length) this.add(this.initialFiles());
   }
 
+  /**
+   * Adds a batch of new files to the upload queue if the process is not already running.
+   * @param files The array of File objects to add.
+   */
   add(files: File[]): void {
     if (this.running()) return;
     this.done.set(false);
@@ -99,28 +141,55 @@ export class AssetUploadDialogComponent implements OnInit {
     ]);
   }
 
+  /**
+   * Removes a specific row from the upload queue.
+   * @param row The UploadRow object to remove.
+   */
   remove(row: UploadRow): void {
     this.rows.update((rows) => rows.filter((r) => r !== row));
   }
 
+  /**
+   * Renames a specific row in the queue.
+   * @param row The row to modify.
+   * @param name The new name for the file.
+   */
   rename(row: UploadRow, name: string): void {
     this.patch(row, { name: name.trim() });
   }
 
+  /**
+   * Sets the conflict resolution choice for a specific row.
+   * @param row The row to modify.
+   * @param choice The chosen conflict resolution strategy ('rename', 'replace', or 'skip').
+   */
   choose(row: UploadRow, choice: ConflictChoice): void {
     this.patch(row, { choice });
   }
 
+  /**
+   * Applies a chosen conflict resolution strategy to all ready rows that have a conflict.
+   * @param choice The conflict resolution strategy to apply to all conflicting rows.
+   */
   chooseAll(choice: ConflictChoice): void {
     this.rows.update((rows) => rows.map((r) => (r.state === 'ready' && this.conflict(r) ? { ...r, choice } : r)));
   }
 
-  /** Folder a row goes to. */
+  /**
+   * Determines the target folder path for a given row based on the current view and sorting preference.
+   * @param row The row whose destination needs to be calculated.
+   * @returns The calculated destination folder path.
+   */
   destination(row: UploadRow): string {
     return uploadFolder(this.folder(), row.name, this.sortByType());
   }
 
-  /** True when the destination already has a file with this name (or another row uploads the same name there). */
+  /**
+   * Checks if a file name conflicts with existing files in the target destination folder,
+   * either due to pre-existing files or conflicts with other files in the current batch.
+   * @param row The row to check for conflicts.
+   * @returns True if a conflict exists.
+   */
   conflict(row: UploadRow): boolean {
     const dest = this.destination(row);
     const name = row.name.toLowerCase();
@@ -128,6 +197,12 @@ export class AssetUploadDialogComponent implements OnInit {
     return this.rows().some((r) => r !== row && r.id < row.id && r.state !== 'skipped' && r.state !== 'error' && this.destination(r) === dest && r.name.toLowerCase() === name);
   }
 
+  /**
+   * Initiates the asset upload process.
+   * Processes files concurrently up to CONCURRENCY limit.
+   * Emits 'finished' upon completion, and 'closed' if no failures occurred.
+   * @returns A promise that resolves when all uploads have been attempted.
+   */
   async start(): Promise<void> {
     if (this.running() || this.invalid()) return;
     this.running.set(true);
@@ -148,6 +223,11 @@ export class AssetUploadDialogComponent implements OnInit {
     if (!this.failed()) this.closed.emit();
   }
 
+  /**
+   * Handles the upload of a single file row, respecting conflict choices.
+   * @param row The row representing the file to upload.
+   * @returns A promise that resolves with the virtual path if successful, or null otherwise.
+   */
   private uploadOne(row: UploadRow): Promise<string | null> {
     const conflict = this.conflict(row);
     if (conflict && row.choice === 'skip') {
@@ -175,15 +255,27 @@ export class AssetUploadDialogComponent implements OnInit {
     });
   }
 
+  /**
+   * Updates a specific row in the signal array by applying changes.
+   * @param row The row whose state needs updating.
+   * @param changes A partial object containing the fields to change.
+   */
   private patch(row: UploadRow, changes: Partial<UploadRow>): void {
     this.rows.update((rows) => rows.map((r) => (r.id === row.id ? { ...r, ...changes } : r)));
   }
 
+  /**
+   * Programmatically sets the auto-import flag for models and updates the internal service state.
+   * @param on Boolean indicating whether models should be imported.
+   */
   setImportModels(on: boolean): void {
     this.importModels.set(on);
     this.imports.autoImport = on;
   }
 
+  /**
+   * Cancels the ongoing upload process and emits the closed event immediately.
+   */
   cancel(): void {
     if (!this.running()) this.closed.emit();
   }

@@ -5,7 +5,10 @@ import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-inspector.utils';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
-/** Hydraulic and thermal erosion rules section inside the Sculpt tab. */
+/**
+ * Hydraulic and thermal erosion rules section inside the Sculpt tab.
+ * @component
+ */
 @Component({
   selector: 'editor-terrain-erosion-section',
   imports: [RangeFillDirective, ChipToggleList],
@@ -17,15 +20,27 @@ export class TerrainErosionSection {
   protected readonly tr = tr;
   eroding = false;
 
+  /**
+   * @param state The service holding the current terrain inspection state.
+   * @param cdr The ChangeDetectorRef used to manually trigger change detection.
+   */
   constructor(
     protected readonly state: TerrainInspectorStateService,
     private readonly cdr: ChangeDetectorRef,
   ) {}
 
+  /**
+   * Gets the current terrain erosion behaviour object.
+   * @returns {TerrainErosionBehaviour | undefined} The erosion behaviour, or undefined if not active.
+   */
   get erosion(): TerrainErosionBehaviour | undefined {
     return this.state.erosion;
   }
 
+  /**
+   * Toggles the application of terrain erosion behaviour on the terrain entity.
+   * If erosion is active, it is removed; otherwise, a new behaviour is added.
+   */
   toggleErosion(): void {
     const entity = this.state.terrain.parent;
     if (!entity) return;
@@ -35,13 +50,24 @@ export class TerrainErosionSection {
     this.state.notifySceneUpdated();
   }
 
+  /**
+   * Sets a specific erosion parameter value.
+   * @param key The parameter key ('drops', 'strength', 'thermal', 'talus', 'fade', 'seed').
+   * @param e The DOM event from the input element.
+   */
   setErosion(key: 'drops' | 'strength' | 'thermal' | 'talus' | 'fade' | 'seed', e: Event): void {
     const er = this.erosion;
     const v = Number((e.target as HTMLInputElement).value);
     if (er && Number.isFinite(v)) er.rules = { ...er.rules, [key]: v };
   }
 
-  /** One end of a band (slope or heights), keeping it in order. */
+  /**
+   * Sets the value for one end (0 or 1) of an erosion band (slope or heights).
+   * If one end is set, the other end is also set to the same value.
+   * @param key The band type ('slope' or 'heights').
+   * @param end The index of the end to set (0 or 1).
+   * @param e The DOM event from the input element.
+   */
   setErosionBand(key: 'slope' | 'heights', end: 0 | 1, e: Event): void {
     const er = this.erosion;
     const v = Number((e.target as HTMLInputElement).value);
@@ -52,11 +78,20 @@ export class TerrainErosionSection {
     er.rules = { ...er.rules, [key]: pair };
   }
 
-  /** The height band's ends as shown: "any" past ±5000 m. */
+  /**
+   * Converts a height value into a user-friendly label, indicating 'any' if the absolute value is 5000m or greater.
+   * @param v The height value in meters.
+   * @returns {string} The formatted label.
+   */
   erosionHeightLabel(v: number): string {
     return Math.abs(v) >= 5000 ? 'any' : `${Math.round(v)} m`;
   }
 
+  /**
+   * Generates a list of ChipToggleItem for terrain layers based on the current erosion rules.
+   * @param er The active TerrainErosionBehaviour.
+   * @returns {ChipToggleItem[]} An array of items representing layers.
+   */
   layerItems(er: TerrainErosionBehaviour): ChipToggleItem[] {
     return this.state.layers.map((l, i) => ({
       label: l.name,
@@ -64,6 +99,11 @@ export class TerrainErosionSection {
     }));
   }
 
+  /**
+   * Generates a list of ChipToggleItem for terrain biomes based on the current erosion rules.
+   * @param er The active TerrainErosionBehaviour.
+   * @returns {ChipToggleItem[]} An array of items representing biomes.
+   */
   biomeItems(er: TerrainErosionBehaviour): ChipToggleItem[] {
     return this.state.terrainBiomes.map((b, k) => ({
       label: b.name,
@@ -71,6 +111,11 @@ export class TerrainErosionSection {
     }));
   }
 
+  /**
+   * Toggles the inclusion of a specific layer or biome index in the erosion rules.
+   * @param key The type of list being toggled ('layers' or 'biomes').
+   * @param i The index of the layer or biome to toggle.
+   */
   toggleErosionList(key: 'layers' | 'biomes', i: number): void {
     const er = this.erosion;
     if (!er) return;
@@ -81,12 +126,20 @@ export class TerrainErosionSection {
     } as ErosionRules;
   }
 
+  /**
+   * Toggles a specific boolean flag within the erosion behaviour (e.g., 'afterGenerate' or 'onGrow').
+   * @param key The flag key to toggle.
+   */
   toggleErosionFlag(key: 'afterGenerate' | 'onGrow'): void {
     const er = this.erosion;
     if (er) er[key] = !er[key];
   }
 
-  /** Erodes the whole terrain by the rules now (one undo step). Runs after the button shows busy state. */
+  /**
+   * Executes the erosion process immediately using the current rules.
+   * This runs after the button shows a busy state to prevent concurrent execution.
+   * @returns {void}
+   */
   erodeNow(): void {
     const er = this.erosion;
     if (!er || this.eroding) return;

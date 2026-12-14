@@ -14,7 +14,10 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.scene_tree.menu');
 
-/** What the Scene Tree's context menu opened on. */
+/**
+ * @interface SceneTreeMenuContext
+ * @description Contextual data provided when the Scene Tree's context menu is opened.
+ */
 export interface SceneTreeMenuContext {
   /** The entity right-clicked. */
   entity: SceneEntity;
@@ -23,20 +26,25 @@ export interface SceneTreeMenuContext {
   scene: Scene;
 }
 
-/** Things only the tree itself can do (it owns the inline rename and the "+" menu). */
+/**
+ * @type {SceneTreeRequest}
+ * @description Defines the types of requests the Scene Tree service can handle internally, such as renaming or creating children.
+ */
 export type SceneTreeRequest =
   | { kind: 'rename'; entity: SceneEntity }
   | { kind: 'create-child'; parent: SceneEntity; x: number; y: number };
 
 /**
- * The Scene Tree's actions (context menu and shortcuts), with their toasts.
- * Anything can add options to the menu for the entities it cares about:
- * `registry.register({ id, path: 'Terrain/Rebuild', visible: ({ entity }) => ..., run })`.
+ * @class SceneTreeMenuService
+ * @description Manages all context menu interactions and actions for the Scene Tree component. It registers built-in menu items and handles operations like copy, paste, duplication, and prefab management.
+ * @injectable
+ * @providesIn 'root'
  */
 @Injectable({ providedIn: 'root' })
 export class SceneTreeMenuService {
+  /** Registry for defining and building the context menu nodes. */
   readonly registry = new ContextMenuRegistry<SceneTreeMenuContext>();
-  /** Asks the tree to start a rename or open the "+" menu for a parent. */
+  /** Subject used to dispatch internal requests to the Scene Tree component (e.g., rename, create child). */
   readonly requests = new Subject<SceneTreeRequest>();
 
   private readonly editorService = inject(EditorService);
@@ -47,22 +55,41 @@ export class SceneTreeMenuService {
   private readonly links = inject(PrefabLinkService);
   private readonly explorer = inject(AssetsExplorerService);
 
+  /**
+   * @constructor
+   * Initializes the service and registers all default context menu actions.
+   */
   constructor() {
     this.registerBuiltIns();
   }
 
+  /**
+   * Builds the array of MenuNode objects based on the provided context.
+   * @param context The context containing the entity, selected entities, and the scene.
+   * @returns An array of MenuNode objects to be displayed in the context menu.
+   */
   build(context: SceneTreeMenuContext): MenuNode[] {
     return this.registry.build(context);
   }
 
   // ---- Actions (menu and shortcuts) ----
 
+  /**
+   * Copies the specified entities to the clipboard.
+   * @param entities The entities to copy.
+   * @returns A promise that resolves when the copy operation is complete.
+   */
   async copy(entities: SceneEntity[]): Promise<void> {
     if (!entities.length) return this.toast.show(tr('status.select_to_copy'));
     this.clipboard.set(await this.ops.take(entities), false);
     this.toast.show(this.many(entities, 'status.copied', 'status.copied_many'));
   }
 
+  /**
+   * Cuts the specified entities, removing them from the scene and placing them in the clipboard.
+   * @param entities The entities to cut.
+   * @returns A promise that resolves when the cut operation is complete.
+   */
   async cut(entities: SceneEntity[]): Promise<void> {
     if (!entities.length) return this.toast.show(tr('status.select_to_cut'));
     const label = this.many(entities, 'label.history_cut', 'label.history_cut_many');
@@ -71,7 +98,11 @@ export class SceneTreeMenuService {
     this.toast.show(this.many(entities, 'status.cut', 'status.cut_many'));
   }
 
-  /** Pastes under `parent`, or at the top of the scene without one. */
+  /**
+   * Pastes copied entities either as a child of the specified parent or at the root of the scene.
+   * @param parent The parent entity under which to paste, or null/undefined to paste at the root.
+   * @returns A promise that resolves when the paste operation is complete.
+   */
   async paste(parent: SceneEntity | null | undefined): Promise<void> {
     if (!this.clipboard.hasEntity()) return this.toast.show(tr('status.nothing_to_paste'));
     try {
@@ -90,6 +121,11 @@ export class SceneTreeMenuService {
     }
   }
 
+  /**
+   * Duplicates the specified entities, creating copies in the scene.
+   * @param entities The entities to duplicate.
+   * @returns A promise that resolves when the duplication operation is complete.
+   */
   async duplicate(entities: SceneEntity[]): Promise<void> {
     if (!entities.length) return this.toast.show(tr('status.select_to_duplicate'));
     try {
@@ -102,7 +138,11 @@ export class SceneTreeMenuService {
     }
   }
 
-  /** Deletes the entities and everything under them. */
+  /**
+   * Deletes the specified entities and all their descendants from the scene.
+   * @param entities The entities to remove.
+   * @returns A promise that resolves when the removal operation is complete.
+   */
   async remove(entities: SceneEntity[]): Promise<void> {
     if (!entities.length) return this.toast.show(tr('status.select_to_delete'));
     const label = this.many(entities, 'label.history_delete', 'label.history_delete_many');
@@ -110,22 +150,41 @@ export class SceneTreeMenuService {
     if (count) this.toast.show(this.many(entities, 'status.deleted', 'status.deleted_many') + ' ' + tr('status.undo_hint'));
   }
 
+  /**
+   * Renames a single entity.
+   * @param entity The entity to rename.
+   * @param name The new name for the entity.
+   */
   rename(entity: SceneEntity, name: string): void {
     const trimmed = name.trim();
     if (!trimmed || trimmed === entity.name) return;
     this.ops.rename(entity, trimmed, tr('label.history_rename', { name: entity.name }));
   }
 
-  /** Moves the entities inside `target` or next to it (drag and drop in the tree). */
+  /**
+   * Moves entities relative to a target entity (above, below, or inside).
+   * @param entities The entities to move.
+   * @param target The target entity for the move operation.
+   * @param position Specifies where the entities should be moved relative to the target ('above', 'below', or 'inside').
+   */
   move(entities: SceneEntity[], target: SceneEntity, position: 'above' | 'below' | 'inside'): void {
     this.ops.move(entities, target, position, this.many(entities, 'label.history_move', 'label.history_move_many'));
   }
 
+  /**
+   * Moves the specified entities to the root level of the scene.
+   * @param entities The entities to move to the root.
+   */
   moveToRoot(entities: SceneEntity[]): void {
     const moved = this.ops.move(entities, null, 'inside', this.many(entities, 'label.history_move', 'label.history_move_many'));
     if (moved) this.toast.show(this.many(entities, 'status.moved_to_root', 'status.moved_to_root_many'));
   }
 
+  /**
+   * Creates a new, empty child entity under the specified parent entity.
+   * @param parent The parent entity under which the new child will be created.
+   * @returns A promise that resolves when the creation operation is complete.
+   */
   async createEmptyChild(parent: SceneEntity): Promise<void> {
     const scene = this.editorService.scene;
     if (!scene) return;
@@ -135,6 +194,10 @@ export class SceneTreeMenuService {
     await this.ops.added(entity, tr('label.history_create', { name: entity.name }));
   }
 
+  /**
+   * Undoes the last recorded action in the scene history.
+   * @returns A promise that resolves when the undo operation is complete.
+   */
   async undo(): Promise<void> {
     try {
       const entry = await this.history.undo();
@@ -145,6 +208,10 @@ export class SceneTreeMenuService {
     }
   }
 
+  /**
+   * Redoes the last undone action in the scene history.
+   * @returns A promise that resolves when the redo operation is complete.
+   */
   async redo(): Promise<void> {
     try {
       const entry = await this.history.redo();
@@ -157,6 +224,10 @@ export class SceneTreeMenuService {
 
   // ---- Prefab instances ----
 
+  /**
+   * Opens the asset explorer to the source file of a prefab instance.
+   * @param root The root entity of the prefab instance.
+   */
   private openPrefab(root: SceneEntity): void {
     const id = assetIdFromUri(root.prefabUri);
     const file = id ? this.explorer.findFile(id) : null;
@@ -164,6 +235,12 @@ export class SceneTreeMenuService {
     void this.explorer.openScene(file);
   }
 
+  /**
+   * Executes a prefab-related action with error handling and toast notification.
+   * @param action The asynchronous function representing the prefab action.
+   * @param done The success message string for the toast.
+   * @returns A promise that resolves when the action is complete.
+   */
   private async prefabAction(action: () => Promise<unknown>, done: string): Promise<void> {
     try {
       await action();
@@ -174,11 +251,21 @@ export class SceneTreeMenuService {
     }
   }
 
-  /** "Copied "Tree"" for one, "Copied 3 entities" for more. */
+  /**
+   * Generates a localized string indicating whether one or multiple entities were affected by an action.
+   * @param entities An array of entities involved.
+   * @param one The string to use when only one entity is present.
+   * @param more The string to use when multiple entities are present.
+   * @returns The localized string.
+   */
   private many(entities: SceneEntity[], one: string, more: string): string {
     return entities.length === 1 ? tr(one, { name: entities[0].name }) : tr(more, { count: entities.length });
   }
 
+  /**
+   * Registers all the default, built-in context menu items and shortcuts for the Scene Tree.
+   * @private
+   */
   private registerBuiltIns(): void {
     const r = this.registry;
     const single = ({ entities }: SceneTreeMenuContext) => entities.length === 1;

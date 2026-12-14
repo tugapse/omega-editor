@@ -11,7 +11,13 @@ export interface Footprint {
   z1: number;
 }
 
-/** A terrain's box on the ground, at its position (rotation is ignored; scale is not). */
+/**
+ * Calculates the bounding box footprint of a terrain on the ground plane.
+ *
+ * @param terrain The terrain behaviour instance.
+ * @param at Optional world position to use as the reference point (defaults to terrain's world position).
+ * @returns The Footprint defining the terrain's area on the ground.
+ */
 export function terrainFootprint(terrain: TerrainBehaviour, at?: { x: number; z: number }): Footprint {
   const a = gridArea(terrain.grid);
   const t = terrain.transform;
@@ -20,7 +26,13 @@ export function terrainFootprint(terrain: TerrainBehaviour, at?: { x: number; z:
   return { x0: p.x + a.x0 * sx, z0: p.z + a.z0 * sz, x1: p.x + a.x1 * sx, z1: p.z + a.z1 * sz };
 }
 
-/** The terrains in a scene other than `except`. */
+/**
+ * Retrieves all terrain behaviours in a scene, excluding a specified terrain.
+ *
+ * @param objects An array of all scene entities.
+ * @param except Optional TerrainBehaviour to exclude from the results.
+ * @returns An array of TerrainBehaviour instances that are not transient and are not the excluded terrain.
+ */
 export function otherTerrains(objects: SceneEntity[], except?: TerrainBehaviour): TerrainBehaviour[] {
   const out: TerrainBehaviour[] = [];
   for (const o of objects) {
@@ -32,9 +44,12 @@ export function otherTerrains(objects: SceneEntity[], except?: TerrainBehaviour)
 }
 
 /**
- * Where a terrain whose box is `own` (relative to its position) goes so it
- * touches the others: east of the one reaching furthest east, its north
- * edges in line. At the origin when there are no others.
+ * Calculates the required position offset for a new terrain to be placed adjacent
+ * to a set of existing terrains, ensuring it touches the furthest eastern edge.
+ *
+ * @param own The footprint of the terrain being placed.
+ * @param others An array of footprints of the existing terrains.
+ * @returns An object containing the required x and z offset, and an index indicating which neighbour it is beside.
  */
 export function placeBeside(own: Footprint, others: Footprint[]): { x: number; z: number; beside: number } {
   if (!others.length) return { x: 0, z: 0, beside: -1 };
@@ -45,9 +60,11 @@ export function placeBeside(own: Footprint, others: Footprint[]): { x: number; z
 }
 
 /**
- * Where a terrain goes so it sits in the middle of the world: the centre of
- * its middle chunk (or, with an even count, the chunk nearest the middle) on
- * the origin.
+ * Calculates the world position required to center a terrain on the origin
+ * based on its grid area.
+ *
+ * @param terrain The terrain behaviour instance.
+ * @returns An object containing the centered x and z coordinates.
  */
 export function centredPosition(terrain: TerrainBehaviour): { x: number; z: number } {
   const a = gridArea(terrain.grid);
@@ -60,9 +77,11 @@ export function centredPosition(terrain: TerrainBehaviour): { x: number; z: numb
 }
 
 /**
- * Puts a new terrain (not in the scene yet) against the scene's terrains, at
- * the height of the one it touches, and meets their ground at the edge. The
- * first terrain goes in the middle of the world (centredPosition).
+ * Places a new terrain entity into the scene, either centered if no other terrains exist,
+ * or adjacent to the existing terrains while matching the height of the neighbour it touches.
+ *
+ * @param entity The SceneEntity representing the new terrain.
+ * @param objects An array of all existing scene entities.
  */
 export function placeNewTerrain(entity: SceneEntity, objects: SceneEntity[]): void {
   const terrain = entity.getBehaviour(TerrainBehaviour);
@@ -83,9 +102,14 @@ export function placeNewTerrain(entity: SceneEntity, objects: SceneEntity[]): vo
 }
 
 /**
- * Moves a position so the box's edges meet the others' edges when they are
- * within `threshold` (each axis on its own): side to side (x1 on x0) and in
- * line (x0 on x0). The axes that did not snap keep their value.
+ * Adjusts a proposed position so that the terrain's edges align with the edges of
+ * nearby terrains within a specified tolerance threshold.
+ *
+ * @param own The footprint of the terrain being moved.
+ * @param pos The proposed world position {x, z}.
+ * @param others An array of footprints of the surrounding terrains.
+ * @param threshold The maximum distance allowed for snapping to occur.
+ * @returns An object containing the snapped {x, z} position and a boolean indicating if any snapping occurred.
  */
 export function snapPosition(
   own: Footprint,
@@ -113,15 +137,25 @@ export function snapPosition(
   return { x: pos.x + (dx ?? 0), z: pos.z + (dz ?? 0), snapped: dx !== null || dz !== null };
 }
 
-/** How far from a shared edge the ground is bent (m). */
+/**
+ * Determines the maximum distance (in meters) over which terrain height blending should occur.
+ * This is capped at 32 meters or one-quarter of the terrain's size, whichever is smaller.
+ *
+ * @param terrain The terrain behaviour instance.
+ * @returns The blending distance.
+ */
 export function stitchDistance(terrain: TerrainBehaviour): number {
   return Math.min(32, terrain.settings.size / 4);
 }
 
 /**
- * Bends a terrain's ground within `blend` metres of its neighbours so it
- * meets their heights at the shared edges (smoothly fading further in).
- * Returns whether anything changed. Undone as one step when `undoable`.
+ * Modifies the height data of a terrain to smoothly blend its ground height
+ * with its neighbours at shared edges. The blending effect fades further away from the edge.
+ *
+ * @param terrain The terrain whose heights are to be modified.
+ * @param neighbours An array of neighbouring terrain behaviours.
+ * @param undoable If true, height modifications are recorded for undo operations.
+ * @returns True if any height changes were made, false otherwise.
  */
 export function stitchTerrain(terrain: TerrainBehaviour, neighbours: TerrainBehaviour[], undoable = true): boolean {
   const blend = stitchDistance(terrain);

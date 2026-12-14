@@ -1,15 +1,28 @@
 import { Shader, ShaderUniformsEnum } from 'omega-game-engine';
 
+/**
+ * @class ScaleBoxHelper
+ * @description Provides helper functionality for rendering a standardized bounding box (scale box)
+ * using WebGL2. This class initializes the necessary geometry buffers for a centered cube
+ * and provides a method to draw it using a provided shader.
+ */
 export class ScaleBoxHelper {
   private gl: WebGL2RenderingContext;
   private positionBuffer: WebGLBuffer | null = null;
   private indexBuffer: WebGLBuffer | null = null;
 
+  /**
+   * @param {WebGL2RenderingContext} gl The WebGL2 rendering context to use for buffer operations.
+   */
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
     this.init();
   }
 
+  /**
+   * @private
+   * @description Initializes the geometry buffers (vertex and index buffers) for the scale box cube.
+   */
   private init() {
     // Perfectly centered cube
     const vertices = new Float32Array([
@@ -91,6 +104,11 @@ export class ScaleBoxHelper {
     );
   }
 
+  /**
+   * @public
+   * @description Draws the scale box geometry using the provided shader program.
+   * @param {Shader} shader The shader object containing the necessary program and uniform information.
+   */
   public draw(shader: Shader) {
     if (!shader._shaderProgram) return;
     const posLoc = this.gl.getAttribLocation(

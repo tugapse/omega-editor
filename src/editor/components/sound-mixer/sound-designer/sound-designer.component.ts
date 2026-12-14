@@ -15,6 +15,16 @@ import { scoped } from '../../../../i18n/i18n';
 
 const tr = scoped('editor.sound_mixer.sound_designer');
 
+/**
+ * @component
+ * @description A component responsible for providing a user interface to design and configure a SynthPreset.
+ * It allows users to adjust various parameters like waveform, frequency, filter cutoff, effects, and color.
+ * @param {SynthPreset} preset - The initial preset data to load into the designer.
+ * @param {string} title - The title displayed for the designer modal.
+ * @param {boolean} [isEditingTimelineNote=false] - Flag indicating if the designer is being used for a timeline note.
+ * @param {boolean} [isEditingPreset=false] - Flag indicating if the designer is being used for editing an existing preset.
+ * @param {string[]} [presetColors=[]] - An array of color classes available for selection.
+ */
 @Component({
   selector: 'app-sound-designer',
   standalone: true,
@@ -173,40 +183,79 @@ const tr = scoped('editor.sound_mixer.sound_designer');
   styleUrl: './sound-designer.component.scss',
 })
 export class SoundDesignerComponent implements OnChanges {
+  /** @private */
   protected readonly tr = tr;
+  /** @private */
   protected readonly waveforms: (OscillatorType | 'noise')[] = ['sine', 'square', 'sawtooth', 'triangle', 'noise'];
 
+  /** @input {SynthPreset} preset - The initial preset data to load into the designer. */
   @Input({ required: true }) preset!: SynthPreset;
+  /** @input {string} title - The title displayed for the designer modal. */
   @Input({ required: true }) title!: string;
+  /** @input {boolean} [isEditingTimelineNote=false] - Flag indicating if the designer is being used for a timeline note. */
   @Input() isEditingTimelineNote = false;
+  /** @input {boolean} [isEditingPreset=false] - Flag indicating if the designer is being used for editing an existing preset. */
   @Input() isEditingPreset = false;
+  /** @input {string[]} [presetColors=[]] - An array of color classes available for selection. */
   @Input() presetColors: string[] = [];
 
+  /** @output {EventEmitter<SynthPreset>} save - Emits the finalized SynthPreset when the save button is clicked. */
   @Output() save = new EventEmitter<SynthPreset>();
+  /** @output {EventEmitter<void>} close - Emits when the designer modal should be closed. */
   @Output() close = new EventEmitter<void>();
+  /** @output {EventEmitter<SynthPreset>} preview - Emits the current draft of the SynthPreset for previewing. */
   @Output() preview = new EventEmitter<SynthPreset>();
 
+  /** @private {Signal<SynthPreset>} designerDraft - A signal holding the mutable draft state of the SynthPreset. */
   designerDraft = signal<SynthPreset>(this.preset);
 
+  /**
+   * @method ngOnChanges
+   * @description Lifecycle hook called when input properties change. Updates the internal draft state if the 'preset' input changes.
+   * @param {SimpleChanges} changes - The changes detected on the component's inputs.
+   */
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['preset'] && changes['preset'].currentValue) {
       this.designerDraft.set({ ...changes['preset'].currentValue });
     }
   }
 
+  /**
+   * @method onEscape
+   * @description Host listener that closes the designer modal when the Escape key is pressed.
+   * @event document:keydown.escape
+   */
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.close.emit();
   }
 
+  /**
+   * @method updateDraft
+   * @description Updates a specific field in the draft by parsing the input value as a string.
+   * @param {keyof SynthPreset} key - The key of the property to update.
+   * @param {Event} event - The DOM event from the input element.
+   */
   updateDraft(key: keyof SynthPreset, event: Event): void {
     this.updateDraftValue(key, (event.target as HTMLInputElement).value);
   }
 
+  /**
+   * @method updateDraftNumber
+   * @description Updates a specific field in the draft by parsing the input value as a number.
+   * @param {keyof SynthPreset} key - The key of the property to update.
+   * @param {Event} event - The DOM event from the input element.
+   */
   updateDraftNumber(key: keyof SynthPreset, event: Event): void {
     this.updateDraftValue(key, Number((event.target as HTMLInputElement).value));
   }
 
+  /**
+   * @method updateDraftValue
+   * @description Updates a specific property within the designerDraft signal, ensuring immutability.
+   * @param {keyof SynthPreset} key - The key of the property to update.
+   * @param {any} value - The new value for the property.
+   */
   updateDraftValue(key: keyof SynthPreset, value: any): void {
     this.designerDraft.update((draft) => ({ ...draft, [key]: value }));
   }

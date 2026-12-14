@@ -4,6 +4,10 @@ import { scoped } from '../../../../../i18n/i18n';
 
 const tr = scoped('editor.sound_mixer.oscilloscope');
 
+/**
+ * @description Component responsible for visualizing audio input using an oscilloscope display on an HTML Canvas.
+ * It subscribes to audio data via an injected AudioService and redraws the waveform in real-time.
+ */
 @Component({
   selector: 'app-oscilloscope',
   standalone: true,
@@ -27,6 +31,10 @@ export class OscilloscopeComponent implements AfterViewInit, OnDestroy {
   private analyser: AnalyserNode | null = null;
   private resizeObserver: ResizeObserver | null = null;
 
+  /**
+   * @description Lifecycle hook called after the component's view has been initialized.
+   * Initializes the audio analyser, sets up canvas resizing, and starts the drawing loop.
+   */
   ngAfterViewInit(): void {
     this.initAnalyser();
     this.resizeCanvas();
@@ -38,11 +46,19 @@ export class OscilloscopeComponent implements AfterViewInit, OnDestroy {
     this.start();
   }
 
+  /**
+   * @description Lifecycle hook called just before the component is destroyed.
+   * Cleans up the animation frame request and disconnects the resize observer to prevent memory leaks.
+   */
   ngOnDestroy(): void {
     if (this.animationId !== null) cancelAnimationFrame(this.animationId);
     this.resizeObserver?.disconnect();
   }
 
+  /**
+   * @description Initializes the AnalyserNode by attempting to retrieve it from the AudioService engine or directly from the service.
+   * @returns {void}
+   */
   private initAnalyser(): void {
     const engine = (this.audioService as any).engine;
     if (engine) {
@@ -52,6 +68,11 @@ export class OscilloscopeComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * @description Adjusts the canvas dimensions to match the dimensions of its parent element.
+   * Ensures the canvas maintains the correct aspect ratio based on its container size.
+   * @returns {void}
+   */
   private resizeCanvas(): void {
     if (!this.canvasRef) return;
     const canvas = this.canvasRef.nativeElement;
@@ -65,6 +86,11 @@ export class OscilloscopeComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * @description Starts the continuous drawing loop for the oscilloscope visualization.
+   * This method sets up the canvas context, retrieves audio data, and calls itself recursively via requestAnimationFrame.
+   * @returns {void}
+   */
   private start(): void {
     if (!this.canvasRef) return;
     const canvas = this.canvasRef.nativeElement;

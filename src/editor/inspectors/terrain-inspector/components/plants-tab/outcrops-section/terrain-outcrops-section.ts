@@ -8,7 +8,10 @@ import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plan
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
-/** Rock outcrops (TerrainOutcropsBehaviour) configuration section inside the Plants tab. */
+/**
+ * Rock outcrops (TerrainOutcropsBehaviour) configuration section inside the Plants tab.
+ * This component manages the visual and behavioral settings for rock outcrops on the terrain.
+ */
 @Component({
   selector: 'editor-terrain-outcrops-section',
   imports: [RangeFillDirective, InpectorTogglePanel, ChipToggleList, TerrainPlantBrush],
@@ -20,12 +23,23 @@ export class TerrainOutcropsSection {
   protected readonly tr = tr;
   protected readonly hex = hex;
 
+  /**
+   * @param state The service managing the overall terrain inspector state.
+   */
   constructor(protected readonly state: TerrainInspectorStateService) {}
 
+  /**
+   * Gets the current TerrainOutcropsBehaviour instance for the terrain.
+   * @returns The TerrainOutcropsBehaviour or undefined if not set.
+   */
   get outcrops(): TerrainOutcropsBehaviour | undefined {
     return this.state.outcrops;
   }
 
+  /**
+   * Toggles the presence of the TerrainOutcropsBehaviour on the terrain entity.
+   * If it exists, it is removed; otherwise, a new one is added.
+   */
   toggleOutcrops(): void {
     const entity = this.state.terrain.parent;
     if (!entity) return;
@@ -35,13 +49,23 @@ export class TerrainOutcropsSection {
     this.state.notifySceneUpdated();
   }
 
+  /**
+   * Sets a specific numerical property of the outcrops behaviour.
+   * @param key The property key to set ('density', 'cell', 'clusters', 'sink', 'seed', 'radius').
+   * @param e The event object from the input element.
+   */
   setOutcrops(key: 'density' | 'cell' | 'clusters' | 'sink' | 'seed' | 'radius', e: Event): void {
     const o = this.outcrops;
     const v = Number((e.target as HTMLInputElement).value);
     if (o && Number.isFinite(v)) o[key] = v;
   }
 
-  /** One end of a pair (size or slope), keeping the pair in order. */
+  /**
+   * Sets one end of a pair property (size or slope), ensuring the pair remains ordered.
+   * @param key The property key ('size' or 'slope').
+   * @param end The index of the end to set (0 or 1).
+   * @param e The event object from the input element.
+   */
   setOutcropPair(key: 'size' | 'slope', end: 0 | 1, e: Event): void {
     const o = this.outcrops;
     const v = Number((e.target as HTMLInputElement).value);
@@ -52,6 +76,11 @@ export class TerrainOutcropsSection {
     o[key] = pair;
   }
 
+  /**
+   * Generates a list of ChipToggleItem objects representing terrain layers.
+   * @param o The TerrainOutcropsBehaviour instance.
+   * @returns An array of ChipToggleItem objects.
+   */
   layerItems(o: TerrainOutcropsBehaviour): ChipToggleItem[] {
     return this.state.layers.map((l, i) => ({
       label: l.name,
@@ -59,22 +88,37 @@ export class TerrainOutcropsSection {
     }));
   }
 
+  /**
+   * Toggles the active state of a specific outcrop layer.
+   * @param i The index of the layer to toggle.
+   */
   toggleOutcropLayer(i: number): void {
     const o = this.outcrops;
     if (!o) return;
     o.layers = o.layers.includes(i) ? o.layers.filter((l) => l !== i) : [...o.layers, i].sort((a, b) => a - b);
   }
 
+  /**
+   * Toggles the visibility of terrain textures for outcrops.
+   */
   toggleOutcropTextures(): void {
     const o = this.outcrops;
     if (o) o.terrainTextures = !o.terrainTextures;
   }
 
+  /**
+   * Sets the color of the outcrops using a hexadecimal value from the input.
+   * @param e The event object from the color input element.
+   */
   setOutcropColor(e: Event): void {
     const o = this.outcrops;
     if (o) o.color = fromHex((e.target as HTMLInputElement).value);
   }
 
+  /**
+   * Updates the terrain brush state based on a brush change event.
+   * @param e The BrushChangeEvent containing the key and value of the change.
+   */
   onBrushChange(e: BrushChangeEvent): void {
     this.state.setBrushValue(e.key, e.value);
   }

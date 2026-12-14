@@ -2,7 +2,17 @@
 export const THUMBNAIL_WIDTH = 480;
 export const THUMBNAIL_HEIGHT = 270;
 
-/** The part of a w×h source that fills a W×H picture without stretching (centred, the rest cut off). */
+/**
+ * Calculates the rectangular region within a source image that, when scaled to fit a target
+ * size, completely covers the target area without stretching. The excess parts of the
+ * source image are cropped.
+ *
+ * @param sourceWidth The width of the source image.
+ * @param sourceHeight The height of the source image.
+ * @param width The target width (defaults to THUMBNAIL_WIDTH).
+ * @param height The target height (defaults to THUMBNAIL_HEIGHT).
+ * @returns An object containing the coordinates (x, y) and dimensions (w, h) of the region to sample from the source.
+ */
 export function coverRect(sourceWidth: number, sourceHeight: number, width = THUMBNAIL_WIDTH, height = THUMBNAIL_HEIGHT): { x: number; y: number; w: number; h: number } {
   const scale = Math.max(width / sourceWidth, height / sourceHeight);
   const w = width / scale;
@@ -11,10 +21,12 @@ export function coverRect(sourceWidth: number, sourceHeight: number, width = THU
 }
 
 /**
- * A JPEG of what the canvas shows. Call it right after the frame was drawn
- * (same task): a WebGL canvas without preserveDrawingBuffer is cleared once
- * the browser has shown it. The pixels are copied at once; only the encoding
- * is asynchronous. Null when the canvas has no size.
+ * Captures the current visual state of a canvas element as a JPEG Blob.
+ * This function crops the canvas content to fit the thumbnail dimensions using the 'cover' logic
+ * before encoding it.
+ *
+ * @param source The HTMLCanvasElement or OffscreenCanvas to capture.
+ * @returns A Promise that resolves with a Blob containing the JPEG data, or null if the canvas has no size or the environment is not ready.
  */
 export function captureCanvas(source: HTMLCanvasElement | OffscreenCanvas): Promise<Blob | null> {
   if (!source.width || !source.height || typeof document === 'undefined') return Promise.resolve(null);

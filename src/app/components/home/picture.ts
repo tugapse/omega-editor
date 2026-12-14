@@ -3,8 +3,9 @@ import { Observable } from 'rxjs';
 import { PictureCache } from '../../services/picture-cache.service';
 
 /**
- * A picture from the API (thumbnails need the JWT), or what is inside the
- * element while there is none or it is still loading.
+ * A picture component responsible for displaying an image either from a provided URL
+ * or rendering custom content if no URL is available or loading.
+ * It manages fetching and caching of picture data based on a unique key and version.
  */
 @Component({
   selector: 'app-picture',
@@ -42,11 +43,20 @@ export class Picture {
   readonly key = input.required<string>();
   /** When it was taken; null or empty: there is no picture. */
   readonly version = input<string | null | undefined>(null);
+  /** Function that returns an Observable of the Blob data to be fetched. */
   readonly fetch = input.required<() => Observable<Blob>>();
 
+  /**
+   * Computed property that returns the cached URL for the picture if a version is provided.
+   * @returns {string | undefined} The URL string or undefined.
+   */
   readonly url = computed(() => (this.version() ? this.cache.urls().get(this.key()) : undefined));
 
   constructor() {
+    /**
+     * Effect that triggers the loading of the picture data into the cache
+     * whenever the key, version, or fetch function inputs change, provided a version exists.
+     */
     effect(() => {
       const key = this.key();
       const version = this.version();

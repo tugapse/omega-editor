@@ -29,18 +29,33 @@ export class EditorResourceLoader implements ResourceLoader {
     Resources.setLoader(this);
   }
 
+  /**
+   * Loads text content from a URI, handling project assets via the AssetService.
+   * @param uri The resource URI.
+   * @returns A promise that resolves to the text content.
+   */
   async loadText(uri: string): Promise<string> {
     const assetId = assetIdFromUri(uri);
     if (!assetId) return Resources.defaultLoader.loadText(uri);
     return (await this.download(assetId)).text();
   }
 
+  /**
+   * Loads binary data from a URI, handling project assets via the AssetService.
+   * @param uri The resource URI.
+   * @returns A promise that resolves to the ArrayBuffer containing the binary data.
+   */
   async loadBinary(uri: string): Promise<ArrayBuffer> {
     const assetId = assetIdFromUri(uri);
     if (!assetId) return Resources.defaultLoader.loadBinary!(uri);
     return (await this.download(assetId)).arrayBuffer();
   }
 
+  /**
+   * Loads an image resource from a URI, handling project assets via the AssetService.
+   * @param uri The resource URI.
+   * @returns A promise that resolves to a LoadedImage object.
+   */
   async loadImage(uri: string): Promise<LoadedImage> {
     const assetId = assetIdFromUri(uri);
     if (!assetId) return Resources.defaultLoader.loadImage(uri);
@@ -52,6 +67,8 @@ export class EditorResourceLoader implements ResourceLoader {
   /**
    * A URL an <img> can show for a texture URI: the preview of a downloaded
    * project image, or a built-in texture's data URL.
+   * @param uri The texture URI.
+   * @returns The preview URL or null if none is available.
    */
   previewUrl(uri: string | null | undefined): string | null {
     if (!uri) return null;
@@ -61,12 +78,20 @@ export class EditorResourceLoader implements ResourceLoader {
     return builtinTextureUrl(uri) ?? uri;
   }
 
-  /** Releases the preview URLs (e.g. when leaving a project). */
+  /**
+   * Releases the preview URLs (e.g. when leaving a project).
+   */
   clearPreviews(): void {
     for (const url of this.previews.values()) URL.revokeObjectURL(url);
     this.previews.clear();
   }
 
+  /**
+   * Downloads the raw content of a project asset identified by its ID.
+   * @param assetId The ID of the asset to download.
+   * @returns A promise that resolves to a Blob containing the asset content.
+   * @throws {Error} If no active project is found.
+   */
   private async download(assetId: string): Promise<Blob> {
     const projectId = this.editorState.activeProject()?.id;
     if (!projectId) throw new Error(tr('error.no_active_project', { assetId: assetId }));

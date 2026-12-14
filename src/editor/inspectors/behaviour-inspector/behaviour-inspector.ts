@@ -25,6 +25,13 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.inspectors.behaviour_inspector');
 
+/**
+ * @component
+ * @description
+ * Inspector component responsible for displaying and allowing modification of properties
+ * related to an EntityBehaviour instance. It dynamically renders inspectors based on
+ * the properties of the selected behaviour object, handling enums and booleans specifically.
+ */
 @Component({
   selector: 'editor-behaviour-inspector',
   imports: [
@@ -42,16 +49,37 @@ const tr = scoped('editor.inspectors.behaviour_inspector');
   styleUrl: './behaviour-inspector.scss',
 })
 export class BehaviourInspector extends ObjectInspector {
+  /**
+   * @private
+   * @readonly
+   * @description Translation helper instance.
+   */
   protected readonly tr = tr;
 
+  /**
+   * @private
+   * @description Array to hold properties rendered for general inspection.
+   */
   _renderProperties: ITargetProperty[] = [];
+  /**
+   * @private
+   * @description Array to hold properties rendered specifically for boolean toggles.
+   */
   _renderEnable: ITargetProperty[] = [];
 
+  /**
+   * @constructor
+   * @param {ConfirmationService} confirmationService - Service used to prompt user confirmations before actions like removal.
+   */
   constructor(private confirmationService: ConfirmationService) {
     super();
   }
 
-  // prepare enums related to rendering
+  /**
+   * @private
+   * @description Prepares mapping structures for rendering various rendering-related enums.
+   * Maps enum names to an array of objects containing the key (name) and value of each enum member.
+   */
   protected drawingEnums: { [key: string]: { key: string; value: number }[] } =
     {
       renderLayer: Object.keys(RenderLayer)
@@ -78,6 +106,11 @@ export class BehaviourInspector extends ObjectInspector {
           return { key: e, value: (FaceWinding as any)[e] };
         }),
     };
+  /**
+   * @private
+   * @readonly
+   * @description List of property names that are boolean and should be rendered as toggles.
+   */
   protected renderBooleans = [
     'enableCullFace',
     'enableDephTest',
@@ -85,6 +118,11 @@ export class BehaviourInspector extends ObjectInspector {
     'writeToDephBuffer',
   ];
 
+  /**
+   * @override
+   * @description Defines properties that should be explicitly denied rendering in this inspector.
+   * Includes internal properties, engine-related properties, and specific behaviour properties.
+   */
   override denyProperties: string[] = [
     'active',
     'parent',
@@ -97,6 +135,11 @@ export class BehaviourInspector extends ObjectInspector {
     ...this.renderBooleans,
   ];
 
+  /**
+   * @input behaviour
+   * @description Setter for the behaviour object. When set, it updates the internal selected object and triggers property loading.
+   * @param {EntityBehaviour} value - The EntityBehaviour instance to inspect.
+   */
   @Input() set behaviour(value: EntityBehaviour) {
     this._selectedObject = {
       key: value.className,
@@ -106,10 +149,21 @@ export class BehaviourInspector extends ObjectInspector {
     this.loadProperties();
   }
 
+  /**
+   * @getter behaviour
+   * @description Gets the currently selected EntityBehaviour object.
+   * @returns {EntityBehaviour | undefined} The behaviour object, or undefined if not selected.
+   */
   get behaviour() {
     return this._selectedObject?.property;
   }
 
+  /**
+   * @override
+   * @description Overrides the base loadProperties method. It first calls the super implementation,
+   * then iterates through defined drawing enums and boolean properties to populate
+   * _renderProperties and _renderEnable arrays respectively.
+   */
   protected override loadProperties(): void {
     super.loadProperties();
     this._renderProperties = [];
@@ -149,10 +203,22 @@ export class BehaviourInspector extends ObjectInspector {
     }
   }
 
+  /**
+   * @method onEnumChanged
+   * @description Handles the change event for an enum property. Updates the selected behaviour's property value.
+   * @param {ITargetProperty} item - The property definition being changed.
+   * @param {DropdownItem} $event - The selected item from the dropdown.
+   */
   onEnumChanged(item: ITargetProperty, $event: DropdownItem) {
     this._selectedObject!.property[item.key] = $event.value;
   }
 
+  /**
+   * @method onDefaultChanged
+   * @description Handles the change event for a default property. Updates the selected behaviour's property value.
+   * @param {ITargetProperty} item - The property definition being changed.
+   * @param {string | number | boolean | NumberRange | Color} value - The new value assigned to the property.
+   */
   onDefaultChanged(
     item: ITargetProperty,
     value: string | number | boolean | NumberRange | Color,
@@ -162,6 +228,11 @@ export class BehaviourInspector extends ObjectInspector {
     this.behaviour[item.key] = value;
   }
 
+  /**
+   * @method onRemoveBehaviourRequested
+   * @description Prompts the user for confirmation before removing the current behaviour from its parent entity.
+   * If confirmed, it calls the parent's removeBehaviour method.
+   */
   onRemoveBehaviourRequested() {
     this.confirmationService
       .confirm({

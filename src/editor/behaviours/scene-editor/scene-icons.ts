@@ -29,7 +29,14 @@ const SELECTED = 'rgba(78, 161, 255, 1)';
 const LINE = 'rgba(255, 230, 140, 0.85)';
 const FRUSTUM = 'rgba(230, 230, 230, 0.85)';
 
-/** The icon under (x, y): the nearest within `radius`, else null. */
+/**
+ * The icon under (x, y): the nearest within `radius`, else null.
+ * @param icons The array of placed icons.
+ * @param x The x-coordinate in screen space.
+ * @param y The y-coordinate in screen space.
+ * @param radius The maximum search radius.
+ * @returns The SceneEntity corresponding to the nearest icon, or null.
+ */
 export function iconAt(icons: readonly PlacedIcon[], x: number, y: number, radius = ICON_HIT_RADIUS): SceneEntity | null {
   let best: SceneEntity | null = null;
   let bestD = radius * radius;
@@ -43,7 +50,11 @@ export function iconAt(icons: readonly PlacedIcon[], x: number, y: number, radiu
   return best;
 }
 
-/** Whether an entity gets an icon in the Scene view: lights and cameras. */
+/**
+ * Whether an entity gets an icon in the Scene view: lights and cameras.
+ * @param entity The SceneEntity to check.
+ * @returns True if the entity is a Light or Camera, false otherwise.
+ */
 export function hasSceneIcon(entity: SceneEntity): boolean {
   return entity instanceof Light || entity instanceof Camera;
 }
@@ -51,6 +62,10 @@ export function hasSceneIcon(entity: SceneEntity): boolean {
 /**
  * The four corners of a camera's view at `distance` in front of it (world),
  * in order top-left, top-right, bottom-right, bottom-left.
+ * @param camera The Camera object.
+ * @param aspect The aspect ratio of the camera view.
+ * @param distance The distance along the camera's forward vector.
+ * @returns An array of four vec3 representing the corner points in world space.
  */
 export function frustumCorners(camera: Camera, aspect: number, distance: number): vec3[] {
   const halfH = camera.cameraType === CameraType.ORTHOGRAPHIC
@@ -80,16 +95,28 @@ export class SceneIcons {
   private shown = false;
   selected: SceneEntity | null = null;
 
+  /**
+   * Creates an instance of SceneIcons.
+   * @param gl The WebGL2RenderingContext used by the overlay.
+   */
   constructor(gl: WebGL2RenderingContext) {
     this.overlay = new TerrainOverlay(gl);
   }
 
-  /** The icon at (x, y) in the viewport's pixels, or null. */
+  /**
+   * Gets the SceneEntity icon at a specific screen coordinate.
+   * @param x The x-coordinate in viewport pixels.
+   * @param y The y-coordinate in viewport pixels.
+   * @returns The SceneEntity icon found at (x, y), or null.
+   */
   entityAt(x: number, y: number): SceneEntity | null {
     return this.shown ? iconAt(this.icons, x, y) : null;
   }
 
-  /** Draws this frame's icons (none for a null scene, which clears them). */
+  /**
+   * Draws this frame's icons. If the scene is null, it clears them.
+   * @param scene The current Scene object, which may be null or undefined.
+   */
   update(scene: Scene | null | undefined): void {
     this.icons = [];
     const entities = scene?.objects.filter(hasSceneIcon) ?? [];
@@ -114,16 +141,27 @@ export class SceneIcons {
     }
   }
 
+  /**
+   * Clears all icons and hides the overlay if it was visible.
+   */
   clear(): void {
     this.icons = [];
     if (this.shown) this.overlay.begin();
     this.shown = false;
   }
 
+  /**
+   * Destroys the underlying terrain overlay resources.
+   */
   destroy(): void {
     this.overlay.destroy();
   }
 
+  /**
+   * Projects all scene entities that have icons into screen space coordinates.
+   * @param entities The array of SceneEntities to process.
+   * @returns The array of PlacedIcon objects in screen space.
+   */
   private placeAll(entities: SceneEntity[]): PlacedIcon[] {
     for (const entity of entities) {
       const s = this.overlay.project(entity.transform.worldPosition);
@@ -134,6 +172,13 @@ export class SceneIcons {
     return this.icons;
   }
 
+  /**
+   * Draws a single icon onto the canvas context.
+   * @param ctx The 2D rendering context.
+   * @param icon The icon data containing entity and screen coordinates.
+   * @param selected True if this icon is currently selected.
+   * @param hover True if the mouse is currently hovering over this icon.
+   */
   private drawIcon(ctx: CanvasRenderingContext2D, icon: PlacedIcon, selected: boolean, hover: boolean): void {
     const { x, y, entity } = icon;
     const px = this.overlay.pixelScale;
@@ -155,7 +200,12 @@ export class SceneIcons {
     ctx.restore();
   }
 
-  /** What the selected light or camera reaches. */
+  /**
+   * Draws the visual representation of what the selected light or camera reaches.
+   * @param ctx The 2D rendering context.
+   * @param entity The selected SceneEntity (Light or Camera).
+   * @param eye The world position of the main camera's eye.
+   */
   private drawReach(ctx: CanvasRenderingContext2D, entity: SceneEntity, eye: vec3 | undefined): void {
     const px = this.overlay.pixelScale;
     const p = entity.transform.worldPosition;
@@ -215,11 +265,21 @@ export class SceneIcons {
     ctx.restore();
   }
 
+  /**
+   * Draws a line segment between two world points, projecting them to screen space.
+   * @param ctx The 2D rendering context.
+   * @param a The first world point (array-like).
+   * @param b The second world point (array-like).
+   */
   private line(ctx: CanvasRenderingContext2D, a: ArrayLike<number>, b: ArrayLike<number>): void {
     this.polyline(ctx, [a, b]);
   }
 
-  /** A world polyline; parts behind the camera are left out. */
+  /**
+   * Draws a polyline in world space, clipping segments that are behind the camera.
+   * @param ctx The 2D rendering context.
+   * @param points An array of world points (array-like).
+   */
   private polyline(ctx: CanvasRenderingContext2D, points: ArrayLike<number>[]): void {
     ctx.beginPath();
     let started = false;
@@ -233,11 +293,21 @@ export class SceneIcons {
   }
 }
 
+/**
+ * Calculates the distance between a SceneEntity's world position and a given eye position.
+ * @param entity The entity whose position is to be measured.
+ * @param eye The eye position (world coordinates).
+ * @returns The distance between the two points.
+ */
 function dist(entity: SceneEntity, eye: vec3 | undefined): number {
   return eye ? vec3.distance(entity.transform.worldPosition, eye) : 0;
 }
 
-/** The light's hue at full brightness (a dim ambient light would be a black icon). */
+/**
+ * Determines the color string representation of a light based on its color property.
+ * @param light The Light object.
+ * @returns A CSS color string (e.g., 'rgb(r, g, b)').
+ */
 export function lightColor(light: Light): string {
   const c = light.color;
   if (!c) return '#ffe68c';
@@ -248,6 +318,13 @@ export function lightColor(light: Light): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+/**
+ * Draws the glyph icon for a Camera.
+ * @param ctx The 2D rendering context.
+ * @param x The center x-coordinate for drawing.
+ * @param y The center y-coordinate for drawing.
+ * @param main True if this is the main camera.
+ */
 function drawCameraGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, main: boolean): void {
   ctx.fillStyle = main ? '#ffffff' : 'rgba(220, 220, 220, 0.9)';
   ctx.beginPath();
@@ -262,6 +339,13 @@ function drawCameraGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, ma
   ctx.fill();
 }
 
+/**
+ * Draws the glyph icon for a Light (Directional, Spot, Point, or Ambient).
+ * @param ctx The 2D rendering context.
+ * @param x The center x-coordinate for drawing.
+ * @param y The center y-coordinate for drawing.
+ * @param light The Light object.
+ */
 function drawLightGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, light: Light): void {
   const color = lightColor(light);
   ctx.fillStyle = color;

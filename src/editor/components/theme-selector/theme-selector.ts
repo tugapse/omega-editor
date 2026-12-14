@@ -5,6 +5,12 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.theme_selector');
 
+/**
+ * @component
+ * @description Selects and applies a theme to the editor interface.
+ * This component manages the available themes, handles user selection,
+ * and persists the chosen theme in local storage.
+ */
 @Component({
   selector: 'editor-theme-selector',
   imports: [IconDropdown],
@@ -13,10 +19,22 @@ const tr = scoped('editor.theme_selector');
   styleUrl: './theme-selector.scss',
 })
 export class ThemeSelector {
+  /**
+   * @property {string} tr - Translation function scoped for theme selector strings.
+   */
   protected readonly tr = tr;
 
+  /**
+   * @property {DropdownItem[]} items - Array of available theme items for the dropdown.
+   */
   protected items: DropdownItem[] = [];
+  /**
+   * @property {DropdownItem} selectedItem - The currently selected theme item.
+   */
   protected selectedItem!: DropdownItem;
+  /**
+   * @property {Array<{code: string, title: string, descri: string}>} data - Static configuration data for all available themes.
+   */
   protected data = [
     {
       code: '',
@@ -60,16 +78,30 @@ export class ThemeSelector {
     },
   ];
 
+  /**
+   * Applies the specified theme class to the document body.
+   * @param {string} newThemeClass - The CSS class name representing the theme to apply.
+   */
   setTheme(newThemeClass: string) {
     this.document.body.className = newThemeClass;
   }
 
+  /**
+   * Handles the selection event from the dropdown.
+   * Applies the theme, updates the internal state, and saves the selection to local storage.
+   * @param {DropdownItem} $event - The selected dropdown item containing theme information.
+   */
   onItemSetected($event: DropdownItem) {
     this.setTheme($event.value.toString());
     this.selectedItem = $event;
     localStorage.setItem('omg_theme', this.selectedItem.value.toString());
   }
 
+  /**
+   * Constructs the ThemeSelector component.
+   * Initializes the list of available items and attempts to load the previously saved theme from local storage.
+   * @param {Document} document - The global Document object injected by Angular.
+   */
   constructor(@Inject(DOCUMENT) private document: Document) {
     this.items = this.data.map((a) => ({ key: a.title, value: a.code }));
     const savedTheme = localStorage.getItem('omg_theme') || '';
