@@ -1,0 +1,93 @@
+/**
+ * .prop documents: a prop's recipe in the editor-document envelope. Reading
+ * checks every field, so a hand-edited or damaged file gives a usable recipe
+ * or a clear error, never a crash in the bake.
+ */
+import { kindOfType } from '@editor/components/asset-explorer/asset-kinds';
+import { readDocument, writeDocument } from '@editor/assets/editor-document';
+import { MAX_LEVELS, MAX_VARIANTS } from './bake/bake';
+import {
+  DEFAULT_ROCK_RECIPE, PROP_CATEGORIES, PropCategory, PropCollisionKind, PropDocument, PropMaterialSource, RockRecipe, newProp,
+} from './prop-types';
+
+const FORMAT = kindOfType('prop').document!;
+const COLLISIONS: PropCollisionKind[] = ['none', 'trunk', 'sphere'];
+
+const num = (v: unknown, fallback: number, min = -Infinity, max = Infinity): number =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(Math.max(v, min), max) : fallback;
+const color = (v: unknown, fallback: string): string => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : fallback);
+
+function readRock(raw: any): RockRecipe {
+  const d = DEFAULT_ROCK_RECIPE;
+  return {
+    detail: Math.round(num(raw?.detail, d.detail, 1, 3)),
+    lumps: num(raw?.lumps, d.lumps, 0, 0.5),
+    chips: num(raw?.chips, d.chips, 0, 0.3),
+    flatBottom: num(raw?.flatBottom, d.flatBottom, 0, 1),
+    faceted: typeof raw?.faceted === 'boolean' ? raw.faceted : d.faceted,
+    squash: num(raw?.squash, d.squash, 0.2, 2),
+    color: color(raw?.color, d.color),
+    darkColor: color(raw?.darkColor, d.darkColor),
+    moss: num(raw?.moss, d.moss, 0, 1),
+    mossColor: color(raw?.mossColor, d.mossColor),
+  };
+}
+
+function readAlbedo(raw: any): PropMaterialSource {
+  return raw?.source === 'png' && typeof raw.asset === 'string' && raw.asset ? { source: 'png', asset: raw.asset } : { source: 'generated' };
+}
+
+/**
+ * A prop from untrusted data.
+ * @param raw Parsed JSON.
+ * @returns The prop, every field checked.
+ */
+export function propFrom(raw: any): PropDocument {
+  const category: PropCategory = PROP_CATEGORIES.includes(raw?.category) ? raw.category : 'stone';
+  const d = newProp(category);
+  const levels = Math.round(num(raw?.lod?.levels, d.lod.levels, 1, MAX_LEVELS));
+  const distances = Array.isArray(raw?.lod?.distances)
+    ? raw.lod.distances.slice(0, levels - 1).map((x: unknown, i: number) => num(x, d.lod.distances[i] ?? 40, 1, 5000))
+    : d.lod.distances.slice(0, levels - 1);
+  return {
+    category,
+    generator: 'rock',
+    recipe: readRock(raw?.recipe),
+    seed: Math.round(num(raw?.seed, d.seed, 0, 1e9)),
+    variants: Math.round(num(raw?.variants, d.variants, 1, MAX_VARIANTS)),
+    material: { albedo: readAlbedo(raw?.material?.albedo) },
+    collision: {
+      kind: COLLISIONS.includes(raw?.collision?.kind) ? raw.collision.kind : d.collision.kind,
+      minSize: num(raw?.collision?.minSize, d.collision.minSize, 0, 1000),
+    },
+    lod: { levels, distances },
+    shadows: typeof raw?.shadows === 'boolean' ? raw.shadows : d.shadows,
+  };
+}
+
+/**
+ * The text of a .prop file.
+ * @param prop The prop.
+ * @returns JSON.
+ */
+export function writeProp(prop: PropDocument): string {
+  return writeDocument(FORMAT, prop);
+}
+
+/**
+ * Reads a .prop file.
+ * @param text Its text.
+ * @returns The prop.
+ * @throws DocumentError when it is not a prop document this editor can read.
+ */
+export function readProp(text: string): PropDocument {
+  return propFrom(readDocument(text, FORMAT).data);
+}
+
+/**
+ * The baked file's name beside a prop: "Boulder.prop" → "Boulder.prop.bin".
+ * @param propFile The .prop file name.
+ */
+export function bakedNameFor(propFile: string): string {
+  return `${propFile}.bin`;
+}
