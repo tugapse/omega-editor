@@ -53,16 +53,19 @@
     @case ('stamp') { {{ tr('info.stamp_description') }} }
     @case ('erode') { {{ tr('info.erode_description') }} }
     @case ('erase') { {{ tr('info.erase_description') }} }
+    @case ('mask') { {{ tr('info.mask_tool_description') }} }
     @default { {{ tr('info.viewport_controls') }} }
   }
 </p>
 
-<editor-terrain-brush-controls
-  [radius]="state.brush.radius"
-  [strength]="state.brush.strength"
-  [hardness]="state.brush.hardness"
-  (brushChange)="onBrushChange($event)"
-></editor-terrain-brush-controls>
+@if (state.tool !== 'mask') {
+  <editor-terrain-brush-controls
+    [radius]="state.brush.radius"
+    [strength]="state.brush.strength"
+    [hardness]="state.brush.hardness"
+    (brushChange)="onBrushChange($event)"
+  ></editor-terrain-brush-controls>
+}
 
 <editor-terrain-undo-bar
   [canUndo]="state.canUndo"

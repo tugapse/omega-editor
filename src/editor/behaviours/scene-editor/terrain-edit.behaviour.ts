@@ -7,16 +7,36 @@ import { TerrainOutcropsBehaviour, TerrainPebblesBehaviour } from 'omega-game-en
 import { EditorService } from '@editor/services/editor.service';
 import { Raycast } from './raycast';
 import { TerrainOverlay } from './terrain-overlay';
+import { drawMaskOverlay } from './terrain-mask-overlay';
+import { ReliefMask } from '@editor/scene/relief-mask';
+import { terrainBusy } from '@editor/scene/terrain-jobs/frame-job';
 import { syncTerrainLayerTextures } from '@editor/scene/terrain-layer-textures';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.behaviours.scene_editor.terrain_edit.behaviour');
 
 /**
- * @typedef {SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks'} TerrainTool
+ * @typedef {SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks' | 'mask'} TerrainTool
  * @description Defines the various tools available for terrain editing.
  */
-export type TerrainTool = SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks';
+export type TerrainTool = SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks' | 'mask';
+
+/**
+ * State of the relief generator's mask brush.
+ */
+export interface MaskToolState {
+  /** True to take paint off. */
+  erase: boolean;
+  /** The mask brush (its own, larger than the sculpting ones). */
+  brush: () => BrushSettings;
+  /** Paints under the brush at a terrain-space point. */
+  paint: (x: number, z: number, dt: number) => void;
+  /** The mask, to draw it. */
+  mask: () => ReliefMask;
+}
+
+/** The largest mask brush (m): wide soft edges make long slopes. */
+export const MAX_MASK_RADIUS = 400;
 
 /**
  * @typedef {object} ChunkToolState
@@ -151,6 +171,7 @@ export interface TerrainToolState {
   cave: CaveToolState;
   plants: PlantToolState;
   chunks: ChunkToolState;
+  mask: MaskToolState;
 }
 
 /**
@@ -233,6 +254,12 @@ export class TerrainEditBehaviour {
     if (!s || s.tool === 'chunks' || !(e.ctrlKey || e.metaKey) || !e.deltaY) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    if (s.tool === 'mask') {
+      const b = s.mask.brush();
+      b.radius = Math.min(Math.max(Math.round(b.radius * Math.pow(1.12, e.deltaY < 0 ? 1 : -1)), BRUSH_SIZE_RANGE[0]), MAX_MASK_RADIUS);
+      this.editorService.terrainHistoryChanged.emit();
+      return;
+    }
     const max = s.tool === 'cave' ? MAX_CAVE_RADIUS : BRUSH_SIZE_RANGE[1];
     s.brush.radius = Math.min(wheelBrushSize(s.brush.radius, e.deltaY < 0 ? 1 : -1), max);
     this.editorService.terrainHistoryChanged.emit();
@@ -256,6 +283,14 @@ export class TerrainEditBehaviour {
       return;
     }
     this.mouseClaimed = true;
+    // A long job (Generate, Erode now) is changing the ground: the tools wait for it.
+    if (terrainBusy(s.terrain)) {
+      s.terrain.showBrush(null);
+      this.stop(s.terrain);
+      this.wasDown = !!Mouse.mouseButtonDown[0];
+      this.drawOverlay(null);
+      return;
+    }
     const camera = Camera.mainCamera;
     const dir = Raycast.screenPointToRay(camera, { webgl: this.gl });
     const origin = Raycast.screenPointToRayOrigin(camera);
@@ -279,6 +314,12 @@ export class TerrainEditBehaviour {
       if (pressed && p) {
         s.terrain.stampAt(s.stampShape, p, s.brush.radius, s.brush.strength * 40);
         this.editorService.terrainHistoryChanged.emit();
+      }
+    } else if (s.tool === 'mask') {
+      s.terrain.showBrush(p ?? null, s.mask.brush().radius);
+      if (down && p) {
+        const local = s.terrain.toLocal(p);
+        s.mask.paint(local[0], local[2], dt);
       }
     } else this.brushTool(s, p, down, dt);
     this.drawOverlay(s);
@@ -309,7 +350,7 @@ export class TerrainEditBehaviour {
     else if (s.tool === 'plants') s.terrain.paintPlantsAt(s.plants.channel, p, s.brush, dt, s.plants.mode);
     else if (s.tool === 'terrace') s.terrain.terraceAt(p, s.brush, dt, s.step);
     else if (s.tool === 'erode') s.terrain.erodeAt(p, s.brush, dt);
-    else if (s.tool !== 'ramp' && s.tool !== 'stamp' && s.tool !== 'cave' && s.tool !== 'chunks') s.terrain.sculptAt(s.tool, p, s.brush, dt, this.target);
+    else if (s.tool !== 'ramp' && s.tool !== 'stamp' && s.tool !== 'cave' && s.tool !== 'chunks' && s.tool !== 'mask') s.terrain.sculptAt(s.tool, p, s.brush, dt, this.target);
   }
 
   /**
@@ -545,7 +586,8 @@ export class TerrainEditBehaviour {
   private drawOverlay(s: TerrainToolState | null): void {
     const caves = s?.tool === 'cave' && (s.cave.mode === 'create' || s.cave.mode === 'edit');
     const chunks = s?.tool === 'chunks' && this.cells.length > 0;
-    if (!this.ramp && !caves && !chunks) {
+    const mask = s?.tool === 'mask';
+    if (!this.ramp && !caves && !chunks && !mask) {
       if (this.overlayUsed) { this.overlay.begin(); this.overlayUsed = false; }
       return;
     }
@@ -556,6 +598,7 @@ export class TerrainEditBehaviour {
     if (this.ramp) this.drawRamp(ctx, this.ramp.from, this.ramp.to, s.brush.radius, px);
     if (caves) this.drawDraft(ctx, s, px);
     if (chunks) this.drawCells(ctx, s, px);
+    if (mask) drawMaskOverlay(ctx, this.overlay, s.terrain, s.mask.mask(), px);
   }
 
   /**

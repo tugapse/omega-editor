@@ -470,7 +470,7 @@ Apply looks only
 Revert
 
 @[status.relief_update]
-Replaces the heights of every chunk; ↶ Undo brings them back. New chunks carry on the last generated relief.
+Replaces the heights of every chunk (or only where the mask is painted); ↶ Undo brings them back. New chunks carry on the last generated relief.
 
 @[button.erosion_rules_toggle]
 Erosion rules
@@ -558,9 +558,6 @@ On new chunks
 
 @[button.erode_all]
 Erodes the whole terrain by the rules (undo with ↶)
-
-@[button.eroding]
-Eroding…
 
 @[button.erode_now]
 Erode now
@@ -858,3 +855,72 @@ Draft cave
 
 @[title.chunk_grid]
 Chunk grid
+
+@[group.mask]
+Where it acts
+
+@[label.mask_only_painted]
+Only where painted
+
+@[info.mask_only_painted]
+Generate (and the erosion) change the ground only where the mask is painted, blended by it; the rest stays as it is
+
+@[button.mask_paint]
+Paint area
+
+@[title.mask_paint]
+Paint where the generator acts, in the viewport (Ctrl + wheel: size)
+
+@[button.mask_erase]
+Erase area
+
+@[title.mask_erase]
+Take the area off, in the viewport (Ctrl + wheel: size)
+
+@[label.mask_radius]
+Size
+
+@[title.mask_radius]
+The mask brush's radius
+
+@[label.mask_edge]
+Soft edge
+
+@[title.mask_edge]
+How much of the brush fades out: a wide soft edge makes long slopes into the ground around
+
+@[button.mask_invert]
+Invert
+
+@[title.mask_invert]
+Act everywhere except where painted
+
+@[button.mask_clear]
+Clear
+
+@[warn.mask_empty]
+Nothing painted yet: Generate would change nothing.
+
+@[info.mask_hint]
+The preview shows the relief blended into the ground there is.
+
+@[info.mask_tool_description]
+Left button paints the generator's area (dots show it), Ctrl + wheel resizes the brush, right button flies the camera.
+
+@[status.generating]
+Generating… {pct}%
+
+@[button.cancel]
+Cancel
+
+@[title.cancel_generate]
+Stop and undo what was generated so far
+
+@[info.erosion_follows_mask]
+The generator's mask is on: the erosion acts only where it is painted.
+
+@[status.eroding_progress]
+Eroding… {pct}%
+
+@[title.cancel_erode]
+Stop and undo the erosion so far

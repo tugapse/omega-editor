@@ -186,6 +186,18 @@ export function formatReliefValue(f: ReliefField, v: number): string {
 export interface ReliefPreview { rgba: Uint8ClampedArray; size: number; min: number; max: number }
 
 /**
+ * Where the generator acts, for a preview of what it would make: the relief
+ * blended into the ground there is by the weight.
+ * @interface ReliefBlend
+ */
+export interface ReliefBlend {
+  /** The weight (0 to 1) at a point of terrain space. */
+  weight: (x: number, z: number) => number;
+  /** The ground's height there now (undefined off the chunks). */
+  current: (x: number, z: number) => number | undefined;
+}
+
+/**
  * Generates a visual preview of the terrain relief.
  * This function produces a size × size image tinted by height (or biomes) and shaded from the north-west.
  *
@@ -195,11 +207,19 @@ export interface ReliefPreview { rgba: Uint8ClampedArray; size: number; min: num
  * @param {BiomeOptions | null} [biomes=null] - Optional biome data to tint the relief with.
  * @param {BiomeOverride[]} [overrides=[]] - Optional overrides for biome placement.
  * @param {boolean} [flat=false] - If true, only biome colors are used, ignoring height shading.
+ * @param {ReliefBlend | null} [blend=null] - Where the generator acts: the preview shows the relief blended into the ground.
  * @returns {ReliefPreview} The generated preview data.
  */
-export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112, biomes: BiomeOptions | null = null, overrides: BiomeOverride[] = [], flat = false): ReliefPreview {
+export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112, biomes: BiomeOptions | null = null, overrides: BiomeOverride[] = [], flat = false, blend: ReliefBlend | null = null): ReliefPreview {
   const f = reliefField({ ...settings, biomes }, area, null, overrides);
-  const field = sampleField(f.height, area, size);
+  const height = blend
+    ? (x: number, z: number): number => {
+        const w = blend.weight(x, z), now = blend.current(x, z);
+        if (now === undefined || w >= 1) return f.height(x, z);
+        return w <= 0 ? now : now + (f.height(x, z) - now) * w;
+      }
+    : f.height;
+  const field = sampleField(height, area, size);
   // With biomes each point is tinted by theirs.
   const w = new Float32Array(MAX_BIOMES);
   const colors = biomes?.biomes.map((b, k) => (b.color ?? BIOME_COLORS[k % BIOME_COLORS.length]).map((v) => v * 255)) ?? [];

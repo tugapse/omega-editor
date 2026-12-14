@@ -66,9 +66,15 @@
     {{ tr('label.on_new_chunks') }}
     <input type="checkbox" [checked]="er.onGrow" (change)="toggleErosionFlag('onGrow')">
   </label>
+  @if (state.maskOn) {
+    <p class="hint small">{{ tr('info.erosion_follows_mask') }}</p>
+  }
   <div class="actions">
-    <button type="button" class="primary" (click)="erodeNow()" [disabled]="eroding" [title]="tr('button.erode_all')">
-      {{ eroding ? tr('button.eroding') : tr('button.erode_now') }}
-    </button>
+    @if (eroding) {
+      <button type="button" class="primary" disabled>{{ tr('status.eroding_progress', { pct: (state.job!.progress * 100).toFixed(0) }) }}</button>
+      <button type="button" (click)="cancel()" [title]="tr('title.cancel_erode')">{{ tr('button.cancel') }}</button>
+    } @else {
+      <button type="button" class="primary" (click)="erodeNow()" [disabled]="state.busy" [title]="tr('button.erode_all')">{{ tr('button.erode_now') }}</button>
+    }
   </div>
 }

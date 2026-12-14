@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ChipToggleItem, ChipToggleList } from '@editor/components/inspector-components/chip-toggle-list/chip-toggle-list';
 import { ErosionRules, TerrainErosionBehaviour } from 'omega-game-engine';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-inspector.utils';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
+import { erosionSteps } from '@editor/scene/terrain-jobs/erosion-job';
 
 /**
  * Hydraulic and thermal erosion rules section inside the Sculpt tab.
@@ -18,16 +19,18 @@ import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 })
 export class TerrainErosionSection {
   protected readonly tr = tr;
-  eroding = false;
 
   /**
    * @param state The service holding the current terrain inspection state.
-   * @param cdr The ChangeDetectorRef used to manually trigger change detection.
    */
-  constructor(
-    protected readonly state: TerrainInspectorStateService,
-    private readonly cdr: ChangeDetectorRef,
-  ) {}
+  constructor(protected readonly state: TerrainInspectorStateService) {}
+
+  /**
+   * @returns True while "Erode now" runs.
+   */
+  get eroding(): boolean {
+    return this.state.job?.kind === 'erode';
+  }
 
   /**
    * Gets the current terrain erosion behaviour object.
@@ -136,23 +139,31 @@ export class TerrainErosionSection {
   }
 
   /**
-   * Executes the erosion process immediately using the current rules.
-   * This runs after the button shows a busy state to prevent concurrent execution.
-   * @returns {void}
+   * Erodes every chunk by the current rules, a slice a frame, in one undo
+   * step. With the generator's mask on, only where it is painted. Cancelled,
+   * it is undone.
    */
-  erodeNow(): void {
+  async erodeNow(): Promise<void> {
     const er = this.erosion;
-    if (!er || this.eroding) return;
-    this.eroding = true;
-    this.cdr.detectChanges();
-    setTimeout(() => {
-      try {
-        er.apply();
-      } finally {
-        this.eroding = false;
-        this.state.notifyHistoryChanged();
-        this.cdr.detectChanges();
-      }
-    }, 30);
+    if (!er || this.state.busy) return;
+    const terrain = this.state.terrain;
+    const rules = structuredClone(er.rules);
+    const mask = this.state.activeMask();
+    terrain.beginStroke('heights');
+    for (const c of terrain.grid.all()) terrain.history.save(c);
+    let ok = false;
+    try {
+      ok = await this.state.runJob('erode', erosionSteps(terrain, rules, mask));
+    } finally {
+      terrain.endStroke();
+      if (!ok) terrain.undo();
+    }
+    this.state.notifyHistoryChanged();
+    this.state.notifySceneEdited();
+  }
+
+  /** Stops "Erode now" (what it did so far is undone). */
+  cancel(): void {
+    this.state.cancelJob();
   }
 }
