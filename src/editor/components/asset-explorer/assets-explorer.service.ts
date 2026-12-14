@@ -811,6 +811,14 @@ export class AssetsExplorerService {
   }
 
   /**
+   * Opens a relief recipe in the terrain inspector.
+   * @param entry The recipe file entry.
+   */
+  openInTerrain(entry: FileEntry): void {
+    this.editorState.openRelief(entry.id, entry.path);
+  }
+
+  /**
    * Wraps the ConfirmationService's confirmation dialog into a Promise for async/await usage.
    * @param title The title of the confirmation dialog.
    * @param message The main message body.

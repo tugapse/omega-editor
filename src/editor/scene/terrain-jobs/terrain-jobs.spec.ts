@@ -4,6 +4,10 @@ import { boxRuleWeight, erosionSteps } from './erosion-job';
 import { readBox } from './height-box';
 import { chainSteps, JobSteps, pauseAt, progressOf, runFrameJob } from './frame-job';
 import { reliefSteps } from './relief-job';
+import { layersSteps } from './layers-job';
+import { composeLayers, heightAt } from '../relief-layers/compose';
+import { valleyRecipe } from '../relief-layers/valley-recipe';
+import { gridArea } from 'omega-game-engine';
 import { StaleNeighbours } from './stale-neighbours';
 
 function grid(): TerrainGrid {
@@ -58,6 +62,22 @@ describe('terrain-jobs', () => {
   it('chains jobs into one progress', () => {
     function* half(): JobSteps { yield 0.5; yield 1; }
     expect(drain(chainSteps([{ weight: 1, steps: half }, { weight: 3, steps: half }]))).toEqual([0.125, 0.25, 0.625, 1]);
+  });
+
+  it('writes a relief recipe into every vertex, borders equal', () => {
+    const g = grid();
+    const recipe = valleyRecipe();
+    const progress = drain(layersSteps(g, recipe));
+    expect(progress[progress.length - 1]).toBeCloseTo(1, 2);
+    const layers = composeLayers(recipe, gridArea(g));
+    const [a, b] = g.all();
+    const n1 = g.settings.resolution + 1;
+    for (const k of [0, 37, n1 * n1 - 1]) {
+      const i = k % n1, j = Math.floor(k / n1);
+      expect(a.heights[k]).toBeCloseTo(heightAt(layers, a.originX + i * a.spacing, a.originZ + j * a.spacing), 4);
+    }
+    // The shared column is written by both chunks with the same heights.
+    for (let j = 0; j < n1; j++) expect(a.heights[j * n1 + n1 - 1]).toBeCloseTo(b.heights[j * n1], 4);
   });
 
   it('writes the same relief as the engine without a mask', () => {
