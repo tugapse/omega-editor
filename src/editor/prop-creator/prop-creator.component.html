@@ -1,0 +1,64 @@
+<header class="bar">
+  <button class="back" (click)="close()" [title]="tr('title.back_to_scene')"><i class="fa-solid fa-arrow-left"></i> {{ tr('button.back') }}</button>
+  <i class="fa-solid fa-tree"></i>
+  <span class="name">{{ name() || tr('label.prop_creator') }}</span>
+  @if (state.doc()) {
+    <span class="category">{{ categoryLabel() }}</span>
+  }
+  @if (state.dirty()) {
+    <span class="dirty" [title]="tr('title.unsaved')">●</span>
+  }
+  <span class="spacer"></span>
+  @if (state.message(); as m) {
+    <span class="message" [class.error]="m.error">{{ m.text }}</span>
+  }
+  <button class="save" (click)="state.save()" [disabled]="!state.doc() || state.busy()" [title]="tr('title.save')">
+    <i class="fa-solid fa-floppy-disk"></i> {{ tr('button.save') }}
+  </button>
+</header>
+
+@if (state.doc(); as doc) {
+  <div class="body">
+    <section class="view">
+      <editor-prop-preview [mesh]="state.mesh()" [texture]="state.texture()" [aoOnly]="aoOnly()"></editor-prop-preview>
+      <div class="toolbar">
+        <span class="group" [title]="tr('title.variant')">
+          <span>{{ tr('label.variant') }}</span>
+          @for (v of variants(); track v) {
+            <button [class.on]="state.variant() === v" (click)="state.variant.set(v)">{{ v + 1 }}</button>
+          }
+        </span>
+        <span class="group" [title]="tr('title.level')">
+          <span>{{ tr('label.lod') }}</span>
+          @for (l of levels(); track l) {
+            <button [class.on]="state.lod() === l" (click)="state.lod.set(l)">{{ l }}</button>
+          }
+        </span>
+        <button [class.on]="aoOnly()" (click)="aoOnly.set(!aoOnly())" [title]="tr('title.ao_only')">{{ tr('button.ao') }}</button>
+      </div>
+      <div class="stats">
+        @if (shown(); as s) {
+          <span>{{ tr('info.level_stats', { triangles: s.triangles, vertices: s.vertices }) }}</span>
+        }
+        @if (state.geometry(); as g) {
+          <span>{{ tr('info.footprint', { height: g.footprint.height.toFixed(2), radius: g.footprint.radius.toFixed(2) }) }}</span>
+        }
+        <span class="hint">{{ tr('info.preview_controls') }}</span>
+      </div>
+    </section>
+    <aside class="panels">
+      @if (rock(); as r) {
+        <editor-prop-rock-panel [recipe]="r" (change)="state.updateRock($event)"></editor-prop-rock-panel>
+      }
+      <editor-prop-settings-panel [prop]="doc" [images]="state.images()" (change)="state.update($event)" (randomize)="state.randomize()"></editor-prop-settings-panel>
+    </aside>
+  </div>
+} @else {
+  <div class="empty">
+    @if (state.busy()) {
+      <p>{{ tr('status.loading') }}</p>
+    } @else {
+      <p>{{ tr('info.nothing_open') }}</p>
+    }
+  </div>
+}

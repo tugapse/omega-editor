@@ -44,6 +44,7 @@ import { EditorMainMenu } from "./components/editor-main-menu/editor-main-menu";
 import { NewTerrainDialog } from "./components/new-terrain-dialog/new-terrain-dialog";
 import { HeightmapTerrainDialog } from "./components/heightmap-terrain-dialog/heightmap-terrain-dialog";
 import { CodeWorkspaceComponent } from "../code-editor/editor/code-editor.component";
+import { PropCreatorComponent } from "./prop-creator/prop-creator.component";
 import {
   Scene,
   SceneEntity,
@@ -110,6 +111,7 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
     WorkspaceComponent,
     EditorMainMenu,
     CodeWorkspaceComponent,
+    PropCreatorComponent,
     Canvas,
     EditorFooterPanelComponent,
   ],
@@ -1062,7 +1064,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   onFullscreenKey(event: Event): void {
     const el = event.target as HTMLElement | null;
     if (el?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true'], .monaco-editor")) return;
-    if (this.editorState.centralView() === "code") return;
+    if (this.editorState.centralView() === "code" || this.editorState.centralView() === "prop") return;
     event.preventDefault();
     this.toggleFullscreen();
   }
@@ -1078,7 +1080,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     const el = event.target as HTMLElement | null;
     if (el?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true'], .monaco-editor")) return;
-    if (!this.inspectorSelectedEntity || this.inGameView || this.editorState.centralView() === "code") return;
+    if (!this.inspectorSelectedEntity || this.inGameView || this.editorState.centralView() === "code" || this.editorState.centralView() === "prop") return;
     event.preventDefault();
     this.editorService.focusEntity(this.inspectorSelectedEntity);
   }
@@ -1090,6 +1092,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
    */
   private readonly onSaveKey = (event: KeyboardEvent): void => {
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "s") return;
+    // The Prop Creator saves its prop itself.
+    if (this.editorState.centralView() === "prop") return;
     event.preventDefault();
     if ((event.target as HTMLElement | null)?.tagName === "CANVAS") event.stopPropagation();
     if (!event.repeat) this.saveSceneToApi();

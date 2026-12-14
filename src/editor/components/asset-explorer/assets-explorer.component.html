@@ -20,6 +20,8 @@
           <li (click)="onNew('folder')"><i class="fa-solid fa-folder-plus"></i> {{ tr('list.folder') }}</li>
           <li (click)="onNew('scene')"><i class="fa-solid fa-film"></i> {{ tr('list.scene') }}</li>
           <li (click)="onNew('script')"><i class="fa-solid fa-file-code"></i> {{ tr('list.script') }}</li>
+          <li (click)="onNew('stone')"><i class="fa-solid fa-tree"></i> {{ tr('list.prop_stone') }}</li>
+          <li (click)="onNew('rock')"><i class="fa-solid fa-tree"></i> {{ tr('list.prop_rock') }}</li>
         </ul>
       }
       <button class="tb" (click)="openUpload()" [title]="tr('button.upload_files_prompt')" [disabled]="!svc.projectId() || svc.showTrash()">
