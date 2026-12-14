@@ -470,7 +470,7 @@ Apply looks only
 Revert
 
 @[status.relief_update]
-Replaces the heights of every chunk; ↶ Undo brings them back. New chunks carry on the last generated relief.
+Replaces the heights of every chunk (or only where the mask is painted); ↶ Undo brings them back. New chunks carry on the last generated relief.
 
 @[button.erosion_rules_toggle]
 Erosion rules
@@ -558,9 +558,6 @@ On new chunks
 
 @[button.erode_all]
 Erodes the whole terrain by the rules (undo with ↶)
-
-@[button.eroding]
-Eroding…
 
 @[button.erode_now]
 Erode now
@@ -858,3 +855,363 @@ Draft cave
 
 @[title.chunk_grid]
 Chunk grid
+
+@[group.mask]
+Where it acts
+
+@[label.mask_only_painted]
+Only where painted
+
+@[info.mask_only_painted]
+Generate (and the erosion) change the ground only where the mask is painted, blended by it; the rest stays as it is
+
+@[button.mask_paint]
+Paint area
+
+@[title.mask_paint]
+Paint where the generator acts, in the viewport (Ctrl + wheel: size)
+
+@[button.mask_erase]
+Erase area
+
+@[title.mask_erase]
+Take the area off, in the viewport (Ctrl + wheel: size)
+
+@[label.mask_radius]
+Size
+
+@[title.mask_radius]
+The mask brush's radius
+
+@[label.mask_edge]
+Soft edge
+
+@[title.mask_edge]
+How much of the brush fades out: a wide soft edge makes long slopes into the ground around
+
+@[button.mask_invert]
+Invert
+
+@[title.mask_invert]
+Act everywhere except where painted
+
+@[button.mask_clear]
+Clear
+
+@[warn.mask_empty]
+Nothing painted yet: Generate would change nothing.
+
+@[info.mask_hint]
+The preview shows the relief blended into the ground there is.
+
+@[info.mask_tool_description]
+Left button paints the generator's area (dots show it), Ctrl + wheel resizes the brush, right button flies the camera.
+
+@[status.generating]
+Generating… {pct}%
+
+@[button.cancel]
+Cancel
+
+@[title.cancel_generate]
+Stop and undo what was generated so far
+
+@[info.erosion_follows_mask]
+The generator's mask is on: the erosion acts only where it is painted.
+
+@[status.eroding_progress]
+Eroding… {pct}%
+
+@[title.cancel_erode]
+Stop and undo the erosion so far
+
+@[title.relief_layers]
+Relief layers
+
+@[recipe.layer_ground]
+Ground
+
+@[recipe.layer_n]
+Layer {n}
+
+@[recipe.copy_suffix]
+copy
+
+@[recipe.default_name]
+Relief
+
+@[recipe.unsaved]
+Unsaved recipe
+
+@[recipe.none_in_project]
+No recipes in this project
+
+@[recipe.blend_replace]
+Replace
+
+@[recipe.blend_add]
+Add
+
+@[recipe.blend_raise]
+Raise
+
+@[recipe.blend_carve]
+Carve
+
+@[recipe.shape_whole]
+Whole terrain
+
+@[recipe.shape_band]
+Band
+
+@[recipe.shape_blob]
+Patch
+
+@[recipe.shape_path]
+Path
+
+@[recipe.shape_painted]
+Painted
+
+@[recipe.edge_near]
+Near edge
+
+@[recipe.edge_far]
+Far edge
+
+@[recipe.edge_left]
+Left edge
+
+@[recipe.edge_right]
+Right edge
+
+@[error.recipe_newer]
+This recipe was saved by a newer editor.
+
+@[error.recipe_open_failed]
+Could not open the recipe.
+
+@[error.recipe_save_failed]
+Could not save the recipe.
+
+@[status.recipe_saved]
+Saved as {name}.
+
+@[title.recipe_dirty]
+Changes not saved
+
+@[button.recipe_new]
+New
+
+@[title.recipe_new]
+Start a recipe with one layer over the whole terrain
+
+@[button.recipe_valley]
+River valley
+
+@[title.recipe_valley]
+Start from an example: a valley between mountains, with mesas and a river
+
+@[button.recipe_open]
+Open…
+
+@[title.recipe_open]
+Open a recipe (.relief) of the project
+
+@[button.recipe_save]
+Save
+
+@[title.recipe_save]
+Save the recipe as a project file (.relief)
+
+@[button.recipe_save_as]
+Save as…
+
+@[label.recipe_name]
+Recipe name
+
+@[title.recipe_preview]
+The terrain the recipe makes, seen from above
+
+@[group.recipe_layers]
+Layers (top one last)
+
+@[title.layer_visible]
+Use this layer
+
+@[title.layer_up]
+Move up
+
+@[title.layer_down]
+Move down
+
+@[title.layer_duplicate]
+Duplicate
+
+@[title.layer_remove]
+Remove
+
+@[button.layer_add]
+Layer
+
+@[status.applying_recipe]
+Applying… {pct}%
+
+@[title.cancel_recipe]
+Stop and undo what was applied
+
+@[button.recipe_apply]
+Apply to terrain
+
+@[title.recipe_apply]
+Rebuild every chunk from the recipe
+
+@[info.recipe_apply]
+Applying rebuilds the whole terrain from flat ground: sculpting done since is lost (Undo brings it back).
+
+@[info.recipe_empty]
+A recipe is a stack of reliefs, each acting only in its shapes (bands, patches, paths, painted areas). Start a new one or the river valley example.
+
+@[title.discard_recipe]
+Discard changes?
+
+@[question.discard_recipe_changes]
+The open recipe has changes that were not saved.
+
+@[button.discard]
+Discard
+
+@[group.recipe_layer]
+Layer
+
+@[label.layer_name]
+Name
+
+@[label.layer_blend]
+Blend
+
+@[title.layer_blend]
+How the layer meets the ground of the layers below it
+
+@[info.blend_replace]
+Takes the layer's height where its shapes are.
+
+@[info.blend_add]
+Adds the layer's height to the ground.
+
+@[info.blend_raise]
+Only raises the ground: flat-topped mesas and plateaus.
+
+@[info.blend_carve]
+Only lowers the ground: rivers, lakes and valleys.
+
+@[group.recipe_where]
+Where it acts
+
+@[title.shape_remove]
+Remove this shape
+
+@[button.shape_add]
+Shape
+
+@[title.shape_add]
+Add a shape where the layer acts
+
+@[warn.layer_no_shapes]
+Without shapes the layer acts nowhere.
+
+@[group.recipe_relief]
+Relief
+
+@[info.shape_whole]
+The whole terrain.
+
+@[label.shape_edge_side]
+Edge
+
+@[info.shape_band]
+A strip along an edge: full near it, fading out further in. Drag its lines in the viewport.
+
+@[info.shape_blob]
+A patch with an uneven outline. Drag its centre and rim in the viewport.
+
+@[info.shape_path]
+A course through points. Drag the points in the viewport; double-click to add one.
+
+@[button.path_remove_point]
+Remove last point
+
+@[info.shape_painted]
+Paint it in the viewport (Shift erases).
+
+@[label.shape_full]
+Full width
+
+@[label.shape_reach]
+Reach
+
+@[label.shape_from]
+From
+
+@[label.shape_to]
+To
+
+@[label.shape_fade]
+Fade
+
+@[label.shape_wobble]
+Wobble
+
+@[label.shape_wobble_scale]
+Wave size
+
+@[label.shape_x]
+X
+
+@[label.shape_z]
+Z
+
+@[label.shape_radius]
+Radius
+
+@[label.shape_edge]
+Soft edge
+
+@[label.shape_aspect]
+Roundness
+
+@[label.shape_rotation]
+Rotation
+
+@[label.shape_roughness]
+Roughness
+
+@[label.shape_width]
+Width
+
+@[recipe.valley_floor]
+Valley floor
+
+@[recipe.valley_range]
+Mountain range
+
+@[recipe.valley_ridge]
+Ridge
+
+@[recipe.valley_mesa]
+Mesa
+
+@[recipe.valley_bluff]
+Bluff
+
+@[recipe.valley_knoll]
+Knoll
+
+@[recipe.valley_rocks]
+Viewpoint rocks
+
+@[recipe.valley_river]
+River and lake
+
+@[info.shape_tool_description]
+Editing the selected relief-layer shape in the viewport: drag its handles; painted shapes use the mask brush (Ctrl + wheel resizes it, Shift erases).

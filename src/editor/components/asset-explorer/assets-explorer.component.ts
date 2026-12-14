@@ -22,6 +22,7 @@ import { AssetsUploadTriggerService } from './assets-upload-triger.service';
 import { AssetsExplorerService, errorMessage } from './assets-explorer.service';
 import { AssetThumbnailService } from './asset-thumbnail.service';
 import { AssetPlacementService, isPlaceable } from './asset-placement.service';
+import { kindOfType } from './asset-kinds';
 import { draggedEntityId, draggedKeys, folderAcceptsDrag, hasDraggedEntity, hasDraggedFiles, setDragData } from './asset-drag';
 import { isImportableModel, ModelImportReport, ModelImportService } from './model-import.service';
 import { ModelImportDialogComponent } from './components/import-dialog/model-import-dialog';
@@ -230,7 +231,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       this.svc.notify(tr('status.missing_on_server', { name: entry.name }), 'error');
       return;
     }
-    switch (entry.type) {
+    switch (kindOfType(entry.type).open) {
       case 'scene':
       case 'prefab':
         await this.svc.openScene(entry);
@@ -238,8 +239,11 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'code':
         this.svc.openScript(entry);
         return;
-      case 'image':
+      case 'preview':
         await this.showPreview(entry);
+        return;
+      case 'terrain':
+        this.svc.openInTerrain(entry);
         return;
     }
     if (isPlaceable(entry)) {
@@ -553,10 +557,13 @@ export class AssetsExplorerComponent implements OnDestroy {
    */
   private openLabel(entry: AssetEntry): string {
     if (entry.kind === 'folder') return tr('menu.open_folder');
-    if (entry.type === 'scene') return tr('menu.open_scene');
-    if (entry.type === 'prefab') return tr('menu.open_prefab_edit');
-    if (entry.type === 'code') return tr('menu.open_code_editor');
-    if (entry.type === 'image') return tr('menu.preview');
+    switch (kindOfType(entry.type).open) {
+      case 'scene': return tr('menu.open_scene');
+      case 'prefab': return tr('menu.open_prefab_edit');
+      case 'code': return tr('menu.open_code_editor');
+      case 'preview': return tr('menu.preview');
+      case 'terrain': return tr('menu.open_in_terrain');
+    }
     if (isPlaceable(entry)) return tr('menu.add_to_scene');
     return tr('menu.download');
   }

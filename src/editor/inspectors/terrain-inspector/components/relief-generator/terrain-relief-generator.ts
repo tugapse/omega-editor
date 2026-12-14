@@ -5,7 +5,12 @@ import {
   formatReliefValue, matchingReliefPreset, RELIEF_GROUPS, RELIEF_PRESETS, ReliefField,
   reliefFrom, reliefPreview, withPreset,
 } from '@editor/scene/terrain-generator';
-import { cloneBiomeOptions, generateRelief, gridArea } from 'omega-game-engine';
+import { cloneBiomeOptions, gridArea } from 'omega-game-engine';
+import { maskAt } from '@editor/scene/relief-mask';
+import { chainSteps } from '@editor/scene/terrain-jobs/frame-job';
+import { reliefSteps } from '@editor/scene/terrain-jobs/relief-job';
+import { erosionSteps } from '@editor/scene/terrain-jobs/erosion-job';
+import { TerrainReliefMaskSection } from '../relief-mask-section/terrain-relief-mask-section';
 import { Subscription } from 'rxjs';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-inspector.utils';
@@ -18,7 +23,7 @@ import { RangeFillDirective } from '@editor/directives/range-fill.directive';
  */
 @Component({
   selector: 'editor-terrain-relief-generator',
-  imports: [RangeFillDirective, TerrainBiomeEditor],
+  imports: [RangeFillDirective, TerrainBiomeEditor, TerrainReliefMaskSection],
   templateUrl: './terrain-relief-generator.html',
   styleUrl: './terrain-relief-generator.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -139,19 +144,38 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
   }
 
   /**
-   * Generates the terrain relief based on the current settings.
-   * This performs a 'heights' stroke, saves history, generates relief, applies erosion effects, and updates the terrain state.
+   * Generates the terrain relief based on the current settings, a slice a frame.
+   * One undo step holds it and the erosion after it (when the erosion says so).
+   * With the mask on, it acts only where the mask is painted, blended by it.
+   * Cancelled, it is undone.
    */
-  generate(): void {
+  async generate(): Promise<void> {
+    if (this.state.busy) return;
     const terrain = this.state.terrain;
+    const options = this.state.reliefOptions();
+    const mask = this.state.activeMask();
+    const er = this.state.erosion;
+    const rules = er?.afterGenerate ? structuredClone(er.rules) : null;
     terrain.beginStroke('heights');
     for (const c of terrain.grid.all()) terrain.history.save(c);
-    generateRelief(terrain.grid, this.state.reliefOptions());
-    const er = this.state.erosion;
-    if (er?.afterGenerate) er.apply(undefined, true);
-    terrain.endStroke();
-    terrain.relief = this.state.reliefOptions();
+    let ok = false;
+    try {
+      ok = await this.state.runJob('generate', chainSteps([
+        { weight: 1, steps: () => reliefSteps(terrain.grid, options, mask) },
+        ...(rules ? [{ weight: 2, steps: () => erosionSteps(terrain, rules, mask) }] : []),
+      ]));
+    } finally {
+      terrain.endStroke();
+      if (!ok) terrain.undo();
+    }
+    if (ok) terrain.relief = options;
     this.state.notifyHistoryChanged();
+    this.state.notifySceneEdited();
+  }
+
+  /** Stops the generator (what it did so far is undone). */
+  cancel(): void {
+    this.state.cancelJob();
   }
 
   /**
@@ -169,8 +193,11 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
   private drawPreview(): void {
     if (!this.state.terrain.grid.count || !this.previewEl) return;
     const area = gridArea(this.state.terrain.grid);
-    const overrides = this.state.terrain.grid.biomeOverrides();
-    const p = reliefPreview(this.state.relief, area, this.previewEl.width, this.state.biomes, overrides);
+    const grid = this.state.terrain.grid;
+    const overrides = grid.biomeOverrides();
+    const mask = this.state.activeMask();
+    const blend = mask ? { weight: (x: number, z: number) => maskAt(mask, grid, x, z), current: (x: number, z: number) => grid.heightAt(x, z) } : null;
+    const p = reliefPreview(this.state.relief, area, this.previewEl.width, this.state.biomes, overrides, false, blend);
     this.previewEl.getContext('2d')?.putImageData(
       new ImageData(p.rgba as Uint8ClampedArray<ArrayBuffer>, p.size, p.size),
       0,

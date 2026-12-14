@@ -27,6 +27,19 @@ export class EditorStateService {
   /** A script path (under Scripts/) that the code editor should open; this is cleared once the script is opened. */
   public requestedScript = signal<string | null>(null);
 
+  /** A relief recipe asked to open in the terrain inspector (consumed by it). */
+  public requestedRelief = signal<{ id: string; path: string } | null>(null);
+
+  /**
+   * Shows the scene with a relief recipe to open in the terrain inspector.
+   * @param id The recipe's asset id.
+   * @param path Its virtual path.
+   */
+  public openRelief(id: string, path: string): void {
+    this.requestedRelief.set({ id, path });
+    this.centralView.set('canvas');
+  }
+
   /**
    * Shows the code editor with the specified script path.
    * @param scriptPath The path to the script file under the Scripts/ directory (e.g., "player.ts").

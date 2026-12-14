@@ -1,5 +1,7 @@
 import { inject, Injectable } from '@angular/core';
-import { CaveToolState, ChunkToolState, TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
+import { CaveToolState, ChunkToolState, MaskToolState, ShapeToolState, TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
+import { clearMask, emptyMask, fitMask, invertMask, maskPainted, paintMask, ReliefMask } from '@editor/scene/relief-mask';
+import { FrameJob, holdTerrain, JobSteps, runFrameJob, terrainBusy } from '@editor/scene/terrain-jobs/frame-job';
 import { HeightmapTerrainOptions, heightmapSources, LoadedHeightmap } from '@editor/scene/terrain-factory';
 import { BIOME_COLORS, reliefFrom, ReliefSettings, sameBiomes } from '@editor/scene/terrain-generator';
 import { EditorResourceLoader } from '@editor/services/editor-resource-loader.service';
@@ -29,9 +31,31 @@ export interface InspectorMemory {
   openBiomes: number[];
   /** The biome a click gives a chunk (Chunks tab). */
   biomeBrush: number | null;
+  /** Whether the generator acts only where the mask is painted, and the mask's brush. */
+  maskOn: boolean;
+  maskBrush: BrushSettings;
+}
+
+/** A long job on the terrain (Generate, Erode now) and how far it got. */
+export interface TerrainJobState {
+  kind: 'generate' | 'erode' | 'layers';
+  progress: number;
+  handle: FrameJob;
 }
 
 const memory = new WeakMap<TerrainBehaviour, InspectorMemory>();
+
+/** No recipe shape to edit. */
+export const NO_SHAPE_TOOL: ShapeToolState = {
+  shape: () => null,
+  map: () => null,
+  update: () => {},
+  paint: () => {},
+  brush: () => ({ radius: 60, strength: 0.5, hardness: 0.3 }),
+  done: () => {},
+};
+/** Each terrain's generator mask: kept while the editor is open, never saved. */
+const masks = new WeakMap<TerrainBehaviour, ReliefMask>();
 
 /**
  * Component-scoped state and viewport bridge shared by TerrainInspector and its internal tabs.
@@ -51,12 +75,19 @@ export class TerrainInspectorStateService {
   biomes: BiomeOptions | null = null;
   plantMode: PlantPaintMode = 'draw';
   plantChannel: PlantChannel = 'trees';
-  folded = new Set<string>(['generator']);
+  folded = new Set<string>(['generator', 'recipe']);
   openBiomes = new Set<number>();
   growRelief = true;
   step = 6;
   stampShape: StampShape = 'hill';
   biomeBrush: number | null = null;
+  /** The generator acts only where the mask is painted. */
+  maskOn = false;
+  maskBrush: BrushSettings = { radius: 60, strength: 0.5, hardness: 0.3 };
+  maskErase = false;
+  mask!: ReliefMask;
+  /** The long job running (the generator's or the erosion's), if any. */
+  job: TerrainJobState | null = null;
 
   /** Loaded heightmap state kept across tab switches within the same inspector session. */
   heightmap?: LoadedHeightmap;
@@ -68,6 +99,17 @@ export class TerrainInspectorStateService {
     hover: null,
     add: (cx, cz) => this.addOrGrowChunk(cx, cz),
     paintBiome: null,
+  };
+  /** The relief recipe's shape in the viewport (set by the recipe section while it is open). */
+  shapeTool: ShapeToolState = NO_SHAPE_TOOL;
+
+  readonly maskTool: MaskToolState = {
+    erase: false,
+    brush: () => this.maskBrush,
+    paint: (x, z, dt) => {
+      if (paintMask(this.mask, this.terrain.grid, x, z, this.maskBrush, dt, this.maskTool.erase)) this.requestPreview();
+    },
+    mask: () => this.mask,
   };
 
   /** Emits whenever relief or biome settings change and preview canvases should redraw. */
@@ -100,6 +142,11 @@ export class TerrainInspectorStateService {
       changed: () => this.onChanged(),
     };
 
+    let mask = masks.get(this.terrain);
+    if (!mask) { mask = emptyMask(this.terrain.settings.resolution); masks.set(this.terrain, mask); }
+    fitMask(mask, this.terrain.settings.resolution);
+    this.mask = mask;
+
     const source = heightmapSources.get(this.terrain);
     if (source) {
       this.heightmap = source.loaded;
@@ -120,6 +167,8 @@ export class TerrainInspectorStateService {
       this.folded = new Set(m.folded);
       const count = this.biomes?.biomes.length ?? 0;
       this.openBiomes = new Set(m.openBiomes.filter((k) => k < count));
+      this.maskOn = m.maskOn;
+      this.maskBrush = { ...m.maskBrush };
       if (m.biomeBrush !== null && m.biomeBrush < this.terrainBiomes.length) {
         this.setBiomeBrush(m.biomeBrush);
       }
@@ -155,6 +204,8 @@ export class TerrainInspectorStateService {
         folded: [...this.folded],
         openBiomes: [...this.openBiomes],
         biomeBrush: this.biomeBrush,
+        maskOn: this.maskOn,
+        maskBrush: { ...this.maskBrush },
       });
       if (this.editorService.terrainTool.value?.terrain === this.terrain) {
         this.editorService.terrainTool.next(null);
@@ -306,6 +357,119 @@ export class TerrainInspectorStateService {
     this.publish();
   }
 
+  // ---- Generator mask ----
+
+  /**
+   * @returns The mask the generator and the erosion follow: null while the generator acts everywhere.
+   */
+  activeMask(): ReliefMask | null {
+    return this.maskOn ? this.mask : null;
+  }
+
+  /**
+   * @returns True if the mask has some paint (or is read inverted).
+   */
+  get maskPainted(): boolean {
+    return this.mask.inverted || maskPainted(this.mask);
+  }
+
+  /**
+   * Turns "only where painted" on or off; turning it off puts the mask brush down.
+   */
+  toggleMask(): void {
+    this.maskOn = !this.maskOn;
+    if (!this.maskOn && this.tool === 'mask') this.setTool('mask');
+    this.requestPreview();
+  }
+
+  /**
+   * Picks the mask brush (paint or erase), or puts it down if it is already on.
+   * @param erase True for the eraser.
+   */
+  setMaskBrush(erase: boolean): void {
+    const same = this.tool === 'mask' && this.maskErase === erase;
+    this.maskErase = erase;
+    this.maskTool.erase = erase;
+    this.tool = same ? null : 'mask';
+    this.publish();
+  }
+
+  /**
+   * @param erase True for the eraser.
+   * @returns True if that mask brush is the viewport's tool.
+   */
+  maskBrushOn(erase: boolean): boolean {
+    return this.tool === 'mask' && this.maskErase === erase;
+  }
+
+  /**
+   * Changes one of the mask brush's settings.
+   * @param key The setting.
+   * @param value Its new value.
+   */
+  setMaskBrushValue(key: keyof BrushSettings, value: number): void {
+    this.maskBrush = { ...this.maskBrush, [key]: value };
+    this.publish();
+  }
+
+  /** Reads the mask the other way round. */
+  invertMask(): void {
+    invertMask(this.mask);
+    this.requestPreview();
+  }
+
+  /** Takes all the paint off the mask. */
+  clearMask(): void {
+    clearMask(this.mask);
+    this.requestPreview();
+  }
+
+  // ---- Long jobs ----
+
+  /**
+   * @returns True while a job is changing this terrain (its tools and undo wait).
+   */
+  get busy(): boolean {
+    return terrainBusy(this.terrain);
+  }
+
+  /**
+   * Runs a long job on the terrain a slice a frame, showing its progress.
+   * @param kind What it is (for the button that shows the progress).
+   * @param steps The job's steps.
+   * @returns True if it ran to the end, false if it was cancelled.
+   */
+  async runJob(kind: TerrainJobState['kind'], steps: JobSteps): Promise<boolean> {
+    let shownAt = 0;
+    const handle = runFrameJob(steps, {
+      progress: (f) => {
+        if (!this.job) return;
+        this.job.progress = f;
+        // Redraw the panel a few times a second, not every frame.
+        const now = performance.now();
+        if (now - shownAt > 200) { shownAt = now; this.onChanged(); }
+      },
+    });
+    this.job = { kind, progress: 0, handle };
+    this.onChanged();
+    try {
+      return await holdTerrain(this.terrain, handle);
+    } finally {
+      this.job = null;
+      this.onChanged();
+    }
+  }
+
+  /** Redraws the inspector panel. */
+  notifyChanged(): void {
+    this.onChanged();
+  }
+
+  /** Stops the running job (its caller undoes what it did). */
+  cancelJob(): void {
+    this.job?.handle.cancel();
+  }
+
   /**
    * Publishes the current state of the inspector to the editor service's terrain tool stream.
    */
@@ -322,6 +486,8 @@ export class TerrainInspectorStateService {
             cave: this.cave,
             plants: { channel: this.plantChannel, mode: this.plantMode },
             chunks: this.chunkTool,
+            mask: this.maskTool,
+            shape: this.shapeTool,
           }
         : null,
     );
@@ -332,17 +498,24 @@ export class TerrainInspectorStateService {
   /**
    * Triggers an undo operation on the terrain.
    */
-  undo(): void { this.terrain.undo(); }
+  undo(): void { if (!this.busy) this.terrain.undo(); }
   /**
    * Triggers a redo operation on the terrain.
    */
-  redo(): void { this.terrain.redo(); }
+  redo(): void { if (!this.busy) this.terrain.redo(); }
 
   /**
    * Notifies the editor service that the terrain history has changed.
    */
   notifyHistoryChanged(): void {
     this.editorService.terrainHistoryChanged.emit();
+  }
+
+  /**
+   * Tells the editor the scene was edited (so it is saved).
+   */
+  notifySceneEdited(): void {
+    this.editorService.sceneEdited.emit();
   }
 
   /**

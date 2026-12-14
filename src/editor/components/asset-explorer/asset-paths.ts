@@ -1,4 +1,5 @@
 import { scoped } from '../../../i18n/i18n';
+import { kindOfExtension, kindOfType } from './asset-kinds';
 
 const tr = scoped('editor.asset_explorer.asset_paths');
 
@@ -78,57 +79,6 @@ export const GENERATED_FOLDER = 'Build';
 /** Characters the API refuses in a name. */
 const INVALID_NAME = /[<>:"|?*\\/\x00-\x1F]/;
 
-/** Same table as the API's AssetTypes::assetType. Maps file extensions to asset types. */
-const TYPE_BY_EXTENSION: Record<string, string> = {
-  scene: 'scene',
-  prefab: 'prefab',
-  png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', gif: 'image', bmp: 'image', svg: 'image',
-  ts: 'code', js: 'code',
-  wav: 'audio', mp3: 'audio', ogg: 'audio', flac: 'audio', m4a: 'audio',
-  fbx: 'model', dae: 'model', glb: 'model', gltf: 'model', obj: 'model',
-  ttf: 'font', otf: 'font', woff: 'font', woff2: 'font',
-  mat: 'text', json: 'text', txt: 'text', md: 'text',
-  glsl: 'text', vert: 'text', frag: 'text', mtl: 'text',
-};
-
-/** Readable type names for the UI. */
-export const TYPE_LABELS: Record<string, string> = {
-  get scene() { return tr('type_label.scene'); },
-  get prefab() { return tr('type_label.prefab'); },
-  get image() { return tr('type_label.image'); },
-  get code() { return tr('type_label.script'); },
-  get audio() { return tr('type_label.audio'); },
-  get model() { return tr('type_label.model'); },
-  get font() { return tr('type_label.font'); },
-  get text() { return tr('type_label.text'); },
-  get raw() { return tr('type_label.file'); },
-  get folder() { return tr('type_label.folder'); },
-};
-
-/** Font Awesome icon per type. */
-export const TYPE_ICONS: Record<string, string> = {
-  scene: 'fa-film',
-  prefab: 'fa-cubes',
-  image: 'fa-image',
-  code: 'fa-file-code',
-  audio: 'fa-headphones',
-  model: 'fa-cube',
-  font: 'fa-font',
-  text: 'fa-file-lines',
-  raw: 'fa-file',
-  folder: 'fa-folder',
-};
-
-/** Where uploads made at the project root go, by type. */
-const DEFAULT_FOLDERS: Record<string, string> = {
-  image: 'Textures',
-  model: 'Models',
-  get audio() { return tr('type_label.audio'); },
-  scene: 'Scenes',
-  code: 'Scripts',
-  font: 'Fonts',
-};
-
 /**
  * Extracts the file extension from a given name.
  * @param name The file name string.
@@ -145,7 +95,7 @@ export function extensionOf(name: string): string {
  * @returns The corresponding asset type string, defaulting to 'raw'.
  */
 export function assetTypeOf(name: string): string {
-  return TYPE_BY_EXTENSION[extensionOf(name)] ?? 'raw';
+  return kindOfExtension(extensionOf(name)).type;
 }
 
 /**
@@ -154,7 +104,7 @@ export function assetTypeOf(name: string): string {
  * @returns The localized label, defaulting to the 'raw' label.
  */
 export function typeLabel(type: string): string {
-  return TYPE_LABELS[type] ?? TYPE_LABELS['raw'];
+  return tr(kindOfType(type).labelKey);
 }
 
 /**
@@ -163,7 +113,7 @@ export function typeLabel(type: string): string {
  * @returns The icon class name, defaulting to the 'raw' icon.
  */
 export function typeIcon(type: string): string {
-  return TYPE_ICONS[type] ?? TYPE_ICONS['raw'];
+  return kindOfType(type).icon;
 }
 
 /**
@@ -279,7 +229,7 @@ export function freeName(name: string, taken: Iterable<string>): string {
  */
 export function uploadFolder(currentFolder: string, fileName: string, sortAtRoot = true): string {
   if (currentFolder || !sortAtRoot) return currentFolder;
-  return DEFAULT_FOLDERS[assetTypeOf(fileName)] ?? '';
+  return kindOfExtension(extensionOf(fileName)).folder ?? '';
 }
 
 /**

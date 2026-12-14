@@ -23,13 +23,20 @@
   }
 }
 <editor-terrain-biome-editor></editor-terrain-biome-editor>
+<div class="group-label">{{ tr('group.mask') }}</div>
+<editor-terrain-relief-mask-section></editor-terrain-relief-mask-section>
 <div class="actions gen-actions">
-  <button type="button" class="primary" (click)="generate()" [title]="tr('button.generate_description')">{{ tr('button.generate') }}</button>
+  @if (state.job?.kind === 'generate') {
+    <button type="button" class="primary" disabled>{{ tr('status.generating', { pct: (state.job!.progress * 100).toFixed(0) }) }}</button>
+    <button type="button" (click)="cancel()" [title]="tr('title.cancel_generate')">{{ tr('button.cancel') }}</button>
+  } @else {
+  <button type="button" class="primary" (click)="generate()" [disabled]="state.busy || (state.maskOn && !state.maskPainted)" [title]="tr('button.generate_description')">{{ tr('button.generate') }}</button>
   @if (state.reliefChanged && (state.biomes || state.terrain.relief?.biomes)) {
     <button type="button" (click)="applyBiomeLooks()" [title]="tr('button.apply_looks_only_description')">{{ tr('button.apply_looks_only') }}</button>
   }
   @if (state.terrain.relief && state.reliefChanged) {
     <button type="button" (click)="revertRelief()" [title]="tr('button.revert_description')">{{ tr('button.revert') }}</button>
+  }
   }
 </div>
 <p class="hint">{{ tr('status.relief_update') }}</p>
