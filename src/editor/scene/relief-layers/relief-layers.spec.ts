@@ -5,6 +5,7 @@ import { newShape, ReliefLayer, ReliefRecipe } from './layer-types';
 import { shapesWeight, shapeWeight } from './layer-shapes';
 import { binNameFor, readRecipe, writeRecipe } from './recipe-document';
 import { valleyRecipe } from './valley-recipe';
+import { addShape, duplicateLayer, freePaintedName, moveLayer, removeLayer, removeShape, updateShape } from './recipe-edit';
 
 const flatRelief = (base: number) => ({ ...RELIEF_DEFAULT, amplitude: 0, base });
 const layer = (over: Partial<ReliefLayer>): ReliefLayer =>
@@ -151,5 +152,35 @@ describe('relief recipe documents', () => {
     expect(l.shapes.length).toBe(1);
     expect(l.shapes[0]).toEqual(jasmine.objectContaining({ kind: 'blob', radius: 0, x: 0.5 }));
     expect(l.id).toBeTruthy();
+  });
+});
+
+describe('relief recipe edits', () => {
+  const base = (): ReliefRecipe => ({ layers: [layer({ id: 'a', name: 'A' }), layer({ id: 'b', name: 'B' }), layer({ id: 'c', name: 'C' })] });
+
+  it('moves, duplicates and removes layers without touching the original', () => {
+    const r = base();
+    expect(moveLayer(r, 0, 1).layers.map((l) => l.id)).toEqual(['b', 'a', 'c']);
+    expect(moveLayer(r, 2, 1)).toBe(r);
+    const d = duplicateLayer(r, 1, 'copy');
+    expect(d.layers.map((l) => l.name)).toEqual(['A', 'B', 'B copy', 'C']);
+    expect(d.layers[2].id).not.toBe('b');
+    expect(removeLayer(r, 0).layers.length).toBe(2);
+    expect(r.layers.map((l) => l.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('adds, changes and removes shapes, keeping their kind', () => {
+    let r = addShape(base(), 0, 'blob');
+    expect(r.layers[0].shapes.map((s) => s.kind)).toEqual(['whole', 'blob']);
+    r = updateShape(r, 0, 1, { radius: 0.3, kind: 'path' } as any);
+    expect(r.layers[0].shapes[1]).toEqual(jasmine.objectContaining({ kind: 'blob', radius: 0.3 }));
+    expect(removeShape(r, 0, 0).layers[0].shapes.map((s) => s.kind)).toEqual(['blob']);
+  });
+
+  it('names painted maps so they do not clash', () => {
+    let r = base();
+    expect(freePaintedName(r)).toBe('painted');
+    r = addShape(r, 0, 'painted', freePaintedName(r));
+    expect(freePaintedName(r)).toBe('painted-2');
   });
 });

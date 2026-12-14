@@ -91,6 +91,14 @@
   </editor-inspector-subsection>
 
   <editor-inspector-subsection
+    [title]="tr('title.relief_layers')"
+    [folded]="state.isFolded('recipe')"
+    (foldedChange)="state.setFolded('recipe', $event)"
+  >
+    <editor-terrain-relief-recipe-section></editor-terrain-relief-recipe-section>
+  </editor-inspector-subsection>
+
+  <editor-inspector-subsection
     [title]="tr('button.erosion_rules_toggle')"
     [folded]="state.isFolded('erosion')"
     (foldedChange)="state.setFolded('erosion', $event)"

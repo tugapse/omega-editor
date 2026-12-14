@@ -1,0 +1,37 @@
+@switch (shape.kind) {
+  @case ('whole') { <p class="hint small">{{ tr('info.shape_whole') }}</p> }
+  @case ('band') {
+    <label class="row">{{ tr('label.shape_edge_side') }}
+      <select (change)="setEdge($event)">
+        @for (e of edges; track e) {
+          <option [value]="e" [selected]="shape.kind === 'band' && shape.edge === e">{{ tr('recipe.edge_' + e) }}</option>
+        }
+      </select>
+    </label>
+    <p class="hint small">{{ tr('info.shape_band') }}</p>
+  }
+  @case ('blob') { <p class="hint small">{{ tr('info.shape_blob') }}</p> }
+  @case ('path') {
+    <p class="hint small">{{ tr('info.shape_path') }}</p>
+    <div class="actions">
+      <button type="button" (click)="removeLastPoint()" [disabled]="shape.kind === 'path' && shape.points.length <= 2">{{ tr('button.path_remove_point') }}</button>
+    </div>
+  }
+  @case ('painted') {
+    <p class="hint small">{{ tr('info.shape_painted') }}</p>
+    <div class="actions">
+      <button type="button" (click)="clearPainted()">{{ tr('button.mask_clear') }}</button>
+    </div>
+  }
+}
+@for (f of fields; track f.key) {
+  <label class="row">{{ tr(f.labelKey) }}
+    <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="value(f)" (input)="set(f, $event)">
+    <span>{{ format(f) }}</span>
+  </label>
+}
+@if (hasSeed) {
+  <label class="row">{{ tr('label.seed') }}
+    <input type="number" [value]="$any(shape).seed" (change)="setSeed($event)">
+  </label>
+}

@@ -38,7 +38,7 @@ export interface InspectorMemory {
 
 /** A long job on the terrain (Generate, Erode now) and how far it got. */
 export interface TerrainJobState {
-  kind: 'generate' | 'erode';
+  kind: 'generate' | 'erode' | 'layers';
   progress: number;
   handle: FrameJob;
 }
@@ -65,7 +65,7 @@ export class TerrainInspectorStateService {
   biomes: BiomeOptions | null = null;
   plantMode: PlantPaintMode = 'draw';
   plantChannel: PlantChannel = 'trees';
-  folded = new Set<string>(['generator']);
+  folded = new Set<string>(['generator', 'recipe']);
   openBiomes = new Set<number>();
   growRelief = true;
   step = 6;
@@ -445,6 +445,11 @@ export class TerrainInspectorStateService {
       this.job = null;
       this.onChanged();
     }
+  }
+
+  /** Redraws the inspector panel. */
+  notifyChanged(): void {
+    this.onChanged();
   }
 
   /** Stops the running job (its caller undoes what it did). */

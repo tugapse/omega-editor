@@ -1,0 +1,73 @@
+<div class="file-row">
+  <span class="file-name" [class.unsaved]="!recipe.file">
+    {{ recipe.fileName ?? tr('recipe.unsaved') }}@if (recipe.dirty) {<span class="dirty" [title]="tr('title.recipe_dirty')"> ●</span>}
+  </span>
+</div>
+<div class="actions">
+  <button type="button" (click)="startNew(false)" [disabled]="state.busy" [title]="tr('title.recipe_new')">{{ tr('button.recipe_new') }}</button>
+  <button type="button" (click)="startNew(true)" [disabled]="state.busy" [title]="tr('title.recipe_valley')">{{ tr('button.recipe_valley') }}</button>
+  <select class="open" (focus)="openMenu()" (mousedown)="openMenu()" (change)="openFile($event)" [disabled]="state.busy || recipe.busyIo" [title]="tr('title.recipe_open')">
+    <option value="">{{ tr('button.recipe_open') }}</option>
+    @for (f of recipe.available ?? []; track f.id) {
+      <option [value]="f.id">{{ f.path }}</option>
+    }
+    @if (recipe.available && !recipe.available.length) {
+      <option value="" disabled>{{ tr('recipe.none_in_project') }}</option>
+    }
+  </select>
+</div>
+@if (recipe.recipe.layers.length) {
+  <div class="actions">
+    <button type="button" (click)="recipe.save()" [disabled]="recipe.busyIo || (!recipe.dirty && !!recipe.file)" [title]="tr('title.recipe_save')">{{ tr('button.recipe_save') }}</button>
+    @if (saveAsName === null) {
+      <button type="button" (click)="startSaveAs()" [disabled]="recipe.busyIo">{{ tr('button.recipe_save_as') }}</button>
+    } @else {
+      <input #name type="text" class="name" [value]="saveAsName" (keydown.enter)="confirmSaveAs(name)" (keydown.escape)="saveAsName = null" [attr.aria-label]="tr('label.recipe_name')">
+      <button type="button" class="primary" (click)="confirmSaveAs(name)">{{ tr('button.recipe_save') }}</button>
+    }
+  </div>
+}
+@if (recipe.message) {
+  <p class="hint small" [class.warn]="recipe.message.error">{{ recipe.message.text }}</p>
+}
+
+@if (recipe.recipe.layers.length) {
+  <div class="gen-top">
+    <canvas #preview class="preview" width="112" height="112" [title]="tr('title.recipe_preview')"></canvas>
+    <p class="hint small">{{ previewRange }}</p>
+  </div>
+
+  <div class="group-label">{{ tr('group.recipe_layers') }}</div>
+  <ol class="layers" reversed>
+    @for (l of recipe.recipe.layers; track l.id; let k = $index) {
+      <li [class.on]="k === recipe.layer" [class.hidden]="!l.visible" (click)="recipe.select(k, 0)">
+        <input type="checkbox" class="eye" [checked]="l.visible" (click)="toggleVisible(k, $event)" [title]="tr('title.layer_visible')">
+        <span class="name">{{ l.name }}</span>
+        <span class="blend">{{ blendLabel(l.blend) }}</span>
+        <button type="button" class="icon-btn" (click)="act($event, () => recipe.moveLayer(k, 1))" [disabled]="k === recipe.recipe.layers.length - 1" [title]="tr('title.layer_up')">▲</button>
+        <button type="button" class="icon-btn" (click)="act($event, () => recipe.moveLayer(k, -1))" [disabled]="k === 0" [title]="tr('title.layer_down')">▼</button>
+        <button type="button" class="icon-btn" (click)="act($event, () => recipe.duplicateLayer(k))" [title]="tr('title.layer_duplicate')">⧉</button>
+        <button type="button" class="icon-btn" (click)="act($event, () => recipe.removeLayer(k))" [title]="tr('title.layer_remove')">✕</button>
+      </li>
+    }
+  </ol>
+  <div class="actions">
+    <button type="button" (click)="recipe.addLayer()">+ {{ tr('button.layer_add') }}</button>
+  </div>
+
+  @if (recipe.selectedLayer) {
+    <editor-terrain-relief-layer-editor></editor-terrain-relief-layer-editor>
+  }
+
+  <div class="actions gen-actions">
+    @if (state.job?.kind === 'layers') {
+      <button type="button" class="primary" disabled>{{ tr('status.applying_recipe', { pct: (state.job!.progress * 100).toFixed(0) }) }}</button>
+      <button type="button" (click)="cancel()" [title]="tr('title.cancel_recipe')">{{ tr('button.cancel') }}</button>
+    } @else {
+      <button type="button" class="primary" (click)="recipe.apply()" [disabled]="state.busy" [title]="tr('title.recipe_apply')">{{ tr('button.recipe_apply') }}</button>
+    }
+  </div>
+  <p class="hint small">{{ tr('info.recipe_apply') }}</p>
+} @else {
+  <p class="hint">{{ tr('info.recipe_empty') }}</p>
+}

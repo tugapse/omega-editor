@@ -231,6 +231,26 @@ export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size =
         return out;
       }
     : null;
+  return shadeField(field, area, size, tint, flat);
+}
+
+
+/**
+ * A shaded picture of any height function over an area (no biome tint).
+ * @param height Height at world (x, z).
+ * @param area The area.
+ * @param size Side of the picture, in pixels.
+ * @returns The picture and the height range.
+ */
+export function heightPreview(height: (x: number, z: number) => number, area: ReliefArea, size = 112): ReliefPreview {
+  return shadeField(sampleField(height, area, size), area, size, null, false);
+}
+
+/** Colours sampled heights by height and shades them by slope; `tint` replaces the colour. */
+function shadeField(
+  field: { heights: Float32Array | number[]; min: number; max: number },
+  area: ReliefArea, size: number, tint: ((i: number, j: number) => number[]) | null, flat: boolean,
+): ReliefPreview {
   const { heights, min, max } = field;
   const range = Math.max(max - min, 1e-3);
   const cell = Math.max((area.x1 - area.x0) / (size - 1), 1e-3);

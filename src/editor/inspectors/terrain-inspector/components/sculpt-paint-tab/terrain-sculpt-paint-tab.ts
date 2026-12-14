@@ -6,6 +6,7 @@ import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-inspector.utils';
 import { TerrainErosionSection } from '../erosion-section/terrain-erosion-section';
 import { TerrainHeightmapSection } from '../heightmap-section/terrain-heightmap-section';
+import { TerrainReliefRecipeSection } from '../relief-recipe-section/terrain-relief-recipe-section';
 import { TerrainReliefGenerator } from '../relief-generator/terrain-relief-generator';
 import { BrushChangeEvent, TerrainBrushControls } from '../shared/terrain-brush-controls/terrain-brush-controls';
 import { TerrainUndoBar } from '../shared/terrain-undo-bar/terrain-undo-bar';
@@ -25,6 +26,7 @@ import { RangeFillDirective } from '@editor/directives/range-fill.directive';
     TerrainReliefGenerator,
     TerrainErosionSection,
     TerrainHeightmapSection,
+    TerrainReliefRecipeSection,
   ],
   templateUrl: './terrain-sculpt-paint-tab.html',
   styleUrl: './terrain-sculpt-paint-tab.scss',

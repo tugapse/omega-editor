@@ -7,6 +7,7 @@ import { TerrainLayersTab } from './components/layers-tab/terrain-layers-tab';
 import { TerrainPlantsTab } from './components/plants-tab/terrain-plants-tab';
 import { TerrainSculptPaintTab } from './components/sculpt-paint-tab/terrain-sculpt-paint-tab';
 import { TerrainInspectorStateService } from './terrain-inspector.state';
+import { ReliefRecipeState } from './relief-recipe/relief-recipe.state';
 import { TerrainTab, tr } from './terrain-inspector.utils';
 
 /**
@@ -24,7 +25,7 @@ import { TerrainTab, tr } from './terrain-inspector.utils';
     TerrainCavesTab,
     TerrainChunksTab,
   ],
-  providers: [TerrainInspectorStateService],
+  providers: [TerrainInspectorStateService, ReliefRecipeState],
   templateUrl: './terrain-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './terrain-inspector.scss',
