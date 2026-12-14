@@ -1,0 +1,67 @@
+@let g = recipe();
+<editor-inpector-toggle-panel [title]="tr('title.tuft')">
+  <label class="row" [title]="tr('title.preset')">
+    {{ tr('label.preset') }}
+    <select (change)="applyPreset($event)">
+      <option value="" selected>{{ tr('label.choose') }}</option>
+      @for (p of presets; track $index) {
+        <option [value]="$index">{{ presetLabel(p) }}</option>
+      }
+    </select>
+  </label>
+  <label class="row">
+    {{ tr('label.blades') }}
+    <input type="range" min="1" max="24" step="1" [value]="g.blades" (input)="setNumber('blades', $event)">
+    <span>{{ g.blades }}</span>
+  </label>
+  <label class="row" [title]="tr('title.segments')">
+    {{ tr('label.segments') }}
+    <input type="range" min="2" max="6" step="1" [value]="g.segments" (input)="setNumber('segments', $event)">
+    <span>{{ g.segments }}</span>
+  </label>
+  <label class="row" [title]="tr('title.spread')">
+    {{ tr('label.spread') }}
+    <input type="range" min="0" max="1" step="0.05" [value]="g.spread" (input)="setNumber('spread', $event)">
+    <span>{{ percent(g.spread) }}</span>
+  </label>
+  <label class="row" [title]="tr('title.lean')">
+    {{ tr('label.lean') }}
+    <input type="range" min="0" max="1.5" step="0.05" [value]="g.lean" (input)="setNumber('lean', $event)">
+    <span>{{ percent(g.lean) }}</span>
+  </label>
+  <label class="row" [title]="tr('title.droop')">
+    {{ tr('label.droop') }}
+    <input type="range" min="0" max="1" step="0.05" [value]="g.droop" (input)="setNumber('droop', $event)">
+    <span>{{ percent(g.droop) }}</span>
+  </label>
+  <label class="row">
+    {{ tr('label.blade_width') }}
+    <input type="range" min="0.02" max="0.4" step="0.01" [value]="g.bladeWidth" (input)="setNumber('bladeWidth', $event)">
+    <span>{{ percent(g.bladeWidth) }}</span>
+  </label>
+  <label class="row" [title]="tr('title.height_variation')">
+    {{ tr('label.height_variation') }}
+    <input type="range" min="0" max="1" step="0.05" [value]="g.heightVariation" (input)="setNumber('heightVariation', $event)">
+    <span>{{ percent(g.heightVariation) }}</span>
+  </label>
+  <label class="row" [title]="tr('title.tuft_width')">
+    {{ tr('label.tuft_width') }}
+    <input type="range" min="0.1" max="3" step="0.05" [value]="g.width" (input)="setNumber('width', $event)">
+    <span>{{ percent(g.width) }}</span>
+  </label>
+</editor-inpector-toggle-panel>
+
+<editor-inpector-toggle-panel [title]="tr('title.colours')">
+  <label class="row">{{ tr('label.blade_colour') }} <input type="color" [value]="g.color" (input)="setColor('color', $event)"></label>
+  <label class="row" [title]="tr('title.foot_shade')">
+    {{ tr('label.foot_shade') }}
+    <input type="range" min="0" max="1" step="0.05" [value]="g.tipShade" (input)="setNumber('tipShade', $event)">
+    <span>{{ percent(g.tipShade) }}</span>
+  </label>
+  <label class="row">{{ tr('label.tip_colour') }} <input type="color" [value]="g.tipColor" (input)="setColor('tipColor', $event)"></label>
+  <label class="row">
+    {{ tr('label.tip_amount') }}
+    <input type="range" min="0" max="1" step="0.05" [value]="g.tipAmount" (input)="setNumber('tipAmount', $event)">
+    <span>{{ percent(g.tipAmount) }}</span>
+  </label>
+</editor-inpector-toggle-panel>

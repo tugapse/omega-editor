@@ -55,6 +55,8 @@ export interface RockRecipe {
   faceted: boolean;
   /** Height over width: 1 is as tall as wide. */
   squash: number;
+  /** Length over width, 1 to 2.5: long rocks lie along slopes as outcrops. */
+  stretch: number;
   /** Main colour of the generated texture, "#rrggbb". */
   color: string;
   /** Colour of the cracks and grain. */
@@ -65,9 +67,37 @@ export interface RockRecipe {
   mossColor: string;
 }
 
+/** The grass generator's recipe: one tuft of blades. */
+export interface GrassRecipe {
+  /** How many blades. */
+  blades: number;
+  /** Pieces a blade is made of, 2 to 6 (at the finest level of detail). */
+  segments: number;
+  /** How far from the middle the blades stand, 0 to 1. */
+  spread: number;
+  /** How far the tips bend out, 0 to 1.5. */
+  lean: number;
+  /** How far the tips droop back down, 0 to 1. */
+  droop: number;
+  /** A blade's width at its foot, in tuft heights. */
+  bladeWidth: number;
+  /** How much shorter some blades are, 0 to 1. */
+  heightVariation: number;
+  /** The tuft's width over its height. */
+  width: number;
+  /** Blade colour, "#rrggbb". */
+  color: string;
+  /** How much darker the foot is, 0 to 1. */
+  tipShade: number;
+  /** The colour the tips turn towards, and how much. */
+  tipColor: string;
+  tipAmount: number;
+}
+
 /** The recipe of each generator, by generator id. */
 export interface GeneratorRecipes {
   rock: RockRecipe;
+  grass: GrassRecipe;
 }
 
 export type GeneratorId = keyof GeneratorRecipes;
@@ -100,11 +130,36 @@ export const DEFAULT_ROCK_RECIPE: RockRecipe = {
   flatBottom: 0.45,
   faceted: false,
   squash: 0.7,
+  stretch: 1,
   color: '#8a847a',
   darkColor: '#4a453f',
   moss: 0,
   mossColor: '#5b6b34',
 };
+
+/** The engine's Meadow grass kind. */
+export const DEFAULT_GRASS_RECIPE: GrassRecipe = {
+  blades: 5,
+  segments: 3,
+  spread: 0.7,
+  lean: 0.7,
+  droop: 0,
+  bladeWidth: 0.14,
+  heightVariation: 0.35,
+  width: 0.67,
+  color: '#5c8f33',
+  tipShade: 0.55,
+  tipColor: '#bfd966',
+  tipAmount: 0.15,
+};
+
+/**
+ * The generator a category uses by default.
+ * @param category The category.
+ */
+export function defaultGenerator(category: PropCategory): GeneratorId {
+  return category === 'grass' ? 'grass' : 'rock';
+}
 
 /**
  * A new prop of a category, with its generator's defaults.
@@ -113,16 +168,17 @@ export const DEFAULT_ROCK_RECIPE: RockRecipe = {
  */
 export function newProp(category: PropCategory): PropDocument {
   const big = category === 'rock';
+  const grass = category === 'grass';
   return {
     category,
-    generator: 'rock',
-    recipe: { ...DEFAULT_ROCK_RECIPE, faceted: big, moss: big ? 0.25 : 0 },
+    generator: defaultGenerator(category),
+    recipe: grass ? { ...DEFAULT_GRASS_RECIPE } : { ...DEFAULT_ROCK_RECIPE, faceted: big, moss: big ? 0.25 : 0, stretch: big ? 1.5 : 1 },
     seed: 1,
-    variants: 3,
+    variants: grass ? 4 : 3,
     material: { albedo: { source: 'generated' } },
     collision: { kind: category === 'stone' ? 'sphere' : category === 'tree' ? 'trunk' : 'none', minSize: category === 'stone' ? 0.6 : 0 },
-    lod: { levels: 2, distances: [big ? 60 : 25] },
-    shadows: true,
+    lod: { levels: 2, distances: [big ? 60 : grass ? 15 : 25] },
+    shadows: !grass,
   };
 }
 

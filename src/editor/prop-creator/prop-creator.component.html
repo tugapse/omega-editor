@@ -20,7 +20,7 @@
 @if (state.doc(); as doc) {
   <div class="body">
     <section class="view">
-      <editor-prop-preview [mesh]="state.mesh()" [texture]="state.texture()" [aoOnly]="aoOnly()"></editor-prop-preview>
+      <editor-prop-preview [mesh]="state.mesh()" [texture]="state.texture()" [aoOnly]="aoOnly()" [doubleSided]="state.doubleSided()"></editor-prop-preview>
       <div class="toolbar">
         <span class="group" [title]="tr('title.variant')">
           <span>{{ tr('label.variant') }}</span>
@@ -49,6 +49,9 @@
     <aside class="panels">
       @if (rock(); as r) {
         <editor-prop-rock-panel [recipe]="r" (change)="state.updateRock($event)"></editor-prop-rock-panel>
+      }
+      @if (grass(); as g) {
+        <editor-prop-grass-panel [recipe]="g" (change)="state.updateGrass($event)"></editor-prop-grass-panel>
       }
       <editor-prop-settings-panel [prop]="doc" [images]="state.images()" (change)="state.update($event)" (randomize)="state.randomize()"></editor-prop-settings-panel>
     </aside>

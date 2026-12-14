@@ -5,6 +5,9 @@ import { PropBinError, readPropBin } from './format/prop-bin-reader';
 import { writePropBin } from './format/prop-bin-writer';
 import { EXTRA, VERTEX_FLOATS, VERTEX_LAYOUT } from './format/prop-vertex';
 import { generatorsFor } from './generators/registry';
+import { tuftAt } from './generators/grass';
+import { grassFromKind } from './generators/grass-presets';
+import { GRASS_PRESETS } from 'omega-game-engine';
 import { rockDetail } from './generators/rock';
 import { bakedNameFor, propFrom, readProp, writeProp } from './prop-document';
 import { newProp } from './prop-types';
@@ -60,6 +63,7 @@ describe('props', () => {
         collision: { kind: 'sphere', radius: 0.4, minSize: 0.6 },
         wind: 'none',
         shadows: true,
+        doubleSided: false,
         lod: [30],
         meshes: [{ variant: 0, lod: 0, mesh: a }, { variant: 0, lod: 1, mesh: b }],
         textures: { albedo: { bytes: png, width: 2, height: 1 } },
@@ -84,7 +88,7 @@ describe('props', () => {
       const big = { vertices: new Float32Array(count * VERTEX_FLOATS), indices: Uint32Array.from([0, 1, count - 1]) };
       const bin = readPropBin(writePropBin({
         category: 'rock', footprint: { height: 1, radius: 1, trunk: 0, sink: 0 }, collision: { kind: 'none', radius: 0, minSize: 0 },
-        wind: 'none', shadows: false, lod: [], meshes: [{ variant: 0, lod: 0, mesh: big }], textures: {},
+        wind: 'none', shadows: false, doubleSided: false, lod: [], meshes: [{ variant: 0, lod: 0, mesh: big }], textures: {},
       }));
       expect(bin.header.indices.type).toBe('u32');
       expect(bin.mesh(0, 0)!.indices[2]).toBe(count - 1);
@@ -147,7 +151,61 @@ describe('props', () => {
 
     it('lists the rock generator for stones and rocks only', () => {
       expect(generatorsFor('stone')).toEqual(['rock']);
+      expect(generatorsFor('grass')).toEqual(['grass']);
       expect(generatorsFor('tree')).toEqual([]);
+    });
+  });
+
+  describe('rock stretch', () => {
+    it('makes long rocks with the texture still inside the tile', () => {
+      const doc = newProp('rock');
+      const g = bakeGeometry({ ...doc, recipe: { ...(doc.recipe as any), stretch: 2, moss: 0 } });
+      expect(g.footprint.radius).toBeGreaterThan(0.8);
+      const m = g.meshes[0].mesh;
+      for (let o = 0; o < m.vertices.length; o += VERTEX_FLOATS) {
+        expect(m.vertices[o + VERTEX_LAYOUT.uv.offset]).toBeLessThanOrEqual(1);
+      }
+    });
+  });
+
+  describe('grass bake', () => {
+    it('bakes double-sided tufts with wind rising to the tip and one phase per blade', () => {
+      const doc = newProp('grass');
+      expect(doc.generator).toBe('grass');
+      const g = bakeGeometry(doc);
+      const input = propBinInput(doc, g);
+      expect(input.wind).toBe('grass');
+      expect(input.doubleSided).toBeTrue();
+      const m = g.meshes[0].mesh;
+      const X = VERTEX_LAYOUT.extra.offset, V = VERTEX_LAYOUT.uv.offset + 1;
+      const perBlade = tuftAt(doc.recipe as any, 0).segments * 2 + 1;
+      for (let i = 0; i < m.vertices.length / VERTEX_FLOATS; i++) {
+        const o = i * VERTEX_FLOATS;
+        expect(m.vertices[o + X + EXTRA.windLevel]).toBeCloseTo(m.vertices[o + V] ** 2, 5);
+        const first = Math.floor(i / perBlade) * perBlade * VERTEX_FLOATS;
+        expect(m.vertices[o + X + EXTRA.windPhase]).toBe(m.vertices[first + X + EXTRA.windPhase]);
+      }
+      expect(g.footprint.height).toBeGreaterThan(0.5);
+      expect(g.footprint.radius).toBeLessThan((doc.recipe as any).width);
+    });
+
+    it('keeps fewer blades and pieces further away', () => {
+      const r = newProp('grass').recipe as any;
+      expect(tuftAt(r, 1).blades).toBeLessThan(tuftAt(r, 0).blades);
+      expect(tuftAt({ ...r, segments: 2 }, 3).segments).toBe(2);
+    });
+
+    it('starts from the engine grass kinds', () => {
+      const dry = grassFromKind(GRASS_PRESETS[1]);
+      expect(dry.blades).toBe(GRASS_PRESETS[1].tuft.blades!);
+      expect(dry.color).toMatch(/^#[0-9a-f]{6}$/);
+      expect(dry.width).toBeCloseTo(GRASS_PRESETS[1].width / GRASS_PRESETS[1].height, 2);
+    });
+
+    it('reads a grass recipe and refuses a generator its category cannot use', () => {
+      const doc = newProp('grass');
+      expect(readProp(writeProp(doc))).toEqual(doc);
+      expect(propFrom({ category: 'stone', generator: 'grass' }).generator).toBe('rock');
     });
   });
 

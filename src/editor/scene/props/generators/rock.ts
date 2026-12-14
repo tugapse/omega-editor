@@ -43,13 +43,30 @@ function rawRock(recipe: RockRecipe, r: GeometryRequest): RawMesh {
   return { positions, normals, uvs: [], indices: [...m.indices] };
 }
 
+/** Longer along x by `stretch`; the normals turn the other way. */
+function stretchX(mesh: RawMesh, stretch: number): RawMesh {
+  const s = Math.max(1, stretch || 1);
+  if (s === 1) return mesh;
+  for (let i = 0; i < mesh.positions.length; i += 3) {
+    mesh.positions[i] *= s;
+    const x = mesh.normals[i] / s, y = mesh.normals[i + 1], z = mesh.normals[i + 2];
+    const l = Math.hypot(x, y, z) || 1;
+    mesh.normals[i] = x / l;
+    mesh.normals[i + 1] = y / l;
+    mesh.normals[i + 2] = z / l;
+  }
+  return mesh;
+}
+
 export const ROCK_GENERATOR: PropGenerator<'rock'> = {
   id: 'rock',
   categories: ['stone', 'rock'],
+  doubleSided: false,
   geometry(recipe, request) {
     const atlas = request.generatedAtlas && recipe.moss > 0;
     const mossFrom = 1 - recipe.moss * 0.9;
-    return boxUnwrap(rawRock(recipe, request), (n) => (atlas && n[1] > mossFrom ? 1 : 0), atlas ? 2 : 1);
+    // Unwrapped before it is stretched, so the texture stretches with it instead of running off its edge.
+    return stretchX(boxUnwrap(rawRock(recipe, request), (n) => (atlas && n[1] > mossFrom ? 1 : 0), atlas ? 2 : 1), recipe.stretch);
   },
   extra(recipe) {
     const height = Math.max(0.05, recipe.squash);

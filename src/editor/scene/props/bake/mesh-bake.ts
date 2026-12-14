@@ -20,8 +20,8 @@ export interface VertexExtra {
   ao: number;
 }
 
-/** Gives the extra values of a vertex from its position and normal. */
-export type ExtraFn = (p: [number, number, number], n: [number, number, number]) => VertexExtra;
+/** Gives the extra values of a vertex from its position, normal, uv and index. */
+export type ExtraFn = (p: [number, number, number], n: [number, number, number], uv: [number, number], index: number) => VertexExtra;
 
 const NO_EXTRA: VertexExtra = { tint: 0.5, windLevel: 0, windPhase: 0, ao: 1 };
 
@@ -41,9 +41,10 @@ export function bakeMesh(raw: RawMesh, extra?: ExtraFn): BakedMesh {
     const n: [number, number, number] = [raw.normals[i * 3] ?? 0, raw.normals[i * 3 + 1] ?? 1, raw.normals[i * 3 + 2] ?? 0];
     out.set(p, o + P.offset);
     out.set(n, o + N.offset);
-    out[o + U.offset] = raw.uvs[i * 2] ?? 0;
-    out[o + U.offset + 1] = raw.uvs[i * 2 + 1] ?? 0;
-    const e = extra ? extra(p, n) : NO_EXTRA;
+    const uv: [number, number] = [raw.uvs[i * 2] ?? 0, raw.uvs[i * 2 + 1] ?? 0];
+    out[o + U.offset] = uv[0];
+    out[o + U.offset + 1] = uv[1];
+    const e = extra ? extra(p, n, uv, i) : NO_EXTRA;
     out[o + X.offset + EXTRA.tint] = e.tint;
     out[o + X.offset + EXTRA.windLevel] = e.windLevel;
     out[o + X.offset + EXTRA.windPhase] = e.windPhase;

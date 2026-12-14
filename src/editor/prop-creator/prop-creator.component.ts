@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
 import { EditorStateService } from '@editor/services/editor-state.service';
-import { RockRecipe } from '@editor/scene/props/prop-types';
+import { GrassRecipe, RockRecipe } from '@editor/scene/props/prop-types';
+import { GrassPanel } from './panels/grass-panel/grass-panel';
 import { RockPanel } from './panels/rock-panel/rock-panel';
 import { SettingsPanel } from './panels/settings-panel/settings-panel';
 import { PropPreview } from './preview/prop-preview';
@@ -15,7 +16,7 @@ import { tr } from './prop-creator.utils';
  */
 @Component({
   selector: 'editor-prop-creator',
-  imports: [PropPreview, RockPanel, SettingsPanel],
+  imports: [PropPreview, RockPanel, GrassPanel, SettingsPanel],
   templateUrl: './prop-creator.component.html',
   styleUrl: './prop-creator.component.scss',
   providers: [PropCreatorState],
@@ -32,6 +33,7 @@ export class PropCreatorComponent implements OnInit, OnDestroy {
   protected readonly variants = computed(() => range(this.state.doc()?.variants ?? 0));
   protected readonly levels = computed(() => range(this.state.doc()?.lod.levels ?? 0));
   protected readonly rock = computed(() => (this.state.doc()?.generator === 'rock' ? (this.state.doc()!.recipe as RockRecipe) : null));
+  protected readonly grass = computed(() => (this.state.doc()?.generator === 'grass' ? (this.state.doc()!.recipe as GrassRecipe) : null));
   protected readonly shown = computed(() => {
     const s = this.state.stats();
     return s?.levels.find((l) => l.lod === this.state.lod()) ?? null;

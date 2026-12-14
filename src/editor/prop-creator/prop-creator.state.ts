@@ -3,10 +3,16 @@ import { EditorStateService } from '@editor/services/editor-state.service';
 import { bakeGeometry, bakeStats, propBinInput } from '@editor/scene/props/bake/bake';
 import { writePropBin } from '@editor/scene/props/format/prop-bin-writer';
 import { generatorOf } from '@editor/scene/props/generators/registry';
-import { PropDocument, RockRecipe } from '@editor/scene/props/prop-types';
+import { GrassRecipe, PropDocument, RockRecipe } from '@editor/scene/props/prop-types';
 import { decodeImage, encodePng, toImageData } from './png-codec';
 import { ImageFile, PropFile, PropFilesService } from './prop-files.service';
 import { tr } from './prop-creator.utils';
+
+/** The recipe's colour fields, as a key: a change to one of them redraws the texture. */
+function colourKey(recipe: object): string {
+  const r = recipe as Record<string, unknown>;
+  return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount'].map((k) => String(r[k] ?? '')).join(':');
+}
 
 /** How long the generated texture waits after the last change before it is redrawn. */
 const TEXTURE_DELAY_MS = 180;
@@ -45,6 +51,12 @@ export class PropCreatorState implements OnDestroy {
     const g = this.geometry();
     if (!g) return null;
     return (g.meshes.find((m) => m.variant === this.variant() && m.lod === this.lod()) ?? g.meshes[0])?.mesh ?? null;
+  });
+
+  /** Whether the prop's triangles are seen from both sides. */
+  readonly doubleSided = computed(() => {
+    const doc = this.doc();
+    return doc ? generatorOf(doc.generator).doubleSided : false;
   });
 
   /** The albedo the preview draws with. */
@@ -106,6 +118,16 @@ export class PropCreatorState implements OnDestroy {
     const doc = this.doc();
     if (!doc) return;
     this.update({ recipe: { ...(doc.recipe as RockRecipe), ...patch } });
+  }
+
+  /**
+   * Changes fields of the grass recipe.
+   * @param patch The fields.
+   */
+  updateGrass(patch: Partial<GrassRecipe>): void {
+    const doc = this.doc();
+    if (!doc) return;
+    this.update({ recipe: { ...(doc.recipe as GrassRecipe), ...patch } });
   }
 
   /** A new random seed. */
@@ -186,8 +208,8 @@ export class PropCreatorState implements OnDestroy {
     const doc = this.doc();
     if (!doc) return;
     const source = doc.material.albedo;
-    const r = doc.recipe as RockRecipe;
-    const key = source.source === 'png' ? `png:${source.asset}` : `gen:${doc.seed}:${r.color}:${r.darkColor}:${r.moss}:${r.mossColor}`;
+    // The generated texture depends on the seed and the colours only (not on the shape).
+    const key = source.source === 'png' ? `png:${source.asset}` : `gen:${doc.generator}:${doc.seed}:${colourKey(doc.recipe)}`;
     if (key === this.textureKey) return;
     this.textureKey = key;
     if (this.textureTimer) clearTimeout(this.textureTimer);
