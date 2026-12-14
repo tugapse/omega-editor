@@ -10,7 +10,7 @@
  *   12 header           UTF-8 JSON, padded with spaces to a multiple of 4
  *   …  vertex block     Float32, interleaved: pos3 normal3 uv2 extra4 (12 floats)
  *   …  index block      Uint16 when every mesh fits, otherwise Uint32
- *   …  textures         PNG bytes
+ *   …  textures         PNG bytes (uv v = 0 is the image's first row: do not flip it on upload)
  *
  * Every offset in the header is in bytes from the start of the file and a
  * multiple of 4, so the blocks are read as views without copies.
@@ -48,6 +48,8 @@ export interface PropBinHeader {
   collision: { kind: 'none' | 'trunk' | 'sphere'; radius: number; minSize: number };
   wind: 'none' | 'grass' | 'tree';
   shadows: boolean;
+  /** Draw both sides of every triangle (blades, leaves). */
+  doubleSided: boolean;
   /** Start distance (metres) of levels of detail 1… */
   lod: number[];
   variants: number;

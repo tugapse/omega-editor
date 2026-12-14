@@ -25,6 +25,11 @@
     <input type="range" min="0.2" max="2" step="0.05" [value]="r.squash" (input)="setNumber('squash', $event)">
     <span>{{ percent(r.squash) }}</span>
   </label>
+  <label class="row" [title]="tr('title.stretch')">
+    {{ tr('label.stretch') }}
+    <input type="range" min="1" max="2.5" step="0.05" [value]="r.stretch" (input)="setNumber('stretch', $event)">
+    <span>{{ percent(r.stretch) }}</span>
+  </label>
   <label class="row" [title]="tr('title.faceted')">
     {{ tr('label.faceted') }}
     <input type="checkbox" [checked]="r.faceted" (change)="setFaceted($event)">

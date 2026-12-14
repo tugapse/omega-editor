@@ -6,8 +6,10 @@
 import { kindOfType } from '@editor/components/asset-explorer/asset-kinds';
 import { readDocument, writeDocument } from '@editor/assets/editor-document';
 import { MAX_LEVELS, MAX_VARIANTS } from './bake/bake';
+import { generatorsFor } from './generators/registry';
 import {
-  DEFAULT_ROCK_RECIPE, PROP_CATEGORIES, PropCategory, PropCollisionKind, PropDocument, PropMaterialSource, RockRecipe, newProp,
+  DEFAULT_GRASS_RECIPE, DEFAULT_ROCK_RECIPE, GeneratorId, GrassRecipe, PROP_CATEGORIES, PropCategory, PropCollisionKind, PropDocument,
+  PropMaterialSource, RockRecipe, newProp,
 } from './prop-types';
 
 const FORMAT = kindOfType('prop').document!;
@@ -26,10 +28,29 @@ function readRock(raw: any): RockRecipe {
     flatBottom: num(raw?.flatBottom, d.flatBottom, 0, 1),
     faceted: typeof raw?.faceted === 'boolean' ? raw.faceted : d.faceted,
     squash: num(raw?.squash, d.squash, 0.2, 2),
+    stretch: num(raw?.stretch, d.stretch, 1, 2.5),
     color: color(raw?.color, d.color),
     darkColor: color(raw?.darkColor, d.darkColor),
     moss: num(raw?.moss, d.moss, 0, 1),
     mossColor: color(raw?.mossColor, d.mossColor),
+  };
+}
+
+function readGrass(raw: any): GrassRecipe {
+  const d = DEFAULT_GRASS_RECIPE;
+  return {
+    blades: Math.round(num(raw?.blades, d.blades, 1, 24)),
+    segments: Math.round(num(raw?.segments, d.segments, 2, 6)),
+    spread: num(raw?.spread, d.spread, 0, 1),
+    lean: num(raw?.lean, d.lean, 0, 1.5),
+    droop: num(raw?.droop, d.droop, 0, 1),
+    bladeWidth: num(raw?.bladeWidth, d.bladeWidth, 0.02, 0.4),
+    heightVariation: num(raw?.heightVariation, d.heightVariation, 0, 1),
+    width: num(raw?.width, d.width, 0.1, 3),
+    color: color(raw?.color, d.color),
+    tipShade: num(raw?.tipShade, d.tipShade, 0, 1),
+    tipColor: color(raw?.tipColor, d.tipColor),
+    tipAmount: num(raw?.tipAmount, d.tipAmount, 0, 1),
   };
 }
 
@@ -49,10 +70,12 @@ export function propFrom(raw: any): PropDocument {
   const distances = Array.isArray(raw?.lod?.distances)
     ? raw.lod.distances.slice(0, levels - 1).map((x: unknown, i: number) => num(x, d.lod.distances[i] ?? 40, 1, 5000))
     : d.lod.distances.slice(0, levels - 1);
+  // The generator must be one the category can use; otherwise the category's own.
+  const generator: GeneratorId = generatorsFor(category).includes(raw?.generator) ? raw.generator : d.generator;
   return {
     category,
-    generator: 'rock',
-    recipe: readRock(raw?.recipe),
+    generator,
+    recipe: generator === 'grass' ? readGrass(raw?.recipe) : readRock(raw?.recipe),
     seed: Math.round(num(raw?.seed, d.seed, 0, 1e9)),
     variants: Math.round(num(raw?.variants, d.variants, 1, MAX_VARIANTS)),
     material: { albedo: readAlbedo(raw?.material?.albedo) },

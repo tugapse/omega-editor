@@ -19,6 +19,7 @@ export interface PropBinInput {
   collision: PropCollision;
   wind: PropWind;
   shadows: boolean;
+  doubleSided: boolean;
   lod: number[];
   meshes: { variant: number; lod: number; mesh: BakedMesh }[];
   textures: { albedo?: TextureInput };
@@ -57,6 +58,7 @@ export function writePropBin(input: PropBinInput): Uint8Array {
     collision: input.collision,
     wind: input.wind,
     shadows: input.shadows,
+    doubleSided: input.doubleSided,
     lod: input.lod,
     variants,
     levels,

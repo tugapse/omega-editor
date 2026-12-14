@@ -4,7 +4,7 @@ import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { RockRecipe } from '@editor/scene/props/prop-types';
 import { tr } from '../../prop-creator.utils';
 
-type RockNumber = 'detail' | 'lumps' | 'chips' | 'squash' | 'moss';
+type RockNumber = 'detail' | 'lumps' | 'chips' | 'squash' | 'stretch' | 'moss';
 type RockColor = 'color' | 'darkColor' | 'mossColor';
 
 /** The rock generator's shape and colours. */

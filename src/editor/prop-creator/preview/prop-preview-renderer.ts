@@ -73,6 +73,7 @@ export class PropPreviewRenderer {
   private readonly uMode: WebGLUniformLocation | null;
   private indexCount = 0;
   private height = 1;
+  private doubleSided = false;
   /** Shows the baked AO alone instead of the lit texture. */
   aoOnly = false;
 
@@ -117,8 +118,10 @@ export class PropPreviewRenderer {
   /**
    * Shows a mesh.
    * @param mesh The baked mesh.
+   * @param doubleSided Draw the back of its triangles too (blades, leaves).
    */
-  setMesh(mesh: BakedMesh): void {
+  setMesh(mesh: BakedMesh, doubleSided = false): void {
+    this.doubleSided = doubleSided;
     const gl = this.gl;
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
@@ -196,6 +199,7 @@ export class PropPreviewRenderer {
     gl.enable(gl.CULL_FACE);
 
     if (this.indexCount) {
+      if (this.doubleSided) gl.disable(gl.CULL_FACE);
       gl.uniform1i(this.uMode, this.aoOnly ? 2 : 0);
       gl.bindVertexArray(this.vao);
       gl.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_INT, 0);

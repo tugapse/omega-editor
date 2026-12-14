@@ -19,6 +19,8 @@ export interface PropGenerator<G extends GeneratorId = GeneratorId> {
   id: G;
   /** Categories that can use it. */
   categories: readonly PropCategory[];
+  /** Thin surfaces seen from both sides (blades, leaves): the engine draws them without culling. */
+  doubleSided: boolean;
   /**
    * The geometry of one variant at one level of detail, in prop units
    * (about 1 across, the bottom at y = 0), with uvs into the albedo.

@@ -24,6 +24,7 @@ export class PropPreview implements AfterViewInit, OnDestroy {
   readonly mesh = input<BakedMesh | null>(null);
   readonly texture = input<ImageData | ImageBitmap | null>(null);
   readonly aoOnly = input(false);
+  readonly doubleSided = input(false);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   protected readonly failed = signal(false);
@@ -36,7 +37,8 @@ export class PropPreview implements AfterViewInit, OnDestroy {
   constructor() {
     effect(() => {
       const mesh = this.mesh();
-      if (this.renderer && mesh) this.renderer.setMesh(mesh);
+      const doubleSided = this.doubleSided();
+      if (this.renderer && mesh) this.renderer.setMesh(mesh, doubleSided);
       this.redraw();
     });
     effect(() => {
@@ -60,7 +62,7 @@ export class PropPreview implements AfterViewInit, OnDestroy {
       return;
     }
     const mesh = this.mesh();
-    if (mesh) this.renderer.setMesh(mesh);
+    if (mesh) this.renderer.setMesh(mesh, this.doubleSided());
     const texture = this.texture();
     if (texture) this.renderer.setTexture(texture);
     this.renderer.aoOnly = this.aoOnly();
