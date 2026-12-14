@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { gridArea } from 'omega-game-engine';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
+import { MAX_MASK_RADIUS } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
 import { areaFrame } from '@editor/scene/relief-layers/compose';
 import { LayerShape, TerrainEdge } from '@editor/scene/relief-layers/layer-types';
 import { ReliefRecipeState } from '../../relief-recipe/relief-recipe.state';
@@ -23,10 +24,11 @@ import { formatShapeValue, SHAPE_FIELDS, ShapeField } from './shape-fields';
 export class TerrainReliefShapeEditor {
   protected readonly tr = tr;
   protected readonly edges: TerrainEdge[] = ['near', 'far', 'left', 'right'];
+  protected readonly maxRadius = MAX_MASK_RADIUS;
 
   constructor(
     protected readonly recipe: ReliefRecipeState,
-    private readonly state: TerrainInspectorStateService,
+    protected readonly state: TerrainInspectorStateService,
   ) {}
 
   protected get shape(): LayerShape {
@@ -73,6 +75,18 @@ export class TerrainReliefShapeEditor {
   protected clearPainted(): void {
     const s = this.shape;
     if (s.kind === 'painted') this.recipe.setPainted(s.blob, new Uint8Array(s.size * s.size));
+  }
+
+  /** Painted shapes: the brush's radius or strength from a slider. */
+  protected setBrush(key: 'radius' | 'strength', e: Event): void {
+    const v = Number((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) this.state.setMaskBrushValue(key, key === 'strength' ? v / 100 : Math.round(v));
+  }
+
+  /** Painted shapes: how soft the brush's edge is. */
+  protected setBrushEdge(e: Event): void {
+    const v = Number((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) this.state.setMaskBrushValue('hardness', Math.min(1 - v / 100, 0.95));
   }
 
   protected get hasSeed(): boolean {

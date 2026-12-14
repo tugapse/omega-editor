@@ -1106,6 +1106,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.inspectors.terrain_inspector.recipe.valley_knoll": "Knoll",
   "editor.inspectors.terrain_inspector.recipe.valley_rocks": "Viewpoint rocks",
   "editor.inspectors.terrain_inspector.recipe.valley_river": "River and lake",
+  "editor.inspectors.terrain_inspector.info.shape_tool_description": "Editing the selected relief-layer shape in the viewport: drag its handles; painted shapes use the mask brush (Ctrl + wheel resizes it, Shift erases).",
   "editor.inspectors.texture_inspector.label.filter_mode": "Filter Mode",
   "editor.inspectors.texture_inspector.label.wrap_mode": "Wrap Mode",
   "editor.inspectors.texture_slot.button.slot_field": "Click to choose, or drop a texture from the Asset Explorer",

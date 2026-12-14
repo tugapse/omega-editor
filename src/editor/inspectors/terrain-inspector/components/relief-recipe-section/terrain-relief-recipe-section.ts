@@ -32,6 +32,7 @@ export class TerrainReliefRecipeSection implements OnInit, OnDestroy {
 
   private previewEl?: HTMLCanvasElement;
   private frame = 0;
+  private drawnAt = 0;
   private sub?: Subscription;
 
   @ViewChild('preview') set previewCanvas(ref: ElementRef<HTMLCanvasElement> | undefined) {
@@ -54,7 +55,7 @@ export class TerrainReliefRecipeSection implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.recipe.detach();
     this.sub?.unsubscribe();
-    cancelAnimationFrame(this.frame);
+    clearTimeout(this.frame);
   }
 
   protected blendLabel(b: LayerBlend): string {
@@ -115,9 +116,15 @@ export class TerrainReliefRecipeSection implements OnInit, OnDestroy {
     this.state.cancelJob();
   }
 
+  /** Redraws the preview soon, at most a few times a second (drags change the recipe every frame). */
   private schedulePreview(): void {
-    cancelAnimationFrame(this.frame);
-    this.frame = requestAnimationFrame(() => this.drawPreview());
+    if (this.frame) return;
+    const wait = Math.max(0, this.drawnAt + 150 - performance.now());
+    this.frame = window.setTimeout(() => requestAnimationFrame(() => {
+      this.frame = 0;
+      this.drawnAt = performance.now();
+      this.drawPreview();
+    }), wait);
   }
 
   private drawPreview(): void {

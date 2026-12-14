@@ -9,7 +9,10 @@ import {
 } from '@editor/scene/relief-layers/recipe-edit';
 import { valleyRecipe } from '@editor/scene/relief-layers/valley-recipe';
 import { layersSteps } from '@editor/scene/terrain-jobs/layers-job';
-import { TerrainInspectorStateService } from '../terrain-inspector.state';
+import { NO_SHAPE_TOOL, TerrainInspectorStateService } from '../terrain-inspector.state';
+import { ShapeToolState } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
+import { paintMap } from '@editor/scene/relief-layers/painted-map';
+import { gridArea } from 'omega-game-engine';
 import { tr } from '../terrain-inspector.utils';
 import { RecipeFile, ReliefRecipeFilesService } from './relief-recipe-files.service';
 
@@ -58,12 +61,54 @@ export class ReliefRecipeState {
   attach(): void {
     const m = memory.get(this.state.terrain);
     if (m) Object.assign(this, { recipe: m.recipe, arrays: m.arrays, file: m.file, dirty: m.dirty, layer: m.layer, shape: m.shape });
+    this.state.shapeTool = this.shapeTool;
     void this.openRequested();
   }
 
-  /** Remembers the recipe for the next time the terrain is inspected. */
+  /** Remembers the recipe for the next time the terrain is inspected, and puts the shape gizmo away. */
   detach(): void {
     memory.set(this.state.terrain, { recipe: this.recipe, arrays: this.arrays, file: this.file, dirty: this.dirty, layer: this.layer, shape: this.shape });
+    this.state.shapeTool = NO_SHAPE_TOOL;
+    if (this.state.tool === 'shape') this.state.setTool(null);
+  }
+
+  /** The selected shape in the viewport. */
+  readonly shapeTool: ShapeToolState = {
+    shape: () => this.selectedShape,
+    map: () => {
+      const s = this.selectedShape;
+      return s?.kind === 'painted' ? this.arrays[s.blob] ?? null : null;
+    },
+    update: (change) => this.updateShape(change),
+    paint: (u, v, dt, erase) => this.paintSelected(u, v, dt, erase),
+    brush: () => this.state.maskBrush,
+    done: () => this.changed$.next(),
+  };
+
+  /** Paints the selected painted shape's map under the mask brush. */
+  private paintSelected(u: number, v: number, dt: number, erase: boolean): void {
+    const s = this.selectedShape;
+    if (s?.kind !== 'painted') return;
+    let map = this.arrays[s.blob];
+    if (!(map instanceof Uint8Array) || map.length !== s.size * s.size) {
+      map = new Uint8Array(s.size * s.size);
+      this.arrays = { ...this.arrays, [s.blob]: map };
+    }
+    const area = gridArea(this.state.terrain.grid);
+    const b = this.state.maskBrush;
+    const changed = paintMap(map, s.size, {
+      u, v, ru: b.radius / Math.max(area.x1 - area.x0, 1e-6), rv: b.radius / Math.max(area.z1 - area.z0, 1e-6),
+      hardness: b.hardness, rate: Math.min(b.strength * dt * 8, 1), erase,
+    });
+    if (changed && !this.dirty) {
+      this.dirty = true;
+      this.state.notifyChanged();
+    }
+  }
+
+  /** Puts the shape gizmo away when no shape is selected any more. */
+  private syncTool(): void {
+    if (!this.selectedShape && this.state.tool === 'shape') this.state.tool = null;
   }
 
   /** Opens the recipe the explorer asked for, if any. */
@@ -102,6 +147,7 @@ export class ReliefRecipeState {
   }
 
   private emit(): void {
+    this.syncTool();
     this.changed$.next();
     this.state.publish();
     this.state.notifyChanged();
@@ -125,9 +171,15 @@ export class ReliefRecipeState {
     this.select(1, 0);
   }
 
+  /**
+   * Selects a layer and one of its shapes, and shows that shape's gizmo in the viewport.
+   * @param layer The layer.
+   * @param shape The shape.
+   */
   select(layer: number, shape = 0): void {
     this.layer = layer;
     this.shape = this.recipe.layers[layer]?.shapes.length ? Math.min(shape, this.recipe.layers[layer].shapes.length - 1) : -1;
+    if (this.selectedShape) this.state.tool = 'shape';
     this.emit();
   }
 

@@ -8,6 +8,9 @@ import { EditorService } from '@editor/services/editor.service';
 import { Raycast } from './raycast';
 import { TerrainOverlay } from './terrain-overlay';
 import { drawMaskOverlay } from './terrain-mask-overlay';
+import { drawShapeGizmo, gizmoSpace, groundPoint, handleAt } from './terrain-shape-gizmo';
+import { LayerShape } from '@editor/scene/relief-layers/layer-types';
+import { dragHandle, insertPathPoint, shapeHandles } from '@editor/scene/relief-layers/shape-handles';
 import { ReliefMask } from '@editor/scene/relief-mask';
 import { terrainBusy } from '@editor/scene/terrain-jobs/frame-job';
 import { syncTerrainLayerTextures } from '@editor/scene/terrain-layer-textures';
@@ -19,7 +22,7 @@ const tr = scoped('editor.behaviours.scene_editor.terrain_edit.behaviour');
  * @typedef {SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks' | 'mask'} TerrainTool
  * @description Defines the various tools available for terrain editing.
  */
-export type TerrainTool = SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks' | 'mask';
+export type TerrainTool = SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks' | 'mask' | 'shape';
 
 /**
  * State of the relief generator's mask brush.
@@ -33,6 +36,25 @@ export interface MaskToolState {
   paint: (x: number, z: number, dt: number) => void;
   /** The mask, to draw it. */
   mask: () => ReliefMask;
+}
+
+/**
+ * The relief recipe's selected shape, edited in the viewport: handles to drag,
+ * double-click to add a path point, and a brush for painted shapes.
+ */
+export interface ShapeToolState {
+  /** The selected shape (null: nothing to edit). */
+  shape: () => LayerShape | null;
+  /** A painted shape's map, to draw it. */
+  map: () => Uint8Array | Float32Array | null;
+  /** Changes the selected shape. */
+  update: (change: Partial<LayerShape>) => void;
+  /** Paints the selected painted shape at a relative point. */
+  paint: (u: number, v: number, dt: number, erase: boolean) => void;
+  /** The brush for painted shapes (the mask brush). */
+  brush: () => BrushSettings;
+  /** A drag or stroke ended: one change for the inspector to settle. */
+  done: () => void;
 }
 
 /** The largest mask brush (m): wide soft edges make long slopes. */
@@ -172,6 +194,7 @@ export interface TerrainToolState {
   plants: PlantToolState;
   chunks: ChunkToolState;
   mask: MaskToolState;
+  shape: ShapeToolState;
 }
 
 /**
@@ -222,6 +245,11 @@ export class TerrainEditBehaviour {
   private wasDown = false;
   private ramp: { from: vec3; to: vec3 } | null = null;
   private dragNode: number | null = null;
+  /** Shape tool: the handle being dragged or under the mouse, and the last press (for double-clicks). */
+  private dragHandle: string | null = null;
+  private hoverHandle: string | null = null;
+  private lastPress = { at: 0, x: 0, y: 0 };
+  private shapeStroke = false;
   private overlayUsed = false;
   /** Chunk tool: the free cells this frame, the one under the mouse, and how long a click on one keeps the mouse. */
   private cells: FreeCell[] = [];
@@ -254,8 +282,8 @@ export class TerrainEditBehaviour {
     if (!s || s.tool === 'chunks' || !(e.ctrlKey || e.metaKey) || !e.deltaY) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (s.tool === 'mask') {
-      const b = s.mask.brush();
+    if (s.tool === 'mask' || s.tool === 'shape') {
+      const b = s.tool === 'mask' ? s.mask.brush() : s.shape.brush();
       b.radius = Math.min(Math.max(Math.round(b.radius * Math.pow(1.12, e.deltaY < 0 ? 1 : -1)), BRUSH_SIZE_RANGE[0]), MAX_MASK_RADIUS);
       this.editorService.terrainHistoryChanged.emit();
       return;
@@ -315,6 +343,8 @@ export class TerrainEditBehaviour {
         s.terrain.stampAt(s.stampShape, p, s.brush.radius, s.brush.strength * 40);
         this.editorService.terrainHistoryChanged.emit();
       }
+    } else if (s.tool === 'shape') {
+      this.shapeTool(s, p, pressed, down, dt);
     } else if (s.tool === 'mask') {
       s.terrain.showBrush(p ?? null, s.mask.brush().radius);
       if (down && p) {
@@ -350,7 +380,7 @@ export class TerrainEditBehaviour {
     else if (s.tool === 'plants') s.terrain.paintPlantsAt(s.plants.channel, p, s.brush, dt, s.plants.mode);
     else if (s.tool === 'terrace') s.terrain.terraceAt(p, s.brush, dt, s.step);
     else if (s.tool === 'erode') s.terrain.erodeAt(p, s.brush, dt);
-    else if (s.tool !== 'ramp' && s.tool !== 'stamp' && s.tool !== 'cave' && s.tool !== 'chunks' && s.tool !== 'mask') s.terrain.sculptAt(s.tool, p, s.brush, dt, this.target);
+    else if (s.tool !== 'ramp' && s.tool !== 'stamp' && s.tool !== 'cave' && s.tool !== 'chunks' && s.tool !== 'mask' && s.tool !== 'shape') s.terrain.sculptAt(s.tool, p, s.brush, dt, this.target);
   }
 
   /**
@@ -576,6 +606,73 @@ export class TerrainEditBehaviour {
     return best;
   }
 
+  /**
+   * The relief recipe's shape: drags its handles, adds path points on a
+   * double-click, and paints painted shapes (Shift erases).
+   * @param s The tool state.
+   * @param p The ground under the mouse (world).
+   * @param pressed The button went down this frame.
+   * @param down The button is held.
+   * @param dt Delta time.
+   */
+  private shapeTool(s: TerrainToolState, p: vec3 | undefined, pressed: boolean, down: boolean, dt: number): void {
+    const shape = s.shape.shape();
+    const terrain = s.terrain;
+    if (!shape) {
+      terrain.showBrush(null);
+      return;
+    }
+    const space = gizmoSpace(terrain);
+    const rel = (q: vec3): [number, number] => {
+      const local = terrain.toLocal(q);
+      const { area } = space;
+      return [(local[0] - area.x0) / (area.x1 - area.x0), (local[2] - area.z0) / (area.z1 - area.z0)];
+    };
+    const finish = () => {
+      if (this.dragHandle !== null || this.shapeStroke) s.shape.done();
+      this.dragHandle = null;
+      this.shapeStroke = false;
+    };
+
+    if (shape.kind === 'painted') {
+      const radius = s.shape.brush().radius;
+      terrain.showBrush(p ?? null, radius);
+      if (down && p) {
+        const [u, v] = rel(p);
+        s.shape.paint(u, v, dt, !!Keybord.keyDown['shift']);
+        this.shapeStroke = true;
+      } else if (!down) finish();
+      return;
+    }
+    terrain.showBrush(null);
+    if (!down) finish();
+    if (this.dragHandle !== null) {
+      if (p) {
+        const [u, v] = rel(p);
+        const change = dragHandle(shape, this.dragHandle, u, v, space.frame);
+        if (Object.keys(change).length) s.shape.update(change);
+      }
+      return;
+    }
+    const mouse = Mouse.mousePosition;
+    const point = vec3.create();
+    const hit = handleAt(shapeHandles(shape, space.frame), (h) => this.overlay.project(groundPoint(terrain, space, h.u, h.v, point)), mouse, PICK);
+    this.hoverHandle = hit?.id ?? null;
+    if (!pressed) return;
+    const now = performance.now();
+    const double = now - this.lastPress.at < 350 && Math.hypot(mouse.x - this.lastPress.x, mouse.y - this.lastPress.y) < 6;
+    this.lastPress = { at: now, x: mouse.x, y: mouse.y };
+    if (hit) {
+      this.dragHandle = hit.id;
+      return;
+    }
+    if (double && p && shape.kind === 'path') {
+      const [u, v] = rel(p);
+      s.shape.update({ points: insertPathPoint(shape.points, u, v) });
+      s.shape.done();
+    }
+  }
+
   // ---- Drawing over the viewport ----
 
   /**
@@ -587,7 +684,8 @@ export class TerrainEditBehaviour {
     const caves = s?.tool === 'cave' && (s.cave.mode === 'create' || s.cave.mode === 'edit');
     const chunks = s?.tool === 'chunks' && this.cells.length > 0;
     const mask = s?.tool === 'mask';
-    if (!this.ramp && !caves && !chunks && !mask) {
+    const shape = s?.tool === 'shape' ? s.shape.shape() : null;
+    if (!this.ramp && !caves && !chunks && !mask && !shape) {
       if (this.overlayUsed) { this.overlay.begin(); this.overlayUsed = false; }
       return;
     }
@@ -599,6 +697,7 @@ export class TerrainEditBehaviour {
     if (caves) this.drawDraft(ctx, s, px);
     if (chunks) this.drawCells(ctx, s, px);
     if (mask) drawMaskOverlay(ctx, this.overlay, s.terrain, s.mask.mask(), px);
+    if (shape) drawShapeGizmo(ctx, this.overlay, s.terrain, shape, s.shape.map(), this.dragHandle ?? this.hoverHandle, px);
   }
 
   /**

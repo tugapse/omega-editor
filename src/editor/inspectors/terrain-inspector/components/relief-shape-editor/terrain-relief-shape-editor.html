@@ -19,6 +19,18 @@
   }
   @case ('painted') {
     <p class="hint small">{{ tr('info.shape_painted') }}</p>
+    <label class="row" [title]="tr('title.mask_radius')">{{ tr('label.mask_radius') }}
+      <input type="range" min="5" [max]="maxRadius" step="1" [value]="state.maskBrush.radius" (input)="setBrush('radius', $event)">
+      <span>{{ state.maskBrush.radius }} m</span>
+    </label>
+    <label class="row" [title]="tr('title.mask_edge')">{{ tr('label.mask_edge') }}
+      <input type="range" min="5" max="100" [value]="100 - state.maskBrush.hardness * 100" (input)="setBrushEdge($event)">
+      <span>{{ (100 - state.maskBrush.hardness * 100).toFixed(0) }}%</span>
+    </label>
+    <label class="row">{{ tr('label.strength') }}
+      <input type="range" min="2" max="100" [value]="state.maskBrush.strength * 100" (input)="setBrush('strength', $event)">
+      <span>{{ (state.maskBrush.strength * 100).toFixed(0) }}</span>
+    </label>
     <div class="actions">
       <button type="button" (click)="clearPainted()">{{ tr('button.mask_clear') }}</button>
     </div>

@@ -54,11 +54,12 @@
     @case ('erode') { {{ tr('info.erode_description') }} }
     @case ('erase') { {{ tr('info.erase_description') }} }
     @case ('mask') { {{ tr('info.mask_tool_description') }} }
+    @case ('shape') { {{ tr('info.shape_tool_description') }} }
     @default { {{ tr('info.viewport_controls') }} }
   }
 </p>
 
-@if (state.tool !== 'mask') {
+@if (state.tool !== 'mask' && state.tool !== 'shape') {
   <editor-terrain-brush-controls
     [radius]="state.brush.radius"
     [strength]="state.brush.strength"

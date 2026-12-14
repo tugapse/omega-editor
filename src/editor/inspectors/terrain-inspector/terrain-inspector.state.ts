@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { CaveToolState, ChunkToolState, MaskToolState, TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
+import { CaveToolState, ChunkToolState, MaskToolState, ShapeToolState, TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
 import { clearMask, emptyMask, fitMask, invertMask, maskPainted, paintMask, ReliefMask } from '@editor/scene/relief-mask';
 import { FrameJob, holdTerrain, JobSteps, runFrameJob, terrainBusy } from '@editor/scene/terrain-jobs/frame-job';
 import { HeightmapTerrainOptions, heightmapSources, LoadedHeightmap } from '@editor/scene/terrain-factory';
@@ -44,6 +44,16 @@ export interface TerrainJobState {
 }
 
 const memory = new WeakMap<TerrainBehaviour, InspectorMemory>();
+
+/** No recipe shape to edit. */
+export const NO_SHAPE_TOOL: ShapeToolState = {
+  shape: () => null,
+  map: () => null,
+  update: () => {},
+  paint: () => {},
+  brush: () => ({ radius: 60, strength: 0.5, hardness: 0.3 }),
+  done: () => {},
+};
 /** Each terrain's generator mask: kept while the editor is open, never saved. */
 const masks = new WeakMap<TerrainBehaviour, ReliefMask>();
 
@@ -90,6 +100,9 @@ export class TerrainInspectorStateService {
     add: (cx, cz) => this.addOrGrowChunk(cx, cz),
     paintBiome: null,
   };
+  /** The relief recipe's shape in the viewport (set by the recipe section while it is open). */
+  shapeTool: ShapeToolState = NO_SHAPE_TOOL;
+
   readonly maskTool: MaskToolState = {
     erase: false,
     brush: () => this.maskBrush,
@@ -474,6 +487,7 @@ export class TerrainInspectorStateService {
             plants: { channel: this.plantChannel, mode: this.plantMode },
             chunks: this.chunkTool,
             mask: this.maskTool,
+            shape: this.shapeTool,
           }
         : null,
     );
