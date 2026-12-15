@@ -2,6 +2,8 @@
  * The upload dialog's rows: where each file goes and which names collide.
  */
 import { UploadItem } from '../../dropped-files';
+import { isTiff } from '@editor/images/tiff/tiff-image';
+import { pngName } from '@editor/images/tiff/tiff-to-png';
 import { joinPath, uploadFolder } from '../../asset-paths';
 
 /** What to do with a file whose name is already in use. */
@@ -19,6 +21,8 @@ export interface UploadRow {
   folder: string;
   state: RowState;
   progress: number;
+  /** A TIFF: it is stored as a PNG. */
+  fromTiff: boolean;
   choice: ConflictChoice;
   error?: string;
 }
@@ -32,13 +36,15 @@ export interface UploadTarget {
 }
 
 /**
- * A new row for a file.
+ * A new row for a file. A TIFF already has the name of the PNG it becomes.
  * @param id The row's id; later rows have higher ones.
  * @param item The file and its folder.
  * @returns The row, ready to upload.
  */
 export function newRow(id: number, item: UploadItem): UploadRow {
-  return { id, file: item.file, name: item.file.name, folder: item.folder, state: 'ready', progress: 0, choice: 'rename' };
+  const { file, folder } = item;
+  const fromTiff = isTiff(file.name);
+  return { id, file, name: fromTiff ? pngName(file.name) : file.name, folder, state: 'ready', progress: 0, fromTiff, choice: 'rename' };
 }
 
 /**

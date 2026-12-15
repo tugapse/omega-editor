@@ -7,6 +7,7 @@ import { assetTypeOf, formatBytes, joinPath, nameError, typeIcon, typeLabel } fr
 import { DroppedFiles, UploadItem } from '../../dropped-files';
 import { errorMessage } from '../../assets-explorer.service';
 import { isImportableModel, ModelImportService } from '../../model-import.service';
+import { tiffToPng } from '@editor/images/tiff/tiff-to-png';
 import { conflictingRows, ConflictChoice, newRow, rowDestination, UploadRow, UploadTarget } from './upload-rows';
 import { scoped } from '../../../../../i18n/i18n';
 
@@ -30,7 +31,7 @@ const CONCURRENCY = 3;
 /**
  * Upload dialog: the files go to the folder the user is in (at the project
  * root, optionally sorted into Textures/Models/... by type). A dropped folder
- * keeps its hierarchy. The type comes from the extension. A name already in use asks: keep both, replace or skip.
+ * keeps its hierarchy, and TIFFs are stored as PNG. The type comes from the extension. A name already in use asks: keep both, replace or skip.
  * Each file shows its progress; failures stay listed, the rest still upload.
  * @component
  */
@@ -223,16 +224,26 @@ export class AssetUploadDialogComponent implements OnInit {
    * @param row The row representing the file to upload.
    * @returns A promise that resolves with the virtual path if successful, or null otherwise.
    */
-  private uploadOne(row: UploadRow): Promise<string | null> {
+  private async uploadOne(row: UploadRow): Promise<string | null> {
     const conflict = this.conflict(row);
     if (conflict && row.choice === 'skip') {
       this.patch(row, { state: 'skipped' });
-      return Promise.resolve(null);
+      return null;
     }
     const mode: UploadConflictMode = conflict ? (row.choice === 'replace' ? 'replace' : 'rename') : 'fail';
     this.patch(row, { state: 'uploading', progress: 0, error: undefined });
+    let file = row.file;
+    if (row.fromTiff) {
+      try {
+        file = await tiffToPng(row.file);
+      } catch (err) {
+        console.error(`[assets] "${row.file.name}" could not be converted to PNG.`, err);
+        this.patch(row, { state: 'error', error: tr('error.tiff_failed') });
+        return null;
+      }
+    }
     return new Promise((resolve) => {
-      this.api.uploadAssetWithProgress(this.projectId(), row.file, this.destination(row), mode, row.name).subscribe({
+      this.api.uploadAssetWithProgress(this.projectId(), file, this.destination(row), mode, row.name).subscribe({
         next: (event) => {
           if (event.type === HttpEventType.UploadProgress && event.total) {
             this.patch(row, { progress: Math.round((event.loaded / event.total) * 100) });

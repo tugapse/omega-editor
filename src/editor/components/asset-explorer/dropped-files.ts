@@ -74,37 +74,42 @@ export function readDroppedItems(transfer: DataTransfer | null): Promise<Dropped
  * @returns The files with their folders, and how many were left out.
  */
 async function readEntries(entries: FileSystemEntry[], loose: File[]): Promise<DroppedFiles> {
-  const result: DroppedFiles = { items: looseFiles(loose), ignored: 0 };
-  for (const entry of entries) await walk(entry, '', result);
-  return result;
+  return merge([{ items: looseFiles(loose), ignored: 0 }, ...(await Promise.all(entries.map((e) => walk(e, ''))))]);
 }
 
 /**
- * Adds an entry's files to the result.
+ * Joins the files of several entries, in order.
+ * @param parts What each entry holds.
+ * @returns All of it.
+ */
+function merge(parts: DroppedFiles[]): DroppedFiles {
+  return { items: parts.flatMap((p) => p.items), ignored: parts.reduce((n, p) => n + p.ignored, 0) };
+}
+
+/**
+ * Reads an entry. A folder's entries are read together: each answer waits for
+ * its turn in the main thread, which the viewport keeps busy.
  * @param entry A file or folder.
  * @param parent The folder it is in, as it will be stored.
- * @param result Where the files are added.
+ * @returns Its files.
  */
-async function walk(entry: FileSystemEntry, parent: string, result: DroppedFiles): Promise<void> {
+async function walk(entry: FileSystemEntry, parent: string): Promise<DroppedFiles> {
+  const leftOut: DroppedFiles = { items: [], ignored: 1 };
   // Hidden names are skipped inside a folder; a hidden folder dropped on purpose is read.
-  if (parent && isHidden(entry.name)) {
-    result.ignored++;
-    return;
-  }
+  if (parent && isHidden(entry.name)) return leftOut;
   try {
     if (entry.isDirectory) {
       const name = safeFolderName(entry.name);
       const folder = parent ? `${parent}/${name}` : name;
-      for (const child of await children(entry as FileSystemDirectoryEntry)) await walk(child, folder, result);
-      return;
+      const entries = await children(entry as FileSystemDirectoryEntry);
+      return merge(await Promise.all(entries.map((e) => walk(e, folder))));
     }
     const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject));
     // The API refuses empty files.
-    if (file.size) result.items.push({ file, folder: parent });
-    else result.ignored++;
+    return file.size ? { items: [{ file, folder: parent }], ignored: 0 } : leftOut;
   } catch (err) {
     console.warn(`[assets] Could not read "${entry.fullPath}".`, err);
-    result.ignored++;
+    return leftOut;
   }
 }
 
