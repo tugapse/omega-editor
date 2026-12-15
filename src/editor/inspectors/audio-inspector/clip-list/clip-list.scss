@@ -1,0 +1,30 @@
+@use '../../../styles/inspector-controls' as controls;
+
+:host {
+  display: block;
+  padding: 4px;
+}
+
+.clip {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1.3fr) minmax(0, 1fr) 26px;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+button.square {
+  @include controls.button;
+  padding: 4px 0;
+}
+
+input {
+  @include controls.field;
+  min-width: 0;
+  text-align: left;
+}
+
+.hint {
+  opacity: 0.7;
+  margin: 6px 0 2px;
+  line-height: 1.35;
+}

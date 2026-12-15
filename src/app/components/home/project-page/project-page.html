@@ -61,6 +61,7 @@
     <div class="head-actions">
       <button type="button" class="btn primary" (click)="home.openInEditor(project())"><i class="fa-solid fa-play"></i> {{ tr('button.open_in_editor') }}</button>
       <button type="button" class="btn secondary" (click)="home.openCodeEditor(project())"><i class="fa-solid fa-code"></i> {{ tr('button.code_editor') }}</button>
+      <button type="button" class="btn secondary" [title]="tr('title.build')" (click)="openBuild()"><i class="fa-solid fa-rocket"></i> {{ tr('button.build') }}</button>
       <button type="button" class="btn secondary square" [title]="tr('button.more_menu')" (click)="openProjectMenu($event)"><i class="fa-solid fa-ellipsis"></i></button>
     </div>
   </header>

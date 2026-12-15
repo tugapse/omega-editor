@@ -261,3 +261,41 @@
     opacity: 0.6;
   }
 }
+
+.listen {
+  border: 0;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--editor-icon-button-selected-background);
+  color: var(--editor-icon-button-selected-color);
+  cursor: pointer;
+  opacity: 0;
+
+  .tile-preview & {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+  }
+
+  .list & {
+    width: 18px;
+    height: 18px;
+    margin-left: 6px;
+  }
+
+  i,
+  .tile-preview & i {
+    font-size: 10px;
+    color: inherit;
+    opacity: 1;
+  }
+
+  &.on,
+  &:focus-visible,
+  .tile:hover &,
+  tr:hover & {
+    opacity: 1;
+  }
+}

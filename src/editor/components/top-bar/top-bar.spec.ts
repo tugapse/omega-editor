@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { EditorStateService } from '@editor/services/editor-state.service';
 import { testProviders } from '../../../testing/test-providers';
 
 import { TopBar } from './top-bar';
@@ -32,5 +34,19 @@ describe('TopBar', () => {
    */
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('goes back to the open project, or to the projects list without one', () => {
+    const router = TestBed.inject(Router);
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    const state = TestBed.inject(EditorStateService);
+
+    state.activeProject.set({ id: 'p1' } as any);
+    component.goToProject();
+    expect(navigate).toHaveBeenCalledWith(['/home', 'p1']);
+
+    state.activeProject.set(null);
+    component.goToProject();
+    expect(navigate).toHaveBeenCalledWith(['/home']);
   });
 });

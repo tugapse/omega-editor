@@ -1,0 +1,58 @@
+@for (row of rows; track row.filter; let i = $index; let last = $last) {
+  <div class="filter" [class.off]="!row.filter.enabled">
+    <div class="head">
+      <input type="checkbox" [checked]="row.filter.enabled" (change)="row.filter.enabled = !row.filter.enabled" [title]="tr('label.filter_on')" [attr.aria-label]="tr('label.filter_on')">
+      <span class="name">{{ row.label }}</span>
+      <button type="button" (click)="move(i, -1)" [disabled]="i === 0" [title]="tr('button.move_up')" [attr.aria-label]="tr('button.move_up')"><i class="fa-solid fa-chevron-up"></i></button>
+      <button type="button" (click)="move(i, 1)" [disabled]="last" [title]="tr('button.move_down')" [attr.aria-label]="tr('button.move_down')"><i class="fa-solid fa-chevron-down"></i></button>
+      <button type="button" (click)="remove(row.filter)" [title]="tr('button.remove_filter')" [attr.aria-label]="tr('button.remove_filter')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    @if (row.unknown) {
+      <p class="hint">{{ tr('warn.unknown_filter') }}</p>
+    }
+    @for (field of row.fields; track field.key) {
+      <label class="field">
+        <span class="label">{{ field.label }}</span>
+        @switch (field.kind) {
+          @case ('range') {
+            <input type="range" [min]="field.range.min" [max]="field.range.max" [step]="field.range.step" [value]="toSlider(field, row.filter[field.key])" (input)="slide(row.filter, field, $event)" [attr.aria-label]="field.label">
+            <input type="number" [step]="field.step ?? 1" [value]="row.filter[field.key]" (change)="type(row.filter, field, $event)" [attr.aria-label]="field.label">
+            <span class="unit">{{ field.unit }}</span>
+          }
+          @case ('toggle') {
+            <input type="checkbox" class="wide" [checked]="row.filter[field.key]" (change)="row.filter[field.key] = !row.filter[field.key]">
+          }
+          @default {
+            <input class="wide" [type]="field.kind" step="any" [value]="row.filter[field.key]" (change)="type(row.filter, field, $event)">
+          }
+        }
+      </label>
+    }
+  </div>
+}
+<div class="actions">
+  <select (change)="add($event)" [attr.aria-label]="tr('button.add_filter')">
+    <option value="" selected>{{ tr('button.add_filter') }}</option>
+    @for (f of available; track f.className) { <option [value]="f.className">{{ f.label }}</option> }
+  </select>
+  <select (change)="usePreset($event)" [attr.aria-label]="tr('button.use_preset')" [title]="tr('title.use_preset')">
+    <option value="" selected>{{ tr('button.use_preset') }}</option>
+    @for (p of presets; track p.id) { <option [value]="p.id">{{ p.label }}</option> }
+    @if (project.presets().length) {
+      <optgroup [label]="tr('group.project_presets')">
+        @for (p of project.presets(); track p.name) { <option [value]="'project:' + p.name">{{ p.name }}</option> }
+      </optgroup>
+    }
+  </select>
+</div>
+@if (owner.filters.length && project.ready()) {
+  @if (newPreset === null) {
+    <button type="button" class="keep" (click)="newPreset = ''">{{ tr('button.save_preset') }}</button>
+  } @else {
+    <form class="actions keep" (submit)="$event.preventDefault(); savePreset()">
+      <input #presetName type="text" maxlength="60" [value]="newPreset" (input)="newPreset = presetName.value" (keydown.escape)="newPreset = null" [placeholder]="tr('placeholder.preset_name')" [attr.aria-label]="tr('placeholder.preset_name')">
+      <button type="submit" [disabled]="!newPreset.trim()">{{ tr('button.save') }}</button>
+      <button type="button" (click)="newPreset = null">{{ tr('button.cancel') }}</button>
+    </form>
+  }
+}

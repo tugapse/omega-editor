@@ -12,6 +12,7 @@ import {
   SpotLight,
 } from "omega-game-engine";
 import { TerrainOverlay } from "../terrain/terrain-overlay";
+import { drawAudioGlyph, emitterReach, hasAudioIcon } from "./audio-icons";
 
 /** An icon on screen this frame (renderer pixels). */
 export interface PlacedIcon {
@@ -27,6 +28,8 @@ const ICON_RADIUS = 13;
 const GLYPH_SCALE = 1.2;
 const SELECTED = "rgba(78, 161, 255, 1)";
 const LINE = "rgba(255, 230, 140, 0.85)";
+const REACH = "rgba(143, 211, 255, 0.9)";
+const REACH_FAINT = "rgba(143, 211, 255, 0.4)";
 const FRUSTUM = "rgba(230, 230, 230, 0.85)";
 
 /**
@@ -56,12 +59,12 @@ export function iconAt(
 }
 
 /**
- * Whether an entity gets an icon in the Scene view: lights and cameras.
+ * Whether an entity gets an icon in the Scene view: lights, cameras, and what makes or hears sound.
  * @param entity The SceneEntity to check.
- * @returns True if the entity is a Light or Camera, false otherwise.
+ * @returns True if the entity has an icon, false otherwise.
  */
 export function hasSceneIcon(entity: SceneEntity): boolean {
-  return entity instanceof Light || entity instanceof Camera;
+  return entity instanceof Light || entity instanceof Camera || hasAudioIcon(entity);
 }
 
 /**
@@ -103,9 +106,9 @@ export function frustumCorners(
 }
 
 /**
- * Icons for the scene's lights and cameras, drawn over the Scene view (they
- * have no mesh to see or click). The selected one also shows its reach: a
- * camera's frustum, a light's direction, cone or range. `entityAt` tells the
+ * Icons for the scene's lights, cameras and sounds, drawn over the Scene view
+ * (they have no mesh to see or click). The selected one also shows its reach: a
+ * camera's frustum, a light's direction, cone or range, a sound's distances. `entityAt` tells the
  * picker which icon a click landed on.
  */
 export class SceneIcons {
@@ -235,7 +238,8 @@ export class SceneIcons {
     ctx.translate(x, y);
     ctx.scale(GLYPH_SCALE, GLYPH_SCALE);
     if (entity instanceof Camera) drawCameraGlyph(ctx, 0, 0, entity.isMain);
-    else drawLightGlyph(ctx, 0, 0, entity as Light);
+    else if (entity instanceof Light) drawLightGlyph(ctx, 0, 0, entity);
+    else drawAudioGlyph(ctx, entity);
     ctx.restore();
   }
 
@@ -338,6 +342,10 @@ export class SceneIcons {
         }
         this.polyline(ctx, ring);
       }
+    }
+    for (const { points, faint } of emitterReach(entity)) {
+      ctx.strokeStyle = faint ? REACH_FAINT : REACH;
+      this.polyline(ctx, points);
     }
     ctx.restore();
   }

@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.15.0 (2026-12-15)
+
+Needs `omega-game-engine` 6.12.0.
+
+### Added
+
+- **Build game**: a button on the project page makes a zip with the game and its player, ready for any web server or itch.io. Export (.zip) stays, as the copy of the project to import again.
+  - Choose the scenes, the one it starts in, the version and the background. The choices are kept in `Build/settings.json`.
+  - Only the files the game uses go in, followed from the scenes, prefabs, materials and scripts. "Always include" adds those a script finds another way; the result lists what was left out and what is missing.
+  - The scripts are compiled for the build, smaller, and a compile error stops it with the file and line.
+- **Omega Player** (`player/`): runs an exported game without the editor or the API. Physics loads only when a scene needs it.
+- **3D sound**: entities play audio files where they are, and the main camera hears them, or an audio listener when the scene has one.
+  - Drop a sound on the viewport or the scene tree, or add a Sound emitter. The viewport shows how far it reaches.
+  - The inspector has the sounds, volume, pitch, category, distances with their curve, a direction, and the filters: low-pass, high-pass, band-pass, echo, reverb, distortion, ready-made presets and those your scripts add.
+  - Listen to a file in the assets panel, or in the inspector with its filters.
+  - **Project Sound** (View > Windows) sets the volumes the game starts with and how many sounds play at once. Filters can be saved as presets of the project.
+  - A button silences the game in Play. Exported games ask for a click when the browser holds the sound back.
+- **Changing scenes**: scripts call `Scenes.load('Level 2')`, in the exported game and in Play. Stop goes back to the scene being edited.
+
+### Changed
+
+- The editor's back button goes to the project's page instead of the projects list.
+- Saving a scene while the game plays is refused, with a message: it stored the running state over the scene.
+
+### Fixed
+
+- Code editor: compile errors are marked in the script they come from.
+
 ## 0.14.0 (2026-12-15)
 
 Needs `omega-game-engine` 6.11.0 and, for the new asset types, omega-api 1.3.0.

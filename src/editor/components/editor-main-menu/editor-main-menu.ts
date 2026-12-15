@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
 import { MenuItem, MenuItemComponent } from '../menu-item/menu-item';
 import { WindowService } from '@editor/services/window.service';
 import { SoundMixerComponent } from '../sound-mixer/sound-mixer';
+import { openProjectSoundWindow } from '../project-sound-window/project-sound-window';
 import { SettingsWindow } from '../settings-window/settings-window';
 import { openEngineQualityWindow } from '../engine-quality-window/engine-quality-window';
 import { showDockedAssetExplorer } from '../asset-explorer/assets-explorer.component';
@@ -84,6 +85,7 @@ export class EditorMainMenu {
           id: 'windows',
           label: tr('menu.windows'),
           items: [
+            { id: 'projectSound', label: tr('menu.project_sound') },
             { id: 'mixer', label: tr('menu.sound_mixer') },
             { id: 'assetExplorer', label: tr('menu.asset_explorer') },
             { id: 'codeEditor', label: tr('menu.code_editor') },
@@ -164,6 +166,9 @@ export class EditorMainMenu {
           iconName: 'fa-gear',
           footer: '',
         });
+        break;
+      case 'projectSound':
+        openProjectSoundWindow(this.windowService);
         break;
       case 'engineQuality':
         openEngineQualityWindow(this.windowService);

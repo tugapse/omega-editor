@@ -99,6 +99,7 @@ export class ProjectPage {
       { id: 'rename', label: tr('menu.rename'), icon: 'fa-pen', shortcut: 'F2' },
       { id: 'description', label: tr('menu.edit_description'), icon: 'fa-align-left' },
       { id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone', separated: true },
+      { id: 'build', label: tr('menu.build'), icon: 'fa-rocket' },
       { id: 'export', label: tr('menu.export'), icon: 'fa-file-zipper' },
       this.archived()
         ? { id: 'unarchive', label: tr('menu.unarchive'), icon: 'fa-box-open', separated: true }
@@ -255,6 +256,11 @@ export class ProjectPage {
 
   // ------------------------------------------------------------ menus
 
+  /** Opens the dialog that exports the project as a game. */
+  openBuild(): void {
+    this.home.dialog.set({ kind: 'build', project: this.project() });
+  }
+
   /**
    * Opens the project context menu at the cursor's position relative to the element.
    * @param {MouseEvent} event The mouse event that triggered the menu opening.
@@ -288,6 +294,7 @@ export class ProjectPage {
       if (id === 'rename') this.startEditName();
       else if (id === 'description') this.startEditDescription();
       else if (id === 'duplicate') this.duplicateProject();
+      else if (id === 'build') this.openBuild();
       else if (id === 'export') this.home.exportZip(this.project());
       else if (id === 'archive') this.home.setArchived(this.project(), true);
       else if (id === 'unarchive') this.home.setArchived(this.project(), false);

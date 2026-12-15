@@ -56,10 +56,9 @@ import {
   Resources,
   Colors,
   Engine,
-  ColliderBehaviour,
   PhysicsWorld,
-  RapierBackend,
-  RigidBodyBehaviour,
+  Scenes,
+  Sound,
   TerrainBehaviour,
   prefabInstanceRoot,
 } from "omega-game-engine";
@@ -72,6 +71,11 @@ import {
   raycastScene,
 } from "./components/asset-explorer/drop-raycast";
 import { captureCanvas } from "./scene/thumbnail-capture";
+import { PlaySceneHost } from "./scene/play-scene-host";
+import { applySoundSettings, hearScene, silenceWhenHidden, startSceneAudio } from "src/runtime/scene-audio";
+import { startScenePhysics } from "src/runtime/scene-physics";
+import { GameScene } from "src/game-build/game-format";
+import { gameScenes, isScene } from "src/game-build/game-assets";
 import { GAME_ASPECTS, type ViewMode } from "./scene/game-view";
 import { CameraPreview } from "./behaviours/scene-editor/camera-preview";
 import { newerView, readStoredView, storeView } from "./scene/editor-view";
@@ -83,6 +87,8 @@ import { AssetsExplorerService } from "./components/asset-explorer/assets-explor
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
 import { OMEGA_ASSET_DRAG_TYPE } from "./scene/texture-refs";
 import { PrefabLinkService } from "./components/asset-explorer/prefab-link.service";
+import { ProjectSoundService } from "@editor/services/project-sound.service";
+import { AudioPreviewService } from "@editor/services/audio-preview.service";
 import { EditorVisibilityService } from "@editor/services/editor-visibility.service";
 import { SceneHistoryService } from "@editor/services/scene-history.service";
 import { SceneDirtyService } from "@editor/services/scene-dirty.service";
@@ -143,6 +149,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     SCENE_LOAD_TIMEOUT_MS,
     () => this.onLoadTimeout(),
   );
+  private projectSound = inject(ProjectSoundService);
+  private audioPreview = inject(AudioPreviewService);
   private placement = inject(AssetPlacementService);
   private explorer = inject(AssetsExplorerService);
   private prefabLinks = inject(PrefabLinkService);
@@ -166,8 +174,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   protected cameraPreview?: CameraPreview;
   /** The physics of the scene while it plays (made on Play when the scene has physics, gone on Stop). */
   private physics: PhysicsWorld | null = null;
-  /** Rapier, loaded the first time a scene with physics plays. */
-  private static rapier: Promise<RapierBackend> | null = null;
+
+  /** Stops following whether the tab is hidden. */
+  private readonly stopSilencing = silenceWhenHidden();
+  /** From Play to Stop, paused or not: the scene in the viewport is the game's, not the file's. */
+  private playing = false;
 
   private settings!: EditorSettings;
   private destroy$ = new Subject<void>();
@@ -735,6 +746,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     window.removeEventListener("keydown", this.onSaveKey, true);
     this.loadWatchdog.disarm();
     this.rememberView();
+    this.endPlay();
+    this.stopSilencing();
     this.destroy$.next();
     this.destroy$.complete();
     this.editorService.gameEngine?.destroy();
@@ -758,7 +771,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.loadingservice.show(tr("status.reloading_scripts"));
     try {
       // Playing: back to the scene as it was before Play first.
-      if (this.scene.isRunning || this.isPaused)
+      if (this.playing)
         await this.onSceneStop(this.scene);
       const selectedId = this.inspectorSelectedEntity?.uuid ?? null;
       const editing = this.editingPrefab;
@@ -849,7 +862,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
    * @param {Scene} scene - The scene being played.
    */
   protected async onScenePlay(scene: Scene): Promise<void> {
-    if (this.scene.isRunning || this.isPaused) {
+    if (this.playing && !this.isPaused) return;
+    if (this.isPaused) {
       this.scene.isRunning = true;
       this.isPaused = false;
       if (this.physics) this.physics.paused = false;
@@ -858,43 +872,70 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.viewBeforePlay = this.editorService.viewMode();
     this.editorService.setViewMode("game");
     this.sceneState = SceneManager.creatSceneSnapshot(scene);
+    this.playing = true;
     // The world first: bodies and colliders join it when the scene initialises.
-    await this.startPhysics(scene);
+    this.physics = await startScenePhysics(scene);
+    await Promise.all([this.hostGameScenes(), this.projectSound.whenReady()]);
+    // Stopped, or left the editor, while it was getting ready.
+    if (!this.playing || this.scene !== scene) return;
+    // Files may have been replaced since the last Play.
+    this.audioPreview.stop();
+    Sound.clips.clear();
+    // Also undoes what scripts did to the volumes in the last Play.
+    applySoundSettings(this.projectSound.settings());
+    startSceneAudio(scene, this.projectSound.settings());
+    hearScene(scene);
     this.scene.initialize();
     this.scene.isRunning = true;
     this.isPaused = false;
   }
 
   /**
-   * @method startPhysics
-   * @description Initializes the physics world (Rapier) if the scene contains physics-enabled entities.
-   * @param {Scene} scene - The scene to check for physics components.
-   * @returns {Promise<void>} A promise that resolves when physics setup is complete or skipped.
+   * Lets the game's scripts change scene (Scenes.load) while it plays here.
    */
-  private async startPhysics(scene: Scene): Promise<void> {
-    this.physics = null;
-    const needed = scene.objects.some(
-      (e) =>
-        e.getBehaviour(RigidBodyBehaviour) ||
-        e.getBehaviour(ColliderBehaviour) ||
-        e.getBehaviour(TerrainBehaviour),
-    );
-    if (!needed) return;
+  private async hostGameScenes(): Promise<void> {
+    const projectId = this.editorState.activeProject()?.id;
+    if (!projectId) return;
+    let scenes: GameScene[] = [];
     try {
-      Editor.rapier ??= import("@dimforge/rapier3d-compat").then((m) =>
-        RapierBackend.load(m.default),
-      );
-      const backend = await Editor.rapier;
-      this.physics = new PhysicsWorld(backend);
-      PhysicsWorld.main = this.physics;
-      scene.addBehaviour(this.physics);
-    } catch (err) {
-      Editor.rapier = null;
-      console.error(
-        "[physics] Rapier did not load; the scene plays without physics.",
-        err,
-      );
+      const index = await firstValueFrom(this.assetService.listAssets(projectId));
+      scenes = gameScenes(index.assets.filter(isScene));
+    } catch (error) {
+      console.error("Could not list the project's scenes; scripts cannot change scene.", error);
     }
+    if (!this.playing) return;
+    const openId = this.editingPrefab ? null : this.editorState.activeProject()?.scene;
+    Scenes.setHost(
+      new PlaySceneHost({
+        gl: this.gl,
+        scenes,
+        loadScene: async (id) =>
+          JSON.parse(await firstValueFrom(this.assetService.getTextAssetContent(projectId, id))),
+        loadPrefab: (uri) => this.prefabLinks.read(uri),
+        sound: () => this.projectSound.settings(),
+        current: () => this.scene,
+        show: (scene, physics) => this.showGameScene(scene, physics),
+      }),
+      scenes.find((s) => s.id === openId)?.name ?? null,
+    );
+  }
+
+  /**
+   * The game changed scene: its new one takes the viewport (onSceneLoaded destroys the one before).
+   * @param scene The new scene, with its physics made.
+   * @param physics Its physics world, if it has one.
+   */
+  private showGameScene(scene: Scene, physics: PhysicsWorld | null): void {
+    hearScene(scene);
+    this.editorService.loadScene(scene);
+    this.physics = physics;
+    scene.isRunning = true;
+  }
+
+  /** The game no longer runs: scripts cannot change scene, and one still loading is dropped. */
+  private endPlay(): void {
+    this.playing = false;
+    Scenes.setHost(null);
   }
 
   /**
@@ -917,7 +958,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
    * @returns {Promise<void>} A promise that resolves when the scene has been successfully reloaded.
    */
   protected async onSceneStop(scene: Scene): Promise<void> {
-    if (scene.isRunning == false && this.isPaused == false) return;
+    if (!this.playing) return;
+    this.endPlay();
     this.loadingservice.show(tr("status.reloading_scene"));
     scene.isRunning = false;
     this.isPaused = false;
@@ -1245,6 +1287,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
    * @returns {Promise<void>} A promise that resolves when the save operation is initiated.
    */
   async saveSceneToApi(): Promise<void> {
+    // What is in the viewport is the game as it stands, maybe in another scene: not what the file should hold.
+    if (this.playing) {
+      this.showToast(tr("warn.stop_to_save"));
+      return;
+    }
     if (this.editingPrefab) {
       this.savePrefab();
       return;

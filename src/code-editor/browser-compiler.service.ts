@@ -50,9 +50,10 @@ export class BrowserCompilerService {
    * Bundles the provided script files into a single output bundle.
    * @param files A Map where keys are script paths relative to Scripts/ (e.g., `behaviours/Player.ts`) and values are their content.
    * @param entry The entry point script path.
+   * @param options `production` makes the code smaller, for an exported game (class names are kept: scenes save them).
    * @returns A Promise resolving to the BundleResult containing the compiled code and any reported issues.
    */
-  async bundle(files: Map<string, string>, entry: string): Promise<BundleResult> {
+  async bundle(files: Map<string, string>, entry: string, options: { production?: boolean } = {}): Promise<BundleResult> {
     const esbuild = await this.load();
     try {
       const result = await esbuild.build({
@@ -63,6 +64,9 @@ export class BrowserCompilerService {
         target: 'es2022',
         logLevel: 'silent',
         minifyWhitespace: true,
+        minifySyntax: options.production,
+        minifyIdentifiers: options.production,
+        keepNames: options.production,
         legalComments: 'none',
         plugins: [scriptsPlugin(files), engineGlobalPlugin(engineExportNames())],
       });
@@ -105,11 +109,18 @@ export class BrowserCompilerService {
  */
 function toProblem(message: Message): BundleProblem {
   return {
-    path: message.location?.file ?? null,
+    path: scriptPath(message.location?.file),
     line: message.location?.line ?? 1,
     column: (message.location?.column ?? 0) + 1,
     text: message.text,
   };
+}
+
+/** The script's own path: esbuild puts the plugin's namespace before it (`omega-scripts:Player.ts`). */
+function scriptPath(file: string | undefined): string | null {
+  if (!file) return null;
+  const prefix = `${NS_SCRIPTS}:`;
+  return file.startsWith(prefix) ? file.slice(prefix.length) : file;
 }
 
 /**

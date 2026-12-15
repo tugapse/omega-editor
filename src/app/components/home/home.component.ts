@@ -8,6 +8,7 @@ import { ProjectsPage } from './projects-page/projects-page';
 import { ProjectPage } from './project-page/project-page';
 import { NewProjectDialog } from './project-dialogs/new-project-dialog';
 import { DeleteProjectDialog } from './project-dialogs/delete-project-dialog';
+import { BuildDialog } from './project-dialogs/build-dialog/build-dialog';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('app.home');
@@ -20,7 +21,7 @@ const tr = scoped('app.home');
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, UserBarComponent, ProjectsPage, ProjectPage, NewProjectDialog, DeleteProjectDialog],
+  imports: [RouterLink, UserBarComponent, ProjectsPage, ProjectPage, NewProjectDialog, DeleteProjectDialog, BuildDialog],
   templateUrl: './home.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./home.component.scss'],
