@@ -1,14 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { GizmoMode } from '@editor/behaviours/scene-editor/gizmo-mode.enum';
-import { TransformSpace } from '@editor/behaviours/scene-editor/transform-space.enum';
-import { GAME_ASPECTS, GameAspectId, ViewMode } from '@editor/scene/game-view';
-import { EditorService } from '@editor/services/editor.service';
-import { EditorSettingsService } from '@editor/services/editor.settings';
-import { Icon } from 'src/app/components/icon/icon';
-import { scoped } from '../../../i18n/i18n';
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { TransformSpace } from "@editor/behaviours/scene-editor/transform-space.enum";
+import { GAME_ASPECTS, GameAspectId, ViewMode } from "@editor/scene/game-view";
+import { EditorService } from "@editor/services/editor.service";
+import { EditorSettingsService } from "@editor/services/editor.settings";
+import { Icon } from "src/app/components/icon/icon";
+import { scoped } from "../../../i18n/i18n";
+import { GizmoMode } from "@editor/behaviours/gizmos/gizmo-mode.enum";
 
-const tr = scoped('editor.viewport_toolbar');
+const tr = scoped("editor.viewport_toolbar");
 
 /**
  * The viewport's tools, in the editor's top bar: Scene | Game, the gizmo
@@ -16,10 +16,10 @@ const tr = scoped('editor.viewport_toolbar');
  * @component
  */
 @Component({
-  selector: 'editor-viewport-toolbar',
+  selector: "editor-viewport-toolbar",
   imports: [Icon],
-  templateUrl: './viewport-toolbar.html',
-  styleUrl: './viewport-toolbar.scss',
+  templateUrl: "./viewport-toolbar.html",
+  styleUrl: "./viewport-toolbar.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ViewportToolbar {
@@ -32,10 +32,14 @@ export class ViewportToolbar {
   readonly aspects = GAME_ASPECTS;
   readonly viewMode = this.editorService.viewMode;
   readonly aspect = this.editorService.gameAspect;
-  readonly gizmoMode = toSignal(this.editorService.gizmoMode, { initialValue: GizmoMode.Translate });
+  readonly gizmoMode = toSignal(this.editorService.gizmoMode, {
+    initialValue: GizmoMode.Translate,
+  });
   /** The Scene view's 2D mode: only the editor camera changes. */
   readonly is2D = this.editorService.viewport2D;
-  readonly transformSpace = toSignal(this.editorService.transformSpace, { initialValue: TransformSpace.Local });
+  readonly transformSpace = toSignal(this.editorService.transformSpace, {
+    initialValue: TransformSpace.Local,
+  });
 
   /**
    * Checks if engine statistics are currently visible in the viewport settings.
@@ -66,7 +70,9 @@ export class ViewportToolbar {
    */
   toggleTransformSpace(): void {
     this.editorService.setTransformSpace(
-      this.transformSpace() === TransformSpace.World ? TransformSpace.Local : TransformSpace.World,
+      this.transformSpace() === TransformSpace.World
+        ? TransformSpace.Local
+        : TransformSpace.World,
     );
   }
 

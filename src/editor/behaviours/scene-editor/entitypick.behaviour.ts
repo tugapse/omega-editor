@@ -17,7 +17,7 @@ import {
 } from "omega-game-engine";
 import { Subscription } from "rxjs";
 import { AsyncPixelReader } from "./async-pixel-reader";
-import { GizmosBoxBehaviour } from "./gizmos-behaviour";
+import { GizmosBoxBehaviour } from "../gizmos/gizmos-behaviour";
 
 /**
  * Picks the entity under the mouse when the left button goes down: the scene
@@ -61,7 +61,11 @@ export class EntityPicker extends RendererBehaviour {
   private readonly onMouseDown = (e: MouseEvent): void => {
     if (e.button !== 0) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    this.press = { x: Math.max(e.clientX - r.x, 0), y: Math.max(e.clientY - r.y, 0), at: performance.now() };
+    this.press = {
+      x: Math.max(e.clientX - r.x, 0),
+      y: Math.max(e.clientY - r.y, 0),
+      at: performance.now(),
+    };
   };
 
   /**
@@ -83,8 +87,13 @@ export class EntityPicker extends RendererBehaviour {
     );
     this.shader.initialize();
     this.mesh.meshData = new MeshData([]);
-    this.selection = sceneTreeService?.onEntitySelected.subscribe((e) => (this.current = e ?? undefined));
-    (gl.canvas as HTMLCanvasElement).addEventListener?.("mousedown", this.onMouseDown);
+    this.selection = sceneTreeService?.onEntitySelected.subscribe(
+      (e) => (this.current = e ?? undefined),
+    );
+    (gl.canvas as HTMLCanvasElement).addEventListener?.(
+      "mousedown",
+      this.onMouseDown,
+    );
   }
 
   /**
@@ -92,7 +101,10 @@ export class EntityPicker extends RendererBehaviour {
    */
   override destroy(): void {
     this.selection?.unsubscribe();
-    (this._gl.canvas as HTMLCanvasElement).removeEventListener?.("mousedown", this.onMouseDown);
+    (this._gl.canvas as HTMLCanvasElement).removeEventListener?.(
+      "mousedown",
+      this.onMouseDown,
+    );
     this.reader?.destroy();
     super.destroy();
   }
@@ -109,14 +121,18 @@ export class EntityPicker extends RendererBehaviour {
     const press = this.press;
     if (!press) return;
     // A press the gizmo took, or too old (the picker was not drawn meanwhile), is dropped.
-    if (this.boundingBehaviour?.mouseClaimed || performance.now() - press.at > 500) {
+    if (
+      this.boundingBehaviour?.mouseClaimed ||
+      performance.now() - press.at > 500
+    ) {
       this.press = null;
       return;
     }
     const icon = this.iconAt?.(press.x, press.y);
     if (icon) {
       this.press = null;
-      if (this.canSelectEntity() && icon !== this.current) this.sceneTreeService.onEntitySelected.emit(icon);
+      if (this.canSelectEntity() && icon !== this.current)
+        this.sceneTreeService.onEntitySelected.emit(icon);
       return;
     }
     if (this.renderAndGetSelected(press.x, press.y)) this.press = null;
@@ -135,11 +151,14 @@ export class EntityPicker extends RendererBehaviour {
     if (!this.canSelectEntity()) return;
     let selectedEntity = id > 0 ? obs[id - 1] : undefined;
     // A terrain's chunks are made by it: clicking one selects the terrain.
-    if (selectedEntity?.transient) selectedEntity = selectedEntity.transform.parent?.parentEntity ?? undefined;
+    if (selectedEntity?.transient)
+      selectedEntity =
+        selectedEntity.transform.parent?.parentEntity ?? undefined;
     // A part of a prefab instance selects the instance first; once something
     // of that instance is selected, clicks pick its parts (like Unity).
     const instance = prefabInstanceRoot(selectedEntity);
-    if (instance && prefabInstanceRoot(this.current) !== instance) selectedEntity = instance;
+    if (instance && prefabInstanceRoot(this.current) !== instance)
+      selectedEntity = instance;
     if (selectedEntity === this.current) return;
     this.sceneTreeService.onEntitySelected.emit(selectedEntity);
   }
@@ -162,7 +181,10 @@ export class EntityPicker extends RendererBehaviour {
    * @param y The Y coordinate in canvas pixels.
    * @returns True if the rendering pass was successfully initiated, false otherwise.
    */
-  public renderAndGetSelected(x = Mouse.mousePosition.x, y = Mouse.mousePosition.y): boolean {
+  public renderAndGetSelected(
+    x = Mouse.mousePosition.x,
+    y = Mouse.mousePosition.y,
+  ): boolean {
     if (!this.shader?._shaderProgram) return false;
     if (!this._initialized) super.initialize();
     this.reader ??= new AsyncPixelReader(this._gl);

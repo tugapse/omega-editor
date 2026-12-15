@@ -20,20 +20,24 @@ import {
   Texture,
   Transform,
   Vector3,
-} from 'omega-game-engine';
-import { mat4, quat, vec3 } from 'gl-matrix';
-import { ConeHelper } from './cone.helper';
-import { CubeHelper } from './cube.helper';
-import { GizmoMode } from './gizmo-mode.enum';
-import { PlaneHelper } from './plane.helper';
-import { Raycast } from './raycast';
-import { TorusHelper } from './torus.helper';
-
-import { EditorService } from '../../services/editor.service';
-import { ScaleBoxHelper } from './scale-box.helper';
-import { TransformSpace } from './transform-space.enum';
-import { AsyncPixelReader } from './async-pixel-reader';
-import { otherTerrains, snapPosition, stitchTerrain, terrainFootprint } from '../../scene/terrain-snap';
+} from "omega-game-engine";
+import { mat4, quat, vec3 } from "gl-matrix";
+import { ConeHelper } from "./cone.helper";
+import { CubeHelper } from "./cube.helper";
+import { GizmoMode } from "./gizmo-mode.enum";
+import {
+  otherTerrains,
+  terrainFootprint,
+  snapPosition,
+  stitchTerrain,
+} from "@editor/scene/terrain-snap";
+import { EditorService } from "@editor/services/editor.service";
+import { AsyncPixelReader } from "../scene-editor/async-pixel-reader";
+import { PlaneHelper } from "../scene-editor/plane.helper";
+import { Raycast } from "../scene-editor/raycast";
+import { ScaleBoxHelper } from "../scene-editor/scale-box.helper";
+import { TorusHelper } from "../scene-editor/torus.helper";
+import { TransformSpace } from "../scene-editor/transform-space.enum";
 
 /**
  * @class GizmosBoxBehaviour
@@ -308,17 +312,17 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
    * @description Processes keyboard input to change the gizmo mode or transform space.
    */
   private handleKeyboardInput() {
-    if (Keybord.keyDown['1']) {
+    if (Keybord.keyDown["1"]) {
       this.gizmoMode = GizmoMode.Translate;
     }
-    if (Keybord.keyDown['2']) {
+    if (Keybord.keyDown["2"]) {
       this.gizmoMode = GizmoMode.Rotate;
     }
-    if (Keybord.keyDown['3']) {
+    if (Keybord.keyDown["3"]) {
       this.gizmoMode = GizmoMode.Scale;
     }
 
-    if (Keybord.keyUp['t']) {
+    if (Keybord.keyUp["t"]) {
       this.transformSpace =
         this.transformSpace === TransformSpace.World
           ? TransformSpace.Local
@@ -340,13 +344,13 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.updateGizmoTransform();
 
     switch (this.gizmoMode) {
-      case 'translate':
+      case "translate":
         this.drawTranslateGizmo(this._gizmoTransform);
         break;
-      case 'scale':
+      case "scale":
         this.drawScaleGizmo(this._gizmoTransform);
         break;
-      case 'rotate':
+      case "rotate":
         this.drawRotateGizmo(this._gizmoTransform);
         break;
       default:
@@ -367,7 +371,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     // --- 1D Arrows ---
     const xColor =
-      this.activeHandle === 'x' || this.hoveredHandle === 'translateX'
+      this.activeHandle === "x" || this.hoveredHandle === "translateX"
         ? Colors.yellow
         : Colors.red;
     this.shader!.material.color.set(...xColor.toVec4());
@@ -398,7 +402,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.coneHelper.draw(this.shader);
 
     const yColor =
-      this.activeHandle === 'y' || this.hoveredHandle === 'translateY'
+      this.activeHandle === "y" || this.hoveredHandle === "translateY"
         ? Colors.yellow
         : Colors.green;
     this.shader!.material.color.set(...yColor.toVec4());
@@ -428,7 +432,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.coneHelper.draw(this.shader);
 
     const zColor =
-      this.activeHandle === 'z' || this.hoveredHandle === 'translateZ'
+      this.activeHandle === "z" || this.hoveredHandle === "translateZ"
         ? Colors.yellow
         : Colors.blue;
     this.shader!.material.color.set(...zColor.toVec4());
@@ -468,8 +472,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     // 1. XY Plane (Blue Tone - Perpendicular to Z)
     const xyHover =
-      this.activeHandle === 'translateXY' ||
-      this.hoveredHandle === 'translateXY';
+      this.activeHandle === "translateXY" ||
+      this.hoveredHandle === "translateXY";
     const xyC = (xyHover ? Colors.yellow : Colors.blue).toVec4();
     this.shader!.material.color.set(
       xyC[0],
@@ -499,8 +503,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     // 2. XZ Plane (Green Tone - Perpendicular to Y)
     const xzHover =
-      this.activeHandle === 'translateXZ' ||
-      this.hoveredHandle === 'translateXZ';
+      this.activeHandle === "translateXZ" ||
+      this.hoveredHandle === "translateXZ";
     const xzC = (xzHover ? Colors.yellow : Colors.green).toVec4();
     this.shader!.material.color.set(
       xzC[0],
@@ -531,8 +535,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     // 3. YZ Plane (Red Tone - Perpendicular to X)
     const yzHover =
-      this.activeHandle === 'translateYZ' ||
-      this.hoveredHandle === 'translateYZ';
+      this.activeHandle === "translateYZ" ||
+      this.hoveredHandle === "translateYZ";
     const yzC = (yzHover ? Colors.yellow : Colors.red).toVec4();
     this.shader!.material.color.set(
       yzC[0],
@@ -576,7 +580,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     // X-Axis (Red)
     const xColor =
-      this.activeHandle === 'scaleX' || this.hoveredHandle === 'scaleX'
+      this.activeHandle === "scaleX" || this.hoveredHandle === "scaleX"
         ? Colors.yellow
         : Colors.red;
     this.shader!.material.color.set(...xColor.toVec4());
@@ -608,7 +612,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     // Y-Axis (Green)
     const yColor =
-      this.activeHandle === 'scaleY' || this.hoveredHandle === 'scaleY'
+      this.activeHandle === "scaleY" || this.hoveredHandle === "scaleY"
         ? Colors.yellow
         : Colors.green;
     this.shader!.material.color.set(...yColor.toVec4());
@@ -640,7 +644,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     // Z-Axis (Blue)
     const zColor =
-      this.activeHandle === 'scaleZ' || this.hoveredHandle === 'scaleZ'
+      this.activeHandle === "scaleZ" || this.hoveredHandle === "scaleZ"
         ? Colors.yellow
         : Colors.blue;
     this.shader!.material.color.set(...zColor.toVec4());
@@ -680,7 +684,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     const gizmoSize = this.gizmoSize * 1.2;
 
     const xColor =
-      this.activeHandle === 'rotateX' || this.hoveredHandle === 'rotateX'
+      this.activeHandle === "rotateX" || this.hoveredHandle === "rotateX"
         ? Colors.yellow
         : Colors.red;
     this.shader!.material.color.set(...xColor.toVec4());
@@ -700,7 +704,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.visualTorusHelper.draw(this.shader!);
 
     const yColor =
-      this.activeHandle === 'rotateY' || this.hoveredHandle === 'rotateY'
+      this.activeHandle === "rotateY" || this.hoveredHandle === "rotateY"
         ? Colors.yellow
         : Colors.green;
     this.shader!.material.color.set(...yColor.toVec4());
@@ -720,7 +724,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.visualTorusHelper.draw(this.shader!);
 
     const zColor =
-      this.activeHandle === 'rotateZ' || this.hoveredHandle === 'rotateZ'
+      this.activeHandle === "rotateZ" || this.hoveredHandle === "rotateZ"
         ? Colors.yellow
         : Colors.blue;
     this.shader!.material.color.set(...zColor.toVec4());
@@ -798,12 +802,12 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
             this.dragStartEntityPosition,
             this.selectedEntity.transform.worldPosition,
           );
-        } else if (this.activeHandle.startsWith('scale')) {
+        } else if (this.activeHandle.startsWith("scale")) {
           vec3.copy(
             this.dragStartEntityScale,
             this.selectedEntity.transform.localScale,
           );
-        } else if (this.activeHandle.startsWith('rotate')) {
+        } else if (this.activeHandle.startsWith("rotate")) {
           quat.copy(
             this.dragStartEntityRotation,
             this.selectedEntity.transform.localRotationQuat,
@@ -826,7 +830,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       this.lastMousePosition.x = Mouse.mousePosition.x;
       this.lastMousePosition.y = Mouse.mousePosition.y;
     } else if (!Mouse.mouseButtonDown[0]) {
-      if (this.isDragging && this.activeHandle?.startsWith(GizmoMode.Translate)) this.stitchDroppedTerrain();
+      if (this.isDragging && this.activeHandle?.startsWith(GizmoMode.Translate))
+        this.stitchDroppedTerrain();
       if (this.isDragging) this.editorService.sceneEdited.emit();
       this.activeHandle = null;
       this.isDragging = false;
@@ -842,40 +847,40 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.hoveredHandle = null;
     switch (handleId) {
       case this.HANDLE_ID_TRANSLATE_X:
-        this.hoveredHandle = 'translateX';
+        this.hoveredHandle = "translateX";
         break;
       case this.HANDLE_ID_TRANSLATE_Y:
-        this.hoveredHandle = 'translateY';
+        this.hoveredHandle = "translateY";
         break;
       case this.HANDLE_ID_TRANSLATE_Z:
-        this.hoveredHandle = 'translateZ';
+        this.hoveredHandle = "translateZ";
         break;
       case this.HANDLE_ID_TRANSLATE_XY:
-        this.hoveredHandle = 'translateXY';
+        this.hoveredHandle = "translateXY";
         break;
       case this.HANDLE_ID_TRANSLATE_XZ:
-        this.hoveredHandle = 'translateXZ';
+        this.hoveredHandle = "translateXZ";
         break;
       case this.HANDLE_ID_TRANSLATE_YZ:
-        this.hoveredHandle = 'translateYZ';
+        this.hoveredHandle = "translateYZ";
         break;
       case this.HANDLE_ID_SCALE_X:
-        this.hoveredHandle = 'scaleX';
+        this.hoveredHandle = "scaleX";
         break;
       case this.HANDLE_ID_SCALE_Y:
-        this.hoveredHandle = 'scaleY';
+        this.hoveredHandle = "scaleY";
         break;
       case this.HANDLE_ID_SCALE_Z:
-        this.hoveredHandle = 'scaleZ';
+        this.hoveredHandle = "scaleZ";
         break;
       case this.HANDLE_ID_ROTATE_X:
-        this.hoveredHandle = 'rotateX';
+        this.hoveredHandle = "rotateX";
         break;
       case this.HANDLE_ID_ROTATE_Y:
-        this.hoveredHandle = 'rotateY';
+        this.hoveredHandle = "rotateY";
         break;
       case this.HANDLE_ID_ROTATE_Z:
-        this.hoveredHandle = 'rotateZ';
+        this.hoveredHandle = "rotateZ";
         break;
     }
   }
@@ -888,15 +893,15 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     const camera = Camera.mainCamera;
     const ray = Raycast.screenPointToRay(camera, { webgl: this._gl });
 
-    if (this.activeHandle === 'translateXY') {
+    if (this.activeHandle === "translateXY") {
       vec3.set(this._planeNormal, 0, 0, 1);
       if (this.transformSpace === TransformSpace.Local)
         vec3.copy(this._planeNormal, this.selectedEntity.transform.forward);
-    } else if (this.activeHandle === 'translateXZ') {
+    } else if (this.activeHandle === "translateXZ") {
       vec3.set(this._planeNormal, 0, 1, 0);
       if (this.transformSpace === TransformSpace.Local)
         vec3.copy(this._planeNormal, this.selectedEntity.transform.up);
-    } else if (this.activeHandle === 'translateYZ') {
+    } else if (this.activeHandle === "translateYZ") {
       vec3.set(this._planeNormal, 1, 0, 0);
       if (this.transformSpace === TransformSpace.Local)
         vec3.copy(this._planeNormal, this.selectedEntity.transform.right);
@@ -953,7 +958,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_TRANSLATE_X);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_TRANSLATE_X);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_TRANSLATE_X / 255,
           0,
@@ -979,7 +984,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_TRANSLATE_Y);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_TRANSLATE_Y);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_TRANSLATE_Y / 255,
           0,
@@ -1006,7 +1011,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_TRANSLATE_Z);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_TRANSLATE_Z);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_TRANSLATE_Z / 255,
           0,
@@ -1032,7 +1037,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_TRANSLATE_XY);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_TRANSLATE_XY);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_TRANSLATE_XY / 255,
           0,
@@ -1056,7 +1061,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_TRANSLATE_XZ);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_TRANSLATE_XZ);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_TRANSLATE_XZ / 255,
           0,
@@ -1080,7 +1085,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_TRANSLATE_YZ);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_TRANSLATE_YZ);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_TRANSLATE_YZ / 255,
           0,
@@ -1109,7 +1114,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_SCALE_X);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_SCALE_X);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_SCALE_X / 255,
           0,
@@ -1131,7 +1136,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_SCALE_Y);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_SCALE_Y);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_SCALE_Y / 255,
           0,
@@ -1153,7 +1158,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_SCALE_Z);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_SCALE_Z);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_SCALE_Z / 255,
           0,
@@ -1179,7 +1184,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_ROTATE_X);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_ROTATE_X);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_ROTATE_X / 255,
           0,
@@ -1201,7 +1206,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_ROTATE_Y);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_ROTATE_Y);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_ROTATE_Y / 255,
           0,
@@ -1222,7 +1227,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
           this._tempMatrix1,
           this.pickingShader,
         );
-        this.pickingShader.setFloat('u_entity_id', this.HANDLE_ID_ROTATE_Z);
+        this.pickingShader.setFloat("u_entity_id", this.HANDLE_ID_ROTATE_Z);
         (this.pickingShader.material as ColorMaterial).color.set(
           this.HANDLE_ID_ROTATE_Z / 255,
           0,
@@ -1236,7 +1241,10 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     // Read back without waiting for the GPU; updateEditor picks the value up when it lands.
     this.pixelReader ??= new AsyncPixelReader(this._gl);
-    this.pixelReader.request(Mouse.mousePosition.x, this.pickingTexture.height - Mouse.mousePosition.y);
+    this.pixelReader.request(
+      Mouse.mousePosition.x,
+      this.pickingTexture.height - Mouse.mousePosition.y,
+    );
     return 0;
   }
 
@@ -1252,17 +1260,17 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     let isPlanar = false;
 
-    if (this.activeHandle === 'translateXY') {
+    if (this.activeHandle === "translateXY") {
       isPlanar = true;
       vec3.set(this._planeNormal, 0, 0, 1);
       if (this.transformSpace === TransformSpace.Local)
         vec3.copy(this._planeNormal, this.selectedEntity.transform.forward);
-    } else if (this.activeHandle === 'translateXZ') {
+    } else if (this.activeHandle === "translateXZ") {
       isPlanar = true;
       vec3.set(this._planeNormal, 0, 1, 0);
       if (this.transformSpace === TransformSpace.Local)
         vec3.copy(this._planeNormal, this.selectedEntity.transform.up);
-    } else if (this.activeHandle === 'translateYZ') {
+    } else if (this.activeHandle === "translateYZ") {
       isPlanar = true;
       vec3.set(this._planeNormal, 1, 0, 0);
       if (this.transformSpace === TransformSpace.Local)
@@ -1295,15 +1303,15 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
 
     if (this.transformSpace === TransformSpace.World) {
-      if (this.activeHandle === 'translateX') vec3.set(this._moveAxis, 1, 0, 0);
-      if (this.activeHandle === 'translateY') vec3.set(this._moveAxis, 0, 1, 0);
-      if (this.activeHandle === 'translateZ') vec3.set(this._moveAxis, 0, 0, 1);
+      if (this.activeHandle === "translateX") vec3.set(this._moveAxis, 1, 0, 0);
+      if (this.activeHandle === "translateY") vec3.set(this._moveAxis, 0, 1, 0);
+      if (this.activeHandle === "translateZ") vec3.set(this._moveAxis, 0, 0, 1);
     } else {
-      if (this.activeHandle === 'translateX')
+      if (this.activeHandle === "translateX")
         vec3.copy(this._moveAxis, this.selectedEntity.transform.right);
-      if (this.activeHandle === 'translateY')
+      if (this.activeHandle === "translateY")
         vec3.copy(this._moveAxis, this.selectedEntity.transform.up);
-      if (this.activeHandle === 'translateZ')
+      if (this.activeHandle === "translateZ")
         vec3.copy(this._moveAxis, this.selectedEntity.transform.forward);
     }
 
@@ -1341,12 +1349,22 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
    */
   private snapTerrain(position: vec3): void {
     const terrain = this.selectedEntity?.getBehaviour(TerrainBehaviour);
-    if (!terrain || Keybord.keyDown['alt']) return;
-    const others = otherTerrains(this.editorService.scene.objects, terrain).map((t) => terrainFootprint(t));
+    if (!terrain || Keybord.keyDown["alt"]) return;
+    const others = otherTerrains(this.editorService.scene.objects, terrain).map(
+      (t) => terrainFootprint(t),
+    );
     if (!others.length) return;
     const own = terrainFootprint(terrain, { x: 0, z: 0 });
-    const threshold = Math.min(16, 0.15 * Math.min(own.x1 - own.x0, own.z1 - own.z0));
-    const snapped = snapPosition(own, { x: position[0], z: position[2] }, others, threshold);
+    const threshold = Math.min(
+      16,
+      0.15 * Math.min(own.x1 - own.x0, own.z1 - own.z0),
+    );
+    const snapped = snapPosition(
+      own,
+      { x: position[0], z: position[2] },
+      others,
+      threshold,
+    );
     position[0] = snapped.x;
     position[2] = snapped.z;
   }
@@ -1359,8 +1377,19 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     const terrain = this.selectedEntity?.getBehaviour(TerrainBehaviour);
     if (!terrain) return;
     // Dropped where it was: its ground already meets (stitching again would keep smoothing it).
-    if (vec3.distance(this.dragStartEntityPosition, this.selectedEntity.transform.worldPosition) < 1e-3) return;
-    if (stitchTerrain(terrain, otherTerrains(this.editorService.scene.objects, terrain))) {
+    if (
+      vec3.distance(
+        this.dragStartEntityPosition,
+        this.selectedEntity.transform.worldPosition,
+      ) < 1e-3
+    )
+      return;
+    if (
+      stitchTerrain(
+        terrain,
+        otherTerrains(this.editorService.scene.objects, terrain),
+      )
+    ) {
       this.editorService.terrainHistoryChanged.emit();
     }
   }
@@ -1376,9 +1405,9 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     const ray = Raycast.screenPointToRay(camera, { webgl: this._gl });
 
     vec3.set(this._scaleAxis, 0, 0, 0);
-    if (this.activeHandle === 'scaleX') vec3.set(this._scaleAxis, 1, 0, 0);
-    if (this.activeHandle === 'scaleY') vec3.set(this._scaleAxis, 0, 1, 0);
-    if (this.activeHandle === 'scaleZ') vec3.set(this._scaleAxis, 0, 0, 1);
+    if (this.activeHandle === "scaleX") vec3.set(this._scaleAxis, 1, 0, 0);
+    if (this.activeHandle === "scaleY") vec3.set(this._scaleAxis, 0, 1, 0);
+    if (this.activeHandle === "scaleZ") vec3.set(this._scaleAxis, 0, 0, 1);
 
     vec3.copy(this._planeNormal, camera.transform.forward);
     const intersection = Raycast.intersectRayWithPlane(
@@ -1397,11 +1426,11 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
       vec3.copy(this._newScale, this.dragStartEntityScale);
 
-      if (this.activeHandle === 'scaleX')
+      if (this.activeHandle === "scaleX")
         this._newScale[0] = this.dragStartEntityScale[0] * scaleFactor;
-      if (this.activeHandle === 'scaleY')
+      if (this.activeHandle === "scaleY")
         this._newScale[1] = this.dragStartEntityScale[1] * scaleFactor;
-      if (this.activeHandle === 'scaleZ')
+      if (this.activeHandle === "scaleZ")
         this._newScale[2] = this.dragStartEntityScale[2] * scaleFactor;
 
       this.selectedEntity.transform.setLocalScale(
@@ -1430,26 +1459,26 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     // 1. Determine rotation axis based on immutable unit vectors mapped to orientation space
     if (this.transformSpace === TransformSpace.World) {
-      if (this.activeHandle === 'rotateX') {
+      if (this.activeHandle === "rotateX") {
         vec3.set(this._planeNormal, 1, 0, 0);
         vec3.set(this._rotationAxis, 1, 0, 0);
-      } else if (this.activeHandle === 'rotateY') {
+      } else if (this.activeHandle === "rotateY") {
         vec3.set(this._planeNormal, 0, 1, 0);
         vec3.set(this._rotationAxis, 0, 1, 0);
-      } else if (this.activeHandle === 'rotateZ') {
+      } else if (this.activeHandle === "rotateZ") {
         vec3.set(this._planeNormal, 0, 0, 1);
         vec3.set(this._rotationAxis, 0, 0, 1);
       }
     } else {
       // Local space uses absolute unskewed base vectors rotated by absolute entity orientation
       const rot = this.selectedEntity.transform.worldRotationQuat;
-      if (this.activeHandle === 'rotateX') {
+      if (this.activeHandle === "rotateX") {
         vec3.transformQuat(this._planeNormal, localX, rot);
         vec3.transformQuat(this._rotationAxis, localX, rot);
-      } else if (this.activeHandle === 'rotateY') {
+      } else if (this.activeHandle === "rotateY") {
         vec3.transformQuat(this._planeNormal, localY, rot);
         vec3.transformQuat(this._rotationAxis, localY, rot);
-      } else if (this.activeHandle === 'rotateZ') {
+      } else if (this.activeHandle === "rotateZ") {
         vec3.transformQuat(this._planeNormal, localZ, rot);
         vec3.transformQuat(this._rotationAxis, localZ, rot);
       }
@@ -1525,9 +1554,17 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     if (this.transformSpace === TransformSpace.World) {
       mat4.fromTranslation(this._gizmoTransform, t.worldPosition);
     } else {
-      mat4.fromRotationTranslation(this._gizmoTransform, t.worldRotationQuat, t.worldPosition);
+      mat4.fromRotationTranslation(
+        this._gizmoTransform,
+        t.worldRotationQuat,
+        t.worldPosition,
+      );
     }
-    const k = gizmoScreenScale(Camera.mainCamera, t.worldPosition, CanvasViewport.rendererHeight);
+    const k = gizmoScreenScale(
+      Camera.mainCamera,
+      t.worldPosition,
+      CanvasViewport.rendererHeight,
+    );
     mat4.scale(this._gizmoTransform, this._gizmoTransform, [k, k, k]);
   }
 
@@ -1548,7 +1585,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       const matrix = modelMatrix ? modelMatrix : transform.modelMatrix;
 
       shader.setMat4(ShaderUniformsEnum.U_MODEL_MATRIX, matrix);
-      shader.setMat4('u_worldMatrix', matrix);
+      shader.setMat4("u_worldMatrix", matrix);
     }
   }
 
@@ -1635,7 +1672,11 @@ export const GIZMO_SCREEN_PIXELS = 90;
  * @param {number} viewportHeight The height of the rendering viewport in pixels.
  * @returns {number} The calculated screen scale factor.
  */
-export function gizmoScreenScale(camera: Camera | null | undefined, position: ArrayLike<number>, viewportHeight: number): number {
+export function gizmoScreenScale(
+  camera: Camera | null | undefined,
+  position: ArrayLike<number>,
+  viewportHeight: number,
+): number {
   if (!camera || viewportHeight <= 0) return 1;
   let worldHeight: number;
   if (camera.cameraType === CameraType.ORTHOGRAPHIC) {
@@ -1644,8 +1685,14 @@ export function gizmoScreenScale(camera: Camera | null | undefined, position: Ar
     const eye = camera.transform.worldPosition;
     const f = camera.transform.forward;
     // The depth along the view (not the straight distance), as the projection uses.
-    const depth = (position[0] - eye[0]) * f[0] + (position[1] - eye[1]) * f[1] + (position[2] - eye[2]) * f[2];
-    worldHeight = 2 * Math.max(depth, camera.nearPlane) * Math.tan((camera.fieldOfView * Math.PI) / 360);
+    const depth =
+      (position[0] - eye[0]) * f[0] +
+      (position[1] - eye[1]) * f[1] +
+      (position[2] - eye[2]) * f[2];
+    worldHeight =
+      2 *
+      Math.max(depth, camera.nearPlane) *
+      Math.tan((camera.fieldOfView * Math.PI) / 360);
   }
   return Math.max((worldHeight / viewportHeight) * GIZMO_SCREEN_PIXELS, 1e-4);
 }
