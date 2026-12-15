@@ -39,9 +39,6 @@
       <option value="cards" [selected]="r.leafShape === 'cards'">{{ tr('label.leaf_shape_cards') }}</option>
     </select>
   </label>
-  @if (r.leafShape === 'cards') {
-    <p class="hint">{{ tr('info.leaf_cards') }}</p>
-  }
   <label class="row">{{ tr('label.bark_colour') }}<input type="color" [value]="r.barkColor" (input)="setColour('barkColor', $event)"></label>
   <label class="row">{{ tr('label.bark_dark') }}<input type="color" [value]="r.barkDark" (input)="setColour('barkDark', $event)"></label>
   <label class="row">{{ tr('label.leaf_colour') }}<input type="color" [value]="r.leafColor" (input)="setColour('leafColor', $event)"></label>

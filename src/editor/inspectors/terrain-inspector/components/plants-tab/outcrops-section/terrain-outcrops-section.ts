@@ -8,6 +8,8 @@ import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plan
 import { ColorFieldDirective } from '@editor/directives/color-field.directive';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
+import { TerrainPropLibrary } from '../../../prop-library/terrain-prop-library';
+import type { TerrainPropEntry } from 'omega-game-engine';
 
 /**
  * Rock outcrops (TerrainOutcropsBehaviour) configuration section inside the Plants tab.
@@ -15,7 +17,7 @@ import { RangeFillDirective } from '@editor/directives/range-fill.directive';
  */
 @Component({
   selector: 'editor-terrain-outcrops-section',
-  imports: [ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, ChipToggleList, TerrainPlantBrush],
+  imports: [ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, ChipToggleList, TerrainPlantBrush, TerrainPropLibrary],
   templateUrl: './terrain-outcrops-section.html',
   styleUrl: './terrain-outcrops-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -122,5 +124,21 @@ export class TerrainOutcropsSection {
    */
   onBrushChange(e: BrushChangeEvent): void {
     this.state.setBrushValue(e.key, e.value);
+  }
+
+  /** The terrain's layer names, for the library's layer chips. */
+  get layerNames(): string[] {
+    return this.state.layers.map((l) => l.name);
+  }
+
+  /**
+   * Replaces the library of terrain details; the behaviour builds its chunks again.
+   * @param entries The new library.
+   */
+  setEntries(entries: TerrainPropEntry[]): void {
+    const b = this.state.outcrops;
+    if (!b) return;
+    b.entries = entries;
+    this.state.notifySceneEdited();
   }
 }
