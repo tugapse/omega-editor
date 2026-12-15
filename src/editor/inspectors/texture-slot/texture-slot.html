@@ -10,7 +10,7 @@
     (dragleave)="onDragLeave()"
     (drop)="onDrop($event)"
   >
-    @if (previewUrl) {
+    @if (previewUrl && !(projectOnly && isEmpty)) {
       <img class="thumb" [src]="previewUrl" alt="" />
     } @else {
       <span class="thumb"></span>
@@ -37,7 +37,11 @@
       />
       <div class="picker-list">
         <div class="picker-item" (click)="choose(null, $event)">
-          <img class="thumb" [src]="missingPreview" alt="" />
+          @if (projectOnly) {
+            <span class="thumb"></span>
+          } @else {
+            <img class="thumb" [src]="missingPreview" alt="" />
+          }
           <span>{{ noneLabel ?? tr('label.picker_none') }}</span>
         </div>
 
