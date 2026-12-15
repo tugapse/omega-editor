@@ -8,7 +8,8 @@ import { generatorsFor } from '../generators/registry';
 import { propFrom } from '../prop-document';
 import { ModelRecipe, newProp } from '../prop-types';
 import { TexturePixels } from '../textures/texture-noise';
-import { atlasLayout, atlasPixels, atlasUv, cellKey, clampsUvs, resizePixels } from './model-atlas';
+import { atlasLayout, atlasPixels, atlasUv, cellKey, clampsUvs } from './model-atlas';
+import { fitPixels } from '../textures/resize';
 import { modelMaterials, modelParts, ModelSource } from './model-source';
 import { simplify } from './simplify';
 
@@ -131,7 +132,7 @@ describe('props from models', () => {
     });
 
     it('resizes pixels', () => {
-      const out = resizePixels(pixels(4, 4, 100), 2, 8);
+      const out = fitPixels(pixels(4, 4, 100), 2, 8);
       expect([out.width, out.height]).toEqual([2, 8]);
       expect(out.pixels[0]).toBe(100);
     });

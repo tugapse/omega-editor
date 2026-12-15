@@ -24,8 +24,11 @@ export interface PropBinInput {
   alphaCutoff?: number;
   lod: number[];
   meshes: { variant: number; lod: number; mesh: BakedMesh }[];
-  textures: { albedo?: TextureInput };
+  textures: { albedo?: TextureInput; normal?: TextureInput };
 }
+
+/** The textures in the order they are stored. */
+const TEXTURES = ['albedo', 'normal'] as const;
 
 const align4 = (n: number): number => Math.ceil(n / 4) * 4;
 
@@ -76,10 +79,11 @@ export function writePropBin(input: PropBinInput): Uint8Array {
     const indexOffset = vertexOffset + totalVertices * 4;
     let end = align4(indexOffset + totalIndices * indexSize);
     const textures: PropBinHeader['textures'] = {};
-    const albedo = input.textures.albedo;
-    if (albedo) {
-      textures.albedo = { offset: end, length: albedo.bytes.length, mime: 'image/png', width: albedo.width, height: albedo.height } as PropBinTexture;
-      end = align4(end + albedo.bytes.length);
+    for (const name of TEXTURES) {
+      const t = input.textures[name];
+      if (!t) continue;
+      textures[name] = { offset: end, length: t.bytes.length, mime: 'image/png', width: t.width, height: t.height } as PropBinTexture;
+      end = align4(end + t.bytes.length);
     }
     return { vertexOffset, indexOffset, textures, end };
   };
@@ -114,7 +118,9 @@ export function writePropBin(input: PropBinInput): Uint8Array {
     v += m.mesh.vertices.length;
     k += m.mesh.indices.length;
   }
-  const albedo = input.textures.albedo;
-  if (albedo && l.textures.albedo) out.set(albedo.bytes, l.textures.albedo.offset);
+  for (const name of TEXTURES) {
+    const t = input.textures[name], at = l.textures[name];
+    if (t && at) out.set(t.bytes, at.offset);
+  }
   return out;
 }

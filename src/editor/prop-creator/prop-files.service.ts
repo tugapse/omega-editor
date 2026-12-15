@@ -16,8 +16,8 @@ export interface PropFile {
   path: string;
 }
 
-/** An image or model file of the project a prop can use. */
-export interface ImageFile {
+/** A model file of the project a prop can use. */
+export interface ModelFile {
   /** "asset://<id>". */
   ref: string;
   path: string;
@@ -78,22 +78,10 @@ export class PropFilesService {
   }
 
   /**
-   * The project's images, by path.
-   * @param projectId The project.
-   */
-  async images(projectId: string): Promise<ImageFile[]> {
-    const index = await firstValueFrom(this.api.listAssets(projectId));
-    return index.assets
-      .filter((a) => a.assetType === 'image' && /\.(png|jpe?g|webp)$/i.test(a.virtualPath))
-      .map((a) => ({ ref: `${ASSET_URI_PREFIX}${a.id}`, path: a.virtualPath }))
-      .sort((a, b) => a.path.localeCompare(b.path));
-  }
-
-  /**
    * The project's model files the engine can read (FBX, COLLADA), by path.
    * @param projectId The project.
    */
-  async models(projectId: string): Promise<ImageFile[]> {
+  async models(projectId: string): Promise<ModelFile[]> {
     const index = await firstValueFrom(this.api.listAssets(projectId));
     return index.assets
       .filter((a) => isImportableModel(a.virtualPath))

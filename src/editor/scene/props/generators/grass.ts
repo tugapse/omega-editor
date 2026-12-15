@@ -58,6 +58,9 @@ export const GRASS_GENERATOR: PropGenerator<'grass'> = {
   texture(recipe, seed) {
     return grassTexture(recipe, seed);
   },
+  parts() {
+    return [{ id: 'blade', rect: [0, 0, 1, 1], upright: true, repeat: 'none', defaultRepeat: 1, holes: true }];
+  },
   rooting(_recipe, height) {
     return { trunk: 0, sink: height * 0.03 };
   },

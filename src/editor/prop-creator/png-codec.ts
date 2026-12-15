@@ -1,5 +1,5 @@
 /**
- * PNG in and out of the browser's image codecs, for prop albedos.
+ * Images in and out of the browser's codecs, for prop textures.
  */
 import { TexturePixels } from '@editor/scene/props/textures/texture-noise';
 
@@ -24,6 +24,24 @@ export async function encodePng(texture: TexturePixels): Promise<Uint8Array> {
 export async function decodeImage(bytes: Uint8Array | Blob): Promise<ImageBitmap> {
   const blob = bytes instanceof Blob ? bytes : new Blob([bytes as Uint8Array<ArrayBuffer>]);
   return createImageBitmap(blob);
+}
+
+/**
+ * A decoded image's RGBA pixels, scaled down when a side is larger than `max`.
+ * Closes the image.
+ * @param image The image.
+ * @param max Largest side in pixels.
+ */
+export function imagePixels(image: ImageBitmap, max: number): TexturePixels {
+  const k = Math.min(1, max / Math.max(image.width, image.height));
+  const width = Math.max(1, Math.round(image.width * k));
+  const height = Math.max(1, Math.round(image.height * k));
+  const canvas = new OffscreenCanvas(width, height);
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, width, height);
+  image.close();
+  return { width, height, pixels: ctx.getImageData(0, 0, width, height).data };
 }
 
 /**

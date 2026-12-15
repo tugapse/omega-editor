@@ -32,9 +32,24 @@ in vec2 vUv;
 in vec4 vExtra;
 in vec3 vPos;
 uniform sampler2D uAlbedo;
+uniform sampler2D uNormalMap;
+uniform int uHasNormal;
 uniform int uMode; // 0 lit, 1 ground, 2 uv/wire debug
 uniform float uCutoff; // texels with less alpha are not drawn (leaf cards); 0: opaque
 out vec4 outColor;
+// The engine's propNormal (light.frag): the frame comes from screen derivatives, green is towards smaller v.
+vec3 mapped(vec3 n) {
+  vec3 m = texture(uNormalMap, vUv).rgb * 2.0 - 1.0;
+  vec3 dp1 = dFdx(vPos), dp2 = dFdy(vPos);
+  vec2 duv1 = dFdx(vUv), duv2 = dFdy(vUv);
+  vec3 p2 = cross(dp2, n), p1 = cross(n, dp1);
+  vec3 t = p2 * duv1.x + p1 * duv2.x;
+  vec3 b = p2 * duv1.y + p1 * duv2.y;
+  float l = max(dot(t, t), dot(b, b));
+  if (l <= 0.0) return n;
+  float k = inversesqrt(l) * (dot(dp1, p2) < 0.0 ? -1.0 : 1.0);
+  return normalize(t * (k * m.x) - b * (k * m.y) + n * m.z);
+}
 void main() {
   if (uMode == 1) {
     float r = length(vPos.xz);
@@ -44,6 +59,7 @@ void main() {
     return;
   }
   vec3 n = normalize(vNormal);
+  if (uHasNormal == 1) n = mapped(n);
   vec3 sun = normalize(vec3(0.5, 0.8, 0.35));
   vec4 texel = texture(uAlbedo, vUv);
   if (texel.a < uCutoff) discard;
@@ -72,9 +88,13 @@ export class PropPreviewRenderer {
   private readonly groundVao: WebGLVertexArrayObject;
   private readonly groundVbo: WebGLBuffer;
   private readonly texture: WebGLTexture;
+  private readonly normalTexture: WebGLTexture;
+  private hasNormal = false;
   private readonly uViewProj: WebGLUniformLocation | null;
   private readonly uMode: WebGLUniformLocation | null;
   private readonly uCutoff: WebGLUniformLocation | null;
+  private readonly uNormalMap: WebGLUniformLocation | null;
+  private readonly uHasNormal: WebGLUniformLocation | null;
   private indexCount = 0;
   private height = 1;
   private doubleSided = false;
@@ -95,6 +115,8 @@ export class PropPreviewRenderer {
     this.uViewProj = gl.getUniformLocation(this.program, 'uViewProj');
     this.uMode = gl.getUniformLocation(this.program, 'uMode');
     this.uCutoff = gl.getUniformLocation(this.program, 'uCutoff');
+    this.uNormalMap = gl.getUniformLocation(this.program, 'uNormalMap');
+    this.uHasNormal = gl.getUniformLocation(this.program, 'uHasNormal');
 
     this.vao = gl.createVertexArray()!;
     this.vbo = gl.createBuffer()!;
@@ -118,6 +140,7 @@ export class PropPreviewRenderer {
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
     gl.bindVertexArray(null);
 
+    this.normalTexture = gl.createTexture()!;
     this.texture = gl.createTexture()!;
     this.setTexture(new ImageData(new Uint8ClampedArray([200, 200, 200, 255]), 1, 1));
   }
@@ -144,11 +167,25 @@ export class PropPreviewRenderer {
 
   /**
    * Uses an image as the albedo.
-   * @param image Pixels or a decoded image.
+   * @param image Its pixels.
    */
-  setTexture(image: ImageData | ImageBitmap): void {
+  setTexture(image: ImageData): void {
+    this.upload(this.texture, image);
+  }
+
+  /**
+   * Lights the prop with a normal map.
+   * @param image Its pixels, or null for none.
+   */
+  setNormal(image: ImageData | null): void {
+    this.hasNormal = !!image;
+    if (image) this.upload(this.normalTexture, image);
+  }
+
+  private upload(texture: WebGLTexture, image: ImageData): void {
     const gl = this.gl;
-    gl.bindTexture(gl.TEXTURE_2D, this.texture);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -191,6 +228,10 @@ export class PropPreviewRenderer {
 
     gl.useProgram(this.program);
     gl.uniformMatrix4fv(this.uViewProj, false, viewProj);
+    gl.uniform1i(this.uNormalMap, 1);
+    gl.uniform1i(this.uHasNormal, this.hasNormal ? 1 : 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.hasNormal ? this.normalTexture : null);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
 
@@ -224,6 +265,7 @@ export class PropPreviewRenderer {
     gl.deleteVertexArray(this.vao);
     gl.deleteVertexArray(this.groundVao);
     gl.deleteTexture(this.texture);
+    gl.deleteTexture(this.normalTexture);
     gl.deleteProgram(this.program);
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   }

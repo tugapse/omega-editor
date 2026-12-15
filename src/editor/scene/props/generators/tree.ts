@@ -45,6 +45,13 @@ export const TREE_GENERATOR: PropGenerator<'tree'> = {
   texture(recipe, seed) {
     return treeTexture(recipe, seed);
   },
+  parts(recipe) {
+    return [
+      // The bark goes once round and up the whole branch: without repeating it would be stretched long.
+      { id: 'bark', rect: [0, 0, 0.5, 1], upright: true, repeat: 'along', defaultRepeat: 4, holes: false },
+      { id: 'leaves', rect: [0.5, 0, 1, 1], upright: false, repeat: 'none', defaultRepeat: 1, holes: recipe.leafShape === 'cards' },
+    ];
+  },
   rooting(recipe, height, meshes) {
     const trunk = recipe.nodes[0]?.kind === 'trunk' ? recipe.nodes[0].radius : 0;
     // The trunk's radius at the foot, without the root flare (players walk over the roots).

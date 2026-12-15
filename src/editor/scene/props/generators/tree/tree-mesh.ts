@@ -37,8 +37,8 @@ export interface TreeMesh {
   extra: Float32Array;
 }
 
-const BARK_U = 0.5;
-/** The leaf tile's inner part (a margin keeps neighbours from bleeding in). */
+/** The bark's and the leaves' inner parts of the atlas (a margin keeps neighbours from bleeding in). */
+const BARK_U0 = 2 / 512, BARK_U1 = 0.5 - 2 / 512;
 const LEAF_U0 = 0.5 + 2 / 512, LEAF_U1 = 1 - 2 / 512, LEAF_V0 = 2 / 256, LEAF_V1 = 1 - 2 / 256;
 
 /**
@@ -109,7 +109,7 @@ function tube(b: TreeBranch, sides: number, step: number, mesh: RawMesh, extra: 
       const p = add(b.points[i], scale(n, r));
       mesh.positions.push(p[0], p[1], p[2]);
       mesh.normals.push(n[0], n[1], n[2]);
-      mesh.uvs.push((s / sides) * BARK_U, along);
+      mesh.uvs.push(BARK_U0 + (s / sides) * (BARK_U1 - BARK_U0), along);
       // Darker low on the trunk and where branches are deep in the crown.
       const ao = b.level === 0 ? 0.5 + 0.5 * Math.min(1, p[1] * 2.5) : 0.62 + 0.3 * along;
       extra.push(b.wind[i], b.phase, ao);

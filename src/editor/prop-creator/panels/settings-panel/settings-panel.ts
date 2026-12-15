@@ -3,10 +3,9 @@ import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/in
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { MAX_LEVELS, MAX_VARIANTS } from '@editor/scene/props/bake/bake';
 import { PropCollisionKind, PropDocument } from '@editor/scene/props/prop-types';
-import { ImageFile } from '../../prop-files.service';
 import { tr } from '../../prop-creator.utils';
 
-/** Settings every prop has: variants, seed, albedo, collision, levels of detail, shadows. */
+/** Settings every prop has: variants, seed, collision, levels of detail, shadows. */
 @Component({
   selector: 'editor-prop-settings-panel',
   imports: [InpectorTogglePanel, RangeFillDirective],
@@ -21,7 +20,6 @@ export class SettingsPanel {
   protected readonly collisions: PropCollisionKind[] = ['none', 'trunk', 'sphere'];
 
   readonly prop = input.required<PropDocument>();
-  readonly images = input<ImageFile[]>([]);
   readonly changed = output<Partial<PropDocument>>();
   readonly randomize = output<void>();
 
@@ -42,22 +40,6 @@ export class SettingsPanel {
   protected setSeed(e: Event): void {
     const v = Math.round(this.value(e));
     if (Number.isFinite(v) && v >= 0) this.changed.emit({ seed: v });
-  }
-
-  protected setAlbedo(e: Event): void {
-    const ref = (e.target as HTMLSelectElement).value;
-    this.changed.emit({ material: { albedo: ref ? { source: 'png', asset: ref } : { source: 'generated' } } });
-  }
-
-  protected albedoRef(): string {
-    const a = this.prop().material.albedo;
-    return a.source === 'png' ? a.asset : '';
-  }
-
-  /** A provided PNG that is no longer in the project still shows as chosen. */
-  protected missingImage(): boolean {
-    const ref = this.albedoRef();
-    return !!ref && !this.images().some((i) => i.ref === ref);
   }
 
   protected setCollision(e: Event): void {

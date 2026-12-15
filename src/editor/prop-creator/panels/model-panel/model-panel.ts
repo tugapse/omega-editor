@@ -6,7 +6,7 @@ import { recipeModels } from '@editor/scene/props/generators/model';
 import { atlasLayout, clampsUvs } from '@editor/scene/props/models/model-atlas';
 import { ModelSources } from '@editor/scene/props/models/model-source';
 import { ModelRecipe } from '@editor/scene/props/prop-types';
-import { ImageFile } from '../../prop-files.service';
+import { ModelFile } from '../../prop-files.service';
 import { tr } from '../../prop-creator.utils';
 
 /** One model of the list, with what the panel says about it. */
@@ -31,7 +31,7 @@ export class ModelPanel {
   protected readonly tr = tr;
   protected readonly maxModels = MAX_VARIANTS;
   readonly recipe = input.required<ModelRecipe>();
-  readonly files = input<ImageFile[]>([]);
+  readonly files = input<ModelFile[]>([]);
   readonly sources = input<ModelSources>(new Map());
   readonly errors = input<ReadonlyMap<string, string>>(new Map());
   readonly loading = input<ReadonlySet<string>>(new Set());
