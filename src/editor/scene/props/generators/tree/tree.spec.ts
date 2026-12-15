@@ -5,7 +5,8 @@ import { DEFAULT_TREE_RECIPE, newProp, PropDocument, TreeRecipe } from '../../pr
 import { treeTexture } from '../../textures/tree-texture';
 import { curveAt, random } from './tree-math';
 import { TREE_PRESETS } from './tree-presets';
-import { growTree } from './tree-skeleton';
+import { treeMesh } from './tree-mesh';
+import { growTree, TreeSkeleton } from './tree-skeleton';
 
 function treeDoc(recipe: TreeRecipe = structuredClone(DEFAULT_TREE_RECIPE)): PropDocument {
   return { ...newProp('tree'), recipe, variants: 2, lod: { levels: 3, distances: [40, 80] } };
@@ -91,4 +92,26 @@ describe('tree generator', () => {
       expect(g.meshes.every((m) => m.mesh.indices.length > 0)).withContext(preset.id).toBeTrue();
     }
   });
+});
+
+describe('tree clumps', () => {
+  const skeleton: TreeSkeleton = {
+    branches: [], leaves: [{ at: [0, 0, 0], along: [0, 1, 0], size: 1, turn: 0, rank: 0, wind: 0, phase: 0 }],
+  };
+  for (const coarseClumps of [false, true]) {
+    it(`${coarseClumps ? 'far' : 'near'}: every face looks out and has its share of the texture`, () => {
+      const { mesh } = treeMesh(skeleton, 'clumps', { trunkSides: 6, branchSides: 4, pointStep: 1, minRadius: 0, leafKeep: 1, coarseClumps });
+      const p = (i: number) => mesh.positions.slice(i * 3, i * 3 + 3), uv = (i: number) => mesh.uvs.slice(i * 2, i * 2 + 2);
+      for (let t = 0; t < mesh.indices.length; t += 3) {
+        const [a, b, c] = mesh.indices.slice(t, t + 3);
+        const [pa, pb, pc] = [p(a), p(b), p(c)], e = pb.map((x, i) => x - pa[i]), f = pc.map((x, i) => x - pa[i]);
+        const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+        expect(n[0] * (pa[0] + pb[0] + pc[0]) + n[1] * (pa[1] + pb[1] + pc[1]) + n[2] * (pa[2] + pb[2] + pc[2])).toBeGreaterThan(0);
+        const [ua, ub, uc] = [uv(a), uv(b), uv(c)];
+        const area = Math.abs((ub[0] - ua[0]) * (uc[1] - ua[1]) - (uc[0] - ua[0]) * (ub[1] - ua[1])) / 2;
+        // The leaf tile is 0.5 wide and 1 high: an even share of its disc is about 0.02 (20 faces) or 0.05 (8).
+        expect(area).toBeGreaterThan(0.003);
+      }
+    });
+  }
 });
