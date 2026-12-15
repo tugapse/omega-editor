@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy,
 import { ProjectResponse } from '../../../../api/models/omega-api.models';
 import { errorMessage } from '@editor/components/asset-explorer/assets-explorer.service';
 import { EditorSettingsService } from '@editor/services/editor.settings';
-import { BuildCancelled, BuildProgress, GameBuildResult, GameBuildService } from 'src/game-build/game-build.service';
+import { BuildCancelled, BuildError, BuildProgress, GameBuildResult, GameBuildService } from 'src/game-build/game-build.service';
 import { HomeService } from '../../home.service';
 import { scoped } from '../../../../../i18n/i18n';
 import { BuildForm } from './build-form';
@@ -76,7 +76,7 @@ export class BuildDialog implements OnInit, OnDestroy {
     } catch (err) {
       if (err instanceof BuildCancelled) return;
       console.error(err);
-      this.error.set(errorMessage(err, tr('error.build_failed')));
+      this.error.set(err instanceof BuildError ? err.message : errorMessage(err, tr('error.build_failed')));
     } finally {
       if (this.abort === abort) this.progress.set(null);
     }

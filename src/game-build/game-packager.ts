@@ -5,13 +5,17 @@ import { ASSETS_DIR, GAME_DIR, GAME_FORMAT, GAME_FORMAT_VERSION, GameManifest, M
 /** Already compressed: packing them again only takes time. */
 const PACKED = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'mp3', 'ogg', 'm4a', 'flac', 'woff', 'woff2']);
 
+/** The project's own JSON files: as .json, web servers know their type and compress them. */
+const JSON_FILES = new Set(['scene', 'prefab', 'mat']);
+
 /**
  * Where an asset goes in the game: named by its content, so browsers never show
  * an old copy, equal files are packed once, and the project's file names stay private.
  * @param asset The file.
  */
 export function assetFile(asset: BuildAsset): string {
-  const ext = extensionOf(asset.filename);
+  const own = extensionOf(asset.filename);
+  const ext = JSON_FILES.has(own) ? 'json' : own;
   return `${ASSETS_DIR}${asset.sha256?.slice(0, 16) || asset.id}${ext ? `.${ext}` : ''}`;
 }
 

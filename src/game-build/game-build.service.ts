@@ -55,6 +55,9 @@ export interface GameBuildResult {
 /** The build was cancelled by the user. */
 export class BuildCancelled extends Error {}
 
+/** The project cannot be built as it is. The message is for the user. */
+export class BuildError extends Error {}
+
 /**
  * Makes a playable game out of a project: its scripts compiled anew, the files
  * its scenes use, and the player, in a zip for any web server.
@@ -91,11 +94,11 @@ export class GameBuildService {
    * @param signal Cancels it.
    * @param progress Told what is going on.
    * @throws {BuildCancelled} When cancelled.
-   * @throws {Error} With a message for the user when it cannot be built.
+   * @throws {BuildError} With a message for the user when it cannot be built.
    */
   async build(options: GameBuildOptions, signal: AbortSignal, progress: (p: BuildProgress) => void): Promise<GameBuildResult> {
     const { projectId } = options;
-    if (!options.scenes.length) throw new Error(tr('error.no_scenes'));
+    if (!options.scenes.length) throw new BuildError(tr('error.no_scenes'));
 
     progress({ text: tr('status.compiling_scripts'), done: null });
     const scripts = await this.compile(projectId);
@@ -114,7 +117,7 @@ export class GameBuildService {
     );
     const inGame = new Set(closure.assets.map((a) => a.id));
     const lost = files.find((f) => options.scenes.includes(f.id) && !inGame.has(f.id));
-    if (lost) throw new Error(tr('error.scene_file_missing', { path: pathOf(lost) }));
+    if (lost) throw new BuildError(tr('error.scene_file_missing', { path: pathOf(lost) }));
 
     const zip = new GameZip();
     try {
@@ -156,7 +159,7 @@ export class GameBuildService {
     const { code, errors } = await this.compiler.bundle(files, ENTRY_SCRIPT, { production: true });
     if (code !== null && !errors.length) return code;
     const first = errors[0];
-    throw new Error(
+    throw new BuildError(
       tr('error.scripts_do_not_compile', { path: SCRIPTS_DIR + (first?.path ?? ENTRY_SCRIPT), line: first?.line ?? 1, text: first?.text ?? '' }),
     );
   }
@@ -204,7 +207,7 @@ export class GameBuildService {
       return new Uint8Array(await blob.arrayBuffer());
     } catch (error) {
       console.error(error);
-      throw new Error(tr('error.file_download_failed', { path: pathOf(asset) }));
+      throw new BuildError(tr('error.file_download_failed', { path: pathOf(asset) }));
     }
   }
 

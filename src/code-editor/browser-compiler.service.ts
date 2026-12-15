@@ -109,11 +109,18 @@ export class BrowserCompilerService {
  */
 function toProblem(message: Message): BundleProblem {
   return {
-    path: message.location?.file ?? null,
+    path: scriptPath(message.location?.file),
     line: message.location?.line ?? 1,
     column: (message.location?.column ?? 0) + 1,
     text: message.text,
   };
+}
+
+/** The script's own path: esbuild puts the plugin's namespace before it (`omega-scripts:Player.ts`). */
+function scriptPath(file: string | undefined): string | null {
+  if (!file) return null;
+  const prefix = `${NS_SCRIPTS}:`;
+  return file.startsWith(prefix) ? file.slice(prefix.length) : file;
 }
 
 /**

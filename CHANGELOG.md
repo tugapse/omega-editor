@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+Needs `omega-game-engine` 6.12.0.
+
+### Added
+
+- **Build game**: a button on the project page makes a zip with the game and its player, ready for any web server or itch.io. Export (.zip) stays, as the copy of the project to import again.
+  - Choose the scenes, the one it starts in, the version and the background. The choices are kept in `Build/settings.json`.
+  - Only the files the game uses go in, followed from the scenes, prefabs, materials and scripts. "Always include" adds those a script finds another way; the result lists what was left out and what is missing.
+  - The scripts are compiled for the build, smaller, and a compile error stops it with the file and line.
+- **Omega Player** (`player/`): runs an exported game without the editor or the API. Physics loads only when a scene needs it.
+- **Changing scenes**: scripts call `Scenes.load('Level 2')`, in the exported game and in Play. Stop goes back to the scene being edited.
+
+### Changed
+
+- Saving a scene while the game plays is refused, with a message: it stored the running state over the scene.
+
+### Fixed
+
+- Code editor: compile errors are marked in the script they come from.
+
 ## 0.14.0 (2026-12-15)
 
 Needs `omega-game-engine` 6.11.0 and, for the new asset types, omega-api 1.3.0.

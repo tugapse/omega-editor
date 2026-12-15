@@ -23,6 +23,8 @@ export class PlayerSceneHost implements SceneHost {
     this.hold.freeze(this.engine.currentScene ?? null);
     const { id } = this.scenes.find((s) => s.name === name)!;
     const scene = await SceneManager.loadScene(this.gl, await this.loader.loadJson(id));
+    // Loading replaces the render pipeline with the saved one, which has no context yet.
+    scene.setGlRenderingContext(this.gl);
     // A prefab edited after the scene was saved: the editor brings its instances up to date on opening.
     await refreshPrefabInstances(this.gl, scene, (uri) => this.loadPrefab(uri));
     await startScenePhysics(scene);
