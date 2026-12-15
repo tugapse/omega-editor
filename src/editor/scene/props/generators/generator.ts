@@ -3,6 +3,8 @@
  * the engine reads their baked output, never a recipe.
  */
 import { ExtraFn, RawMesh } from '../bake/mesh-bake';
+import { BakedMesh } from '../format/prop-vertex';
+import { ModelSources } from '../models/model-source';
 import { GeneratorId, GeneratorRecipes, PropCategory } from '../prop-types';
 import { TexturePixels } from '../textures/texture-noise';
 
@@ -13,6 +15,8 @@ export interface GeometryRequest {
   lod: number;
   /** True when the albedo is the generated atlas; false with a provided PNG (one tile). */
   generatedAtlas: boolean;
+  /** Model files already loaded, for generators that read them. */
+  sources: ModelSources;
 }
 
 export interface PropGenerator<G extends GeneratorId = GeneratorId> {
@@ -20,16 +24,18 @@ export interface PropGenerator<G extends GeneratorId = GeneratorId> {
   /** Categories that can use it. */
   categories: readonly PropCategory[];
   /** Thin surfaces seen from both sides (blades, leaves): the engine draws them without culling. */
-  doubleSided: boolean;
+  doubleSided(recipe: GeneratorRecipes[G]): boolean;
+  /** How many variants the recipe makes, when the recipe decides it (otherwise the document's count). */
+  variants?(recipe: GeneratorRecipes[G]): number;
   /**
    * The geometry of one variant at one level of detail, in prop units
    * (about 1 across, the bottom at y = 0), with uvs into the albedo.
    */
   geometry(recipe: GeneratorRecipes[G], request: GeometryRequest): RawMesh;
-  /** Extra values per vertex (tint, wind, AO). */
-  extra(recipe: GeneratorRecipes[G], request: GeometryRequest): ExtraFn;
+  /** Extra values per vertex (tint, wind, AO) of a mesh made by `geometry`. */
+  extra(recipe: GeneratorRecipes[G], request: GeometryRequest, mesh: RawMesh): ExtraFn;
   /** The generated albedo. */
-  texture(recipe: GeneratorRecipes[G], seed: number): TexturePixels;
-  /** Trunk radius and how deep it is planted, in prop units, from the measured height. */
-  rooting(recipe: GeneratorRecipes[G], height: number): { trunk: number; sink: number };
+  texture(recipe: GeneratorRecipes[G], seed: number, sources: ModelSources): TexturePixels;
+  /** Trunk radius and how deep it is planted, in prop units, from the measured height (and the finest meshes). */
+  rooting(recipe: GeneratorRecipes[G], height: number, meshes: BakedMesh[]): { trunk: number; sink: number };
 }

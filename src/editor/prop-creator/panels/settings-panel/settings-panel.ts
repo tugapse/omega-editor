@@ -25,6 +25,11 @@ export class SettingsPanel {
   readonly change = output<Partial<PropDocument>>();
   readonly randomize = output<void>();
 
+  /** Generated shapes have variants and a seed; models are their own variants. */
+  protected generated(): boolean {
+    return this.prop().generator !== 'model';
+  }
+
   protected value(e: Event): number {
     return Number((e.target as HTMLInputElement).value);
   }

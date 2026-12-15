@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
 import { kindOfType } from '@editor/components/asset-explorer/asset-kinds';
+import { isImportableModel } from '@editor/components/asset-explorer/model-import.service';
 import { joinPath, parentPath } from '@editor/components/asset-explorer/asset-paths';
 import { ASSET_URI_PREFIX } from '@editor/scene/texture-refs';
 import { bakedNameFor, readProp, writeProp } from '@editor/scene/props/prop-document';
@@ -15,7 +16,7 @@ export interface PropFile {
   path: string;
 }
 
-/** An image of the project a prop can use as its albedo. */
+/** An image or model file of the project a prop can use. */
 export interface ImageFile {
   /** "asset://<id>". */
   ref: string;
@@ -89,11 +90,23 @@ export class PropFilesService {
   }
 
   /**
-   * The bytes of an image asset.
+   * The project's model files the engine can read (FBX, COLLADA), by path.
+   * @param projectId The project.
+   */
+  async models(projectId: string): Promise<ImageFile[]> {
+    const index = await firstValueFrom(this.api.listAssets(projectId));
+    return index.assets
+      .filter((a) => isImportableModel(a.virtualPath))
+      .map((a) => ({ ref: `${ASSET_URI_PREFIX}${a.id}`, path: a.virtualPath }))
+      .sort((a, b) => a.path.localeCompare(b.path));
+  }
+
+  /**
+   * The bytes of an asset.
    * @param projectId The project.
    * @param ref "asset://<id>".
    */
-  async imageBytes(projectId: string, ref: string): Promise<Uint8Array> {
+  async assetBytes(projectId: string, ref: string): Promise<Uint8Array> {
     const blob = await firstValueFrom(this.api.getRawAssetContent(projectId, ref.slice(ASSET_URI_PREFIX.length)));
     return new Uint8Array(await blob.arrayBuffer());
   }

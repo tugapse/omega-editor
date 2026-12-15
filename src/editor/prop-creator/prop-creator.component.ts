@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
 import { EditorStateService } from '@editor/services/editor-state.service';
-import { GrassRecipe, RockRecipe } from '@editor/scene/props/prop-types';
+import { GrassRecipe, ModelRecipe, RockRecipe } from '@editor/scene/props/prop-types';
 import { GrassPanel } from './panels/grass-panel/grass-panel';
+import { ModelPanel } from './panels/model-panel/model-panel';
 import { RockPanel } from './panels/rock-panel/rock-panel';
 import { SettingsPanel } from './panels/settings-panel/settings-panel';
+import { SourcePanel } from './panels/source-panel/source-panel';
 import { PropPreview } from './preview/prop-preview';
 import { PropCreatorState } from './prop-creator.state';
 import { tr } from './prop-creator.utils';
@@ -16,7 +18,7 @@ import { tr } from './prop-creator.utils';
  */
 @Component({
   selector: 'editor-prop-creator',
-  imports: [PropPreview, RockPanel, GrassPanel, SettingsPanel],
+  imports: [PropPreview, SourcePanel, RockPanel, GrassPanel, ModelPanel, SettingsPanel],
   templateUrl: './prop-creator.component.html',
   styleUrl: './prop-creator.component.scss',
   providers: [PropCreatorState],
@@ -30,10 +32,11 @@ export class PropCreatorComponent implements OnInit, OnDestroy {
 
   protected readonly aoOnly = signal(false);
   protected readonly name = computed(() => this.state.file()?.path.split('/').pop()?.replace(/\.prop$/, '') ?? '');
-  protected readonly variants = computed(() => range(this.state.doc()?.variants ?? 0));
+  protected readonly variants = computed(() => range(this.state.variantCount()));
   protected readonly levels = computed(() => range(this.state.doc()?.lod.levels ?? 0));
   protected readonly rock = computed(() => (this.state.doc()?.generator === 'rock' ? (this.state.doc()!.recipe as RockRecipe) : null));
   protected readonly grass = computed(() => (this.state.doc()?.generator === 'grass' ? (this.state.doc()!.recipe as GrassRecipe) : null));
+  protected readonly model = computed(() => (this.state.doc()?.generator === 'model' ? (this.state.doc()!.recipe as ModelRecipe) : null));
   protected readonly shown = computed(() => {
     const s = this.state.stats();
     return s?.levels.find((l) => l.lod === this.state.lod()) ?? null;

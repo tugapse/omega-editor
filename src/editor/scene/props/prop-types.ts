@@ -94,10 +94,21 @@ export interface GrassRecipe {
   tipAmount: number;
 }
 
+/** The model generator's recipe: model files of the project, one per variant. */
+export interface ModelRecipe {
+  /** "asset://<id>" of FBX or COLLADA files. */
+  models: string[];
+  /** Triangles each level of detail keeps from the one before, 0.1 to 0.8. */
+  reduction: number;
+  /** Thin surfaces (leaves, cards) seen from both sides. */
+  doubleSided: boolean;
+}
+
 /** The recipe of each generator, by generator id. */
 export interface GeneratorRecipes {
   rock: RockRecipe;
   grass: GrassRecipe;
+  model: ModelRecipe;
 }
 
 export type GeneratorId = keyof GeneratorRecipes;
@@ -153,12 +164,30 @@ export const DEFAULT_GRASS_RECIPE: GrassRecipe = {
   tipAmount: 0.15,
 };
 
+export const DEFAULT_MODEL_RECIPE: ModelRecipe = {
+  models: [],
+  reduction: 0.4,
+  doubleSided: false,
+};
+
 /**
  * The generator a category uses by default.
  * @param category The category.
  */
 export function defaultGenerator(category: PropCategory): GeneratorId {
-  return category === 'grass' ? 'grass' : 'rock';
+  return category === 'grass' ? 'grass' : category === 'tree' ? 'model' : 'rock';
+}
+
+/**
+ * A generator's default recipe for a category.
+ * @param generator The generator.
+ * @param category The category.
+ */
+export function defaultRecipe(generator: GeneratorId, category: PropCategory): GeneratorRecipes[GeneratorId] {
+  const big = category === 'rock';
+  if (generator === 'grass') return { ...DEFAULT_GRASS_RECIPE };
+  if (generator === 'model') return { ...DEFAULT_MODEL_RECIPE, models: [], doubleSided: category === 'tree' || category === 'grass' };
+  return { ...DEFAULT_ROCK_RECIPE, faceted: big, moss: big ? 0.25 : 0, stretch: big ? 1.5 : 1 };
 }
 
 /**
@@ -169,15 +198,16 @@ export function defaultGenerator(category: PropCategory): GeneratorId {
 export function newProp(category: PropCategory): PropDocument {
   const big = category === 'rock';
   const grass = category === 'grass';
+  const generator = defaultGenerator(category);
   return {
     category,
-    generator: defaultGenerator(category),
-    recipe: grass ? { ...DEFAULT_GRASS_RECIPE } : { ...DEFAULT_ROCK_RECIPE, faceted: big, moss: big ? 0.25 : 0, stretch: big ? 1.5 : 1 },
+    generator,
+    recipe: defaultRecipe(generator, category),
     seed: 1,
-    variants: grass ? 4 : 3,
+    variants: grass ? 4 : category === 'tree' ? 1 : 3,
     material: { albedo: { source: 'generated' } },
     collision: { kind: category === 'stone' ? 'sphere' : category === 'tree' ? 'trunk' : 'none', minSize: category === 'stone' ? 0.6 : 0 },
-    lod: { levels: 2, distances: [big ? 60 : grass ? 15 : 25] },
+    lod: { levels: 2, distances: [big ? 60 : grass ? 15 : category === 'tree' ? 80 : 25] },
     shadows: !grass,
   };
 }
