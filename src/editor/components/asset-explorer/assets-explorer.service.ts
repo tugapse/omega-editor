@@ -31,19 +31,29 @@ import {
   toFileEntry,
 } from './asset-paths';
 import { appUrl } from 'src/app/app-url';
+import { writeProp } from '@editor/scene/props/prop-document';
+import { newProp, PropCategory } from '@editor/scene/props/prop-types';
+import { kindOfType } from './asset-kinds';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.assets_explorer');
 
+/** Defines the possible display modes for the Asset Explorer panel. */
 export type ViewMode = 'grid' | 'list';
 
+/** Defines a notification message displayed to the user. */
 export interface Notice {
   text: string;
   type: 'info' | 'error';
 }
 
+/** Key used for storing Asset Explorer preferences in localStorage. */
 const PREFS_KEY = 'omega.assetExplorer';
 
+/**
+ * Reads the stored preferences from localStorage for the Asset Explorer.
+ * @returns An object containing view mode, sort key, and sort direction, or an empty object if parsing fails.
+ */
 function readPrefs(): { view?: ViewMode; sort?: SortKey; desc?: boolean } {
   try {
     return JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}');
@@ -52,7 +62,12 @@ function readPrefs(): { view?: ViewMode; sort?: SortKey; desc?: boolean } {
   }
 }
 
-/** The API's message for a failed request ("'x' already exists."), or a fallback. */
+/**
+ * Generates a user-friendly error message from an HTTP error response or a fallback string.
+ * @param err The error object received from the HTTP request.
+ * @param fallback A default message to use if the error cannot be parsed.
+ * @returns A formatted error string.
+ */
 export function errorMessage(err: unknown, fallback: string): string {
   if (err instanceof HttpErrorResponse) {
     const detail = err.error?.detail ?? err.error?.message;
@@ -66,6 +81,7 @@ export function errorMessage(err: unknown, fallback: string): string {
  * State and actions of the Asset Explorer, shared by the docked panel and the
  * floating window. The explorer components only render it and forward
  * gestures here.
+ * @injectable
  */
 @Injectable({ providedIn: 'root' })
 export class AssetsExplorerService {
@@ -75,42 +91,67 @@ export class AssetsExplorerService {
   private confirmation = inject(ConfirmationService);
 
   // --- data
+  /** The ID of the currently loaded project. */
   readonly projectId = signal<string | null>(null);
+  /** The name of the current project. */
   readonly projectName = signal(tr('label.project_name'));
+  /** The list of all assets (files and folders) in the project. */
   readonly files = signal<FileEntry[]>([]);
+  /** A list of explicitly defined folders. */
   readonly explicitFolders = signal<string[]>([]);
+  /** The list of assets currently in the trash. */
   readonly trash = signal<FileEntry[]>([]);
+  /** Indicates if the asset explorer is currently loading data. */
   readonly loading = signal(false);
+  /** Holds any error message encountered during loading. */
   readonly loadError = signal<string | null>(null);
 
   // --- view state
+  /** The path of the folder currently displayed in the explorer. */
   readonly currentFolder = signal('');
+  /** A set of keys representing the currently selected assets. */
   readonly selection = signal<ReadonlySet<string>>(new Set());
-  /** Last item clicked without Shift: where a Shift+click range starts. */
+  /** The key of the last item clicked without Shift, used as the starting point for range selection. */
   readonly anchor = signal<string | null>(null);
+  /** A set of paths that are currently expanded in the folder tree view. */
   readonly expanded = signal<ReadonlySet<string>>(new Set(['']));
+  /** The text query used for filtering assets. */
   readonly query = signal('');
+  /** Whether the trash view is currently active. */
   readonly showTrash = signal(false);
+  /** The current view mode ('grid' or 'list'). */
   readonly viewMode = signal<ViewMode>(readPrefs().view ?? 'grid');
+  /** The key used for sorting assets (e.g., 'name', 'date'). */
   readonly sortKey = signal<SortKey>(readPrefs().sort ?? 'name');
+  /** Whether the assets are sorted in descending order. */
   readonly sortDesc = signal<boolean>(readPrefs().desc ?? false);
-  /** Entry being renamed inline (its key). */
+  /** The key of the entry currently being renamed inline. */
   readonly renaming = signal<string | null>(null);
+  /** The current notification message displayed to the user. */
   readonly notice = signal<Notice | null>(null);
-  /** asset id → files that refer to it (filled on demand). */
+  /** A map where keys are asset IDs and values are arrays of FileEntry objects that reference that asset. */
   readonly usages = signal<ReadonlyMap<string, FileEntry[]>>(new Map());
 
   /** Scripts created from the explorer and not renamed yet: a rename also renames their class. */
   private freshScripts = new Set<string>();
+  /** Timer handle for clearing the notice message. */
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
   // --- derived
+  /** Computes all possible folder paths from the current files and explicit folders. */
   readonly folderPaths = computed(() => allFolderPaths(this.files(), this.explicitFolders()));
+  /** Computes the hierarchical tree structure of the assets. */
   readonly tree = computed(() => buildFolderTree(this.files(), this.explicitFolders(), this.projectName()));
+  /** Computes the breadcrumb navigation path based on the current folder. */
   readonly crumbs = computed(() => breadcrumb(this.currentFolder(), this.projectName()));
+  /** Determines if the search query is non-empty. */
   readonly searching = computed(() => this.query().trim().length > 0);
 
-  /** What the main area shows: the trash, search results or the current folder. */
+  /**
+   * Computes the final list of entries displayed in the main area,
+   * considering trash view, search results, or the current folder contents.
+   * @returns An array of sorted AssetEntry objects.
+   */
   readonly entries = computed<AssetEntry[]>(() => {
     const raw = this.showTrash()
       ? this.trash()
@@ -120,16 +161,22 @@ export class AssetsExplorerService {
     return sortEntries(raw, this.sortKey(), this.sortDesc());
   });
 
+  /**
+   * Computes the subset of entries that match the currently selected keys.
+   * @returns An array of selected AssetEntry objects.
+   */
   readonly selectedEntries = computed(() => {
     const keys = this.selection();
     return this.entries().filter((e) => keys.has(entryKey(e)));
   });
 
   constructor() {
+    // Effect to synchronize project ID from EditorStateService.
     effect(() => {
       const id = this.editorState.activeProject()?.id ?? null;
       untracked(() => this.setProject(id));
     });
+    // Effect to persist view preferences to localStorage.
     effect(() => {
       const prefs = { view: this.viewMode(), sort: this.sortKey(), desc: this.sortDesc() };
       try {
@@ -142,6 +189,10 @@ export class AssetsExplorerService {
 
   // ------------------------------------------------------------------ loading
 
+  /**
+   * Sets the active project ID and triggers a full refresh of the asset explorer state.
+   * @param id The ID of the project to load, or null to clear the state.
+   */
   private setProject(id: string | null): void {
     if (id === this.projectId()) return;
     this.projectId.set(id);
@@ -161,7 +212,10 @@ export class AssetsExplorerService {
     this.refresh();
   }
 
-  /** Reloads the file list (and the trash). Keeps the folder and selection when they still exist. */
+  /**
+   * Reloads the file list (and the trash). Keeps the folder and selection when they still exist.
+   * @returns A promise that resolves when the refresh operation is complete.
+   */
   async refresh(): Promise<void> {
     const id = this.projectId();
     if (!id) return;
@@ -190,6 +244,10 @@ export class AssetsExplorerService {
 
   // --------------------------------------------------------------- navigation
 
+  /**
+   * Changes the currently viewed folder in the explorer.
+   * @param folder The path of the folder to navigate to.
+   */
   navigate(folder: string): void {
     this.showTrash.set(false);
     this.query.set('');
@@ -203,6 +261,9 @@ export class AssetsExplorerService {
     });
   }
 
+  /**
+   * Navigates up to the parent directory of the current folder.
+   */
   up(): void {
     if (this.showTrash() || this.searching()) {
       this.showTrash.set(false);
@@ -216,6 +277,10 @@ export class AssetsExplorerService {
     }
   }
 
+  /**
+   * Toggles the expanded state of a specific folder path in the tree view.
+   * @param path The path of the folder to toggle.
+   */
   toggleExpanded(path: string): void {
     this.expanded.update((set) => {
       const next = new Set(set);
@@ -224,6 +289,10 @@ export class AssetsExplorerService {
     });
   }
 
+  /**
+   * Switches the view to show the trash contents.
+   * @param on If true, shows trash; if false, returns to normal view.
+   */
   setTrashView(on: boolean): void {
     this.showTrash.set(on);
     this.query.set('');
@@ -231,6 +300,10 @@ export class AssetsExplorerService {
     if (on) this.refresh();
   }
 
+  /**
+   * Changes the sorting criteria for the asset list.
+   * @param key The new sort key to apply.
+   */
   setSort(key: SortKey): void {
     if (this.sortKey() === key) this.sortDesc.update((d) => !d);
     else {
@@ -241,17 +314,29 @@ export class AssetsExplorerService {
 
   // ---------------------------------------------------------------- selection
 
+  /**
+   * Clears all current selections and resets the anchor point.
+   */
   clearSelection(): void {
     this.selection.set(new Set());
     this.anchor.set(null);
   }
 
+  /**
+   * Selects a single asset by its key and sets it as the anchor point.
+   * @param key The unique key of the asset to select.
+   */
   select(key: string): void {
     this.selection.set(new Set([key]));
     this.anchor.set(key);
   }
 
-  /** Click with modifiers: Ctrl toggles, Shift selects the range from the anchor. */
+  /**
+   * Handles selection based on mouse clicks and modifier keys (Ctrl/Shift).
+   * @param entry The asset entry clicked.
+   * @param ctrl True if Ctrl key was held.
+   * @param shift True if Shift key was held.
+   */
   clickSelect(entry: AssetEntry, ctrl: boolean, shift: boolean): void {
     const key = entryKey(entry);
     if (shift && this.anchor()) {
@@ -276,11 +361,18 @@ export class AssetsExplorerService {
     this.select(key);
   }
 
+  /**
+   * Selects all visible entries in the current view.
+   */
   selectAll(): void {
     this.selection.set(new Set(this.entries().map(entryKey)));
   }
 
-  /** Arrow keys: moves the selection by `delta` places in the visible order. */
+  /**
+   * Moves the selection by a specified delta in the visible order, optionally extending the selection.
+   * @param delta The number of positions to move.
+   * @param extend If true, adds the new item to the selection instead of replacing it.
+   */
   moveSelection(delta: number, extend: boolean): void {
     const keys = this.entries().map(entryKey);
     if (!keys.length) return;
@@ -296,12 +388,22 @@ export class AssetsExplorerService {
 
   // ------------------------------------------------------------------ notices
 
+  /**
+   * Displays a temporary notification message to the user.
+   * @param text The message content.
+   * @param type The type of notification ('info' or 'error').
+   */
   notify(text: string, type: Notice['type'] = 'info'): void {
     this.notice.set({ text, type });
     if (this.noticeTimer) clearTimeout(this.noticeTimer);
     this.noticeTimer = setTimeout(() => this.notice.set(null), type === 'error' ? 7000 : 4000);
   }
 
+  /**
+   * Handles a failed operation by logging the error and displaying a user-facing notification.
+   * @param err The error object.
+   * @param fallback The fallback message for the notification.
+   */
   private fail(err: unknown, fallback: string): void {
     console.error(fallback, err);
     this.notify(errorMessage(err, fallback), 'error');
@@ -309,23 +411,41 @@ export class AssetsExplorerService {
 
   // ------------------------------------------------------------ simple checks
 
-  /** Editor-generated files and folders (Build/) cannot be renamed, moved or deleted. */
+  /**
+   * Checks if an asset is generated by the system (e.g., in a 'Build/' folder) and thus cannot be modified.
+   * @param entry The asset entry to check.
+   * @returns True if the asset is locked/generated.
+   */
   isLocked(entry: AssetEntry): boolean {
     return isGenerated(entry.path);
   }
 
+  /**
+   * Finds a FileEntry object within the current list of files based on its ID.
+   * @param id The ID of the asset to find.
+   * @returns The corresponding FileEntry, or undefined if not found.
+   */
   findFile(id: string): FileEntry | undefined {
     return this.files().find((f) => f.id === id);
   }
 
-  /** Names used in a folder (files and subfolders), for free-name checks. */
+  /**
+   * Retrieves all names (files and subfolders) present within a specified folder path.
+   * @param folder The path of the folder to check.
+   * @returns An array of names found in that folder.
+   */
   namesIn(folder: string): string[] {
     return entriesIn(folder, this.files(), this.folderPaths()).map((e) => e.name);
   }
 
   // ------------------------------------------------------------------ actions
 
-  /** Inline rename finished: validates, keeps the extension and saves. Returns false to keep editing. */
+  /**
+   * Attempts to rename an asset inline. Performs validation checks before committing the change.
+   * @param entry The asset entry to rename.
+   * @param newBase The proposed new base name.
+   * @returns A promise resolving to true if the rename was successful, false otherwise.
+   */
   async rename(entry: AssetEntry, newBase: string): Promise<boolean> {
     const id = this.projectId();
     if (!id) return true;
@@ -363,7 +483,12 @@ export class AssetsExplorerService {
     }
   }
 
-  /** Moves entries into `folder` (drag and drop, "Move to…"). Asks before keeping both on a name clash. */
+  /**
+   * Moves a collection of entries into a specified target folder. Handles name clashes by prompting the user.
+   * @param entries The array of assets to move.
+   * @param folder The target folder path.
+   * @returns A promise that resolves when the move operation is complete.
+   */
   async move(entries: AssetEntry[], folder: string): Promise<void> {
     const id = this.projectId();
     if (!id) return;
@@ -403,7 +528,11 @@ export class AssetsExplorerService {
     await this.refresh();
   }
 
-  /** Moves entries to the trash after a confirmation that lists the scenes using them. */
+  /**
+   * Moves selected entries to the trash after checking for dependencies.
+   * @param entries The array of assets to move to trash.
+   * @returns A promise that resolves when the operation is complete.
+   */
   async trashEntries(entries: AssetEntry[]): Promise<void> {
     const id = this.projectId();
     if (!id) return;
@@ -445,6 +574,11 @@ export class AssetsExplorerService {
     await this.refresh();
   }
 
+  /**
+   * Restores assets from the trash back into the project.
+   * @param entries The array of assets to restore.
+   * @returns A promise that resolves when the restoration process is complete.
+   */
   async restore(entries: AssetEntry[]): Promise<void> {
     const id = this.projectId();
     if (!id) return;
@@ -462,6 +596,11 @@ export class AssetsExplorerService {
     await this.refresh();
   }
 
+  /**
+   * Permanently deletes selected files from the project, bypassing the trash.
+   * @param entries The array of assets to permanently delete.
+   * @returns A promise that resolves when the deletion process is complete.
+   */
   async deletePermanently(entries: AssetEntry[]): Promise<void> {
     const id = this.projectId();
     const files = entries.filter((e): e is FileEntry => e.kind === 'file');
@@ -478,6 +617,10 @@ export class AssetsExplorerService {
     await this.refresh();
   }
 
+  /**
+   * Empties the entire trash bin for the current project.
+   * @returns A promise that resolves when the trash has been emptied.
+   */
   async emptyTrash(): Promise<void> {
     const id = this.projectId();
     const count = this.trash().length;
@@ -492,7 +635,10 @@ export class AssetsExplorerService {
     await this.refresh();
   }
 
-  /** Creates "New Folder" in the current folder and starts renaming it. */
+  /**
+   * Creates a new folder in the current directory and immediately selects it for renaming.
+   * @returns A promise that resolves when the folder creation and selection are complete.
+   */
   async newFolder(): Promise<void> {
     const id = this.projectId();
     if (!id) return;
@@ -508,7 +654,10 @@ export class AssetsExplorerService {
     }
   }
 
-  /** Creates an empty scene ("New Scene.scene") in the current folder (Scenes at the root) and starts renaming it. */
+  /**
+   * Creates a new default scene file in the current folder and starts renaming it.
+   * @returns A promise that resolves when the scene file creation and selection are complete.
+   */
   async newScene(): Promise<void> {
     const folder = this.currentFolder() || tr('info.could_not_create_folder');
     const name = freeName(tr('button.new_scene'), this.namesIn(folder));
@@ -518,8 +667,8 @@ export class AssetsExplorerService {
   }
 
   /**
-   * Creates a behaviour script. Scripts must live under Scripts/ (the code
-   * editor and the compiler only see those), so outside it the script goes to Scripts/.
+   * Creates a new behaviour script file in the appropriate scripts directory and starts renaming it.
+   * @returns A promise that resolves when the script file creation and selection are complete.
    */
   async newScript(): Promise<void> {
     const scriptsRoot = SCRIPTS_DIR.replace(/\/$/, '');
@@ -532,6 +681,44 @@ export class AssetsExplorerService {
     if (folder !== current) this.notify(tr('info.scripts_location_warning', { scriptsRoot: scriptsRoot, folder: joinPath(folder, name) }));
   }
 
+  /**
+   * Creates a prop of a category (in the current folder, or Props/ at the
+   * root) and opens it in the Prop Creator.
+   * @param category The prop's category.
+   * @returns A promise that resolves when the prop is open.
+   */
+  async newProp(category: PropCategory): Promise<void> {
+    const id = this.projectId();
+    if (!id) return;
+    const folder = this.currentFolder() || kindOfType('prop').folder || '';
+    const name = freeName(`${tr(`list.new_prop_${category}`)}.prop`, this.namesIn(folder));
+    const file = new File([writeProp(newProp(category))], name, { type: 'application/json' });
+    try {
+      const created = await firstValueFrom(this.api.uploadAsset(id, file, folder ? `${folder}/` : '', 'prop', 'rename'));
+      if (this.currentFolder() !== folder) this.navigate(folder);
+      await this.refresh();
+      this.select(created.id);
+      this.editorState.openProp(created.id, created.virtualPath);
+    } catch (err) {
+      this.fail(err, tr('error.create_asset_failed', { name: file.name }));
+    }
+  }
+
+  /**
+   * Opens a prop in the Prop Creator.
+   * @param entry The prop file entry.
+   */
+  openProp(entry: FileEntry): void {
+    this.editorState.openProp(entry.id, entry.path);
+  }
+
+  /**
+   * Internal helper to create a new asset via API call.
+   * @param file The File object containing content and metadata.
+   * @param folder The target folder path.
+   * @param type The asset type ('code', 'scene', etc.).
+   * @returns A promise resolving to the created AssetResponse, or null on failure.
+   */
   private async createFile(file: File, folder: string, type: string): Promise<AssetResponse | null> {
     const id = this.projectId();
     if (!id) return null;
@@ -548,7 +735,11 @@ export class AssetsExplorerService {
     }
   }
 
-  /** Copies a file next to itself ("wood (1).png"). */
+  /**
+   * Duplicates an existing asset by fetching its content and uploading a copy next to it.
+   * @param entry The asset entry to duplicate.
+   * @returns A promise that resolves when the duplication is complete.
+   */
   async duplicate(entry: FileEntry): Promise<void> {
     const id = this.projectId();
     if (!id) return;
@@ -564,7 +755,11 @@ export class AssetsExplorerService {
     }
   }
 
-  /** Saves a file to the user's computer. */
+  /**
+   * Downloads the raw content of an asset to the user's local machine.
+   * @param entry The asset entry to download.
+   * @returns A promise that resolves when the download process is initiated.
+   */
   async download(entry: FileEntry): Promise<void> {
     const id = this.projectId();
     if (!id) return;
@@ -581,7 +776,11 @@ export class AssetsExplorerService {
     }
   }
 
-  /** Copies "asset://<id>", the reference scenes use, to the clipboard. */
+  /**
+   * Copies the asset reference string (e.g., "asset://<id>") to the clipboard.
+   * @param entry The asset entry whose reference should be copied.
+   * @returns A promise that resolves when the copy operation is complete.
+   */
   async copyReference(entry: FileEntry): Promise<void> {
     const ref = `asset://${entry.id}`;
     try {
@@ -592,7 +791,11 @@ export class AssetsExplorerService {
     }
   }
 
-  /** Files that refer to `file` (cached until the next refresh). */
+  /**
+   * Loads the list of assets that reference a given file. This is cached locally.
+   * @param file The file entry to check usages for.
+   * @returns A promise resolving to an array of referencing FileEntry objects.
+   */
   async loadUsages(file: FileEntry): Promise<FileEntry[]> {
     const id = this.projectId();
     const cached = this.usages().get(file.id);
@@ -607,7 +810,11 @@ export class AssetsExplorerService {
     }
   }
 
-  /** Opens a scene (or a prefab, in prefab mode) in the editor, after warning that unsaved changes are lost. */
+  /**
+   * Opens a scene or prefab in the editor. Prompts the user if unsaved changes might be lost.
+   * @param entry The asset entry to open.
+   * @returns A promise that resolves when the scene/prefab has been opened in the editor.
+   */
   async openScene(entry: FileEntry): Promise<void> {
     const project = this.editorState.activeProject();
     if (!project) return;
@@ -625,7 +832,10 @@ export class AssetsExplorerService {
     if (ok) window.location.assign(appUrl(`editor/${project.id}/${entry.id}`));
   }
 
-  /** Opens a script in the code editor. */
+  /**
+   * Opens a script file directly in the code editor workspace.
+   * @param entry The script file entry.
+   */
   openScript(entry: FileEntry): void {
     if (!entry.path.startsWith(SCRIPTS_DIR)) {
       this.notify(tr('error.scripts_location_restriction', { SCRIPTS_DIR: SCRIPTS_DIR }), 'error');
@@ -634,7 +844,21 @@ export class AssetsExplorerService {
     this.editorState.openScript(entry.path.slice(SCRIPTS_DIR.length));
   }
 
-  /** The app's confirmation dialog as a promise. */
+  /**
+   * Opens a relief recipe in the terrain inspector.
+   * @param entry The recipe file entry.
+   */
+  openInTerrain(entry: FileEntry): void {
+    this.editorState.openRelief(entry.id, entry.path);
+  }
+
+  /**
+   * Wraps the ConfirmationService's confirmation dialog into a Promise for async/await usage.
+   * @param title The title of the confirmation dialog.
+   * @param message The main message body.
+   * @param confirmText The text on the confirmation button.
+   * @returns A promise that resolves to true if the user confirms, false otherwise.
+   */
   ask(title: string, message: string, confirmText: string): Promise<boolean> {
     return new Promise((resolve) => {
       let answered = false;

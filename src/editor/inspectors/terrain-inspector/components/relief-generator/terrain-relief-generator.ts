@@ -5,17 +5,25 @@ import {
   formatReliefValue, matchingReliefPreset, RELIEF_GROUPS, RELIEF_PRESETS, ReliefField,
   reliefFrom, reliefPreview, withPreset,
 } from '@editor/scene/terrain-generator';
-import { cloneBiomeOptions, generateRelief, gridArea } from 'omega-game-engine';
+import { cloneBiomeOptions, gridArea } from 'omega-game-engine';
+import { maskAt } from '@editor/scene/relief-mask';
+import { chainSteps } from '@editor/scene/terrain-jobs/frame-job';
+import { reliefSteps } from '@editor/scene/terrain-jobs/relief-job';
+import { erosionSteps } from '@editor/scene/terrain-jobs/erosion-job';
+import { TerrainReliefMaskSection } from '../relief-mask-section/terrain-relief-mask-section';
 import { Subscription } from 'rxjs';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-inspector.utils';
 import { TerrainBiomeEditor } from '../biome-editor/terrain-biome-editor';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
-/** Procedural relief generator section (preview, presets, seed, sliders, biomes, generate actions). */
+/**
+ * Procedural relief generator section (preview, presets, seed, sliders, biomes, generate actions).
+ * This component manages the UI and logic for generating and previewing terrain relief based on user inputs.
+ */
 @Component({
   selector: 'editor-terrain-relief-generator',
-  imports: [RangeFillDirective, TerrainBiomeEditor],
+  imports: [RangeFillDirective, TerrainBiomeEditor, TerrainReliefMaskSection],
   templateUrl: './terrain-relief-generator.html',
   styleUrl: './terrain-relief-generator.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -32,29 +40,51 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
   private previewFrame = 0;
   private previewSub?: Subscription;
 
+  /**
+   * @param ref The ElementRef pointing to the canvas element used for preview.
+   */
   @ViewChild('preview') set previewCanvas(ref: ElementRef<HTMLCanvasElement> | undefined) {
     this.previewEl = ref?.nativeElement;
     if (this.previewEl) this.drawPreview();
   }
 
+  /**
+   * @param state The service holding the current state of the terrain inspector.
+   * @param cdr The ChangeDetectorRef used to manually trigger change detection.
+   */
   constructor(
     protected readonly state: TerrainInspectorStateService,
     private readonly cdr: ChangeDetectorRef,
   ) {}
 
+  /**
+   * Initializes the component by subscribing to state changes to trigger preview updates.
+   */
   ngOnInit(): void {
     this.previewSub = this.state.previewChanged$.subscribe(() => this.schedulePreview());
   }
 
+  /**
+   * Cleans up resources by unsubscribing from state changes and cancelling any pending animation frames.
+   */
   ngOnDestroy(): void {
     this.previewSub?.unsubscribe();
     cancelAnimationFrame(this.previewFrame);
   }
 
+  /**
+   * Retrieves the name of the matching relief preset based on the current state's relief values.
+   * @returns The name of the matching preset, or null if none matches.
+   */
   get reliefPreset(): string | null {
     return matchingReliefPreset(this.state.relief);
   }
 
+  /**
+   * Sets a specific relief field value based on user input from an HTML element.
+   * @param f The ReliefField defining the field being modified.
+   * @param e The event object from the input change.
+   */
   setRelief(f: ReliefField, e: Event): void {
     const v = Number((e.target as HTMLInputElement).value);
     if (!Number.isFinite(v)) return;
@@ -62,6 +92,10 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
     this.state.requestPreview();
   }
 
+  /**
+   * Sets the terrain generation seed based on user input.
+   * @param e The event object from the input change.
+   */
   setSeed(e: Event): void {
     const v = Math.round(Number((e.target as HTMLInputElement).value));
     if (Number.isFinite(v)) {
@@ -70,24 +104,36 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Generates a new random seed for the terrain generation.
+   */
   randomSeed(): void {
     this.state.relief = { ...this.state.relief, seed: Math.floor(Math.random() * 100000) };
     this.state.requestPreview();
   }
 
+  /**
+   * Applies a predefined relief preset to the current relief settings.
+   * @param id The ID of the preset to apply.
+   */
   applyReliefPreset(id: string): void {
     this.state.relief = withPreset(this.state.relief, id);
     this.state.requestPreview();
   }
 
-  /** Back to the numbers the ground was last generated with. */
+  /**
+   * Reverts the terrain relief to the values recorded from the last successful terrain generation.
+   * Also restores biome options if they were previously set.
+   */
   revertRelief(): void {
     this.state.relief = reliefFrom(this.state.terrain.relief);
     this.state.biomes = this.state.terrain.relief?.biomes ? cloneBiomeOptions(this.state.terrain.relief.biomes) : null;
     this.state.requestPreview();
   }
 
-  /** Keeps the biomes' layers and plants on the terrain without touching the heights. */
+  /**
+   * Keeps the biomes' layers and plants on the terrain without modifying the height values.
+   */
   applyBiomeLooks(): void {
     const r = this.state.terrain.relief ?? { ...this.state.relief };
     this.state.terrain.relief = {
@@ -97,29 +143,61 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
     if (!this.state.biomes) delete this.state.terrain.relief.biomes;
   }
 
-  /** Replaces every chunk's heights with the relief (one undo step) and keeps its numbers on the terrain. */
-  generate(): void {
+  /**
+   * Generates the terrain relief based on the current settings, a slice a frame.
+   * One undo step holds it and the erosion after it (when the erosion says so).
+   * With the mask on, it acts only where the mask is painted, blended by it.
+   * Cancelled, it is undone.
+   */
+  async generate(): Promise<void> {
+    if (this.state.busy) return;
     const terrain = this.state.terrain;
+    const options = this.state.reliefOptions();
+    const mask = this.state.activeMask();
+    const er = this.state.erosion;
+    const rules = er?.afterGenerate ? structuredClone(er.rules) : null;
     terrain.beginStroke('heights');
     for (const c of terrain.grid.all()) terrain.history.save(c);
-    generateRelief(terrain.grid, this.state.reliefOptions());
-    const er = this.state.erosion;
-    if (er?.afterGenerate) er.apply(undefined, true);
-    terrain.endStroke();
-    terrain.relief = this.state.reliefOptions();
+    let ok = false;
+    try {
+      ok = await this.state.runJob('generate', chainSteps([
+        { weight: 1, steps: () => reliefSteps(terrain.grid, options, mask) },
+        ...(rules ? [{ weight: 2, steps: () => erosionSteps(terrain, rules, mask) }] : []),
+      ]));
+    } finally {
+      terrain.endStroke();
+      if (!ok) terrain.undo();
+    }
+    if (ok) terrain.relief = options;
     this.state.notifyHistoryChanged();
+    this.state.notifySceneEdited();
   }
 
+  /** Stops the generator (what it did so far is undone). */
+  cancel(): void {
+    this.state.cancelJob();
+  }
+
+  /**
+   * Schedules the drawing of the preview frame using requestAnimationFrame for smooth rendering.
+   */
   private schedulePreview(): void {
     cancelAnimationFrame(this.previewFrame);
     this.previewFrame = requestAnimationFrame(() => this.drawPreview());
   }
 
+  /**
+   * Draws the current terrain relief preview onto the canvas element.
+   * Updates the preview range display after drawing.
+   */
   private drawPreview(): void {
     if (!this.state.terrain.grid.count || !this.previewEl) return;
     const area = gridArea(this.state.terrain.grid);
-    const overrides = this.state.terrain.grid.biomeOverrides();
-    const p = reliefPreview(this.state.relief, area, this.previewEl.width, this.state.biomes, overrides);
+    const grid = this.state.terrain.grid;
+    const overrides = grid.biomeOverrides();
+    const mask = this.state.activeMask();
+    const blend = mask ? { weight: (x: number, z: number) => maskAt(mask, grid, x, z), current: (x: number, z: number) => grid.heightAt(x, z) } : null;
+    const p = reliefPreview(this.state.relief, area, this.previewEl.width, this.state.biomes, overrides, false, blend);
     this.previewEl.getContext('2d')?.putImageData(
       new ImageData(p.rgba as Uint8ClampedArray<ArrayBuffer>, p.size, p.size),
       0,

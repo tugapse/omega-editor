@@ -1,9 +1,33 @@
 import { SceneEntity, TerrainBehaviour } from 'omega-game-engine';
 import { centredPosition, placeBeside, placeNewTerrain, snapPosition, stitchTerrain } from './terrain-snap';
 
+/**
+ * @typedef {object} Box
+ * @property {number} x0 - The starting X coordinate.
+ * @property {number} z0 - The starting Z coordinate.
+ * @property {number} x1 - The ending X coordinate.
+ * @property {number} z1 - The ending Z coordinate.
+ */
+
+/**
+ * Creates a simple bounding box definition.
+ * @param {number} x0 - The starting X coordinate.
+ * @param {number} z0 - The starting Z coordinate.
+ * @param {number} x1 - The ending X coordinate.
+ * @param {number} z1 - The ending Z coordinate.
+ * @returns {Box} The bounding box object.
+ */
 const box = (x0: number, z0: number, x1: number, z1: number) => ({ x0, z0, x1, z1 });
+/** @type {WebGL2RenderingContext} */
 const gl = {} as WebGL2RenderingContext;
 
+/**
+ * Creates a terrain entity with a specified height function.
+ * @param {string} name - The name of the entity.
+ * @param {number} x - The initial X position.
+ * @param {(x: number) => number} height - A function defining the height at a given X coordinate.
+ * @returns {SceneEntity} The configured SceneEntity.
+ */
 function terrainEntity(name: string, x: number, height: (x: number) => number): SceneEntity {
   const e = SceneEntity.instanciate(name);
   const t = new TerrainBehaviour(gl, { resolution: 16, size: 64, heightRange: [-64, 192], splatResolution: 16 });
@@ -15,13 +39,23 @@ function terrainEntity(name: string, x: number, height: (x: number) => number): 
   return e;
 }
 
+/**
+ * @description Tests the terrain snapping and placement logic within the omega-game-engine.
+ */
 describe('terrain-snap', () => {
+  /**
+   * Creates a TerrainBehaviour instance containing a grid of specified dimensions.
+   * @param {number} nx - The number of chunks in the X dimension.
+   * @param {number} nz - The number of chunks in the Z dimension.
+   * @returns {TerrainBehaviour} The configured TerrainBehaviour.
+   */
+  const grid = (nx: number, nz: number) => {
+    const t = new TerrainBehaviour(gl, { resolution: 16, size: 64, heightRange: [-64, 192], splatResolution: 16 });
+    for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) t.grid.add(x, z);
+    return t;
+  };
+
   it('puts the first terrain with its middle chunk (or the one nearest the middle) centred on the origin', () => {
-    const grid = (nx: number, nz: number) => {
-      const t = new TerrainBehaviour(gl, { resolution: 16, size: 64, heightRange: [-64, 192], splatResolution: 16 });
-      for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) t.grid.add(x, z);
-      return t;
-    };
     expect(centredPosition(grid(1, 1))).toEqual({ x: -32, z: -32 });
     expect(centredPosition(grid(3, 3))).toEqual({ x: -96, z: -96 });
     expect(centredPosition(grid(5, 1))).toEqual({ x: -160, z: -32 });

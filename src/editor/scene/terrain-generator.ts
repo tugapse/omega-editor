@@ -9,7 +9,10 @@ import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('editor.scene.terrain_generator');
 
-/** Every number the generator edits. */
+/**
+ * Defines all numerical parameters that the terrain relief generator can modify.
+ * @interface ReliefSettings
+ */
 export interface ReliefSettings {
   seed: number;
   /** Metres across the largest features. */
@@ -30,14 +33,30 @@ export interface ReliefSettings {
   island: number;
 }
 
+/**
+ * Type alias for keys in ReliefSettings, excluding 'seed'.
+ * @type {ReliefKey}
+ */
 export type ReliefKey = keyof ReliefSettings;
 
+/**
+ * Default settings for the relief generator.
+ * @type {ReliefSettings}
+ */
 export const RELIEF_DEFAULT: ReliefSettings = {
   seed: 1, scale: 256, amplitude: 60, base: 0, octaves: 5, persistence: 0.5, ridges: 0.3, sharpness: 1.4, warp: 0, island: 0,
 };
 
+/**
+ * Defines a predefined set of relief settings.
+ * @interface ReliefPreset
+ */
 export interface ReliefPreset { id: string; label: string; settings: Omit<ReliefSettings, 'seed'> }
 
+/**
+ * Collection of predefined relief presets for quick application.
+ * @type {ReliefPreset[]}
+ */
 export const RELIEF_PRESETS: ReliefPreset[] = [
   { id: 'default', get label() { return tr('preset.default'); }, settings: { ...RELIEF_DEFAULT } },
   { id: 'hills', get label() { return tr('preset.hills'); }, settings: { scale: 300, amplitude: 55, base: 10, octaves: 4, persistence: 0.45, ridges: 0, sharpness: 1, warp: 0.25, island: 0 } },
@@ -48,9 +67,16 @@ export const RELIEF_PRESETS: ReliefPreset[] = [
   { id: 'dunes', get label() { return tr('preset.dunes'); }, settings: { scale: 120, amplitude: 14, base: 4, octaves: 2, persistence: 0.35, ridges: 0.6, sharpness: 0.8, warp: 0.6, island: 0 } },
 ];
 
-/** The numbers the generator has sliders for (all but the seed). */
+/**
+ * Type alias for keys in ReliefSettings, excluding 'seed'.
+ * @type {ReliefShapeKey}
+ */
 export type ReliefShapeKey = Exclude<ReliefKey, 'seed'>;
 
+/**
+ * Defines a specific field (like scale or amplitude) that the generator exposes for user tuning.
+ * @interface ReliefField
+ */
 export interface ReliefField {
   key: ReliefShapeKey;
   label: string;
@@ -63,9 +89,17 @@ export interface ReliefField {
   percent?: boolean;
 }
 
+/**
+ * Groups related relief fields together for UI organization.
+ * @interface ReliefGroup
+ */
 export interface ReliefGroup { label: string; fields: ReliefField[] }
 
-/** The generator's fields, in groups: the size of things, their features, the height curve, and the shape of the whole. */
+/**
+ * Configuration structure defining all the adjustable parameters for the terrain generator,
+ * organized into logical groups for the editor interface.
+ * @type {ReliefGroup[]}
+ */
 export const RELIEF_GROUPS: ReliefGroup[] = [
   {
     get label() { return tr('group.size'); },
@@ -98,7 +132,11 @@ export const RELIEF_GROUPS: ReliefGroup[] = [
   },
 ];
 
-/** A relief's settings from what a terrain saved (any missing number is the default). */
+/**
+ * Converts saved field options into a complete ReliefSettings object, applying defaults for missing values.
+ * @param {ReliefFieldOptions | null} saved - The saved settings data.
+ * @returns {ReliefSettings} The fully constructed settings object.
+ */
 export function reliefFrom(saved?: ReliefFieldOptions | null): ReliefSettings {
   const out = { ...RELIEF_DEFAULT };
   if (saved) for (const k of Object.keys(out) as ReliefKey[]) {
@@ -108,39 +146,80 @@ export function reliefFrom(saved?: ReliefFieldOptions | null): ReliefSettings {
   return out;
 }
 
-/** The settings with a preset's numbers (the seed is kept). */
+/**
+ * Merges a preset's settings into a base settings object, preserving the original seed.
+ * @param {ReliefSettings} settings - The base settings object.
+ * @param {string} id - The ID of the preset to apply.
+ * @returns {ReliefSettings} The new settings object with preset values applied.
+ */
 export function withPreset(settings: ReliefSettings, id: string): ReliefSettings {
   const p = RELIEF_PRESETS.find((x) => x.id === id);
   return p ? { ...p.settings, seed: settings.seed } : settings;
 }
 
-/** The preset the settings match, seed aside, or null. */
+/**
+ * Determines which predefined preset matches the given settings, ignoring the seed value.
+ * @param {ReliefSettings} settings - The settings to check against presets.
+ * @returns {string | null} The ID of the matching preset, or null if none matches.
+ */
 export function matchingReliefPreset(settings: ReliefSettings): string | null {
   const keys = (Object.keys(RELIEF_DEFAULT) as ReliefKey[]).filter((k): k is ReliefShapeKey => k !== 'seed');
   return RELIEF_PRESETS.find((p) => keys.every((k) => Math.abs(p.settings[k] - settings[k]) < 1e-6))?.id ?? null;
 }
 
-/** A field's value as shown beside its slider. */
+/**
+ * Formats a raw numerical value according to the field's configuration (e.g., percentage or unit suffix).
+ * @param {ReliefField} f - The field definition containing formatting rules.
+ * @param {number} v - The raw numerical value.
+ * @returns {string} The formatted string representation of the value.
+ */
 export function formatReliefValue(f: ReliefField, v: number): string {
   if (f.percent) return `${Math.round(v * 100)}%`;
   if (f.step >= 1) return `${Math.round(v)}${f.unit ? ' ' + f.unit : ''}`;
   return v.toFixed(2);
 }
 
+/**
+ * Represents the output data structure for a relief preview image.
+ * @interface ReliefPreview
+ */
 export interface ReliefPreview { rgba: Uint8ClampedArray; size: number; min: number; max: number }
 
 /**
- * A size × size picture of a relief over `area` (north, −z, up): tinted by
- * height (green low, brown, grey, white high) and shaded from the north-west.
+ * Where the generator acts, for a preview of what it would make: the relief
+ * blended into the ground there is by the weight.
+ * @interface ReliefBlend
  */
+export interface ReliefBlend {
+  /** The weight (0 to 1) at a point of terrain space. */
+  weight: (x: number, z: number) => number;
+  /** The ground's height there now (undefined off the chunks). */
+  current: (x: number, z: number) => number | undefined;
+}
+
 /**
- * The relief from above, tinted by the biomes when there are some. `flat`:
- * only the biomes' colours, no light and shade (their regions and fades read
- * clearly).
+ * Generates a visual preview of the terrain relief.
+ * This function produces a size × size image tinted by height (or biomes) and shaded from the north-west.
+ *
+ * @param {ReliefSettings} settings - The parameters defining the terrain shape.
+ * @param {ReliefArea} area - The geographical area over which to generate the relief.
+ * @param {number} [size=112] - The resolution (width/height) of the output preview image.
+ * @param {BiomeOptions | null} [biomes=null] - Optional biome data to tint the relief with.
+ * @param {BiomeOverride[]} [overrides=[]] - Optional overrides for biome placement.
+ * @param {boolean} [flat=false] - If true, only biome colors are used, ignoring height shading.
+ * @param {ReliefBlend | null} [blend=null] - Where the generator acts: the preview shows the relief blended into the ground.
+ * @returns {ReliefPreview} The generated preview data.
  */
-export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112, biomes: BiomeOptions | null = null, overrides: BiomeOverride[] = [], flat = false): ReliefPreview {
+export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size = 112, biomes: BiomeOptions | null = null, overrides: BiomeOverride[] = [], flat = false, blend: ReliefBlend | null = null): ReliefPreview {
   const f = reliefField({ ...settings, biomes }, area, null, overrides);
-  const field = sampleField(f.height, area, size);
+  const height = blend
+    ? (x: number, z: number): number => {
+        const w = blend.weight(x, z), now = blend.current(x, z);
+        if (now === undefined || w >= 1) return f.height(x, z);
+        return w <= 0 ? now : now + (f.height(x, z) - now) * w;
+      }
+    : f.height;
+  const field = sampleField(height, area, size);
   // With biomes each point is tinted by theirs.
   const w = new Float32Array(MAX_BIOMES);
   const colors = biomes?.biomes.map((b, k) => (b.color ?? BIOME_COLORS[k % BIOME_COLORS.length]).map((v) => v * 255)) ?? [];
@@ -152,6 +231,26 @@ export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size =
         return out;
       }
     : null;
+  return shadeField(field, area, size, tint, flat);
+}
+
+
+/**
+ * A shaded picture of any height function over an area (no biome tint).
+ * @param height Height at world (x, z).
+ * @param area The area.
+ * @param size Side of the picture, in pixels.
+ * @returns The picture and the height range.
+ */
+export function heightPreview(height: (x: number, z: number) => number, area: ReliefArea, size = 112): ReliefPreview {
+  return shadeField(sampleField(height, area, size), area, size, null, false);
+}
+
+/** Colours sampled heights by height and shades them by slope; `tint` replaces the colour. */
+function shadeField(
+  field: { heights: Float32Array | number[]; min: number; max: number },
+  area: ReliefArea, size: number, tint: ((i: number, j: number) => number[]) | null, flat: boolean,
+): ReliefPreview {
   const { heights, min, max } = field;
   const range = Math.max(max - min, 1e-3);
   const cell = Math.max((area.x1 - area.x0) / (size - 1), 1e-3);
@@ -175,9 +274,11 @@ export function reliefPreview(settings: ReliefSettings, area: ReliefArea, size =
 }
 
 /**
- * The biomes along the height noise, lowest (left) to highest (right): each
- * band in its colour, the fades between them as wide as `blend` makes them.
- * RGBA, `width` × 1.
+ * Generates a horizontal bar visualization showing the distribution of biomes across the height range.
+ *
+ * @param {BiomeOptions} biomes - The biome configuration to visualize.
+ * @param {number} width - The width of the output bar (number of pixels/samples).
+ * @returns {Uint8ClampedArray} An RGBA array representing the biome bar.
  */
 export function biomeBar(biomes: BiomeOptions, width: number): Uint8ClampedArray {
   const colors = biomes.biomes.map((b, k) => (b.color ?? BIOME_COLORS[k % BIOME_COLORS.length]).map((v) => v * 255));
@@ -192,17 +293,31 @@ export function biomeBar(biomes: BiomeOptions, width: number): Uint8ClampedArray
   return out;
 }
 
+/**
+ * Linearly interpolates between two color arrays (a and b) based on a factor t.
+ * @param {number[]} a - The starting color array.
+ * @param {number[]} b - The ending color array.
+ * @param {number} t - The interpolation factor (0 to 1).
+ * @returns {number[]} The resulting interpolated color array.
+ */
 function mix(a: number[], b: number[], t: number): number[] {
   return a.map((v, k) => v + (b[k] - v) * t);
 }
 
 // ---- Biomes ----
 
-/** Colours (0 to 1) for biomes that have none. */
+/**
+ * Default color palette (0 to 1) for biomes that lack specific color definitions.
+ * @type {[number, number, number][]}
+ */
 export const BIOME_COLORS: [number, number, number][] = [
   [0.55, 0.72, 0.36], [0.3, 0.55, 0.25], [0.5, 0.45, 0.38], [0.88, 0.9, 0.94],
 ];
 
+/**
+ * Defines a specific field that can be controlled within a biome system.
+ * @interface BiomeField
+ */
 export interface BiomeField {
   key: 'scale' | 'height' | 'offset' | 'blend' | 'spread';
   label: string;
@@ -214,7 +329,10 @@ export interface BiomeField {
   percent?: boolean;
 }
 
-/** The base layer's numbers. */
+/**
+ * The set of base parameters available for controlling biome generation.
+ * @type {BiomeField[]}
+ */
 export const BIOME_FIELDS: BiomeField[] = [
   { key: 'scale', get label() { return tr('hint.island'); }, get hint() { return tr('hint.region_size'); }, min: 300, max: 8000, step: 50, unit: 'm' },
   { key: 'height', get label() { return tr('label.noise_height'); }, get hint() { return tr('hint.noise_height'); }, min: 0, max: 400, step: 1, unit: 'm' },
@@ -223,12 +341,20 @@ export const BIOME_FIELDS: BiomeField[] = [
   { key: 'spread', get label() { return tr('label.chunk_fade'); }, get hint() { return tr('hint.chunk_fade'); }, min: 0, max: 256, step: 4, unit: 'm' },
 ];
 
-/** The biomes a terrain starts with when they are turned on. */
+/**
+ * Creates a default biome configuration starting point.
+ * @returns {BiomeOptions} The initial biome options.
+ */
 export function startingBiomes(): BiomeOptions {
   return defaultBiomes();
 }
 
-/** A new biome after the others (up to MAX_BIOMES): hills, ending at the top. */
+/**
+ * Adds a new biome layer to an existing biome configuration.
+ * Adjusts the 'upTo' values of surrounding biomes to maintain proper layering.
+ * @param {BiomeOptions} o - The current biome options.
+ * @returns {BiomeOptions} The biome options with the new biome added.
+ */
 export function addBiome(o: BiomeOptions): BiomeOptions {
   if (o.biomes.length >= MAX_BIOMES) return o;
   const out = cloneBiomeOptions(o);
@@ -242,6 +368,12 @@ export function addBiome(o: BiomeOptions): BiomeOptions {
   return out;
 }
 
+/**
+ * Removes a biome layer at a specified index, adjusting the 'upTo' values of remaining biomes.
+ * @param {BiomeOptions} o - The current biome options.
+ * @param {number} k - The index of the biome to remove.
+ * @returns {BiomeOptions} The biome options with the specified biome removed.
+ */
 export function removeBiome(o: BiomeOptions, k: number): BiomeOptions {
   if (o.biomes.length <= 1) return o;
   const out = cloneBiomeOptions(o);
@@ -250,7 +382,13 @@ export function removeBiome(o: BiomeOptions, k: number): BiomeOptions {
   return out;
 }
 
-/** A change to one biome, keeping the `upTo`s in order (each at least a little above the one before). */
+/**
+ * Modifies a specific biome's properties while ensuring all 'upTo' boundaries remain correctly ordered.
+ * @param {BiomeOptions} o - The current biome options.
+ * @param {number} k - The index of the biome to modify.
+ * @param {Partial<TerrainBiome>} change - The partial changes to apply to the biome.
+ * @returns {BiomeOptions} The biome options with the updated biome.
+ */
 export function setBiome(o: BiomeOptions, k: number, change: Partial<TerrainBiome>): BiomeOptions {
   const out = cloneBiomeOptions(o);
   out.biomes[k] = { ...out.biomes[k], ...change };
@@ -263,12 +401,25 @@ export function setBiome(o: BiomeOptions, k: number, change: Partial<TerrainBiom
   return out;
 }
 
-/** Whether a biome lets the rules place a layer (no list: all of them). */
+/**
+ * Checks if a biome is configured to allow a specific terrain generation layer.
+ * @param {TerrainBiome} b - The biome to check.
+ * @param {number} layer - The layer number to check for.
+ * @returns {boolean} True if the biome allows the layer, false otherwise.
+ */
 export function biomeHasLayer(b: TerrainBiome, layer: number): boolean {
   return !b.layers || b.layers.includes(layer);
 }
 
-/** Lets a biome place a layer or not; a list of every layer becomes no list. */
+/**
+ * Toggles the inclusion of a specific layer for a biome. If the biome has no layer list,
+ * it defaults to including all possible layers.
+ * @param {BiomeOptions} o - The current biome options.
+ * @param {number} k - The index of the biome to modify.
+ * @param {number} layer - The layer number to toggle.
+ * @param {number} layerCount - The total number of layers available in the system.
+ * @returns {BiomeOptions} The biome options with the layer setting updated.
+ */
 export function toggleBiomeLayer(o: BiomeOptions, k: number, layer: number, layerCount: number): BiomeOptions {
   const b = o.biomes[k];
   const list = b.layers ? [...b.layers] : Array.from({ length: layerCount }, (_, i) => i);
@@ -281,7 +432,12 @@ export function toggleBiomeLayer(o: BiomeOptions, k: number, layer: number, laye
   return out;
 }
 
-/** Whether two biome settings are the same (for "not generated yet"). */
+/**
+ * Compares two biome configurations to determine if they are identical (ignoring potential null/undefined states).
+ * @param {BiomeOptions | null | undefined} a - The first biome configuration.
+ * @param {BiomeOptions | null | undefined} b - The second biome configuration.
+ * @returns {boolean} True if both configurations are structurally identical.
+ */
 export function sameBiomes(a: BiomeOptions | null | undefined, b: BiomeOptions | null | undefined): boolean {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }

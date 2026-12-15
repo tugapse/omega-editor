@@ -1,6 +1,17 @@
 import { SceneHistoryService } from './scene-history.service';
 
+/**
+ * @description Tests the functionality of the SceneHistoryService, ensuring that undo/redo operations
+ * function correctly in sequence, that new actions correctly discard the redo history, and that
+ * history is cleared upon an error during an undo operation.
+ */
 describe('SceneHistoryService', () => {
+  /**
+   * @description Tests the core functionality of undoing and redoing actions in the correct sequence.
+   * It verifies that the log reflects the correct sequence of undo and redo calls and checks the state
+   * of canUndo/canRedo after the operations.
+   * @async
+   */
   it('undoes and redoes in order', async () => {
     const h = new SceneHistoryService();
     const log: string[] = [];
@@ -14,6 +25,10 @@ describe('SceneHistoryService', () => {
     expect(h.canRedo()).toBeTrue();
   });
 
+  /**
+   * @description Tests that when a new action is recorded after an undo, the ability to redo previous actions is lost.
+   * @async
+   */
   it('drops what was undone when something new is done', async () => {
     const h = new SceneHistoryService();
     h.record({ label: 'a', undo: () => {}, redo: () => {} });
@@ -22,6 +37,11 @@ describe('SceneHistoryService', () => {
     expect(h.canRedo()).toBeFalse();
   });
 
+  /**
+   * @description Tests that if an undo operation throws an error, the history state is cleared,
+   * preventing further undo/redo operations.
+   * @async
+   */
   it('clears itself when a step fails', async () => {
     const h = new SceneHistoryService();
     h.record({ label: 'a', undo: () => {}, redo: () => {} });

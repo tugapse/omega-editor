@@ -8,7 +8,10 @@ import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { downloadBlob, tr } from '../../terrain-inspector.utils';
 
-/** Heightmap import/apply and PNG/R16 export section inside the Sculpt tab. */
+/**
+ * Heightmap import/apply and PNG/R16 export section inside the Sculpt tab.
+ * @component
+ */
 @Component({
   selector: 'editor-terrain-heightmap-section',
   templateUrl: './terrain-heightmap-section.html',
@@ -18,16 +21,30 @@ import { downloadBlob, tr } from '../../terrain-inspector.utils';
 export class TerrainHeightmapSection {
   protected readonly tr = tr;
 
+  /**
+   * @param state The service managing the state of the terrain inspector.
+   * @param confirmation The service used for displaying confirmation dialogs.
+   * @param cdr The ChangeDetectorRef used to manually trigger change detection.
+   */
   constructor(
     protected readonly state: TerrainInspectorStateService,
     private readonly confirmation: ConfirmationService,
     private readonly cdr: ChangeDetectorRef,
   ) {}
 
+  /**
+   * Calculates the planned terrain based on the current heightmap and options.
+   * @returns {any | null} The planned heightmap terrain or null if no heightmap is loaded.
+   */
   get hmPlan() {
     return this.state.heightmap ? planHeightmapTerrain(this.state.heightmap.map, this.state.hmOptions) : null;
   }
 
+  /**
+   * Loads a heightmap file selected by the user.
+   * @param e The event triggered by the file input change.
+   * @returns {Promise<void>} A promise that resolves when loading is complete.
+   */
   async loadHeightmap(e: Event): Promise<void> {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -45,15 +62,25 @@ export class TerrainHeightmapSection {
     this.cdr.detectChanges();
   }
 
+  /**
+   * Sets a specific heightmap option (width, minHeight, or maxHeight) based on input value.
+   * @param key The key of the option to set ('width', 'minHeight', or 'maxHeight').
+   * @param e The event triggered by the input change.
+   */
   setHm(key: 'width' | 'minHeight' | 'maxHeight', e: Event): void {
     this.state.hmOptions = { ...this.state.hmOptions, [key]: Number((e.target as HTMLInputElement).value) };
   }
 
+  /**
+   * Toggles the smoothing option for the heightmap application.
+   */
   toggleHmSmooth(): void {
     this.state.hmOptions = { ...this.state.hmOptions, smooth: !this.state.hmOptions.smooth };
   }
 
-  /** New blocks sized to the image: replaces the ground, its caves and the undo history. */
+  /**
+   * Creates a new terrain instance from the loaded heightmap, replacing existing terrain, caves, and undo history.
+   */
   createFromHeightmap(): void {
     const loaded = this.state.heightmap;
     if (!loaded) return;
@@ -72,7 +99,10 @@ export class TerrainHeightmapSection {
     });
   }
 
-  /** Stretches the image over the blocks there are, within the terrain's height range (one undo step). */
+  /**
+   * Applies the loaded heightmap to the current terrain by applying a stroke operation.
+   * @returns {void}
+   */
   applyHeightmap(): void {
     const loaded = this.state.heightmap;
     if (!loaded) return;
@@ -83,6 +113,10 @@ export class TerrainHeightmapSection {
     terrain.endStroke();
   }
 
+  /**
+   * Exports the current terrain heightmap as a PNG image.
+   * @returns {void}
+   */
   exportPng(): void {
     const map = exportHeightmap(this.state.terrain.grid);
     if (!map) return;
@@ -97,6 +131,10 @@ export class TerrainHeightmapSection {
     c.toBlob((b) => b && downloadBlob(b, 'terrain.png'));
   }
 
+  /**
+   * Exports the current terrain heightmap as a raw R16 data file.
+   * @returns {void}
+   */
   exportRaw(): void {
     const map = exportHeightmap(this.state.terrain.grid);
     if (map) {

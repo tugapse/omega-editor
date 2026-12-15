@@ -20,11 +20,10 @@ import { AssetService } from "src/app/api/services/asset.service";
 import { ProjectService } from "src/app/api/services/project.service";
 import { EntityPicker as EditorEntityPicker } from "./behaviours/scene-editor/entitypick.behaviour";
 import { SceneIcons } from "./behaviours/scene-editor/scene-icons";
-import { TerrainOverlay } from "./behaviours/scene-editor/terrain-overlay";
-import { GizmosBoxBehaviour } from "./behaviours/scene-editor/gizmos-behaviour";
+import { TerrainOverlay } from "./behaviours/terrain/terrain-overlay";
 import { EditorGridBehaviour } from "./behaviours/scene-editor/grid-behaviour";
 import { ToastService } from "./services/toast.service";
-import { TerrainEditBehaviour } from "./behaviours/scene-editor/terrain-edit.behaviour";
+import { TerrainEditBehaviour } from "./behaviours/terrain/terrain-edit.behaviour";
 import { ColliderGizmo } from "./behaviours/scene-editor/collider-gizmo";
 import { EngineQualityService } from "./services/engine-quality.service";
 import { AssetsExplorerComponent } from "./components/asset-explorer/assets-explorer.component";
@@ -44,6 +43,7 @@ import { EditorMainMenu } from "./components/editor-main-menu/editor-main-menu";
 import { NewTerrainDialog } from "./components/new-terrain-dialog/new-terrain-dialog";
 import { HeightmapTerrainDialog } from "./components/heightmap-terrain-dialog/heightmap-terrain-dialog";
 import { CodeWorkspaceComponent } from "../code-editor/editor/code-editor.component";
+import { PropCreatorComponent } from "./prop-creator/prop-creator.component";
 import {
   Scene,
   SceneEntity,
@@ -67,12 +67,18 @@ import { LoadingService } from "src/app/services/loading.service";
 import { EngineLogger } from "src/engine/logger";
 import { EditorFooterPanelComponent } from "./components/footer-panel/footer-panel";
 import { vec2, vec3 } from "gl-matrix";
-import { dropPoint, raycastScene } from "./components/asset-explorer/drop-raycast";
+import {
+  dropPoint,
+  raycastScene,
+} from "./components/asset-explorer/drop-raycast";
 import { captureCanvas } from "./scene/thumbnail-capture";
 import { GAME_ASPECTS, type ViewMode } from "./scene/game-view";
 import { CameraPreview } from "./behaviours/scene-editor/camera-preview";
 import { newerView, readStoredView, storeView } from "./scene/editor-view";
-import { AssetPlacementService, isPlaceable } from "./components/asset-explorer/asset-placement.service";
+import {
+  AssetPlacementService,
+  isPlaceable,
+} from "./components/asset-explorer/asset-placement.service";
 import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
 import { OMEGA_ASSET_DRAG_TYPE } from "./scene/texture-refs";
@@ -84,13 +90,19 @@ import { createDefaultScene } from "./scene/default-scene";
 import { ConfirmationService } from "src/app/services/confirmation.service";
 import { EditorSettings } from "./interfaces/editor-settings";
 import { appUrl } from "src/app/app-url";
-import { scoped } from '../i18n/i18n';
+import { scoped } from "../i18n/i18n";
+import { GizmosBoxBehaviour } from "./behaviours/gizmos/gizmos-behaviour";
 
-const tr = scoped('editor');
+const tr = scoped("editor");
 
 /** How long a scene may take to load before the editor offers a way out. */
 const SCENE_LOAD_TIMEOUT_MS = 60_000;
 
+/**
+ * @component
+ * @description The main editor component responsible for orchestrating the entire editor UI,
+ * scene loading, rendering, and interaction logic.
+ */
 @Component({
   selector: "app-editor",
   imports: [
@@ -105,6 +117,7 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
     WorkspaceComponent,
     EditorMainMenu,
     CodeWorkspaceComponent,
+    PropCreatorComponent,
     Canvas,
     EditorFooterPanelComponent,
   ],
@@ -126,7 +139,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   /** The load is taking long: the error panel offers to keep waiting. */
   loadSlow = false;
   /** Gives up on the loading screen when the scene does not arrive in time. */
-  private readonly loadWatchdog = new SceneLoadWatchdog(SCENE_LOAD_TIMEOUT_MS, () => this.onLoadTimeout());
+  private readonly loadWatchdog = new SceneLoadWatchdog(
+    SCENE_LOAD_TIMEOUT_MS,
+    () => this.onLoadTimeout(),
+  );
   private placement = inject(AssetPlacementService);
   private explorer = inject(AssetsExplorerService);
   private prefabLinks = inject(PrefabLinkService);
@@ -161,27 +177,66 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   /** The scene or prefab whose camera view is remembered. */
   private viewAssetId: string | null = null;
 
+  /**
+   * @property {boolean} isLeftVisible
+   * @description Getter indicating if the left panel is visible based on editor settings.
+   */
   public get isLeftVisible() {
     return this.editorSettings.settings.workspace.showLeftpanel;
   }
+  /**
+   * @property {boolean} isRightVisible
+   * @description Getter indicating if the right panel is visible based on editor settings.
+   */
   public get isRightVisible() {
     return this.editorSettings.settings.workspace.showRightpanel;
   }
+  /**
+   * @property {boolean} isFooterVisible
+   * @description Getter indicating if the footer panel is visible based on editor settings.
+   */
   public get isFooterVisible() {
     return this.editorSettings.settings.workspace.showFooter;
   }
+  /**
+   * @property {boolean} isInspectorFloating
+   * @description Getter indicating if the inspector panel is floating based on editor settings.
+   */
   public get isInspectorFloating() {
     return !!this.editorSettings.settings.workspace.inspectorFloating;
   }
 
+  /**
+   * @property {boolean} isEngineStatsVisible
+   * @description Getter indicating if the engine statistics panel is visible.
+   */
   public get isEngineStatsVisible() {
     return this.editorSettings.settings.viewport.isEngineStatsVisible;
   }
+  /**
+   * @param {boolean} value - The new visibility state for engine stats.
+   * @description Setter for isEngineStatsVisible, which also saves the settings.
+   */
   public set isEngineStatsVisible(value: boolean) {
     this.editorSettings.settings.viewport.isEngineStatsVisible = value;
     this.editorSettings.saveSettings();
   }
 
+  /**
+   * @constructor
+   * @description Initializes the editor component, setting up event subscriptions and initial state.
+   * @param {EditorService} editorService - Service managing the core editor logic.
+   * @param {SceneTreeService} sceneTreeService - Service managing the scene tree state.
+   * @param {EditorSettingsService} editorSettings - Service managing user editor settings.
+   * @param {EditorStateService} editorState - Service managing the overall editor state.
+   * @param {WindowService} windowService - Service managing window states.
+   * @param {AssetService} assetService - Service for asset management and loading.
+   * @param {ActivatedRoute} route - Angular router activated route service.
+   * @param {Router} router - Angular router service.
+   * @param {ChangeDetectorRef} cdr - Angular change detector reference.
+   * @param {LoadingService} loadingservice - Service for showing/hiding loading indicators.
+   * @param {EngineQualityService} engineQuality - Service tracking engine quality settings.
+   */
   constructor(
     protected editorService: EditorService,
     protected sceneTreeService: SceneTreeService,
@@ -204,7 +259,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     effect(() => {
       const view = this.editorState.centralView();
       if (view !== "canvas") TerrainOverlay.releaseAll();
-      if (previousView === "code" && view === "canvas") untracked(() => void this.reloadAfterCode());
+      if (previousView === "code" && view === "canvas")
+        untracked(() => void this.reloadAfterCode());
       previousView = view;
     });
     // The 2D view faces the XY plane: the grid lies there instead of on the ground.
@@ -214,11 +270,20 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     });
   }
 
+  /**
+   * @method ngOnInit
+   * @description Lifecycle hook called after component initialization. Sets up global event listeners.
+   */
   ngOnInit(): void {
     this.loadingservice.show();
     window.addEventListener("keydown", this.onSaveKey, true);
   }
 
+  /**
+   * @method ngAfterViewInit
+   * @description Lifecycle hook called after the component's view has been initialized.
+   * It checks for project and scene IDs from the route and initiates the engine reload and scene loading process.
+   */
   ngAfterViewInit(): void {
     const projectId = this.route.snapshot.paramMap.get("project");
     const sceneId = this.route.snapshot.paramMap.get("scene");
@@ -233,99 +298,145 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       this.loadWatchdog.arm();
       this.editorService
         .reloadEngineRuntime()
-        .then((engine) =>
-          this.handleEngineReloaded(projectId, sceneId, engine),
-        )
+        .then((engine) => this.handleEngineReloaded(projectId, sceneId, engine))
         .catch((error) => {
-          EngineLogger.error(tr('error.engine_start_failed'), error);
-          this.showLoadError(tr('error.engine_start_failed_details', { value1: ((error as Error)?.message ?? error) }));
+          EngineLogger.error(tr("error.engine_start_failed"), error);
+          this.showLoadError(
+            tr("error.engine_start_failed_details", {
+              value1: (error as Error)?.message ?? error,
+            }),
+          );
         });
     } else {
       this.router.navigate(["/invalid-project"]);
     }
   }
 
+  /**
+   * @method handleEngineReloaded
+   * @description Handles the successful reload of the engine runtime. It fetches the scene data,
+   * checks if it's a prefab, and proceeds to load the scene or open prefab mode.
+   * @param {string} projectId - The ID of the project.
+   * @param {string} sceneId - The ID of the scene.
+   * @param {Engine | null} engine - The reloaded engine instance.
+   */
   handleEngineReloaded(
     projectId: string,
     sceneId: string,
     engine: Engine | null,
   ) {
-    this.assetService
-      .getTextAssetContent(projectId, sceneId)
-      .subscribe({
-        next: (textContent) => {
-          try {
-            const sceneData = JSON.parse(textContent) as JsonSerializedData;
-            if (isPrefabData(sceneData)) {
-              this.openPrefabMode(projectId, sceneId, sceneData).catch((error) => {
-                EngineLogger.error(tr('error.opening_prefab'), error);
-                this.showLoadError(tr('error.prefab_open_failed', { value1: ((error as Error)?.message ?? error) }));
-              });
-              return;
-            }
-            Editor.rememberScene(projectId, sceneId);
-            // The projects hub's "Continue" and "Open in editor" go back to it.
-            this.projectService.markOpened(projectId, sceneId).subscribe({ error: (err) => console.warn("Could not record the opened scene", err) });
-
-            SceneManager.loadScene(this.gl, sceneData)
-              .then((scene) => {
-                this.editorService.loadScene(scene);
-                this.loadWatchdog.disarm();
-                // Fresh from the server: nothing to save, nothing to undo.
-                this.sceneHistory.clear();
-                this.sceneDirty.markClean();
-                this.editorService.requestCanvasResize();
-                this.afterSceneLoaded(scene, sceneId, sceneData);
-              })
-              .catch((error) => {
-                EngineLogger.error(tr('error.loading_scene'), error);
-                this.showLoadError(tr('error.scene_read_failed', { value1: ((error as Error)?.message ?? error) }));
-              });
-          } catch (error) {
-            EngineLogger.error(tr('error.generic'), error);
-            this.showLoadError(tr('error.invalid_json'));
+    this.assetService.getTextAssetContent(projectId, sceneId).subscribe({
+      next: (textContent) => {
+        try {
+          const sceneData = JSON.parse(textContent) as JsonSerializedData;
+          if (isPrefabData(sceneData)) {
+            this.openPrefabMode(projectId, sceneId, sceneData).catch(
+              (error) => {
+                EngineLogger.error(tr("error.opening_prefab"), error);
+                this.showLoadError(
+                  tr("error.prefab_open_failed", {
+                    value1: (error as Error)?.message ?? error,
+                  }),
+                );
+              },
+            );
+            return;
           }
-        },
-        error: (error) => {
-          EngineLogger.error(tr('error.download_scene_failed'), error);
-          this.showLoadError(
-            error?.status === 404
-              ? tr('error.scene_missing')
-              : tr('error.download_scene_generic'),
-          );
-        },
-      });
+          Editor.rememberScene(projectId, sceneId);
+          // The projects hub's "Continue" and "Open in editor" go back to it.
+          this.projectService.markOpened(projectId, sceneId).subscribe({
+            error: (err) =>
+              console.warn("Could not record the opened scene", err),
+          });
+
+          SceneManager.loadScene(this.gl, sceneData)
+            .then((scene) => {
+              this.editorService.loadScene(scene);
+              this.loadWatchdog.disarm();
+              // Fresh from the server: nothing to save, nothing to undo.
+              this.sceneHistory.clear();
+              this.sceneDirty.markClean();
+              this.editorService.requestCanvasResize();
+              this.afterSceneLoaded(scene, sceneId, sceneData);
+            })
+            .catch((error) => {
+              EngineLogger.error(tr("error.loading_scene"), error);
+              this.showLoadError(
+                tr("error.scene_read_failed", {
+                  value1: (error as Error)?.message ?? error,
+                }),
+              );
+            });
+        } catch (error) {
+          EngineLogger.error(tr("error.generic"), error);
+          this.showLoadError(tr("error.invalid_json"));
+        }
+      },
+      error: (error) => {
+        EngineLogger.error(tr("error.download_scene_failed"), error);
+        this.showLoadError(
+          error?.status === 404
+            ? tr("error.scene_missing")
+            : tr("error.download_scene_generic"),
+        );
+      },
+    });
   }
 
   /**
-   * What follows a loaded scene. The scene is already up: a failure here is
-   * told in a toast, never by the load error panel over a working scene.
+   * @method afterSceneLoaded
+   * @description Executes post-loading logic for a successfully loaded scene, such as restoring the view
+   * and refreshing prefab links.
+   * @param {Scene} scene - The newly loaded scene object.
+   * @param {string} sceneId - The ID of the scene.
+   * @param {JsonSerializedData} sceneData - The serialized data of the scene.
    */
-  private async afterSceneLoaded(scene: Scene, sceneId: string, sceneData: JsonSerializedData): Promise<void> {
+  private async afterSceneLoaded(
+    scene: Scene,
+    sceneId: string,
+    sceneData: JsonSerializedData,
+  ): Promise<void> {
     try {
       // Back where you were: the newer of the view saved with the scene and this browser's.
-      this.restoreView(sceneId, newerView(readStoredView(sceneId), sceneData["editorView"]));
+      this.restoreView(
+        sceneId,
+        newerView(readStoredView(sceneId), sceneData["editorView"]),
+      );
     } catch (error) {
       console.warn("Could not restore the editor view", error);
     }
     try {
       // Prefabs edited since this scene was saved: bring their instances up to date.
       const updated = await this.prefabLinks.refreshScene(scene);
-      if (updated) this.explorer.notify(tr('status.prefab_updated', { updated: updated, value1: updated > 1 ? "s" : "" }));
+      if (updated)
+        this.explorer.notify(
+          tr("status.prefab_updated", {
+            updated: updated,
+            value1: updated > 1 ? "s" : "",
+          }),
+        );
     } catch (error) {
-      EngineLogger.error(tr('error.prefab_refresh_failed'), error);
-      this.showToast(tr('error.prefab_refresh_failed'));
+      EngineLogger.error(tr("error.prefab_refresh_failed"), error);
+      this.showToast(tr("error.prefab_refresh_failed"));
     }
   }
 
-  /** The load went past its time: the loading screen gives way to a choice. */
+  /**
+   * @method onLoadTimeout
+   * @description Called when the scene loading process exceeds the predefined timeout.
+   * It sets the loadSlow flag and displays a timeout error message.
+   */
   private onLoadTimeout(): void {
     if (this.scene || this.loadError) return;
     this.loadSlow = true;
-    this.showLoadError(tr('error.load_timeout'));
+    this.showLoadError(tr("error.load_timeout"));
   }
 
-  /** Keep waiting for a slow load: the loading screen again, and the clock restarts. */
+  /**
+   * @method keepWaiting
+   * @description Allows the user to keep waiting during a slow load. Resets the error state,
+   * shows the loading indicator, and restarts the load watchdog.
+   */
   keepWaiting(): void {
     this.loadError = null;
     this.loadSlow = false;
@@ -334,7 +445,12 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.cdr.markForCheck();
   }
 
-  /** The last scene opened in a project, to go back to from prefab mode. */
+  /**
+   * @static rememberScene
+   * @description Stores the last viewed scene ID for a given project in session storage.
+   * @param {string} projectId - The ID of the project.
+   * @param {string} sceneId - The ID of the scene.
+   */
   private static rememberScene(projectId: string, sceneId: string): void {
     try {
       sessionStorage.setItem(`omega.lastScene.${projectId}`, sceneId);
@@ -343,6 +459,12 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     }
   }
 
+  /**
+   * @static lastScene
+   * @description Retrieves the last viewed scene ID for a given project from session storage.
+   * @param {string} projectId - The ID of the project.
+   * @returns {string | null} The last scene ID or null if not found.
+   */
   private static lastScene(projectId: string): string | null {
     try {
       return sessionStorage.getItem(`omega.lastScene.${projectId}`);
@@ -352,16 +474,27 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   /**
-   * Prefab mode: the prefab alone in a neutral scene (a light; the lights
-   * are not part of the prefab). Save writes the prefab back.
+   * @method openPrefabMode
+   * @description Loads a prefab into a neutral scene environment, enabling editing of the prefab instance.
+   * @param {string} projectId - The ID of the project.
+   * @param {string} prefabId - The ID of the prefab.
+   * @param {PrefabData} data - The prefab data to load.
+   * @returns {Promise<void>} A promise that resolves when prefab mode is set up.
    */
-  private async openPrefabMode(projectId: string, prefabId: string, data: PrefabData): Promise<void> {
-    const neutral = createDefaultScene(tr('title.prefab_mode', { name: data.name })).toJsonObject();
+  private async openPrefabMode(
+    projectId: string,
+    prefabId: string,
+    data: PrefabData,
+  ): Promise<void> {
+    const neutral = createDefaultScene(
+      tr("title.prefab_mode", { name: data.name }),
+    ).toJsonObject();
     const scene = await SceneManager.loadScene(this.gl, neutral);
     // The environment is not saved with the prefab, nor listed in the tree.
     for (const entity of scene.objects) entity.transient = true;
     await instantiatePrefab(this.gl, scene, data, { keepIds: true });
-    const name = this.explorer.findFile(prefabId)?.name ?? `${data.name}.prefab`;
+    const name =
+      this.explorer.findFile(prefabId)?.name ?? `${data.name}.prefab`;
     this.editingPrefab = { id: prefabId, name, data };
     this.editorService.loadScene(scene);
     this.loadWatchdog.disarm();
@@ -372,43 +505,63 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.cdr.markForCheck();
   }
 
-  /** Leaves prefab mode for the last scene of the project (or its page). */
+  /**
+   * @method leavePrefabMode
+   * @description Exits prefab editing mode, navigating the user back to the last scene of the project or the project home.
+   */
   leavePrefabMode(): void {
     const project = this.editorState.activeProject();
     if (!project) return;
     this.confirmation
-      .confirm({ title: tr('title.leave_prefab'), message: tr('question.leave_prefab'), confirmText: tr('button.back_to_scene') })
+      .confirm({
+        title: tr("title.leave_prefab"),
+        message: tr("question.leave_prefab"),
+        confirmText: tr("button.back_to_scene"),
+      })
       .subscribe((ok) => {
         if (!ok) return;
         const last = Editor.lastScene(project.id);
-        if (last && last !== project.scene) window.location.assign(appUrl(`editor/${project.id}/${last}`));
+        if (last && last !== project.scene)
+          window.location.assign(appUrl(`editor/${project.id}/${last}`));
         else this.router.navigate(["/home", project.id]);
       });
   }
 
-  /** Saves the open prefab (prefab mode). */
+  /**
+   * @method savePrefab
+   * @description Saves the current state of the prefab being edited back to its source asset.
+   */
   private savePrefab(): void {
     const project = this.editorState.activeProject();
     const editing = this.editingPrefab;
     if (!project || !editing || !this.scene) return;
     const data = this.currentPrefabData(editing.data);
     if (!data) {
-      this.showToast(tr('error.prefab_no_entities'));
+      this.showToast(tr("error.prefab_no_entities"));
       return;
     }
-    this.toast.show(tr('status.saving_prefab'), 0);
+    this.toast.show(tr("status.saving_prefab"), 0);
     this.cdr.detectChanges();
-    this.assetService.updateRawAssetContent(project.id, editing.id, { text: JSON.stringify(data) }).subscribe({
-      next: () => {
-        editing.data = data;
-        this.sceneDirty.markClean();
-        this.showToast(tr('status.prefab_saved'));
-        this.saveThumbnail(project.id, editing.id);
-      },
-      error: () => this.showToast(tr('error.prefab_save_failed')),
-    });
+    this.assetService
+      .updateRawAssetContent(project.id, editing.id, {
+        text: JSON.stringify(data),
+      })
+      .subscribe({
+        next: () => {
+          editing.data = data;
+          this.sceneDirty.markClean();
+          this.showToast(tr("status.prefab_saved"));
+          this.saveThumbnail(project.id, editing.id);
+        },
+        error: () => this.showToast(tr("error.prefab_save_failed")),
+      });
   }
 
+  /**
+   * @method showLoadError
+   * @description Displays a persistent error message over the loading screen and disarms the watchdog.
+   * @param {string} message - The error message to display.
+   */
   private showLoadError(message: string): void {
     this.loadWatchdog.disarm();
     this.loadError = message;
@@ -416,12 +569,20 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.cdr.markForCheck();
   }
 
+  /**
+   * @method goHome
+   * @description Navigates the user back to the project home page.
+   */
   goHome(): void {
     const project = this.editorState.activeProject();
     this.router.navigate(project ? ["/home", project.id] : ["/home"]);
   }
 
-  /** Prefabs and models dragged from the Asset Explorer onto the viewport are added to the scene. */
+  /**
+   * @method onViewportDragOver
+   * @description Handles the drag-over event on the viewport, allowing asset dragging.
+   * @param {DragEvent} event - The drag event object.
+   */
   onViewportDragOver(event: DragEvent): void {
     if (event.dataTransfer?.types.includes(OMEGA_ASSET_DRAG_TYPE)) {
       event.preventDefault();
@@ -429,57 +590,92 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     }
   }
 
+  /**
+   * @method onViewportDrop
+   * @description Handles the drop event on the viewport, placing the dragged asset into the scene.
+   * @param {DragEvent} event - The drag event object.
+   * @returns {Promise<void>} A promise that resolves after placement attempt.
+   */
   async onViewportDrop(event: DragEvent): Promise<void> {
     const asset = draggedAsset(event);
     if (!asset) return;
     if (this.inGameView) {
       event.preventDefault();
-      this.explorer.notify(tr('error.switch_to_scene_view'), "error");
+      this.explorer.notify(tr("error.switch_to_scene_view"), "error");
       return;
     }
     event.preventDefault();
     const file = this.explorer.findFile(asset.id);
     if (!file || !isPlaceable(file)) {
-      this.explorer.notify(tr('error.invalid_drop_asset'), "error");
+      this.explorer.notify(tr("error.invalid_drop_asset"), "error");
       return;
     }
     try {
       await this.placement.place(file, null, this.dropPointAt(event));
       if (!/\.prefab$/i.test(file.name)) await this.explorer.refresh();
     } catch (err) {
-      this.explorer.notify(tr('error.asset_open_failed', { name: file.name, value1: (err as Error).message }), "error");
+      this.explorer.notify(
+        tr("error.asset_open_failed", {
+          name: file.name,
+          value1: (err as Error).message,
+        }),
+        "error",
+      );
     }
   }
 
   /**
-   * Double-click in the viewport: on a terrain, the camera centres the spot
-   * clicked; on an entity, it frames it (as F). Not while a terrain tool
-   * uses the mouse (sculpting, painting).
+   * @method onViewportDoubleClick
+   * @description Handles double-clicking in the viewport. If on terrain, focuses the point; otherwise, frames the entity.
+   * @param {MouseEvent} event - The mouse event object.
    */
   onViewportDoubleClick(event: MouseEvent): void {
-    if (event.button !== 0 || this.inGameView || this.terrainEditBehaviour?.mouseClaimed || !this.scene) return;
+    if (
+      event.button !== 0 ||
+      this.inGameView ||
+      this.terrainEditBehaviour?.mouseClaimed ||
+      !this.scene
+    )
+      return;
     const ray = this.mouseRay(event);
     if (!ray) return;
     const hit = raycastScene(this.scene, ray.origin, ray.direction);
     if (!hit?.entity) return;
-    if (hit.entity.getBehaviour(TerrainBehaviour)) this.editorService.focusPoint(hit.point);
-    else this.editorService.focusEntity(prefabInstanceRoot(hit.entity) ?? hit.entity);
+    if (hit.entity.getBehaviour(TerrainBehaviour))
+      this.editorService.focusPoint(hit.point);
+    else
+      this.editorService.focusEntity(
+        prefabInstanceRoot(hit.entity) ?? hit.entity,
+      );
   }
 
-  /** The world ray under the mouse (null before the canvas has a size). */
-  private mouseRay(event: MouseEvent): { origin: vec3; direction: vec3 } | null {
+  /**
+   * @method mouseRay
+   * @description Calculates the world-space ray originating from the mouse coordinates on the canvas.
+   * @param {MouseEvent} event - The mouse event object.
+   * @returns {{ origin: vec3; direction: vec3 } | null} The ray object or null if context is unavailable.
+   */
+  private mouseRay(
+    event: MouseEvent,
+  ): { origin: vec3; direction: vec3 } | null {
     const camera = this.editorService.camera;
     const canvas = this.gl?.canvas as HTMLCanvasElement | undefined;
     if (!camera || !canvas) return null;
     const r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) return null;
-    const ray = camera.screenToWorldRay(vec2.fromValues(event.clientX - r.x, event.clientY - r.y), r.width, r.height);
+    const ray = camera.screenToWorldRay(
+      vec2.fromValues(event.clientX - r.x, event.clientY - r.y),
+      r.width,
+      r.height,
+    );
     return vec3.length(ray.direction) ? ray : null;
   }
 
   /**
-   * Where an asset dropped at the mouse goes: on the entity (or terrain)
-   * under it, else on the ground in front of the camera.
+   * @method dropPointAt
+   * @description Determines the world coordinates where an asset dropped at the mouse location should be placed.
+   * @param {DragEvent} event - The drag event object.
+   * @returns {vec3 | undefined} The calculated drop point in world space, or undefined if calculation fails.
    */
   private dropPointAt(event: DragEvent): vec3 | undefined {
     const ray = this.mouseRay(event);
@@ -488,10 +684,15 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   /**
-   * Puts the camera at the saved view, or, with none, frames everything the
-   * scene draws (models and terrains may still be loading: tried a few times).
+   * @method restoreView
+   * @description Restores the camera view to a saved state or attempts to frame the entire scene if no view is available.
+   * @param {string} assetId - The ID of the asset (scene/prefab) whose view is being restored.
+   * @param {ReturnType<typeof newerView>} view - The view configuration to apply.
    */
-  private restoreView(assetId: string, view: ReturnType<typeof newerView>): void {
+  private restoreView(
+    assetId: string,
+    view: ReturnType<typeof newerView>,
+  ): void {
     this.viewAssetId = assetId;
     if (view) {
       this.editorService.applyView(view);
@@ -506,17 +707,30 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     frame();
   }
 
-  /** Remembers in this browser where the camera is in the open scene or prefab. */
+  /**
+   * @method rememberView
+   * @description Saves the current editor camera view state to session storage, associated with the current asset ID.
+   */
   private rememberView(): void {
     const view = this.editorService.currentView();
-    if (this.viewAssetId && view && !this.loadError) storeView(this.viewAssetId, view);
+    if (this.viewAssetId && view && !this.loadError)
+      storeView(this.viewAssetId, view);
   }
 
+  /**
+   * @method onBeforeUnload
+   * @description Event listener for the window's beforeunload event, ensuring the current view is saved.
+   */
   @HostListener("window:beforeunload")
   onBeforeUnload(): void {
     this.rememberView();
   }
 
+  /**
+   * @method ngOnDestroy
+   * @description Lifecycle hook called when the component is destroyed. Cleans up all event listeners,
+   * destroys editor behaviors, and releases the WebGL context.
+   */
   ngOnDestroy(): void {
     window.removeEventListener("keydown", this.onSaveKey, true);
     this.loadWatchdog.disarm();
@@ -533,17 +747,19 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   /**
-   * Back from the code editor: the project's compiled scripts again (they may
-   * have changed) and the scene rebuilt with them, keeping its unsaved edits
-   * (or the prefab being edited) and the selection.
+   * @method reloadAfterCode
+   * @description Reloads the editor state after returning from the code editor view. It reloads the engine runtime
+   * and attempts to restore the scene or prefab state, preserving unsaved edits.
+   * @returns {Promise<void>} A promise that resolves when the editor is fully reloaded.
    */
   private async reloadAfterCode(): Promise<void> {
     const projectId = this.editorState.activeProject()?.id;
     if (!this.scene || !this.gl || !projectId) return;
-    this.loadingservice.show(tr('status.reloading_scripts'));
+    this.loadingservice.show(tr("status.reloading_scripts"));
     try {
       // Playing: back to the scene as it was before Play first.
-      if (this.scene.isRunning || this.isPaused) await this.onSceneStop(this.scene);
+      if (this.scene.isRunning || this.isPaused)
+        await this.onSceneStop(this.scene);
       const selectedId = this.inspectorSelectedEntity?.uuid ?? null;
       const editing = this.editingPrefab;
       const prefabData = editing ? this.currentPrefabData(editing.data) : null;
@@ -558,23 +774,41 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
         this.editorService.loadScene(scene);
         this.editorService.requestCanvasResize();
       }
-      const selected = selectedId ? this.scene.objects.find((e) => e.uuid === selectedId) : undefined;
+      const selected = selectedId
+        ? this.scene.objects.find((e) => e.uuid === selectedId)
+        : undefined;
       if (selected) this.sceneTreeService.onEntitySelected.emit(selected);
     } catch (error) {
-      EngineLogger.error(tr('error.reload_scripts_failed'), error);
-      this.showToast(tr('error.reload_scripts_failed'));
+      EngineLogger.error(tr("error.reload_scripts_failed"), error);
+      this.showToast(tr("error.reload_scripts_failed"));
       this.loadingservice.hide();
     }
   }
 
-  /** The prefab being edited as it is now in the view (unsaved changes included). */
+  /**
+   * @method currentPrefabData
+   * @description Generates the current state of the prefab being edited, including any unsaved changes made in the scene.
+   * @param {PrefabData} saved - The original saved prefab data.
+   * @returns {PrefabData | null} The current, potentially modified, prefab data, or null if no root entity is found.
+   */
   private currentPrefabData(saved: PrefabData): PrefabData | null {
     const root =
       this.scene.objects.find((e) => e.uuid === saved.root) ??
-      this.scene.objects.find((e) => !e.transient && !e.transform.parent?.parentEntity);
-    return root ? this.visibility.withSavedVisibility(() => prefabFromEntity(root, { name: saved.name, source: saved.source })) : null;
+      this.scene.objects.find(
+        (e) => !e.transient && !e.transform.parent?.parentEntity,
+      );
+    return root
+      ? this.visibility.withSavedVisibility(() =>
+          prefabFromEntity(root, { name: saved.name, source: saved.source }),
+        )
+      : null;
   }
 
+  /**
+   * @method onGlContextCreated
+   * @description Callback fired when the WebGL2 rendering context is ready. Initializes the editor behaviors.
+   * @param {WebGL2RenderingContext} gl - The initialized WebGL context.
+   */
   onGlContextCreated(gl: WebGL2RenderingContext): void {
     this.gl = gl;
     // The engine's input is set up by the canvas (outside Angular's zone).
@@ -582,6 +816,12 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.createEditorBehaviours();
   }
 
+  /**
+   * @method onSceneLoaded
+   * @description Handles the successful loading of a scene. Sets up the scene, initializes editor behaviors,
+   * and hides the loading indicator.
+   * @param {Scene} scene - The loaded scene object.
+   */
   protected onSceneLoaded(scene: Scene): void {
     if (this.scene) {
       this.scene.destroy();
@@ -603,6 +843,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     }
   }
 
+  /**
+   * @method onScenePlay
+   * @description Handles the transition to game view. Initializes physics, sets the view mode, and starts the scene.
+   * @param {Scene} scene - The scene being played.
+   */
   protected async onScenePlay(scene: Scene): Promise<void> {
     if (this.scene.isRunning || this.isPaused) {
       this.scene.isRunning = true;
@@ -621,25 +866,42 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   }
 
   /**
-   * A physics world for a scene with bodies, colliders or a terrain, before
-   * it plays. Rapier is loaded the first time it is needed (it is large).
+   * @method startPhysics
+   * @description Initializes the physics world (Rapier) if the scene contains physics-enabled entities.
+   * @param {Scene} scene - The scene to check for physics components.
+   * @returns {Promise<void>} A promise that resolves when physics setup is complete or skipped.
    */
   private async startPhysics(scene: Scene): Promise<void> {
     this.physics = null;
-    const needed = scene.objects.some((e) => e.getBehaviour(RigidBodyBehaviour) || e.getBehaviour(ColliderBehaviour) || e.getBehaviour(TerrainBehaviour));
+    const needed = scene.objects.some(
+      (e) =>
+        e.getBehaviour(RigidBodyBehaviour) ||
+        e.getBehaviour(ColliderBehaviour) ||
+        e.getBehaviour(TerrainBehaviour),
+    );
     if (!needed) return;
     try {
-      Editor.rapier ??= import("@dimforge/rapier3d-compat").then((m) => RapierBackend.load(m.default));
+      Editor.rapier ??= import("@dimforge/rapier3d-compat").then((m) =>
+        RapierBackend.load(m.default),
+      );
       const backend = await Editor.rapier;
       this.physics = new PhysicsWorld(backend);
       PhysicsWorld.main = this.physics;
       scene.addBehaviour(this.physics);
     } catch (err) {
       Editor.rapier = null;
-      console.error("[physics] Rapier did not load; the scene plays without physics.", err);
+      console.error(
+        "[physics] Rapier did not load; the scene plays without physics.",
+        err,
+      );
     }
   }
 
+  /**
+   * @method onScenePause
+   * @description Handles pausing the scene, stopping its execution and pausing the physics world.
+   * @param {Scene} scene - The scene being paused.
+   */
   protected onScenePause(scene: Scene): void {
     if (scene.isRunning == false) return;
     scene.isRunning = false;
@@ -648,12 +910,19 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     if (this.physics) this.physics.paused = true;
   }
 
+  /**
+   * @method onSceneStop
+   * @description Handles stopping the scene, saving the current state, and reloading the scene from the saved state.
+   * @param {Scene} scene - The scene being stopped.
+   * @returns {Promise<void>} A promise that resolves when the scene has been successfully reloaded.
+   */
   protected async onSceneStop(scene: Scene): Promise<void> {
     if (scene.isRunning == false && this.isPaused == false) return;
-    this.loadingservice.show(tr('status.reloading_scene'));
+    this.loadingservice.show(tr("status.reloading_scene"));
     scene.isRunning = false;
     this.isPaused = false;
-    if (this.viewBeforePlay) this.editorService.setViewMode(this.viewBeforePlay);
+    if (this.viewBeforePlay)
+      this.editorService.setViewMode(this.viewBeforePlay);
     this.viewBeforePlay = null;
     scene.destroy();
     // The world went with the scene's behaviours.
@@ -668,12 +937,17 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       this.editorService.loadScene(newScene);
       this.sceneState = null;
     } catch (error) {
-      EngineLogger.error(tr('error.stop_reload_failed'), error);
+      EngineLogger.error(tr("error.stop_reload_failed"), error);
       this.loadingservice.hide();
-      this.showToast(tr('error.stop_reload_failed'));
+      this.showToast(tr("error.stop_reload_failed"));
     }
   }
 
+  /**
+   * @method onSceneTreeEntitySelected
+   * @description Callback when an entity is selected in the scene tree. Updates the inspector, gizmos, and icons.
+   * @param {SceneEntity} entity - The entity selected from the scene tree.
+   */
   protected onSceneTreeEntitySelected(entity: SceneEntity): void {
     this.inspectorSelectedEntity = entity;
     this.gizmosBehaviour.setTargetEntity(entity);
@@ -681,6 +955,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     if (this.sceneIcons) this.sceneIcons.selected = entity ?? null;
   }
 
+  /**
+   * @method subscribeEvents
+   * @description Sets up all necessary RxJS subscriptions to listen to internal editor service events.
+   */
   protected subscribeEvents(): void {
     this.sceneTreeService.onEntitySelected
       .pipe(takeUntil(this.destroy$))
@@ -723,17 +1001,31 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       .subscribe(this.onCanvasResize.bind(this));
   }
 
+  /**
+   * @method onCanvasResize
+   * @description Handles canvas resizing events by notifying the scene's render pipeline.
+   * @param {{ width: number; height: number }} size - The new dimensions of the canvas.
+   */
   private onCanvasResize(size: { width: number; height: number }) {
     if (this.scene) {
       this.scene.renderPipeline.resize(size.width, size.height);
     }
   }
 
+  /**
+   * @method onRenderFrame
+   * @description Executes logic for each rendering frame, such as capturing thumbnails or drawing editor overlays.
+   */
   private onRenderFrame(): void {
     // The scene is on the canvas, the editor's overlays are not yet: the moment for a picture.
-    if (this.thumbnailWaiters.length && this.gl && !this.editorService.gameCameraMissing()) {
+    if (
+      this.thumbnailWaiters.length &&
+      this.gl &&
+      !this.editorService.gameCameraMissing()
+    ) {
       const picture = captureCanvas(this.gl.canvas);
-      for (const resolve of this.thumbnailWaiters.splice(0)) picture.then(resolve, () => resolve(null));
+      for (const resolve of this.thumbnailWaiters.splice(0))
+        picture.then(resolve, () => resolve(null));
     }
     // The selected camera's picture (not in the thumbnail, taken just before).
     this.cameraPreview?.end();
@@ -746,25 +1038,42 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.editorGridBehaviour?.draw();
   }
 
+  /**
+   * @method onUpdateFrame
+   * @description Executes logic for each update frame, handling view mode changes, tool updates, and gizmo movements.
+   * @param {number} ellapsed - The time elapsed since the last frame in milliseconds.
+   */
   private onUpdateFrame(ellapsed: number): void {
-    if (this.inGameView !== this.wasGameView) this.onViewModeChanged(this.inGameView);
+    if (this.inGameView !== this.wasGameView)
+      this.onViewModeChanged(this.inGameView);
     if (this.inGameView) return;
     this.terrainEditBehaviour?.updateEditor(ellapsed);
-    if (!this.terrainEditBehaviour?.mouseClaimed) this.gizmosBehaviour?.updateEditor(ellapsed);
+    if (!this.terrainEditBehaviour?.mouseClaimed)
+      this.gizmosBehaviour?.updateEditor(ellapsed);
     this.editorPickerBehaviour?.update(ellapsed);
     this.editorGridBehaviour?.update(ellapsed);
     this.colliderGizmo?.update();
     this.sceneIcons?.update(this.scene);
   }
 
+  /**
+   * @method onEditorSaveInStorage
+   * @description Saves the current scene state to local session storage for quick recovery.
+   */
   onEditorSaveInStorage(): void {
     const data = {
-      scene: this.visibility.withSavedVisibility(() => this.scene.toJsonObject()),
+      scene: this.visibility.withSavedVisibility(() =>
+        this.scene.toJsonObject(),
+      ),
     };
     const jsonString = JSON.stringify(data);
     sessionStorage.setItem("omg_scene", jsonString);
   }
 
+  /**
+   * @method loadFromStorage
+   * @description Loads the scene state from session storage if available.
+   */
   loadFromStorage(): void {
     const sceneDataString = sessionStorage.getItem("omg_scene");
     if (sceneDataString) {
@@ -773,13 +1082,23 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     }
   }
 
+  /**
+   * @method clearStorage
+   * @description Removes the saved scene data from session storage.
+   */
   clearStorage(): void {
     sessionStorage.removeItem("omg_scene");
   }
 
+  /**
+   * @method createEditorBehaviours
+   * @description Initializes or re-initializes all editor-specific visual and interaction behaviors (Grid, Gizmos, Pickers, etc.).
+   */
   createEditorBehaviours(): void {
     this.editorGridBehaviour = new EditorGridBehaviour(this.gl);
-    this.editorGridBehaviour.plane = this.editorService.viewport2D() ? "xy" : "xz";
+    this.editorGridBehaviour.plane = this.editorService.viewport2D()
+      ? "xy"
+      : "xz";
     this.gizmosBehaviour = new GizmosBoxBehaviour(this.gl, this.editorService);
     this.editorPickerBehaviour = new EditorEntityPicker(
       this.gl,
@@ -789,7 +1108,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     // A new viewport (back from the code view): the old tools and their overlays go.
     this.terrainEditBehaviour?.destroy();
     this.colliderGizmo?.destroy();
-    this.terrainEditBehaviour = new TerrainEditBehaviour(this.gl, this.editorService);
+    this.terrainEditBehaviour = new TerrainEditBehaviour(
+      this.gl,
+      this.editorService,
+    );
     this.colliderGizmo = new ColliderGizmo(this.gl);
     this.sceneIcons?.destroy();
     this.sceneIcons = new SceneIcons(this.gl);
@@ -798,7 +1120,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.editorPickerBehaviour.skip = (e) => this.visibility.isLockedEntity(e);
     this.editorPickerBehaviour.iconAt = (x, y) => {
       const entity = this.sceneIcons?.entityAt(x, y) ?? null;
-      return entity && entity.show && !this.visibility.isLockedEntity(entity) ? entity : null;
+      return entity && entity.show && !this.visibility.isLockedEntity(entity)
+        ? entity
+        : null;
     };
 
     if (this.settings) {
@@ -806,12 +1130,21 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     }
   }
 
+  /**
+   * @method addEditorBehaviours
+   * @description Attaches the editor behaviors to the scene object to ensure they are managed by the scene lifecycle.
+   */
   addEditorBehaviours(): void {
     this.editorGridBehaviour.parent = this.scene;
     this.gizmosBehaviour.parent = this.scene;
     this.editorPickerBehaviour.parent = this.scene;
   }
 
+  /**
+   * @method updateEditorSettings
+   * @description Applies the current editor settings to the relevant editor behaviors (Grid, Gizmos).
+   * @param {EditorSettings} newSettings - The latest editor settings object.
+   */
   private updateEditorSettings(newSettings: EditorSettings): void {
     if (!newSettings) return;
 
@@ -827,44 +1160,90 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     }
   }
 
+  /**
+   * @method onFpsUpdated
+   * @description Callback to receive and store the latest engine statistics.
+   * @param {EngineStats} stats - The current engine statistics.
+   */
   onFpsUpdated(stats: EngineStats): void {
     this.stats = stats;
   }
 
-  /** Shift+Space: the viewport alone, or the panels back (as Unity's maximize). */
+  /**
+   * @method onFullscreenKey
+   * @description Handles the Shift+Space key press to toggle fullscreen mode, preventing interference from input fields.
+   * @param {Event} event - The keyboard event.
+   */
   @HostListener("document:keydown.shift.space", ["$event"])
   onFullscreenKey(event: Event): void {
     const el = event.target as HTMLElement | null;
-    if (el?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true'], .monaco-editor")) return;
-    if (this.editorState.centralView() === "code") return;
+    if (
+      el?.closest?.(
+        "input, textarea, select, [contenteditable=''], [contenteditable='true'], .monaco-editor",
+      )
+    )
+      return;
+    if (
+      this.editorState.centralView() === "code" ||
+      this.editorState.centralView() === "prop"
+    )
+      return;
     event.preventDefault();
     this.toggleFullscreen();
   }
 
-  /** F frames the selected entity (not while typing in a field). */
+  /**
+   * @method onFocusKey
+   * @description Handles the 'F' key press to focus the currently selected entity in the viewport, preventing interference from input fields.
+   * @param {KeyboardEvent} event - The keyboard event.
+   */
   @HostListener("document:keydown", ["$event"])
   onFocusKey(event: KeyboardEvent): void {
     if (event.key !== "f" && event.key !== "F") return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     const el = event.target as HTMLElement | null;
-    if (el?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true'], .monaco-editor")) return;
-    if (!this.inspectorSelectedEntity || this.inGameView || this.editorState.centralView() === "code") return;
+    if (
+      el?.closest?.(
+        "input, textarea, select, [contenteditable=''], [contenteditable='true'], .monaco-editor",
+      )
+    )
+      return;
+    if (
+      !this.inspectorSelectedEntity ||
+      this.inGameView ||
+      this.editorState.centralView() === "code" ||
+      this.editorState.centralView() === "prop"
+    )
+      return;
     event.preventDefault();
     this.editorService.focusEntity(this.inspectorSelectedEntity);
   }
 
   /**
-   * Ctrl+S saves the scene. Listened in the capture phase so that, when the
-   * viewport has focus, the key never reaches the engine's canvas listener
-   * (the S would otherwise move the editor camera).
+   * @method onSaveKey
+   * @description Handles the Ctrl+S (or Cmd+S) key press to trigger scene saving, stopping propagation if the canvas has focus.
+   * @param {KeyboardEvent} event - The keyboard event.
    */
   private readonly onSaveKey = (event: KeyboardEvent): void => {
-    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "s") return;
+    if (
+      !(event.ctrlKey || event.metaKey) ||
+      event.altKey ||
+      event.key.toLowerCase() !== "s"
+    )
+      return;
+    // The Prop Creator saves its prop itself.
+    if (this.editorState.centralView() === "prop") return;
     event.preventDefault();
-    if ((event.target as HTMLElement | null)?.tagName === "CANVAS") event.stopPropagation();
+    if ((event.target as HTMLElement | null)?.tagName === "CANVAS")
+      event.stopPropagation();
     if (!event.repeat) this.saveSceneToApi();
   };
 
+  /**
+   * @method saveSceneToApi
+   * @description Orchestrates the saving of the current scene or prefab to the backend API.
+   * @returns {Promise<void>} A promise that resolves when the save operation is initiated.
+   */
   async saveSceneToApi(): Promise<void> {
     if (this.editingPrefab) {
       this.savePrefab();
@@ -881,13 +1260,15 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       return;
     }
 
-    this.toast.show(tr('status.saving_scene'), 0);
+    this.toast.show(tr("status.saving_scene"), 0);
     this.cdr.detectChanges();
 
     // Prefab instances keep what they change from their prefab, so a newer prefab does not undo it.
     await this.prefabLinks.storeOverrides(this.scene);
     // Hidden in the editor is not hidden in the scene.
-    const sceneData = this.visibility.withSavedVisibility(() => this.scene.toJsonObject());
+    const sceneData = this.visibility.withSavedVisibility(() =>
+      this.scene.toJsonObject(),
+    );
     // Where the editor's camera is: the scene reopens there (the engine ignores it).
     const view = this.editorService.currentView();
     if (view) {
@@ -901,17 +1282,21 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
         next: (response) => {
           console.log("Scene saved successfully", response);
           this.sceneDirty.markClean();
-          this.showToast(tr('status.scene_saved'));
+          this.showToast(tr("status.scene_saved"));
           this.saveThumbnail(project.id, project.scene);
         },
         error: (err) => {
           console.error("Failed to save scene", err);
-          this.showToast(tr('error.scene_save_failed'));
+          this.showToast(tr("error.scene_save_failed"));
         },
       });
   }
 
-  /** A picture of the next frame (null when no frame comes within a second and a half). */
+  /**
+   * @method nextFramePicture
+   * @description Creates a promise that resolves with the next frame's picture (Blob) or null after a timeout.
+   * @returns {Promise<Blob | null>} A promise resolving to the captured image or null.
+   */
   private nextFramePicture(): Promise<Blob | null> {
     return new Promise((resolve) => {
       let done = false;
@@ -922,18 +1307,31 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
       };
       this.thumbnailWaiters.push(finish);
       setTimeout(() => {
-        this.thumbnailWaiters = this.thumbnailWaiters.filter((w) => w !== finish);
+        this.thumbnailWaiters = this.thumbnailWaiters.filter(
+          (w) => w !== finish,
+        );
         finish(null);
       }, 1500);
     });
   }
 
-  /** After a save: the scene's or prefab's picture for the projects hub and the Asset Explorer. */
-  private async saveThumbnail(projectId: string, assetId: string): Promise<void> {
+  /**
+   * @method saveThumbnail
+   * @description Captures the current frame and uploads it to the asset service to update the project thumbnail.
+   * @param {string} projectId - The ID of the project.
+   * @param {string} assetId - The ID of the asset (scene or prefab).
+   * @returns {Promise<void>} A promise that resolves after the thumbnail is saved and the explorer is refreshed.
+   */
+  private async saveThumbnail(
+    projectId: string,
+    assetId: string,
+  ): Promise<void> {
     try {
       const picture = await this.nextFramePicture();
       if (!picture) return;
-      await firstValueFrom(this.assetService.saveThumbnail(projectId, assetId, picture));
+      await firstValueFrom(
+        this.assetService.saveThumbnail(projectId, assetId, picture),
+      );
       // The Asset Explorer shows the new picture.
       await this.explorer.refresh();
     } catch (err) {
@@ -941,33 +1339,52 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     }
   }
 
+  /**
+   * @method showToast
+   * @description Displays a temporary notification toast message to the user.
+   * @param {string} message - The message content for the toast.
+   */
   private showToast(message: string): void {
     this.toast.show(message);
   }
 
-  /** In the Scene view, a selected camera also draws its preview this frame. */
+  /**
+   * @method onBeforeRender
+   * @description Executes logic just before rendering, primarily used to start the camera preview for the selected entity.
+   */
   private onBeforeRender(): void {
     if (this.inGameView || !this.cameraPreview || !this.gl) return;
-    const ratio = GAME_ASPECTS.find((a) => a.id === this.editorService.gameAspect())?.ratio || this.gl.drawingBufferWidth / Math.max(this.gl.drawingBufferHeight, 1);
+    const ratio =
+      GAME_ASPECTS.find((a) => a.id === this.editorService.gameAspect())
+        ?.ratio ||
+      this.gl.drawingBufferWidth / Math.max(this.gl.drawingBufferHeight, 1);
     this.cameraPreview.begin(this.inspectorSelectedEntity, ratio);
   }
 
-  /** The viewport shows the Game view (no editor tools). */
+  /**
+   * @property {boolean} inGameView
+   * @description Getter indicating if the current view mode is "game" (i.e., no editor tools are visible).
+   */
   get inGameView(): boolean {
     return this.editorService.viewMode() === "game";
   }
   private wasGameView = false;
-  /** The view mode before Play (Stop goes back to it). */
+  /**
+   * @property {ViewMode | null} viewBeforePlay
+   * @description Stores the view mode active before the user enters game mode, used for returning after stopping playback.
+   */
   private viewBeforePlay: ViewMode | null = null;
 
   /**
-   * Entering the Game view puts the editor's tools away: the terrain tool
-   * is dropped and the overlays (brush, colliders) are cleared.
+   * @method onViewModeChanged
+   * @description Updates editor tools and gizmos when the view mode transitions between editor and game.
+   * @param {boolean} game - True if the view is now in game mode.
    */
   private onViewModeChanged(game: boolean): void {
     this.wasGameView = game;
     if (game) {
-      if (this.editorService.terrainTool.value) this.editorService.terrainTool.next(null);
+      if (this.editorService.terrainTool.value)
+        this.editorService.terrainTool.next(null);
       this.terrainEditBehaviour?.updateEditor(0);
       this.colliderGizmo?.setTarget(null);
       this.colliderGizmo?.update();
@@ -977,12 +1394,19 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     }
   }
 
-  /** The Game view's "Add Camera": a main camera where the editor camera is, selected. */
+  /**
+   * @method addGameCamera
+   * @description Adds a new camera entity to the scene, positioned at the current editor camera location, and selects it.
+   */
   addGameCamera(): void {
     const camera = this.editorService.addGameCamera();
     if (camera) this.sceneTreeService.onEntitySelected.emit(camera);
   }
 
+  /**
+   * @method toggleFullscreen
+   * @description Toggles the fullscreen state of the editor canvas and requests a resize.
+   */
   toggleFullscreen(): void {
     this.isFullScreen = !this.isFullScreen;
     this.cdr.detectChanges();

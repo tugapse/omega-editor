@@ -5,7 +5,10 @@ import { scoped } from '../i18n/i18n';
 
 const tr = scoped('code_editor.browser_compiler');
 
-/** One problem reported by esbuild, with the script path relative to Scripts/. */
+/**
+ * @interface BundleProblem
+ * @description Represents a specific problem (error or warning) reported by esbuild.
+ */
 export interface BundleProblem {
   path: string | null;
   line: number;
@@ -13,6 +16,10 @@ export interface BundleProblem {
   text: string;
 }
 
+/**
+ * @interface BundleResult
+ * @description Contains the final output of the bundling process, including code, errors, and warnings.
+ */
 export interface BundleResult {
   code: string | null;
   errors: BundleProblem[];
@@ -31,12 +38,20 @@ const NS_ENGINE = 'omega-engine-global';
  *
  * `omega-game-engine` is not bundled: imports of it read the engine the editor
  * already put on `window['omega-game-engine']`, exactly as the old service did.
+ * @class BrowserCompilerService
+ * @description Manages the loading and execution of esbuild-wasm to compile project scripts.
+ * @injectable
  */
 @Injectable({ providedIn: 'root' })
 export class BrowserCompilerService {
   private esbuild: Promise<Esbuild> | null = null;
 
-  /** `files` maps script paths relative to Scripts/ (e.g. `behaviours/Player.ts`) to their content. */
+  /**
+   * Bundles the provided script files into a single output bundle.
+   * @param files A Map where keys are script paths relative to Scripts/ (e.g., `behaviours/Player.ts`) and values are their content.
+   * @param entry The entry point script path.
+   * @returns A Promise resolving to the BundleResult containing the compiled code and any reported issues.
+   */
   async bundle(files: Map<string, string>, entry: string): Promise<BundleResult> {
     const esbuild = await this.load();
     try {
@@ -65,6 +80,10 @@ export class BrowserCompilerService {
     }
   }
 
+  /**
+   * Lazily loads and initializes the esbuild-wasm instance.
+   * @returns A Promise that resolves to the initialized Esbuild instance.
+   */
   private load(): Promise<Esbuild> {
     if (!this.esbuild) {
       this.esbuild = import('esbuild-wasm').then(async (mod) => {
@@ -79,6 +98,11 @@ export class BrowserCompilerService {
   }
 }
 
+/**
+ * Converts an esbuild Message object into the standardized BundleProblem interface.
+ * @param message The message object from esbuild.
+ * @returns A BundleProblem object.
+ */
 function toProblem(message: Message): BundleProblem {
   return {
     path: message.location?.file ?? null,
@@ -88,13 +112,22 @@ function toProblem(message: Message): BundleProblem {
   };
 }
 
-/** Names the engine exports, read from the global the editor sets in main.ts. */
+/**
+ * Names the engine exports, read from the global the editor sets in main.ts.
+ * @returns An array of strings representing the names of exported functions/variables from the game engine.
+ */
 export function engineExportNames(): string[] {
   const engine = (window as any)[ENGINE_MODULE] ?? {};
   return Object.keys(engine).filter((k) => k !== 'default' && /^[A-Za-z_$][\w$]*$/.test(k));
 }
 
-/** Resolves `./x`, `../y/z` against the importer, trying `.ts`, `.js` and `/index.ts`. */
+/**
+ * Resolves a script path relative to an importer, checking for common extensions and index files.
+ * @param files A Map containing all available script contents.
+ * @param importer The path of the file performing the import.
+ * @param spec The requested module specifier (e.g., './Player').
+ * @returns The fully resolved path string if found, or null otherwise.
+ */
 export function resolveScript(files: Map<string, string>, importer: string, spec: string): string | null {
   const base = importer.includes('/') ? importer.slice(0, importer.lastIndexOf('/') + 1) : '';
   const parts: string[] = [];
@@ -114,6 +147,11 @@ export function resolveScript(files: Map<string, string>, importer: string, spec
   return null;
 }
 
+/**
+ * Creates the esbuild plugin responsible for handling script resolution and loading from the provided file map.
+ * @param files A Map containing all script contents.
+ * @returns An esbuild Plugin object.
+ */
 function scriptsPlugin(files: Map<string, string>): Plugin {
   return {
     name: 'omega-scripts',
@@ -137,6 +175,11 @@ function scriptsPlugin(files: Map<string, string>): Plugin {
   };
 }
 
+/**
+ * Creates the esbuild plugin responsible for mocking imports of 'omega-game-engine' to read from the global window object.
+ * @param exportNames An array of names of exports available on the global engine object.
+ * @returns An esbuild Plugin object.
+ */
 function engineGlobalPlugin(exportNames: string[]): Plugin {
   return {
     name: 'omega-engine-global',

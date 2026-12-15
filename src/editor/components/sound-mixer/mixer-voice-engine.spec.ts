@@ -1,6 +1,14 @@
 import { computeEnvelopeTiming } from './mixer-voice-engine';
 
+/**
+ * @description Tests the functionality of the mixer-voice-engine by verifying
+ * envelope timing calculations for various note types.
+ */
 describe('mixer-voice-engine', () => {
+  /**
+   * @description Computes non-overlapping attack/sustain/release bounds for normal notes.
+   * @test
+   */
   it('computes non-overlapping attack/sustain/release bounds for normal notes', () => {
     const env = computeEnvelopeTiming(1.0, 0.5, false);
     expect(env.attackEnd).toBeGreaterThan(1.0);
@@ -9,6 +17,10 @@ describe('mixer-voice-engine', () => {
     expect(env.stopTime).toBeGreaterThan(env.noteEnd);
   });
 
+  /**
+   * @description Verifies that envelope inversion is prevented for ultra-short arpeggio notes.
+   * @test
+   */
   it('prevents envelope inversion for ultra-short arpeggio notes', () => {
     const env = computeEnvelopeTiming(2.0, 0.02, false);
     expect(env.attackEnd).toBeGreaterThan(2.0);
@@ -17,6 +29,10 @@ describe('mixer-voice-engine', () => {
     expect(env.stopTime).toBeGreaterThan(env.noteEnd);
   });
 
+  /**
+   * @description Checks that percussion noise hits utilize a faster attack envelope than standard synth notes.
+   * @test
+   */
   it('uses faster attack for percussion noise hits', () => {
     const noiseEnv = computeEnvelopeTiming(0, 0.15, true);
     const synthEnv = computeEnvelopeTiming(0, 0.15, false);

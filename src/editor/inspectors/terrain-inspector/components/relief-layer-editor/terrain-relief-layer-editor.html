@@ -1,0 +1,56 @@
+<div class="group-label">{{ tr('group.recipe_layer') }}</div>
+<label class="row">{{ tr('label.layer_name') }}
+  <input type="text" class="wide" [value]="layer.name" (change)="setName($event)">
+</label>
+<label class="row" [title]="tr('title.layer_blend')">{{ tr('label.layer_blend') }}
+  <select [value]="layer.blend" (change)="setBlend($event)">
+    @for (b of blends; track b) {
+      <option [value]="b" [selected]="b === layer.blend">{{ tr('recipe.blend_' + b) }}</option>
+    }
+  </select>
+</label>
+<p class="hint small">{{ tr('info.blend_' + layer.blend) }}</p>
+<label class="row">{{ tr('label.strength') }}
+  <input type="range" min="0" max="100" [value]="layer.strength * 100" (input)="setStrength($event)">
+  <span>{{ (layer.strength * 100).toFixed(0) }}%</span>
+</label>
+
+<div class="group-label">{{ tr('group.recipe_where') }}</div>
+<div class="shapes">
+  @for (s of layer.shapes; track $index; let k = $index) {
+    <button type="button" class="chip" [class.on]="k === recipe.shape" (click)="recipe.select(recipe.layer, k)">
+      {{ shapeLabel(s) }}<span class="x" (click)="removeShape($event, k)" [title]="tr('title.shape_remove')">✕</span>
+    </button>
+  }
+  <select class="add" (change)="addShape($event)" [title]="tr('title.shape_add')">
+    <option value="">+ {{ tr('button.shape_add') }}</option>
+    @for (kind of shapeKinds; track kind) {
+      <option [value]="kind">{{ shapeLabel(kind) }}</option>
+    }
+  </select>
+</div>
+@if (!layer.shapes.length) {
+  <p class="hint small warn">{{ tr('warn.layer_no_shapes') }}</p>
+}
+@if (recipe.selectedShape) {
+  <editor-terrain-relief-shape-editor></editor-terrain-relief-shape-editor>
+}
+
+<div class="group-label">{{ tr('group.recipe_relief') }}</div>
+<div class="presets">
+  @for (p of reliefPresets; track p.id) {
+    <button type="button" [class.on]="preset === p.id" (click)="applyPreset(p.id)">{{ p.label }}</button>
+  }
+</div>
+<label class="row">{{ tr('label.seed') }}
+  <input type="number" [value]="layer.relief.seed" (change)="setSeed($event)">
+  <button type="button" class="icon-btn" (click)="randomSeed()" [title]="tr('button.random_seed_hint')">🎲</button>
+</label>
+@for (g of reliefGroups; track g.label) {
+  @for (f of g.fields; track f.key) {
+    <label class="row" [title]="f.hint">{{ f.label }}
+      <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="layer.relief[f.key]" (input)="setRelief(f, $event)">
+      <span>{{ formatRelief(f, layer.relief[f.key]) }}</span>
+    </label>
+  }
+}

@@ -10,18 +10,27 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.asset_placement');
 
-/** Files that can be placed in a scene: prefabs, and models (through their prefab). */
+/**
+ * Files that can be placed in a scene: prefabs, and models (through their prefab).
+ * @param file The file entry containing name and type.
+ * @returns True if the file is a placeable prefab or an importable model.
+ */
 export function isPlaceable(file: Pick<FileEntry, 'name' | 'type'>): boolean {
   return file.type === 'prefab' || /\.prefab$/i.test(file.name) || isImportableModel(file.name);
 }
 
-/** @deprecated name kept for callers: models are placed through their prefab. */
+/**
+ * @deprecated name kept for callers: models are placed through their prefab.
+ * @param name The name of the model file.
+ * @returns True if the model name corresponds to an importable model.
+ */
 export const isPlaceableModel = (name: string) => isImportableModel(name);
 
 /**
  * Puts prefabs in the open scene, from the Asset Explorer (double-click), a
  * drop on the viewport or a drop on the scene tree. A model is placed
  * through its prefab, which is made first when it has none.
+ * @injectable
  */
 @Injectable({ providedIn: 'root' })
 export class AssetPlacementService {
@@ -34,6 +43,10 @@ export class AssetPlacementService {
    * Places a prefab, or a model's prefab, and selects it. With `parent` the
    * copy goes under that entity; otherwise at `at` (world), or in front of
    * the editor camera. Throws with a readable message when it cannot be placed.
+   * @param file The file entry to place.
+   * @param parent Optional Transform entity under which the copy will be placed.
+   * @param at Optional world position where the entity should be placed.
+   * @returns A Promise resolving to the newly created SceneEntity, or null if placement fails.
    */
   async place(file: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null> {
     if (isImportableModel(file.name)) {
@@ -53,6 +66,13 @@ export class AssetPlacementService {
     return this.placePrefab(file, parent, at);
   }
 
+  /**
+   * Places a prefab asset into the scene.
+   * @param prefab The file entry representing the prefab to place.
+   * @param parent Optional Transform entity to parent the new entity under.
+   * @param at Optional world position to place the entity at.
+   * @returns A Promise resolving to the newly created SceneEntity, or null if placement fails.
+   */
   async placePrefab(prefab: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null> {
     const scene = this.editorService.scene;
     const gl = this.editorService.gl;
@@ -71,7 +91,11 @@ export class AssetPlacementService {
     }
   }
 
-  /** On the ground (y = 0), 4 m in front of the editor camera. */
+  /**
+   * Places the entity root at a position 4 meters in front of the editor camera,
+   * constrained to the ground plane (y=0).
+   * @param root The SceneEntity root to position.
+   */
   private placeInFrontOfCamera(root: SceneEntity): void {
     const camera = this.editorService.camera;
     if (!camera) return;

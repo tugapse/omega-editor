@@ -4,12 +4,20 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.sound_mixer.game_demo_songs');
 
+/**
+ * Maps musical note names to their corresponding MIDI offset values.
+ * @type {Record<string, number>}
+ */
 const NOTE_OFFSETS: Record<string, number> = {
   C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5,
   'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11,
 };
 
-/** Converts scientific pitch notation (e.g. "C5", "F#4") into Hz. */
+/**
+ * Converts scientific pitch notation (e.g. "C5", "F#4") into Hz.
+ * @param {string} pitch - The pitch in scientific notation (e.g., "C5").
+ * @returns {number} The frequency in Hz, defaulting to 440 if the format is invalid.
+ */
 function hz(pitch: string): number {
   const m = /^([A-G][#b]?)(-?\d)$/.exec(pitch);
   if (!m) return 440;
@@ -17,6 +25,9 @@ function hz(pitch: string): number {
   return Math.round(440 * Math.pow(2, (midi - 69) / 12) * 100) / 100;
 }
 
+/**
+ * Defines a single melodic hit event within a song sequence.
+ */
 interface MelodicHit {
   /** Beat index (in quarter-note beats at the song's BPM). */
   beat: number;
@@ -25,11 +36,17 @@ interface MelodicHit {
   pitch: string;
 }
 
+/**
+ * Represents the final structure of a generated game demo song.
+ */
 export interface GameDemoResult {
   bpm: number;
   notes: SynthNote[];
 }
 
+/**
+ * List of available game demo song identifiers.
+ */
 export const GAME_DEMO_IDS = [
   'chiptune_quest',
   'boss_castle',
@@ -40,12 +57,20 @@ export const GAME_DEMO_IDS = [
 ] as const;
 export type GameDemoId = (typeof GAME_DEMO_IDS)[number];
 
+/**
+ * Checks if a given string ID corresponds to one of the defined game demo songs.
+ * @param {string} id - The ID to check.
+ * @returns {id is GameDemoId} True if the ID is recognized.
+ */
 export function isGameDemo(id: string): id is GameDemoId {
   return (GAME_DEMO_IDS as readonly string[]).includes(id);
 }
 
 /**
- * Generates melodic, multi-track game-inspired mini songs with true musical pitches.
+ * Generates melodic, multi-track game-inspired mini songs with true musical pitches based on the provided ID and synth presets.
+ * @param {GameDemoId} id - The identifier for the specific song to build.
+ * @param {SynthPreset[]} presets - An array of available synthesizer presets.
+ * @returns {GameDemoResult} The structured result containing BPM and all generated notes.
  */
 export function buildGameDemoSong(id: GameDemoId, presets: SynthPreset[]): GameDemoResult {
   const byName = (needle: string) => presets.find((p) => p.name.toLowerCase().includes(needle)) ?? presets[0];
@@ -82,6 +107,12 @@ export function buildGameDemoSong(id: GameDemoId, presets: SynthPreset[]): GameD
 
 /**
  * 1. "8-Bit Kingdom Quest" — upbeat NES-inspired adventure theme in C Major (136 BPM, 16 beats).
+ * @param {SynthPreset} kick - The kick drum preset.
+ * @param {SynthPreset} snare - The snare drum preset.
+ * @param {SynthPreset} pluck - The pluck sound preset.
+ * @param {SynthPreset} bass - The bass sound preset.
+ * @param {SynthPreset} pad - The pad sound preset.
+ * @returns {GameDemoResult} The song data for Kingdom Quest.
  */
 function buildKingdomQuest(
   kick: SynthPreset,
@@ -95,6 +126,13 @@ function buildKingdomQuest(
   const notes: SynthNote[] = [];
   let seqId = 0;
 
+  /**
+   * Pushes a series of melodic hits into the main notes array, applying track-specific overrides.
+   * @param {MelodicHit[]} hits - Array of melodic hits to process.
+   * @param {number} trackIndex - The track index for the notes.
+   * @param {SynthPreset} base - The base preset for this track.
+   * @param {Partial<SynthPreset>} overrides - Specific overrides for this track instance.
+   */
   const pushMelodic = (
     hits: MelodicHit[],
     trackIndex: number,
@@ -231,6 +269,12 @@ function buildKingdomQuest(
  * 2. "Dark Castle Boss" — structured 32-beat (~13.3s at 144 BPM) gothic-arcade dungeon theme
  * in D Harmonic Minor with Intro (0–8), Main Theme (8–24), and Climax Turnaround (24–32)
  * that resolves cleanly back into beat 0 on loop.
+ * @param {SynthPreset} kick - The kick drum preset.
+ * @param {SynthPreset} snare - The snare drum preset.
+ * @param {SynthPreset} pluck - The pluck sound preset.
+ * @param {SynthPreset} bass - The bass sound preset.
+ * @param {SynthPreset} pad - The pad sound preset.
+ * @returns {GameDemoResult} The song data for Dark Castle Boss.
  */
 function buildDarkCastleBoss(
   kick: SynthPreset,
@@ -244,6 +288,13 @@ function buildDarkCastleBoss(
   const notes: SynthNote[] = [];
   let seqId = 0;
 
+  /**
+   * Pushes a series of melodic hits into the main notes array, applying track-specific overrides.
+   * @param {MelodicHit[]} hits - Array of melodic hits to process.
+   * @param {number} trackIndex - The track index for the notes.
+   * @param {SynthPreset} base - The base preset for this track.
+   * @param {Partial<SynthPreset>} overrides - Specific overrides for this track instance.
+   */
   const pushMelodic = (
     hits: MelodicHit[],
     trackIndex: number,
@@ -439,6 +490,17 @@ function buildDarkCastleBoss(
 /**
  * 3. "Neon Cyber Chase" — 32-beat (~14.5s at 132 BPM) action chase theme in A Minor
  * showcasing 8-Bit Lead, Organ Brass, Sub Bass, Closed/Open Hi-Hats, Tom fills & Impact Boom.
+ * @param {object} kit - A collection of required synth presets.
+ * @param {SynthPreset} kit.kick - The kick drum preset.
+ * @param {SynthPreset} kit.snare - The snare drum preset.
+ * @param {SynthPreset} kit.closedHat - The closed hi-hat preset.
+ * @param {SynthPreset} kit.openHat - The open hi-hat preset.
+ * @param {SynthPreset} kit.tom - The tom preset.
+ * @param {SynthPreset} kit.subBass - The sub bass preset.
+ * @param {SynthPreset} kit.lead8 - The 8-bit lead preset.
+ * @param {SynthPreset} kit.organ - The organ preset.
+ * @param {SynthPreset} kit.boom - The impact preset.
+ * @returns {GameDemoResult} The song data for Neon Cyber Chase.
  */
 function buildNeonCyberChase(kit: {
   kick: SynthPreset;
@@ -456,6 +518,14 @@ function buildNeonCyberChase(kit: {
   const notes: SynthNote[] = [];
   let seqId = 0;
 
+  /**
+   * Pushes a pitch-based note event into the main notes array.
+   * @param {number} beat - The starting beat time.
+   * @param {number} len - The duration in beats.
+   * @param {string} pitch - The pitch in scientific notation.
+   * @param {number} trackIndex - The track index.
+   * @param {SynthPreset} src - The source preset.
+   */
   const pushPitch = (beat: number, len: number, pitch: string, trackIndex: number, src: SynthPreset) => {
     notes.push({
       ...src,
@@ -468,6 +538,13 @@ function buildNeonCyberChase(kit: {
     });
   };
 
+  /**
+   * Pushes a transient hit event (like a drum hit) into the main notes array.
+   * @param {number} beat - The starting beat time.
+   * @param {number} duration - The duration of the hit.
+   * @param {number} trackIndex - The track index.
+   * @param {SynthPreset} src - The source preset.
+   */
   const pushHit = (beat: number, duration: number, trackIndex: number, src: SynthPreset) => {
     notes.push({
       ...src,
@@ -554,6 +631,16 @@ function buildNeonCyberChase(kit: {
 /**
  * 4. "Crystal Cavern" — 32-beat (~17.1s at 112 BPM) atmospheric RPG exploration theme in E Minor
  * showcasing Bell Chime, Pad Chord, Organ Brass, Sub Bass, Coin Pickup glints & soft Tom/Hat pulse.
+ * @param {object} kit - A collection of required synth presets.
+ * @param {SynthPreset} kit.kick - The kick drum preset.
+ * @param {SynthPreset} kit.closedHat - The closed hi-hat preset.
+ * @param {SynthPreset} kit.tom - The tom preset.
+ * @param {SynthPreset} kit.subBass - The sub bass preset.
+ * @param {SynthPreset} kit.bell - The bell chime preset.
+ * @param {SynthPreset} kit.pad - The pad preset.
+ * @param {SynthPreset} kit.organ - The organ preset.
+ * @param {SynthPreset} kit.coin - The coin sound preset.
+ * @returns {GameDemoResult} The song data for Crystal Cavern.
  */
 function buildCrystalCavern(kit: {
   kick: SynthPreset;
@@ -570,6 +657,14 @@ function buildCrystalCavern(kit: {
   const notes: SynthNote[] = [];
   let seqId = 0;
 
+  /**
+   * Pushes a pitch-based note event into the main notes array.
+   * @param {number} beat - The starting beat time.
+   * @param {number} len - The duration in beats.
+   * @param {string} pitch - The pitch in scientific notation.
+   * @param {number} trackIndex - The track index.
+   * @param {SynthPreset} src - The source preset.
+   */
   const pushPitch = (beat: number, len: number, pitch: string, trackIndex: number, src: SynthPreset) => {
     notes.push({
       ...src,
@@ -660,6 +755,18 @@ function buildCrystalCavern(kit: {
 /**
  * 5. "Emerald Hill Sprint" — 32-beat (~13.0s at 148 BPM) Sega Genesis / Sonic-style
  * upbeat platformer theme in C Major with syncopated lead, funky octave bass, and fast hats.
+ * @param {object} kit - A collection of required synth presets.
+ * @param {SynthPreset} kit.kick - The kick drum preset.
+ * @param {SynthPreset} kit.snare - The snare drum preset.
+ * @param {SynthPreset} kit.closedHat - The closed hi-hat preset.
+ * @param {SynthPreset} kit.openHat - The open hi-hat preset.
+ * @param {SynthPreset} kit.tom - The tom preset.
+ * @param {SynthPreset} kit.subBass - The sub bass preset.
+ * @param {SynthPreset} kit.lead8 - The 8-bit lead preset.
+ * @param {SynthPreset} kit.bell - The bell preset.
+ * @param {SynthPreset} kit.organ - The organ preset.
+ * @param {SynthPreset} kit.pluck - The pluck preset.
+ * @returns {GameDemoResult} The song data for Emerald Hill Sprint.
  */
 function buildEmeraldHillSprint(kit: {
   kick: SynthPreset;
@@ -678,6 +785,14 @@ function buildEmeraldHillSprint(kit: {
   const notes: SynthNote[] = [];
   let seqId = 0;
 
+  /**
+   * Pushes a pitch-based note event into the main notes array.
+   * @param {number} beat - The starting beat time.
+   * @param {number} len - The duration in beats.
+   * @param {string} pitch - The pitch in scientific notation.
+   * @param {number} trackIndex - The track index.
+   * @param {SynthPreset} src - The source preset.
+   */
   const pushPitch = (beat: number, len: number, pitch: string, trackIndex: number, src: SynthPreset) => {
     notes.push({
       ...src,
@@ -690,6 +805,13 @@ function buildEmeraldHillSprint(kit: {
     });
   };
 
+  /**
+   * Pushes a transient hit event (like a drum hit) into the main notes array.
+   * @param {number} beat - The starting beat time.
+   * @param {number} duration - The duration of the hit.
+   * @param {number} trackIndex - The track index.
+   * @param {SynthPreset} src - The source preset.
+   */
   const pushHit = (beat: number, duration: number, trackIndex: number, src: SynthPreset) => {
     notes.push({
       ...src,
@@ -792,6 +914,18 @@ function buildEmeraldHillSprint(kit: {
  * 6. "Crystal Prelude & Hero" — 40-beat (~19.3s at 124 BPM) Final Fantasy-inspired
  * full 4-chord cascading harp prelude (0–16: Cadd9 -> Am9 -> Fadd9 -> Gadd9) ->
  * sweeping JRPG overworld theme (16–32) -> triumphant victory fanfare turnaround (32–40).
+ * @param {object} kit - A collection of required synth presets.
+ * @param {SynthPreset} kit.kick - The kick drum preset.
+ * @param {SynthPreset} kit.snare - The snare drum preset.
+ * @param {SynthPreset} kit.closedHat - The closed hi-hat preset.
+ * @param {SynthPreset} kit.tom - The tom preset.
+ * @param {SynthPreset} kit.subBass - The sub bass preset.
+ * @param {SynthPreset} kit.lead8 - The 8-bit lead preset.
+ * @param {SynthPreset} kit.bell - The bell preset.
+ * @param {SynthPreset} kit.pluck - The pluck preset.
+ * @param {SynthPreset} kit.organ - The organ preset.
+ * @param {SynthPreset} kit.pad - The pad preset.
+ * @returns {GameDemoResult} The song data for Crystal Prelude.
  */
 function buildCrystalPrelude(kit: {
   kick: SynthPreset;
@@ -810,6 +944,14 @@ function buildCrystalPrelude(kit: {
   const notes: SynthNote[] = [];
   let seqId = 0;
 
+  /**
+   * Pushes a pitch-based note event into the main notes array.
+   * @param {number} beat - The starting beat time.
+   * @param {number} len - The duration in beats.
+   * @param {string} pitch - The pitch in scientific notation.
+   * @param {number} trackIndex - The track index.
+   * @param {SynthPreset} src - The source preset.
+   */
   const pushPitch = (beat: number, len: number, pitch: string, trackIndex: number, src: SynthPreset) => {
     notes.push({
       ...src,
@@ -979,6 +1121,9 @@ const GENRE_PROGRESSIONS: Record<string, string[][]> = {
 /**
  * Replaces the flat single-pitch track frequencies on legacy demo songs with
  * bar-aware musical chord progressions and lead/arp variations.
+ * @param {string} type - The genre type string (e.g., 'techno', 'synthwave').
+ * @param {SynthNote[]} notes - The original array of SynthNotes.
+ * @returns {SynthNote[]} A new array of SynthNotes with musically tuned frequencies.
  */
 export function applyMusicalTuning(type: string, notes: SynthNote[]): SynthNote[] {
   const progression = GENRE_PROGRESSIONS[type] ?? GENRE_PROGRESSIONS['techno'];

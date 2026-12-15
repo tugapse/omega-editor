@@ -4,6 +4,15 @@ import { scoped } from '../i18n/i18n';
 
 const tr = scoped('code_editor.monaco');
 
+/**
+ * @class MonacoService
+ * @description Manages the initialization, configuration, and interaction with the Monaco Editor instance.
+ * This service handles loading the Monaco editor, setting up language features (like GLSL support),
+ * and providing methods to manage the editor's state, models, and markers.
+ * @property {NgZone} ngZone - The Angular zone used to run operations within the Angular context.
+ * @property {any} editorInstance - The active Monaco Editor instance.
+ * @property {Map<string, any>} extraLibs - A map to hold handles for extra TypeScript libraries loaded.
+ */
 @Injectable({
   providedIn: 'root',
 })
@@ -12,8 +21,16 @@ export class MonacoService {
   private editorInstance: any;
 
   private extraLibs: Map<string, any> = new Map();
+  /** A revalidation of every script is already queued. */
+  private revalidateQueued = false;
 
   // 🎯 Engine Preprocessor Directive Maps
+  /**
+   * @static
+   * @readonly
+   * @type {Record<string, string>}
+   * @description Maps custom preprocessor directives (e.g., @INCLUDE_FOG_FUNC) to their corresponding source file paths.
+   */
   private static readonly SHADER_FUNCTIONS: { [key: string]: string } = {
     '@INCLUDE_FOG_FUNC': 'ShaderSources.frag.fog',
     '@INCLUDE_LIGHT_FUNC': 'ShaderSources.frag.light',
@@ -21,6 +38,12 @@ export class MonacoService {
   };
 
   // 🎯 Core Native GLSL Built-in Function Signatures & Documentation Map
+  /**
+   * @static
+   * @readonly
+   * @type {Array<{label: string, insert: string, detail: string, desc: string}>}
+   * @description A list of common GLSL built-in functions, including their signature, snippet insertion format, and documentation strings.
+   */
   private static readonly NATIVE_GLSL_BUILTINS = [
     {
       label: 'radians',
@@ -192,6 +215,11 @@ export class MonacoService {
     },
   ];
 
+  /**
+   * @method loadDependencies
+   * @description Loads the Monaco Editor dependencies asynchronously by injecting the loader script into the document body.
+   * @param {() => void} onReady - Callback function to execute once the editor and its dependencies are fully loaded.
+   */
   public loadDependencies(onReady: () => void): void {
     if ((window as any).monaco) {
       onReady();
@@ -212,6 +240,14 @@ export class MonacoService {
     document.body.appendChild(loaderScript);
   }
 
+  /**
+   * @method createEditor
+   * @description Creates and configures a new Monaco Editor instance attached to the specified container element.
+   * @param {HTMLElement} container - The DOM element where the editor should be rendered.
+   * @param {() => void} onSave - Callback function executed when the save command (Ctrl+S) is triggered.
+   * @param {(errors: number, warnings: number) => void} onMarkerChange - Callback function triggered whenever the editor's markers change, providing error and warning counts.
+   * @returns {any} The created Monaco Editor instance.
+   */
   public createEditor(
     container: HTMLElement,
     onSave: () => void,
@@ -232,6 +268,8 @@ export class MonacoService {
       allowJs: true,
       checkJs: true,
     });
+    // Every script in the worker, not only the one being checked: imports between scripts resolve.
+    monaco.languages.typescript.typescriptDefaults.setEagerModelSync(true);
 
     const computedStyle = window.getComputedStyle(container);
     const background =
@@ -313,6 +351,11 @@ export class MonacoService {
     return this.editorInstance;
   }
 
+  /**
+   * @method registerGlslLanguageFeatures
+   * @description Registers custom language features for GLSL within Monaco, including custom tokenization and completion providers for GLSL built-ins and preprocessor directives.
+   * @param {any} monaco - The global Monaco object.
+   */
   private registerGlslLanguageFeatures(monaco: any): void {
     if (
       monaco.languages.getLanguages().some((lang: any) => lang.id === 'glsl')
@@ -394,6 +437,11 @@ export class MonacoService {
 
     // Register combined provider for custom preprocessor tags and built-in native functions
     monaco.languages.registerCompletionItemProvider('glsl', {
+      /**
+       * @param {any} model - The current Monaco model.
+       * @param {any} position - The current cursor position.
+       * @returns {{suggestions: Array<any>}} An object containing the completion suggestions.
+       */
       provideCompletionItems: (model: any, position: any) => {
         const textUntilPosition = model.getValueInRange({
           startLineNumber: position.lineNumber,
@@ -448,14 +496,29 @@ export class MonacoService {
     });
   }
 
+  /**
+   * @method setModel
+   * @description Sets the content model for the currently active editor instance.
+   * @param {any} model - The Monaco Model object to set.
+   */
   public setModel(model: any): void {
     if (this.editorInstance) this.editorInstance.setModel(model);
   }
 
+  /**
+   * @method getModelValue
+   * @description Retrieves the current text content from the active editor model.
+   * @returns {string} The content of the editor.
+   */
   public getModelValue(): string {
     return this.editorInstance?.getModel()?.getValue() || '';
   }
 
+  /**
+   * @method clearAllModelMarkers
+   * @description Clears all diagnostic markers (errors/warnings) from a specific file model.
+   * @param {string} source - The source identifier of the model.
+   */
   public clearAllModelMarkers(source: string): void {
     const monaco = (window as any).monaco;
     const currentModel = this.editorInstance?.getModel();
@@ -463,6 +526,12 @@ export class MonacoService {
       monaco.editor.setModelMarkers(currentModel, source, []);
   }
 
+  /**
+   * @method setModelMarkers
+   * @description Sets or updates the diagnostic markers (errors/warnings) for a specific file model.
+   * @param {string} source - The source identifier of the model.
+   * @param {any[]} errorMarkers - An array of marker objects to apply.
+   */
   public setModelMarkers(source: string, errorMarkers: any[]): void {
     const monaco = (window as any).monaco;
     const currentModel = this.editorInstance?.getModel();
@@ -470,6 +539,15 @@ export class MonacoService {
       monaco.editor.setModelMarkers(currentModel, source, errorMarkers);
   }
 
+  /**
+   * @method createOrGetModel
+   * @description Creates a new Monaco model for a given path/content if it doesn't exist, or retrieves the existing one.
+   * Automatically determines the language ID based on the file extension or provided language hint.
+   * @param {string} path - The file path.
+   * @param {string} content - The initial content of the file.
+   * @param {string} language - The language hint (e.g., 'ts', 'frag').
+   * @returns {any} The Monaco Model object.
+   */
   public createOrGetModel(
     path: string,
     content: string,
@@ -500,10 +578,36 @@ export class MonacoService {
       }
 
       targetModel = monaco.editor.createModel(content, langMapping, fileUri);
+      if (langMapping === 'typescript' || langMapping === 'javascript') this.revalidateScripts();
     }
     return targetModel;
   }
 
+  /**
+   * Checks every script again, once, after the current batch of model changes.
+   * Monaco checks a model when it is created and when it changes, never when a
+   * file it imports appears or goes, so an importer kept "Cannot find module".
+   * Eager model sync puts every script in the TypeScript worker; without it the
+   * worker only had the file being checked and no import between scripts resolved.
+   */
+  public revalidateScripts(): void {
+    if (this.revalidateQueued) return;
+    this.revalidateQueued = true;
+    queueMicrotask(() => {
+      this.revalidateQueued = false;
+      const defaults = (window as any).monaco?.languages.typescript.typescriptDefaults;
+      defaults?.setEagerModelSync(true);
+      // Setting the same options fires onDidChange, which makes Monaco check every model again.
+      defaults?.setDiagnosticsOptions(defaults.getDiagnosticsOptions());
+    });
+  }
+
+  /**
+   * @method updateIntelliSenseDefinitions
+   * @description Adds an extra library definition to the TypeScript language service for enhanced IntelliSense in a specific file.
+   * @param {string} filePath - The path of the file where the library should be available.
+   * @param {string} declarationContent - The content containing the type declarations (e.g., ambient declarations).
+   */
   public updateIntelliSenseDefinitions(
     filePath: string,
     declarationContent: string,
@@ -524,22 +628,37 @@ export class MonacoService {
     this.extraLibs.set(filePath, libHandle);
   }
 
-  /** Sets (or clears, with []) the markers of one file's model under `source`. */
+  /**
+   * @method setMarkersFor
+   * @description Sets the diagnostic markers for a specific file model using its path.
+   * @param {string} path - The file path.
+   * @param {string} source - The source identifier.
+   * @param {any[]} markers - The array of markers to apply.
+   */
   public setMarkersFor(path: string, source: string, markers: any[]): void {
     const monaco = (window as any).monaco;
     const model = monaco?.editor.getModel(monaco.Uri.parse(`file:///${path}`));
     if (model) monaco.editor.setModelMarkers(model, source, markers);
   }
 
-  /** Disposes the model of a file, if one is open. */
+  /**
+   * @method disposeModel
+   * @description Disposes the Monaco model associated with a given file path, removing it from the editor view.
+   * @param {string} path - The file path of the model to dispose.
+   */
   public disposeModel(path: string): void {
     const monaco = (window as any).monaco;
-    monaco?.editor.getModel(monaco.Uri.parse(`file:///${path}`))?.dispose();
+    const model = monaco?.editor.getModel(monaco.Uri.parse(`file:///${path}`));
+    if (!model) return;
+    model.dispose();
+    this.revalidateScripts();
   }
 
   /**
-   * TypeScript errors of the given models, from Monaco's own TS worker (the
-   * same checker that draws the red squiggles). Warnings and suggestions are ignored.
+   * @method typeErrors
+   * @description Asynchronously retrieves TypeScript diagnostic errors (both syntactic and semantic) for a list of file paths.
+   * @param {string[]} paths - An array of file paths to check.
+   * @returns {Promise<{ path: string; line: number; column: number; text: string }[]>} A promise resolving to an array of error objects.
    */
   public async typeErrors(paths: string[]): Promise<{ path: string; line: number; column: number; text: string }[]> {
     const monaco = (window as any).monaco;
@@ -563,10 +682,19 @@ export class MonacoService {
     return errors;
   }
 
+  /**
+   * @method isEditorReady
+   * @description Checks if the Monaco Editor instance has been successfully initialized.
+   * @returns {boolean} True if the editor is ready, false otherwise.
+   */
   public isEditorReady(): boolean {
     return !!this.editorInstance;
   }
 
+  /**
+   * @method disposeEditor
+   * @description Cleans up all resources associated with the Monaco Editor, including disposing of extra libraries and the editor instance itself.
+   */
   public disposeEditor(): void {
     this.extraLibs.forEach((lib) => lib.dispose());
     this.extraLibs.clear();
@@ -577,6 +705,12 @@ export class MonacoService {
   }
 }
 
+/**
+ * @function flattenMessage
+ * @description Recursively flattens a complex diagnostic message object into a single, readable string.
+ * @param {any} message - The message object from the TypeScript worker.
+ * @returns {string} The flattened message string.
+ */
 function flattenMessage(message: any): string {
   if (typeof message === 'string') return message;
   const next = (message?.next ?? []).map(flattenMessage).join(' ');

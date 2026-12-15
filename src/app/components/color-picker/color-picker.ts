@@ -1,10 +1,14 @@
-
 import {
   AfterViewInit, Component, ElementRef,
   EventEmitter, HostListener, Input, NgZone, OnInit, Output, ViewChild, OnDestroy,
   ChangeDetectionStrategy
 } from "@angular/core";
 
+/**
+ * @description A component responsible for providing a visual color picker interface.
+ * It allows users to select colors by interacting with a color area, hue slider, and alpha slider.
+ * It manages the conversion between RGB, HSV, HSL, Hex, and CMYK color models.
+ */
 @Component({
   selector: 'app-color-picker',
   templateUrl: './color-picker.html',
@@ -24,6 +28,10 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('alphaPointer', { static: true }) alphaPointer!: ElementRef<HTMLDivElement>;
 
 
+  /**
+   * @description Input property to set the initial color state.
+   * @param value The color object containing R, G, B, and A values (0-1 range).
+   */
   @Input() set color(value: { r: number, g: number, b: number, a: number }) {
     if (!value) return; // Handle null/undefined input gracefully
 
@@ -38,31 +46,61 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.updateAlphaPointerPosition();
   }
 
+  /** Whether the opacity slider shows. */
+  @Input() showAlpha = true;
+
+  /**
+   * @description Output event emitted when the color selection changes.
+   * @event colorChange Emits an object containing the RGBA values and the Hex string of the selected color.
+   */
   @Output() colorChange = new EventEmitter<{ rgba: { r: number, g: number, b: number, a: number }, hex: string }>();
 
+  /** @description Hue value in degrees (0-360). */
   public hue: number = 286; // 0-360 degrees
+  /** @description Saturation value (0-1). */
   public saturation: number = 0.41; // 0-1
+  /** @description Value/Brightness value (0-1). */
   public value: number = 0.50; // 0-1 (brightness)
+  /** @description Alpha (opacity) value (0-1). */
   public alpha: number = 1; // 0-1
 
+  /** @description Current color in RGBA format (0-1 range). */
   public rgba: { r: number, g: number, b: number, a: number } = { r: 0, g: 0, b: 0, a: 1 };
+  /** @description Current color in RGB format (0-255 range). */
   public rgb255: { r: number, g: number, b: number } = { r: 0, g: 0, b: 0 };
+  /** @description Current color represented as a hexadecimal string (e.g., '#RRGGBB'). */
   public hex: string = '#000000';
+  /** @description Current color in CMYK format (percentage values). */
   public cmyk: { c: number, m: number, y: number, k: number } = { c: 0, m: 0, y: 0, k: 1 };
+  /** @description Current color in HSL format (Hue in degrees, Saturation/Lightness percentages). */
   public hsl: { h: number, s: number, l: number } = { h: 0, s: 0, l: 0 };
 
+  /** @description Flag indicating if the color area is currently being dragged. */
   public isColorAreaDragging: boolean = false;
+  /** @description Flag indicating if the hue slider is currently being dragged. */
   public isHueSliderDragging: boolean = false;
+  /** @description Flag indicating if the alpha slider is currently being dragged. */
   public isAlphaSliderDragging: boolean = false;
 
   private resizeObserver: ResizeObserver | null = null; // Declare ResizeObserver
 
+  /**
+   * @description Constructs the ColorPickerComponent.
+   * @param zone The NgZone instance used for running change detection tasks.
+   */
   constructor(private zone: NgZone) { }
 
+  /**
+   * @description Lifecycle hook called after component initialization. Updates initial color values.
+   */
   ngOnInit(): void {
     this.updateAllColors();
   }
 
+  /**
+   * @description Lifecycle hook called after the component's view has been initialized.
+   * Sets up the ResizeObserver and updates initial pointer positions.
+   */
   ngAfterViewInit(): void {
     this.updateColorPointerPosition();
     this.updateHuePointerPosition();
@@ -70,28 +108,47 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.setupResizeObserver(); // Set up the observer after view is initialized
   }
 
+  /**
+   * @description Lifecycle hook called before the component is destroyed. Disconnects the ResizeObserver.
+   */
   ngOnDestroy(): void {
     this.resizeObserver?.disconnect(); // Disconnect observer to prevent memory leaks
   }
 
+  /**
+   * @description Handles mouse down event on the color area to start color picking.
+   * @param event The MouseEvent object.
+   */
   onColorAreaMousedown(event: MouseEvent): void {
     event.preventDefault(); // Prevents the default browser action, like text selection
     this.isColorAreaDragging = true;
     this.updateColorFromColorArea(event);
   }
 
+  /**
+   * @description Handles mouse down event on the hue slider to start hue selection.
+   * @param event The MouseEvent object.
+   */
   onHueSliderMousedown(event: MouseEvent): void {
     event.preventDefault(); // Prevents the default browser action, like text selection
     this.isHueSliderDragging = true;
     this.updateHueFromHueSlider(event);
   }
 
+  /**
+   * @description Handles mouse down event on the alpha slider to start alpha selection.
+   * @param event The MouseEvent object.
+   */
   onAlphaSliderMousedown(event: MouseEvent) {
     event.preventDefault(); // Prevents the default browser action, like text selection
     this.isAlphaSliderDragging = true;
     this.updateAlphaFromAlphaSlider(event);
   }
 
+  /**
+   * @description Global mouse move listener. Updates color based on which drag state is active.
+   * @param event The MouseEvent object.
+   */
   @HostListener('document:mousemove', ['$event'])
   onMouseMove(event: MouseEvent): void {
     event.preventDefault(); // Prevents the default browser action, like text selection
@@ -106,6 +163,10 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  /**
+   * @description Global mouse up listener. Resets all dragging flags.
+   * @param event The MouseEvent object.
+   */
   @HostListener('document:mouseup', ['$event'])
   onMouseUp(event: MouseEvent): void {
     this.zone.run(() => {
@@ -116,7 +177,7 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Sets up a ResizeObserver to monitor changes in the dimensions of colorArea and hueSlider.
+   * @description Sets up a ResizeObserver to monitor changes in the dimensions of colorArea and hueSlider.
    * When a resize is detected, it triggers updates to pointer positions.
    */
   private setupResizeObserver(): void {
@@ -137,6 +198,10 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.resizeObserver.observe(this.hueSlider.nativeElement);
   }
 
+  /**
+   * @description Calculates color values (Saturation, Value) based on mouse position within the color area.
+   * @param event The MouseEvent object providing coordinates.
+   */
   private updateColorFromColorArea(event: MouseEvent): void {
     const rect = this.colorArea.nativeElement.getBoundingClientRect();
 
@@ -158,6 +223,10 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.updateColorPointerPosition();
   }
 
+  /**
+   * @description Calculates Hue based on mouse position within the hue slider.
+   * @param event The MouseEvent object providing coordinates.
+   */
   private updateHueFromHueSlider(event: MouseEvent): void {
     const rect = this.hueSlider.nativeElement.getBoundingClientRect();
     const clampedX = Math.max(rect.left, Math.min(event.clientX, rect.right));
@@ -171,6 +240,10 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.updateHuePointerPosition();
   }
 
+   /**
+   * @description Calculates Alpha based on mouse position within the alpha slider.
+   * @param event The MouseEvent object providing coordinates.
+   */
    private updateAlphaFromAlphaSlider(event: MouseEvent): void {
     const rect = this.alphaSlider.nativeElement.getBoundingClientRect();
     const clampedY = Math.max(rect.top, Math.min(event.clientY, rect.bottom));
@@ -184,6 +257,9 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.updateAlphaPointerPosition();
   }
 
+  /**
+   * @description Updates the visual position of the color pointer within the color area based on current HSV values.
+   */
   private updateColorPointerPosition(): void {
     // Only update if colorArea is ready and has dimensions
     if (!this.colorArea || !this.colorArea.nativeElement.clientWidth) return;
@@ -195,6 +271,9 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.colorPointer.nativeElement.style.top = `${y}px`;
   }
 
+  /**
+   * @description Updates the visual position of the hue pointer within the hue slider based on current hue.
+   */
   private updateHuePointerPosition(): void {
     // Only update if hueSlider is ready and has dimensions
     if (!this.hueSlider || !this.hueSlider.nativeElement.clientWidth) return;
@@ -204,6 +283,9 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.huePointer.nativeElement.style.left = `${x}px`;
   }
 
+  /**
+   * @description Updates the visual position of the alpha pointer within the alpha slider based on current alpha.
+   */
   private updateAlphaPointerPosition(): void {
     // Only update if hueSlider is ready and has dimensions
     if (!this.alphaSlider || !this.alphaSlider.nativeElement.clientWidth) return;
@@ -213,6 +295,10 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.alphaPointer.nativeElement.style.top = `${y}px`;
   }
 
+  /**
+   * @description Recalculates all color representations (RGBA, RGB255, Hex, CMYK, HSL) based on current HSV/Alpha values
+   * and emits the change event.
+   */
   private updateAllColors(): void {
     this.rgba = this.hsvToRgb01(this.hue, this.saturation, this.value, this.alpha);
     this.rgb255 = this.rgb01ToRgb255(this.rgba.r, this.rgba.g, this.rgba.b);
@@ -222,6 +308,14 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.colorChange.emit({ rgba: this.rgba, hex: this.hex });
   }
 
+  /**
+   * @description Converts HSV color space (0-1 range for S and V) to RGB color space (0-1 range).
+   * @param h Hue in degrees (0-360).
+   * @param s Saturation (0-1).
+   * @param v Value/Brightness (0-1).
+   * @param a Alpha (0-1).
+   * @returns An object containing R, G, B, and A values (0-1 range).
+   */
   private hsvToRgb01(h: number, s: number, v: number, a: number): { r: number, g: number, b: number, a: number } {
     const C = v * s;
     const X = C * (1 - Math.abs((h / 60) % 2 - 1));
@@ -245,6 +339,13 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     return { r: r_prime + m, g: g_prime + m, b: b_prime + m, a };
   }
 
+  /**
+   * @description Converts RGB color space (0-1 range) to HSV color space.
+   * @param r Red component (0-1).
+   * @param g Green component (0-1).
+   * @param b Blue component (0-1).
+   * @returns An object containing H (degrees), S (0-1), and V (0-1).
+   */
   private rgb01ToHsv(r: number, g: number, b: number): { h: number, s: number, v: number } {
     const max = Math.max(r, g, b);
     const min = Math.min(r, g, b);
@@ -271,6 +372,13 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     return { h, s, v };
   }
 
+  /**
+   * @description Converts RGB color space (0-1 range) to RGB color space (0-255 range).
+   * @param r Red component (0-1).
+   * @param g Green component (0-1).
+   * @param b Blue component (0-1).
+   * @returns An object containing R, G, B values (0-255 range).
+   */
   private rgb01ToRgb255(r: number, g: number, b: number): { r: number, g: number, b: number } {
     return {
       r: Math.round(r * 255),
@@ -279,11 +387,25 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
+  /**
+   * @description Converts RGB values (0-255) to a hexadecimal string.
+   * @param r Red component (0-255).
+   * @param g Green component (0-255).
+   * @param b Blue component (0-255).
+   * @returns The hexadecimal color string.
+   */
   private rgb255ToHex(r: number, g: number, b: number): string {
     const toHex = (c: number) => c.toString(16).padStart(2, '0');
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
   }
 
+  /**
+   * @description Converts RGB color space (0-255 range) to CMYK color space (percentage values).
+   * @param r Red component (0-255).
+   * @param g Green component (0-255).
+   * @param b Blue component (0-255).
+   * @returns An object containing C, M, Y, and K values (0-100).
+   */
   private rgb255ToCmyk(r: number, g: number, b: number): { c: number, m: number, y: number, k: number } {
     r /= 255;
     g /= 255;
@@ -306,6 +428,13 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
+  /**
+   * @description Converts RGB color space (0-1 range) to HSL color space.
+   * @param r Red component (0-1).
+   * @param g Green component (0-1).
+   * @param b Blue component (0-1).
+   * @returns An object containing H (degrees), S (percentage), and L (percentage).
+   */
   private rgb01ToHsl(r: number, g: number, b: number): { h: number, s: number, l: number } {
     const max = Math.max(r, g, b);
     const min = Math.min(r, g, b);

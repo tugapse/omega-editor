@@ -134,6 +134,7 @@
     gap: 8px;
     padding: 5px 12px;
     cursor: pointer;
+    white-space: nowrap;
 
     i {
       width: 14px;
@@ -144,6 +145,27 @@
     &:hover {
       background: var(--editor-icon-button-hover-background);
       color: var(--editor-icon-button-hover-color);
+    }
+  }
+
+  .has-sub {
+    position: relative;
+
+    .sub-caret {
+      margin-left: auto;
+      font-size: 10px;
+      opacity: 0.6;
+    }
+
+    > .sub {
+      display: none;
+      top: -5px;
+      left: 100%;
+      color: var(--editor-panel-color);
+    }
+
+    &:hover > .sub {
+      display: block;
     }
   }
 }

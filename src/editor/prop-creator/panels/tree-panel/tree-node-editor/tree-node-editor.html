@@ -1,0 +1,16 @@
+@let n = node();
+<editor-inpector-toggle-panel [title]="title()">
+  @for (s of sliders(); track s.key) {
+    <label class="row" [title]="hint(s.key)">
+      {{ label(s.key) }}
+      <input type="range" [min]="s.min" [max]="s.max" [step]="s.step" [value]="value(s.key)" (input)="set(s.key, $event)">
+      <span>{{ shown(s) }}</span>
+    </label>
+  }
+  @if (n.kind === 'trunk') {
+    <editor-curve-editor [points]="n.radiusCurve" [label]="tr('label.tree_radius_curve')" [title]="tr('title.curve')" (changed)="setCurve('radiusCurve', $event)"></editor-curve-editor>
+  }
+  @if (n.kind === 'branch') {
+    <editor-curve-editor [points]="n.lengthCurve" [label]="tr('label.tree_length_curve')" [title]="tr('title.curve')" (changed)="setCurve('lengthCurve', $event)"></editor-curve-editor>
+  }
+</editor-inpector-toggle-panel>

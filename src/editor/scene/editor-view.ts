@@ -2,32 +2,52 @@ import { vec3 } from 'gl-matrix';
 import { RendererBehaviour, Scene, SkyboxRenderer, TerrainBehaviour } from 'omega-game-engine';
 
 /**
- * Where the editor's camera looks from in a scene, so reopening the scene
- * puts you back where you were. Saved in the scene file (`editorView`) and,
- * per browser, when you leave the scene without saving.
+ * Defines the state of the editor's camera within a scene, used for persistence.
+ * This structure holds the camera's position, viewing direction, and a timestamp
+ * to resolve conflicts between saved and current view states.
  */
 export interface EditorView {
+  /** The camera's position in world space. */
   position: [number, number, number];
-  /** Unit view direction. */
+  /** Unit view direction vector. */
   forward: [number, number, number];
-  /** ISO-8601, to pick the newer of the scene's and the browser's. */
+  /** ISO-8601 timestamp used to determine which view is newer. */
   at: string;
 }
 
 const STORAGE_PREFIX = 'omega.editorView.';
 
+/**
+ * Checks if the provided value conforms to the EditorView interface structure.
+ * @param value The value to validate.
+ * @returns True if the value is a valid EditorView, false otherwise.
+ */
 export function isEditorView(value: unknown): value is EditorView {
   const v = value as EditorView;
   const triple = (a: unknown) => Array.isArray(a) && a.length === 3 && a.every((n) => typeof n === 'number' && Number.isFinite(n));
   return !!v && triple(v.position) && triple(v.forward) && typeof v.at === 'string' && Math.hypot(...v.forward) > 1e-6;
 }
 
+/**
+ * Creates a new EditorView instance from raw position and forward vectors.
+ * Normalizes the forward vector upon creation.
+ * @param position An array-like structure containing [x, y, z] for the camera position.
+ * @param forward An array-like structure containing [x, y, z] for the camera direction.
+ * @param now The current Date object to use for the 'at' timestamp (defaults to new Date()).
+ * @returns A fully constructed EditorView object.
+ */
 export function makeView(position: ArrayLike<number>, forward: ArrayLike<number>, now = new Date()): EditorView {
   const f = vec3.normalize(vec3.create(), [forward[0], forward[1], forward[2]]);
   return { position: [position[0], position[1], position[2]], forward: [f[0], f[1], f[2]], at: now.toISOString() };
 }
 
-/** The newer of two views (either may be missing or invalid). */
+/**
+ * Determines the newer of two potential EditorView objects.
+ * If one or both inputs are invalid, it returns the valid one, or null if both are invalid.
+ * @param a The first potential view.
+ * @param b The second potential view.
+ * @returns The newer EditorView, or null if neither is valid.
+ */
 export function newerView(a: unknown, b: unknown): EditorView | null {
   const va = isEditorView(a) ? a : null;
   const vb = isEditorView(b) ? b : null;
@@ -35,6 +55,11 @@ export function newerView(a: unknown, b: unknown): EditorView | null {
   return va.at >= vb.at ? va : vb;
 }
 
+/**
+ * Reads the stored EditorView for a specific scene ID from localStorage.
+ * @param sceneId The unique identifier for the scene.
+ * @returns The stored EditorView, or null if not found or invalid.
+ */
 export function readStoredView(sceneId: string): EditorView | null {
   try {
     const v = JSON.parse(localStorage.getItem(STORAGE_PREFIX + sceneId) ?? 'null');
@@ -44,6 +69,11 @@ export function readStoredView(sceneId: string): EditorView | null {
   }
 }
 
+/**
+ * Stores the given EditorView into localStorage associated with a scene ID.
+ * @param sceneId The unique identifier for the scene.
+ * @param view The EditorView object to save.
+ */
 export function storeView(sceneId: string, view: EditorView): void {
   try {
     localStorage.setItem(STORAGE_PREFIX + sceneId, JSON.stringify(view));
@@ -53,8 +83,10 @@ export function storeView(sceneId: string, view: EditorView): void {
 }
 
 /**
- * A sphere around everything the scene draws (terrains included, not the
- * sky), or null when nothing has bounds.
+ * Calculates the bounding sphere that encompasses all drawn objects in a scene.
+ * This excludes the skybox renderer.
+ * @param scene The scene object to analyze.
+ * @returns An object containing the center (vec3) and radius (number) of the bounding sphere, or null if no objects have bounds.
  */
 export function sceneBounds(scene: Scene): { center: vec3; radius: number } | null {
   const sphere = { center: vec3.create(), radius: 0 };
@@ -81,8 +113,11 @@ export function sceneBounds(scene: Scene): { center: vec3; radius: number } | nu
 export const MAX_FRAME_RADIUS = 150;
 
 /**
- * What a first view looks at: the middle of what the scene draws, or, over a
- * terrain, the ground there (the middle of a mountain range is in the air).
+ * Determines the appropriate target point for the initial camera view.
+ * It prioritizes finding the ground level beneath the center point if terrain is present.
+ * @param scene The scene object containing objects and terrain.
+ * @param center The world coordinates to check for the target.
+ * @returns The calculated target position (vec3).
  */
 export function frameTarget(scene: Scene, center: vec3): vec3 {
   for (const entity of scene.objects) {

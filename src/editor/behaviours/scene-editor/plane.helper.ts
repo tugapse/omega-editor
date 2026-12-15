@@ -1,16 +1,30 @@
 import { Shader, ShaderUniformsEnum } from 'omega-game-engine';
 
+/**
+ * @class PlaneHelper
+ * @description Manages the geometry and rendering logic for a planar surface within the scene editor.
+ * It pre-calculates vertices and indices for both a solid representation and a structural wireframe.
+ */
 export class PlaneHelper {
   private gl: WebGL2RenderingContext;
   private positionBuffer: WebGLBuffer | null = null;
   private indexBuffer: WebGLBuffer | null = null;
   private lineIndexBuffer: WebGLBuffer | null = null;
 
+  /**
+   * Creates an instance of PlaneHelper.
+   * @param gl The WebGL2RenderingContext to use for buffer creation.
+   */
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
     this.init();
   }
 
+  /**
+   * Initializes the plane geometry by generating vertices and indices for both solid and line representations.
+   * The plane is constructed as a 3x3 grid.
+   * @private
+   */
   private init() {
     const verts = [];
     const indices = [];
@@ -66,7 +80,10 @@ export class PlaneHelper {
     );
   }
 
-  // Draws the fully highlighted plane
+  /**
+   * Draws the fully highlighted plane using the solid triangle mesh.
+   * @param shader The shader program to use for rendering.
+   */
   public drawSolid(shader: Shader) {
     if (!shader._shaderProgram) return;
     const posLoc = this.gl.getAttribLocation(
@@ -85,7 +102,10 @@ export class PlaneHelper {
     this.gl.disableVertexAttribArray(posLoc);
   }
 
-  // Draws the internal structure
+  /**
+   * Draws the internal structural grid lines of the plane.
+   * @param shader The shader program to use for rendering.
+   */
   public drawLines(shader: Shader) {
     if (!shader._shaderProgram) return;
     const posLoc = this.gl.getAttribLocation(

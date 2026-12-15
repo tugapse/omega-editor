@@ -7,8 +7,17 @@ import { MeshData } from 'omega-game-engine';
  * inline, so they load as plain MeshData.
  */
 
-/** A capped cylinder along Y, centred on the origin (Unity's default: radius 0.5, height 2). */
+/**
+ * A capped cylinder along Y, centred on the origin (Unity's default: radius 0.5, height 2).
+ * @extends MeshData
+ */
 export class CylinderPrimitive extends MeshData {
+  /**
+   * Creates an instance of CylinderPrimitive.
+   * @param {number} [radius=0.5] The radius of the cylinder.
+   * @param {number} [height=2] The height of the cylinder.
+   * @param {number} [slices=32] The number of slices around the circumference.
+   */
   constructor(radius = 0.5, height = 2, slices = 32) {
     const vertices: vec3[] = [];
     const normals: vec3[] = [];
@@ -62,8 +71,18 @@ export class CylinderPrimitive extends MeshData {
   }
 }
 
-/** A torus lying on the XZ plane, centred on the origin. */
+/**
+ * A torus lying on the XZ plane, centred on the origin.
+ * @extends MeshData
+ */
 export class TorusPrimitive extends MeshData {
+  /**
+   * Creates an instance of TorusPrimitive.
+   * @param {number} [radius=1] The major radius of the torus (distance from center to tube center).
+   * @param {number} [tubeRadius=0.3] The minor radius of the torus (radius of the tube itself).
+   * @param {number} [radialSegments=48] The number of segments around the tube cross-section.
+   * @param {number} [tubularSegments=24] The number of segments around the main ring.
+   */
   constructor(radius = 1, tubeRadius = 0.3, radialSegments = 48, tubularSegments = 24) {
     const vertices: vec3[] = [];
     const normals: vec3[] = [];

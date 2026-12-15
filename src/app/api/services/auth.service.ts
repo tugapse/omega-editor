@@ -14,6 +14,10 @@ import { API_URL } from '../api-url.token';
 
 /**
  * Service for handling user authentication (registration, login, logout).
+ *
+ * This service manages all interactions with the backend authentication endpoints,
+ * including user registration, session login, and logout. It is responsible for
+ * storing and retrieving the authentication token locally.
  */
 @Injectable({
   providedIn: 'root',
@@ -29,6 +33,7 @@ export class AuthService {
    * Registers a new user.
    * Corresponds to `POST /api/auth/register`.
    * @param payload - The user registration data.
+   * @returns An Observable that emits the newly created UserResponse upon success.
    */
   register(payload: AuthRegisterRequest): Observable<UserResponse> {
     return this.http.post<UserResponse>(`${this.authUrl}/register`, payload);
@@ -38,6 +43,7 @@ export class AuthService {
    * Logs in an existing user, storing the token upon success.
    * Corresponds to `POST /api/auth/login`.
    * @param payload - The user login credentials.
+   * @returns An Observable that emits the LoginResponse, and automatically stores the access token in localStorage.
    */
   login(payload: AuthLoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.authUrl}/login`, payload).pipe(
@@ -55,6 +61,7 @@ export class AuthService {
    * Corresponds to `POST /api/auth/logout`.
    * Note: This requires an Authorization header, which is handled by the AuthInterceptor.
    * @param payload - Optional payload to send with the logout request.
+   * @returns An Observable that emits the MessageResponse after successfully logging out and clearing the local session.
    */
   logout(payload: AuthLogoutRequest = {}): Observable<MessageResponse> {
     // We tap into the observable to clear the session upon successful logout from the API.

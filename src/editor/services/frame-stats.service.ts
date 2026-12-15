@@ -5,6 +5,8 @@ import type { EngineStats } from '@editor/components/canvas/canvas';
  * The viewport's frame times, for graphs: the canvas pushes the time between
  * drawn frames (GPU waits included) into a ring, outside Angular's zone, and
  * its once-a-second averages into `latest`.
+ *
+ * @injectable({ providedIn: 'root' })
  */
 @Injectable({ providedIn: 'root' })
 export class FrameStatsService {
@@ -18,7 +20,12 @@ export class FrameStatsService {
   /** The canvas's latest averages (once a second). */
   readonly latest = signal<EngineStats | null>(null);
 
-  /** One drawn frame: `ms` since the one before, at `now` (performance.now). */
+  /**
+   * Records a single drawn frame's duration and timestamp.
+   *
+   * @param ms The time elapsed since the previous frame in milliseconds.
+   * @param [now=performance.now()] The current high-resolution timestamp.
+   */
   push(ms: number, now = performance.now()): void {
     this.ring[this.head] = ms;
     this.stamps[this.head] = now;
@@ -26,7 +33,13 @@ export class FrameStatsService {
     this.count = Math.min(this.count + 1, this.capacity);
   }
 
-  /** The frames of the last `seconds`, oldest first, as [age in s, ms] pairs. */
+  /**
+   * Retrieves the frame times for the last specified duration.
+   *
+   * @param seconds The duration in seconds to look back.
+   * @param [now=performance.now()] The current high-resolution timestamp.
+   * @returns An array of [age in s, ms] pairs, oldest first, for frames within the time window.
+   */
   recent(seconds: number, now = performance.now()): [number, number][] {
     const out: [number, number][] = [];
     for (let i = this.count; i > 0; i--) {

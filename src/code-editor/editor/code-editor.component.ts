@@ -37,6 +37,10 @@ import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('code_editor.editor.code_editor');
 
+/**
+ * @interface EditorTab
+ * @description Defines the structure for a single tab within the code editor workspace.
+ */
 export interface EditorTab {
   file: FileContentResult;
   isDirty: boolean;
@@ -44,12 +48,22 @@ export interface EditorTab {
   listener: any;
 }
 
+/**
+ * @interface ToastMessage
+ * @description Defines the structure for a transient notification message displayed to the user.
+ */
 export interface ToastMessage {
   id: number;
   message: string;
   type: "success" | "error" | "info";
 }
 
+/**
+ * @component CodeWorkspaceComponent
+ * @description Manages the entire code editing environment, including file loading, tab management,
+ * Monaco editor integration, and workspace compilation/saving for a given project.
+ * @author JARVIS
+ */
 @Component({
   selector: "app-omega-code-workspace",
   standalone: true,
@@ -64,8 +78,8 @@ export class CodeWorkspaceComponent
   protected readonly tr = tr;
 
   /**
-   * Shown inside a scene's editor (not on its own /code route): Go Back then
-   * returns to that scene instead of the project page.
+   * @input embedded
+   * @description If true, this component is embedded within another scene editor, affecting navigation behavior.
    */
   @Input() embedded = false;
 
@@ -104,16 +118,30 @@ export class CodeWorkspaceComponent
   public contextMenuY = 0;
   public selectedContextMenuNode: WorkspaceNode | null = null;
 
+  /**
+   * @hostListener contextmenu
+   * @description Prevents the default context menu from appearing on the entire document.
+   * @param event The mouse event object.
+   */
   @HostListener("contextmenu", ["$event"])
   onGlobalContextMenu(event: MouseEvent): void {
     event.preventDefault();
   }
 
+  /**
+   * @hostListener document:click
+   * @description Closes the context menu when the user clicks anywhere on the document.
+   */
   @HostListener("document:click")
   closeContextMenu(): void {
     this.contextMenuVisible = false;
   }
 
+  /**
+   * @hostListener window:beforeunload
+   * @description Displays a confirmation prompt if there are unsaved changes before the user navigates away.
+   * @param event The beforeunload event object.
+   */
   @HostListener("window:beforeunload", ["$event"])
   unloadNotification(event: BeforeUnloadEvent): void {
     if (this.hasUnsavedChanges()) {
@@ -151,6 +179,10 @@ export class CodeWorkspaceComponent
     });
   }
 
+  /**
+   * @method ngOnInit
+   * @description Initializes the component, checks route parameters for project ID, and sets up the initial state.
+   */
   ngOnInit(): void {
     this.loadingService.show();
 
@@ -169,12 +201,22 @@ export class CodeWorkspaceComponent
     }
   }
 
+  /**
+   * @method ngAfterViewInit
+   * @description Called after the component's view has been initialized. Loads necessary Monaco dependencies.
+   */
   ngAfterViewInit(): void {
     this.monacoService.loadDependencies(() => {
       this.initMonacoInstance();
     });
   }
 
+  /**
+   * @method showToast
+   * @description Displays a temporary notification toast message to the user.
+   * @param message The content of the toast message.
+   * @param type The type of the toast ("success", "error", or "info"). Defaults to "info".
+   */
   private showToast(
     message: string,
     type: "success" | "error" | "info" = "info",
@@ -189,6 +231,10 @@ export class CodeWorkspaceComponent
     );
   }
 
+  /**
+   * @method initMonacoInstance
+   * @description Sets up the Monaco editor instance, registers content change listeners, and loads the workspace if a project is active.
+   */
   private initMonacoInstance(): void {
     this.monacoService.createEditor(
       this.monacoContainer.nativeElement,
@@ -208,7 +254,11 @@ export class CodeWorkspaceComponent
     }
   }
 
-  /** Engine typings come with the editor build (assets/engine), so they match the running engine. */
+  /**
+   * @method loadIntelliSenseDefinitions
+   * @description Fetches engine typings from the code service and updates Monaco's IntelliSense definitions for the engine module.
+   * @returns {Promise<void>} A promise that resolves when typings are loaded or an error occurs.
+   */
   public async loadIntelliSenseDefinitions(): Promise<void> {
     if (this.engineTypingsLoaded) return;
     try {
@@ -223,6 +273,11 @@ export class CodeWorkspaceComponent
     }
   }
 
+  /**
+   * @method loadWorkspaceTree
+   * @description Loads the entire project structure (scripts) from the code service, initializes Monaco models for each script, and refreshes the workspace tree view.
+   * @returns {Promise<void>} A promise that resolves when the workspace tree is loaded.
+   */
   public async loadWorkspaceTree(): Promise<void> {
     if (!this.projectId) return;
     const projectId = this.projectId;
@@ -248,7 +303,11 @@ export class CodeWorkspaceComponent
     }
   }
 
-  /** Opens the script the Asset Explorer asked for, if it is loaded. Returns true when it did. */
+  /**
+   * @method openRequestedScript
+   * @description Checks if the editor state has requested a specific script to be opened and opens it if available.
+   * @returns {boolean} True if a script was found and opened, false otherwise.
+   */
   private openRequestedScript(): boolean {
     const requested = this.editorState.requestedScript();
     const script = requested ? this.scripts.find((f) => f.path === requested) : undefined;
@@ -258,11 +317,20 @@ export class CodeWorkspaceComponent
     return true;
   }
 
+  /**
+   * @method refreshTree
+   * @description Rebuilds the hierarchical workspace tree structure based on the current list of loaded scripts.
+   */
   private refreshTree(): void {
     this.rootNode = buildWorkspaceTree(this.scripts.map((f) => f.path));
     this.cdr.detectChanges();
   }
 
+  /**
+   * @method handleNodeClick
+   * @description Handles a click event on a node in the workspace tree, opening the corresponding script if it is a file.
+   * @param node The WorkspaceNode clicked.
+   */
   public handleNodeClick(node: WorkspaceNode): void {
     if (node.isDirectory || !this.projectId) return;
     const script = this.scripts.find((f) => f.path === node.relativePath);
@@ -270,6 +338,11 @@ export class CodeWorkspaceComponent
     this.cdr.detectChanges();
   }
 
+  /**
+   * @method openScript
+   * @description Opens a specific script file in the editor. If a tab for the file already exists, it selects that tab; otherwise, it creates a new one.
+   * @param script The ScriptFile object to open.
+   */
   private openScript(script: ScriptFile): void {
     const existingTab = this.tabs.find((t) => t.file.path === script.path);
     if (existingTab) {
@@ -279,6 +352,11 @@ export class CodeWorkspaceComponent
     this.createNewTab({ path: script.path, content: script.content, language: "typescript" });
   }
 
+  /**
+   * @method createNewTab
+   * @description Creates a new editor tab for a given file content result, initializes the Monaco model, and sets up content change listeners.
+   * @param fileResult The FileContentResult containing path, content, and language.
+   */
   private createNewTab(fileResult: FileContentResult): void {
     const targetModel = this.monacoService.createOrGetModel(
       SCRIPTS_DIR + fileResult.path,
@@ -304,11 +382,22 @@ export class CodeWorkspaceComponent
     this.selectTab(newTab);
   }
 
+  /**
+   * @method selectTab
+   * @description Switches the active editor tab and updates the Monaco editor view to display the selected tab's model.
+   * @param tab The EditorTab to make active.
+   */
   public selectTab(tab: EditorTab): void {
     this.activeTab = tab;
     this.monacoService.setModel(tab.model);
   }
 
+  /**
+   * @method closeTab
+   * @description Closes a specific tab after prompting the user if there are unsaved changes.
+   * @param event The mouse event to stop propagation.
+   * @param tabToClose The tab instance to close.
+   */
   public closeTab(event: MouseEvent, tabToClose: EditorTab): void {
     event.stopPropagation();
 
@@ -322,6 +411,11 @@ export class CodeWorkspaceComponent
     this.forceCloseTab(tabToClose);
   }
 
+  /**
+   * @method forceCloseTab
+   * @description Performs the actual closing of a tab, disposing of its listener and reverting content if it was dirty.
+   * @param tabToClose The tab instance to close.
+   */
   private forceCloseTab(tabToClose: EditorTab): void {
     tabToClose.listener?.dispose();
     // The model stays (other scripts may import it); discarded edits are reverted.
@@ -343,21 +437,38 @@ export class CodeWorkspaceComponent
     }
   }
 
+  /**
+   * @method closeAllTabsWithoutCheck
+   * @description Clears all open tabs and disposes of their associated listeners and models.
+   */
   private closeAllTabsWithoutCheck(): void {
     this.tabs.forEach((t) => t.listener?.dispose());
     this.tabs = [];
     this.activeTab = null;
   }
 
+  /**
+   * @method disposeWorkspaceModels
+   * @description Disposes of all Monaco models associated with the current scripts and clears the script list.
+   */
   private disposeWorkspaceModels(): void {
     this.scripts.forEach((f) => this.monacoService.disposeModel(SCRIPTS_DIR + f.path));
     this.scripts = [];
   }
 
+  /**
+   * @method hasUnsavedChanges
+   * @description Checks if any currently open tabs have unsaved modifications.
+   * @returns {boolean} True if at least one tab is dirty.
+   */
   public hasUnsavedChanges(): boolean {
     return this.tabs.some((t) => t.isDirty);
   }
 
+  /**
+   * @method triggerGoBack
+   * @description Navigates back in the application history, prompting the user if there are unsaved changes.
+   */
   public triggerGoBack(): void {
     if (this.hasUnsavedChanges()) {
       const leave = confirm(
@@ -370,6 +481,12 @@ export class CodeWorkspaceComponent
     this.router.navigate(["/home", this.editorState.activeProject()?.id]);
   }
 
+  /**
+   * @method openContextMenu
+   * @description Opens the context menu at the specified coordinates for a given workspace node.
+   * @param event The mouse event object.
+   * @param node The WorkspaceNode that triggered the context menu.
+   */
   public openContextMenu(event: MouseEvent, node: WorkspaceNode): void {
     event.preventDefault();
     event.stopPropagation();
@@ -380,11 +497,19 @@ export class CodeWorkspaceComponent
     this.selectedContextMenuNode = node;
   }
 
+  /**
+   * @method triggerCreateFileAtRoot
+   * @description Prompts the user for a name and creates a new script file directly at the root of the project.
+   */
   public triggerCreateFileAtRoot(): void {
     const fileName = prompt(tr('prompt.new_script_name_root'));
     if (fileName) this.createScript(fileName);
   }
 
+  /**
+   * @method triggerCreateFileInFolder
+   * @description Prompts the user for a name and creates a new script file within the directory of the selected node.
+   */
   public triggerCreateFileInFolder(): void {
     const node = this.selectedContextMenuNode;
     if (!node) return;
@@ -394,6 +519,12 @@ export class CodeWorkspaceComponent
     this.createScript(folder ? `${folder}/${fileName}` : fileName);
   }
 
+  /**
+   * @method createScript
+   * @description Creates a new script file in the project, saves it to the backend, updates the local state, and opens the new tab.
+   * @param input The full path/name of the script to create.
+   * @returns {Promise<void>}
+   */
   private async createScript(input: string): Promise<void> {
     if (!this.projectId) return;
     const path = normalizeScriptPath(input);
@@ -418,6 +549,13 @@ export class CodeWorkspaceComponent
     }
   }
 
+  /**
+   * @method triggerDeleteNode
+   * @description Deletes a script or a folder structure (and all contained scripts) from the project, after confirmation.
+   * @param event The mouse event, if provided.
+   * @param node The WorkspaceNode to delete.
+   * @returns {Promise<void>}
+   */
   public async triggerDeleteNode(event: MouseEvent | null, node: WorkspaceNode): Promise<void> {
     if (event) {
       event.preventDefault();
@@ -446,13 +584,21 @@ export class CodeWorkspaceComponent
     this.refreshTree();
   }
 
+  /**
+   * @method triggerDeleteNodeFromMenu
+   * @description Triggers the deletion process using the currently selected context menu node.
+   */
   public triggerDeleteNodeFromMenu(): void {
     if (this.selectedContextMenuNode) {
       this.triggerDeleteNode(null, this.selectedContextMenuNode);
     }
   }
 
-  /** Ctrl+S: saves every changed script, then compiles. */
+  /**
+   * @method saveCurrentChanges
+   * @description Iterates over all dirty tabs, saves their current content to the backend, and then triggers a full workspace compilation.
+   * @returns {Promise<void>}
+   */
   public async saveCurrentChanges(): Promise<void> {
     if (!this.monacoService.isEditorReady() || !this.projectId || this.isSaving) return;
 
@@ -481,8 +627,9 @@ export class CodeWorkspaceComponent
   }
 
   /**
-   * Type-checks every script with Monaco's TS worker, bundles them with
-   * esbuild-wasm and saves the bundle as Build/scripts.js.
+   * @method executeWorkspaceCompilation
+   * @description Performs type checking across all scripts using Monaco's TS worker, and then bundles the code using the compiler service.
+   * @returns {Promise<void>}
    */
   private async executeWorkspaceCompilation(): Promise<void> {
     if (!this.projectId || this.isCompiling) return;
@@ -542,10 +689,20 @@ export class CodeWorkspaceComponent
     }
   }
 
+  /**
+   * @method calculatePadding
+   * @description Calculates the indentation padding based on the depth of a file path.
+   * @param path The file path string.
+   * @returns {number} The calculated padding in pixels.
+   */
   public calculatePadding(path: string): number {
     return path.split("/").length * 12;
   }
 
+  /**
+   * @method ngOnDestroy
+   * @description Cleans up all resources when the component is destroyed, including tabs, models, and subscriptions.
+   */
   ngOnDestroy(): void {
     this.closeAllTabsWithoutCheck();
     this.disposeWorkspaceModels();

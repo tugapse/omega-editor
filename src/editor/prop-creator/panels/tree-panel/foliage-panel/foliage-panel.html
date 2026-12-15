@@ -1,0 +1,50 @@
+@let f = foliage();
+<editor-inpector-toggle-panel [title]="tr('title.foliage')">
+  @if (given()) {
+    <p class="hint">{{ tr('info.foliage_given') }}</p>
+  } @else {
+    @if (!cards()) {
+      <label class="row" [title]="tr('title.foliage_on_clumps')">
+        {{ tr('label.foliage_on_clumps') }}
+        <input type="checkbox" [checked]="f.onClumps" (change)="setOnClumps($event)">
+      </label>
+    }
+    @if (drawn()) {
+      <canvas #sample class="sample" role="img" [attr.aria-label]="tr('title.foliage_sample')" [title]="tr('title.foliage_sample')"></canvas>
+      <label class="row" [title]="tr('title.foliage_preset')">
+        {{ tr('label.preset') }}
+        <select (change)="applyPreset($event)">
+          <option value="" selected>{{ tr('label.choose') }}</option>
+          @for (p of presets; track p.id) {
+            <option [value]="$index">{{ name('preset', p.id) }}</option>
+          }
+        </select>
+      </label>
+      <label class="row">
+        {{ tr('label.foliage_form') }}
+        <select (change)="setChoice('form', $event)">
+          @for (id of forms; track id) {
+            <option [value]="id" [selected]="id === f.form">{{ name('form', id) }}</option>
+          }
+        </select>
+      </label>
+      @if (cards()) {
+        <label class="row">
+          {{ tr('label.foliage_layout') }}
+          <select (change)="setChoice('layout', $event)">
+            @for (id of layouts; track id) {
+              <option [value]="id" [selected]="id === f.layout">{{ name('layout', id) }}</option>
+            }
+          </select>
+        </label>
+      }
+      @for (s of sliders(); track s.key) {
+        <label class="row">
+          {{ name('slider', s.key) }}
+          <input type="range" [min]="s.min" [max]="s.max" [step]="s.step" [value]="f[s.key]" (input)="setNumber(s.key, $event)">
+          <span>{{ shown(s) }}</span>
+        </label>
+      }
+    }
+  }
+</editor-inpector-toggle-panel>

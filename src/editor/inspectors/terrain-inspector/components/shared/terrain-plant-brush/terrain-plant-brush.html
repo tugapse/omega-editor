@@ -4,7 +4,7 @@
     class="auto-fill"
     [class.on]="autoFill"
     (click)="toggleAutoFill.emit()"
-    [title]="autoFill ? tr('title.auto_fill_back_to_paint') : 'Also grow ' + channelLabel.toLowerCase() + ' over the whole terrain, by its rules'"
+    [title]="autoFill ? tr('title.auto_fill_back_to_paint') : tr('title.auto_fill_grow', { what: channelLabel.toLowerCase() })"
   >
     {{ tr('info.auto_fill_status', { value1: autoFill ? 'on' : 'off' }) }}
   </button>

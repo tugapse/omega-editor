@@ -35,34 +35,51 @@ export class ProjectPage {
   /** One loader per scene, so the picture component sees the same function each time. */
   private fetchers = new Map<string, () => Observable<Blob>>();
 
+  /** The project data being displayed and managed on this page. */
   readonly project = input.required<ProjectResponse>();
 
+  /** Signals holding the list of scenes associated with the project. */
   readonly scenes = signal<AssetResponse[]>([]);
+  /** Signal indicating if scene data is currently being loaded. */
   readonly scenesLoading = signal(false);
+  /** Signal holding any error message encountered while loading scenes. */
   readonly scenesError = signal<string | null>(null);
 
+  /** State for editing the project name. */
   readonly editingName = signal(false);
+  /** The current text input value for the project name. */
   readonly nameText = signal('');
+  /** Computed validation error for the project name. */
   readonly nameError = computed(() => projectNameError(this.nameText(), this.home.projects(), this.project().id));
+  /** State for editing the project description. */
   readonly editingDescription = signal(false);
+  /** The current text input value for the project description. */
   readonly descriptionText = signal('');
 
   /** Scene being renamed (id), or 'new' while a new scene is named. */
   readonly sceneEdit = signal<string | null>(null);
+  /** The current text input value for scene renaming/creation. */
   readonly sceneText = signal('');
+  /** Computed validation error for the scene name. */
   readonly sceneError = computed(() => {
     const edit = this.sceneEdit();
     if (!edit) return null;
     const others = this.scenes().filter((s) => s.id !== edit).map((s) => s.filename);
     return sceneNameError(this.sceneText(), others);
   });
+  /** Signal tracking which scene is currently undergoing a busy operation (e.g., renaming). */
   readonly busyScene = signal<string | null>(null);
 
+  /** Menu state, holding the kind of menu ('project' or 'scene'), associated data, and screen position. */
   readonly menu = signal<{ kind: 'project' | 'scene'; scene?: AssetResponse; x: number; y: number } | null>(null);
 
+  /** Computed value for the ID of the last scene in the project. */
   readonly lastSceneId = computed(() => this.project().lastSceneId ?? null);
+  /** Computed value for the ID of the starting scene in the project settings. */
   readonly startSceneId = computed(() => this.project().settings?.startScene ?? null);
+  /** Computed value indicating if the project is archived. */
   readonly archived = computed(() => isArchived(this.project()));
+  /** Computed list of scenes, sorted by last scene status, then by updated date, then by filename. */
   readonly sortedScenes = computed(() => {
     const last = this.lastSceneId();
     return [...this.scenes()].sort(
@@ -73,6 +90,10 @@ export class ProjectPage {
     );
   });
 
+  /**
+   * Generates the menu items available for the entire project.
+   * @returns {HomeMenuItem[]} An array of project menu items.
+   */
   projectMenu(): HomeMenuItem[] {
     return [
       { id: 'rename', label: tr('menu.rename'), icon: 'fa-pen', shortcut: 'F2' },
@@ -86,6 +107,11 @@ export class ProjectPage {
     ];
   }
 
+  /**
+   * Generates the menu items available for a specific scene.
+   * @param {AssetResponse} scene The scene object for which the menu is being generated.
+   * @returns {HomeMenuItem[]} An array of scene menu items.
+   */
   sceneMenu(scene: AssetResponse): HomeMenuItem[] {
     const isStart = scene.id === this.startSceneId();
     return [
@@ -121,6 +147,11 @@ export class ProjectPage {
     });
   }
 
+  /**
+   * Retrieves or creates a function that fetches the thumbnail Blob for a given scene ID.
+   * @param {string} sceneId The ID of the scene to fetch.
+   * @returns {() => Observable<Blob>} A function that returns an Observable of the Blob.
+   */
   sceneFetch(sceneId: string): () => Observable<Blob> {
     let f = this.fetchers.get(sceneId);
     if (!f) {
@@ -130,6 +161,11 @@ export class ProjectPage {
     return f;
   }
 
+  /**
+   * Loads all scenes associated with the current project from the HomeService.
+   * Handles loading state and errors.
+   * @returns {Promise<void>} A promise that resolves when loading is complete.
+   */
   async loadScenes(): Promise<void> {
     this.scenesLoading.set(true);
     this.scenesError.set(null);
@@ -145,6 +181,9 @@ export class ProjectPage {
 
   // ------------------------------------------------------------ project
 
+  /**
+   * Initiates inline editing for the project name.
+   */
   startEditName(): void {
     this.nameText.set(this.project().name);
     this.editingName.set(true);
@@ -155,6 +194,11 @@ export class ProjectPage {
     });
   }
 
+  /**
+   * Commits the changes made to the project name.
+   * Checks for validity before updating the backend.
+   * @returns {Promise<void>} A promise that resolves after attempting to update the name.
+   */
   async commitName(): Promise<void> {
     if (!this.editingName()) return;
     const name = this.nameText().trim();
@@ -170,12 +214,19 @@ export class ProjectPage {
     if (await this.home.update(this.project(), { name })) this.home.notify(tr('status.project_renamed', { name: name }));
   }
 
+  /**
+   * Initiates inline editing for the project description.
+   */
   startEditDescription(): void {
     this.descriptionText.set(this.project().description ?? '');
     this.editingDescription.set(true);
     setTimeout(() => document.querySelector<HTMLTextAreaElement>('.description-input')?.focus());
   }
 
+  /**
+   * Commits the changes made to the project description.
+   * @returns {Promise<void>} A promise that resolves after attempting to update the description.
+   */
   async commitDescription(): Promise<void> {
     if (!this.editingDescription()) return;
     this.editingDescription.set(false);
@@ -184,12 +235,19 @@ export class ProjectPage {
     if (await this.home.update(this.project(), { description })) this.home.notify(tr('status.description_saved'));
   }
 
+  /**
+   * Handles keyboard events while editing the description, allowing for saving (Ctrl+Enter) or canceling (Escape).
+   * @param {KeyboardEvent} event The keyboard event object.
+   */
   onDescriptionKey(event: KeyboardEvent): void {
     if (event.key === 'Escape') this.editingDescription.set(false);
     else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) this.commitDescription();
   }
 
-  /** The copy opens, so it can be renamed right away. */
+  /**
+   * Duplicates the current project and navigates to the new copy.
+   * @returns {Promise<void>} A promise that resolves when the copy is created and navigation is initiated.
+   */
   private async duplicateProject(): Promise<void> {
     const copy = await this.home.duplicate(this.project());
     if (copy) this.home.openProjectPage(copy);
@@ -197,6 +255,10 @@ export class ProjectPage {
 
   // ------------------------------------------------------------ menus
 
+  /**
+   * Opens the project context menu at the cursor's position relative to the element.
+   * @param {MouseEvent} event The mouse event that triggered the menu opening.
+   */
   openProjectMenu(event: MouseEvent): void {
     event.preventDefault();
     event.stopPropagation();
@@ -204,12 +266,21 @@ export class ProjectPage {
     this.menu.set({ kind: 'project', x: r.right - 190, y: r.bottom + 4 });
   }
 
+  /**
+   * Opens the scene context menu at the cursor's position.
+   * @param {AssetResponse} scene The scene object associated with the menu.
+   * @param {MouseEvent} event The mouse event that triggered the menu opening.
+   */
   openSceneMenu(scene: AssetResponse, event: MouseEvent): void {
     event.preventDefault();
     event.stopPropagation();
     this.menu.set({ kind: 'scene', scene, x: event.clientX, y: event.clientY });
   }
 
+  /**
+   * Executes the action selected from any open context menu.
+   * @param {string} id The ID of the action selected (e.g., 'rename', 'delete').
+   */
   onMenuPick(id: string): void {
     const m = this.menu();
     if (!m) return;
@@ -226,6 +297,11 @@ export class ProjectPage {
     if (m.scene) this.sceneAction(id, m.scene);
   }
 
+  /**
+   * Executes a specific action on a selected scene.
+   * @param {string} id The ID of the action to perform.
+   * @param {AssetResponse} scene The scene object to act upon.
+   */
   sceneAction(id: string, scene: AssetResponse): void {
     if (id === 'open') this.home.openScene(this.project(), scene.id);
     else if (id === 'start') this.home.setStartScene(this.project(), scene.id, sceneDisplayName(scene.filename));
@@ -235,6 +311,11 @@ export class ProjectPage {
     else if (id === 'trash') this.trashScene(scene);
   }
 
+  /**
+   * Handles keyboard events for a specific scene, allowing for opening, renaming, or deleting.
+   * @param {AssetResponse} scene The scene object associated with the key event.
+   * @param {KeyboardEvent} event The keyboard event object.
+   */
   onSceneKey(scene: AssetResponse, event: KeyboardEvent): void {
     if (this.sceneEdit()) return;
     if (event.key === 'Enter') this.home.openScene(this.project(), scene.id);
@@ -246,18 +327,28 @@ export class ProjectPage {
 
   // ------------------------------------------------------------ scenes
 
+  /**
+   * Initiates the process of creating a new scene.
+   */
   startNewScene(): void {
     this.sceneText.set(tr('status.new_scene'));
     this.sceneEdit.set('new');
     this.focusSceneInput();
   }
 
+  /**
+   * Initiates the process of renaming an existing scene.
+   * @param {AssetResponse} scene The scene to be renamed.
+   */
   startRenameScene(scene: AssetResponse): void {
     this.sceneText.set(sceneDisplayName(scene.filename));
     this.sceneEdit.set(scene.id);
     this.focusSceneInput();
   }
 
+  /**
+   * Focuses the input element used for scene naming/renaming.
+   */
   private focusSceneInput(): void {
     setTimeout(() => {
       const el = document.querySelector<HTMLInputElement>('.scene-input');
@@ -266,10 +357,17 @@ export class ProjectPage {
     });
   }
 
+  /**
+   * Cancels any active scene editing session (renaming or new creation).
+   */
   cancelSceneEdit(): void {
     this.sceneEdit.set(null);
   }
 
+  /**
+   * Commits the changes made to a scene (either creating a new one or renaming an existing one).
+   * @returns {Promise<void>} A promise that resolves after the scene operation is complete.
+   */
   async commitSceneEdit(): Promise<void> {
     const edit = this.sceneEdit();
     if (!edit || this.busyScene()) return;
@@ -302,6 +400,11 @@ export class ProjectPage {
     }
   }
 
+  /**
+   * Duplicates a specified scene, adding the copy to the project's scene list.
+   * @param {AssetResponse} scene The scene to duplicate.
+   * @returns {Promise<void>} A promise that resolves after duplication and refresh.
+   */
   async duplicateScene(scene: AssetResponse): Promise<void> {
     this.busyScene.set(scene.id);
     try {
@@ -316,6 +419,11 @@ export class ProjectPage {
     }
   }
 
+  /**
+   * Moves a specified scene to the trash bin after user confirmation.
+   * @param {AssetResponse} scene The scene to trash.
+   * @returns {Promise<void>} A promise that resolves after the scene is trashed and the UI is refreshed.
+   */
   async trashScene(scene: AssetResponse): Promise<void> {
     const name = sceneDisplayName(scene.filename);
     const ok = await firstValueFrom(

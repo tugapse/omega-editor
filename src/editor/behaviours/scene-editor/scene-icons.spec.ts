@@ -2,7 +2,15 @@ import { vec3 } from 'gl-matrix';
 import { Camera, Color, DirectionalLight, Light, SceneEntity } from 'omega-game-engine';
 import { frustumCorners, hasSceneIcon, iconAt, lightColor } from './scene-icons';
 
+/**
+ * @description Tests the scene icon detection logic, including entity type recognition,
+ * point-in-icon collision detection, and frustum corner calculations.
+ */
 describe('scene icons', () => {
+  /**
+   * @description Verifies that only specific types of entities (Camera, Light, DirectionalLight)
+   * are flagged as having a scene icon, while generic SceneEntity instances are not.
+   */
   it('lights and cameras get an icon, other entities do not', () => {
     expect(hasSceneIcon(new Camera())).toBe(true);
     expect(hasSceneIcon(new Light('Ambient'))).toBe(true);
@@ -10,6 +18,14 @@ describe('scene icons', () => {
     expect(hasSceneIcon(new SceneEntity('Box'))).toBe(false);
   });
 
+  /**
+   * @description Tests the iconAt function to ensure that a click point correctly identifies
+   * the nearest icon based on proximity within the provided list of icons.
+   * @param {Array<{entity: SceneEntity, x: number, y: number}>} icons - The list of icons to check against.
+   * @param {number} x - The X coordinate of the click.
+   * @param {number} y - The Y coordinate of the click.
+   * @returns {SceneEntity | null} The entity corresponding to the nearest icon, or null if none is found.
+   */
   it('a click picks the nearest icon within reach', () => {
     const a = new SceneEntity('A');
     const b = new SceneEntity('B');
@@ -19,6 +35,14 @@ describe('scene icons', () => {
     expect(iconAt(icons, 200, 200)).toBeNull();
   });
 
+  /**
+   * @description Tests the frustumCorners function to ensure that the calculated corners
+   * are correctly positioned relative to the camera's view and field of view.
+   * @param {Camera} camera - The camera object used to calculate the frustum.
+   * @param {number} aspect - The aspect ratio of the viewport.
+   * @param {number} distance - The distance to calculate the corners at.
+   * @returns {vec3[]} An array of vectors representing the corners of the frustum.
+   */
   it('frustum corners sit in front of the camera, as wide as its field of view', () => {
     const camera = new Camera();
     camera.fieldOfView = 90;
@@ -35,6 +59,12 @@ describe('scene icons', () => {
 });
 
 describe('lightColor', () => {
+  /**
+   * @description Tests the lightColor function to verify that the color conversion
+   * correctly maintains hue while adjusting brightness based on the input color components.
+   * @param {Light} light - The light object whose color is to be converted.
+   * @returns {string} The resulting color string in 'rgb(r, g, b)' format.
+   */
   it('keeps the hue at full brightness', () => {
     const light = new Light('Ambient');
     light.color = new Color(0.1, 0.05, 0.0, 1);

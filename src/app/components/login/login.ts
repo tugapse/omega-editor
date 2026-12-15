@@ -16,6 +16,7 @@ const tr = scoped('app.login');
 
 /**
  * Component responsible for handling user authentication via the login form.
+ * @component
  */
 @Component({
   selector: "app-login",
@@ -27,7 +28,7 @@ const tr = scoped('app.login');
     ReactiveFormsModule,
     RouterModule,
     BackgroundVisualizationComponent
-],
+  ],
 })
 export class LoginComponent {
   protected readonly tr = tr;
@@ -37,9 +38,18 @@ export class LoginComponent {
   private readonly router = inject(Router);
   private readonly loadingService = inject(LoadingService);
 
+  /**
+   * @property {FormGroup} loginForm - The reactive form group used for collecting login credentials.
+   */
   public loginForm: FormGroup;
+  /**
+   * @property {Signal<string | null>} loginError - A signal holding any error message encountered during login.
+   */
   public loginError = signal<string | null>(null);
 
+  /**
+   * Initializes the LoginComponent by setting up the login form structure.
+   */
   constructor() {
     this.loginForm = this.fb.group({
       username: ["", [Validators.required]],
@@ -51,6 +61,7 @@ export class LoginComponent {
    * Submits the login form.
    * If valid, attempts to authenticate the user and redirects to the editor upon success.
    * Displays an error message if the authentication fails.
+   * @returns {void}
    */
   public login(): void {
     if (this.loginForm.valid) {

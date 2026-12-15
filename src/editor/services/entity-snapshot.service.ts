@@ -37,6 +37,11 @@ export class EntitySnapshotService {
   private readonly editorService = inject(EditorService);
   private readonly links = inject(PrefabLinkService);
 
+  /**
+   * Captures the current state of an entity as a snapshot.
+   * @param entity The SceneEntity to snapshot.
+   * @returns A promise that resolves to the EntitySnapshot.
+   */
   async take(entity: SceneEntity): Promise<EntitySnapshot> {
     const data = prefabFromEntity(entity);
     let link: SnapshotLink | null = null;
@@ -58,6 +63,10 @@ export class EntitySnapshotService {
    * Builds the snapshot into the scene under `parent`. With `keepIds` the
    * entities get their old ids back (undo, or the first paste after a cut);
    * without, fresh ones (a copy).
+   * @param snapshot The EntitySnapshot to restore.
+   * @param parent The Transform under which the entities should be placed.
+   * @param keepIds If true, restores original entity IDs; otherwise, generates new ones.
+   * @returns A promise that resolves to the root SceneEntity of the restored structure, or null if scene/GL context is missing.
    */
   async restore(snapshot: EntitySnapshot, parent: Transform | null, keepIds: boolean): Promise<SceneEntity | null> {
     const scene = this.editorService.scene;

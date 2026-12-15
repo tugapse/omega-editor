@@ -1,0 +1,50 @@
+@let r = recipe();
+<editor-inpector-toggle-panel [title]="tr('title.shape')">
+  <label class="row" [title]="tr('title.detail')">
+    {{ tr('label.detail') }}
+    <input type="range" min="1" max="3" step="1" [value]="r.detail" (input)="setNumber('detail', $event)">
+    <span>{{ r.detail }}</span>
+  </label>
+  <label class="row" [title]="tr('title.lumps')">
+    {{ tr('label.lumps') }}
+    <input type="range" min="0" max="0.5" step="0.01" [value]="r.lumps" (input)="setNumber('lumps', $event)">
+    <span>{{ percent(r.lumps / 0.5) }}</span>
+  </label>
+  <label class="row" [title]="tr('title.chips')">
+    {{ tr('label.chips') }}
+    <input type="range" min="0" max="0.3" step="0.01" [value]="r.chips" (input)="setNumber('chips', $event)">
+    <span>{{ percent(r.chips / 0.3) }}</span>
+  </label>
+  <label class="row" [title]="tr('title.flat_bottom')">
+    {{ tr('label.flat_bottom') }}
+    <input type="range" min="0" max="1" step="0.01" [value]="1 - r.flatBottom" (input)="setFlat($event)">
+    <span>{{ percent(1 - r.flatBottom) }}</span>
+  </label>
+  <label class="row" [title]="tr('title.height')">
+    {{ tr('label.height') }}
+    <input type="range" min="0.2" max="2" step="0.05" [value]="r.squash" (input)="setNumber('squash', $event)">
+    <span>{{ percent(r.squash) }}</span>
+  </label>
+  <label class="row" [title]="tr('title.stretch')">
+    {{ tr('label.stretch') }}
+    <input type="range" min="1" max="2.5" step="0.05" [value]="r.stretch" (input)="setNumber('stretch', $event)">
+    <span>{{ percent(r.stretch) }}</span>
+  </label>
+  <label class="row" [title]="tr('title.faceted')">
+    {{ tr('label.faceted') }}
+    <input type="checkbox" [checked]="r.faceted" (change)="setFaceted($event)">
+  </label>
+</editor-inpector-toggle-panel>
+
+<editor-inpector-toggle-panel [title]="tr('title.colours')">
+  <label class="row">{{ tr('label.stone_colour') }} <input type="color" [value]="r.color" (input)="setColor('color', $event)"></label>
+  <label class="row">{{ tr('label.crack_colour') }} <input type="color" [value]="r.darkColor" (input)="setColor('darkColor', $event)"></label>
+  <label class="row" [title]="tr('title.moss')">
+    {{ tr('label.moss') }}
+    <input type="range" min="0" max="1" step="0.05" [value]="r.moss" (input)="setNumber('moss', $event)">
+    <span>{{ percent(r.moss) }}</span>
+  </label>
+  @if (r.moss > 0) {
+    <label class="row">{{ tr('label.moss_colour') }} <input type="color" [value]="r.mossColor" (input)="setColor('mossColor', $event)"></label>
+  }
+</editor-inpector-toggle-panel>

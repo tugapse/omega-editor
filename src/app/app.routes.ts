@@ -7,6 +7,12 @@ import { HomeComponent } from './components/home/home.component';
 import { NotFoundComponent } from './components/not-found/not-found.component';
 import { CodeWorkspaceComponent } from 'src/code-editor/editor/code-editor.component';
 
+/**
+ * @description Defines the application routing structure for the Omega Editor.
+ * This configuration maps specific URL paths to their corresponding Angular components,
+ * enforcing authentication guards where necessary.
+ * @type {Routes}
+ */
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },

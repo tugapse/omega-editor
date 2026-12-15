@@ -37,12 +37,34 @@ export class TextureSlot {
   private resourceLoader = inject(EditorResourceLoader);
   private editorService = inject(EditorService);
 
+  /**
+   * @input label The display label for the texture slot.
+   */
   @Input() label = tr('label.texture');
+  /**
+   * @input texture The currently selected Texture instance.
+   */
   @Input() texture: Texture | null | undefined = null;
-  /** Optional direct URI (used when the target stores a URI string instead of a Texture instance). */
+  /**
+   * @input textureUri Optional direct URI (used when the target stores a URI string instead of a Texture instance).
+   */
   @Input() textureUri: string | null | undefined = null;
+  /**
+   * @input showCameraTextures If true, includes textures rendered by scene cameras in the selection list.
+   */
   @Input() showCameraTextures = true;
+  /**
+   * @input projectOnly If true, offers the project's images alone (no built-in textures), and an empty
+   * slot is not drawn as a missing texture.
+   */
+  @Input() projectOnly = false;
+  /**
+   * @input noneLabel Optional custom label to display when no texture is selected.
+   */
   @Input() noneLabel?: string;
+  /**
+   * @output textureSelected Emits the chosen TextureChoice or null if none is selected.
+   */
   @Output() textureSelected = new EventEmitter<TextureChoice | null>();
 
   isOpen = signal(false);
@@ -63,22 +85,36 @@ export class TextureSlot {
     this.loadAssetNames();
   }
 
+  /**
+   * @returns The active URI, prioritizing textureUri over texture?.textureUri.
+   */
   private get activeUri(): string | null | undefined {
     return this.textureUri ?? this.texture?.textureUri;
   }
 
+  /**
+   * @returns True if no URI is active or if the active URI resolves to 'None'.
+   */
   get isEmpty(): boolean {
     const uri = this.activeUri;
     return !uri || textureDisplayName(uri) === 'None';
   }
 
-  /** Thumbnail of the current texture (the magenta one when empty). */
+  /**
+   * @returns The URL for the texture thumbnail preview. Uses MISSING_TEXTURE_URI if empty.
+   */
   get previewUrl(): string | null {
     return this.resourceLoader.previewUrl(this.isEmpty ? MISSING_TEXTURE_URI : this.activeUri);
   }
 
+  /**
+   * @returns The preview URL for the missing texture placeholder.
+   */
   readonly missingPreview = this.resourceLoader.previewUrl(MISSING_TEXTURE_URI);
 
+  /**
+   * @returns The display name of the texture, resolving asset IDs to filenames if possible.
+   */
   get displayName(): string {
     const uri = this.activeUri;
     if (!uri) return this.noneLabel ?? textureDisplayName(uri);
@@ -86,11 +122,21 @@ export class TextureSlot {
     return (id && TextureSlot.assetNames().get(id)) || textureDisplayName(uri);
   }
 
+  /**
+   * Filters the provided list of textures based on the current search input.
+   * @param list The array of TextureChoice objects to filter.
+   * @returns A filtered array of TextureChoice objects.
+   */
   filtered(list: TextureChoice[]): TextureChoice[] {
     const q = this.search().toLowerCase();
     return q ? list.filter((t) => t.name.toLowerCase().includes(q)) : list;
   }
 
+  /**
+   * Toggles the visibility of the texture selection dropdown.
+   * If currently open, it closes it. If closed, it opens it and loads available textures.
+   * @param event The mouse event triggering the toggle.
+   */
   toggle(event: MouseEvent) {
     event.stopPropagation();
     if (this.isOpen()) {
@@ -104,17 +150,31 @@ export class TextureSlot {
     else this.cameraTextures.set([]);
   }
 
+  /**
+   * Handles the selection of a texture choice, closing the dropdown and emitting the result.
+   * @param choice The selected TextureChoice, or null if the user selects "None".
+   * @param event Optional mouse event.
+   */
   choose(choice: TextureChoice | null, event?: MouseEvent) {
     event?.stopPropagation();
     this.isOpen.set(false);
     this.textureSelected.emit(choice);
   }
 
+  /**
+   * Closes the texture selection dropdown when the document is clicked outside the component.
+   * @hostlistener document:click
+   */
   @HostListener('document:click')
   close() {
     this.isOpen.set(false);
   }
 
+  /**
+   * Handles the drag-over event on the component area.
+   * Prevents default behavior and sets the drag-over state if the data transfer contains an asset.
+   * @param event The drag event.
+   */
   onDragOver(event: DragEvent) {
     if (!event.dataTransfer?.types.includes(OMEGA_ASSET_DRAG_TYPE)) return;
     event.preventDefault();
@@ -122,10 +182,18 @@ export class TextureSlot {
     this.isDragOver.set(true);
   }
 
+  /**
+   * Handles the drag-leave event, resetting the drag-over state.
+   */
   onDragLeave() {
     this.isDragOver.set(false);
   }
 
+  /**
+   * Handles the drop event. Parses the dropped asset, validates it as a texture,
+   * updates asset name cache, and selects the texture.
+   * @param event The drag event containing the dropped data.
+   */
   onDrop(event: DragEvent) {
     this.isDragOver.set(false);
     const raw = event.dataTransfer?.getData(OMEGA_ASSET_DRAG_TYPE);
@@ -140,6 +208,10 @@ export class TextureSlot {
     this.choose({ uri: toAssetUri(asset.id), name: asset.name });
   }
 
+  /**
+   * Loads all texture assets available in the currently active project.
+   * Updates projectTextures signal upon completion.
+   */
   private loadProjectTextures() {
     const projectId = this.editorState.activeProject()?.id;
     if (!projectId) return;
@@ -156,6 +228,10 @@ export class TextureSlot {
     });
   }
 
+  /**
+   * Loads textures generated by the scene's cameras (target textures).
+   * Populates the cameraTextures signal.
+   */
   private loadCameraTextures() {
     const objects = this.editorService.scene?.objects ?? [];
     const names = new Set(
@@ -164,7 +240,10 @@ export class TextureSlot {
     this.cameraTextures.set([...names].sort().map((name) => ({ uri: renderTextureUri(name), name })));
   }
 
-  /** Loads the project's asset names once per project, for the slot labels. */
+  /**
+   * Loads the project's asset names once per project, ensuring asset IDs map to human-readable filenames for display.
+   * Only runs if the active project has changed since the last load.
+   */
   private loadAssetNames() {
     const projectId = this.editorState.activeProject()?.id;
     if (!projectId || TextureSlot.namesProjectId === projectId) return;
@@ -176,6 +255,10 @@ export class TextureSlot {
     });
   }
 
+  /**
+   * Static helper to update the global cache of asset names.
+   * @param entries An array of [assetId, assetName] tuples.
+   */
   private static rememberNames(entries: [string, string][]) {
     const names = new Map(TextureSlot.assetNames());
     for (const [id, name] of entries) names.set(id, name);

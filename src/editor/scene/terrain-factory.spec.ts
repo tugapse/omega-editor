@@ -3,7 +3,14 @@ import {
   clampNewTerrain, heightmapGrid, LoadedHeightmap, MAX_HEIGHTMAP_CHUNKS, MAX_NEW_TERRAIN_CHUNKS, newTerrainGrid, planHeightmapTerrain,
 } from './terrain-factory';
 
-/** A map rising from black on the left to white on the right. */
+/**
+ * Creates a heightmap where the values transition linearly from black (0) on the left
+ * to white (65535) on the right.
+ *
+ * @param width The width of the heightmap.
+ * @param height The height of the heightmap.
+ * @returns {Heightmap} The generated heightmap object.
+ */
 function ramp(width: number, height: number): Heightmap {
   const data = new Uint16Array(width * height);
   for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) data[j * width + i] = Math.round((i / (width - 1)) * 65535);

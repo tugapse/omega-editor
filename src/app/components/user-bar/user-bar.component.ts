@@ -11,6 +11,12 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('app.user_bar');
 
+/**
+ * @component
+ * @description Displays the user interface elements related to the current user,
+ * such as user information, theme selection, and language selection.
+ * It handles fetching and displaying the logged-in user's data.
+ */
 @Component({
   selector: 'app-user-bar',
   templateUrl: './user-bar.component.html',
@@ -20,16 +26,33 @@ const tr = scoped('app.user_bar');
   imports: [Icon, ThemeSelector, LanguageSelector]
 })
 export class UserBarComponent implements OnInit {
+  /**
+   * @property {string} tr - Translation scope for user bar elements.
+   */
   protected readonly tr = tr;
 
+  /**
+   * @property {UserResponse | undefined} user - The currently logged-in user's data.
+   */
   public user: UserResponse | undefined;
 
+  /**
+   * @constructor
+   * @param {AuthService} authService - Service for authentication state management.
+   * @param {UserService} userService - Service for fetching user-specific data.
+   * @param {Router} router - Angular router for navigation.
+   */
   constructor(
     private authService: AuthService,
     private userService: UserService,
     private router: Router
   ) {}
 
+  /**
+   * @method ngOnInit
+   * @description Lifecycle hook executed after component initialization. It checks
+   * if the user is logged in and fetches the user's profile data if so.
+   */
   ngOnInit(): void {
     if (this.isLoggedIn()) {
       this.userService.getMe().subscribe({
@@ -44,10 +67,20 @@ export class UserBarComponent implements OnInit {
     }
   }
 
+  /**
+   * @method isLoggedIn
+   * @description Checks the authentication service to determine if a user is currently logged in.
+   * @returns {boolean} True if the user is logged in, false otherwise.
+   */
   isLoggedIn(): boolean {
     return this.authService.isLoggedIn();
   }
 
+  /**
+   * @method onLogout
+   * @description Handles the user logout process. It calls the logout service,
+   * clears the user data, and navigates the user to the login page.
+   */
   onLogout(): void {
     this.authService.logout().subscribe(() => {
       this.user = undefined;

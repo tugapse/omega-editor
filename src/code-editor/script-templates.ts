@@ -1,9 +1,22 @@
 /** Starting content for new scripts (moved from omega-code-service/templates). */
-export type ScriptTemplate = 'game' | 'behaviour' | 'class';
+/**
+ * @typedef {'game' | 'behaviour' | 'class'} ScriptTemplate
+ */
+export type ScriptTemplate = "game" | "behaviour" | "class";
 
-export function scriptTemplate(template: ScriptTemplate, className: string): string {
+/**
+ * Generates the boilerplate code string for a new script template based on the specified type and class name.
+ *
+ * @param {ScriptTemplate} template - The type of script template to generate ('game', 'behaviour', or 'class').
+ * @param {string} className - The desired name for the class within the script.
+ * @returns {string} The complete, templated code string.
+ */
+export function scriptTemplate(
+  template: ScriptTemplate,
+  className: string,
+): string {
   switch (template) {
-    case 'game':
+    case "game":
       return `import { Engine } from "omega-game-engine";
 
 export class Game extends Engine {
@@ -14,7 +27,7 @@ export class Game extends Engine {
 
 }
 `;
-    case 'behaviour':
+    case "behaviour":
       return `import { EntityBehaviour } from "omega-game-engine";
 
 export class ${className} extends EntityBehaviour {
@@ -34,7 +47,7 @@ export class ${className} extends EntityBehaviour {
 
 }
 `;
-    case 'class':
+    case "class":
       return `import { JsonSerializable, JsonSerializedData } from "omega-game-engine";
 
 export class ${className} extends JsonSerializable {

@@ -17,39 +17,62 @@ import {
 } from "omega-game-engine";
 import { Subscription } from "rxjs";
 import { AsyncPixelReader } from "./async-pixel-reader";
-import { GizmosBoxBehaviour } from "./gizmos-behaviour";
+import { GizmosBoxBehaviour } from "../gizmos/gizmos-behaviour";
 
-// Picks the entity under the mouse when the left button goes down: the scene
-// is drawn once with each entity's index as its colour, and that pixel is read
-// back a frame or two later without waiting for the GPU (AsyncPixelReader).
-
+/**
+ * Picks the entity under the mouse when the left button goes down: the scene
+ * is drawn once with each entity's index as its colour, and that pixel is read
+ * back a frame or two later without waiting for the GPU (AsyncPixelReader).
+ * @extends RendererBehaviour
+ */
 export class EntityPicker extends RendererBehaviour {
+  /** The texture used for rendering the picking pass. */
   renderTexture: Texture;
+  /** The ID of the entity currently selected. */
   selectedEntityId = -1;
+  /** The width of the rendering viewport. */
   width = 0;
+  /** The height of the rendering viewport. */
   height = 0;
+  /** Behaviour responsible for drawing gizmos, used to check for mouse claims. */
   boundingBehaviour!: GizmosBoxBehaviour;
   /** An icon drawn over the view (lights, cameras) at canvas pixels (x, y): it wins over meshes. */
   iconAt?: (x: number, y: number) => SceneEntity | null;
+  /** If true, selection can occur without holding the control key. */
   dontNeedControlToSelect = true;
   /** Entities the pick passes through (locked in the editor). */
   skip?: (entity: SceneEntity) => boolean;
 
+  /** The asynchronous pixel reader instance. */
   private reader?: AsyncPixelReader;
   /** What is selected now (from anywhere: the viewport, the scene tree...). */
   private current: SceneEntity | undefined;
+  /** Subscription to the scene tree's entity selection events. */
   private selection?: Subscription;
   /** The objects as they were when the pick was drawn (the index is into them). */
   private pickedFrom: SceneEntity[] = [];
   /** Where the left button last went down (canvas pixels), until a frame picks there. */
   private press: { x: number; y: number; at: number } | null = null;
   // Taken from the event: a quick click can begin and end between two slow frames.
+  /**
+   * Handles the mouse down event to record the click position.
+   * @param e The MouseEvent object.
+   */
   private readonly onMouseDown = (e: MouseEvent): void => {
     if (e.button !== 0) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    this.press = { x: Math.max(e.clientX - r.x, 0), y: Math.max(e.clientY - r.y, 0), at: performance.now() };
+    this.press = {
+      x: Math.max(e.clientX - r.x, 0),
+      y: Math.max(e.clientY - r.y, 0),
+      at: performance.now(),
+    };
   };
 
+  /**
+   * Creates an instance of EntityPicker.
+   * @param gl The WebGL2RenderingContext.
+   * @param sceneTreeService The service managing the scene tree and entity selection.
+   */
   constructor(
     gl: WebGL2RenderingContext,
     private sceneTreeService: SceneTreeService,
@@ -64,17 +87,32 @@ export class EntityPicker extends RendererBehaviour {
     );
     this.shader.initialize();
     this.mesh.meshData = new MeshData([]);
-    this.selection = sceneTreeService?.onEntitySelected.subscribe((e) => (this.current = e ?? undefined));
-    (gl.canvas as HTMLCanvasElement).addEventListener?.("mousedown", this.onMouseDown);
+    this.selection = sceneTreeService?.onEntitySelected.subscribe(
+      (e) => (this.current = e ?? undefined),
+    );
+    (gl.canvas as HTMLCanvasElement).addEventListener?.(
+      "mousedown",
+      this.onMouseDown,
+    );
   }
 
+  /**
+   * Cleans up resources when the behaviour is destroyed.
+   */
   override destroy(): void {
     this.selection?.unsubscribe();
-    (this._gl.canvas as HTMLCanvasElement).removeEventListener?.("mousedown", this.onMouseDown);
+    (this._gl.canvas as HTMLCanvasElement).removeEventListener?.(
+      "mousedown",
+      this.onMouseDown,
+    );
     this.reader?.destroy();
     super.destroy();
   }
 
+  /**
+   * The main draw loop execution method.
+   * Reads the pixel data if available and handles click detection logic.
+   */
   override draw(): void {
     const pixel = this.reader?.poll();
     // The index is 24-bit: red is the low byte (the shader's encoding).
@@ -83,20 +121,27 @@ export class EntityPicker extends RendererBehaviour {
     const press = this.press;
     if (!press) return;
     // A press the gizmo took, or too old (the picker was not drawn meanwhile), is dropped.
-    if (this.boundingBehaviour?.mouseClaimed || performance.now() - press.at > 500) {
+    if (
+      this.boundingBehaviour?.mouseClaimed ||
+      performance.now() - press.at > 500
+    ) {
       this.press = null;
       return;
     }
     const icon = this.iconAt?.(press.x, press.y);
     if (icon) {
       this.press = null;
-      if (this.canSelectEntity() && icon !== this.current) this.sceneTreeService.onEntitySelected.emit(icon);
+      if (this.canSelectEntity() && icon !== this.current)
+        this.sceneTreeService.onEntitySelected.emit(icon);
       return;
     }
     if (this.renderAndGetSelected(press.x, press.y)) this.press = null;
   }
 
-  /** The pick has landed: entity index + 1 under the mouse (0 for none). */
+  /**
+   * Processes the entity ID returned from the pixel read.
+   * @param id The entity index under the mouse (0 for none).
+   */
   private applyPick(id: number): void {
     // The gizmo took the click meanwhile (its handle was under the mouse).
     if (this.boundingBehaviour?.mouseClaimed) return;
@@ -106,15 +151,22 @@ export class EntityPicker extends RendererBehaviour {
     if (!this.canSelectEntity()) return;
     let selectedEntity = id > 0 ? obs[id - 1] : undefined;
     // A terrain's chunks are made by it: clicking one selects the terrain.
-    if (selectedEntity?.transient) selectedEntity = selectedEntity.transform.parent?.parentEntity ?? undefined;
+    if (selectedEntity?.transient)
+      selectedEntity =
+        selectedEntity.transform.parent?.parentEntity ?? undefined;
     // A part of a prefab instance selects the instance first; once something
     // of that instance is selected, clicks pick its parts (like Unity).
     const instance = prefabInstanceRoot(selectedEntity);
-    if (instance && prefabInstanceRoot(this.current) !== instance) selectedEntity = instance;
+    if (instance && prefabInstanceRoot(this.current) !== instance)
+      selectedEntity = instance;
     if (selectedEntity === this.current) return;
     this.sceneTreeService.onEntitySelected.emit(selectedEntity);
   }
 
+  /**
+   * Checks if the current user input allows for entity selection.
+   * @returns True if selection is permitted, false otherwise.
+   */
   private canSelectEntity(): boolean {
     return (
       (this.dontNeedControlToSelect || Keybord.keyDown["control"]) &&
@@ -125,8 +177,14 @@ export class EntityPicker extends RendererBehaviour {
   /**
    * Draws the picking pass and asks for the pixel at (x, y), in canvas pixels
    * (applyPick takes it when it lands). False when it could not yet.
+   * @param x The X coordinate in canvas pixels.
+   * @param y The Y coordinate in canvas pixels.
+   * @returns True if the rendering pass was successfully initiated, false otherwise.
    */
-  public renderAndGetSelected(x = Mouse.mousePosition.x, y = Mouse.mousePosition.y): boolean {
+  public renderAndGetSelected(
+    x = Mouse.mousePosition.x,
+    y = Mouse.mousePosition.y,
+  ): boolean {
     if (!this.shader?._shaderProgram) return false;
     if (!this._initialized) super.initialize();
     this.reader ??= new AsyncPixelReader(this._gl);
@@ -215,6 +273,9 @@ export class EntityPicker extends RendererBehaviour {
     return true;
   }
 
+  /**
+   * Refreshes the rendering texture if the viewport dimensions have changed.
+   */
   private refreshTexture(): void {
     if (
       this.width !== CanvasViewport.rendererWidth ||
@@ -228,6 +289,10 @@ export class EntityPicker extends RendererBehaviour {
     }
   }
 
+  /**
+   * Sets the model and world matrices for the shader uniform.
+   * @param transform The Transform object containing the matrices.
+   */
   setMatrices(transform: Transform): void {
     if (this.shader) {
       // CRITICAL FIX 2: Force it to set u_worldMatrix to match vertex.vert exactly

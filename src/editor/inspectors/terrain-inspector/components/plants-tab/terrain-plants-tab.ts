@@ -4,7 +4,10 @@ import { TerrainOutcropsSection } from './outcrops-section/terrain-outcrops-sect
 import { TerrainPebblesSection } from './pebbles-section/terrain-pebbles-section';
 import { TerrainTreesSection } from './trees-section/terrain-trees-section';
 
-/** Plants tab shell composing Trees, Grass, Stones/Pebbles, and Rock Outcrops sections. */
+/**
+ * @description Plants tab shell composing Trees, Grass, Stones/Pebbles, and Rock Outcrops sections.
+ * @component
+ */
 @Component({
   selector: 'editor-terrain-plants-tab',
   imports: [TerrainTreesSection, TerrainGrassSection, TerrainPebblesSection, TerrainOutcropsSection],

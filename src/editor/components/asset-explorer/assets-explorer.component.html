@@ -20,6 +20,15 @@
           <li (click)="onNew('folder')"><i class="fa-solid fa-folder-plus"></i> {{ tr('list.folder') }}</li>
           <li (click)="onNew('scene')"><i class="fa-solid fa-film"></i> {{ tr('list.scene') }}</li>
           <li (click)="onNew('script')"><i class="fa-solid fa-file-code"></i> {{ tr('list.script') }}</li>
+          <li class="has-sub" aria-haspopup="menu">
+            <i class="fa-solid fa-tree"></i> {{ tr('list.prop') }} <i class="fa-solid fa-caret-right sub-caret"></i>
+            <ul class="dropdown sub">
+              <li (click)="onNew('tree')"><i class="fa-solid fa-tree"></i> {{ tr('list.prop_tree') }}</li>
+              <li (click)="onNew('grass')"><i class="fa-solid fa-seedling"></i> {{ tr('list.prop_grass') }}</li>
+              <li (click)="onNew('stone')"><i class="fa-solid fa-circle"></i> {{ tr('list.prop_stone') }}</li>
+              <li (click)="onNew('rock')"><i class="fa-solid fa-mountain"></i> {{ tr('list.prop_rock') }}</li>
+            </ul>
+          </li>
         </ul>
       }
       <button class="tb" (click)="openUpload()" [title]="tr('button.upload_files_prompt')" [disabled]="!svc.projectId() || svc.showTrash()">

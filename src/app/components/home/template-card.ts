@@ -3,9 +3,16 @@ import { ProjectTemplate } from '../../api/models/omega-api.models';
 import { ProjectService } from '../../api/services/project.service';
 import { Picture } from './picture';
 
+/**
+ * @type {Record<string, string>}
+ * @description Maps template IDs to their corresponding Font Awesome icon class names.
+ */
 const TEMPLATE_ICONS: Record<string, string> = { empty: 'fa-file', sample: 'fa-shapes', showcase: 'fa-wand-magic-sparkles' };
 
-/** A template's picture (or icon), name and description, inside a template button. */
+/**
+ * A template's picture (or icon), name and description, inside a template button.
+ * @component
+ */
 @Component({
   selector: 'app-template-card',
   imports: [Picture],
@@ -52,8 +59,27 @@ const TEMPLATE_ICONS: Record<string, string> = { empty: 'fa-file', sample: 'fa-s
   `,
 })
 export class TemplateCard {
+  /**
+   * @private
+   * @description Injects the ProjectService to handle API interactions.
+   */
   private projects = inject(ProjectService);
+  /**
+   * @readonly
+   * @description The required ProjectTemplate data for this card.
+   * @param template The ProjectTemplate object.
+   */
   readonly template = input.required<ProjectTemplate>();
+  /**
+   * @readonly
+   * @description Computed property that determines the appropriate icon class based on the template's ID.
+   * @returns {string} The CSS class name for the icon.
+   */
   readonly icon = computed(() => TEMPLATE_ICONS[this.template().id] ?? 'fa-cube');
+  /**
+   * @readonly
+   * @description Function to fetch the preview image for the given template ID using the injected service.
+   * @returns {() => Promise<any>} A function that executes the API call.
+   */
   readonly fetch = () => this.projects.getTemplatePreview(this.template().id);
 }

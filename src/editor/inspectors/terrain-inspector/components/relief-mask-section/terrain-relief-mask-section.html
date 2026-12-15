@@ -1,0 +1,38 @@
+<label class="row check" [title]="tr('info.mask_only_painted')">
+  {{ tr('label.mask_only_painted') }}
+  <input type="checkbox" [checked]="state.maskOn" (change)="state.toggleMask()">
+</label>
+@if (state.maskOn) {
+  <div class="modes">
+    <button type="button" [class.on]="state.maskBrushOn(false)" (click)="state.setMaskBrush(false)" [title]="tr('title.mask_paint')">
+      ✎ {{ tr('button.mask_paint') }}
+    </button>
+    <button type="button" [class.on]="state.maskBrushOn(true)" (click)="state.setMaskBrush(true)" [title]="tr('title.mask_erase')">
+      ⌫ {{ tr('button.mask_erase') }}
+    </button>
+  </div>
+  <label class="row" [title]="tr('title.mask_radius')">
+    {{ tr('label.mask_radius') }}
+    <input type="range" min="5" [max]="maxRadius" step="1" [value]="state.maskBrush.radius" (input)="setBrush('radius', $event)">
+    <span>{{ state.maskBrush.radius }} m</span>
+  </label>
+  <label class="row" [title]="tr('title.mask_edge')">
+    {{ tr('label.mask_edge') }}
+    <input type="range" min="5" max="100" [value]="100 - state.maskBrush.hardness * 100" (input)="setEdge($event)">
+    <span>{{ (100 - state.maskBrush.hardness * 100).toFixed(0) }}%</span>
+  </label>
+  <label class="row">
+    {{ tr('label.strength') }}
+    <input type="range" min="2" max="100" [value]="state.maskBrush.strength * 100" (input)="setBrush('strength', $event)">
+    <span>{{ (state.maskBrush.strength * 100).toFixed(0) }}</span>
+  </label>
+  <div class="actions">
+    <button type="button" (click)="state.invertMask()" [title]="tr('title.mask_invert')">{{ tr('button.mask_invert') }}</button>
+    <button type="button" (click)="state.clearMask()" [disabled]="!state.maskPainted">{{ tr('button.mask_clear') }}</button>
+  </div>
+  @if (!state.maskPainted) {
+    <p class="hint small warn">{{ tr('warn.mask_empty') }}</p>
+  } @else {
+    <p class="hint small">{{ tr('info.mask_hint') }}</p>
+  }
+}

@@ -1,0 +1,11 @@
+<editor-inpector-toggle-panel [title]="tr('title.source')">
+  <label class="row" [title]="tr('title.generator')">
+    {{ tr('label.generator') }}
+    <select (change)="pick($event)">
+      @for (id of options(); track id) {
+        <option [value]="id" [selected]="id === generator()">{{ label(id) }}</option>
+      }
+    </select>
+  </label>
+  <p class="hint">{{ tr('info.generator_switch') }}</p>
+</editor-inpector-toggle-panel>

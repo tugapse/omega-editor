@@ -5,15 +5,24 @@ export const PREVIEW_TEXTURE = 'omega-editor-camera-preview';
 
 /** The preview box in canvas pixels (GL: y from the bottom). */
 export interface PreviewRect {
+  /** X coordinate of the preview box. */
   x: number;
+  /** Y coordinate of the preview box. */
   y: number;
+  /** Width of the preview box. */
   width: number;
+  /** Height of the preview box. */
   height: number;
 }
 
 /**
  * Where the preview goes: the bottom-right corner, a quarter of the
  * viewport's width (at most 360 px), with the given shape, `margin` from the edges.
+ * @param canvasWidth The total width of the canvas.
+ * @param canvasHeight The total height of the canvas.
+ * @param ratio The aspect ratio of the preview.
+ * @param margin The margin to leave from the edges.
+ * @returns The calculated PreviewRect, or null if dimensions are too small or ratio is invalid.
  */
 export function previewRect(canvasWidth: number, canvasHeight: number, ratio: number, margin = 12): PreviewRect | null {
   if (canvasWidth < 200 || canvasHeight < 150 || !(ratio > 0)) return null;
@@ -46,6 +55,7 @@ void main() { color = vec4(texture(u_tex, v_uv).rgb, 1.0); }`;
  * Scene view (Unity's camera preview). The camera draws into a render texture
  * only for the frame (`begin` before the scene renders, `end` after), so
  * nothing about it is saved.
+ * @class CameraPreview
  */
 export class CameraPreview {
   private program: WebGLProgram | null = null;
@@ -54,11 +64,16 @@ export class CameraPreview {
   private saved: { targetTexture: string; targetWidth: number; targetHeight: number } | null = null;
   private rect: PreviewRect | null = null;
 
+  /**
+   * @param gl The WebGL2RenderingContext used for rendering operations.
+   */
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
   /**
    * Before the scene renders: a selected camera (other than the one the
    * view looks through) also draws into the preview texture.
+   * @param selected The selected scene entity, expected to be a Camera.
+   * @param ratio The aspect ratio for calculating the preview size.
    */
   begin(selected: SceneEntity | null | undefined, ratio: number): void {
     this.camera = null;
@@ -93,6 +108,9 @@ export class CameraPreview {
     if (texture && this.rect) this.draw(texture, this.rect);
   }
 
+  /**
+   * Cleans up WebGL resources associated with this preview instance.
+   */
   destroy(): void {
     const gl = this.gl;
     if (this.program) gl.deleteProgram(this.program);
@@ -101,6 +119,12 @@ export class CameraPreview {
     this.vao = null;
   }
 
+  /**
+   * Draws the provided texture onto the canvas within the specified rectangle,
+   * including a border.
+   * @param texture The WebGLTexture to draw.
+   * @param r The rectangle defining the drawing area.
+   */
   private draw(texture: WebGLTexture, r: PreviewRect): void {
     const gl = this.gl;
     const program = this.ensureProgram();
@@ -134,6 +158,10 @@ export class CameraPreview {
     gl.enable(gl.DEPTH_TEST);
   }
 
+  /**
+   * Compiles and links the necessary shaders and sets up the VAO for drawing the preview texture.
+   * @returns The compiled WebGLProgram, or null if compilation/linking fails.
+   */
   private ensureProgram(): WebGLProgram | null {
     if (this.program) return this.program;
     const gl = this.gl;

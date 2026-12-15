@@ -8,6 +8,7 @@ import { EditorService } from './editor.service';
  * entities (and everything under them) are not drawn in the editor, locked
  * ones cannot be picked in the viewport. Neither is saved with the scene:
  * `withSavedVisibility` puts the real `show` values back while it serialises.
+ * @injectable()
  */
 @Injectable({ providedIn: 'root' })
 export class EditorVisibilityService {
@@ -27,20 +28,38 @@ export class EditorVisibilityService {
     this.editorService.onSceneUpdated.subscribe((scene) => this.apply(scene));
   }
 
+  /**
+   * Checks if a specific entity is marked as hidden in the editor.
+   * @param uuid The UUID of the entity to check.
+   * @returns True if the entity is hidden, false otherwise.
+   */
   isHidden(uuid: string): boolean {
     return this.hidden().has(uuid);
   }
 
-  /** Hidden itself or under a hidden entity. */
+  /**
+   * Checks if an entity or any of its descendants are hidden in the editor.
+   * @param uuid The UUID of the entity to check.
+   * @returns True if the entity or any descendant is hidden, false otherwise.
+   */
   isHiddenInEditor(uuid: string): boolean {
     return this.realShow.has(uuid);
   }
 
+  /**
+   * Checks if a specific entity is marked as locked in the editor.
+   * @param uuid The UUID of the entity to check.
+   * @returns True if the entity is locked, false otherwise.
+   */
   isLocked(uuid: string): boolean {
     return this.locked().has(uuid);
   }
 
-  /** Locked itself or under a locked entity: the viewport does not pick it. */
+  /**
+   * Checks if an entity or any of its ancestors are locked, preventing viewport picking.
+   * @param entity The entity to check. Can be null or undefined.
+   * @returns True if the entity or any ancestor is locked, false otherwise.
+   */
   isLockedEntity(entity: SceneEntity | null | undefined): boolean {
     const locked = this.locked();
     if (!locked.size) return false;
@@ -50,6 +69,10 @@ export class EditorVisibilityService {
     return false;
   }
 
+  /**
+   * Toggles the hidden state of a given entity.
+   * @param entity The entity whose visibility state should be toggled.
+   */
   toggleHidden(entity: SceneEntity): void {
     const next = new Set(this.hidden());
     if (!next.delete(entity.uuid)) next.add(entity.uuid);
@@ -58,13 +81,23 @@ export class EditorVisibilityService {
     if (scene) this.apply(scene);
   }
 
+  /**
+   * Toggles the locked state of a given entity.
+   * @param entity The entity whose lock state should be toggled.
+   */
   toggleLocked(entity: SceneEntity): void {
     const next = new Set(this.locked());
     if (!next.delete(entity.uuid)) next.add(entity.uuid);
     this.locked.set(next);
   }
 
-  /** Runs `fn` (serialising the scene) with the scene's own `show` values in place. */
+  /**
+   * Runs a function, providing the scene's original `show` values for all entities
+   * that were previously hidden by the editor. This is useful for serialization.
+   * @template T The return type of the function.
+   * @param fn The function to execute with saved visibility restored.
+   * @returns The result of the function execution.
+   */
   withSavedVisibility<T>(fn: () => T): T {
     const scene = this.editorService.scene;
     if (!scene || !this.realShow.size) return fn();
@@ -77,7 +110,11 @@ export class EditorVisibilityService {
     }
   }
 
-  /** Hides what is under a hidden entity, and gives back their `show` to the others. */
+  /**
+   * Applies the current hidden/locked states to the scene objects, updating visibility
+   * and tracking original states.
+   * @param scene The scene to apply visibility rules to.
+   */
   private apply(scene: Scene): void {
     if (!this.hidden().size && !this.realShow.size) return;
     const hide = new Set<SceneEntity>();

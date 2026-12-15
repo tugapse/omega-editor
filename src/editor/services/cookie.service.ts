@@ -1,5 +1,11 @@
 import { Injectable } from '@angular/core';
 
+/**
+ * @class CookieService
+ * @description Provides methods for managing HTTP cookies in the browser environment.
+ * This service handles setting, retrieving, and deleting cookies using the document.cookie API.
+ * @memberof CookieService
+ */
 @Injectable({
   providedIn: 'root'
 })
@@ -10,6 +16,7 @@ export class CookieService {
    * @param name Cookie name
    * @param value Cookie value
    * @param days Number of days until the cookie expires
+   * @returns void
    */
   setCookie(name: string, value: string, days?: number): void {
     let expires = '';
@@ -40,6 +47,7 @@ export class CookieService {
   /**
    * Delete a cookie by name
    * @param name Cookie name
+   * @returns void
    */
   deleteCookie(name: string): void {
     document.cookie = `${name}=; Max-Age=-99999999; path=/`;

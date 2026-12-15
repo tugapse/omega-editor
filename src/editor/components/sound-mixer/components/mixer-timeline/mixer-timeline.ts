@@ -18,10 +18,20 @@ import { SoundMixerPlaybackService } from '../../sound-mixer.service';
 
 const tr = scoped('editor.sound_mixer');
 
+/**
+ * @typedef {object} SidebarDragPayload
+ * @property {'preset' | 'pattern'} type - The type of payload being dragged.
+ * @property {SynthPreset} preset - The preset data if type is 'preset'.
+ * @property {SoundPatternPreset} pattern - The pattern data if type is 'pattern'.
+ */
 export type SidebarDragPayload =
   | { type: 'preset'; preset: SynthPreset }
   | { type: 'pattern'; pattern: SoundPatternPreset };
 
+/**
+ * @interface MarqueeBox
+ * @description Defines the bounding box for marquee selection.
+ */
 interface MarqueeBox {
   x0: number;
   y0: number;
@@ -30,6 +40,10 @@ interface MarqueeBox {
   additive: boolean;
 }
 
+/**
+ * @interface MoveSession
+ * @description State tracking for a note movement operation.
+ */
 interface MoveSession {
   startX: number;
   startY: number;
@@ -37,6 +51,10 @@ interface MoveSession {
   moved: boolean;
 }
 
+/**
+ * @interface ResizeSession
+ * @description State tracking for a note resizing operation.
+ */
 interface ResizeSession {
   noteId: string;
   startX: number;
@@ -44,6 +62,14 @@ interface ResizeSession {
   resized: boolean;
 }
 
+/**
+ * @component
+ * @description Renders the main timeline view where notes are displayed, edited, and manipulated.
+ * It handles user interactions like dragging, resizing, marquee selection, and external drag-and-drop from the sidebar.
+ * @event editNote Emitted when a note is edited.
+ * @event seek Emitted when the timeline seeks to a specific time.
+ * @event externalDropHandled Emitted after an external drag-and-drop operation is completed.
+ */
 @Component({
   selector: 'app-mixer-timeline',
   standalone: true,
@@ -59,6 +85,9 @@ export class MixerTimelineComponent {
 
   @ViewChild('timelineContainer') timelineRef!: ElementRef<HTMLDivElement>;
 
+  /**
+   * @input externalDrag Payload data from the sidebar for drag-and-drop operations.
+   */
   @Input() externalDrag: SidebarDragPayload | null = null;
 
   @Output() editNote = new EventEmitter<SynthNote>();
@@ -75,15 +104,27 @@ export class MixerTimelineComponent {
   private moveSession: MoveSession | null = null;
   private resizeSession: ResizeSession | null = null;
 
+  /**
+   * @computed Calculates the total required width of the timeline container.
+   * @returns {number} The calculated width.
+   */
   readonly timelineWidth = computed(() => {
     const maxTime = Math.max(12, this.state.totalDuration() + 4);
     return maxTime * this.state.pixelsPerSecond() + this.trackHeaderWidth + 160;
   });
 
+  /**
+   * @computed Calculates the total required height of the timeline container.
+   * @returns {number} The calculated height.
+   */
   readonly timelineHeight = computed(
     () => this.rulerHeight + this.state.tracks().length * this.trackHeight + 36,
   );
 
+  /**
+   * @computed Generates an array of tick marks representing time points on the ruler.
+   * @returns {number[]} An array of time values (in seconds).
+   */
   readonly rulerTicks = computed(() => {
     const maxSeconds = Math.max(
       16,
@@ -92,15 +133,31 @@ export class MixerTimelineComponent {
     return Array.from({ length: maxSeconds + 1 }, (_, i) => i);
   });
 
+  /**
+   * @computed Calculates the pixel width of the smallest grid step based on snap or beat duration.
+   * @returns {number} The pixel width of the grid step.
+   */
   readonly gridStepPx = computed(() => {
     const step = this.state.snapSeconds() || this.state.beatDuration() / 4;
     return Math.max(8, step * this.state.pixelsPerSecond());
   });
 
+  /**
+   * @computed Calculates the pixel width corresponding to one beat duration.
+   * @returns {number} The pixel width of a beat.
+   */
   readonly beatStepPx = computed(() => this.state.beatDuration() * this.state.pixelsPerSecond());
 
+  /**
+   * @computed Calculates the current horizontal position (in pixels) of the playhead.
+   * @returns {number} The playhead's X coordinate.
+   */
   readonly playheadX = computed(() => this.playback.playbackTime() * this.state.pixelsPerSecond());
 
+  /**
+   * @computed Determines the CSS style object for the current marquee selection box.
+   * @returns {{left: number; top: number; width: number; height: number} | null} The style object or null if no marquee is active.
+   */
   readonly marqueeStyle = computed(() => {
     const m = this.marquee();
     if (!m) return null;
@@ -112,7 +169,10 @@ export class MixerTimelineComponent {
     };
   });
 
-  /** Auto-scrolls horizontally to keep the playhead visible during playback. */
+  /**
+   * Auto-scrolls horizontally to keep the playhead visible during playback.
+   * @param {number} time The current time in seconds.
+   */
   ensurePlayheadVisible(time: number): void {
     if (!this.timelineRef) return;
     const container = this.timelineRef.nativeElement;
@@ -126,6 +186,10 @@ export class MixerTimelineComponent {
 
   // ---- Ruler Seek ----
 
+  /**
+   * Handles a click event on the ruler area to seek the playback position.
+   * @param {MouseEvent} event The mouse event object.
+   */
   onRulerClick(event: MouseEvent): void {
     const { x } = this.localPoint(event);
     const relativeX = x - this.trackHeaderWidth;
@@ -136,6 +200,10 @@ export class MixerTimelineComponent {
 
   // ---- Marquee Multi-Selection on Empty Timeline ----
 
+  /**
+   * Handles pointer down events on the canvas area to initiate marquee selection.
+   * @param {PointerEvent} event The pointer event object.
+   */
   onCanvasPointerDown(event: PointerEvent): void {
     if (event.button !== 0) return;
     const target = event.target as HTMLElement;
@@ -151,6 +219,11 @@ export class MixerTimelineComponent {
 
   // ---- Note Selection, Multi-Move & Resize ----
 
+  /**
+   * Handles pointer down on a note block to initiate selection, moving, or resizing.
+   * @param {PointerEvent} event The pointer event object.
+   * @param {SynthNote} note The note object clicked.
+   */
   onNotePointerDown(event: PointerEvent, note: SynthNote): void {
     if (event.button !== 0) return;
     event.stopPropagation();
@@ -172,6 +245,11 @@ export class MixerTimelineComponent {
     this.moveSession = { startX: x, startY: y, baseNotes, moved: false };
   }
 
+  /**
+   * Handles pointer down on a note block's edge to initiate resizing.
+   * @param {PointerEvent} event The pointer event object.
+   * @param {SynthNote} note The note object being resized.
+   */
   onResizePointerDown(event: PointerEvent, note: SynthNote): void {
     if (event.button !== 0) return;
     event.stopPropagation();
@@ -179,6 +257,11 @@ export class MixerTimelineComponent {
     this.resizeSession = { noteId: note.id, startX: x, baseDuration: note.duration, resized: false };
   }
 
+  /**
+   * @hostlistener 'window:pointermove'
+   * Handles global pointer movement for active move or resize sessions, or for updating the marquee.
+   * @param {PointerEvent} event The pointer event object.
+   */
   @HostListener('window:pointermove', ['$event'])
   onWindowPointerMove(event: PointerEvent): void {
     if (this.resizeSession) {
@@ -219,6 +302,10 @@ export class MixerTimelineComponent {
     }
   }
 
+  /**
+   * @hostlistener 'window:pointerup'
+   * Clears active session states upon pointer release.
+   */
   @HostListener('window:pointerup')
   onWindowPointerUp(): void {
     this.moveSession = null;
@@ -226,6 +313,10 @@ export class MixerTimelineComponent {
     if (this.marquee()) this.marquee.set(null);
   }
 
+  /**
+   * Updates the state selection based on the current marquee box coordinates.
+   * @param {MarqueeBox} m The current marquee box.
+   */
   private updateMarqueeSelection(m: MarqueeBox): void {
     const pps = this.state.pixelsPerSecond();
     const t0 = (Math.min(m.x0, m.x1) - this.trackHeaderWidth) / pps;
@@ -237,6 +328,10 @@ export class MixerTimelineComponent {
 
   // ---- External Drag-and-Drop (Presets & Pattern Presets from Sidebar) ----
 
+  /**
+   * Handles the dragover event to show a preview of the dropped item.
+   * @param {DragEvent} event The drag event object.
+   */
   onDragOver(event: DragEvent): void {
     if (!this.externalDrag) return;
     event.preventDefault();
@@ -271,10 +366,17 @@ export class MixerTimelineComponent {
     }
   }
 
+  /**
+   * Clears the drag preview when the mouse leaves the timeline area.
+   */
   onDragLeave(): void {
     this.dragPreview.set(null);
   }
 
+  /**
+   * Handles the drop event to place the preset or pattern onto the timeline.
+   * @param {DragEvent} event The drag event object.
+   */
   onDrop(event: DragEvent): void {
     if (!this.externalDrag) return;
     event.preventDefault();
@@ -297,14 +399,29 @@ export class MixerTimelineComponent {
 
   // ---- Track Controls ----
 
+  /**
+   * Renames a specific track by updating the state service.
+   * @param {number} index The index of the track to rename.
+   * @param {Event} e The change event from the input field.
+   */
   onTrackNameChange(index: number, e: Event): void {
     this.state.renameTrack(index, (e.target as HTMLInputElement).value);
   }
 
+  /**
+   * Sets the volume for a specific track by updating the state service.
+   * @param {number} index The index of the track whose volume is being set.
+   * @param {Event} e The change event from the input field.
+   */
   onTrackVolumeInput(index: number, e: Event): void {
     this.state.setTrackVolume(index, Number((e.target as HTMLInputElement).value));
   }
 
+  /**
+   * Converts screen coordinates (clientX, clientY) relative to the timeline element's scroll position.
+   * @param {{ clientX: number; clientY: number }} event The raw client event.
+   * @returns {{ x: number; y: number }} The coordinates relative to the timeline content area.
+   */
   private localPoint(event: { clientX: number; clientY: number }): { x: number; y: number } {
     const el = this.timelineRef.nativeElement;
     const rect = el.getBoundingClientRect();

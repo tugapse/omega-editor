@@ -14,10 +14,16 @@ import { AuthService } from './services/auth.service';
 /**
  * Intercepts HTTP requests to automatically include the authentication token
  * and handles global unauthorized (401) errors by redirecting to the login page.
+ * @injectable
  */
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
 
+  /**
+   * Creates an instance of AuthInterceptor.
+   * @param authService The authentication service used to retrieve the token and manage sessions.
+   * @param router The Angular router used for navigation upon authentication failure.
+   */
   constructor(private authService: AuthService, private router: Router) {}
 
   /**

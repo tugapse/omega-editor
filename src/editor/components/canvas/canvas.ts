@@ -33,20 +33,35 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.canvas');
 
+/**
+ * @interface EngineStats
+ * @description Contains detailed performance statistics for the rendering engine.
+ */
 export interface EngineStats {
+  /** Frames per second. */
   fps: number;
+  /** Time taken per frame in milliseconds. */
   frameTimeMs: number;
+  /** Time spent in engine updates (e.g., physics, logic) per frame in milliseconds. */
   updateTimeMs: number;
+  /** Time spent on rendering operations per frame in milliseconds. */
   renderTimeMs: number;
-  /** The editor's own work each frame: grid, gizmos, picking, terrain tools. */
+  /** Time spent on editor-specific tasks (grid, gizmos, picking) per frame in milliseconds. */
   editorTimeMs: number;
-  /** What the GPU spent on a frame (timer queries); null where the browser has none. */
+  /** Time spent on GPU operations for a frame (timer queries); null if unsupported. */
   gpuTimeMs: number | null;
+  /** Time spent in browser overhead (e.g., RAF scheduling) per frame in milliseconds. */
   browserTimeMs: number;
-  /** What is in the scene (counted with the averages, once a second). */
+  /** Statistics about the contents of the scene (counted with averages, once per second). */
   scene?: SceneStats;
 }
 
+/**
+ * @component Canvas
+ * @description The main component responsible for hosting and managing the WebGL canvas,
+ * handling the game engine lifecycle, rendering loop, and performance statistics tracking.
+ * It manages input events and resizing to ensure the canvas displays correctly within the editor view.
+ */
 @Component({
   selector: "editor-canvas",
   imports: [],
@@ -57,7 +72,17 @@ export interface EngineStats {
 export class Canvas implements OnDestroy, AfterViewInit {
   protected readonly tr = tr;
 
+  /**
+   * @output onGlContextCreated
+   * @description Emitted when the WebGL2 rendering context has been successfully created.
+   * @event WebGL2RenderingContext
+   */
   @Output() onGlContextCreated = new EventEmitter<WebGL2RenderingContext>();
+  /**
+   * @output stats
+   * @description Emitted periodically with the current engine performance statistics.
+   * @event EngineStats
+   */
   @Output() stats = new EventEmitter<EngineStats>();
 
   @ViewChild("glCanvas") private glCanvas!: ElementRef<HTMLCanvasElement>;
@@ -96,7 +121,11 @@ export class Canvas implements OnDestroy, AfterViewInit {
 
   get viewMode() { return this.editorService.viewMode; }
   get gameCameraMissing() { return this.editorService.gameCameraMissing; }
-  /** Adds a camera from the Game view's empty state. */
+  /**
+   * @output addCamera
+   * @description Emitted to signal that a camera should be added from the Game view's empty state.
+   * @event void
+   */
   @Output() addCamera = new EventEmitter<void>();
 
   constructor(
@@ -126,6 +155,11 @@ export class Canvas implements OnDestroy, AfterViewInit {
 
   }
 
+  /**
+   * @method ngAfterViewInit
+   * @description Initializes the WebGL context, sets up event listeners for input and window resizing,
+   * and starts the main rendering loop using requestAnimationFrame.
+   */
   ngAfterViewInit(): void {
     this.initWebGL();
     // The engine's mouse and key listeners only note the input for the next
@@ -155,6 +189,11 @@ export class Canvas implements OnDestroy, AfterViewInit {
     this.resizeCanvas();
   }
 
+  /**
+   * @method ngOnDestroy
+   * @description Cleans up all resources: stops the animation frame loop, disconnects the resize observer,
+   * and destroys the WebGL context and game engine.
+   */
   ngOnDestroy(): void {
     this.stageObserver?.disconnect();
     if (this.animationFrameId !== null) {
@@ -165,6 +204,11 @@ export class Canvas implements OnDestroy, AfterViewInit {
     this.destroy$.complete();
   }
 
+  /**
+   * @method shouldRender
+   * @description Determines if the canvas should attempt to render a frame based on the active state of the editor and game view.
+   * @returns {boolean} True if the editor and game view are active and focused.
+   */
   public shouldRender(): boolean {
     return (
       !!this.editorService.gameEngine?.isTabActive &&
@@ -172,13 +216,19 @@ export class Canvas implements OnDestroy, AfterViewInit {
     );
   }
 
-  /** At most this often (ms) while the mouse moves over the viewport. */
+  /** @private */
   private static readonly ANGULAR_TICK_MS = 50;
-  /** And for this long (ms) after the last event. */
+  /** @private */
   private static readonly ANGULAR_TICK_AFTER_MS = 400;
   private lastInputTime = -Infinity;
   private lastAngularTick = 0;
 
+  /**
+   * @method render
+   * @description The main rendering loop function, called by requestAnimationFrame. It handles frame timing,
+   * engine updates, rendering passes, and statistics collection.
+   * @param {number} timestamp - The high-resolution timestamp provided by requestAnimationFrame.
+   */
   public render(timestamp: number): void {
     this.trackBrowserOverhead();
 
@@ -233,7 +283,9 @@ export class Canvas implements OnDestroy, AfterViewInit {
   }
 
   /**
-   * After input over the viewport, runs change detection once the frame has
+   * @private
+   * @method tickAngularAfterInput
+   * @description After input over the viewport, runs change detection once the frame has
    * handled it (a selection, a drag), at most every ANGULAR_TICK_MS and for a
    * while after the last event, so results that land a frame or two later
    * (an asynchronous pick, the end of a drag) show too.
@@ -246,6 +298,11 @@ export class Canvas implements OnDestroy, AfterViewInit {
     this.ngZone.run(() => {});
   }
 
+  /**
+   * @private
+   * @method trackBrowserOverhead
+   * @description Tracks the time spent in browser overhead related to the requestAnimationFrame loop.
+   */
   private trackBrowserOverhead(): void {
     const rafStart = performance.now();
     if (this.lastRafEndTime > 0) {
@@ -254,7 +311,12 @@ export class Canvas implements OnDestroy, AfterViewInit {
     this.rafCount++;
   }
 
-  /** Draws the scene, then the editor on top; the CPU time of each (ms). */
+  /**
+   * @private
+   * @method executeRenderPass
+   * @description Draws the scene, then the editor on top; returns the CPU time spent on rendering and editor tasks in milliseconds.
+   * @returns {{ render: number; editor: number }} An object containing the render time and editor time.
+   */
   private executeRenderPass(): { render: number; editor: number } {
     let renderTime = 0, editorTime = 0;
     if (this.gl && this.canvasElement) {
@@ -286,6 +348,12 @@ export class Canvas implements OnDestroy, AfterViewInit {
     return { render: renderTime, editor: editorTime };
   }
 
+  /**
+   * @private
+   * @method emitAndResetStats
+   * @description Calculates the average statistics over the last second, emits them, and resets the counters.
+   * @param {number} timestamp - The current timestamp used for timing calculations.
+   */
   private emitAndResetStats(timestamp: number): void {
     const fpsElapsed = timestamp - this.lastFpsUpdateTime;
     const actualFps = Math.round((this.frameCount / fpsElapsed) * 1000);
@@ -325,12 +393,22 @@ export class Canvas implements OnDestroy, AfterViewInit {
     this.lastFpsUpdateTime = timestamp;
   }
 
+  /**
+   * @private
+   * @method loopNextFrame
+   * @description Schedules the next frame using requestAnimationFrame after cleaning up the previous frame's state.
+   */
   private loopNextFrame(): void {
     cleanLastFrame();
     this.animationFrameId = requestAnimationFrame(this.render.bind(this));
     this.lastRafEndTime = performance.now();
   }
 
+  /**
+   * @private
+   * @method setupWindowEvents
+   * @description Sets up global event listeners for window resizing and context menu prevention on the canvas.
+   */
   private setupWindowEvents(): void {
     this.ngZone.runOutsideAngular(() => {
       fromEvent(window, "resize")
@@ -343,6 +421,12 @@ export class Canvas implements OnDestroy, AfterViewInit {
     });
   }
 
+  /**
+   * @private
+   * @method initWebGL
+   * @description Attempts to get the WebGL2 context from the canvas element and emits an event upon success.
+   * @returns {Promise<void>} A promise that resolves when WebGL initialization is complete.
+   */
   private async initWebGL(): Promise<void> {
     this.canvasElement = this.glCanvas.nativeElement;
     this.gl = this.canvasElement.getContext("webgl2");
@@ -354,12 +438,24 @@ export class Canvas implements OnDestroy, AfterViewInit {
     this.resizeCanvas();
   }
 
+  /**
+   * @private
+   * @method disposeWebGL
+   * @description Resets the canvas dimensions and emits an event indicating the context is gone.
+   * @returns {Promise<void>} A promise that resolves after cleanup.
+   */
   private async disposeWebGL(): Promise<void> {
     this.renderer.setAttribute(this.canvasElement, "width", "0");
     this.renderer.setAttribute(this.canvasElement, "height", "0");
     this.onGlContextCreated.emit(undefined);
   }
 
+  /**
+   * @private
+   * @method resizeCanvas
+   * @description Resizes the HTML canvas element and updates the WebGL viewport based on the current display dimensions.
+   * @param {boolean} [force=false] - If true, forces a resize even if dimensions match.
+   */
   private resizeCanvas(force = false): void {
     if (!this.glCanvas?.nativeElement) return;
 
@@ -388,6 +484,13 @@ export class Canvas implements OnDestroy, AfterViewInit {
     }
   }
 
+  /**
+   * @private
+   * @method updateCameraAspectRatio
+   * @description Updates the aspect ratio of the main camera based on the current canvas dimensions.
+   * @param {number} displayWidth - The current width of the display area.
+   * @param {number} displayHeight - The current height of the display area.
+   */
   private updateCameraAspectRatio(
     displayWidth: number,
     displayHeight: number,
@@ -399,8 +502,10 @@ export class Canvas implements OnDestroy, AfterViewInit {
   }
 
   /**
-   * In the Game view with a fixed shape, the canvas is the largest box of it
-   * that fits (black bars around); otherwise it fills the stage.
+   * @private
+   * @method fitStage
+   * @description Calculates the appropriate canvas size based on the current view mode (game or editor) and the stage dimensions.
+   * If the size changes, it updates the canvas size and triggers a canvas resize.
    */
   private fitStage(): void {
     const stage = this.stage?.nativeElement;

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.14.0 (2026-12-15)
+
+Needs `omega-game-engine` 6.11.0 and, for the new asset types, omega-api 1.3.0.
+
+### Added
+
+- **Terrain details**: trees, grass, stones and rocks made in the editor and grown on terrains.
+  - Terrain Detail Editor: a recipe (`.prop`) with a live preview (orbit, variants, levels of detail), baked on save into the `.prop.bin` the game reads. Created from the Asset Explorer's New ▸ Terrain details.
+  - Generators for rocks and long outcrops (with moss), grass tufts, and trees as a stack of trunk, branch and leaf functions with curves; or FBX/COLLADA models as variants, with an atlas and simplified levels.
+  - Foliage settings for the generated leaves (shape, arrangement, presets), and project images (albedo and normal map) for each part.
+  - Terrain Inspector: each plants section takes a library of built-in looks and project details, with their own layers, heights, slope, weight and size.
+- **Relief layers**: relief recipes (`.relief`) made of layers, each with a blend, a strength and shapes (whole, band, blob, path, painted) edited in the viewport; a river valley example is included.
+- Terrain generator: a painted mask limits Generate and the erosion to an area.
+- TIFF files: an upload stores them as PNG (8 bits per channel), and a terrain heightmap reads them with up to 32 bits. The decoder loads only when a TIFF is used.
+
+### Changed
+
+- Generate and Erode run across frames with progress and Cancel, so big terrains no longer freeze the page.
+- Colour fields open the editor's own picker.
+- Audio uploaded at the project root goes to `Audio/` in every language.
+
+### Fixed
+
+- Asset Explorer: dropping a folder from the computer uploads its files and keeps the hierarchy (it failed before). Hidden, system and empty files inside it are left out, and the dialog says how many.
+- Code editor: imports between scripts no longer show "Cannot find module".
+
 ## 0.13.0 (2026-12-13)
 
 ### Added

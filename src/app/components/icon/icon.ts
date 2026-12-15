@@ -1,6 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
+/**
+ * @description Component representing an icon display element.
+ * @param {string} iconName - The name identifier for the icon (e.g., 'fa-file-invoice-dollar').
+ * @param {number} iconSize - The desired size of the icon in pixels.
+ * @param {boolean} isButton - Flag indicating if the icon should be rendered as a clickable button.
+ * @param {boolean} isSelected - Flag indicating if the icon is currently selected.
+ */
 @Component({
   selector: 'app-icon',
   imports: [CommonModule],

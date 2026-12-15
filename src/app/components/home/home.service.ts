@@ -25,22 +25,43 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('app.home');
 
+/**
+ * @interface HomeNotice
+ * @description Defines the structure for a notification displayed to the user.
+ */
 export interface HomeNotice {
+  /** The text content of the notice. */
   text: string;
+  /** The type of the notice ('info' or 'error'). */
   type: 'info' | 'error';
 }
 
-/** The dialog open over the hub (either page can ask for one). */
+/**
+ * @type {HomeDialog}
+ * @description Defines the structure for a dialog that can be opened over the hub.
+ * It can be for creating a new project or deleting an existing one.
+ */
 export type HomeDialog = { kind: 'new'; template?: string } | { kind: 'delete'; project: ProjectResponse };
 
 const PREFS_KEY = 'omega.home';
 const SCENES_FOLDER = '/Scenes';
 
+/**
+ * @interface HomePrefs
+ * @description Holds the user's preferences for the home view, such as sorting and view mode.
+ */
 interface HomePrefs {
+  /** The current sorting method for projects. */
   sort?: ProjectSort;
+  /** The current view mode for projects. */
   view?: ProjectView;
 }
 
+/**
+ * @function readPrefs
+ * @description Reads the stored user preferences from localStorage.
+ * @returns {HomePrefs} The parsed preferences, or an empty object if reading fails.
+ */
 function readPrefs(): HomePrefs {
   try {
     return JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}');
@@ -49,15 +70,24 @@ function readPrefs(): HomePrefs {
   }
 }
 
+/**
+ * @function folderOf
+ * @description Extracts the directory path from a given file path.
+ * @param {string} path The full path of the file or directory.
+ * @returns {string} The parent directory path, or an empty string if no directory is found.
+ */
 function folderOf(path: string): string {
   const i = path.lastIndexOf('/');
   return i > 0 ? path.slice(0, i) : '';
 }
 
 /**
- * State and actions of the projects hub: the projects, how they are listed,
- * and what can be done with a project and its scenes. The pages only render
- * it and forward gestures here.
+ * @class HomeService
+ * @description State and actions of the projects hub. This service manages the list of projects,
+ * how they are displayed, and handles all interactions with projects and their scenes.
+ * Pages consume this service to render the UI.
+ * @injectable
+ * @providesIn 'root'
  */
 @Injectable({ providedIn: 'root' })
 export class HomeService {
@@ -66,28 +96,58 @@ export class HomeService {
   private router = inject(Router);
   private loadingOverlay = inject(LoadingService);
 
+  /** The observable signal holding the list of all projects. */
   readonly projects = signal<ProjectResponse[]>([]);
+  /** Signal indicating if a loading operation is in progress. */
   readonly loading = signal(false);
-  /** Why the projects could not be listed (shown with Retry). */
+  /** Signal holding an error message if project loading fails. */
   readonly loadError = signal<string | null>(null);
+  /** Signal holding available project templates. */
   readonly templates = signal<ProjectTemplate[]>([]);
+  /** Signal holding the current user notification. */
   readonly notice = signal<HomeNotice | null>(null);
+  /** Signal holding the current dialog state. */
   readonly dialog = signal<HomeDialog | null>(null);
 
+  /** Signal for the current search query string. */
   readonly query = signal('');
+  /** Signal for the current project sorting method. */
   readonly sort = signal<ProjectSort>(readPrefs().sort ?? 'recent');
+  /** Signal for the current project view mode. */
   readonly view = signal<ProjectView>(readPrefs().view ?? 'grid');
+  /** Signal indicating whether archived projects should be visible. */
   readonly showArchived = signal(false);
 
+  /**
+   * Computed property that returns the filtered, sorted, and viewed list of projects.
+   * @returns {ProjectResponse[]} The list of projects ready for display.
+   */
   readonly visible = computed(() => sortProjects(filterProjects(this.projects(), this.query(), this.showArchived()), this.sort()));
+  /**
+   * Computed property that returns the total count of archived projects.
+   * @returns {number} The count of archived projects.
+   */
   readonly archivedCount = computed(() => this.projects().filter(isArchived).length);
+  /**
+   * Computed property that returns the total count of active projects.
+   * @returns {number} The count of active projects.
+   */
   readonly activeCount = computed(() => this.projects().length - this.archivedCount());
+  /**
+   * Computed property that returns a list indicating projects that can be continued from.
+   * @returns {ProjectResponse[]} A list of projects that have scenes.
+   */
   readonly continueList = computed(() => continueProjects(this.projects()));
 
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
   // ------------------------------------------------------------ projects
 
+  /**
+   * Loads the list of all projects from the API.
+   * Sets loading state and handles errors.
+   * @returns {Promise<void>} A promise that resolves when loading is complete.
+   */
   async load(): Promise<void> {
     this.loading.set(true);
     this.loadError.set(null);
@@ -101,6 +161,10 @@ export class HomeService {
     }
   }
 
+  /**
+   * Loads the list of available project templates if they haven't been loaded already.
+   * @returns {Promise<void>} A promise that resolves when loading is complete.
+   */
   async loadTemplates(): Promise<void> {
     if (this.templates().length) return;
     try {
@@ -110,21 +174,41 @@ export class HomeService {
     }
   }
 
+  /**
+   * Finds a specific project by its ID.
+   * @param {string | null | undefined} id The ID of the project to find.
+   * @returns {ProjectResponse | undefined} The found project, or undefined if the ID is null/undefined or not found.
+   */
   find(id: string | null | undefined): ProjectResponse | undefined {
     return id ? this.projects().find((p) => p.id === id) : undefined;
   }
 
+  /**
+   * Sets the sorting preference for the project list and saves it to local storage.
+   * @param {ProjectSort} sort The desired sorting method.
+   */
   setSort(sort: ProjectSort): void {
     this.sort.set(sort);
     this.savePrefs();
   }
 
+  /**
+   * Sets the view preference for the project list and saves it to local storage.
+   * @param {ProjectView} view The desired view mode.
+   */
   setView(view: ProjectView): void {
     this.view.set(view);
     this.savePrefs();
   }
 
-  /** Creates a project; throws with the API's message. */
+  /**
+   * Creates a new project via the API.
+   * @param {string} name The name for the new project.
+   * @param {string} template The template identifier to use.
+   * @param {string} [description] Optional description for the project.
+   * @returns {Promise<ProjectResponse>} A promise that resolves with the newly created project.
+   * @throws {Error} Throws with the API's message if creation fails.
+   */
   async create(name: string, template: string, description?: string): Promise<ProjectResponse> {
     const project = await firstValueFrom(
       this.projectsApi.createProject({ name: name.trim(), template, description: description?.trim() || undefined }),
@@ -134,7 +218,12 @@ export class HomeService {
     return project;
   }
 
-  /** Saves changes to a project (name, description, status, settings); false (with a message) when it failed. */
+  /**
+   * Updates an existing project with provided changes.
+   * @param {ProjectResponse} project The project object to update.
+   * @param {UpdateProjectRequest} changes An object containing the fields to change.
+   * @returns {Promise<boolean>} True if the update was successful, false otherwise.
+   */
   async update(project: ProjectResponse, changes: UpdateProjectRequest): Promise<boolean> {
     try {
       const saved = await firstValueFrom(
@@ -148,7 +237,12 @@ export class HomeService {
     }
   }
 
-  /** Archived projects are hidden from the list (shown with "Archived"). */
+  /**
+   * Changes the archived status of a project.
+   * @param {ProjectResponse} project The project to modify.
+   * @param {boolean} archived True to archive, false to unarchive.
+   * @returns {Promise<void>} A promise that resolves when the status change is complete.
+   */
   async setArchived(project: ProjectResponse, archived: boolean): Promise<void> {
     if (await this.update(project, { status: archived ? 'archived' : 'active' })) {
       this.notify(archived ? tr('status.project_archived', { name: project.name }) : tr('status.project_unarchived', { name: project.name }));
@@ -157,14 +251,24 @@ export class HomeService {
     }
   }
 
-  /** The scene the game starts with (null clears it). */
+  /**
+   * Sets the scene that should be opened when the project is launched.
+   * @param {ProjectResponse} project The project whose start scene is being set.
+   * @param {string | null} sceneId The ID of the scene to set as the start scene, or null to clear it.
+   * @param {string} [sceneName] Optional name to display in the notification.
+   * @returns {Promise<void>} A promise that resolves when the scene setting is complete.
+   */
   async setStartScene(project: ProjectResponse, sceneId: string | null, sceneName?: string): Promise<void> {
     if (await this.update(project, { settings: { startScene: sceneId } })) {
       this.notify(sceneId ? tr('status.scene_start_set', { value1: sceneName ?? 'The scene' }) : tr('status.no_start_scene'));
     }
   }
 
-  /** Reads one project again (its stats changed). */
+  /**
+   * Refreshes a single project by fetching its latest data from the API.
+   * @param {ProjectResponse} project The project to refresh.
+   * @returns {Promise<void>} A promise that resolves when the refresh attempt is complete.
+   */
   async refresh(project: ProjectResponse): Promise<void> {
     try {
       this.replace(await firstValueFrom(this.projectsApi.getProjectById(project.id)));
@@ -173,11 +277,20 @@ export class HomeService {
     }
   }
 
+  /**
+   * Replaces an existing project in the local state with a newly saved version.
+   * @param {ProjectResponse} saved The project object returned from the API save operation.
+   * @private
+   */
   private replace(saved: ProjectResponse): void {
     this.projects.update((list) => list.map((p) => (p.id === saved.id ? { ...p, ...saved } : p)));
   }
 
-  /** Deletes a project and all its files for good. */
+  /**
+   * Permanently deletes a project and all associated files from the system.
+   * @param {ProjectResponse} project The project to delete.
+   * @returns {Promise<boolean>} True if deletion was successful, false otherwise.
+   */
   async remove(project: ProjectResponse): Promise<boolean> {
     try {
       await firstValueFrom(this.projectsApi.deleteProject(project.id));
@@ -190,7 +303,11 @@ export class HomeService {
     }
   }
 
-  /** A copy named "<name> copy" (or "<name> copy 2"…); opens nothing. */
+  /**
+   * Creates a duplicate of a project, generating a unique name if necessary.
+   * @param {ProjectResponse} project The project to duplicate.
+   * @returns {Promise<ProjectResponse | null>} A promise that resolves with the new copy, or null if duplication fails.
+   */
   async duplicate(project: ProjectResponse): Promise<ProjectResponse | null> {
     const name = freeCopyName(`${project.name} copy`, this.projects().map((p) => p.name)).slice(0, 100);
     this.loadingOverlay.show(tr('status.duplicating', { name: project.name }));
@@ -207,7 +324,11 @@ export class HomeService {
     }
   }
 
-  /** Downloads the project as "<slug>.omega.zip". */
+  /**
+   * Exports the entire project as a ZIP file and triggers a download in the browser.
+   * @param {ProjectResponse} project The project to export.
+   * @returns {Promise<void>} A promise that resolves when the export process is complete.
+   */
   async exportZip(project: ProjectResponse): Promise<void> {
     this.loadingOverlay.show(tr('status.packing', { name: project.name }));
     try {
@@ -226,7 +347,11 @@ export class HomeService {
     }
   }
 
-  /** A new project from an exported zip; opens its page. */
+  /**
+   * Imports a project from a local ZIP file.
+   * @param {File} file The ZIP file selected by the user.
+   * @returns {Promise<void>} A promise that resolves when the import process is complete.
+   */
   async importZip(file: File): Promise<void> {
     if (!/\.zip$/i.test(file.name)) {
       this.notify(tr('error.import_zip_format_error'), 'error');
@@ -252,22 +377,36 @@ export class HomeService {
 
   // ------------------------------------------------------------ opening
 
+  /**
+   * Navigates the router to the main home page view for a specific project.
+   * @param {ProjectResponse} project The project to open.
+   */
   openProjectPage(project: ProjectResponse): void {
     this.router.navigate(['/home', project.id]);
   }
 
+  /**
+   * Navigates the router to the code editor view for a specific project.
+   * @param {ProjectResponse} project The project to open.
+   */
   openCodeEditor(project: ProjectResponse): void {
     this.router.navigate(['/code', project.id]);
   }
 
+  /**
+   * Navigates the router to the editor view for a specific scene within a project.
+   * @param {ProjectResponse} project The project containing the scene.
+   * @param {string} sceneId The ID of the scene to open.
+   */
   openScene(project: ProjectResponse, sceneId: string): void {
     this.router.navigate(['/editor', project.id, sceneId]);
   }
 
   /**
-   * Opens the editor where you left off: the last scene opened, else the
-   * start scene, else the most recently changed one; a project with no
-   * scene gets "Main Scene".
+   * Opens the editor for a project, determining the scene to load based on history,
+   * start scene settings, or defaulting to a new scene.
+   * @param {ProjectResponse} project The project to open in the editor.
+   * @returns {Promise<void>} A promise that resolves when the navigation is complete.
    */
   async openInEditor(project: ProjectResponse): Promise<void> {
     try {
@@ -281,12 +420,23 @@ export class HomeService {
 
   // ------------------------------------------------------------ scenes
 
+  /**
+   * Lists all scenes associated with a given project.
+   * @param {ProjectResponse} project The project whose scenes are to be listed.
+   * @returns {Promise<AssetResponse[]>} A promise resolving to an array of scene assets.
+   */
   async listScenes(project: ProjectResponse): Promise<AssetResponse[]> {
     const index = await firstValueFrom(this.assets.listAssets(project.id, EngineAssetType.Scene));
     return index.assets.filter((a) => a.assetType === EngineAssetType.Scene);
   }
 
-  /** A new empty scene in /Scenes (never replaces one: the name is checked by the caller, and the API renames on a clash). */
+  /**
+   * Creates a new, empty scene file within the project's scenes folder.
+   * @param {ProjectResponse} project The project where the scene will be created.
+   * @param {string} name The desired name for the new scene.
+   * @param {AssetResponse[]} existing An array of existing scenes to check for name conflicts.
+   * @returns {Promise<AssetResponse>} A promise resolving to the newly created scene asset.
+   */
   async createScene(project: ProjectResponse, name: string, existing: AssetResponse[]): Promise<AssetResponse> {
     const base = sceneDisplayName(sceneFileName(name));
     const free = freeCopyName(base, existing.filter((s) => folderOf(s.virtualPath) === SCENES_FOLDER).map((s) => sceneDisplayName(s.filename)));
@@ -296,7 +446,14 @@ export class HomeService {
     return firstValueFrom(this.assets.uploadAsset(project.id, blob, `${SCENES_FOLDER}/${file}`, EngineAssetType.Scene, 'rename'));
   }
 
-  /** Renames a scene file in its folder; throws with the API's message. */
+  /**
+   * Renames an existing scene asset within its folder.
+   * @param {ProjectResponse} project The project containing the scene.
+   * @param {AssetResponse} scene The scene asset to rename.
+   * @param {string} name The new name for the scene.
+   * @returns {Promise<AssetResponse>} A promise resolving to the updated scene asset.
+   * @throws {Error} Throws with the API's message if renaming fails.
+   */
   async renameScene(project: ProjectResponse, scene: AssetResponse, name: string): Promise<AssetResponse> {
     const folder = folderOf(scene.virtualPath);
     return firstValueFrom(
@@ -304,7 +461,13 @@ export class HomeService {
     );
   }
 
-  /** A copy next to the original, "Level 1 2.scene". */
+  /**
+   * Creates a duplicate of an existing scene, ensuring a unique name.
+   * @param {ProjectResponse} project The project containing the scene.
+   * @param {AssetResponse} scene The scene asset to duplicate.
+   * @param {AssetResponse[]} all All assets in the project to check for name conflicts.
+   * @returns {Promise<AssetResponse>} A promise resolving to the newly created duplicate scene.
+   */
   async duplicateScene(project: ProjectResponse, scene: AssetResponse, all: AssetResponse[]): Promise<AssetResponse> {
     const folder = folderOf(scene.virtualPath);
     const taken = all.filter((s) => folderOf(s.virtualPath) === folder).map((s) => sceneDisplayName(s.filename));
@@ -315,24 +478,43 @@ export class HomeService {
     );
   }
 
-  /** Moves a scene to the project's trash (restorable from the Asset Explorer). */
+  /**
+   * Moves a scene asset to the project's trash bin.
+   * @param {ProjectResponse} project The project containing the scene.
+   * @param {AssetResponse} scene The scene asset to trash.
+   * @returns {Promise<void>} A promise that resolves when the asset is deleted from the active list.
+   */
   async trashScene(project: ProjectResponse, scene: AssetResponse): Promise<void> {
     await firstValueFrom(this.assets.deleteAsset(project.id, scene.id));
   }
 
   // ------------------------------------------------------------ feedback
 
+  /**
+   * Displays a temporary notification to the user.
+   * @param {string} text The message to display.
+   * @param {HomeNotice['type']} [type='info'] The type of notification ('info' or 'error').
+   */
   notify(text: string, type: HomeNotice['type'] = 'info'): void {
     this.notice.set({ text, type });
     if (this.noticeTimer) clearTimeout(this.noticeTimer);
     this.noticeTimer = setTimeout(() => this.notice.set(null), type === 'error' ? 7000 : 3500);
   }
 
+  /**
+   * Handles an error by logging it and displaying a user-friendly notification.
+   * @param {unknown} err The error object caught.
+   * @param {string} fallback A localized string to use as the base for the error message.
+   */
   fail(err: unknown, fallback: string): void {
     console.error(fallback, err);
     this.notify(errorMessage(err, fallback), 'error');
   }
 
+  /**
+   * Saves the current sorting and view preferences to localStorage.
+   * @private
+   */
   private savePrefs(): void {
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify({ sort: this.sort(), view: this.view() }));

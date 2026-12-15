@@ -6,6 +6,9 @@ const tr = scoped('editor.scene.default_scene');
 /**
  * A new scene, ready to work in: like Unity, it starts with a directional
  * light (and an ambient one), so lit meshes added to it are not black.
+ *
+ * @param {string} name - The name to assign to the newly created scene.
+ * @returns {Scene} The configured default scene instance.
  */
 export function createDefaultScene(name: string): Scene {
   const scene = new Scene();

@@ -1,8 +1,11 @@
 @if (editorState.centralView() == "code") {
   <app-omega-code-workspace class="code-view" [embedded]="true"></app-omega-code-workspace>
 }
-<!-- The scene stays alive behind the code editor (same WebGL context), so it can come back. -->
-<div class="scene-view" [class.behind-code]="editorState.centralView() == 'code'">
+@if (editorState.centralView() == "prop") {
+  <editor-prop-creator class="code-view"></editor-prop-creator>
+}
+<!-- The scene stays alive behind the code editor and the Prop Creator (same WebGL context), so it can come back. -->
+<div class="scene-view" [class.behind-code]="editorState.centralView() == 'code' || editorState.centralView() == 'prop'">
   <editor-top-bar
     [scene]="scene"
     [isEditorPaused]="isPaused"

@@ -7,6 +7,10 @@ import { scoped } from '../../../i18n/i18n';
 const tr = scoped('editor.file_explorer.file_system');
 
 // Mock file system data
+/**
+ * @type {FileNode}
+ * @description Mock representation of the entire file system structure for demonstration purposes.
+ */
 const MOCK_FILE_SYSTEM: FileNode = {
   name: 'root',
   path: '/',
@@ -33,6 +37,13 @@ const MOCK_FILE_SYSTEM: FileNode = {
   ],
 };
 
+/**
+ * @class FileSystemService
+ * @description Manages the state and operations for interacting with the file system within the editor.
+ * It uses a mock implementation based on MOCK_FILE_SYSTEM.
+ * @injectable
+ * @providesIn 'root'
+ */
 @Injectable({
   providedIn: 'root',
 })
@@ -40,6 +51,10 @@ export class FileSystemService {
   private currentDirectorySubject = new BehaviorSubject<FileNode[]>([]);
   public currentDirectory$: Observable<FileNode[]> = this.currentDirectorySubject.asObservable();
 
+  /**
+   * @constructor
+   * @description Initializes the service by navigating to the root directory.
+   */
   constructor() {
     // Initialize with the root directory content
     this.navigateToDirectory('/');
@@ -49,6 +64,7 @@ export class FileSystemService {
    * Updates the current directory stream with nodes for the given path.
    * This is a mock implementation that navigates the MOCK_FILE_SYSTEM object.
    * @param path The path of the directory to navigate to.
+   * @returns {void}
    */
   navigateToDirectory(path: string): void {
     // Simulate async operation
@@ -67,7 +83,7 @@ export class FileSystemService {
   /**
    * Retrieves the content of a file at the specified path.
    * @param path The path of the file to read.
-   * @returns An observable that emits the file content as a string.
+   * @returns {Observable<string>} An observable that emits the file content as a string.
    */
   getFileContent(path: string): Observable<string> {
     const node = this.findNodeByPath(MOCK_FILE_SYSTEM, path);
@@ -81,6 +97,9 @@ export class FileSystemService {
 
   /**
    * Helper to recursively find a node in the mock file system.
+   * @param root The root node of the file system to search within.
+   * @param path The target path to find.
+   * @returns {FileNode | undefined} The found FileNode, or undefined if not found.
    */
   private findNodeByPath(root: FileNode, path: string): FileNode | undefined {
     if (root.path === path) {

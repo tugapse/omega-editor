@@ -7,10 +7,17 @@ import {
   ElementRef,
   ChangeDetectionStrategy
 } from '@angular/core';
+import { DroppedFiles, looseFiles, readDroppedItems } from '../dropped-files';
+import { hasDraggedFiles } from '../asset-drag';
 import { scoped } from '../../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.omega_dropzone');
 
+/**
+ * @description Component responsible for providing a drag-and-drop zone interface
+ * for users to upload assets into the editor. It supports both drag-and-drop
+ * events and file selection via a hidden input element.
+ */
 @Component({
   selector: 'omega-dropzone',
   standalone: true,
@@ -121,15 +128,28 @@ const tr = scoped('editor.asset_explorer.omega_dropzone');
 export class OmegaDropzoneComponent {
   protected readonly tr = tr;
 
-  // Modern Output API
-  filesDropped = output<File[]>();
+  /**
+   * @description Emits the files dropped or picked. Dropped folders are read
+   * after the drop, so it emits a promise of them.
+   * @event filesDropped
+   */
+  filesDropped = output<Promise<DroppedFiles>>();
 
-  // Reactive state to handle visual layout changes
+  /**
+   * @description Reactive signal tracking whether the dropzone is currently being dragged over.
+   */
   readonly isDragging = signal<boolean>(false);
 
-  // Hidden native element pointer hook
+  /**
+   * @description ViewChild reference to the hidden HTML input element used for file browsing.
+   */
   private fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
+  /**
+   * @description Handles the dragover event on the dropzone. Prevents default behavior
+   * and sets the dragging state to true.
+   * @param event The DragEvent object.
+   */
   @HostListener('dragover', ['$event'])
   onDragOver(event: DragEvent) {
     event.preventDefault();
@@ -137,6 +157,11 @@ export class OmegaDropzoneComponent {
     this.isDragging.set(true);
   }
 
+  /**
+   * @description Handles the dragleave event on the dropzone. Prevents default behavior
+   * and sets the dragging state to false.
+   * @param event The DragEvent object.
+   */
   @HostListener('dragleave', ['$event'])
   onDragLeave(event: DragEvent) {
     event.preventDefault();
@@ -144,32 +169,36 @@ export class OmegaDropzoneComponent {
     this.isDragging.set(false);
   }
 
+  /**
+   * @description Handles the drop event on the dropzone. Prevents default behavior,
+   * sets the dragging state to false, and emits the dropped files and folders.
+   * @param event The DragEvent object.
+   */
   @HostListener('drop', ['$event'])
   onDrop(event: DragEvent) {
     event.preventDefault();
     event.stopPropagation();
     this.isDragging.set(false);
 
-    const files = event.dataTransfer?.files;
-    if (files && files.length > 0) {
-      this.emitFileList(files);
-    }
+    if (hasDraggedFiles(event)) this.filesDropped.emit(readDroppedItems(event.dataTransfer));
   }
 
+  /**
+   * @description Programmatically triggers the hidden file input element to open the file picker dialog.
+   */
   triggerFilePicker() {
     this.fileInput()?.nativeElement.click();
   }
 
+  /**
+   * @description Handles the change event from the file input element when files are selected via browsing.
+   * @param event The Event object from the file input.
+   */
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
-      this.emitFileList(input.files);
+      this.filesDropped.emit(Promise.resolve({ items: looseFiles(input.files), ignored: 0 }));
       input.value = ''; // Reset pointer pool stream
     }
-  }
-
-  private emitFileList(fileList: FileList) {
-    const filesArray = Array.from(fileList);
-    this.filesDropped.emit(filesArray);
   }
 }

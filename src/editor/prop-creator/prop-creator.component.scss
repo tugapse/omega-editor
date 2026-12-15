@@ -1,0 +1,116 @@
+@use '../styles/inspector-controls' as controls;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  background: var(--global-background-color);
+  color: var(--editor-panel-color);
+  font-size: 12px;
+}
+
+button {
+  @include controls.button;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--editor-panel-background);
+  border-bottom: var(--editor-panel-border);
+
+  .name {
+    font-weight: 600;
+  }
+
+  .category {
+    opacity: 0.7;
+  }
+
+  .dirty {
+    color: #ffaa3c;
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  .message {
+    opacity: 0.85;
+
+    &.error {
+      color: #ff6b5a;
+    }
+  }
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+}
+
+.view {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+
+  editor-prop-preview {
+    grid-area: 1 / 1;
+  }
+}
+
+.toolbar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+
+  .group {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+
+    > span {
+      margin-right: 3px;
+      opacity: 0.75;
+    }
+  }
+
+  button.on {
+    background: var(--editor-icon-button-selected-background);
+    color: var(--editor-icon-button-selected-color);
+  }
+}
+
+.stats {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+
+  .hint {
+    opacity: 0.6;
+  }
+}
+
+.panels {
+  overflow-y: auto;
+  background: var(--editor-panel-background);
+  border-left: var(--editor-panel-border);
+}
+
+.empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  opacity: 0.7;
+}

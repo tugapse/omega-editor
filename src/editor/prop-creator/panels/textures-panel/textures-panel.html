@@ -1,0 +1,60 @@
+<editor-inpector-toggle-panel [title]="tr('title.texture')">
+  @for (part of rows(); track part.id) {
+    @let given = set(part);
+    <section class="part">
+      <h4>{{ name(part) }}</h4>
+      <editor-texture-slot
+        [label]="tr('label.albedo')"
+        [textureUri]="given?.albedo ?? null"
+        [noneLabel]="part.id === 'all' ? tr('label.none') : fromModel() ? tr('label.from_model') : tr('label.generated')"
+        [showCameraTextures]="false"
+        [projectOnly]="true"
+        (textureSelected)="setImage(part, 'albedo', $event)"
+      ></editor-texture-slot>
+      @if (part.id !== 'all' || given?.albedo) {
+        <editor-texture-slot
+          [label]="tr('label.normal')"
+          [textureUri]="given?.normal ?? null"
+          [noneLabel]="tr('label.none')"
+          [showCameraTextures]="false"
+          [projectOnly]="true"
+          (textureSelected)="setImage(part, 'normal', $event)"
+        ></editor-texture-slot>
+      }
+      @if (given?.normal) {
+        <label class="row" [title]="tr('title.normal_strength')">
+          {{ tr('label.normal_strength') }}
+          <input type="range" min="0" max="2" step="0.05" [value]="given!.strength" (input)="setNumber(part, 'strength', $event)">
+          <span>{{ (given!.strength * 100).toFixed(0) }}%</span>
+        </label>
+        <label class="row" [title]="tr('title.flip_green')">
+          {{ tr('label.flip_green') }}
+          <input type="checkbox" [checked]="given!.flipGreen" (change)="setFlip(part, $event)">
+        </label>
+      }
+      @if (given && part.repeat !== 'none') {
+        <label class="row" [title]="tr('title.texture_repeat')">
+          {{ tr('label.texture_repeat') }}
+          <input type="range" min="1" max="8" step="1" [value]="repeat(part)" (input)="setNumber(part, 'repeat', $event)">
+          <span>{{ repeat(part) }}×</span>
+        </label>
+      }
+      @if (part.id === 'leaves') {
+        <p class="hint">{{ part.holes ? tr('info.part_leaves_cards') : tr('info.part_leaves_clumps') }}</p>
+      }
+      @if (part.id === 'all') {
+        <p class="hint">{{ tr('info.part_all') }}</p>
+      }
+    </section>
+  }
+  @if (anyImage()) {
+    <label class="row" [title]="tr('title.texture_size')">
+      {{ tr('label.texture_size') }}
+      <select (change)="setSize($event)">
+        @for (s of sizes; track s) {
+          <option [value]="s" [selected]="s === material().size">{{ s }} px</option>
+        }
+      </select>
+    </label>
+  }
+</editor-inpector-toggle-panel>

@@ -1,4 +1,3 @@
-
 import { Component, Input, ChangeDetectionStrategy, HostListener, ElementRef, forwardRef, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -48,6 +47,11 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.scene_tree');
 
+/**
+ * @component
+ * @description The main component responsible for displaying and managing the scene hierarchy tree.
+ * It handles entity selection, navigation, context menus, and asset placement within the editor.
+ */
 @Component({
   selector: 'app-scene-tree',
   imports: [Icon, TreeNodeComponent, AddBehaviourMenuComponent, PopupMenu],
@@ -62,6 +66,11 @@ const tr = scoped('editor.scene_tree');
 export class SceneTree implements TreeNodeHost {
   protected readonly tr = tr;
 
+  /**
+   * @input targetScene
+   * @description The scene object to display in the tree. Setting this triggers tree preparation.
+   * @param scene The Scene object.
+   */
   @Input() public set targetScene(scene: Scene) {
     if (!scene) return;
     this.scene = scene;
@@ -74,6 +83,16 @@ export class SceneTree implements TreeNodeHost {
   /** The scene has changes that are not saved yet (Ctrl+S). */
   protected readonly dirty = inject(SceneDirtyService).dirty;
 
+  /**
+   * @constructor
+   * @description Initializes services and sets up subscriptions to scene updates, selection changes, and menu requests.
+   * @param sceneTreeService Service managing scene tree operations.
+   * @param editorService Service managing overall editor state.
+   * @param terrainDialog Service for terrain-related dialogs.
+   * @param placement Service for placing assets.
+   * @param explorer Service for asset browsing.
+   * @param menus Service for context menu operations.
+   */
   constructor(
     public sceneTreeService: SceneTreeService,
     private editorService: EditorService,
@@ -102,15 +121,26 @@ export class SceneTree implements TreeNodeHost {
     this.menus.requests.pipe(takeUntilDestroyed(destroyRef)).subscribe((request) => this.onRequest(request));
   }
 
-  /** The selected entity ids; the primary one is what the inspector shows. */
+  /**
+   * @property selection
+   * @description Manages the selected entity IDs, tracking primary and multiple selections.
+   */
   readonly selection = new TreeSelection();
 
-  /** The primary selection (the inspector's entity). */
+  /**
+   * @getter selectedUuid
+   * @description Returns the UUID of the primary selected entity (the one shown in the inspector).
+   * @returns {string} The primary entity UUID, or an empty string if none is selected.
+   */
   get selectedUuid(): string {
     return this.selection.primary ?? '';
   }
 
-  /** The selected entities in screen order. */
+  /**
+   * @getter selectedEntities
+   * @description Returns an array of all entities currently selected, sorted by their order in the scene tree.
+   * @returns {SceneEntity[]} An array of selected SceneEntity objects.
+   */
   selectedEntities(): SceneEntity[] {
     const order = new Map(this.listed().map((l, i) => [l.node.id, i]));
     return this.selection
@@ -125,6 +155,10 @@ export class SceneTree implements TreeNodeHost {
   sceneTreeNodes!: TreeNode<string>[];
   treeNodeMap: { [key: string]: SceneEntity } = {};
 
+  /**
+   * @property iconNames
+   * @description A map linking EntityType enums to their corresponding icon names.
+   */
   readonly iconNames: { [key: string]: string } = {
     [EntityType.STATIC]: 'fa-object-group',
     [EntityType.CAMERA]: 'fa-camera',
@@ -135,10 +169,19 @@ export class SceneTree implements TreeNodeHost {
     [EntityType.SCENE]: 'fa-bank',
   };
 
+  /**
+   * @method refreshTree
+   * @description Forces a recalculation and redraw of the scene tree based on the current scene state.
+   */
   refreshTree() {
     this.prepareObjects();
   }
 
+  /**
+   * @method onBodyDragOver
+   * @description Handles the drag over event on the tree body, allowing asset drop detection.
+   * @param event The DragEvent object.
+   */
   onBodyDragOver(event: DragEvent): void {
     if (event.dataTransfer?.types.includes(OMEGA_ASSET_DRAG_TYPE)) {
       event.preventDefault();
@@ -146,7 +189,12 @@ export class SceneTree implements TreeNodeHost {
     }
   }
 
-  /** Dropped on empty space in the tree: placed at the top of the scene, in front of the camera. */
+  /**
+   * @method onBodyDrop
+   * @description Handles dropping an asset onto empty space in the tree, placing it at the scene root.
+   * @param event The DragEvent object.
+   * @returns {Promise<void>} A promise that resolves after asset placement.
+   */
   async onBodyDrop(event: DragEvent): Promise<void> {
     const asset = draggedAsset(event);
     if (!asset) return;
@@ -154,6 +202,13 @@ export class SceneTree implements TreeNodeHost {
     await this.placeAsset(asset.id, undefined);
   }
 
+  /**
+   * @method placeAsset
+   * @description Places a specified asset into the scene, optionally under a given parent transform.
+   * @param assetId The ID of the asset to place.
+   * @param parent The transform of the desired parent entity, or undefined for scene root.
+   * @returns {Promise<void>} A promise that resolves when placement is complete or fails.
+   */
   private async placeAsset(assetId: string, parent: Transform | null | undefined): Promise<void> {
     const file = this.explorer.findFile(assetId);
     if (!file || !isPlaceable(file)) {
@@ -168,6 +223,11 @@ export class SceneTree implements TreeNodeHost {
     }
   }
 
+  /**
+   * @method prepareObjects
+   * @description Scans the current scene, builds the entity map, determines the hierarchy, and constructs the tree node list.
+   * This must be called whenever the scene changes.
+   */
   prepareObjects() {
     if (!this.scene) return;
     // Entities made at run time by others (a terrain's chunks) are not listed.
@@ -197,6 +257,13 @@ export class SceneTree implements TreeNodeHost {
     this.refreshShown();
   }
 
+  /**
+   * @method createNodeListFromObjectArray
+   * @description Recursively converts an array of SceneEntities into a structured array of TreeNode objects.
+   * @param objs Array of SceneEntity objects at the current level.
+   * @param childObjectsMap Map containing children grouped by their parent's UUID.
+   * @returns {TreeNode<string>[]} The resulting list of tree nodes.
+   */
   protected createNodeListFromObjectArray(
     objs: SceneEntity[],
     childObjectsMap: { [key: string]: SceneEntity[] },
@@ -227,44 +294,92 @@ export class SceneTree implements TreeNodeHost {
 
   // ---- TreeNodeHost (called by the nodes) ----
 
-  /** Every node shown open: while the tree is filtered. */
+  /**
+   * @getter forceExpanded
+   * @description Returns true if the tree is currently filtered (i.e., the search query is not empty).
+   * @returns {boolean} True if the tree is filtered.
+   */
   get forceExpanded(): boolean {
     return !!this.query.trim();
   }
 
   renamingId: string | null = null;
 
+  /**
+   * @method isSelected
+   * @description Checks if a given entity ID is currently selected.
+   * @param id The UUID of the entity to check.
+   * @returns {boolean} True if the entity is selected.
+   */
   isSelected(id: string): boolean {
     return this.selection.has(id);
   }
 
+  /**
+   * @method isCollapsed
+   * @description Checks if a specific node is collapsed according to the scene tree collapse state.
+   * @param node The TreeNode object to check.
+   * @returns {boolean} True if the node is collapsed.
+   */
   isCollapsed(node: TreeNode<string>): boolean {
     return sceneTreeCollapse.isCollapsed(node);
   }
 
+  /**
+   * @method toggleCollapsed
+   * @description Toggles the collapsed state of a given node.
+   * @param node The TreeNode object whose state is to be toggled.
+   */
   toggleCollapsed(node: TreeNode<string>): void {
     sceneTreeCollapse.toggle(node);
   }
 
+  /**
+   * @method isHidden
+   * @description Checks if an entity is hidden based on the editor's visibility settings.
+   * @param id The UUID of the entity.
+   * @returns {boolean} True if the entity is hidden.
+   */
   isHidden(id: string): boolean {
     return this.visibility.isHidden(id);
   }
 
+  /**
+   * @method isLocked
+   * @description Checks if an entity is locked based on the editor's visibility settings.
+   * @param id The UUID of the entity.
+   * @returns {boolean} True if the entity is locked.
+   */
   isLocked(id: string): boolean {
     return this.visibility.isLocked(id);
   }
 
+  /**
+   * @method toggleHidden
+   * @description Toggles the hidden state of an entity.
+   * @param node The TreeNode object representing the entity.
+   */
   toggleHidden(node: TreeNode<string>): void {
     const entity = this.treeNodeMap[node.id];
     if (entity) this.visibility.toggleHidden(entity);
   }
 
+  /**
+   * @method toggleLocked
+   * @description Toggles the locked state of an entity.
+   * @param node The TreeNode object representing the entity.
+   */
   toggleLocked(node: TreeNode<string>): void {
     const entity = this.treeNodeMap[node.id];
     if (entity) this.visibility.toggleLocked(entity);
   }
 
-  /** Click: selects it; Ctrl+click adds or takes it out; Shift+click selects the range from the last click. */
+  /**
+   * @method nodeClicked
+   * @description Handles a click event on a tree node, managing selection logic (single, toggle, range).
+   * @param node The TreeNode object that was clicked.
+   * @param event The MouseEvent object.
+   */
   nodeClicked(node: TreeNode<string>, event: MouseEvent): void {
     this.focusTree();
     if (event.ctrlKey || event.metaKey) this.selection.toggle(node.id);
@@ -274,7 +389,11 @@ export class SceneTree implements TreeNodeHost {
     this.emitPrimary();
   }
 
-  /** Double-click: select it and frame it in the viewport. */
+  /**
+   * @method nodeDoubleClicked
+   * @description Handles a double-click on a tree node, selecting it and focusing it in the viewport.
+   * @param node The TreeNode object that was double-clicked.
+   */
   nodeDoubleClicked(node: TreeNode<string>): void {
     this.selection.only(node.id);
     this.emitPrimary();
@@ -282,7 +401,12 @@ export class SceneTree implements TreeNodeHost {
     if (entity) this.editorService.focusEntity(entity);
   }
 
-  /** Right-click on an entity: the options registered for it (and the rest of the selection). */
+  /**
+   * @method nodeContextMenu
+   * @description Handles the right-click event to display the context menu for the selected entity(ies).
+   * @param node The TreeNode object under the cursor.
+   * @param event The MouseEvent object.
+   */
   nodeContextMenu(node: TreeNode<string>, event: MouseEvent): void {
     const entity = this.treeNodeMap[node.id];
     if (!entity || !this.scene) return;
@@ -295,14 +419,22 @@ export class SceneTree implements TreeNodeHost {
     this.contextMenu = items.length ? { x: event.clientX, y: event.clientY, items } : null;
   }
 
-  /** The ✕ on a row: deletes that entity (and the rest of the selection, when it is in it). */
+  /**
+   * @method nodeDeleted
+   * @description Handles the deletion of a node, removing the entity and associated menu entries if selected.
+   * @param node The TreeNode object to delete.
+   */
   nodeDeleted(node: TreeNode<string>): void {
     const entity = this.treeNodeMap[node.id];
     if (!entity) return;
     void this.menus.remove(this.selection.has(node.id) ? this.selectedEntities() : [entity]);
   }
 
-  /** A dragged entity (with the rest of the selection, when it is in it) moves inside or next to the target. */
+  /**
+   * @method nodeDropped
+   * @description Handles moving a selected entity (or the dragged entity) to a new location relative to a target node.
+   * @param drop The NodeDrop event containing details about the drag and drop operation.
+   */
   nodeDropped({ draggedNode, targetNode, dropPosition }: NodeDrop<string>): void {
     const dragged = this.treeNodeMap[draggedNode.id];
     const target = this.treeNodeMap[targetNode.id];
@@ -311,7 +443,12 @@ export class SceneTree implements TreeNodeHost {
     this.menus.move(moving, target, dropPosition);
   }
 
-  /** A prefab or model from the Asset Explorer dropped on an entity: placed inside it, or next to it. */
+  /**
+   * @method assetDropped
+   * @description Handles dropping an asset onto an entity node, placing the asset either inside or next to the entity.
+   * @param drop The AssetDrop event containing asset and target node information.
+   * @returns {Promise<void>} A promise that resolves after asset placement.
+   */
   async assetDropped(drop: AssetDrop<string>): Promise<void> {
     const target = this.treeNodeMap[drop.targetNode.id];
     if (!target) return;
@@ -319,6 +456,12 @@ export class SceneTree implements TreeNodeHost {
     await this.placeAsset(drop.assetId, parent ?? null);
   }
 
+  /**
+   * @method renameDone
+   * @description Finalizes a renaming operation on a node, applying the new name to the entity.
+   * @param node The TreeNode object that was renamed.
+   * @param name The new name provided by the user, or null if cancelled.
+   */
   renameDone(node: TreeNode<string>, name: string | null): void {
     if (this.renamingId !== node.id) return;
     this.renamingId = null;
@@ -330,9 +473,10 @@ export class SceneTree implements TreeNodeHost {
   // ---- Keyboard ----
 
   /**
-   * Arrows move the selection (Shift extends it; ← / → close and open),
-   * F2 renames, Delete deletes, Ctrl+C / X / V / D copy, cut, paste into the
-   * selection and duplicate, Ctrl+Z / Y undo and redo, Ctrl+F searches.
+   * @hostListener
+   * @method onKeyDown
+   * @description Global keydown listener for handling keyboard shortcuts within the tree component.
+   * @param event The KeyboardEvent object.
    */
   @HostListener('keydown', ['$event'])
   onKeyDown(event: KeyboardEvent) {
@@ -360,7 +504,12 @@ export class SceneTree implements TreeNodeHost {
     if (handled) event.preventDefault();
   }
 
-  /** Keys without Ctrl / Alt; true when one was used. */
+  /**
+   * @method onPlainKey
+   * @description Handles keyboard events that do not require Ctrl/Alt modifiers, such as navigation and renaming.
+   * @param event The KeyboardEvent object.
+   * @returns {boolean} True if the key event was handled by this method.
+   */
   private onPlainKey(event: KeyboardEvent): boolean {
     switch (event.key) {
       case 'ArrowUp':
@@ -389,7 +538,12 @@ export class SceneTree implements TreeNodeHost {
     return false;
   }
 
-  /** ↑ / ↓: the row above or below the last one picked; with Shift the selection grows to it. */
+  /**
+   * @method step
+   * @description Moves the selection up or down the list, optionally extending the selection range.
+   * @param delta The direction of the step (-1 for up, 1 for down).
+   * @param extend Whether to extend the selection range instead of just moving to the next item.
+   */
   private step(delta: number, extend: boolean): void {
     const listed = this.listed();
     if (!listed.length) return;
@@ -400,7 +554,11 @@ export class SceneTree implements TreeNodeHost {
     this.emitPrimary();
   }
 
-  /** →: opens the node, or goes to its first child; ←: closes it, or goes to its parent. */
+  /**
+   * @method openOrClose
+   * @description Navigates the tree based on arrow keys: opens a node, closes a node, or moves to a parent.
+   * @param open True to open the node (move to first child), false to close the node (move to parent).
+   */
   private openOrClose(open: boolean): void {
     const listed = this.listed();
     const current = listed.find((l) => l.node.id === this.selection.primary);
@@ -418,6 +576,11 @@ export class SceneTree implements TreeNodeHost {
     }
   }
 
+  /**
+   * @method selectOnly
+   * @description Sets the selection to a single specified entity ID and emits the primary selection change.
+   * @param id The UUID of the entity to select.
+   */
   private selectOnly(id: string): void {
     this.selection.only(id);
     this.emitPrimary();
@@ -425,26 +588,50 @@ export class SceneTree implements TreeNodeHost {
 
   // ---- Search ----
 
-  /** Only the entities whose name has this (and the ones above them) are listed. */
+  /**
+   * @property query
+   * @description The current search string used to filter the visible nodes in the tree.
+   */
   query = '';
-  /** The nodes on screen: all of them, or those that match the search. */
+  /**
+   * @property shownNodes
+   * @description The filtered list of TreeNode objects currently displayed in the tree view.
+   */
   shownNodes: TreeNode<string>[] = [];
 
+  /**
+   * @method setQuery
+   * @description Updates the search query and refreshes the visible nodes.
+   * @param value The new search string.
+   */
   setQuery(value: string): void {
     this.query = value;
     this.refreshShown();
   }
 
+  /**
+   * @method refreshShown
+   * @description Recalculates the list of visible nodes based on the current search query.
+   */
   private refreshShown(): void {
     this.shownNodes = filterTree(this.sceneTreeNodes ?? [], this.query);
   }
 
+  /**
+   * @method focusSearch
+   * @description Focuses the search input element within the tree component.
+   */
   private focusSearch(): void {
     const input = this.host.nativeElement.querySelector<HTMLInputElement>('.tree-search input');
     input?.focus();
     input?.select();
   }
 
+  /**
+   * @method onSearchKey
+   * @description Handles keyboard events while the search input is active, allowing navigation from search to list.
+   * @param event The KeyboardEvent object.
+   */
   onSearchKey(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -460,19 +647,31 @@ export class SceneTree implements TreeNodeHost {
 
   // ---- Helpers ----
 
-  /** The rows on screen, top to bottom. */
+  /**
+   * @method listed
+   * @description Returns the list of nodes currently visible in the tree, respecting collapse states.
+   * @returns {ListedNode<string>[]} An array of nodes that are visible and ordered correctly.
+   */
   private listed(): ListedNode<string>[] {
     return listedNodes(this.shownNodes, (n) => !this.forceExpanded && sceneTreeCollapse.isCollapsed(n));
   }
 
-  /** Tells the inspector and the viewport about the primary selection. */
+  /**
+   * @method emitPrimary
+   * @description Notifies external systems (Inspector, Viewport) about the current primary selection.
+   * Also triggers a canvas resize request if an entity is selected.
+   */
   private emitPrimary(): void {
     const entity = this.selection.primary ? this.treeNodeMap[this.selection.primary] : undefined;
     this.sceneTreeService.onEntitySelected.emit(entity as SceneEntity);
     if (entity) setTimeout(() => this.editorService.requestCanvasResize(), 30);
   }
 
-  /** Opens the nodes above the entity and scrolls its row into view. */
+  /**
+   * @method reveal
+   * @description Scrolls the row corresponding to the given entity into view, ensuring all parent nodes are expanded.
+   * @param entity The SceneEntity to reveal.
+   */
   private reveal(entity: SceneEntity): void {
     for (let p = entity.transform.parent?.parentEntity; p; p = p.transform.parent?.parentEntity) {
       sceneTreeCollapse.set(p.uuid, false);
@@ -483,12 +682,21 @@ export class SceneTree implements TreeNodeHost {
     });
   }
 
+  /**
+   * @method focusTree
+   * @description Ensures the tree component has focus, especially if the user clicks outside of it.
+   */
   private focusTree(): void {
     if (!this.host.nativeElement.contains(document.activeElement) || document.activeElement?.tagName === 'INPUT') {
       this.host.nativeElement.focus({ preventScroll: true });
     }
   }
 
+  /**
+   * @method startRename
+   * @description Initiates the renaming process for a selected entity, setting the renaming ID and focusing the tree.
+   * @param entity The entity to rename.
+   */
   private startRename(entity: SceneEntity): void {
     this.selection.only(entity.uuid);
     this.emitPrimary();
@@ -496,15 +704,27 @@ export class SceneTree implements TreeNodeHost {
     this.renamingId = entity.uuid;
   }
 
+  /**
+   * @method onRequest
+   * @description Handles requests coming from context menus or other parts of the editor.
+   * @param request The SceneTreeRequest object containing the action details.
+   */
   private onRequest(request: SceneTreeRequest): void {
     if (request.kind === 'rename') this.startRename(request.entity);
     else this.openAddMenu(request.x, request.y, request.parent);
   }
 
-  /** The open context menu, if any. */
+  /**
+   * @property contextMenu
+   * @description Holds the state of the currently open context menu (position and items).
+   */
   contextMenu: { x: number; y: number; items: MenuNode[] } | null = null;
 
-  /** Only the menu that asked closes (an older one may close after a new one opened). */
+  /**
+   * @method closeContextMenu
+   * @description Closes the context menu if the provided menu matches the currently open one.
+   * @param menu The menu object to check against the current state.
+   */
   closeContextMenu(menu: { x: number; y: number; items: MenuNode[] }) {
     if (this.contextMenu === menu) this.contextMenu = null;
   }
@@ -514,9 +734,17 @@ export class SceneTree implements TreeNodeHost {
   menuX = 0;
   menuY = 0;
 
-  /** Where the next entity from the "+" menu goes (null: at the top of the scene). */
+  /**
+   * @property addParent
+   * @description Stores the entity that the next newly created entity should be parented under.
+   */
   private addParent: SceneEntity | null = null;
 
+  /**
+   * @method onSceneTreeAddNewRequested
+   * @description Opens the "Add Entity" menu at the position of the button that triggered it.
+   * @param event The MouseEvent object.
+   */
   onSceneTreeAddNewRequested(event: MouseEvent) {
     event.stopPropagation();
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -524,7 +752,13 @@ export class SceneTree implements TreeNodeHost {
     this.openAddMenu(rect.left, rect.bottom + 5, null);
   }
 
-  /** The "+" menu at (x, y); what is picked goes under `parent`. */
+  /**
+   * @method openAddMenu
+   * @description Opens the entity creation menu at the specified coordinates, setting the potential parent.
+   * @param x The X coordinate for the menu.
+   * @param y The Y coordinate for the menu.
+   * @param parent The parent entity for the new object, or null for scene root.
+   */
   private openAddMenu(x: number, y: number, parent: SceneEntity | null) {
     this.addParent = parent;
     this.menuY = y;
@@ -542,8 +776,8 @@ export class SceneTree implements TreeNodeHost {
   }
 
   /**
-   * Entries the editor always offers in the "+" menu, before the entities
-   * registered in the engine. Each one builds its entity directly.
+   * @property builtInEntities
+   * @description A predefined list of entities that the editor always offers, including primitives and terrain types.
    */
   private readonly builtInEntities: {
     metadata: ClassMetadata;
@@ -593,13 +827,22 @@ export class SceneTree implements TreeNodeHost {
     },
   ];
 
-  /** A new terrain goes against the ones in the scene instead of over them. */
+  /**
+   * @method besideOtherTerrains
+   * @description Places a new terrain entity adjacent to existing terrains rather than overlapping them.
+   * @param entity The newly created terrain entity.
+   * @returns {SceneEntity} The entity after placement adjustment.
+   */
   private besideOtherTerrains(entity: SceneEntity): SceneEntity {
     placeNewTerrain(entity, this.scene.objects);
     return entity;
   }
 
-  /** Asks for the chunks in a popup and builds a flat terrain of them. */
+  /**
+   * @method createFlatTerrain
+   * @description Prompts the user for terrain options and creates a flat terrain entity.
+   * @returns {Promise<SceneEntity | null>} The created terrain entity, or null if cancelled.
+   */
   private async createFlatTerrain(): Promise<SceneEntity | null> {
     const options = await this.terrainDialog.ask();
     if (!options) return null;
@@ -607,7 +850,11 @@ export class SceneTree implements TreeNodeHost {
     return this.besideOtherTerrains(entity);
   }
 
-  /** Asks for a heightmap (the picker opens from the menu click), then how it becomes a terrain, and builds it. */
+  /**
+   * @method createTerrainFromHeightmap
+   * @description Prompts the user to select a heightmap file, loads it, and creates a terrain entity from the data.
+   * @returns {Promise<SceneEntity | null>} The created terrain entity, or null if cancelled or an error occurs.
+   */
   private async createTerrainFromHeightmap(): Promise<SceneEntity | null> {
     const file = await pickHeightmapFile();
     if (!file) return null;
@@ -625,11 +872,21 @@ export class SceneTree implements TreeNodeHost {
     }
   }
 
-  /** "Empty Object", then "Empty Object (1)", "Empty Object (2)"... */
+  /**
+   * @method uniqueEntityName
+   * @description Generates a unique name for an entity based on a base name, ensuring it doesn't conflict with existing names in the scene.
+   * @param base The base name for the entity.
+   * @returns {string} A guaranteed unique entity name.
+   */
   private uniqueEntityName(base: string): string {
     return uniqueEntityName(this.scene.objects.map((e) => e.name), base);
   }
 
+  /**
+   * @method onEntitySelected
+   * @description Handles the creation of a new entity when a metadata type is selected from the "Add Entity" menu.
+   * @param entityMetadata The metadata describing the entity type to create.
+   */
   async onEntitySelected(entityMetadata: ClassMetadata) {
     if (!this.scene) return;
     const builtIn = this.builtInEntities.find(
@@ -654,6 +911,11 @@ export class SceneTree implements TreeNodeHost {
     this.host.nativeElement.focus({ preventScroll: true });
   }
 
+  /**
+   * @method inspectScene
+   * @description Allows the scene itself to trigger a selection event, typically used when the scene object is selected.
+   * @param arg0 The Scene object.
+   */
   inspectScene(arg0: Scene) {
     this.sceneTreeService.onEntitySelected.emit(this.scene as SceneEntity);
   }

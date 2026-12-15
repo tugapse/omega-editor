@@ -10,7 +10,11 @@ import { assetIdFromUri } from './texture-refs';
 
 const syncedVersion = new WeakMap<TerrainMaterial, number>();
 
-/** Whether a layer texture URI needs the editor's resource loader (project asset or built-in). */
+/**
+ * Whether a layer texture URI needs the editor's resource loader (project asset or built-in).
+ * @param uri The texture URI to check.
+ * @returns True if the URI requires loading via the editor's resource loader.
+ */
 export function needsEditorTextureLoader(uri: string | undefined): uri is string {
   return !!uri && (!!assetIdFromUri(uri) || !!builtinTextureUrl(uri));
 }
@@ -21,6 +25,10 @@ export function needsEditorTextureLoader(uri: string | undefined): uri is string
  * uploaded into the material's WebGL TextureArrays.
  *
  * O(1) when `material.textureVersion` has not changed since the last sync.
+ * @param gl The WebGL2RenderingContext.
+ * @param material The TerrainMaterial instance to sync textures for.
+ * @param loader The ResourceLoader used to fetch assets.
+ * @param onLoaded Optional callback executed when a texture successfully loads and uploads.
  */
 export function syncTerrainLayerTextures(
   gl: WebGL2RenderingContext,
@@ -49,6 +57,19 @@ export function syncTerrainLayerTextures(
   });
 }
 
+/**
+ * Loads a single layer image from a URI using the ResourceLoader and uploads it to the
+ * specified WebGL TextureArray layer.
+ *
+ * @param material The TerrainMaterial instance.
+ * @param expectedVersion The texture version expected during the load process.
+ * @param target The TextureArray to upload the data into.
+ * @param layerIndex The index of the layer within the texture array.
+ * @param uri The URI of the texture to load.
+ * @param loader The ResourceLoader instance.
+ * @param onLoaded Optional callback to execute upon successful upload.
+ * @returns A promise that resolves when the texture is uploaded or rejects if loading fails.
+ */
 async function uploadLayerImage(
   material: TerrainMaterial,
   expectedVersion: number,

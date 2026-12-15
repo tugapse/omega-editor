@@ -18,13 +18,20 @@ export class TerrainDialogService {
   private resolve: ((o: NewTerrainOptions | null) => void) | null = null;
   private resolveHeightmap: ((r: HeightmapRequest | null) => void) | null = null;
 
-  /** Asks for a flat terrain's chunks. */
+  /**
+   * Asks for a flat terrain's chunks.
+   * @returns {Promise<NewTerrainOptions | null>} A promise that resolves with the user's options or null if cancelled.
+   */
   ask(): Promise<NewTerrainOptions | null> {
     this.resolve?.(null);
     this.request.set({ ...this.last });
     return new Promise((resolve) => (this.resolve = resolve));
   }
 
+  /**
+   * Processes the user's response for creating a new terrain.
+   * @param {NewTerrainOptions | null} options The options provided by the user, or null if cancelled.
+   */
   respond(options: NewTerrainOptions | null): void {
     if (options) this.last = { ...options };
     this.request.set(null);
@@ -33,13 +40,21 @@ export class TerrainDialogService {
     r?.(options);
   }
 
-  /** Asks how a heightmap becomes a terrain (the popup can swap the file too). */
+  /**
+   * Asks how a heightmap becomes a terrain (the popup can swap the file too).
+   * @param {LoadedHeightmap} loaded The loaded heightmap data.
+   * @returns {Promise<HeightmapRequest | null>} A promise that resolves with the heightmap request details or null if cancelled.
+   */
   askHeightmap(loaded: LoadedHeightmap): Promise<HeightmapRequest | null> {
     this.resolveHeightmap?.(null);
     this.heightmapRequest.set({ loaded, options: defaultHeightmapOptions(loaded) });
     return new Promise((resolve) => (this.resolveHeightmap = resolve));
   }
 
+  /**
+   * Processes the user's response for heightmap terrain creation.
+   * @param {HeightmapRequest | null} answer The request details provided by the user, or null if cancelled.
+   */
   respondHeightmap(answer: HeightmapRequest | null): void {
     this.heightmapRequest.set(null);
     const r = this.resolveHeightmap;

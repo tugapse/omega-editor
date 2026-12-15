@@ -1,11 +1,24 @@
 import { Shader, ShaderUniformsEnum } from 'omega-game-engine';
 
+/**
+ * @class TorusHelper
+ * @description Helper class responsible for generating and managing the geometry (vertices and indices)
+ * for a torus shape, allowing it to be rendered using a provided shader.
+ */
 export class TorusHelper {
   private gl: WebGL2RenderingContext;
   private positionBuffer: WebGLBuffer | null = null;
   private indexBuffer: WebGLBuffer | null = null;
   private indexCount = 0;
 
+  /**
+   * Creates an instance of TorusHelper.
+   * @param gl The WebGL2RenderingContext to use for buffer operations.
+   * @param radius The major radius of the torus. Defaults to 1.0.
+   * @param tubeRadius The minor radius (tube thickness) of the torus. Defaults to 0.02.
+   * @param radialSegments The number of segments around the main circle (v-axis). Defaults to 64.
+   * @param tubularSegments The number of segments around the tube cross-section (u-axis). Defaults to 16.
+   */
   constructor(
     gl: WebGL2RenderingContext,
     radius = 1.0,
@@ -17,6 +30,14 @@ export class TorusHelper {
     this.init(radius, tubeRadius, radialSegments, tubularSegments);
   }
 
+  /**
+   * Initializes the torus geometry by generating vertices and indices, and uploading them to WebGL buffers.
+   * @param radius The major radius of the torus.
+   * @param tube The minor radius (tube thickness) of the torus.
+   * @param radialSegments The number of segments around the main circle.
+   * @param tubularSegments The number of segments around the tube cross-section.
+   * @private
+   */
   private init(
     radius: number,
     tube: number,
@@ -72,6 +93,10 @@ export class TorusHelper {
     );
   }
 
+  /**
+   * Draws the torus geometry using the provided shader.
+   * @param shader The Shader object containing the necessary program and uniforms.
+   */
   public draw(shader: Shader) {
     if (!shader._shaderProgram) return;
     const posLoc = this.gl.getAttribLocation(

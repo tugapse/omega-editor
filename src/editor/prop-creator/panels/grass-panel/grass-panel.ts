@@ -1,0 +1,50 @@
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ColorFieldDirective } from '@editor/directives/color-field.directive';
+import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
+import { RangeFillDirective } from '@editor/directives/range-fill.directive';
+import { GrassRecipe } from '@editor/scene/props/prop-types';
+import { GRASS_PRESETS } from 'omega-game-engine';
+import { grassFromKind } from '@editor/scene/props/generators/grass-presets';
+import { tr } from '../../prop-creator.utils';
+
+type GrassNumber = 'blades' | 'segments' | 'spread' | 'lean' | 'droop' | 'bladeWidth' | 'heightVariation' | 'width' | 'tipShade' | 'tipAmount';
+type GrassColor = 'color' | 'tipColor';
+
+/** The grass generator's tuft shape and colours, with the engine's grass kinds as presets. */
+@Component({
+  selector: 'editor-prop-grass-panel',
+  imports: [ColorFieldDirective, InpectorTogglePanel, RangeFillDirective],
+  templateUrl: './grass-panel.html',
+  styleUrl: '../panels.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class GrassPanel {
+  protected readonly tr = tr;
+  protected readonly presets = GRASS_PRESETS.map((k) => k.name);
+  readonly recipe = input.required<GrassRecipe>();
+  readonly changed = output<Partial<GrassRecipe>>();
+
+  protected setNumber(key: GrassNumber, e: Event): void {
+    const v = Number((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) this.changed.emit({ [key]: v });
+  }
+
+  protected setColor(key: GrassColor, e: Event): void {
+    this.changed.emit({ [key]: (e.target as HTMLInputElement).value });
+  }
+
+  protected applyPreset(e: Event): void {
+    const select = e.target as HTMLSelectElement;
+    const kind = GRASS_PRESETS[Number(select.value)];
+    select.value = '';
+    if (kind) this.changed.emit(grassFromKind(kind));
+  }
+
+  protected presetLabel(name: string): string {
+    return tr(`label.preset_${name.toLowerCase()}`);
+  }
+
+  protected percent(v: number): string {
+    return `${Math.round(v * 100)}%`;
+  }
+}

@@ -3,6 +3,7 @@
     <input type="checkbox" [checked]="!!trees" (change)="toggleTrees()">
   </div>
   @if (trees; as t) {
+    <editor-terrain-prop-library category="tree" [entries]="t.entries" [layers]="layerNames" (entriesChange)="setEntries($event)"></editor-terrain-prop-library>
     <label class="row">
       {{ tr('label.trees_density') }}
       <input type="range" min="0" max="1" step="0.05" [value]="t.density" (input)="setTrees('density', $event)">
