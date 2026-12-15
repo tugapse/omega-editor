@@ -55,7 +55,7 @@
         <editor-prop-grass-panel [recipe]="g" (changed)="state.updateGrass($event)"></editor-prop-grass-panel>
       }
       @if (tree(); as t) {
-        <editor-prop-tree-panel [recipe]="t" (changed)="state.updateTree($event)"></editor-prop-tree-panel>
+        <editor-prop-tree-panel [recipe]="t" [texture]="state.texture()" [leavesGiven]="!!(doc.material.parts['leaves']?.albedo || doc.material.parts['all']?.albedo)" (changed)="state.updateTree($event)"></editor-prop-tree-panel>
       }
       @if (model(); as m) {
         <editor-prop-model-panel

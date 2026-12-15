@@ -44,3 +44,11 @@
   <label class="row">{{ tr('label.leaf_colour') }}<input type="color" [value]="r.leafColor" (input)="setColour('leafColor', $event)"></label>
   <label class="row">{{ tr('label.leaf_colour_2') }}<input type="color" [value]="r.leafColor2" (input)="setColour('leafColor2', $event)"></label>
 </editor-inpector-toggle-panel>
+
+<editor-prop-foliage-panel
+  [foliage]="r.foliage"
+  [cards]="r.leafShape === 'cards'"
+  [texture]="texture()"
+  [given]="leavesGiven()"
+  (changed)="changed.emit({ foliage: $event })"
+></editor-prop-foliage-panel>

@@ -1,0 +1,8 @@
+<app-color-picker [color]="shown()" [showAlpha]="false" (colorChange)="onPicker($event.hex)"></app-color-picker>
+<div class="value">
+  <span class="sample" [style.background-color]="hex()"></span>
+  <input type="text" maxlength="7" spellcheck="false" [value]="hex()" [title]="tr('title.hex')" [attr.aria-label]="tr('title.hex')" (change)="setHex($event)">
+  @if (canPick) {
+    <button type="button" [title]="tr('title.pick_from_screen')" [attr.aria-label]="tr('title.pick_from_screen')" (click)="pickFromScreen()"><i class="fa-solid fa-eye-dropper"></i></button>
+  }
+</div>

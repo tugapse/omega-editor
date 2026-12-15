@@ -10,12 +10,13 @@ import { cloneBiomeOptions, gridArea, MAX_BIOMES, TerrainBiome } from 'omega-gam
 import { Subscription } from 'rxjs';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { fromHex, tr } from '../../terrain-inspector.utils';
+import { ColorFieldDirective } from '@editor/directives/color-field.directive';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
 /** Biome configuration section embedded inside the relief generator. */
 @Component({
   selector: 'editor-terrain-biome-editor',
-  imports: [RangeFillDirective, ChipToggleList],
+  imports: [ColorFieldDirective, RangeFillDirective, ChipToggleList],
   templateUrl: './terrain-biome-editor.html',
   styleUrl: './terrain-biome-editor.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

@@ -5,6 +5,7 @@ import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
 import { fromHex, hex, tr } from '../../../terrain-inspector.utils';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
+import { ColorFieldDirective } from '@editor/directives/color-field.directive';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { TerrainPropLibrary } from '../../../prop-library/terrain-prop-library';
@@ -16,7 +17,7 @@ import type { TerrainPropEntry } from 'omega-game-engine';
  */
 @Component({
   selector: 'editor-terrain-grass-section',
-  imports: [RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush, TerrainPropLibrary],
+  imports: [ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush, TerrainPropLibrary],
   templateUrl: './terrain-grass-section.html',
   styleUrl: './terrain-grass-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
