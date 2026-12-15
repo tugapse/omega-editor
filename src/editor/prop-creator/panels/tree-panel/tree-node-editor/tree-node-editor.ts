@@ -54,7 +54,7 @@ const SLIDERS: Record<TreeNode['kind'], NodeSlider[]> = {
 export class TreeNodeEditor {
   protected readonly tr = tr;
   readonly node = input.required<TreeNode>();
-  readonly change = output<TreeNode>();
+  readonly changed = output<TreeNode>();
 
   protected readonly sliders = computed(() => SLIDERS[this.node().kind]);
 
@@ -79,11 +79,11 @@ export class TreeNodeEditor {
 
   protected set(key: string, e: Event): void {
     const v = Number((e.target as HTMLInputElement).value);
-    if (Number.isFinite(v)) this.change.emit({ ...this.node(), [key]: v } as TreeNode);
+    if (Number.isFinite(v)) this.changed.emit({ ...this.node(), [key]: v } as TreeNode);
   }
 
   protected setCurve(key: 'radiusCurve' | 'lengthCurve', points: CurvePoint[]): void {
-    this.change.emit({ ...this.node(), [key]: points } as TreeNode);
+    this.changed.emit({ ...this.node(), [key]: points } as TreeNode);
   }
 
   protected title(): string {

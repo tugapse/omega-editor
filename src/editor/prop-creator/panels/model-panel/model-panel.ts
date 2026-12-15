@@ -35,7 +35,7 @@ export class ModelPanel {
   readonly sources = input<ModelSources>(new Map());
   readonly errors = input<ReadonlyMap<string, string>>(new Map());
   readonly loading = input<ReadonlySet<string>>(new Set());
-  readonly change = output<Partial<ModelRecipe>>();
+  readonly changed = output<Partial<ModelRecipe>>();
 
   protected readonly rows = computed<ModelRow[]>(() => {
     const recipe = this.recipe();
@@ -66,19 +66,19 @@ export class ModelPanel {
     const select = e.target as HTMLSelectElement;
     const ref = select.value;
     select.value = '';
-    if (ref && this.recipe().models.length < MAX_VARIANTS) this.change.emit({ models: [...this.recipe().models, ref] });
+    if (ref && this.recipe().models.length < MAX_VARIANTS) this.changed.emit({ models: [...this.recipe().models, ref] });
   }
 
   protected remove(index: number): void {
-    this.change.emit({ models: this.recipe().models.filter((_, i) => i !== index) });
+    this.changed.emit({ models: this.recipe().models.filter((_, i) => i !== index) });
   }
 
   protected setReduction(e: Event): void {
     const v = Number((e.target as HTMLInputElement).value);
-    if (Number.isFinite(v)) this.change.emit({ reduction: v });
+    if (Number.isFinite(v)) this.changed.emit({ reduction: v });
   }
 
   protected setDoubleSided(e: Event): void {
-    this.change.emit({ doubleSided: (e.target as HTMLInputElement).checked });
+    this.changed.emit({ doubleSided: (e.target as HTMLInputElement).checked });
   }
 }

@@ -8,9 +8,9 @@
     </label>
   }
   @if (n.kind === 'trunk') {
-    <editor-curve-editor [points]="n.radiusCurve" [label]="tr('label.tree_radius_curve')" [title]="tr('title.curve')" (change)="setCurve('radiusCurve', $event)"></editor-curve-editor>
+    <editor-curve-editor [points]="n.radiusCurve" [label]="tr('label.tree_radius_curve')" [title]="tr('title.curve')" (changed)="setCurve('radiusCurve', $event)"></editor-curve-editor>
   }
   @if (n.kind === 'branch') {
-    <editor-curve-editor [points]="n.lengthCurve" [label]="tr('label.tree_length_curve')" [title]="tr('title.curve')" (change)="setCurve('lengthCurve', $event)"></editor-curve-editor>
+    <editor-curve-editor [points]="n.lengthCurve" [label]="tr('label.tree_length_curve')" [title]="tr('title.curve')" (changed)="setCurve('lengthCurve', $event)"></editor-curve-editor>
   }
 </editor-inpector-toggle-panel>

@@ -18,25 +18,25 @@ type RockColor = 'color' | 'darkColor' | 'mossColor';
 export class RockPanel {
   protected readonly tr = tr;
   readonly recipe = input.required<RockRecipe>();
-  readonly change = output<Partial<RockRecipe>>();
+  readonly changed = output<Partial<RockRecipe>>();
 
   protected setNumber(key: RockNumber, e: Event): void {
     const v = Number((e.target as HTMLInputElement).value);
-    if (Number.isFinite(v)) this.change.emit({ [key]: v });
+    if (Number.isFinite(v)) this.changed.emit({ [key]: v });
   }
 
   /** The slider reads "how much is cut", the recipe stores what is kept. */
   protected setFlat(e: Event): void {
     const v = Number((e.target as HTMLInputElement).value);
-    if (Number.isFinite(v)) this.change.emit({ flatBottom: 1 - v });
+    if (Number.isFinite(v)) this.changed.emit({ flatBottom: 1 - v });
   }
 
   protected setColor(key: RockColor, e: Event): void {
-    this.change.emit({ [key]: (e.target as HTMLInputElement).value });
+    this.changed.emit({ [key]: (e.target as HTMLInputElement).value });
   }
 
   protected setFaceted(e: Event): void {
-    this.change.emit({ faceted: (e.target as HTMLInputElement).checked });
+    this.changed.emit({ faceted: (e.target as HTMLInputElement).checked });
   }
 
   protected percent(v: number): string {

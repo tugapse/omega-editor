@@ -22,7 +22,8 @@ export class CurveEditor {
   /** Shown above the curve. */
   readonly label = input('');
   readonly title = input('');
-  readonly change = output<CurvePoint[]>();
+  /** Not `change`: native change events bubble to a listener of that name. */
+  readonly changed = output<CurvePoint[]>();
 
   protected readonly W = W;
   protected readonly H = H;
@@ -70,7 +71,7 @@ export class CurveEditor {
     else x = Math.min(Math.max(x, pts[i - 1][0] + 0.01), pts[i + 1][0] - 0.01);
     const next = pts.map((p, k) => (k === i ? [round(x), round(y)] : p) as CurvePoint);
     this.live.set(next);
-    this.change.emit(next);
+    this.changed.emit(next);
   }
 
   protected release(): void {
@@ -83,14 +84,14 @@ export class CurveEditor {
     const pts = this.points();
     if (x <= 0 || x >= 1) return;
     const next = [...pts, [round(x), round(y)] as CurvePoint].sort((a, b) => a[0] - b[0]);
-    this.change.emit(next);
+    this.changed.emit(next);
   }
 
   protected remove(index: number, e: MouseEvent): void {
     e.stopPropagation();
     const pts = this.points();
     if (index === 0 || index === pts.length - 1 || pts.length <= 2) return;
-    this.change.emit(pts.filter((_, k) => k !== index));
+    this.changed.emit(pts.filter((_, k) => k !== index));
   }
 }
 
