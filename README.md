@@ -52,6 +52,7 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
   * Scene tree with an add menu (empty object, cube, sphere, plane, quad, cylinder, torus) and drag-and-drop parenting and ordering.
   * Inspector docked on the right, with Unity-style texture slots (pick from the project or drop from the Asset Explorer; empty slots show magenta).
   * Integrated asset and project management.
+  * **3D sound**: audio files on entities, with distances, filters and previews (see [Sound](#-sound)).
   * **Build game**: exports a project as a web game that plays without the editor (see [Building a game](#-building-a-game)).
   * UI theming (e.g. "Autumn Rust" and "Default").
 
@@ -134,6 +135,26 @@ For a sub-path, build the editor with the same base path; asset URLs, links and 
 ```bash
 npx ng build --base-href /omega/
 ```
+
+---
+
+## 🔊 Sound
+
+Drop an audio file on the viewport or the scene tree to get an entity that plays it there. Add an **Audio emitter** to an existing entity to give it a sound, and an **Audio listener** to hear the game from somewhere other than the main camera. Wav, mp3 and m4a play in every browser; ogg and flac in most.
+
+Filters go on an emitter, or on the listener to change everything that is heard. Scripts play sounds and change filters too:
+
+```ts
+import { AudioEmitterBehaviour, LowPassFilter, Sound } from 'omega-game-engine';
+
+const emitter = this.parent.getBehaviour(AudioEmitterBehaviour);
+emitter?.play('horn');                                  // by the name in the inspector
+const muffle = emitter?.getFilter(LowPassFilter);
+if (muffle) muffle.enabled = true;                      // behind a wall
+Sound.setVolume('music', 0.4);
+```
+
+Browsers play nothing before the first click: sounds that repeat wait for it, and the others are skipped. The engine's README shows how to write your own filter; registered in `main.ts`, it appears in the inspector's list.
 
 ---
 

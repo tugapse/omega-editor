@@ -11,6 +11,11 @@ Needs `omega-game-engine` 6.12.0.
   - Only the files the game uses go in, followed from the scenes, prefabs, materials and scripts. "Always include" adds those a script finds another way; the result lists what was left out and what is missing.
   - The scripts are compiled for the build, smaller, and a compile error stops it with the file and line.
 - **Omega Player** (`player/`): runs an exported game without the editor or the API. Physics loads only when a scene needs it.
+- **3D sound**: entities play audio files where they are, and the main camera hears them, or an audio listener when the scene has one.
+  - Drop a sound on the viewport or the scene tree, or add a Sound emitter. The viewport shows how far it reaches.
+  - The inspector has the sounds, volume, pitch, category, distances with their curve, a direction, and the filters: low-pass, high-pass, band-pass, echo, reverb, distortion, ready-made presets and those your scripts add.
+  - Listen to a file in the assets panel, or in the inspector with its filters.
+  - A button silences the game in Play. Exported games ask for a click when the browser holds the sound back.
 - **Changing scenes**: scripts call `Scenes.load('Level 2')`, in the exported game and in Play. Stop goes back to the scene being edited.
 
 ### Changed
