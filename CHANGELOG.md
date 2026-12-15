@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.15.0 (2026-12-15)
 
 Needs `omega-game-engine` 6.12.0.
 
