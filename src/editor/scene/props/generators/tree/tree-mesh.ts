@@ -143,7 +143,22 @@ const ICO = (() => {
     3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1];
   return { v, f };
 })();
-const OCTA = { v: [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as V3[], f: [0, 2, 4, 0, 4, 3, 0, 3, 5, 0, 5, 2, 1, 2, 5, 1, 5, 3, 1, 3, 4, 1, 4, 2] };
+/** An octahedron whose lowest corner is four, one per side: the texture is opened out from there. */
+const OCTA = (() => {
+  const e = 0.01;
+  const v: V3[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1], [e, -1, e], [e, -1, -e], [-e, -1, -e], [-e, -1, e]];
+  return { v, f: [0, 2, 3, 0, 4, 2, 1, 2, 4, 1, 3, 2, 0, 3, 5, 0, 6, 4, 1, 4, 7, 1, 8, 3] };
+})();
+
+/**
+ * Where a point of a clump (a unit sphere) is in the leaf tile, -1…1: out from
+ * the top by its angle, so the sides get as much texture as the top.
+ */
+function clumpUv(v: V3): [number, number] {
+  const flat = Math.hypot(v[0], v[2]);
+  const out = flat > 0 ? Math.atan2(flat, v[1]) / Math.PI / flat : 0;
+  return [v[0] * out, v[2] * out];
+}
 
 function clump(leaf: TreeLeaf, size: number, crown: { center: V3; radius: number }, coarse: boolean, mesh: RawMesh, extra: number[]): void {
   const shape = coarse ? OCTA : ICO;
@@ -154,7 +169,8 @@ function clump(leaf: TreeLeaf, size: number, crown: { center: V3; radius: number
     const n = leafNormal(p, turned, crown);
     mesh.positions.push(p[0], p[1], p[2]);
     mesh.normals.push(n[0], n[1], n[2]);
-    mesh.uvs.push(LEAF_U0 + (LEAF_U1 - LEAF_U0) * (0.5 + v[0] * 0.5), LEAF_V0 + (LEAF_V1 - LEAF_V0) * (0.5 + v[2] * 0.5));
+    const [cu, cv] = clumpUv(v);
+    mesh.uvs.push(LEAF_U0 + (LEAF_U1 - LEAF_U0) * (0.5 + cu * 0.5), LEAF_V0 + (LEAF_V1 - LEAF_V0) * (0.5 + cv * 0.5));
     extra.push(leaf.wind, leaf.phase, leafAo(p, crown));
   }
   for (const i of shape.f) mesh.indices.push(first + i);
