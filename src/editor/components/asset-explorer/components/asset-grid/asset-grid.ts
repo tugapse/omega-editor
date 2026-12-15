@@ -23,6 +23,8 @@ import {
 } from '../../asset-paths';
 import { ViewMode } from '../../assets-explorer.service';
 import { folderAcceptsDrag, hasDraggedEntries } from '../../asset-drag';
+import { isAudioFile } from '@editor/scene/audio-entity';
+import { toAssetUri } from '@editor/scene/texture-refs';
 import { scoped } from '../../../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.asset_grid');
@@ -111,6 +113,8 @@ export class AssetGridComponent implements AfterViewChecked {
    * @description Emitted when an entry is opened (e.g., a folder is navigated into).
    */
   itemOpen = output<AssetEntry>();
+  /** ▶ on an audio file. */
+  listen = output<FileEntry>();
   /**
    * @output itemMenu
    * @description Emitted when the context menu is requested for an entry.
@@ -147,11 +151,16 @@ export class AssetGridComponent implements AfterViewChecked {
    */
   visible = output<FileEntry>();
 
+  /** The URI of the audio file being heard, if any. */
+  heard = input<string | null>(null);
+
   @ViewChild('renameInput') renameInput?: ElementRef<HTMLInputElement>;
   private focusedRename: string | null = null;
   readonly dropTarget = signal<string | null>(null);
 
   readonly key = entryKey;
+  readonly isAudio = (entry: AssetEntry) => entry.kind === 'file' && !entry.deletedAt && isAudioFile(entry);
+  readonly isHeard = (entry: AssetEntry) => entry.kind === 'file' && this.heard() === toAssetUri(entry.id);
   readonly icon = typeIcon;
   readonly label = typeLabel;
   readonly bytes = formatBytes;

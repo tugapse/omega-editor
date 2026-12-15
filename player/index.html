@@ -17,10 +17,13 @@
     #message { max-width: 32rem; padding: 1.5rem; display: none; }
     #overlay.message #bar { display: none; }
     #overlay.message #message { display: block; }
+    #sound { position: fixed; right: 16px; bottom: 16px; padding: .4rem .8rem; border-radius: 6px; pointer-events: none;
+      background: #14161ccc; color: #e6e8ee; font: 14px/1.5 system-ui, sans-serif; }
   </style>
 </head>
 <body>
   <canvas id="game"></canvas>
+  <div id="sound" hidden>Click for sound</div>
   <div id="overlay"><div id="bar"></div><div id="message" role="alert"></div></div>
   <script>
     // Browsers do not load modules or game files from file://, so say so instead of a black page.

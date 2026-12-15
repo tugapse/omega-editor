@@ -1,0 +1,14 @@
+@for (clip of emitter.clips; track clip) {
+  <div class="clip">
+    <button type="button" class="square" [class.on]="isPlaying(clip)" [disabled]="!clip.uri" (click)="listen(clip)" [title]="isPlaying(clip) ? tr('button.stop') : tr('button.listen')" [attr.aria-label]="isPlaying(clip) ? tr('button.stop') : tr('button.listen')">
+      <i class="fa-solid" [class.fa-stop]="isPlaying(clip)" [class.fa-play]="!isPlaying(clip)"></i>
+    </button>
+    <editor-audio-slot #slot [uri]="clip.uri" (picked)="replace(clip, $event, slot.name())"></editor-audio-slot>
+    <input type="text" [value]="clip.name" (change)="rename(clip, $event)" [placeholder]="tr('placeholder.clip_name')" [title]="tr('title.clip_name')" [attr.aria-label]="tr('title.clip_name')" spellcheck="false">
+    <button type="button" class="square" (click)="remove(clip)" [title]="tr('button.remove_clip')" [attr.aria-label]="tr('button.remove_clip')"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+}
+<editor-audio-slot class="new" [emptyLabel]="tr('button.add_clip')" (picked)="add($event)"></editor-audio-slot>
+@if (emitter.clips.length > 1) {
+  <p class="hint">{{ tr('info.several_clips') }}</p>
+}

@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { TransformSpace } from "@editor/behaviours/scene-editor/transform-space.enum";
 import { GAME_ASPECTS, GameAspectId, ViewMode } from "@editor/scene/game-view";
 import { EditorService } from "@editor/services/editor.service";
 import { EditorSettingsService } from "@editor/services/editor.settings";
 import { Icon } from "src/app/components/icon/icon";
+import { Sound } from "omega-game-engine";
 import { scoped } from "../../../i18n/i18n";
 import { GizmoMode } from "@editor/behaviours/gizmos/gizmo-mode.enum";
 
@@ -89,6 +90,15 @@ export class ViewportToolbar {
    */
   setAspect(id: GameAspectId): void {
     this.editorService.setGameAspect(id);
+  }
+
+  /** The game is silent here; it is not saved with the project. */
+  readonly muted = signal(Sound.muted);
+
+  /** Silences the game, or lets it be heard again. */
+  toggleMuted(): void {
+    Sound.muted = !Sound.muted;
+    this.muted.set(Sound.muted);
   }
 
   /**

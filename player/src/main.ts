@@ -1,5 +1,6 @@
 /** The Omega player: runs a game exported by the editor (game/ next to this page). */
 import { Scenes } from 'omega-game-engine';
+import { silenceWhenHidden } from '../../src/runtime/scene-audio';
 import { makeEngine } from './game-engine';
 import { GameLoader, loadManifest } from './game-loader';
 import { GameLoop, Rgba } from './loop';
@@ -32,6 +33,7 @@ async function start(screen: PlayerScreen): Promise<void> {
   engine.initialize(canvas);
   const viewport = new PlayerViewport(canvas, gl, engine);
   viewport.update();
+  silenceWhenHidden();
   Scenes.setHost(new PlayerSceneHost(gl, engine, manifest.scenes, loader));
   await Scenes.load(first.name);
 

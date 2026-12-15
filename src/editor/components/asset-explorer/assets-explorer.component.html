@@ -155,6 +155,8 @@
           [sortDesc]="svc.sortDesc()"
           [locked]="locked"
           (itemClick)="onItemClick($event)"
+          [heard]="audioPreview.playing()"
+          (listen)="listen($event)"
           (itemOpen)="open($event)"
           (itemMenu)="openItemMenu($event)"
           (renameCommit)="commitRename($event.entry, $event.base)"

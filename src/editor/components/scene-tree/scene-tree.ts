@@ -30,6 +30,7 @@ import { OMEGA_ASSET_DRAG_TYPE } from '@editor/scene/texture-refs';
 import { draggedAsset } from '@editor/components/asset-explorer/asset-drag';
 import { AddBehaviourMenuComponent } from '../../components/add-behaviour-menu/add-behaviour-menu';
 import { PRIMITIVES, createPrimitiveEntity } from '@editor/scene/primitive-factory';
+import { createEmitterEntity } from '@editor/scene/audio-entity';
 import {
   createTerrainEntity,
   newTerrainGrid,
@@ -807,6 +808,15 @@ export class SceneTree implements TreeNodeHost {
           this.uniqueEntityName(primitive.name),
         ),
     })),
+    {
+      metadata: {
+        name: tr('label.sound_emitter'),
+        type: ClassType.Entity,
+        path: tr('label.sound'),
+        description: tr('label.sound_emitter_description'),
+      },
+      create: () => createEmitterEntity(this.uniqueEntityName(tr('label.sound_emitter'))),
+    },
     {
       metadata: {
         name: tr('label.terrain'),
