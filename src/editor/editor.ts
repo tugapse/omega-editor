@@ -72,7 +72,7 @@ import {
 } from "./components/asset-explorer/drop-raycast";
 import { captureCanvas } from "./scene/thumbnail-capture";
 import { PlaySceneHost } from "./scene/play-scene-host";
-import { hearScene, silenceWhenHidden, startSceneAudio } from "src/runtime/scene-audio";
+import { applySoundSettings, hearScene, silenceWhenHidden, startSceneAudio } from "src/runtime/scene-audio";
 import { startScenePhysics } from "src/runtime/scene-physics";
 import { GameScene } from "src/game-build/game-format";
 import { gameScenes, isScene } from "src/game-build/game-assets";
@@ -87,6 +87,7 @@ import { AssetsExplorerService } from "./components/asset-explorer/assets-explor
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
 import { OMEGA_ASSET_DRAG_TYPE } from "./scene/texture-refs";
 import { PrefabLinkService } from "./components/asset-explorer/prefab-link.service";
+import { ProjectSoundService } from "@editor/services/project-sound.service";
 import { AudioPreviewService } from "@editor/services/audio-preview.service";
 import { EditorVisibilityService } from "@editor/services/editor-visibility.service";
 import { SceneHistoryService } from "@editor/services/scene-history.service";
@@ -148,6 +149,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     SCENE_LOAD_TIMEOUT_MS,
     () => this.onLoadTimeout(),
   );
+  private projectSound = inject(ProjectSoundService);
   private audioPreview = inject(AudioPreviewService);
   private placement = inject(AssetPlacementService);
   private explorer = inject(AssetsExplorerService);
@@ -873,13 +875,15 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.playing = true;
     // The world first: bodies and colliders join it when the scene initialises.
     this.physics = await startScenePhysics(scene);
-    await this.hostGameScenes();
+    await Promise.all([this.hostGameScenes(), this.projectSound.whenReady()]);
     // Stopped, or left the editor, while it was getting ready.
     if (!this.playing || this.scene !== scene) return;
     // Files may have been replaced since the last Play.
     this.audioPreview.stop();
     Sound.clips.clear();
-    startSceneAudio(scene);
+    // Also undoes what scripts did to the volumes in the last Play.
+    applySoundSettings(this.projectSound.settings());
+    startSceneAudio(scene, this.projectSound.settings());
     hearScene(scene);
     this.scene.initialize();
     this.scene.isRunning = true;
@@ -908,6 +912,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
         loadScene: async (id) =>
           JSON.parse(await firstValueFrom(this.assetService.getTextAssetContent(projectId, id))),
         loadPrefab: (uri) => this.prefabLinks.read(uri),
+        sound: () => this.projectSound.settings(),
         current: () => this.scene,
         show: (scene, physics) => this.showGameScene(scene, physics),
       }),

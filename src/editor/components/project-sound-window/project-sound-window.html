@@ -1,0 +1,22 @@
+@if (sound.ready()) {
+  <p class="intro">{{ tr('info.volumes') }}</p>
+  @for (v of volumes; track v.key) {
+    <label class="row">{{ v.label }} <input type="range" min="0" [max]="v.max" step="0.01" [value]="sound.settings()[v.key]" (input)="set(v.key, $event)" (change)="sound.save()"><span>{{ percent(sound.settings()[v.key]) }}</span></label>
+  }
+
+  <label class="row" [title]="tr('title.max_voices')">{{ tr('label.max_voices') }} <input type="number" [min]="voices[0]" [max]="voices[1]" step="1" [value]="sound.settings().maxVoices" (change)="type('maxVoices', $event)"></label>
+  <p class="intro">{{ tr('info.max_voices') }}</p>
+  <button type="button" (click)="sound.reset()">{{ tr('button.reset') }}</button>
+
+  <h5>{{ tr('title.presets') }}</h5>
+  @for (p of sound.presets(); track p.name) {
+    <div class="preset">
+      <span>{{ p.name }}</span>
+      <button type="button" (click)="sound.removePreset(p.name)" [title]="tr('button.remove_preset')" [attr.aria-label]="tr('button.remove_preset')"><i class="fa-solid fa-trash"></i></button>
+    </div>
+  } @empty {
+    <p class="intro">{{ tr('info.no_presets') }}</p>
+  }
+} @else {
+  <p class="intro">{{ tr('status.not_ready') }}</p>
+}

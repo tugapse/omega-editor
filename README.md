@@ -154,6 +154,8 @@ if (muffle) muffle.enabled = true;                      // behind a wall
 Sound.setVolume('music', 0.4);
 ```
 
+**View > Windows > Project Sound** sets the volumes the game starts with and how many sounds are heard at once, for Play and for the exported game. It also lists the project's own filter presets, saved from the inspector. They are kept in `Build/sound.json`.
+
 Browsers play nothing before the first click: sounds that repeat wait for it, and the others are skipped. The engine's README shows how to write your own filter; registered in `main.ts`, it appears in the inspector's list.
 
 ---

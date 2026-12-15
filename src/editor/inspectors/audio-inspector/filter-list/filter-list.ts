@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
 import {
   AUDIO_FILTER_PRESETS,
   AudioFilter,
@@ -9,6 +9,7 @@ import {
   UnknownAudioFilter,
 } from 'omega-game-engine';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
+import { ProjectSoundService } from '@editor/services/project-sound.service';
 import { scoped } from '../../../../i18n/i18n';
 import { FilterField, filterFields, filterLabel, fromSlider, sliderRange, toSlider } from './filter-fields';
 
@@ -25,6 +26,8 @@ const tr = scoped('editor.inspectors.audio_inspector');
 export class FilterList {
   protected readonly tr = tr;
   readonly toSlider = toSlider;
+
+  protected readonly project = inject(ProjectSoundService);
 
   /** What has the filters. */
   @Input({ required: true }) owner!: { filters: AudioFilter[] };
@@ -60,9 +63,21 @@ export class FilterList {
   /** Puts a preset's filters in place of the list. */
   usePreset(event: Event): void {
     const select = event.target as HTMLSelectElement;
-    const name = select.value as AudioFilterPreset;
+    const value = select.value;
     select.value = '';
-    if (name) this.owner.filters = audioFilterPreset(name);
+    if (value.startsWith(OWN)) this.owner.filters = this.project.filtersOf(value.slice(OWN.length));
+    else if (value) this.owner.filters = audioFilterPreset(value as AudioFilterPreset);
+  }
+
+  /** The name being given to a new preset; null when none is being made. */
+  newPreset: string | null = null;
+
+  /** Keeps the list as a preset of the project, in place of the one with the same name. */
+  savePreset(): void {
+    const name = this.newPreset?.trim();
+    if (!name) return;
+    void this.project.savePreset(name, this.owner.filters);
+    this.newPreset = null;
   }
 
   remove(filter: AudioFilter): void {
@@ -92,6 +107,9 @@ export class FilterList {
     input.value = String(filter[field.key]);
   }
 }
+
+/** Before the name of a project's own preset in the list, so it is not taken for a built-in one. */
+const OWN = 'project:';
 
 /** The presets' names in the catalogue. */
 const PRESET_KEYS: Record<AudioFilterPreset, string> = {
