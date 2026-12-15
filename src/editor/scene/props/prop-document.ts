@@ -8,8 +8,8 @@ import { readDocument, writeDocument } from '@editor/assets/editor-document';
 import { MAX_LEVELS, MAX_VARIANTS } from './bake/bake';
 import { generatorsFor } from './generators/registry';
 import {
-  DEFAULT_BRANCH, DEFAULT_GRASS_RECIPE, DEFAULT_LEAVES, DEFAULT_MODEL_RECIPE, DEFAULT_ROCK_RECIPE, DEFAULT_TREE_RECIPE, DEFAULT_TRUNK, GeneratorId,
-  GeneratorRecipes, GrassRecipe, ModelRecipe, PROP_CATEGORIES, PropCategory, PartTextures, PropCollisionKind, PropDocument, PropMaterial, RockRecipe,
+  DEFAULT_BRANCH, DEFAULT_GRASS_RECIPE, DEFAULT_FOLIAGE, DEFAULT_LEAVES, DEFAULT_MODEL_RECIPE, DEFAULT_ROCK_RECIPE, DEFAULT_TREE_RECIPE, DEFAULT_TRUNK, GeneratorId,
+  GeneratorRecipes, GrassRecipe, ModelRecipe, PROP_CATEGORIES, PropCategory, PartTextures, Foliage, LEAF_FORMS, LEAF_LAYOUTS, PropCollisionKind, PropDocument, PropMaterial, RockRecipe,
   TEXTURE_SIZES, TreeCurve, TreeNode, TreeRecipe, WHOLE_PART, newProp,
 } from './prop-types';
 
@@ -122,6 +122,26 @@ function readNode(raw: any): TreeNode | null {
   return null;
 }
 
+const oneOf = <T extends string>(v: unknown, list: readonly T[], otherwise: T): T => (list.includes(v as T) ? (v as T) : otherwise);
+
+function readFoliage(raw: any): Foliage {
+  const d = DEFAULT_FOLIAGE;
+  return {
+    onClumps: raw?.onClumps === true,
+    form: oneOf(raw?.form, LEAF_FORMS, d.form),
+    layout: oneOf(raw?.layout, LEAF_LAYOUTS, d.layout),
+    count: Math.round(num(raw?.count, d.count, 1, 80)),
+    length: num(raw?.length, d.length, 0.04, 0.9),
+    width: num(raw?.width, d.width, 0.3, 2.5),
+    spread: num(raw?.spread, d.spread, 0, 1),
+    lift: num(raw?.lift, d.lift, -90, 90),
+    teeth: num(raw?.teeth, d.teeth, 0, 1),
+    veins: num(raw?.veins, d.veins, 0, 1),
+    variation: num(raw?.variation, d.variation, 0, 1),
+    twig: num(raw?.twig, d.twig, 0, 1),
+  };
+}
+
 function readTree(raw: any): TreeRecipe {
   const d = DEFAULT_TREE_RECIPE;
   const read = Array.isArray(raw?.nodes) ? raw.nodes.map(readNode).filter((n: TreeNode | null): n is TreeNode => !!n) : [];
@@ -132,6 +152,7 @@ function readTree(raw: any): TreeRecipe {
   return {
     nodes,
     leafShape: raw?.leafShape === 'cards' ? 'cards' : 'clumps',
+    foliage: readFoliage(raw?.foliage),
     barkColor: color(raw?.barkColor, d.barkColor),
     barkDark: color(raw?.barkDark, d.barkDark),
     leafColor: color(raw?.leafColor, d.leafColor),

@@ -16,7 +16,7 @@ import { tr } from './prop-creator.utils';
 /** The recipe's colour fields, as a key: a change to one of them redraws the texture. */
 function colourKey(recipe: object): string {
   const r = recipe as Record<string, unknown>;
-  return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount', 'barkColor', 'barkDark', 'leafColor', 'leafColor2', 'leafShape'].map((k) => String(r[k] ?? '')).join(':');
+  return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount', 'barkColor', 'barkDark', 'leafColor', 'leafColor2', 'leafShape'].map((k) => String(r[k] ?? '')).join(':') + JSON.stringify(r['foliage'] ?? '');
 }
 
 /** How long the generated texture waits after the last change before it is redrawn. */

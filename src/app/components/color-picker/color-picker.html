@@ -17,7 +17,7 @@
     </div>
 
     <!-- alpha slider -->
-    <div class="alpha-slider-wrapper" (mousedown)="onAlphaSliderMousedown($event)">
+    <div class="alpha-slider-wrapper" [hidden]="!showAlpha" (mousedown)="onAlphaSliderMousedown($event)">
       <div #alphaSlider class="alpha-slider"></div>
       <!-- Hue slider pointer -->
       <div #alphaPointer class="alpha-pointer"></div>

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ColorFieldDirective } from '@editor/directives/color-field.directive';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { GrassRecipe } from '@editor/scene/props/prop-types';
@@ -12,7 +13,7 @@ type GrassColor = 'color' | 'tipColor';
 /** The grass generator's tuft shape and colours, with the engine's grass kinds as presets. */
 @Component({
   selector: 'editor-prop-grass-panel',
-  imports: [InpectorTogglePanel, RangeFillDirective],
+  imports: [ColorFieldDirective, InpectorTogglePanel, RangeFillDirective],
   templateUrl: './grass-panel.html',
   styleUrl: '../panels.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

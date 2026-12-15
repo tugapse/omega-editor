@@ -1,7 +1,7 @@
 /**
  * Starting points for the tree generator: a recipe each, to change from there.
  */
-import { DEFAULT_BRANCH, DEFAULT_LEAVES, DEFAULT_TREE_RECIPE, DEFAULT_TRUNK, DEFAULT_TWIGS, TreeRecipe } from '../../prop-types';
+import { DEFAULT_BRANCH, DEFAULT_FOLIAGE, DEFAULT_LEAVES, DEFAULT_TREE_RECIPE, DEFAULT_TRUNK, DEFAULT_TWIGS, TreeRecipe } from '../../prop-types';
 
 export interface TreePreset {
   id: 'broadleaf' | 'conifer' | 'birch';
@@ -23,6 +23,7 @@ export const TREE_PRESETS: readonly TreePreset[] = [
         { ...DEFAULT_LEAVES, count: 5, start: 0.1, size: 0.06 },
       ],
       leafShape: 'clumps',
+      foliage: DEFAULT_FOLIAGE,
       barkColor: '#5a4636',
       barkDark: '#2b211a',
       leafColor: '#1f4a2c',
@@ -39,6 +40,7 @@ export const TREE_PRESETS: readonly TreePreset[] = [
         { ...DEFAULT_LEAVES, count: 5, start: 0.3, size: 0.1 },
       ],
       leafShape: 'cards',
+      foliage: DEFAULT_FOLIAGE,
       barkColor: '#d8d2c4',
       barkDark: '#2e2a26',
       leafColor: '#6c9a3a',
