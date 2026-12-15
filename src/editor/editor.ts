@@ -87,6 +87,7 @@ import { AssetsExplorerService } from "./components/asset-explorer/assets-explor
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
 import { OMEGA_ASSET_DRAG_TYPE } from "./scene/texture-refs";
 import { PrefabLinkService } from "./components/asset-explorer/prefab-link.service";
+import { AudioPreviewService } from "@editor/services/audio-preview.service";
 import { EditorVisibilityService } from "@editor/services/editor-visibility.service";
 import { SceneHistoryService } from "@editor/services/scene-history.service";
 import { SceneDirtyService } from "@editor/services/scene-dirty.service";
@@ -147,6 +148,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     SCENE_LOAD_TIMEOUT_MS,
     () => this.onLoadTimeout(),
   );
+  private audioPreview = inject(AudioPreviewService);
   private placement = inject(AssetPlacementService);
   private explorer = inject(AssetsExplorerService);
   private prefabLinks = inject(PrefabLinkService);
@@ -875,6 +877,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     // Stopped, or left the editor, while it was getting ready.
     if (!this.playing || this.scene !== scene) return;
     // Files may have been replaced since the last Play.
+    this.audioPreview.stop();
     Sound.clips.clear();
     startSceneAudio(scene);
     hearScene(scene);
