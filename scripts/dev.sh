@@ -93,7 +93,7 @@ node scripts/locales.mjs
 
 if [ "$MODE" = prod ]; then
   say "Building the editor (production)"
-  npx ng build
+  npm run build
 fi
 # nginx mounts this folder; create it so docker does not create it as root.
 mkdir -p "$DIST" "$STORAGE"
@@ -122,4 +122,4 @@ if [ -z "${KEEP_API:-}" ]; then
   trap 'echo; say "Stopping the API"; compose stop >/dev/null' EXIT
 fi
 say "Editor: http://localhost:4200  (Ctrl+C to stop)"
-OMEGA_API=http://localhost:8080 npx ng serve
+OMEGA_API=http://localhost:8080 npm start
