@@ -152,7 +152,7 @@ describe('props', () => {
     it('lists the rock generator for stones and rocks only, models for every category', () => {
       expect(generatorsFor('stone')).toEqual(['rock', 'model']);
       expect(generatorsFor('grass')).toEqual(['grass', 'model']);
-      expect(generatorsFor('tree')).toEqual(['model']);
+      expect(generatorsFor('tree')).toEqual(['tree', 'model']);
     });
   });
 

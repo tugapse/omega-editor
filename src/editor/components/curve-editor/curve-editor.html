@@ -1,0 +1,13 @@
+<div class="curve" [title]="title()">
+  @if (label()) {
+    <span class="label">{{ label() }}</span>
+  }
+  <svg #svg [attr.viewBox]="'0 0 ' + W + ' ' + H" preserveAspectRatio="none" (dblclick)="addAt($event)" (pointermove)="move($event)" (pointerup)="release()" (pointercancel)="release()">
+    <line class="grid" [attr.x1]="px(0)" [attr.x2]="px(1)" [attr.y1]="py(0.5)" [attr.y2]="py(0.5)"></line>
+    <polygon class="area" [attr.points]="area()"></polygon>
+    <polyline class="line" [attr.points]="line()"></polyline>
+    @for (p of shown(); track $index; let i = $index) {
+      <circle class="point" [attr.cx]="px(p[0])" [attr.cy]="py(p[1])" r="3.5" (pointerdown)="grab(i, $event)" (dblclick)="remove(i, $event)"></circle>
+    }
+  </svg>
+</div>

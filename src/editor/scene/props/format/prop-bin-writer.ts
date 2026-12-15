@@ -20,6 +20,8 @@ export interface PropBinInput {
   wind: PropWind;
   shadows: boolean;
   doubleSided: boolean;
+  /** Alpha below which texels are not drawn; 0: opaque. */
+  alphaCutoff?: number;
   lod: number[];
   meshes: { variant: number; lod: number; mesh: BakedMesh }[];
   textures: { albedo?: TextureInput };
@@ -59,6 +61,7 @@ export function writePropBin(input: PropBinInput): Uint8Array {
     wind: input.wind,
     shadows: input.shadows,
     doubleSided: input.doubleSided,
+    alphaCutoff: input.alphaCutoff ?? 0,
     lod: input.lod,
     variants,
     levels,

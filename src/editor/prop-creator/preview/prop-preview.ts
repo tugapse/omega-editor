@@ -25,6 +25,7 @@ export class PropPreview implements AfterViewInit, OnDestroy {
   readonly texture = input<ImageData | ImageBitmap | null>(null);
   readonly aoOnly = input(false);
   readonly doubleSided = input(false);
+  readonly alphaCutoff = input(0);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   protected readonly failed = signal(false);
@@ -51,6 +52,11 @@ export class PropPreview implements AfterViewInit, OnDestroy {
       if (this.renderer) this.renderer.aoOnly = ao;
       this.redraw();
     });
+    effect(() => {
+      const cutoff = this.alphaCutoff();
+      if (this.renderer) this.renderer.alphaCutoff = cutoff;
+      this.redraw();
+    });
   }
 
   ngAfterViewInit(): void {
@@ -66,6 +72,7 @@ export class PropPreview implements AfterViewInit, OnDestroy {
     const texture = this.texture();
     if (texture) this.renderer.setTexture(texture);
     this.renderer.aoOnly = this.aoOnly();
+    this.renderer.alphaCutoff = this.alphaCutoff();
     this.resize = new ResizeObserver(() => this.redraw());
     this.resize.observe(canvas);
     this.redraw();

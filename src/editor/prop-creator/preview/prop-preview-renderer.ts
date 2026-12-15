@@ -33,6 +33,7 @@ in vec4 vExtra;
 in vec3 vPos;
 uniform sampler2D uAlbedo;
 uniform int uMode; // 0 lit, 1 ground, 2 uv/wire debug
+uniform float uCutoff; // texels with less alpha are not drawn (leaf cards); 0: opaque
 out vec4 outColor;
 void main() {
   if (uMode == 1) {
@@ -44,7 +45,9 @@ void main() {
   }
   vec3 n = normalize(vNormal);
   vec3 sun = normalize(vec3(0.5, 0.8, 0.35));
-  vec3 albedo = texture(uAlbedo, vUv).rgb;
+  vec4 texel = texture(uAlbedo, vUv);
+  if (texel.a < uCutoff) discard;
+  vec3 albedo = texel.rgb;
   albedo *= vExtra.x * 2.0;
   float diffuse = max(dot(n, sun), 0.0) * 0.85;
   vec3 sky = mix(vec3(0.22, 0.21, 0.20), vec3(0.32, 0.37, 0.45), n.y * 0.5 + 0.5);
@@ -71,11 +74,14 @@ export class PropPreviewRenderer {
   private readonly texture: WebGLTexture;
   private readonly uViewProj: WebGLUniformLocation | null;
   private readonly uMode: WebGLUniformLocation | null;
+  private readonly uCutoff: WebGLUniformLocation | null;
   private indexCount = 0;
   private height = 1;
   private doubleSided = false;
   /** Shows the baked AO alone instead of the lit texture. */
   aoOnly = false;
+  /** Alpha below which texels are cut out, as the bake's header says. */
+  alphaCutoff = 0;
 
   /**
    * @param canvas The canvas to draw on.
@@ -88,6 +94,7 @@ export class PropPreviewRenderer {
     this.program = link(gl, VS, FS);
     this.uViewProj = gl.getUniformLocation(this.program, 'uViewProj');
     this.uMode = gl.getUniformLocation(this.program, 'uMode');
+    this.uCutoff = gl.getUniformLocation(this.program, 'uCutoff');
 
     this.vao = gl.createVertexArray()!;
     this.vbo = gl.createBuffer()!;
@@ -201,6 +208,7 @@ export class PropPreviewRenderer {
     if (this.indexCount) {
       if (this.doubleSided) gl.disable(gl.CULL_FACE);
       gl.uniform1i(this.uMode, this.aoOnly ? 2 : 0);
+      gl.uniform1f(this.uCutoff, this.alphaCutoff);
       gl.bindVertexArray(this.vao);
       gl.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_INT, 0);
     }

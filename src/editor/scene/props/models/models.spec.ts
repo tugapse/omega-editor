@@ -158,11 +158,10 @@ describe('props from models', () => {
 
     function treeDoc(models: string[]) {
       const doc = newProp('tree');
-      return { ...doc, recipe: recipe(models), lod: { levels: 2, distances: [50] } };
+      return { ...doc, generator: 'model' as const, recipe: recipe(models), lod: { levels: 2, distances: [50] } };
     }
 
-    it('is the default for trees and offered to every category', () => {
-      expect(newProp('tree').generator).toBe('model');
+    it('is offered to every category', () => {
       for (const c of ['tree', 'grass', 'stone', 'rock'] as const) expect(generatorsFor(c)).toContain('model');
     });
 
@@ -200,7 +199,7 @@ describe('props from models', () => {
       expect(p.generator).toBe('model');
       expect(p.recipe).toEqual({ models: ['asset://a'], reduction: 0.8, doubleSided: true });
       // A generator the category cannot use falls back to its own.
-      expect(propFrom({ category: 'tree', generator: 'grass' }).generator).toBe('model');
+      expect(propFrom({ category: 'tree', generator: 'grass' }).generator).toBe('tree');
     });
   });
 });

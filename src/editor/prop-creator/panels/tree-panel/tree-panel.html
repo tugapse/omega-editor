@@ -1,0 +1,49 @@
+@let r = recipe();
+<editor-inpector-toggle-panel [title]="tr('title.tree')">
+  <label class="row" [title]="tr('title.preset')">
+    {{ tr('label.preset') }}
+    <select (change)="applyPreset($event)">
+      <option value="" selected>{{ tr('label.choose') }}</option>
+      @for (p of presets; track p.id) {
+        <option [value]="$index">{{ presetLabel(p.id) }}</option>
+      }
+    </select>
+  </label>
+  <div class="stack" role="listbox" [attr.aria-label]="tr('title.functions')">
+    @for (n of r.nodes; track $index; let i = $index) {
+      <div class="node" role="option" [class.on]="i === selected()" [class.depth-1]="i > 0" [attr.aria-selected]="i === selected()" (click)="select(i)">
+        <i class="fa-solid" [class.fa-tree]="n.kind === 'trunk'" [class.fa-code-branch]="n.kind === 'branch'" [class.fa-leaf]="n.kind === 'leaf'"></i>
+        <span class="name">{{ nodeLabel(n) }}</span>
+        @if (i > 0) {
+          <button class="delete" (click)="remove(i, $event)" [title]="tr('title.remove_function')"><i class="fa-solid fa-xmark"></i></button>
+        }
+      </div>
+    }
+  </div>
+  <div class="adds">
+    <button (click)="add('branch')" [disabled]="full()" [title]="tr('title.add_branches')"><i class="fa-solid fa-code-branch"></i> {{ tr('button.add_branches') }}</button>
+    <button (click)="add('leaf')" [disabled]="full()" [title]="tr('title.add_leaves')"><i class="fa-solid fa-leaf"></i> {{ tr('button.add_leaves') }}</button>
+  </div>
+  <p class="hint">{{ tr('info.tree_stack') }}</p>
+</editor-inpector-toggle-panel>
+
+@if (node(); as n) {
+  <editor-prop-tree-node-editor [node]="n" (change)="setNode($event)"></editor-prop-tree-node-editor>
+}
+
+<editor-inpector-toggle-panel [title]="tr('title.tree_look')">
+  <label class="row" [title]="tr('title.leaf_shape')">
+    {{ tr('label.leaf_shape') }}
+    <select (change)="setShape($event)">
+      <option value="clumps" [selected]="r.leafShape === 'clumps'">{{ tr('label.leaf_shape_clumps') }}</option>
+      <option value="cards" [selected]="r.leafShape === 'cards'">{{ tr('label.leaf_shape_cards') }}</option>
+    </select>
+  </label>
+  @if (r.leafShape === 'cards') {
+    <p class="hint">{{ tr('info.leaf_cards') }}</p>
+  }
+  <label class="row">{{ tr('label.bark_colour') }}<input type="color" [value]="r.barkColor" (input)="setColour('barkColor', $event)"></label>
+  <label class="row">{{ tr('label.bark_dark') }}<input type="color" [value]="r.barkDark" (input)="setColour('barkDark', $event)"></label>
+  <label class="row">{{ tr('label.leaf_colour') }}<input type="color" [value]="r.leafColor" (input)="setColour('leafColor', $event)"></label>
+  <label class="row">{{ tr('label.leaf_colour_2') }}<input type="color" [value]="r.leafColor2" (input)="setColour('leafColor2', $event)"></label>
+</editor-inpector-toggle-panel>

@@ -20,7 +20,7 @@
 @if (state.doc(); as doc) {
   <div class="body">
     <section class="view">
-      <editor-prop-preview [mesh]="state.mesh()" [texture]="state.texture()" [aoOnly]="aoOnly()" [doubleSided]="state.doubleSided()"></editor-prop-preview>
+      <editor-prop-preview [mesh]="state.mesh()" [texture]="state.texture()" [aoOnly]="aoOnly()" [doubleSided]="state.doubleSided()" [alphaCutoff]="state.alphaCutoff()"></editor-prop-preview>
       <div class="toolbar">
         <span class="group" [title]="tr('title.variant')">
           <span>{{ tr('label.variant') }}</span>
@@ -53,6 +53,9 @@
       }
       @if (grass(); as g) {
         <editor-prop-grass-panel [recipe]="g" (change)="state.updateGrass($event)"></editor-prop-grass-panel>
+      }
+      @if (tree(); as t) {
+        <editor-prop-tree-panel [recipe]="t" (change)="state.updateTree($event)"></editor-prop-tree-panel>
       }
       @if (model(); as m) {
         <editor-prop-model-panel

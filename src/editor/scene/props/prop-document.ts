@@ -8,8 +8,9 @@ import { readDocument, writeDocument } from '@editor/assets/editor-document';
 import { MAX_LEVELS, MAX_VARIANTS } from './bake/bake';
 import { generatorsFor } from './generators/registry';
 import {
-  DEFAULT_GRASS_RECIPE, DEFAULT_MODEL_RECIPE, DEFAULT_ROCK_RECIPE, GeneratorId, GeneratorRecipes, GrassRecipe, ModelRecipe, PROP_CATEGORIES,
-  PropCategory, PropCollisionKind, PropDocument, PropMaterialSource, RockRecipe, newProp,
+  DEFAULT_BRANCH, DEFAULT_GRASS_RECIPE, DEFAULT_LEAVES, DEFAULT_MODEL_RECIPE, DEFAULT_ROCK_RECIPE, DEFAULT_TREE_RECIPE, DEFAULT_TRUNK, GeneratorId,
+  GeneratorRecipes, GrassRecipe, ModelRecipe, PROP_CATEGORIES, PropCategory, PropCollisionKind, PropDocument, PropMaterialSource, RockRecipe,
+  TreeCurve, TreeNode, TreeRecipe, newProp,
 } from './prop-types';
 
 const FORMAT = kindOfType('prop').document!;
@@ -66,9 +67,82 @@ function readModel(raw: any): ModelRecipe {
   };
 }
 
+/** The most functions a tree stack may have. */
+export const MAX_TREE_NODES = 8;
+
+function readCurve(raw: unknown, fallback: TreeCurve): TreeCurve {
+  if (!Array.isArray(raw)) return fallback.map((p) => [...p] as [number, number]);
+  const points = raw
+    .filter((p): p is [number, number] => Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number')
+    .map(([x, y]) => [num(x, 0, 0, 1), num(y, 0, 0, 1)] as [number, number])
+    .sort((a, b) => a[0] - b[0])
+    .slice(0, 16);
+  return points.length >= 2 ? points : fallback.map((p) => [...p] as [number, number]);
+}
+
+function readNode(raw: any): TreeNode | null {
+  if (raw?.kind === 'trunk') {
+    const d = DEFAULT_TRUNK;
+    return {
+      kind: 'trunk',
+      radius: num(raw.radius, d.radius, 0.005, 0.15),
+      radiusCurve: readCurve(raw.radiusCurve, d.radiusCurve),
+      randomness: num(raw.randomness, d.randomness, 0, 1),
+      upAttraction: num(raw.upAttraction, d.upAttraction, 0, 1),
+      flare: num(raw.flare, d.flare, 0, 2),
+      rootHeight: num(raw.rootHeight, d.rootHeight, 0, 0.4),
+      flareCount: Math.round(num(raw.flareCount, d.flareCount, 0, 12)),
+    };
+  }
+  if (raw?.kind === 'branch') {
+    const d = DEFAULT_BRANCH;
+    return {
+      kind: 'branch',
+      count: Math.round(num(raw.count, d.count, 0, 60)),
+      start: num(raw.start, d.start, 0, 1),
+      end: num(raw.end, d.end, 0, 1),
+      length: num(raw.length, d.length, 0.02, 1.5),
+      lengthCurve: readCurve(raw.lengthCurve, d.lengthCurve),
+      angle: num(raw.angle, d.angle, 0, 150),
+      radius: num(raw.radius, d.radius, 0.05, 1),
+      randomness: num(raw.randomness, d.randomness, 0, 1),
+      gravity: num(raw.gravity, d.gravity, -1, 1),
+      spin: num(raw.spin, d.spin, 0, 360),
+    };
+  }
+  if (raw?.kind === 'leaf') {
+    const d = DEFAULT_LEAVES;
+    return {
+      kind: 'leaf',
+      count: Math.round(num(raw.count, d.count, 0, 60)),
+      start: num(raw.start, d.start, 0, 1),
+      size: num(raw.size, d.size, 0.005, 0.5),
+    };
+  }
+  return null;
+}
+
+function readTree(raw: any): TreeRecipe {
+  const d = DEFAULT_TREE_RECIPE;
+  const read = Array.isArray(raw?.nodes) ? raw.nodes.map(readNode).filter((n: TreeNode | null): n is TreeNode => !!n) : [];
+  // One trunk, first; the rest after it.
+  const rest = read.filter((n: TreeNode) => n.kind !== 'trunk').slice(0, MAX_TREE_NODES - 1);
+  const trunk = read.find((n: TreeNode) => n.kind === 'trunk') ?? readNode(DEFAULT_TRUNK)!;
+  const nodes = read.length ? [trunk, ...rest] : structuredClone(d.nodes);
+  return {
+    nodes,
+    leafShape: raw?.leafShape === 'cards' ? 'cards' : 'clumps',
+    barkColor: color(raw?.barkColor, d.barkColor),
+    barkDark: color(raw?.barkDark, d.barkDark),
+    leafColor: color(raw?.leafColor, d.leafColor),
+    leafColor2: color(raw?.leafColor2, d.leafColor2),
+  };
+}
+
 function readRecipe(generator: GeneratorId, raw: any): GeneratorRecipes[GeneratorId] {
   if (generator === 'grass') return readGrass(raw);
   if (generator === 'model') return readModel(raw);
+  if (generator === 'tree') return readTree(raw);
   return readRock(raw);
 }
 

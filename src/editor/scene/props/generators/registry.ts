@@ -5,10 +5,12 @@ import { GeneratorId, PropCategory } from '../prop-types';
 import { PropGenerator } from './generator';
 import { GRASS_GENERATOR } from './grass';
 import { MODEL_GENERATOR } from './model';
+import { TREE_GENERATOR } from './tree';
 import { ROCK_GENERATOR } from './rock';
 
 const GENERATORS: { [G in GeneratorId]: PropGenerator<G> } = {
   rock: ROCK_GENERATOR,
+  tree: TREE_GENERATOR,
   grass: GRASS_GENERATOR,
   model: MODEL_GENERATOR,
 };

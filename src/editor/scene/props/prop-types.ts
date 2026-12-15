@@ -104,11 +104,81 @@ export interface ModelRecipe {
   doubleSided: boolean;
 }
 
+/** A curve over 0…1: points (x, y), x rising, y 0 to 1; straight lines between them. */
+export type TreeCurve = [number, number][];
+
+/** The trunk: the first function of a tree. Lengths are in tree heights, radii too. */
+export interface TreeTrunkNode {
+  kind: 'trunk';
+  /** Radius at the foot. */
+  radius: number;
+  /** Radius along the trunk, foot to top. */
+  radiusCurve: TreeCurve;
+  /** How much it wanders, 0 to 1. */
+  randomness: number;
+  /** How strongly it keeps growing up, 0 to 1. */
+  upAttraction: number;
+  /** Roots: how much wider the foot gets, 0 to 2, over how much of the height, and in how many lobes. */
+  flare: number;
+  rootHeight: number;
+  flareCount: number;
+}
+
+/** Branches grown on every branch the function before made (the trunk, for the first). */
+export interface TreeBranchNode {
+  kind: 'branch';
+  /** Branches on each parent (on the longest one; shorter parents get fewer). */
+  count: number;
+  /** Part of the parent they grow on, 0 (foot) to 1 (tip). */
+  start: number;
+  end: number;
+  /** Length over the parent's length. */
+  length: number;
+  /** Length by where they start along that part: the crown's silhouette. */
+  lengthCurve: TreeCurve;
+  /** Angle from the parent, in degrees. */
+  angle: number;
+  /** Radius at the foot over the parent's radius there. */
+  radius: number;
+  randomness: number;
+  /** Pull down (positive) or up (negative), -1 to 1. */
+  gravity: number;
+  /** Turn from one branch to the next around the parent, in degrees (137.5: the golden angle). */
+  spin: number;
+}
+
+/** Leaves on every branch the function before made. */
+export interface TreeLeafNode {
+  kind: 'leaf';
+  /** Leaves on each branch. */
+  count: number;
+  /** Part of the branch they grow on, from here to the tip. */
+  start: number;
+  /** Size in tree heights. */
+  size: number;
+}
+
+export type TreeNode = TreeTrunkNode | TreeBranchNode | TreeLeafNode;
+
+/** How leaves are drawn: opaque clumps, or cards with cut-out leaves (both sides). */
+export type TreeLeafShape = 'clumps' | 'cards';
+
+/** The tree generator's recipe: a stack of functions, trunk first. */
+export interface TreeRecipe {
+  nodes: TreeNode[];
+  leafShape: TreeLeafShape;
+  barkColor: string;
+  barkDark: string;
+  leafColor: string;
+  leafColor2: string;
+}
+
 /** The recipe of each generator, by generator id. */
 export interface GeneratorRecipes {
   rock: RockRecipe;
   grass: GrassRecipe;
   model: ModelRecipe;
+  tree: TreeRecipe;
 }
 
 export type GeneratorId = keyof GeneratorRecipes;
@@ -164,6 +234,61 @@ export const DEFAULT_GRASS_RECIPE: GrassRecipe = {
   tipAmount: 0.15,
 };
 
+export const DEFAULT_TRUNK: TreeTrunkNode = {
+  kind: 'trunk',
+  radius: 0.035,
+  radiusCurve: [[0, 1], [0.5, 0.6], [1, 0.12]],
+  randomness: 0.25,
+  upAttraction: 0.6,
+  flare: 0.6,
+  rootHeight: 0.08,
+  flareCount: 5,
+};
+
+export const DEFAULT_BRANCH: TreeBranchNode = {
+  kind: 'branch',
+  count: 9,
+  start: 0.35,
+  end: 0.95,
+  length: 0.45,
+  lengthCurve: [[0, 0.7], [0.4, 1], [1, 0.35]],
+  angle: 50,
+  radius: 0.55,
+  randomness: 0.3,
+  gravity: 0.15,
+  spin: 137.5,
+};
+
+export const DEFAULT_TWIGS: TreeBranchNode = {
+  ...DEFAULT_BRANCH,
+  count: 5,
+  start: 0.25,
+  end: 1,
+  length: 0.4,
+  lengthCurve: [[0, 1], [1, 0.4]],
+  angle: 40,
+  radius: 0.5,
+  randomness: 0.4,
+  gravity: 0.1,
+};
+
+export const DEFAULT_LEAVES: TreeLeafNode = {
+  kind: 'leaf',
+  count: 6,
+  start: 0.3,
+  size: 0.09,
+};
+
+/** A broadleaf: trunk, branches, twigs, leaves. */
+export const DEFAULT_TREE_RECIPE: TreeRecipe = {
+  nodes: [DEFAULT_TRUNK, DEFAULT_BRANCH, DEFAULT_TWIGS, DEFAULT_LEAVES],
+  leafShape: 'clumps',
+  barkColor: '#6b5442',
+  barkDark: '#3a2c22',
+  leafColor: '#4f7a2e',
+  leafColor2: '#7fa046',
+};
+
 export const DEFAULT_MODEL_RECIPE: ModelRecipe = {
   models: [],
   reduction: 0.4,
@@ -175,7 +300,7 @@ export const DEFAULT_MODEL_RECIPE: ModelRecipe = {
  * @param category The category.
  */
 export function defaultGenerator(category: PropCategory): GeneratorId {
-  return category === 'grass' ? 'grass' : category === 'tree' ? 'model' : 'rock';
+  return category === 'grass' ? 'grass' : category === 'tree' ? 'tree' : 'rock';
 }
 
 /**
@@ -186,6 +311,7 @@ export function defaultGenerator(category: PropCategory): GeneratorId {
 export function defaultRecipe(generator: GeneratorId, category: PropCategory): GeneratorRecipes[GeneratorId] {
   const big = category === 'rock';
   if (generator === 'grass') return { ...DEFAULT_GRASS_RECIPE };
+  if (generator === 'tree') return structuredClone(DEFAULT_TREE_RECIPE);
   if (generator === 'model') return { ...DEFAULT_MODEL_RECIPE, models: [], doubleSided: category === 'tree' || category === 'grass' };
   return { ...DEFAULT_ROCK_RECIPE, faceted: big, moss: big ? 0.25 : 0, stretch: big ? 1.5 : 1 };
 }
@@ -204,7 +330,7 @@ export function newProp(category: PropCategory): PropDocument {
     generator,
     recipe: defaultRecipe(generator, category),
     seed: 1,
-    variants: grass ? 4 : category === 'tree' ? 1 : 3,
+    variants: grass ? 4 : category === 'tree' ? 2 : 3,
     material: { albedo: { source: 'generated' } },
     collision: { kind: category === 'stone' ? 'sphere' : category === 'tree' ? 'trunk' : 'none', minSize: category === 'stone' ? 0.6 : 0 },
     lod: { levels: 2, distances: [big ? 60 : grass ? 15 : category === 'tree' ? 80 : 25] },
