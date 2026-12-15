@@ -15,6 +15,7 @@ import { EditorSettingsService } from '../../services/editor.settings';
 import { EditorService } from '../../services/editor.service';
 import { WindowService } from '../../services/window.service';
 import { EditorStateService } from '../../services/editor-state.service';
+import { PropCategory } from '@editor/scene/props/prop-types';
 import { AssetContextMenuComponent, MenuAction } from './components/asset-context-menu/asset-context-menu';
 import { AssetGridComponent, EntryClick } from './components/asset-grid/asset-grid';
 import { AssetTreeComponent } from './components/asset-tree/asset-tree';
@@ -64,6 +65,14 @@ export function showDockedAssetExplorer(settings: EditorSettingsService, windows
   windows.closeByComponent(AssetsExplorerComponent);
   setTimeout(() => editor.requestCanvasResize(), 30);
 }
+
+/** The category each "new terrain detail" menu entry creates. */
+const PROP_MENU: Record<'newPropTree' | 'newPropGrass' | 'newPropStone' | 'newPropRock', PropCategory> = {
+  newPropTree: 'tree',
+  newPropGrass: 'grass',
+  newPropStone: 'stone',
+  newPropRock: 'rock',
+};
 
 /**
  * The Asset Explorer: folder tree, breadcrumb, files as tiles or a list, a
@@ -516,6 +525,7 @@ export class AssetsExplorerComponent implements OnDestroy {
         label: tr('menu.new_prop'),
         icon: 'fa-tree',
         children: [
+          { id: 'newPropTree', label: tr('menu.new_prop_tree'), icon: 'fa-tree' },
           { id: 'newPropGrass', label: tr('menu.new_prop_grass'), icon: 'fa-seedling' },
           { id: 'newPropStone', label: tr('menu.new_prop_stone'), icon: 'fa-circle' },
           { id: 'newPropRock', label: tr('menu.new_prop_rock'), icon: 'fa-mountain' },
@@ -644,11 +654,12 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.goTo(state.folder);
         await this.svc.newScript();
         break;
+      case 'newPropTree':
       case 'newPropGrass':
       case 'newPropStone':
       case 'newPropRock':
         this.goTo(state.folder);
-        await this.svc.newProp(id === 'newPropGrass' ? 'grass' : id === 'newPropStone' ? 'stone' : 'rock');
+        await this.svc.newProp(PROP_MENU[id]);
         break;
       case 'upload':
         this.openUpload([], state.folder);
@@ -692,16 +703,16 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   /**
    * Creates a new asset (folder, scene, script or prop) in the current directory.
-   * @param {'folder' | 'scene' | 'script' | 'grass' | 'stone' | 'rock'} kind The type of asset to create.
+   * @param {'folder' | 'scene' | 'script' | PropCategory} kind The type of asset to create.
    * @returns {Promise<void>}
    */
-  async onNew(kind: 'folder' | 'scene' | 'script' | 'grass' | 'stone' | 'rock'): Promise<void> {
+  async onNew(kind: 'folder' | 'scene' | 'script' | PropCategory): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
     if (kind === 'folder') await this.svc.newFolder();
     if (kind === 'scene') await this.svc.newScene();
     if (kind === 'script') await this.svc.newScript();
-    if (kind === 'grass' || kind === 'stone' || kind === 'rock') await this.svc.newProp(kind);
+    if (kind === 'tree' || kind === 'grass' || kind === 'stone' || kind === 'rock') await this.svc.newProp(kind);
   }
 
   // ------------------------------------------------------------------ upload

@@ -1,0 +1,58 @@
+@let r = recipe();
+<editor-inpector-toggle-panel [title]="tr('title.models')">
+  <p class="hint">{{ tr('info.models') }}</p>
+  <ul class="models">
+    @for (row of rows(); track row.ref; let i = $index) {
+      <li>
+        <div class="model">
+          <span class="variant">{{ i + 1 }}</span>
+          <span class="path" [title]="pathOf(row.ref)">{{ pathOf(row.ref) }}</span>
+          <button (click)="remove(i)" [title]="tr('title.remove_model')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        @switch (row.status) {
+          @case ('loading') {
+            <p class="hint">{{ tr('status.model_loading') }}</p>
+          }
+          @case ('error') {
+            <p class="hint error">{{ tr('error.model_failed', { reason: row.error }) }}</p>
+          }
+          @default {
+            <p class="hint">{{ tr('info.model_triangles', { triangles: row.triangles }) }}</p>
+            @if (row.missingImages.length) {
+              <p class="hint warn">{{ tr('info.model_missing_images', { names: row.missingImages.join(', ') }) }}</p>
+            }
+            @if (row.clamped) {
+              <p class="hint warn">{{ tr('info.model_uvs_clamped') }}</p>
+            }
+          }
+        }
+      </li>
+    }
+  </ul>
+  @if (r.models.length < maxModels) {
+    <label class="row">
+      {{ tr('label.add_model') }}
+      <select (change)="add($event)">
+        <option value="" selected>{{ tr('label.choose') }}</option>
+        @for (f of available(); track f.ref) {
+          <option [value]="f.ref">{{ f.path }}</option>
+        }
+      </select>
+    </label>
+    @if (!files().length) {
+      <p class="hint">{{ tr('info.no_models') }}</p>
+    }
+  }
+</editor-inpector-toggle-panel>
+
+<editor-inpector-toggle-panel [title]="tr('title.model_surface')">
+  <label class="row" [title]="tr('title.reduction')">
+    {{ tr('label.reduction') }}
+    <input type="range" min="0.1" max="0.8" step="0.05" [value]="r.reduction" (input)="setReduction($event)">
+    <span>{{ (r.reduction * 100).toFixed(0) }}%</span>
+  </label>
+  <label class="row" [title]="tr('title.double_sided')">
+    {{ tr('label.double_sided') }}
+    <input type="checkbox" [checked]="r.doubleSided" (change)="setDoubleSided($event)">
+  </label>
+</editor-inpector-toggle-panel>

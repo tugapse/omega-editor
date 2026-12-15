@@ -47,11 +47,22 @@
       </div>
     </section>
     <aside class="panels">
+      <editor-prop-source-panel [category]="doc.category" [generator]="doc.generator" (change)="state.setGenerator($event)"></editor-prop-source-panel>
       @if (rock(); as r) {
         <editor-prop-rock-panel [recipe]="r" (change)="state.updateRock($event)"></editor-prop-rock-panel>
       }
       @if (grass(); as g) {
         <editor-prop-grass-panel [recipe]="g" (change)="state.updateGrass($event)"></editor-prop-grass-panel>
+      }
+      @if (model(); as m) {
+        <editor-prop-model-panel
+          [recipe]="m"
+          [files]="state.modelFiles()"
+          [sources]="state.sources()"
+          [errors]="state.modelErrors()"
+          [loading]="state.loadingModels()"
+          (change)="state.updateModel($event)"
+        ></editor-prop-model-panel>
       }
       <editor-prop-settings-panel [prop]="doc" [images]="state.images()" (change)="state.update($event)" (randomize)="state.randomize()"></editor-prop-settings-panel>
     </aside>

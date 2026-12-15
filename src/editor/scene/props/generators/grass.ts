@@ -41,7 +41,7 @@ function rawTuft(recipe: GrassRecipe, r: GeometryRequest): RawMesh {
 export const GRASS_GENERATOR: PropGenerator<'grass'> = {
   id: 'grass',
   categories: ['grass'],
-  doubleSided: true,
+  doubleSided: () => true,
   geometry(recipe, request) {
     return rawTuft(recipe, request);
   },

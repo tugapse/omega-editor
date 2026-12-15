@@ -149,10 +149,10 @@ describe('props', () => {
       expect(maxU).toBeGreaterThan(0.9);
     });
 
-    it('lists the rock generator for stones and rocks only', () => {
-      expect(generatorsFor('stone')).toEqual(['rock']);
-      expect(generatorsFor('grass')).toEqual(['grass']);
-      expect(generatorsFor('tree')).toEqual([]);
+    it('lists the rock generator for stones and rocks only, models for every category', () => {
+      expect(generatorsFor('stone')).toEqual(['rock', 'model']);
+      expect(generatorsFor('grass')).toEqual(['grass', 'model']);
+      expect(generatorsFor('tree')).toEqual(['model']);
     });
   });
 

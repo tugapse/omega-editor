@@ -61,7 +61,7 @@ function stretchX(mesh: RawMesh, stretch: number): RawMesh {
 export const ROCK_GENERATOR: PropGenerator<'rock'> = {
   id: 'rock',
   categories: ['stone', 'rock'],
-  doubleSided: false,
+  doubleSided: () => false,
   geometry(recipe, request) {
     const atlas = request.generatedAtlas && recipe.moss > 0;
     const mossFrom = 1 - recipe.moss * 0.9;

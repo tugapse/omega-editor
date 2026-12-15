@@ -8,8 +8,8 @@ import { readDocument, writeDocument } from '@editor/assets/editor-document';
 import { MAX_LEVELS, MAX_VARIANTS } from './bake/bake';
 import { generatorsFor } from './generators/registry';
 import {
-  DEFAULT_GRASS_RECIPE, DEFAULT_ROCK_RECIPE, GeneratorId, GrassRecipe, PROP_CATEGORIES, PropCategory, PropCollisionKind, PropDocument,
-  PropMaterialSource, RockRecipe, newProp,
+  DEFAULT_GRASS_RECIPE, DEFAULT_MODEL_RECIPE, DEFAULT_ROCK_RECIPE, GeneratorId, GeneratorRecipes, GrassRecipe, ModelRecipe, PROP_CATEGORIES,
+  PropCategory, PropCollisionKind, PropDocument, PropMaterialSource, RockRecipe, newProp,
 } from './prop-types';
 
 const FORMAT = kindOfType('prop').document!;
@@ -54,6 +54,24 @@ function readGrass(raw: any): GrassRecipe {
   };
 }
 
+function readModel(raw: any): ModelRecipe {
+  const d = DEFAULT_MODEL_RECIPE;
+  const models = Array.isArray(raw?.models)
+    ? raw.models.filter((m: unknown): m is string => typeof m === 'string' && !!m).slice(0, MAX_VARIANTS)
+    : [];
+  return {
+    models,
+    reduction: num(raw?.reduction, d.reduction, 0.1, 0.8),
+    doubleSided: typeof raw?.doubleSided === 'boolean' ? raw.doubleSided : d.doubleSided,
+  };
+}
+
+function readRecipe(generator: GeneratorId, raw: any): GeneratorRecipes[GeneratorId] {
+  if (generator === 'grass') return readGrass(raw);
+  if (generator === 'model') return readModel(raw);
+  return readRock(raw);
+}
+
 function readAlbedo(raw: any): PropMaterialSource {
   return raw?.source === 'png' && typeof raw.asset === 'string' && raw.asset ? { source: 'png', asset: raw.asset } : { source: 'generated' };
 }
@@ -75,7 +93,7 @@ export function propFrom(raw: any): PropDocument {
   return {
     category,
     generator,
-    recipe: generator === 'grass' ? readGrass(raw?.recipe) : readRock(raw?.recipe),
+    recipe: readRecipe(generator, raw?.recipe),
     seed: Math.round(num(raw?.seed, d.seed, 0, 1e9)),
     variants: Math.round(num(raw?.variants, d.variants, 1, MAX_VARIANTS)),
     material: { albedo: readAlbedo(raw?.material?.albedo) },
