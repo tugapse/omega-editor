@@ -38,8 +38,32 @@ export interface PropFootprint {
   sink: number;
 }
 
-/** Where the albedo texture comes from. */
-export type PropMaterialSource = { source: 'generated' } | { source: 'png'; asset: string };
+/** Project images given to one part of a prop (its bark, its leaves…), in place of the generated texture. */
+export interface PartTextures {
+  /** "asset://<id>" of the colour image; absent: generated. */
+  albedo?: string;
+  /** "asset://<id>" of the normal map; absent: flat. */
+  normal?: string;
+  /** How strong the normal map is, 0 to 2. */
+  strength: number;
+  /** The normal map has its green pointing down (DirectX). */
+  flipGreen: boolean;
+  /** How many times the images repeat; absent: the part's own default. */
+  repeat?: number;
+}
+
+/** The part that stands for the whole prop: one image over everything, with the shape's own uvs. */
+export const WHOLE_PART = 'all';
+
+/** Sides a part's images may take in the baked texture, in pixels. */
+export const TEXTURE_SIZES = [256, 512, 1024] as const;
+
+/** A prop's textures: the images given by part id (parts without one stay generated). */
+export interface PropMaterial {
+  parts: Record<string, PartTextures>;
+  /** Largest side of a part with images in the baked texture, in pixels. */
+  size: number;
+}
 
 /** The rock generator's recipe (stones and rocks). */
 export interface RockRecipe {
@@ -198,7 +222,7 @@ export interface PropDocument<G extends GeneratorId = GeneratorId> {
   seed: number;
   /** How many shapes the bake makes from the recipe, each its own seed. */
   variants: number;
-  material: { albedo: PropMaterialSource };
+  material: PropMaterial;
   collision: { kind: PropCollisionKind; minSize: number };
   lod: PropLod;
   shadows: boolean;
@@ -331,7 +355,7 @@ export function newProp(category: PropCategory): PropDocument {
     recipe: defaultRecipe(generator, category),
     seed: 1,
     variants: grass ? 4 : category === 'tree' ? 2 : 3,
-    material: { albedo: { source: 'generated' } },
+    material: { parts: {}, size: 512 },
     collision: { kind: category === 'stone' ? 'sphere' : category === 'tree' ? 'trunk' : 'none', minSize: category === 'stone' ? 0.6 : 0 },
     lod: { levels: 2, distances: [big ? 60 : grass ? 15 : category === 'tree' ? 80 : 25] },
     shadows: !grass,

@@ -1,13 +1,16 @@
 import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
 import { EditorStateService } from '@editor/services/editor-state.service';
-import { bakeGeometry, bakeStats, propBinInput, variantCount } from '@editor/scene/props/bake/bake';
+import { alphaCutoffOf, bakeGeometry, bakeStats, propBinInput, variantCount } from '@editor/scene/props/bake/bake';
 import { writePropBin } from '@editor/scene/props/format/prop-bin-writer';
 import { generatorOf } from '@editor/scene/props/generators/registry';
 import { ModelSource, ModelSources } from '@editor/scene/props/models/model-source';
 import { GeneratorId, GrassRecipe, ModelRecipe, PropDocument, RockRecipe, TreeRecipe, defaultRecipe } from '@editor/scene/props/prop-types';
+import { composeTextures, PropTextures, TEXTURE_MAX } from '@editor/scene/props/textures/compose';
+import { ImagePixels, imagesOf, withGivenImages } from '@editor/scene/props/textures/texture-parts';
+import { TexturePixels } from '@editor/scene/props/textures/texture-noise';
 import { ModelLoaderService } from './model-loader.service';
-import { decodeImage, encodePng, toImageData } from './png-codec';
-import { ImageFile, PropFile, PropFilesService } from './prop-files.service';
+import { decodeImage, encodePng, imagePixels, toImageData } from './png-codec';
+import { ModelFile, PropFile, PropFilesService } from './prop-files.service';
 import { tr } from './prop-creator.utils';
 
 /** The recipe's colour fields, as a key: a change to one of them redraws the texture. */
@@ -48,12 +51,25 @@ export class PropCreatorState implements OnDestroy {
   /** Models still loading. */
   readonly loadingModels = signal<ReadonlySet<string>>(new Set());
   /** Model files of the project, for the model generator. */
-  readonly modelFiles = signal<ImageFile[]>([]);
+  readonly modelFiles = signal<ModelFile[]>([]);
+
+  /** Project images given to the prop's parts, decoded, as they finish loading. */
+  private readonly images = signal<ImagePixels>(new Map());
+  /** The models with the images given to their materials. */
+  private readonly givenSources = computed<ModelSources>(() => {
+    const doc = this.doc();
+    return doc?.generator === 'model' ? withGivenImages(this.sources(), doc, this.images()) : this.sources();
+  });
+  /** The parts images can be given to. */
+  readonly parts = computed(() => {
+    const doc = this.doc();
+    return doc ? generatorOf(doc.generator).parts(doc.recipe as never, this.givenSources()) : [];
+  });
 
   /** Every variant at every level, baked. */
   readonly geometry = computed(() => {
     const doc = this.doc();
-    return doc ? bakeGeometry(doc, undefined, this.sources()) : null;
+    return doc ? bakeGeometry(doc, undefined, this.givenSources()) : null;
   });
   /** How many variants the prop bakes. */
   readonly variantCount = computed(() => {
@@ -79,17 +95,18 @@ export class PropCreatorState implements OnDestroy {
   /** Alpha below which the albedo is cut out (leaf cards). */
   readonly alphaCutoff = computed(() => {
     const doc = this.doc();
-    return doc ? (generatorOf(doc.generator).alphaCutoff?.(doc.recipe as never) ?? 0) : 0;
+    return doc ? alphaCutoffOf(doc, this.cutout()) : 0;
   });
 
   /** The albedo the preview draws with. */
-  readonly texture = signal<ImageData | ImageBitmap | null>(null);
-  /** Images of the project, for a provided albedo. */
-  readonly images = signal<ImageFile[]>([]);
+  readonly texture = signal<ImageData | null>(null);
+  /** The normal map the preview draws with, or null for none. */
+  readonly normal = signal<ImageData | null>(null);
+  private readonly cutout = signal(false);
 
   private textureTimer: ReturnType<typeof setTimeout> | null = null;
   private textureKey = '';
-  private pngCache = new Map<string, { bytes: Uint8Array; image: ImageBitmap }>();
+  private imageLoads = new Map<string, Promise<TexturePixels | null>>();
   private modelLoads = new Map<string, Promise<ModelSource | null>>();
 
   private get projectId(): string | null {
@@ -115,9 +132,13 @@ export class PropCreatorState implements OnDestroy {
       this.variant.set(0);
       this.lod.set(0);
       this.doc.set(doc);
+      // The images may have changed in the project since.
+      this.imageLoads.clear();
+      this.images.set(new Map());
+      this.textureKey = '';
       this.refreshTexture(true);
       this.syncModels();
-      void this.files.images(projectId).then((list) => this.images.set(list)).catch(() => undefined);
+      this.syncImages();
       void this.files.models(projectId).then((list) => this.modelFiles.set(list)).catch(() => undefined);
     } catch (err) {
       this.doc.set(null);
@@ -138,6 +159,7 @@ export class PropCreatorState implements OnDestroy {
     this.clampView();
     this.refreshTexture();
     this.syncModels();
+    this.syncImages();
   }
 
   /**
@@ -147,7 +169,8 @@ export class PropCreatorState implements OnDestroy {
   setGenerator(generator: GeneratorId): void {
     const doc = this.doc();
     if (!doc || doc.generator === generator) return;
-    this.update({ generator, recipe: defaultRecipe(generator, doc.category) });
+    // Its parts are others: the images go too.
+    this.update({ generator, recipe: defaultRecipe(generator, doc.category), material: { ...doc.material, parts: {} } });
   }
 
   /**
@@ -212,9 +235,13 @@ export class PropCreatorState implements OnDestroy {
         const missing = (doc.recipe as ModelRecipe).models.filter((m) => !this.sources().has(m));
         if (missing.length) throw new Error(tr('error.models_not_loaded', { count: missing.length }));
       }
-      const albedo = await this.albedoFor(projectId, doc);
+      const loaded = await Promise.all(imagesOf(doc).map((ref) => this.loadImage(ref)));
+      const lost = loaded.filter((i) => !i).length;
+      if (lost) throw new Error(tr('error.images_not_loaded', { count: lost }));
+      const made = this.compose(doc);
+      const [albedo, normal] = await Promise.all([encoded(made.albedo), made.normal ? encoded(made.normal) : undefined]);
       // Read again: the models may have finished loading while this waited.
-      const bytes = writePropBin(propBinInput(doc, this.geometry() ?? geometry, albedo));
+      const bytes = writePropBin(propBinInput(doc, this.geometry() ?? geometry, { albedo, normal, cutout: made.cutout }));
       await this.files.save(projectId, file, doc, bytes);
       this.saved.set(JSON.stringify(doc));
       this.message.set({ text: tr('status.saved', { path: file.path, size: (bytes.length / 1024).toFixed(1) }) });
@@ -234,28 +261,42 @@ export class PropCreatorState implements OnDestroy {
 
   ngOnDestroy(): void {
     if (this.textureTimer) clearTimeout(this.textureTimer);
-    for (const { image } of this.pngCache.values()) image.close();
   }
 
-  /** The albedo stored in the bake: the generated one encoded, or the provided PNG as is. */
-  private async albedoFor(projectId: string, doc: PropDocument) {
-    const source = doc.material.albedo;
-    if (source.source === 'png') {
-      const png = await this.png(projectId, source.asset);
-      return { bytes: png.bytes, width: png.image.width, height: png.image.height };
-    }
-    const pixels = generatorOf(doc.generator).texture(doc.recipe as never, doc.seed, this.sources());
-    return { bytes: await encodePng(pixels), width: pixels.width, height: pixels.height };
+  /** The prop's textures from what is loaded. */
+  private compose(doc: PropDocument): PropTextures {
+    const sources = this.givenSources();
+    return composeTextures(
+      () => generatorOf(doc.generator).texture(doc.recipe as never, doc.seed, sources), this.parts(), doc.material, this.images(),
+    );
   }
 
-  private async png(projectId: string, ref: string): Promise<{ bytes: Uint8Array; image: ImageBitmap }> {
-    let entry = this.pngCache.get(ref);
-    if (!entry) {
-      const bytes = await this.files.assetBytes(projectId, ref);
-      entry = { bytes, image: await decodeImage(bytes) };
-      this.pngCache.set(ref, entry);
-    }
-    return entry;
+  /** Starts loading the images given to the parts that are not loaded yet. */
+  private syncImages(): void {
+    const doc = this.doc();
+    if (doc) for (const ref of imagesOf(doc)) void this.loadImage(ref);
+  }
+
+  /** Loads a project image once; a failure is told and kept until the prop is opened again. */
+  private loadImage(ref: string): Promise<TexturePixels | null> {
+    const projectId = this.projectId;
+    let load = this.imageLoads.get(ref);
+    if (load || !projectId) return load ?? Promise.resolve(null);
+    const loads = this.imageLoads;
+    load = this.files.assetBytes(projectId, ref)
+      .then((bytes) => decodeImage(bytes))
+      .then((image) => {
+        const pixels = imagePixels(image, TEXTURE_MAX);
+        this.images.update((m) => new Map(m).set(ref, pixels));
+        this.refreshTexture(true);
+        return pixels;
+      })
+      .catch((err: Error) => {
+        this.message.set({ text: tr('error.texture_failed', { reason: err?.message || String(err) }), error: true });
+        return null;
+      });
+    loads.set(ref, load);
+    return load;
   }
 
   /** Starts loading the recipe's models that are not loaded yet. */
@@ -313,29 +354,33 @@ export class PropCreatorState implements OnDestroy {
   private refreshTexture(now = false): void {
     const doc = this.doc();
     if (!doc) return;
-    const source = doc.material.albedo;
     // The generated texture depends on the seed and the colours only (not on the shape),
-    // a model's on which of its models are loaded.
-    const key = source.source === 'png'
-      ? `png:${source.asset}`
-      : doc.generator === 'model'
-        ? `model:${(doc.recipe as ModelRecipe).models.filter((m) => this.sources().has(m)).join(',')}`
-        : `gen:${doc.generator}:${doc.seed}:${colourKey(doc.recipe)}`;
+    // a model's on which of its models are loaded; then the images given to the parts.
+    const base = doc.generator === 'model'
+      ? `model:${(doc.recipe as ModelRecipe).models.filter((m) => this.sources().has(m)).join(',')}`
+      : `gen:${doc.generator}:${doc.seed}:${colourKey(doc.recipe)}`;
+    const key = `${base}|${JSON.stringify(doc.material)}|${imagesOf(doc).filter((ref) => this.images().has(ref)).join(',')}`;
     if (key === this.textureKey) return;
     this.textureKey = key;
     if (this.textureTimer) clearTimeout(this.textureTimer);
-    const run = async () => {
+    const run = () => {
       const current = this.doc();
-      const projectId = this.projectId;
-      if (!current || !projectId) return;
+      if (!current) return;
       try {
-        if (source.source === 'png') this.texture.set((await this.png(projectId, source.asset)).image);
-        else this.texture.set(toImageData(generatorOf(current.generator).texture(current.recipe as never, current.seed, this.sources())));
+        const made = this.compose(current);
+        this.texture.set(toImageData(made.albedo));
+        this.normal.set(made.normal ? toImageData(made.normal) : null);
+        this.cutout.set(made.cutout);
       } catch (err) {
         this.message.set({ text: tr('error.texture_failed', { reason: (err as Error).message }), error: true });
       }
     };
-    if (now) void run();
-    else this.textureTimer = setTimeout(() => void run(), TEXTURE_DELAY_MS);
+    if (now) run();
+    else this.textureTimer = setTimeout(run, TEXTURE_DELAY_MS);
   }
+}
+
+/** Pixels as the bake stores them. */
+async function encoded(pixels: TexturePixels) {
+  return { bytes: await encodePng(pixels), width: pixels.width, height: pixels.height };
 }

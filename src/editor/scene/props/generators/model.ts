@@ -11,6 +11,7 @@ import { AtlasLayout, atlasLayout, atlasPixels, atlasUv, cellKey } from '../mode
 import { ModelSource, ModelSources } from '../models/model-source';
 import { simplify } from '../models/simplify';
 import { ModelRecipe } from '../prop-types';
+import { modelPartId, TexturePart } from '../textures/texture-parts';
 import { hash2, TexturePixels } from '../textures/texture-noise';
 import { GeometryRequest, PropGenerator } from './generator';
 
@@ -134,6 +135,24 @@ export const MODEL_GENERATOR: PropGenerator<'model'> = {
     const models = recipeModels(recipe, sources);
     const layout = atlasLayout(models);
     return layout.cells.size ? atlasPixels(layout, models) : blank();
+  },
+  parts(recipe, sources) {
+    const models = recipeModels(recipe, sources);
+    const layout = atlasLayout(models);
+    const out: TexturePart[] = [];
+    models.forEach((m, i) => {
+      for (const k of [...new Set(m.parts.map((p) => p.material))].sort((a, b) => a - b)) {
+        const cell = layout.cells.get(cellKey(i, k));
+        if (!cell) continue;
+        const { width: w, height: h } = layout;
+        out.push({
+          id: modelPartId(m.ref, k), label: `${models.length > 1 ? `${i + 1} · ` : ''}${m.materials[k]?.name || `#${k + 1}`}`,
+          rect: layout.single ? [0, 0, 1, 1] : [cell.x / w, cell.y / h, (cell.x + cell.size) / w, (cell.y + cell.size) / h],
+          upright: false, repeat: 'none', defaultRepeat: 1, holes: true,
+        });
+      }
+    });
+    return out;
   },
   rooting(_recipe, height, meshes) {
     // The trunk: the widest point near the ground.

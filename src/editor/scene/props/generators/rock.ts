@@ -7,6 +7,7 @@ import { rockMesh } from 'omega-game-engine';
 import { RawMesh, boxUnwrap } from '../bake/mesh-bake';
 import { RockRecipe } from '../prop-types';
 import { rockTexture } from '../textures/rock-texture';
+import { TexturePart } from '../textures/texture-parts';
 import { GeometryRequest, PropGenerator } from './generator';
 
 /** Seeds of variants are this far apart, as in the engine's rockVariants. */
@@ -79,6 +80,11 @@ export const ROCK_GENERATOR: PropGenerator<'rock'> = {
   },
   texture(recipe, seed) {
     return rockTexture(recipe, seed);
+  },
+  parts(recipe) {
+    const stone: TexturePart = { id: 'stone', rect: [0, 0, 1, 1], upright: true, repeat: 'both', defaultRepeat: 1, holes: false };
+    if (recipe.moss <= 0) return [stone];
+    return [{ ...stone, rect: [0, 0, 0.5, 1] }, { ...stone, id: 'moss', rect: [0.5, 0, 1, 1] }];
   },
   rooting(_recipe, height) {
     return { trunk: 0, sink: height * 0.06 };

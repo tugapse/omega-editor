@@ -16,22 +16,6 @@
   </editor-inpector-toggle-panel>
 }
 
-<editor-inpector-toggle-panel [title]="tr('title.texture')">
-  <label class="row" [title]="tr('title.albedo')">
-    {{ tr('label.albedo') }}
-    <select [value]="albedoRef()" (change)="setAlbedo($event)">
-      <option value="">{{ generated() ? tr('label.generated') : tr('label.from_model') }}</option>
-      @for (img of images(); track img.ref) {
-        <option [value]="img.ref" [selected]="img.ref === albedoRef()">{{ img.path }}</option>
-      }
-      @if (missingImage()) {
-        <option [value]="albedoRef()" selected>{{ tr('label.missing_image') }}</option>
-      }
-    </select>
-  </label>
-  <p class="hint">{{ generated() ? tr('info.albedo') : tr('info.albedo_model') }}</p>
-</editor-inpector-toggle-panel>
-
 <editor-inpector-toggle-panel [title]="tr('title.collision')">
   <label class="row">
     {{ tr('label.collision') }}

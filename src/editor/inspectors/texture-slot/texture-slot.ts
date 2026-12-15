@@ -54,6 +54,11 @@ export class TextureSlot {
    */
   @Input() showCameraTextures = true;
   /**
+   * @input projectOnly If true, offers the project's images alone (no built-in textures), and an empty
+   * slot is not drawn as a missing texture.
+   */
+  @Input() projectOnly = false;
+  /**
    * @input noneLabel Optional custom label to display when no texture is selected.
    */
   @Input() noneLabel?: string;

@@ -7,6 +7,7 @@ import { ModelPanel } from './panels/model-panel/model-panel';
 import { RockPanel } from './panels/rock-panel/rock-panel';
 import { SettingsPanel } from './panels/settings-panel/settings-panel';
 import { SourcePanel } from './panels/source-panel/source-panel';
+import { TexturesPanel } from './panels/textures-panel/textures-panel';
 import { TreePanel } from './panels/tree-panel/tree-panel';
 import { PropPreview } from './preview/prop-preview';
 import { PropCreatorState } from './prop-creator.state';
@@ -19,7 +20,7 @@ import { tr } from './prop-creator.utils';
  */
 @Component({
   selector: 'editor-prop-creator',
-  imports: [PropPreview, SourcePanel, RockPanel, GrassPanel, ModelPanel, TreePanel, SettingsPanel],
+  imports: [PropPreview, SourcePanel, RockPanel, GrassPanel, ModelPanel, TreePanel, TexturesPanel, SettingsPanel],
   templateUrl: './prop-creator.component.html',
   styleUrl: './prop-creator.component.scss',
   providers: [PropCreatorState],

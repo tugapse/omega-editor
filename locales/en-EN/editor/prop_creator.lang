@@ -163,17 +163,8 @@ Texture
 @[label.albedo]
 Albedo
 
-@[title.albedo]
-Generated from the colours, or an image of the project
-
 @[label.generated]
 Generated
-
-@[label.missing_image]
-(missing image)
-
-@[info.albedo]
-A provided image covers the whole model once; moss needs the generated texture.
 
 @[title.collision]
 Collision
@@ -344,7 +335,7 @@ Could not read it: {reason}
 Textures not found (their colour is used): {names}
 
 @[info.model_uvs_clamped]
-Its texture repeats, which the atlas cannot do: the repeats are clamped. Choose the image as the albedo below to keep them.
+Its texture repeats, which the atlas cannot do: the repeats are clamped.
 
 @[label.add_model]
 Add model
@@ -372,9 +363,6 @@ Draw the back of faces too, for thin leaves and cards
 
 @[label.from_model]
 From the models
-
-@[info.albedo_model]
-From the models: their textures and colours packed into one image. A provided image covers the models with their own texture coordinates.
 
 @[error.models_not_loaded]
 {count} model(s) could not be read; remove them or try again.
@@ -549,3 +537,63 @@ Size
 
 @[title.tree_size]
 Size of a leaf clump or card, in tree heights
+
+@[label.part_bark]
+Bark
+
+@[label.part_leaves]
+Leaves
+
+@[label.part_stone]
+Stone
+
+@[label.part_moss]
+Moss
+
+@[label.part_blade]
+Blade
+
+@[label.part_all]
+One image for everything
+
+@[label.normal]
+Normal map
+
+@[label.none]
+None
+
+@[label.normal_strength]
+Relief
+
+@[title.normal_strength]
+How strongly the normal map changes the light
+
+@[label.flip_green]
+Green points down
+
+@[title.flip_green]
+For DirectX normal maps: turn it on when the relief looks inside out
+
+@[label.texture_repeat]
+Repeat
+
+@[title.texture_repeat]
+How many times the images repeat
+
+@[label.texture_size]
+Resolution
+
+@[title.texture_size]
+Largest side of each part with images: more detail, bigger file
+
+@[info.part_leaves_cards]
+An image with a transparent background: the leaves are cut out by it, with the twig at the bottom.
+
+@[info.part_leaves_clumps]
+Covers the clumps with foliage. For a cut-out leaf image, choose the Cards leaf shape.
+
+@[info.part_all]
+Covers the whole shape with its own texture coordinates, in place of the parts' images.
+
+@[error.images_not_loaded]
+{count} images could not be read: choose others or remove them.

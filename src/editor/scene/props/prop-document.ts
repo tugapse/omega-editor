@@ -9,8 +9,8 @@ import { MAX_LEVELS, MAX_VARIANTS } from './bake/bake';
 import { generatorsFor } from './generators/registry';
 import {
   DEFAULT_BRANCH, DEFAULT_GRASS_RECIPE, DEFAULT_LEAVES, DEFAULT_MODEL_RECIPE, DEFAULT_ROCK_RECIPE, DEFAULT_TREE_RECIPE, DEFAULT_TRUNK, GeneratorId,
-  GeneratorRecipes, GrassRecipe, ModelRecipe, PROP_CATEGORIES, PropCategory, PropCollisionKind, PropDocument, PropMaterialSource, RockRecipe,
-  TreeCurve, TreeNode, TreeRecipe, newProp,
+  GeneratorRecipes, GrassRecipe, ModelRecipe, PROP_CATEGORIES, PropCategory, PartTextures, PropCollisionKind, PropDocument, PropMaterial, RockRecipe,
+  TEXTURE_SIZES, TreeCurve, TreeNode, TreeRecipe, WHOLE_PART, newProp,
 } from './prop-types';
 
 const FORMAT = kindOfType('prop').document!;
@@ -146,8 +146,31 @@ function readRecipe(generator: GeneratorId, raw: any): GeneratorRecipes[Generato
   return readRock(raw);
 }
 
-function readAlbedo(raw: any): PropMaterialSource {
-  return raw?.source === 'png' && typeof raw.asset === 'string' && raw.asset ? { source: 'png', asset: raw.asset } : { source: 'generated' };
+/** The most parts a document may give images to (a model has one per material). */
+const MAX_PARTS = 64;
+
+function readPart(raw: any): PartTextures | null {
+  const ref = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
+  const albedo = ref(raw?.albedo), normal = ref(raw?.normal);
+  if (!albedo && !normal) return null;
+  return {
+    ...(albedo && { albedo }),
+    ...(normal && { normal }),
+    strength: num(raw.strength, 1, 0, 2),
+    flipGreen: raw.flipGreen === true,
+    ...(typeof raw.repeat === 'number' && { repeat: Math.round(num(raw.repeat, 1, 1, 8)) }),
+  };
+}
+
+function readMaterial(raw: any): PropMaterial {
+  const given = raw?.parts && typeof raw.parts === 'object' && !Array.isArray(raw.parts) ? Object.entries(raw.parts).slice(0, MAX_PARTS) : [];
+  const parts = Object.fromEntries(given.map(([id, p]) => [id, readPart(p)]).filter((e): e is [string, PartTextures] => !!e[1]));
+  // Before parts had textures, one image could cover the whole prop.
+  const old = raw?.albedo;
+  if (old?.source === 'png' && typeof old.asset === 'string' && old.asset && !parts[WHOLE_PART]) {
+    parts[WHOLE_PART] = { albedo: old.asset, strength: 1, flipGreen: false };
+  }
+  return { parts, size: TEXTURE_SIZES.includes(raw?.size) ? raw.size : 512 };
 }
 
 /**
@@ -170,7 +193,7 @@ export function propFrom(raw: any): PropDocument {
     recipe: readRecipe(generator, raw?.recipe),
     seed: Math.round(num(raw?.seed, d.seed, 0, 1e9)),
     variants: Math.round(num(raw?.variants, d.variants, 1, MAX_VARIANTS)),
-    material: { albedo: readAlbedo(raw?.material?.albedo) },
+    material: readMaterial(raw?.material),
     collision: {
       kind: COLLISIONS.includes(raw?.collision?.kind) ? raw.collision.kind : d.collision.kind,
       minSize: num(raw?.collision?.minSize, d.collision.minSize, 0, 1000),

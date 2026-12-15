@@ -1,20 +1,28 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
-import { DEFAULT_TREE_RECIPE, GeneratorId, TreeRecipe } from '@editor/scene/props/prop-types';
+import { API_URL } from 'src/app/api/api-url.token';
+import { DEFAULT_TREE_RECIPE, GeneratorId, PropMaterial, TreeRecipe } from '@editor/scene/props/prop-types';
+import { TREE_GENERATOR } from '@editor/scene/props/generators/tree';
 import { SourcePanel } from './source-panel/source-panel';
+import { TexturesPanel } from './textures-panel/textures-panel';
 import { TreePanel } from './tree-panel/tree-panel';
 
 /** The Prop Creator's use of the panels, without its state and preview. */
 @Component({
-  imports: [TreePanel, SourcePanel],
+  imports: [TreePanel, SourcePanel, TexturesPanel],
   template: `
     <editor-prop-source-panel category="tree" generator="tree" (changed)="generators.push($event)"></editor-prop-source-panel>
     <editor-prop-tree-panel [recipe]="recipe()" (changed)="patch($event)"></editor-prop-tree-panel>
+    <editor-prop-textures-panel [material]="material()" [parts]="parts" (changed)="material.set($event)"></editor-prop-textures-panel>
   `,
 })
 class Host {
   readonly recipe = signal<TreeRecipe>(structuredClone(DEFAULT_TREE_RECIPE));
   readonly generators: GeneratorId[] = [];
+  readonly parts = TREE_GENERATOR.parts(DEFAULT_TREE_RECIPE, new Map());
+  readonly material = signal<PropMaterial>({ size: 512, parts: { bark: { normal: 'asset://n', strength: 1, flipGreen: false } } });
 
   patch(p: Partial<TreeRecipe>): void {
     this.recipe.set({ ...this.recipe(), ...p });
@@ -29,6 +37,10 @@ function use(control: HTMLInputElement | HTMLSelectElement, value: string): void
 }
 
 describe('Prop Creator panels and native change events', () => {
+  beforeEach(() => TestBed.configureTestingModule({
+    providers: [provideHttpClient(), provideHttpClientTesting(), { provide: API_URL, useValue: '/api' }],
+  }));
+
   it('keeps the trunk when a slider is let go', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
@@ -45,5 +57,21 @@ describe('Prop Creator panels and native change events', () => {
     fixture.detectChanges();
     use(fixture.nativeElement.querySelector('editor-prop-source-panel select'), 'model');
     expect(fixture.componentInstance.generators).toEqual(['model']);
+  });
+
+  it('changes a part\'s textures without touching the others, and forgets a part left without images', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const panel: HTMLElement = fixture.nativeElement.querySelector('editor-prop-textures-panel');
+    const [strength, repeat] = panel.querySelectorAll<HTMLInputElement>('input[type=range]');
+    use(strength, '0.5');
+    fixture.detectChanges();
+    use(repeat, '6');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.material()).toEqual({
+      size: 512, parts: { bark: { normal: 'asset://n', strength: 0.5, flipGreen: false, repeat: 6 } },
+    });
+    panel.querySelector<HTMLButtonElement>('.slot-clear')!.click();
+    expect(fixture.componentInstance.material().parts).toEqual({});
   });
 });

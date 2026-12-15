@@ -11,6 +11,8 @@ import { TexturePixels } from '../textures/texture-noise';
 
 /** One material of a model: its colour and, when it has one that could be read, its albedo. */
 export interface ModelSourceMaterial {
+  /** Its name in the file, when it has one. */
+  name?: string;
   /** RGBA, 0…1. */
   color: [number, number, number, number];
   image?: TexturePixels;
@@ -94,7 +96,7 @@ export function modelMaterials(data: ModelData, images: Map<number, TexturePixel
       continue;
     }
     const [r, g, b, a] = m.color;
-    out.push({ color: [r, g, b, a ?? 1], image: images.get(i) });
+    out.push({ ...(m.name && { name: m.name }), color: [r, g, b, a ?? 1], image: images.get(i) });
   }
   return out;
 }
