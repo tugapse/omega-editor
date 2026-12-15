@@ -20,7 +20,7 @@
 @if (state.doc(); as doc) {
   <div class="body">
     <section class="view">
-      <editor-prop-preview [mesh]="state.mesh()" [texture]="state.texture()" [aoOnly]="aoOnly()" [doubleSided]="state.doubleSided()" [alphaCutoff]="state.alphaCutoff()"></editor-prop-preview>
+      <editor-prop-preview [mesh]="state.mesh()" [texture]="state.texture()" [normal]="state.normal()" [aoOnly]="aoOnly()" [doubleSided]="state.doubleSided()" [alphaCutoff]="state.alphaCutoff()"></editor-prop-preview>
       <div class="toolbar">
         <span class="group" [title]="tr('title.variant')">
           <span>{{ tr('label.variant') }}</span>
@@ -67,7 +67,8 @@
           (changed)="state.updateModel($event)"
         ></editor-prop-model-panel>
       }
-      <editor-prop-settings-panel [prop]="doc" [images]="state.images()" (changed)="state.update($event)" (randomize)="state.randomize()"></editor-prop-settings-panel>
+      <editor-prop-textures-panel [material]="doc.material" [parts]="state.parts()" [fromModel]="doc.generator === 'model'" (changed)="state.update({ material: $event })"></editor-prop-textures-panel>
+      <editor-prop-settings-panel [prop]="doc" (changed)="state.update($event)" (randomize)="state.randomize()"></editor-prop-settings-panel>
     </aside>
   </div>
 } @else {

@@ -4,6 +4,7 @@
  * triangles are moved into that cell. A single textured material keeps its
  * image and its uvs as they are (so uvs that repeat still repeat). Pure.
  */
+import { fitPixels } from '../textures/resize';
 import { TexturePixels } from '../textures/texture-noise';
 import { ModelSource } from './model-source';
 
@@ -110,7 +111,7 @@ export function atlasPixels(layout: AtlasLayout, models: readonly ModelSource[])
     const [model, material] = key.split(':').map(Number);
     const m = models[model]?.materials[material];
     if (!m) continue;
-    const scaled = m.image ? resizePixels(m.image, cell.size, cell.size) : null;
+    const scaled = m.image ? fitPixels(m.image, cell.size, cell.size) : null;
     const [r, g, b, a] = m.color.map((c) => Math.round(clamp01(c) * 255));
     for (let y = 0; y < cell.size; y++) {
       for (let x = 0; x < cell.size; x++) {
@@ -121,33 +122,6 @@ export function atlasPixels(layout: AtlasLayout, models: readonly ModelSource[])
     }
   }
   return { width: layout.width, height: layout.height, pixels };
-}
-
-/**
- * Bilinear resize.
- * @param src The pixels.
- * @param width New width.
- * @param height New height.
- */
-export function resizePixels(src: TexturePixels, width: number, height: number): TexturePixels {
-  if (src.width === width && src.height === height) return src;
-  const out = new Uint8ClampedArray(width * height * 4);
-  const sx = src.width / width, sy = src.height / height;
-  for (let y = 0; y < height; y++) {
-    const fy = Math.min(Math.max((y + 0.5) * sy - 0.5, 0), src.height - 1);
-    const y0 = Math.floor(fy), y1 = Math.min(y0 + 1, src.height - 1), ty = fy - y0;
-    for (let x = 0; x < width; x++) {
-      const fx = Math.min(Math.max((x + 0.5) * sx - 0.5, 0), src.width - 1);
-      const x0 = Math.floor(fx), x1 = Math.min(x0 + 1, src.width - 1), tx = fx - x0;
-      for (let c = 0; c < 4; c++) {
-        const at = (px: number, py: number) => src.pixels[(py * src.width + px) * 4 + c];
-        const top = at(x0, y0) * (1 - tx) + at(x1, y0) * tx;
-        const bottom = at(x0, y1) * (1 - tx) + at(x1, y1) * tx;
-        out[(y * width + x) * 4 + c] = top * (1 - ty) + bottom * ty;
-      }
-    }
-  }
-  return { width, height, pixels: out };
 }
 
 const clamp01 = (x: number): number => Math.min(Math.max(x, 0), 1);

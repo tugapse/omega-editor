@@ -22,7 +22,8 @@ import { tr } from '../prop-creator.utils';
 export class PropPreview implements AfterViewInit, OnDestroy {
   protected readonly tr = tr;
   readonly mesh = input<BakedMesh | null>(null);
-  readonly texture = input<ImageData | ImageBitmap | null>(null);
+  readonly texture = input<ImageData | null>(null);
+  readonly normal = input<ImageData | null>(null);
   readonly aoOnly = input(false);
   readonly doubleSided = input(false);
   readonly alphaCutoff = input(0);
@@ -45,6 +46,11 @@ export class PropPreview implements AfterViewInit, OnDestroy {
     effect(() => {
       const texture = this.texture();
       if (this.renderer && texture) this.renderer.setTexture(texture);
+      this.redraw();
+    });
+    effect(() => {
+      const normal = this.normal();
+      this.renderer?.setNormal(normal);
       this.redraw();
     });
     effect(() => {
@@ -71,6 +77,7 @@ export class PropPreview implements AfterViewInit, OnDestroy {
     if (mesh) this.renderer.setMesh(mesh, this.doubleSided());
     const texture = this.texture();
     if (texture) this.renderer.setTexture(texture);
+    this.renderer.setNormal(this.normal());
     this.renderer.aoOnly = this.aoOnly();
     this.renderer.alphaCutoff = this.alphaCutoff();
     this.resize = new ResizeObserver(() => this.redraw());

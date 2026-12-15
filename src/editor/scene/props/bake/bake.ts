@@ -1,6 +1,6 @@
 /**
  * The bake: a .prop recipe into the meshes and header of its .prop.bin.
- * Pure: the albedo arrives already encoded (PNG), so encoding stays with the
+ * Pure: the textures arrive already encoded (PNG), so encoding stays with the
  * caller (it needs a canvas).
  */
 import { PropBinInput, TextureInput } from '../format/prop-bin-writer';
@@ -8,7 +8,7 @@ import { BakedMesh, vertexCount } from '../format/prop-vertex';
 import { generatorOf } from '../generators/registry';
 import { GeometryRequest } from '../generators/generator';
 import { ModelSources } from '../models/model-source';
-import { PropCollision, PropDocument, PropFootprint, windOf } from '../prop-types';
+import { PropCollision, PropDocument, PropFootprint, WHOLE_PART, windOf } from '../prop-types';
 import { bakeMesh, boundsOf } from './mesh-bake';
 
 const NO_SOURCES: ModelSources = new Map();
@@ -24,6 +24,14 @@ export interface BakedGeometry {
   collision: PropCollision;
 }
 
+/** A prop's encoded textures. */
+export interface BakedTextures {
+  albedo?: TextureInput;
+  normal?: TextureInput;
+  /** An image given to a part has transparent holes. */
+  cutout?: boolean;
+}
+
 /** Triangle and vertex counts per level of detail, summed over the variants. */
 export interface BakeStats {
   levels: { lod: number; triangles: number; vertices: number }[];
@@ -32,12 +40,12 @@ export interface BakeStats {
 /**
  * The geometry of a prop: every variant at every level of detail.
  * @param doc The recipe.
- * @param generatedAtlas Whether the albedo is the generated one (false: a provided PNG).
+ * @param generatedAtlas Whether each part has its place in the texture (false: one image over the whole prop).
  * @param sources Model files the recipe uses, already loaded.
  * @returns The meshes, footprint and collision.
  */
 export function bakeGeometry(
-  doc: PropDocument, generatedAtlas = doc.material.albedo.source === 'generated', sources: ModelSources = NO_SOURCES,
+  doc: PropDocument, generatedAtlas = !doc.material.parts[WHOLE_PART]?.albedo, sources: ModelSources = NO_SOURCES,
 ): BakedGeometry {
   const generator = generatorOf(doc.generator);
   const variants = variantCount(doc);
@@ -64,13 +72,13 @@ export function bakeGeometry(
 }
 
 /**
- * Everything the writer needs, from the baked geometry and the encoded albedo.
+ * Everything the writer needs, from the baked geometry and the encoded textures.
  * @param doc The recipe.
  * @param geometry Its baked geometry.
- * @param albedo The albedo PNG, or none.
+ * @param textures The PNGs, and whether the images given have holes to cut out.
  * @returns The writer's input.
  */
-export function propBinInput(doc: PropDocument, geometry: BakedGeometry, albedo?: TextureInput): PropBinInput {
+export function propBinInput(doc: PropDocument, geometry: BakedGeometry, textures: BakedTextures = {}): PropBinInput {
   const levels = clampInt(doc.lod.levels, 1, MAX_LEVELS);
   const lod: number[] = [];
   for (let i = 1; i < levels; i++) {
@@ -84,11 +92,22 @@ export function propBinInput(doc: PropDocument, geometry: BakedGeometry, albedo?
     wind: windOf(doc.category),
     shadows: doc.shadows,
     doubleSided: generatorOf(doc.generator).doubleSided(doc.recipe as never),
-    alphaCutoff: generatorOf(doc.generator).alphaCutoff?.(doc.recipe as never) ?? 0,
+    alphaCutoff: alphaCutoffOf(doc, !!textures.cutout),
     lod,
     meshes: geometry.meshes,
-    textures: albedo ? { albedo } : {},
+    textures: { ...(textures.albedo && { albedo: textures.albedo }), ...(textures.normal && { normal: textures.normal }) },
   };
+}
+
+/**
+ * Alpha below which a prop's texels are not drawn: the generator's own, or
+ * half when an image given to a part has holes.
+ * @param doc The recipe.
+ * @param cutout Whether such an image has holes.
+ * @returns The cutoff; 0: opaque.
+ */
+export function alphaCutoffOf(doc: PropDocument, cutout: boolean): number {
+  return generatorOf(doc.generator).alphaCutoff?.(doc.recipe as never) || (cutout ? 0.5 : 0);
 }
 
 /**

@@ -141,7 +141,7 @@ describe('props', () => {
       };
       expect(mossUvs(true)).toBeGreaterThan(0);
       expect(mossUvs(false)).toBeGreaterThanOrEqual(0);
-      const png = { ...doc, material: { albedo: { source: 'png' as const, asset: 'asset://x' } } };
+      const png = { ...doc, material: { size: 512, parts: { all: { albedo: 'asset://x', strength: 1, flipGreen: false } } } };
       const m = bakeGeometry(png).meshes[0].mesh;
       // One tile: uvs span the whole width again.
       let maxU = 0;

@@ -65,12 +65,14 @@
           }
         }
 
-        <div class="picker-group">{{ tr('label.picker_group_builtin') }}</div>
-        @for (t of filtered(builtinTextures); track t.uri) {
-          <div class="picker-item" (click)="choose(t, $event)">
-            <img class="thumb" [src]="t.previewUrl" alt="" />
-            <span>{{ t.name }}</span>
-          </div>
+        @if (!projectOnly) {
+          <div class="picker-group">{{ tr('label.picker_group_builtin') }}</div>
+          @for (t of filtered(builtinTextures); track t.uri) {
+            <div class="picker-item" (click)="choose(t, $event)">
+              <img class="thumb" [src]="t.previewUrl" alt="" />
+              <span>{{ t.name }}</span>
+            </div>
+          }
         }
       </div>
     </div>
