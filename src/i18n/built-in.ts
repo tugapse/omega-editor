@@ -1817,7 +1817,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.theme_selector.theme_selector.autumn_rust_desc": "An earthy, inviting palette with rich coffee browns and terracotta orange highlights.",
   "editor.theme_selector.theme_selector.cyber_pulse": "Cyber Pulse",
   "editor.theme_selector.theme_selector.cyber_pulse_desc": "A high-energy cyberpunk theme with deep black-purples, neon pink, and electric cyan.",
-  "editor.top_bar.label.back_to_home": "Back to Home",
+  "editor.top_bar.label.back_to_project": "Back to project",
   "editor.top_bar.title.play_scene": "Play Scene (Ctrl + P)",
   "editor.top_bar.title.pause_scene": "Pause Scene (Ctrl + P)",
   "editor.top_bar.title.stop_scene": "Stop Scene (Ctrl + O)",
