@@ -1,28 +1,68 @@
-import { vec3 } from 'gl-matrix';
+import { vec3 } from "gl-matrix";
 import {
-  addCaveNode, BrushSettings, Camera, CaveDraft, CaveDraftSpace, caveNodeWorld, caveToDraft, Keybord, linkCaveDraft, Mouse, PlantChannel, PlantPaintMode,
-  SculptTool, StampShape, TerrainBehaviour, TerrainCave, TerrainGrassBehaviour, TerrainVegetationBehaviour,
-} from 'omega-game-engine';
-import { TerrainOutcropsBehaviour, TerrainPebblesBehaviour } from 'omega-game-engine';
-import { EditorService } from '@editor/services/editor.service';
-import { Raycast } from './raycast';
-import { TerrainOverlay } from './terrain-overlay';
-import { drawMaskOverlay } from './terrain-mask-overlay';
-import { drawShapeGizmo, gizmoSpace, groundPoint, handleAt } from './terrain-shape-gizmo';
-import { LayerShape } from '@editor/scene/relief-layers/layer-types';
-import { dragHandle, insertPathPoint, shapeHandles } from '@editor/scene/relief-layers/shape-handles';
-import { ReliefMask } from '@editor/scene/relief-mask';
-import { terrainBusy } from '@editor/scene/terrain-jobs/frame-job';
-import { syncTerrainLayerTextures } from '@editor/scene/terrain-layer-textures';
-import { scoped } from '../../../i18n/i18n';
+  addCaveNode,
+  BrushSettings,
+  Camera,
+  CaveDraft,
+  CaveDraftSpace,
+  caveNodeWorld,
+  caveToDraft,
+  Keybord,
+  linkCaveDraft,
+  Mouse,
+  PlantChannel,
+  PlantPaintMode,
+  SculptTool,
+  StampShape,
+  TerrainBehaviour,
+  TerrainCave,
+  TerrainGrassBehaviour,
+  TerrainVegetationBehaviour,
+} from "omega-game-engine";
+import {
+  TerrainOutcropsBehaviour,
+  TerrainPebblesBehaviour,
+} from "omega-game-engine";
+import { EditorService } from "@editor/services/editor.service";
+import { Raycast } from "../scene-editor/raycast";
+import {
+  drawShapeGizmo,
+  gizmoSpace,
+  groundPoint,
+  handleAt,
+} from "./terrain-shape-gizmo";
+import { LayerShape } from "@editor/scene/relief-layers/layer-types";
+import {
+  dragHandle,
+  insertPathPoint,
+  shapeHandles,
+} from "@editor/scene/relief-layers/shape-handles";
+import { ReliefMask } from "@editor/scene/relief-mask";
+import { terrainBusy } from "@editor/scene/terrain-jobs/frame-job";
+import { syncTerrainLayerTextures } from "@editor/scene/terrain-layer-textures";
+import { scoped } from "../../../i18n/i18n";
+import { drawMaskOverlay } from "./terrain-mask-overlay";
+import { TerrainOverlay } from "./terrain-overlay";
 
-const tr = scoped('editor.behaviours.scene_editor.terrain_edit.behaviour');
+const tr = scoped("editor.behaviours.scene_editor.terrain_edit.behaviour");
 
 /**
  * @typedef {SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks' | 'mask'} TerrainTool
  * @description Defines the various tools available for terrain editing.
  */
-export type TerrainTool = SculptTool | 'paint' | 'erase' | 'ramp' | 'terrace' | 'stamp' | 'erode' | 'cave' | 'plants' | 'chunks' | 'mask' | 'shape';
+export type TerrainTool =
+  | SculptTool
+  | "paint"
+  | "erase"
+  | "ramp"
+  | "terrace"
+  | "stamp"
+  | "erode"
+  | "cave"
+  | "plants"
+  | "chunks"
+  | "mask"
+  | "shape";
 
 /**
  * State of the relief generator's mask brush.
@@ -87,7 +127,15 @@ export interface ChunkToolState {
  * @property {number} z1 - The maximum Z coordinate of the cell.
  * @description Represents a free cell adjacent to existing terrain chunks.
  */
-export interface FreeCell { cx: number; cz: number; y: number; x0: number; z0: number; x1: number; z1: number }
+export interface FreeCell {
+  cx: number;
+  cz: number;
+  y: number;
+  x0: number;
+  z0: number;
+  x1: number;
+  z1: number;
+}
 
 /**
  * Calculates all free cells adjacent to the terrain chunks.
@@ -95,14 +143,25 @@ export interface FreeCell { cx: number; cz: number; y: number; x0: number; z0: n
  * @returns {FreeCell[]} An array of free cell definitions.
  */
 export function freeCells(terrain: TerrainBehaviour): FreeCell[] {
-  const grid = terrain.grid, size = grid.settings.size;
+  const grid = terrain.grid,
+    size = grid.settings.size;
   return grid.freeNeighbours().map(([cx, cz]) => {
-    const x0 = cx * size, z0 = cz * size, x1 = x0 + size, z1 = z0 + size;
-    let sum = 0, n = 0;
+    const x0 = cx * size,
+      z0 = cz * size,
+      x1 = x0 + size,
+      z1 = z0 + size;
+    let sum = 0,
+      n = 0;
     const edge = (ax: number, az: number, bx: number, bz: number) => {
       for (let k = 0; k <= 8; k++) {
-        const h = grid.heightAt(ax + (bx - ax) * k / 8, az + (bz - az) * k / 8);
-        if (h !== undefined) { sum += h; n++; }
+        const h = grid.heightAt(
+          ax + ((bx - ax) * k) / 8,
+          az + ((bz - az) * k) / 8,
+        );
+        if (h !== undefined) {
+          sum += h;
+          n++;
+        }
       }
     };
     // Just inside the chunk beside it: its edge (a point on the line belongs to one side only).
@@ -122,13 +181,18 @@ export function freeCells(terrain: TerrainBehaviour): FreeCell[] {
  * @param {ArrayLike<number>} d - Ray direction [x, y, z].
  * @returns {{ cell: FreeCell; t: number } | null} The intersected cell and the distance parameter t, or null if no intersection.
  */
-export function freeCellOnRay(cells: FreeCell[], o: ArrayLike<number>, d: ArrayLike<number>): { cell: FreeCell; t: number } | null {
+export function freeCellOnRay(
+  cells: FreeCell[],
+  o: ArrayLike<number>,
+  d: ArrayLike<number>,
+): { cell: FreeCell; t: number } | null {
   let best: { cell: FreeCell; t: number } | null = null;
   if (Math.abs(d[1]) < 1e-6) return null;
   for (const c of cells) {
     const t = (c.y - o[1]) / d[1];
     if (t <= 0 || (best && t >= best.t)) continue;
-    const x = o[0] + d[0] * t, z = o[2] + d[2] * t;
+    const x = o[0] + d[0] * t,
+      z = o[2] + d[2] * t;
     if (x >= c.x0 && x <= c.x1 && z >= c.z0 && z <= c.z1) best = { cell: c, t };
   }
   return best;
@@ -149,7 +213,7 @@ export interface PlantToolState {
  * @typedef {'create' | 'edit' | 'pit' | 'fill'} CaveMode
  * @description Defines the action the cave tool performs on a click.
  */
-export type CaveMode = 'create' | 'edit' | 'pit' | 'fill';
+export type CaveMode = "create" | "edit" | "pit" | "fill";
 
 /**
  * @typedef {object} CaveToolState
@@ -211,7 +275,10 @@ export const BRUSH_SIZE_RANGE: [number, number] = [1, 80];
  */
 export function wheelBrushSize(radius: number, notches: number): number {
   const next = radius * Math.pow(1.12, notches);
-  const rounded = notches > 0 ? Math.max(Math.round(next), radius + 1) : Math.min(Math.round(next), radius - 1);
+  const rounded =
+    notches > 0
+      ? Math.max(Math.round(next), radius + 1)
+      : Math.min(Math.round(next), radius - 1);
   return Math.min(Math.max(rounded, BRUSH_SIZE_RANGE[0]), BRUSH_SIZE_RANGE[1]);
 }
 
@@ -221,7 +288,11 @@ export function wheelBrushSize(radius: number, notches: number): number {
  */
 export const MAX_CAVE_RADIUS = 20;
 /** @type {Record<string, string>} */
-const KIND_COLORS: Record<string, string> = { entrance: '#3ee08f', tunnel: '#ffaa3c', chamber: '#c77dff' };
+const KIND_COLORS: Record<string, string> = {
+  entrance: "#3ee08f",
+  tunnel: "#ffaa3c",
+  chamber: "#c77dff",
+};
 /** @type {number}
  * @description The pixel distance threshold used to determine if the mouse is close enough to a node handle for picking.
  */
@@ -269,7 +340,10 @@ export class TerrainEditBehaviour {
     this.overlay = new TerrainOverlay(gl);
     // Before the engine's own listeners on the canvas (capture runs first), so
     // Ctrl + wheel neither flies the camera nor zooms the page.
-    (gl.canvas as HTMLCanvasElement).addEventListener?.('wheel', this.onWheel, { capture: true, passive: false });
+    (gl.canvas as HTMLCanvasElement).addEventListener?.("wheel", this.onWheel, {
+      capture: true,
+      passive: false,
+    });
   }
 
   /**
@@ -279,17 +353,27 @@ export class TerrainEditBehaviour {
    */
   private readonly onWheel = (e: WheelEvent): void => {
     const s = this.editorService.terrainTool.value;
-    if (!s || s.tool === 'chunks' || !(e.ctrlKey || e.metaKey) || !e.deltaY) return;
+    if (!s || s.tool === "chunks" || !(e.ctrlKey || e.metaKey) || !e.deltaY)
+      return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (s.tool === 'mask' || s.tool === 'shape') {
-      const b = s.tool === 'mask' ? s.mask.brush() : s.shape.brush();
-      b.radius = Math.min(Math.max(Math.round(b.radius * Math.pow(1.12, e.deltaY < 0 ? 1 : -1)), BRUSH_SIZE_RANGE[0]), MAX_MASK_RADIUS);
+    if (s.tool === "mask" || s.tool === "shape") {
+      const b = s.tool === "mask" ? s.mask.brush() : s.shape.brush();
+      b.radius = Math.min(
+        Math.max(
+          Math.round(b.radius * Math.pow(1.12, e.deltaY < 0 ? 1 : -1)),
+          BRUSH_SIZE_RANGE[0],
+        ),
+        MAX_MASK_RADIUS,
+      );
       this.editorService.terrainHistoryChanged.emit();
       return;
     }
-    const max = s.tool === 'cave' ? MAX_CAVE_RADIUS : BRUSH_SIZE_RANGE[1];
-    s.brush.radius = Math.min(wheelBrushSize(s.brush.radius, e.deltaY < 0 ? 1 : -1), max);
+    const max = s.tool === "cave" ? MAX_CAVE_RADIUS : BRUSH_SIZE_RANGE[1];
+    s.brush.radius = Math.min(
+      wheelBrushSize(s.brush.radius, e.deltaY < 0 ? 1 : -1),
+      max,
+    );
     this.editorService.terrainHistoryChanged.emit();
   };
 
@@ -323,29 +407,34 @@ export class TerrainEditBehaviour {
     const dir = Raycast.screenPointToRay(camera, { webgl: this.gl });
     const origin = Raycast.screenPointToRayOrigin(camera);
     // The cave tool aims at the ground a hole would have (to pick a cave there).
-    const p = s.terrain.raycast(origin, dir, 5000, s.tool === 'cave');
-    const down = !!Mouse.mouseButtonDown[0] && !Keybord.keyDown['alt'];
+    const p = s.terrain.raycast(origin, dir, 5000, s.tool === "cave");
+    const down = !!Mouse.mouseButtonDown[0] && !Keybord.keyDown["alt"];
     const pressed = down && !this.wasDown;
     this.wasDown = down;
 
-    if (s.tool === 'chunks') {
+    if (s.tool === "chunks") {
       this.chunkTool(s, origin, dir, p, pressed);
       this.drawOverlay(s);
       return;
     }
     this.cells = [];
     this.hoverCell = null;
-    if (s.tool === 'cave') this.caveTool(s, p, pressed, down);
-    else if (s.tool === 'ramp') this.rampTool(s, p, down);
-    else if (s.tool === 'stamp') {
+    if (s.tool === "cave") this.caveTool(s, p, pressed, down);
+    else if (s.tool === "ramp") this.rampTool(s, p, down);
+    else if (s.tool === "stamp") {
       s.terrain.showBrush(p ?? null, s.brush.radius);
       if (pressed && p) {
-        s.terrain.stampAt(s.stampShape, p, s.brush.radius, s.brush.strength * 40);
+        s.terrain.stampAt(
+          s.stampShape,
+          p,
+          s.brush.radius,
+          s.brush.strength * 40,
+        );
         this.editorService.terrainHistoryChanged.emit();
       }
-    } else if (s.tool === 'shape') {
+    } else if (s.tool === "shape") {
       this.shapeTool(s, p, pressed, down, dt);
-    } else if (s.tool === 'mask') {
+    } else if (s.tool === "mask") {
       s.terrain.showBrush(p ?? null, s.mask.brush().radius);
       if (down && p) {
         const local = s.terrain.toLocal(p);
@@ -363,24 +452,44 @@ export class TerrainEditBehaviour {
    * @param {number} dt - Delta time.
    * @private
    */
-  private brushTool(s: TerrainToolState, p: vec3 | undefined, down: boolean, dt: number): void {
+  private brushTool(
+    s: TerrainToolState,
+    p: vec3 | undefined,
+    down: boolean,
+    dt: number,
+  ): void {
     s.terrain.showBrush(p ?? null, s.brush.radius);
     if (down && !this.stroking) {
       this.stroking = true;
       this.target = p?.[1];
-      s.terrain.beginStroke(s.tool === 'paint' || s.tool === 'erase' ? 'splat' : s.tool === 'plants' ? 'plants' : 'heights');
+      s.terrain.beginStroke(
+        s.tool === "paint" || s.tool === "erase"
+          ? "splat"
+          : s.tool === "plants"
+            ? "plants"
+            : "heights",
+      );
     }
     if (!down) {
       this.stop(s.terrain);
       return;
     }
     if (!p) return;
-    if (s.tool === 'paint') s.terrain.paintAt(s.layer, p, s.brush, dt);
-    else if (s.tool === 'erase') s.terrain.paintAt(0, p, s.brush, dt, true);
-    else if (s.tool === 'plants') s.terrain.paintPlantsAt(s.plants.channel, p, s.brush, dt, s.plants.mode);
-    else if (s.tool === 'terrace') s.terrain.terraceAt(p, s.brush, dt, s.step);
-    else if (s.tool === 'erode') s.terrain.erodeAt(p, s.brush, dt);
-    else if (s.tool !== 'ramp' && s.tool !== 'stamp' && s.tool !== 'cave' && s.tool !== 'chunks' && s.tool !== 'mask' && s.tool !== 'shape') s.terrain.sculptAt(s.tool, p, s.brush, dt, this.target);
+    if (s.tool === "paint") s.terrain.paintAt(s.layer, p, s.brush, dt);
+    else if (s.tool === "erase") s.terrain.paintAt(0, p, s.brush, dt, true);
+    else if (s.tool === "plants")
+      s.terrain.paintPlantsAt(s.plants.channel, p, s.brush, dt, s.plants.mode);
+    else if (s.tool === "terrace") s.terrain.terraceAt(p, s.brush, dt, s.step);
+    else if (s.tool === "erode") s.terrain.erodeAt(p, s.brush, dt);
+    else if (
+      s.tool !== "ramp" &&
+      s.tool !== "stamp" &&
+      s.tool !== "cave" &&
+      s.tool !== "chunks" &&
+      s.tool !== "mask" &&
+      s.tool !== "shape"
+    )
+      s.terrain.sculptAt(s.tool, p, s.brush, dt, this.target);
   }
 
   /**
@@ -390,10 +499,15 @@ export class TerrainEditBehaviour {
    * @param {boolean} down - Whether the mouse button is currently held down.
    * @private
    */
-  private rampTool(s: TerrainToolState, p: vec3 | undefined, down: boolean): void {
+  private rampTool(
+    s: TerrainToolState,
+    p: vec3 | undefined,
+    down: boolean,
+  ): void {
     s.terrain.showBrush(p ?? null, s.brush.radius);
     if (down) {
-      if (!this.ramp && p) this.ramp = { from: vec3.clone(p), to: vec3.clone(p) };
+      if (!this.ramp && p)
+        this.ramp = { from: vec3.clone(p), to: vec3.clone(p) };
       else if (this.ramp && p) vec3.copy(this.ramp.to, p);
       return;
     }
@@ -416,7 +530,13 @@ export class TerrainEditBehaviour {
    * @param {boolean} pressed - Whether the mouse button was just pressed down.
    * @private
    */
-  private chunkTool(s: TerrainToolState, origin: vec3, dir: vec3, ground: vec3 | undefined, pressed: boolean): void {
+  private chunkTool(
+    s: TerrainToolState,
+    origin: vec3,
+    dir: vec3,
+    ground: vec3 | undefined,
+    pressed: boolean,
+  ): void {
     const terrain = s.terrain;
     terrain.showBrush(null);
     if (s.chunks.paintBiome) {
@@ -434,11 +554,15 @@ export class TerrainEditBehaviour {
     }
     this.cells = freeCells(terrain);
     // The ray in terrain space (the terrain may be moved, turned or scaled).
-    const o = terrain.toLocal(origin), far = terrain.toLocal(vec3.scaleAndAdd(vec3.create(), origin, dir, 1));
+    const o = terrain.toLocal(origin),
+      far = terrain.toLocal(vec3.scaleAndAdd(vec3.create(), origin, dir, 1));
     const d = vec3.subtract(vec3.create(), far, o);
     const hit = freeCellOnRay(this.cells, o, d);
     // The ground in front of the cell hides it.
-    const groundT = ground ? vec3.distance(terrain.toLocal(ground), o) / Math.max(vec3.length(d), 1e-9) : Infinity;
+    const groundT = ground
+      ? vec3.distance(terrain.toLocal(ground), o) /
+        Math.max(vec3.length(d), 1e-9)
+      : Infinity;
     this.hoverCell = hit && hit.t < groundT ? hit.cell : null;
     if (pressed && this.hoverCell) {
       s.chunks.add(this.hoverCell.cx, this.hoverCell.cz);
@@ -456,51 +580,88 @@ export class TerrainEditBehaviour {
    * @param {number} px - The pixel scale factor.
    * @private
    */
-  private drawCells(ctx: CanvasRenderingContext2D, s: TerrainToolState, px: number): void {
+  private drawCells(
+    ctx: CanvasRenderingContext2D,
+    s: TerrainToolState,
+    px: number,
+  ): void {
     const m = s.terrain.transform.modelMatrix;
-    const world = (x: number, y: number, z: number) => this.overlay.project(vec3.transformMat4(vec3.create(), vec3.fromValues(x, y, z), m));
+    const world = (x: number, y: number, z: number) =>
+      this.overlay.project(
+        vec3.transformMat4(vec3.create(), vec3.fromValues(x, y, z), m),
+      );
     const pointed = s.chunks.hover;
     for (const c of this.cells) {
-      const hot = c === this.hoverCell || (pointed?.cx === c.cx && pointed?.cz === c.cz);
+      const hot =
+        c === this.hoverCell || (pointed?.cx === c.cx && pointed?.cz === c.cz);
       // The outline along its edges, a few points a side, so it follows the camera's perspective.
       const pts: [number, number][] = [];
-      const corners = [[c.x0, c.z0], [c.x1, c.z0], [c.x1, c.z1], [c.x0, c.z1]];
+      const corners = [
+        [c.x0, c.z0],
+        [c.x1, c.z0],
+        [c.x1, c.z1],
+        [c.x0, c.z1],
+      ];
       let behind = false;
       for (let k = 0; k < 4 && !behind; k++) {
-        const [ax, az] = corners[k], [bx, bz] = corners[(k + 1) % 4];
+        const [ax, az] = corners[k],
+          [bx, bz] = corners[(k + 1) % 4];
         for (let i = 0; i < 6; i++) {
-          const q = world(ax + (bx - ax) * i / 6, c.y, az + (bz - az) * i / 6);
-          if (!q) { behind = true; break; }
+          const q = world(
+            ax + ((bx - ax) * i) / 6,
+            c.y,
+            az + ((bz - az) * i) / 6,
+          );
+          if (!q) {
+            behind = true;
+            break;
+          }
           pts.push(q);
         }
       }
       if (behind) continue;
       ctx.beginPath();
-      pts.forEach((q, k) => (k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+      pts.forEach((q, k) =>
+        k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]),
+      );
       ctx.closePath();
-      ctx.fillStyle = hot ? 'rgba(90, 160, 255, 0.28)' : 'rgba(90, 160, 255, 0.07)';
+      ctx.fillStyle = hot
+        ? "rgba(90, 160, 255, 0.28)"
+        : "rgba(90, 160, 255, 0.07)";
       ctx.fill();
       ctx.setLineDash(hot ? [] : [8 * px, 6 * px]);
       ctx.lineWidth = (hot ? 2.5 : 1.5) * px;
-      ctx.strokeStyle = hot ? 'rgba(140, 195, 255, 1)' : 'rgba(140, 195, 255, 0.7)';
+      ctx.strokeStyle = hot
+        ? "rgba(140, 195, 255, 1)"
+        : "rgba(140, 195, 255, 0.7)";
       ctx.stroke();
       ctx.setLineDash([]);
       const mid = world((c.x0 + c.x1) / 2, c.y, (c.z0 + c.z1) / 2);
       if (!mid) continue;
       const r = (hot ? 16 : 11) * px;
-      ctx.fillStyle = hot ? 'rgba(90, 160, 255, 0.95)' : 'rgba(30, 40, 60, 0.7)';
-      ctx.beginPath(); ctx.arc(mid[0], mid[1], r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.fillStyle = hot
+        ? "rgba(90, 160, 255, 0.95)"
+        : "rgba(30, 40, 60, 0.7)";
+      ctx.beginPath();
+      ctx.arc(mid[0], mid[1], r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
       ctx.lineWidth = 2 * px;
       ctx.beginPath();
-      ctx.moveTo(mid[0] - r * 0.5, mid[1]); ctx.lineTo(mid[0] + r * 0.5, mid[1]);
-      ctx.moveTo(mid[0], mid[1] - r * 0.5); ctx.lineTo(mid[0], mid[1] + r * 0.5);
+      ctx.moveTo(mid[0] - r * 0.5, mid[1]);
+      ctx.lineTo(mid[0] + r * 0.5, mid[1]);
+      ctx.moveTo(mid[0], mid[1] - r * 0.5);
+      ctx.lineTo(mid[0], mid[1] + r * 0.5);
       ctx.stroke();
       if (hot) {
         ctx.font = `${12 * px}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-        ctx.fillText(tr('label.add_chunk', { cx: c.cx, cz: c.cz }), mid[0], mid[1] + r + 14 * px);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+        ctx.fillText(
+          tr("label.add_chunk", { cx: c.cx, cz: c.cz }),
+          mid[0],
+          mid[1] + r + 14 * px,
+        );
       }
     }
   }
@@ -516,8 +677,18 @@ export class TerrainEditBehaviour {
   static caveSpace(terrain: TerrainBehaviour): CaveDraftSpace {
     return {
       ground: (x, z) => terrain.heightAt(x, z, true) ?? 0,
-      toLocal: (x, y, z) => { const l = terrain.toLocal(vec3.fromValues(x, y, z)); return [l[0], l[1], l[2]]; },
-      toWorld: (x, y, z) => { const w = vec3.transformMat4(vec3.create(), vec3.fromValues(x, y, z), terrain.transform.modelMatrix); return [w[0], w[1], w[2]]; },
+      toLocal: (x, y, z) => {
+        const l = terrain.toLocal(vec3.fromValues(x, y, z));
+        return [l[0], l[1], l[2]];
+      },
+      toWorld: (x, y, z) => {
+        const w = vec3.transformMat4(
+          vec3.create(),
+          vec3.fromValues(x, y, z),
+          terrain.transform.modelMatrix,
+        );
+        return [w[0], w[1], w[2]];
+      },
     };
   }
 
@@ -529,15 +700,26 @@ export class TerrainEditBehaviour {
    * @param {boolean} down - Whether the mouse button is currently held down (used for drag).
    * @private
    */
-  private caveTool(s: TerrainToolState, p: vec3 | undefined, pressed: boolean, down: boolean): void {
+  private caveTool(
+    s: TerrainToolState,
+    p: vec3 | undefined,
+    pressed: boolean,
+    down: boolean,
+  ): void {
     const c = s.cave;
     const terrain = s.terrain;
-    const drawing = c.mode === 'create' || c.mode === 'edit';
-    terrain.showBrush(!drawing && p ? p : null, Math.min(s.brush.radius, MAX_CAVE_RADIUS));
+    const drawing = c.mode === "create" || c.mode === "edit";
+    terrain.showBrush(
+      !drawing && p ? p : null,
+      Math.min(s.brush.radius, MAX_CAVE_RADIUS),
+    );
     if (!down) this.dragNode = null;
     if (this.dragNode !== null) {
       const n = c.draft.nodes[this.dragNode];
-      if (n && p) { n.x = p[0]; n.z = p[2]; }
+      if (n && p) {
+        n.x = p[0];
+        n.z = p[2];
+      }
       return;
     }
     if (!pressed) return;
@@ -545,20 +727,38 @@ export class TerrainEditBehaviour {
     const mouse = Mouse.mousePosition;
     if (drawing) {
       const hit = this.draftNodeAt(c.draft, space, mouse);
-      if (hit >= 0) { c.draft.selected = hit; this.dragNode = hit; c.changed(); return; }
+      if (hit >= 0) {
+        c.draft.selected = hit;
+        this.dragNode = hit;
+        c.changed();
+        return;
+      }
       if (c.draft.nodes.length) {
         const other = this.otherNodeAt(terrain, c.draft, space, mouse);
-        if (other) { linkCaveDraft(c.draft, other.cave, other.node); c.changed(); return; }
+        if (other) {
+          linkCaveDraft(c.draft, other.cave, other.node);
+          c.changed();
+          return;
+        }
       }
     }
     if (!p) return;
-    if (c.mode === 'pit') {
-      terrain.addPit(p, Math.min(s.brush.radius, MAX_CAVE_RADIUS), c.pitDepth, c.draft.rough, Math.floor(Math.random() * 1e6));
+    if (c.mode === "pit") {
+      terrain.addPit(
+        p,
+        Math.min(s.brush.radius, MAX_CAVE_RADIUS),
+        c.pitDepth,
+        c.draft.rough,
+        Math.floor(Math.random() * 1e6),
+      );
       this.editorService.terrainHistoryChanged.emit();
-    } else if (c.mode === 'fill') {
+    } else if (c.mode === "fill") {
       const cave = terrain.caveAt(p[0], p[2]);
-      if (cave) { terrain.removeCave(cave); this.editorService.terrainHistoryChanged.emit(); }
-    } else if (c.mode === 'edit' && !c.draft.editing) {
+      if (cave) {
+        terrain.removeCave(cave);
+        this.editorService.terrainHistoryChanged.emit();
+      }
+    } else if (c.mode === "edit" && !c.draft.editing) {
       const cave = terrain.caveAt(p[0], p[2]);
       if (cave) c.draft = caveToDraft(cave, space);
     } else addCaveNode(c.draft, p[0], p[2]);
@@ -573,12 +773,20 @@ export class TerrainEditBehaviour {
    * @returns {number} The index of the closest node, or -1 if none is close enough.
    * @private
    */
-  private draftNodeAt(d: CaveDraft, space: CaveDraftSpace, m: { x: number; y: number }): number {
-    let best = -1, bestD = PICK;
+  private draftNodeAt(
+    d: CaveDraft,
+    space: CaveDraftSpace,
+    m: { x: number; y: number },
+  ): number {
+    let best = -1,
+      bestD = PICK;
     d.nodes.forEach((n, i) => {
       const s = this.overlay.project(caveNodeWorld(n, space));
       const dist = s ? Math.hypot(s[0] - m.x, s[1] - m.y) : Infinity;
-      if (dist < bestD) { best = i; bestD = dist; }
+      if (dist < bestD) {
+        best = i;
+        bestD = dist;
+      }
     });
     return best;
   }
@@ -592,15 +800,24 @@ export class TerrainEditBehaviour {
    * @returns {{ cave: TerrainCave; node: number } | undefined} The closest cave and node index, or undefined.
    * @private
    */
-  private otherNodeAt(terrain: TerrainBehaviour, d: CaveDraft, space: CaveDraftSpace, m: { x: number; y: number }): { cave: TerrainCave; node: number } | undefined {
-    let best: { cave: TerrainCave; node: number } | undefined, bestD = PICK;
+  private otherNodeAt(
+    terrain: TerrainBehaviour,
+    d: CaveDraft,
+    space: CaveDraftSpace,
+    m: { x: number; y: number },
+  ): { cave: TerrainCave; node: number } | undefined {
+    let best: { cave: TerrainCave; node: number } | undefined,
+      bestD = PICK;
     for (const cave of terrain.caves) {
       if (cave === d.editing) continue;
       cave.nodes.forEach((n, k) => {
-        if (n.kind === 'path') return;
+        if (n.kind === "path") return;
         const s = this.overlay.project(space.toWorld(n.x, n.y, n.z));
         const dist = s ? Math.hypot(s[0] - m.x, s[1] - m.y) : Infinity;
-        if (dist < bestD) { best = { cave, node: k }; bestD = dist; }
+        if (dist < bestD) {
+          best = { cave, node: k };
+          bestD = dist;
+        }
       });
     }
     return best;
@@ -615,7 +832,13 @@ export class TerrainEditBehaviour {
    * @param down The button is held.
    * @param dt Delta time.
    */
-  private shapeTool(s: TerrainToolState, p: vec3 | undefined, pressed: boolean, down: boolean, dt: number): void {
+  private shapeTool(
+    s: TerrainToolState,
+    p: vec3 | undefined,
+    pressed: boolean,
+    down: boolean,
+    dt: number,
+  ): void {
     const shape = s.shape.shape();
     const terrain = s.terrain;
     if (!shape) {
@@ -626,7 +849,10 @@ export class TerrainEditBehaviour {
     const rel = (q: vec3): [number, number] => {
       const local = terrain.toLocal(q);
       const { area } = space;
-      return [(local[0] - area.x0) / (area.x1 - area.x0), (local[2] - area.z0) / (area.z1 - area.z0)];
+      return [
+        (local[0] - area.x0) / (area.x1 - area.x0),
+        (local[2] - area.z0) / (area.z1 - area.z0),
+      ];
     };
     const finish = () => {
       if (this.dragHandle !== null || this.shapeStroke) s.shape.done();
@@ -634,12 +860,12 @@ export class TerrainEditBehaviour {
       this.shapeStroke = false;
     };
 
-    if (shape.kind === 'painted') {
+    if (shape.kind === "painted") {
       const radius = s.shape.brush().radius;
       terrain.showBrush(p ?? null, radius);
       if (down && p) {
         const [u, v] = rel(p);
-        s.shape.paint(u, v, dt, !!Keybord.keyDown['shift']);
+        s.shape.paint(u, v, dt, !!Keybord.keyDown["shift"]);
         this.shapeStroke = true;
       } else if (!down) finish();
       return;
@@ -656,17 +882,24 @@ export class TerrainEditBehaviour {
     }
     const mouse = Mouse.mousePosition;
     const point = vec3.create();
-    const hit = handleAt(shapeHandles(shape, space.frame), (h) => this.overlay.project(groundPoint(terrain, space, h.u, h.v, point)), mouse, PICK);
+    const hit = handleAt(
+      shapeHandles(shape, space.frame),
+      (h) => this.overlay.project(groundPoint(terrain, space, h.u, h.v, point)),
+      mouse,
+      PICK,
+    );
     this.hoverHandle = hit?.id ?? null;
     if (!pressed) return;
     const now = performance.now();
-    const double = now - this.lastPress.at < 350 && Math.hypot(mouse.x - this.lastPress.x, mouse.y - this.lastPress.y) < 6;
+    const double =
+      now - this.lastPress.at < 350 &&
+      Math.hypot(mouse.x - this.lastPress.x, mouse.y - this.lastPress.y) < 6;
     this.lastPress = { at: now, x: mouse.x, y: mouse.y };
     if (hit) {
       this.dragHandle = hit.id;
       return;
     }
-    if (double && p && shape.kind === 'path') {
+    if (double && p && shape.kind === "path") {
       const [u, v] = rel(p);
       s.shape.update({ points: insertPathPoint(shape.points, u, v) });
       s.shape.done();
@@ -681,23 +914,38 @@ export class TerrainEditBehaviour {
    * @private
    */
   private drawOverlay(s: TerrainToolState | null): void {
-    const caves = s?.tool === 'cave' && (s.cave.mode === 'create' || s.cave.mode === 'edit');
-    const chunks = s?.tool === 'chunks' && this.cells.length > 0;
-    const mask = s?.tool === 'mask';
-    const shape = s?.tool === 'shape' ? s.shape.shape() : null;
+    const caves =
+      s?.tool === "cave" &&
+      (s.cave.mode === "create" || s.cave.mode === "edit");
+    const chunks = s?.tool === "chunks" && this.cells.length > 0;
+    const mask = s?.tool === "mask";
+    const shape = s?.tool === "shape" ? s.shape.shape() : null;
     if (!this.ramp && !caves && !chunks && !mask && !shape) {
-      if (this.overlayUsed) { this.overlay.begin(); this.overlayUsed = false; }
+      if (this.overlayUsed) {
+        this.overlay.begin();
+        this.overlayUsed = false;
+      }
       return;
     }
     const ctx = this.overlay.begin();
     if (!ctx || !s) return;
     this.overlayUsed = true;
     const px = this.overlay.pixelScale;
-    if (this.ramp) this.drawRamp(ctx, this.ramp.from, this.ramp.to, s.brush.radius, px);
+    if (this.ramp)
+      this.drawRamp(ctx, this.ramp.from, this.ramp.to, s.brush.radius, px);
     if (caves) this.drawDraft(ctx, s, px);
     if (chunks) this.drawCells(ctx, s, px);
     if (mask) drawMaskOverlay(ctx, this.overlay, s.terrain, s.mask.mask(), px);
-    if (shape) drawShapeGizmo(ctx, this.overlay, s.terrain, shape, s.shape.map(), this.dragHandle ?? this.hoverHandle, px);
+    if (shape)
+      drawShapeGizmo(
+        ctx,
+        this.overlay,
+        s.terrain,
+        shape,
+        s.shape.map(),
+        this.dragHandle ?? this.hoverHandle,
+        px,
+      );
   }
 
   /**
@@ -709,18 +957,34 @@ export class TerrainEditBehaviour {
    * @param {number} px - The pixel scale factor.
    * @private
    */
-  private drawRamp(ctx: CanvasRenderingContext2D, a: vec3, b: vec3, half: number, px: number): void {
-    const dx = b[0] - a[0], dz = b[2] - a[2], len = Math.hypot(dx, dz);
+  private drawRamp(
+    ctx: CanvasRenderingContext2D,
+    a: vec3,
+    b: vec3,
+    half: number,
+    px: number,
+  ): void {
+    const dx = b[0] - a[0],
+      dz = b[2] - a[2],
+      len = Math.hypot(dx, dz);
     if (len < 1) return;
-    const sx = -dz / len * half, sz = dx / len * half;
-    const corners = [[a[0] + sx, a[1], a[2] + sz], [b[0] + sx, b[1], b[2] + sz], [b[0] - sx, b[1], b[2] - sz], [a[0] - sx, a[1], a[2] - sz]].map((p) => this.overlay.project(p));
+    const sx = (-dz / len) * half,
+      sz = (dx / len) * half;
+    const corners = [
+      [a[0] + sx, a[1], a[2] + sz],
+      [b[0] + sx, b[1], b[2] + sz],
+      [b[0] - sx, b[1], b[2] - sz],
+      [a[0] - sx, a[1], a[2] - sz],
+    ].map((p) => this.overlay.project(p));
     if (corners.some((c) => !c)) return;
     ctx.beginPath();
-    corners.forEach((c, k) => (k ? ctx.lineTo(c![0], c![1]) : ctx.moveTo(c![0], c![1])));
+    corners.forEach((c, k) =>
+      k ? ctx.lineTo(c![0], c![1]) : ctx.moveTo(c![0], c![1]),
+    );
     ctx.closePath();
-    ctx.fillStyle = 'rgba(45, 226, 255, 0.18)';
+    ctx.fillStyle = "rgba(45, 226, 255, 0.18)";
     ctx.fill();
-    ctx.strokeStyle = 'rgba(45, 226, 255, 0.9)';
+    ctx.strokeStyle = "rgba(45, 226, 255, 0.9)";
     ctx.lineWidth = 1.5 * px;
     ctx.stroke();
   }
@@ -732,38 +996,64 @@ export class TerrainEditBehaviour {
    * @param {number} px - The pixel scale factor.
    * @private
    */
-  private drawDraft(ctx: CanvasRenderingContext2D, s: TerrainToolState, px: number): void {
-    const d = s.cave.draft, terrain = s.terrain;
+  private drawDraft(
+    ctx: CanvasRenderingContext2D,
+    s: TerrainToolState,
+    px: number,
+  ): void {
+    const d = s.cave.draft,
+      terrain = s.terrain;
     const space = TerrainEditBehaviour.caveSpace(terrain);
     const v = Camera.mainCamera.viewMatrix;
     const right = [v[0], v[4], v[8]];
     const at = (p: [number, number, number], r: number) => {
-      const c = this.overlay.project(p), e = this.overlay.project([p[0] + right[0] * r, p[1] + right[1] * r, p[2] + right[2] * r]);
+      const c = this.overlay.project(p),
+        e = this.overlay.project([
+          p[0] + right[0] * r,
+          p[1] + right[1] * r,
+          p[2] + right[2] * r,
+        ]);
       return c ? { c, r: e ? Math.hypot(e[0] - c[0], e[1] - c[1]) : 0 } : null;
     };
     // The other caves' nodes: where a link can go.
-    ctx.fillStyle = 'rgba(200, 200, 210, 0.75)';
+    ctx.fillStyle = "rgba(200, 200, 210, 0.75)";
     for (const cave of terrain.caves) {
       if (cave === d.editing) continue;
       for (const n of cave.nodes) {
-        if (n.kind === 'path') continue;
+        if (n.kind === "path") continue;
         const q = at(space.toWorld(n.x, n.y, n.z), n.r);
-        if (q) { ctx.beginPath(); ctx.arc(q.c[0], q.c[1], 5 * px, 0, Math.PI * 2); ctx.fill(); }
+        if (q) {
+          ctx.beginPath();
+          ctx.arc(q.c[0], q.c[1], 5 * px, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
     const pts = d.nodes.map((n) => at(caveNodeWorld(n, space), n.r));
     ctx.lineWidth = 2 * px;
-    ctx.strokeStyle = 'rgba(255, 170, 60, 0.9)';
+    ctx.strokeStyle = "rgba(255, 170, 60, 0.9)";
     for (const [a, b] of d.edges) {
-      const pa = pts[a], pb = pts[b];
-      if (pa && pb) { ctx.beginPath(); ctx.moveTo(pa.c[0], pa.c[1]); ctx.lineTo(pb.c[0], pb.c[1]); ctx.stroke(); }
+      const pa = pts[a],
+        pb = pts[b];
+      if (pa && pb) {
+        ctx.beginPath();
+        ctx.moveTo(pa.c[0], pa.c[1]);
+        ctx.lineTo(pb.c[0], pb.c[1]);
+        ctx.stroke();
+      }
     }
     ctx.setLineDash([6 * px, 5 * px]);
-    ctx.strokeStyle = 'rgba(45, 226, 255, 0.95)';
+    ctx.strokeStyle = "rgba(45, 226, 255, 0.95)";
     for (const l of d.links) {
-      const pa = pts[l.to], n = l.cave.nodes[l.node];
+      const pa = pts[l.to],
+        n = l.cave.nodes[l.node];
       const pb = n && this.overlay.project(space.toWorld(n.x, n.y, n.z));
-      if (pa && pb) { ctx.beginPath(); ctx.moveTo(pa.c[0], pa.c[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke(); }
+      if (pa && pb) {
+        ctx.beginPath();
+        ctx.moveTo(pa.c[0], pa.c[1]);
+        ctx.lineTo(pb[0], pb[1]);
+        ctx.stroke();
+      }
     }
     ctx.setLineDash([]);
     d.nodes.forEach((n, i) => {
@@ -771,11 +1061,16 @@ export class TerrainEditBehaviour {
       if (!q) return;
       const color = KIND_COLORS[n.kind];
       ctx.strokeStyle = color;
-      ctx.fillStyle = color + '26';
+      ctx.fillStyle = color + "26";
       ctx.lineWidth = (i === d.selected ? 2.5 : 1.5) * px;
-      ctx.beginPath(); ctx.arc(q.c[0], q.c[1], Math.max(q.r, 6 * px), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = i === d.selected ? '#ffd23f' : color;
-      ctx.beginPath(); ctx.arc(q.c[0], q.c[1], (i === d.selected ? 7 : 5) * px, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(q.c[0], q.c[1], Math.max(q.r, 6 * px), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = i === d.selected ? "#ffd23f" : color;
+      ctx.beginPath();
+      ctx.arc(q.c[0], q.c[1], (i === d.selected ? 7 : 5) * px, 0, Math.PI * 2);
+      ctx.fill();
     });
   }
 
@@ -825,7 +1120,11 @@ export class TerrainEditBehaviour {
    * @private
    */
   destroy(): void {
-    (this.gl.canvas as HTMLCanvasElement).removeEventListener?.('wheel', this.onWheel, { capture: true });
+    (this.gl.canvas as HTMLCanvasElement).removeEventListener?.(
+      "wheel",
+      this.onWheel,
+      { capture: true },
+    );
     this.overlay.destroy();
   }
 }

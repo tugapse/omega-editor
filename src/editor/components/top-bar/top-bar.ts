@@ -1,12 +1,17 @@
-import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from "@angular/core";
 import { EditorService } from "@editor/services/editor.service";
 import { Scene } from "omega-game-engine";
 import { Icon } from "src/app/components/icon/icon";
 
 import { Router } from "@angular/router";
 
-import { GizmoMode } from "@editor/behaviours/scene-editor/gizmo-mode.enum";
-import { TransformSpace } from "@editor/behaviours/scene-editor/transform-space.enum";
 import { EditorStateService } from "@editor/services/editor-state.service";
 import { AuthService } from "../../../app/api/services/auth.service";
 import { UserService } from "../../../app/api/services/user.service";
@@ -15,9 +20,9 @@ import { SceneTreeService } from "@editor/services/scene-tree.service";
 import { ThemeSelector } from "../theme-selector/theme-selector";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { ViewportToolbar } from "../viewport-toolbar/viewport-toolbar";
-import { scoped } from '../../../i18n/i18n';
+import { scoped } from "../../../i18n/i18n";
 
-const tr = scoped('editor.top_bar');
+const tr = scoped("editor.top_bar");
 
 /**
  * @component

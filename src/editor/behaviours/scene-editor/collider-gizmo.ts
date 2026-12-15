@@ -4,7 +4,7 @@ import {
   ColliderShape,
   SceneEntity,
 } from "omega-game-engine";
-import { TerrainOverlay } from "./terrain-overlay";
+import { TerrainOverlay } from "../terrain/terrain-overlay";
 
 /**
  * @typedef {Array<[number, number, number]>} Line

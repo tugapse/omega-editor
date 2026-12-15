@@ -1,19 +1,63 @@
-import { inject, Injectable } from '@angular/core';
-import { CaveToolState, ChunkToolState, MaskToolState, ShapeToolState, TerrainTool } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
-import { clearMask, emptyMask, fitMask, invertMask, maskPainted, paintMask, ReliefMask } from '@editor/scene/relief-mask';
-import { FrameJob, holdTerrain, JobSteps, runFrameJob, terrainBusy } from '@editor/scene/terrain-jobs/frame-job';
-import { HeightmapTerrainOptions, heightmapSources, LoadedHeightmap } from '@editor/scene/terrain-factory';
-import { BIOME_COLORS, reliefFrom, ReliefSettings, sameBiomes } from '@editor/scene/terrain-generator';
-import { EditorResourceLoader } from '@editor/services/editor-resource-loader.service';
-import { EditorService } from '@editor/services/editor.service';
+import { inject, Injectable } from "@angular/core";
 import {
-  BiomeOptions, BrushSettings, cloneBiomeOptions, emptyCaveDraft, gridArea, GroundKind, heightField,
-  PlantChannel, PlantPaintMode, ReliefFieldOptions, StampShape, TerrainBehaviour, TerrainBiome,
-  TerrainErosionBehaviour, TerrainGrassBehaviour, TerrainLayer, TerrainOutcropsBehaviour,
-  TerrainPebblesBehaviour, TerrainVegetationBehaviour,
-} from 'omega-game-engine';
-import { Subject, Subscription } from 'rxjs';
-import { hex, renderGroundSwatch, TerrainTab } from './terrain-inspector.utils';
+  CaveToolState,
+  ChunkToolState,
+  MaskToolState,
+  ShapeToolState,
+  TerrainTool,
+} from "@editor/behaviours/terrain/terrain-edit.behaviour";
+import {
+  clearMask,
+  emptyMask,
+  fitMask,
+  invertMask,
+  maskPainted,
+  paintMask,
+  ReliefMask,
+} from "@editor/scene/relief-mask";
+import {
+  FrameJob,
+  holdTerrain,
+  JobSteps,
+  runFrameJob,
+  terrainBusy,
+} from "@editor/scene/terrain-jobs/frame-job";
+import {
+  HeightmapTerrainOptions,
+  heightmapSources,
+  LoadedHeightmap,
+} from "@editor/scene/terrain-factory";
+import {
+  BIOME_COLORS,
+  reliefFrom,
+  ReliefSettings,
+  sameBiomes,
+} from "@editor/scene/terrain-generator";
+import { EditorResourceLoader } from "@editor/services/editor-resource-loader.service";
+import { EditorService } from "@editor/services/editor.service";
+import {
+  BiomeOptions,
+  BrushSettings,
+  cloneBiomeOptions,
+  emptyCaveDraft,
+  gridArea,
+  GroundKind,
+  heightField,
+  PlantChannel,
+  PlantPaintMode,
+  ReliefFieldOptions,
+  StampShape,
+  TerrainBehaviour,
+  TerrainBiome,
+  TerrainErosionBehaviour,
+  TerrainGrassBehaviour,
+  TerrainLayer,
+  TerrainOutcropsBehaviour,
+  TerrainPebblesBehaviour,
+  TerrainVegetationBehaviour,
+} from "omega-game-engine";
+import { Subject, Subscription } from "rxjs";
+import { hex, renderGroundSwatch, TerrainTab } from "./terrain-inspector.utils";
 
 /** What the inspector remembers of a terrain while it is closed: its tab, brushes and generator state. */
 export interface InspectorMemory {
@@ -38,7 +82,7 @@ export interface InspectorMemory {
 
 /** A long job on the terrain (Generate, Erode now) and how far it got. */
 export interface TerrainJobState {
-  kind: 'generate' | 'erode' | 'layers';
+  kind: "generate" | "erode" | "layers";
   progress: number;
   handle: FrameJob;
 }
@@ -67,19 +111,19 @@ const masks = new WeakMap<TerrainBehaviour, ReliefMask>();
 export class TerrainInspectorStateService {
   terrain!: TerrainBehaviour;
 
-  tab: TerrainTab = 'sculpt';
+  tab: TerrainTab = "sculpt";
   tool: TerrainTool | null = null;
   layer = 0;
   brush: BrushSettings = { radius: 10, strength: 0.5, hardness: 0.35 };
   relief: ReliefSettings = reliefFrom();
   biomes: BiomeOptions | null = null;
-  plantMode: PlantPaintMode = 'draw';
-  plantChannel: PlantChannel = 'trees';
-  folded = new Set<string>(['generator', 'recipe']);
+  plantMode: PlantPaintMode = "draw";
+  plantChannel: PlantChannel = "trees";
+  folded = new Set<string>(["generator", "recipe"]);
   openBiomes = new Set<number>();
   growRelief = true;
   step = 6;
-  stampShape: StampShape = 'hill';
+  stampShape: StampShape = "hill";
   biomeBrush: number | null = null;
   /** The generator acts only where the mask is painted. */
   maskOn = false;
@@ -91,8 +135,13 @@ export class TerrainInspectorStateService {
 
   /** Loaded heightmap state kept across tab switches within the same inspector session. */
   heightmap?: LoadedHeightmap;
-  hmOptions: HeightmapTerrainOptions = { width: 512, minHeight: 0, maxHeight: 100, smooth: true };
-  hmError = '';
+  hmOptions: HeightmapTerrainOptions = {
+    width: 512,
+    minHeight: 0,
+    maxHeight: 100,
+    smooth: true,
+  };
+  hmError = "";
 
   cave!: CaveToolState;
   readonly chunkTool: ChunkToolState = {
@@ -107,7 +156,18 @@ export class TerrainInspectorStateService {
     erase: false,
     brush: () => this.maskBrush,
     paint: (x, z, dt) => {
-      if (paintMask(this.mask, this.terrain.grid, x, z, this.maskBrush, dt, this.maskTool.erase)) this.requestPreview();
+      if (
+        paintMask(
+          this.mask,
+          this.terrain.grid,
+          x,
+          z,
+          this.maskBrush,
+          dt,
+          this.maskTool.erase,
+        )
+      )
+        this.requestPreview();
     },
     mask: () => this.mask,
   };
@@ -118,7 +178,9 @@ export class TerrainInspectorStateService {
   private swatches = new Map<string, string>();
   private historySub?: Subscription;
   private onChanged: () => void = () => {};
-  private readonly resourceLoader = inject(EditorResourceLoader, { optional: true });
+  private readonly resourceLoader = inject(EditorResourceLoader, {
+    optional: true,
+  });
 
   /**
    * Creates an instance of TerrainInspectorStateService.
@@ -136,14 +198,17 @@ export class TerrainInspectorStateService {
     this.terrain = terrain;
     this.onChanged = onChanged;
     this.cave = {
-      mode: 'create',
+      mode: "create",
       draft: emptyCaveDraft(0.7, Math.floor(Math.random() * 1e6)),
       pitDepth: 12,
       changed: () => this.onChanged(),
     };
 
     let mask = masks.get(this.terrain);
-    if (!mask) { mask = emptyMask(this.terrain.settings.resolution); masks.set(this.terrain, mask); }
+    if (!mask) {
+      mask = emptyMask(this.terrain.settings.resolution);
+      masks.set(this.terrain, mask);
+    }
     fitMask(mask, this.terrain.settings.resolution);
     this.mask = mask;
 
@@ -174,12 +239,16 @@ export class TerrainInspectorStateService {
       }
     } else if (this.terrain.relief) {
       this.relief = reliefFrom(this.terrain.relief);
-      this.biomes = this.terrain.relief.biomes ? cloneBiomeOptions(this.terrain.relief.biomes) : null;
+      this.biomes = this.terrain.relief.biomes
+        ? cloneBiomeOptions(this.terrain.relief.biomes)
+        : null;
     }
 
-    this.historySub = this.editorService.terrainHistoryChanged.subscribe(() => this.onChanged());
-    if (this.tab === 'chunks') {
-      this.tool = 'chunks';
+    this.historySub = this.editorService.terrainHistoryChanged.subscribe(() =>
+      this.onChanged(),
+    );
+    if (this.tab === "chunks") {
+      this.tool = "chunks";
       this.publish();
     }
   }
@@ -218,57 +287,77 @@ export class TerrainInspectorStateService {
   /**
    * @returns The material associated with the terrain.
    */
-  get material() { return this.terrain.material; }
+  get material() {
+    return this.terrain.material;
+  }
   /**
    * @returns An array of terrain layers.
    */
-  get layers(): TerrainLayer[] { return this.terrain.material.layers; }
+  get layers(): TerrainLayer[] {
+    return this.terrain.material.layers;
+  }
   /**
    * @returns The terrain settings object.
    */
-  get settings() { return this.terrain.settings; }
+  get settings() {
+    return this.terrain.settings;
+  }
   /**
    * @returns True if the terrain history allows undo.
    */
-  get canUndo(): boolean { return this.terrain.history.canUndo; }
+  get canUndo(): boolean {
+    return this.terrain.history.canUndo;
+  }
   /**
    * @returns True if the terrain history allows redo.
    */
-  get canRedo(): boolean { return this.terrain.history.canRedo; }
+  get canRedo(): boolean {
+    return this.terrain.history.canRedo;
+  }
 
   /**
    * @returns The vegetation behaviour applied to the terrain, or undefined.
    */
   get trees(): TerrainVegetationBehaviour | undefined {
-    return this.terrain.parent?.getBehaviour(TerrainVegetationBehaviour) ?? undefined;
+    return (
+      this.terrain.parent?.getBehaviour(TerrainVegetationBehaviour) ?? undefined
+    );
   }
 
   /**
    * @returns The grass behaviour applied to the terrain, or undefined.
    */
   get grass(): TerrainGrassBehaviour | undefined {
-    return this.terrain.parent?.getBehaviour(TerrainGrassBehaviour) ?? undefined;
+    return (
+      this.terrain.parent?.getBehaviour(TerrainGrassBehaviour) ?? undefined
+    );
   }
 
   /**
    * @returns The pebbles behaviour applied to the terrain, or undefined.
    */
   get pebbles(): TerrainPebblesBehaviour | undefined {
-    return this.terrain.parent?.getBehaviour(TerrainPebblesBehaviour) ?? undefined;
+    return (
+      this.terrain.parent?.getBehaviour(TerrainPebblesBehaviour) ?? undefined
+    );
   }
 
   /**
    * @returns The outcrops behaviour applied to the terrain, or undefined.
    */
   get outcrops(): TerrainOutcropsBehaviour | undefined {
-    return this.terrain.parent?.getBehaviour(TerrainOutcropsBehaviour) ?? undefined;
+    return (
+      this.terrain.parent?.getBehaviour(TerrainOutcropsBehaviour) ?? undefined
+    );
   }
 
   /**
    * @returns The erosion behaviour applied to the terrain, or undefined.
    */
   get erosion(): TerrainErosionBehaviour | undefined {
-    return this.terrain.parent?.getBehaviour(TerrainErosionBehaviour) ?? undefined;
+    return (
+      this.terrain.parent?.getBehaviour(TerrainErosionBehaviour) ?? undefined
+    );
   }
 
   /**
@@ -290,9 +379,13 @@ export class TerrainInspectorStateService {
    */
   get reliefChanged(): boolean {
     const r = this.terrain.relief;
-    return !r
-      || (Object.keys(this.relief) as (keyof ReliefSettings)[]).some((k) => r[k] !== this.relief[k])
-      || !sameBiomes(r.biomes, this.biomes);
+    return (
+      !r ||
+      (Object.keys(this.relief) as (keyof ReliefSettings)[]).some(
+        (k) => r[k] !== this.relief[k],
+      ) ||
+      !sameBiomes(r.biomes, this.biomes)
+    );
   }
 
   // ---- Fold state ----
@@ -333,7 +426,7 @@ export class TerrainInspectorStateService {
   setTab(tab: TerrainTab): void {
     this.tab = tab;
     // The Chunks tab shows where chunks can go in the viewport, and adds them from there.
-    this.tool = tab === 'chunks' ? 'chunks' : null;
+    this.tool = tab === "chunks" ? "chunks" : null;
     this.chunkTool.hover = null;
     this.publish();
   }
@@ -378,7 +471,7 @@ export class TerrainInspectorStateService {
    */
   toggleMask(): void {
     this.maskOn = !this.maskOn;
-    if (!this.maskOn && this.tool === 'mask') this.setTool('mask');
+    if (!this.maskOn && this.tool === "mask") this.setTool("mask");
     this.requestPreview();
   }
 
@@ -387,10 +480,10 @@ export class TerrainInspectorStateService {
    * @param erase True for the eraser.
    */
   setMaskBrush(erase: boolean): void {
-    const same = this.tool === 'mask' && this.maskErase === erase;
+    const same = this.tool === "mask" && this.maskErase === erase;
     this.maskErase = erase;
     this.maskTool.erase = erase;
-    this.tool = same ? null : 'mask';
+    this.tool = same ? null : "mask";
     this.publish();
   }
 
@@ -399,7 +492,7 @@ export class TerrainInspectorStateService {
    * @returns True if that mask brush is the viewport's tool.
    */
   maskBrushOn(erase: boolean): boolean {
-    return this.tool === 'mask' && this.maskErase === erase;
+    return this.tool === "mask" && this.maskErase === erase;
   }
 
   /**
@@ -439,7 +532,10 @@ export class TerrainInspectorStateService {
    * @param steps The job's steps.
    * @returns True if it ran to the end, false if it was cancelled.
    */
-  async runJob(kind: TerrainJobState['kind'], steps: JobSteps): Promise<boolean> {
+  async runJob(
+    kind: TerrainJobState["kind"],
+    steps: JobSteps,
+  ): Promise<boolean> {
     let shownAt = 0;
     const handle = runFrameJob(steps, {
       progress: (f) => {
@@ -447,7 +543,10 @@ export class TerrainInspectorStateService {
         this.job.progress = f;
         // Redraw the panel a few times a second, not every frame.
         const now = performance.now();
-        if (now - shownAt > 200) { shownAt = now; this.onChanged(); }
+        if (now - shownAt > 200) {
+          shownAt = now;
+          this.onChanged();
+        }
       },
     });
     this.job = { kind, progress: 0, handle };
@@ -498,11 +597,15 @@ export class TerrainInspectorStateService {
   /**
    * Triggers an undo operation on the terrain.
    */
-  undo(): void { if (!this.busy) this.terrain.undo(); }
+  undo(): void {
+    if (!this.busy) this.terrain.undo();
+  }
   /**
    * Triggers a redo operation on the terrain.
    */
-  redo(): void { if (!this.busy) this.terrain.redo(); }
+  redo(): void {
+    if (!this.busy) this.terrain.redo();
+  }
 
   /**
    * Notifies the editor service that the terrain history has changed.
@@ -538,7 +641,10 @@ export class TerrainInspectorStateService {
    * @returns The relief options structure suitable for the engine, including biomes if present.
    */
   reliefOptions(): ReliefFieldOptions {
-    return { ...this.relief, ...(this.biomes ? { biomes: cloneBiomeOptions(this.biomes) } : {}) };
+    return {
+      ...this.relief,
+      ...(this.biomes ? { biomes: cloneBiomeOptions(this.biomes) } : {}),
+    };
   }
 
   /**
@@ -559,7 +665,10 @@ export class TerrainInspectorStateService {
    */
   setBiomeBrush(k: number | null): void {
     this.biomeBrush = this.biomeBrush === k ? null : k;
-    this.chunkTool.paintBiome = this.biomeBrush === null ? null : (cx, cz) => this.paintChunkBiome(cx, cz);
+    this.chunkTool.paintBiome =
+      this.biomeBrush === null
+        ? null
+        : (cx, cz) => this.paintChunkBiome(cx, cz);
   }
 
   /**
@@ -584,7 +693,12 @@ export class TerrainInspectorStateService {
       const grown = this.terrain.growChunk(
         cx,
         cz,
-        heightField(this.terrain.relief ?? this.reliefOptions(), gridArea(this.terrain.grid), null, this.terrain.grid.biomeOverrides()),
+        heightField(
+          this.terrain.relief ?? this.reliefOptions(),
+          gridArea(this.terrain.grid),
+          null,
+          this.terrain.grid.biomeOverrides(),
+        ),
       );
       const er = this.erosion;
       if (er?.onGrow) er.apply([grown]);
@@ -617,7 +731,9 @@ export class TerrainInspectorStateService {
    * @returns The CSS background-image URL string.
    */
   layerSwatch(layer: TerrainLayer): string {
-    const preview = layer.albedoUri ? this.resourceLoader?.previewUrl(layer.albedoUri) : null;
+    const preview = layer.albedoUri
+      ? this.resourceLoader?.previewUrl(layer.albedoUri)
+      : null;
     return preview ? `url(${preview})` : this.swatch(layer.ground);
   }
 
@@ -630,10 +746,14 @@ export class TerrainInspectorStateService {
    */
   plantsOf(channel: PlantChannel): { autoFill: boolean } | undefined {
     switch (channel) {
-      case 'trees': return this.trees;
-      case 'grass': return this.grass;
-      case 'stones': return this.pebbles;
-      case 'rocks': return this.outcrops;
+      case "trees":
+        return this.trees;
+      case "grass":
+        return this.grass;
+      case "stones":
+        return this.pebbles;
+      case "rocks":
+        return this.outcrops;
     }
   }
 
@@ -661,10 +781,13 @@ export class TerrainInspectorStateService {
    * @param mode The PlantPaintMode to use.
    */
   setPlantBrush(channel: PlantChannel, mode: PlantPaintMode): void {
-    const same = this.tool === 'plants' && this.plantChannel === channel && this.plantMode === mode;
+    const same =
+      this.tool === "plants" &&
+      this.plantChannel === channel &&
+      this.plantMode === mode;
     this.plantChannel = channel;
     this.plantMode = mode;
-    this.tool = same ? null : 'plants';
+    this.tool = same ? null : "plants";
     this.publish();
   }
 
@@ -675,7 +798,11 @@ export class TerrainInspectorStateService {
    * @returns True if the brush is active for this combination, false otherwise.
    */
   plantBrushOn(channel: PlantChannel, mode: PlantPaintMode): boolean {
-    return this.tool === 'plants' && this.plantChannel === channel && this.plantMode === mode;
+    return (
+      this.tool === "plants" &&
+      this.plantChannel === channel &&
+      this.plantMode === mode
+    );
   }
 
   /**

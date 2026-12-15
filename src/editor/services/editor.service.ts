@@ -11,8 +11,7 @@ import {
   SceneEntity,
 } from "omega-game-engine";
 import { BehaviorSubject, Subject } from "rxjs";
-import type { TerrainToolState } from "@editor/behaviours/scene-editor/terrain-edit.behaviour";
-import { GizmoMode } from "../behaviours/scene-editor/gizmo-mode.enum";
+import type { TerrainToolState } from "@editor/behaviours/terrain/terrain-edit.behaviour";
 import { TransformSpace } from "../behaviours/scene-editor/transform-space.enum";
 import { EditorStateService } from "./editor-state.service";
 import { EditorSettingsService } from "./editor.settings";
@@ -22,15 +21,34 @@ import { API_URL } from "src/app/api/api-url.token";
 import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
 import { quat, vec3 } from "gl-matrix";
-import { entityRadius, focusPointDistance, focusPosition } from "../scene/camera-focus";
-import { GameAspectId, gameViewCamera, makeMainCamera, readGameAspect, storeGameAspect, ViewMode } from "../scene/game-view";
-import { EditorView, FRAME_DIRECTION, frameTarget, makeView, MAX_FRAME_RADIUS, sceneBounds } from "../scene/editor-view";
+import {
+  entityRadius,
+  focusPointDistance,
+  focusPosition,
+} from "../scene/camera-focus";
+import {
+  GameAspectId,
+  gameViewCamera,
+  makeMainCamera,
+  readGameAspect,
+  storeGameAspect,
+  ViewMode,
+} from "../scene/game-view";
+import {
+  EditorView,
+  FRAME_DIRECTION,
+  frameTarget,
+  makeView,
+  MAX_FRAME_RADIUS,
+  sceneBounds,
+} from "../scene/editor-view";
 import { Viewport2DController } from "../scene/viewport-2d-controller";
 import { uniqueEntityName } from "../scene/entity-tree";
 import { EditorCameraBehaviour } from "../behaviours/scene-editor/editor-camera-behaviour";
-import { scoped } from '../../i18n/i18n';
+import { scoped } from "../../i18n/i18n";
+import { GizmoMode } from "@editor/behaviours/gizmos/gizmo-mode.enum";
 
-const tr = scoped('editor.services.editor');
+const tr = scoped("editor.services.editor");
 
 /**
  * @class EditorService
@@ -245,7 +263,7 @@ export class EditorService {
    */
   protected initializeEditorCamera() {
     this._camera = new Camera();
-    this._camera.name = tr('label.editor_camera');
+    this._camera.name = tr("label.editor_camera");
     this._camera.fieldOfView = 65;
     this._camera.transform.translate(2, 3, 10);
     this._camera.transform.rotate(0, 180, 0);
@@ -324,13 +342,20 @@ export class EditorService {
     let camera = this._camera;
     let missing = false;
     if (this.viewMode() === "game" && scene) {
-      const game = gameViewCamera(scene.objects, Camera.mainCamera, this._camera, scene.isRunning);
+      const game = gameViewCamera(
+        scene.objects,
+        Camera.mainCamera,
+        this._camera,
+        scene.isRunning,
+      );
       if (game) camera = game;
       else missing = true;
     }
-    if (this.gameCameraMissing() !== missing) this.gameCameraMissing.set(missing);
+    if (this.gameCameraMissing() !== missing)
+      this.gameCameraMissing.set(missing);
     if (Camera.mainCamera !== camera) Camera.setMainCamera(camera);
-    const w = CanvasViewport.rendererWidth, h = CanvasViewport.rendererHeight;
+    const w = CanvasViewport.rendererWidth,
+      h = CanvasViewport.rendererHeight;
     if (w > 0 && h > 0 && Math.abs(camera.aspectRatio - w / h) > 1e-6) {
       camera.aspectRatio = w / h;
       camera.updateProjectionMatrix();
@@ -346,7 +371,7 @@ export class EditorService {
     const scene = this.currentScene;
     if (!scene) return null;
     const camera = new Camera();
-    camera.name = this.uniqueName(scene, tr('label.main_camera'));
+    camera.name = this.uniqueName(scene, tr("label.main_camera"));
     camera.fieldOfView = this._camera.fieldOfView;
     const p = this._camera.transform.worldPosition;
     camera.transform.setLocalPosition(p[0], p[1], p[2]);
@@ -366,7 +391,10 @@ export class EditorService {
    * @returns {string} The unique entity name.
    */
   private uniqueName(scene: Scene, base: string): string {
-    return uniqueEntityName(scene.objects.map((e) => e.name), base);
+    return uniqueEntityName(
+      scene.objects.map((e) => e.name),
+      base,
+    );
   }
 
   private focusFrame = 0;
@@ -385,7 +413,14 @@ export class EditorService {
       this.slideCamera(this.view2D.framePoint(target, radius));
       return;
     }
-    this.slideCamera(focusPosition(target, camera.transform.forward, radius, camera.fieldOfView));
+    this.slideCamera(
+      focusPosition(
+        target,
+        camera.transform.forward,
+        radius,
+        camera.fieldOfView,
+      ),
+    );
   }
 
   /**
@@ -400,9 +435,13 @@ export class EditorService {
       this.slideCamera(this.view2D.framePoint(point));
       return;
     }
-    const distance = focusPointDistance(vec3.distance(camera.transform.worldPosition, point));
+    const distance = focusPointDistance(
+      vec3.distance(camera.transform.worldPosition, point),
+    );
     const forward = vec3.normalize(vec3.create(), camera.transform.forward);
-    this.slideCamera(vec3.scaleAndAdd(vec3.create(), point, forward, -distance));
+    this.slideCamera(
+      vec3.scaleAndAdd(vec3.create(), point, forward, -distance),
+    );
   }
 
   /**
@@ -434,7 +473,9 @@ export class EditorService {
     if (!camera) return;
     const p = camera.transform.worldPosition;
     entity.transform.setWorldPosition(p[0], p[1], p[2]);
-    entity.transform.worldRotationQuat = quat.clone(camera.transform.worldRotationQuat);
+    entity.transform.worldRotationQuat = quat.clone(
+      camera.transform.worldRotationQuat,
+    );
     entity.transform.updateMatrices();
   }
 
@@ -456,7 +497,10 @@ export class EditorService {
    * @param view The EditorView object containing the desired position and forward vector.
    */
   public applyView(view: EditorView): void {
-    this.placeCamera(vec3.fromValues(...view.position), vec3.fromValues(...view.forward));
+    this.placeCamera(
+      vec3.fromValues(...view.position),
+      vec3.fromValues(...view.forward),
+    );
   }
 
   /**
@@ -470,9 +514,21 @@ export class EditorService {
     const bounds = sceneBounds(scene);
     if (!camera || !bounds) return false;
     // A big world is not shown whole (it would be tiny and in the fog): its middle, from nearby.
-    const radius = Math.min(bounds.radius, MAX_FRAME_RADIUS, camera.farPlane * 0.25);
+    const radius = Math.min(
+      bounds.radius,
+      MAX_FRAME_RADIUS,
+      camera.farPlane * 0.25,
+    );
     const forward = vec3.normalize(vec3.create(), FRAME_DIRECTION);
-    this.placeCamera(focusPosition(frameTarget(scene, bounds.center), forward, radius, camera.fieldOfView), forward);
+    this.placeCamera(
+      focusPosition(
+        frameTarget(scene, bounds.center),
+        forward,
+        radius,
+        camera.fieldOfView,
+      ),
+      forward,
+    );
     return true;
   }
 
@@ -484,7 +540,8 @@ export class EditorService {
    * @param adapt2D If true, applies 2D view transformations.
    */
   private placeCamera(position: vec3, forward: vec3, adapt2D = true): void {
-    if (adapt2D) ({ position, forward } = this.view2D.adaptView(position, forward));
+    if (adapt2D)
+      ({ position, forward } = this.view2D.adaptView(position, forward));
     const camera = this._camera;
     cancelAnimationFrame(this.focusFrame);
     camera.transform.setWorldPosition(position[0], position[1], position[2]);
@@ -560,12 +617,19 @@ export class EditorService {
     const baseGateway = this.apiUrl.endsWith("/api")
       ? this.apiUrl
       : `${this.apiUrl}/api`;
-    const response = await fetch(`${baseGateway}/projects/${project.id}/assets/${bundleAssetId}`, {
-      headers: { Authorization: `Bearer ${this.authService.getToken() ?? ""}` },
-      cache: "no-store",
-    });
+    const response = await fetch(
+      `${baseGateway}/projects/${project.id}/assets/${bundleAssetId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${this.authService.getToken() ?? ""}`,
+        },
+        cache: "no-store",
+      },
+    );
     if (!response.ok) {
-      console.error(`Could not load the scripts of project ${project.id} (HTTP ${response.status}).`);
+      console.error(
+        `Could not load the scripts of project ${project.id} (HTTP ${response.status}).`,
+      );
       return null;
     }
 
@@ -581,7 +645,9 @@ export class EditorService {
 
       const engine = new gameModule.Game();
       if (!(engine instanceof Engine)) {
-        console.error("The project's exported 'Game' class does not extend Engine.");
+        console.error(
+          "The project's exported 'Game' class does not extend Engine.",
+        );
         return null;
       }
 
@@ -589,7 +655,10 @@ export class EditorService {
       this._gameEngine = engine;
       return engine;
     } catch (error) {
-      console.error(`The scripts of project ${project.id} failed to run:`, error);
+      console.error(
+        `The scripts of project ${project.id} failed to run:`,
+        error,
+      );
       return null;
     } finally {
       URL.revokeObjectURL(moduleUrl);
