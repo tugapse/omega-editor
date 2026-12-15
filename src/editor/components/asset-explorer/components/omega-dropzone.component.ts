@@ -7,6 +7,8 @@ import {
   ElementRef,
   ChangeDetectionStrategy
 } from '@angular/core';
+import { DroppedFiles, looseFiles, readDroppedItems } from '../dropped-files';
+import { hasDraggedFiles } from '../asset-drag';
 import { scoped } from '../../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.omega_dropzone');
@@ -127,11 +129,11 @@ export class OmegaDropzoneComponent {
   protected readonly tr = tr;
 
   /**
-   * @description Emits an array of File objects when files are successfully dropped or selected.
+   * @description Emits the files dropped or picked. Dropped folders are read
+   * after the drop, so it emits a promise of them.
    * @event filesDropped
-   * @param files The array of File objects.
    */
-  filesDropped = output<File[]>();
+  filesDropped = output<Promise<DroppedFiles>>();
 
   /**
    * @description Reactive signal tracking whether the dropzone is currently being dragged over.
@@ -169,7 +171,7 @@ export class OmegaDropzoneComponent {
 
   /**
    * @description Handles the drop event on the dropzone. Prevents default behavior,
-   * sets the dragging state to false, and emits the list of dropped files.
+   * sets the dragging state to false, and emits the dropped files and folders.
    * @param event The DragEvent object.
    */
   @HostListener('drop', ['$event'])
@@ -178,10 +180,7 @@ export class OmegaDropzoneComponent {
     event.stopPropagation();
     this.isDragging.set(false);
 
-    const files = event.dataTransfer?.files;
-    if (files && files.length > 0) {
-      this.emitFileList(files);
-    }
+    if (hasDraggedFiles(event)) this.filesDropped.emit(readDroppedItems(event.dataTransfer));
   }
 
   /**
@@ -198,18 +197,8 @@ export class OmegaDropzoneComponent {
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
-      this.emitFileList(input.files);
+      this.filesDropped.emit(Promise.resolve({ items: looseFiles(input.files), ignored: 0 }));
       input.value = ''; // Reset pointer pool stream
     }
-  }
-
-  /**
-   * @description Converts a FileList object into a standard array of File objects and emits it.
-   * @param fileList The FileList received from the drop or selection event.
-   * @returns void
-   */
-  private emitFileList(fileList: FileList) {
-    const filesArray = Array.from(fileList);
-    this.filesDropped.emit(filesArray);
   }
 }
