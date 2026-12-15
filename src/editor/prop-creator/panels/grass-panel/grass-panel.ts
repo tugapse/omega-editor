@@ -21,22 +21,22 @@ export class GrassPanel {
   protected readonly tr = tr;
   protected readonly presets = GRASS_PRESETS.map((k) => k.name);
   readonly recipe = input.required<GrassRecipe>();
-  readonly change = output<Partial<GrassRecipe>>();
+  readonly changed = output<Partial<GrassRecipe>>();
 
   protected setNumber(key: GrassNumber, e: Event): void {
     const v = Number((e.target as HTMLInputElement).value);
-    if (Number.isFinite(v)) this.change.emit({ [key]: v });
+    if (Number.isFinite(v)) this.changed.emit({ [key]: v });
   }
 
   protected setColor(key: GrassColor, e: Event): void {
-    this.change.emit({ [key]: (e.target as HTMLInputElement).value });
+    this.changed.emit({ [key]: (e.target as HTMLInputElement).value });
   }
 
   protected applyPreset(e: Event): void {
     const select = e.target as HTMLSelectElement;
     const kind = GRASS_PRESETS[Number(select.value)];
     select.value = '';
-    if (kind) this.change.emit(grassFromKind(kind));
+    if (kind) this.changed.emit(grassFromKind(kind));
   }
 
   protected presetLabel(name: string): string {
