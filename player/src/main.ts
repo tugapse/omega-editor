@@ -1,6 +1,7 @@
 /** The Omega player: runs a game exported by the editor (game/ next to this page). */
 import { Scenes } from 'omega-game-engine';
-import { silenceWhenHidden } from '../../src/runtime/scene-audio';
+import { applySoundSettings, silenceWhenHidden } from '../../src/runtime/scene-audio';
+import { readSoundSettings } from '../../src/runtime/sound-settings';
 import { makeEngine } from './game-engine';
 import { GameLoader, loadManifest } from './game-loader';
 import { GameLoop, Rgba } from './loop';
@@ -34,7 +35,9 @@ async function start(screen: PlayerScreen): Promise<void> {
   const viewport = new PlayerViewport(canvas, gl, engine);
   viewport.update();
   silenceWhenHidden();
-  Scenes.setHost(new PlayerSceneHost(gl, engine, manifest.scenes, loader));
+  const sound = readSoundSettings(manifest.sound);
+  applySoundSettings(sound);
+  Scenes.setHost(new PlayerSceneHost(gl, engine, manifest.scenes, loader, sound));
   await Scenes.load(first.name);
 
   let camera: boolean | null = null;

@@ -60,8 +60,10 @@ describe('AudioInspector', () => {
 });
 
 describe('FilterList', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: testProviders }));
+
   const listOf = (...filters: AudioFilter[]) => {
-    const list = new FilterList();
+    const list = TestBed.runInInjectionContext(() => new FilterList());
     list.owner = { filters };
     return list;
   };

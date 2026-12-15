@@ -1,15 +1,27 @@
 import { AudioEmitterBehaviour, Scene, SceneAudio, Sound } from 'omega-game-engine';
+import { DEFAULT_SOUND_SETTINGS, SOUND_VOLUMES, SoundSettings } from './sound-settings';
 
 /**
  * Gives a scene about to play its sound. To be called before the scene
  * initialises. Scenes without emitters get it too: a script may play a sound
  * or add one, and until then it costs nothing.
  * @param scene The scene.
+ * @param settings The project's sound.
  */
-export function startSceneAudio(scene: Scene): SceneAudio {
+export function startSceneAudio(scene: Scene, settings: SoundSettings = DEFAULT_SOUND_SETTINGS): SceneAudio {
   const audio = SceneAudio.of(scene) ?? new SceneAudio();
+  audio.maxVoices = settings.maxVoices;
   if (audio.parent !== scene) scene.addBehaviour(audio);
   return audio;
+}
+
+/**
+ * Sets the volumes a game starts with. Once per game, not per scene: what its
+ * scripts change goes on in the next scene.
+ * @param settings The project's sound.
+ */
+export function applySoundSettings(settings: SoundSettings): void {
+  for (const name of SOUND_VOLUMES) Sound.setVolume(name, settings[name]);
 }
 
 /**

@@ -2,6 +2,7 @@ import { Engine, isPrefabData, PrefabData, refreshPrefabInstances, Scene, SceneH
 import { GameScene } from '../../src/game-build/game-format';
 import { SceneHold } from '../../src/runtime/scene-hold';
 import { hearScene, startSceneAudio } from '../../src/runtime/scene-audio';
+import { SoundSettings } from '../../src/runtime/sound-settings';
 import { startScenePhysics } from '../../src/runtime/scene-physics';
 import { GameLoader } from './game-loader';
 import { SoundHint } from './sound-hint';
@@ -16,6 +17,7 @@ export class PlayerSceneHost implements SceneHost {
     private readonly engine: Engine,
     private readonly scenes: readonly GameScene[],
     private readonly loader: GameLoader,
+    private readonly sound: SoundSettings,
   ) {}
 
   get names(): readonly string[] {
@@ -31,7 +33,7 @@ export class PlayerSceneHost implements SceneHost {
     // A prefab edited after the scene was saved: the editor brings its instances up to date on opening.
     await refreshPrefabInstances(this.gl, scene, (uri) => this.loadPrefab(uri));
     await startScenePhysics(scene);
-    startSceneAudio(scene);
+    startSceneAudio(scene, this.sound);
     return scene;
   }
 

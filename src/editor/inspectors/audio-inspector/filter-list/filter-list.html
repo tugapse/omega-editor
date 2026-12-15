@@ -38,5 +38,21 @@
   <select (change)="usePreset($event)" [attr.aria-label]="tr('button.use_preset')" [title]="tr('title.use_preset')">
     <option value="" selected>{{ tr('button.use_preset') }}</option>
     @for (p of presets; track p.id) { <option [value]="p.id">{{ p.label }}</option> }
+    @if (project.presets().length) {
+      <optgroup [label]="tr('group.project_presets')">
+        @for (p of project.presets(); track p.name) { <option [value]="'project:' + p.name">{{ p.name }}</option> }
+      </optgroup>
+    }
   </select>
 </div>
+@if (owner.filters.length && project.ready()) {
+  @if (newPreset === null) {
+    <button type="button" class="keep" (click)="newPreset = ''">{{ tr('button.save_preset') }}</button>
+  } @else {
+    <form class="actions keep" (submit)="$event.preventDefault(); savePreset()">
+      <input #presetName type="text" maxlength="60" [value]="newPreset" (input)="newPreset = presetName.value" (keydown.escape)="newPreset = null" [placeholder]="tr('placeholder.preset_name')" [attr.aria-label]="tr('placeholder.preset_name')">
+      <button type="submit" [disabled]="!newPreset.trim()">{{ tr('button.save') }}</button>
+      <button type="button" (click)="newPreset = null">{{ tr('button.cancel') }}</button>
+    </form>
+  }
+}

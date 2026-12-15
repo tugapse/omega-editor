@@ -8,6 +8,8 @@
  *   game/scripts.js       the project's compiled scripts (absent without scripts)
  *   game/assets/          scenes, prefabs, images, models…, named by their content
  */
+import type { SoundSettings } from '../runtime/sound-settings';
+
 export const GAME_FORMAT = 'omega-game';
 export const GAME_FORMAT_VERSION = 1;
 export const GAME_DIR = 'game/';
@@ -35,6 +37,8 @@ export interface GameManifest {
   /** The scene the game starts with (an asset id). */
   startScene: string;
   scenes: GameScene[];
+  /** The volumes and limits it starts with (read with readSoundSettings). Absent: the defaults. */
+  sound?: SoundSettings;
   /** The compiled scripts' file, or null. */
   scripts: string | null;
   /** Where each asset is, by id. */

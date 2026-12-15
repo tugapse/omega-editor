@@ -15,6 +15,7 @@ Needs `omega-game-engine` 6.12.0.
   - Drop a sound on the viewport or the scene tree, or add a Sound emitter. The viewport shows how far it reaches.
   - The inspector has the sounds, volume, pitch, category, distances with their curve, a direction, and the filters: low-pass, high-pass, band-pass, echo, reverb, distortion, ready-made presets and those your scripts add.
   - Listen to a file in the assets panel, or in the inspector with its filters.
+  - **Project Sound** (View > Windows) sets the volumes the game starts with and how many sounds play at once. Filters can be saved as presets of the project.
   - A button silences the game in Play. Exported games ask for a click when the browser holds the sound back.
 - **Changing scenes**: scripts call `Scenes.load('Level 2')`, in the exported game and in Play. Stop goes back to the scene being edited.
 

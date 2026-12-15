@@ -17,6 +17,8 @@ import {
   writeBuildSettings,
 } from './build-settings';
 import { BuildAsset, gameScenes, isEditorOnly, isScene, pathOf } from './game-assets';
+import { PROJECT_SOUND_PATH } from './project-sound-file';
+import { readSoundSettings, SoundSettings } from '../runtime/sound-settings';
 import { GAME_DIR, SCRIPTS_FILE } from './game-format';
 import { assetFile, GameZip, makeManifest, makePage } from './game-packager';
 
@@ -119,6 +121,9 @@ export class GameBuildService {
     const lost = files.find((f) => options.scenes.includes(f.id) && !inGame.has(f.id));
     if (lost) throw new BuildError(tr('error.scene_file_missing', { path: pathOf(lost) }));
 
+    const sound = await this.readSound(projectId, files);
+    check(signal);
+
     const zip = new GameZip();
     try {
       const manifest = makeManifest(
@@ -127,6 +132,7 @@ export class GameBuildService {
           gameVersion: options.gameVersion,
           build: Date.now().toString(36),
           background: options.background,
+          sound,
           startScene: options.startScene,
           scenes: gameScenes(closure.assets.filter((a) => options.scenes.includes(a.id))),
           scripts: scripts === null ? null : SCRIPTS_FILE,
@@ -162,6 +168,18 @@ export class GameBuildService {
     throw new BuildError(
       tr('error.scripts_do_not_compile', { path: SCRIPTS_DIR + (first?.path ?? ENTRY_SCRIPT), line: first?.line ?? 1, text: first?.text ?? '' }),
     );
+  }
+
+  /** The project's volumes and limits; the defaults when it never set them. */
+  private async readSound(projectId: string, files: readonly BuildAsset[]): Promise<SoundSettings> {
+    const file = files.find((f) => pathOf(f) === PROJECT_SOUND_PATH);
+    if (!file) return readSoundSettings(null);
+    const text = await firstValueFrom(this.api.getTextAssetContent(projectId, file.id));
+    try {
+      return readSoundSettings(JSON.parse(text));
+    } catch {
+      return readSoundSettings(null);
+    }
   }
 
   /** The page and the player's files (built by scripts/player.mjs). */
