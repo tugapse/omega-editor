@@ -84,6 +84,7 @@ export function propBinInput(doc: PropDocument, geometry: BakedGeometry, albedo?
     wind: windOf(doc.category),
     shadows: doc.shadows,
     doubleSided: generatorOf(doc.generator).doubleSided(doc.recipe as never),
+    alphaCutoff: generatorOf(doc.generator).alphaCutoff?.(doc.recipe as never) ?? 0,
     lod,
     meshes: geometry.meshes,
     textures: albedo ? { albedo } : {},

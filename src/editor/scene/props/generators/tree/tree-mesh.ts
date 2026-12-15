@@ -1,0 +1,182 @@
+/**
+ * A tree skeleton as one mesh: every branch a tube of bark, every leaf a clump
+ * or a pair of crossed cards. The bark takes the left half of the atlas, the
+ * leaves the right half. Each vertex also gets its wind and AO, kept beside
+ * the mesh for the bake. Pure.
+ */
+import { RawMesh } from '../../bake/mesh-bake';
+import { TreeLeafShape } from '../../prop-types';
+import { TreeBranch, TreeLeaf, TreeSkeleton } from './tree-skeleton';
+import { add, basis, cross, dot, length, normalize, rotate, scale, sub, V3 } from './tree-math';
+
+/** How coarse a level of detail is. */
+export interface TreeDetail {
+  /** Keep one point in this many along branches. */
+  pointStep: number;
+  /** Sides around the trunk and around branches. */
+  trunkSides: number;
+  branchSides: number;
+  /** Branches thinner than this (tree heights) are left out. */
+  minRadius: number;
+  /** Part of the leaves kept (the rest by rank), and how much bigger they get to fill in. */
+  leafKeep: number;
+  /** Clumps with fewer faces. */
+  coarseClumps: boolean;
+}
+
+export const TREE_DETAIL: readonly TreeDetail[] = [
+  { pointStep: 1, trunkSides: 10, branchSides: 6, minRadius: 0, leafKeep: 1, coarseClumps: false },
+  { pointStep: 2, trunkSides: 7, branchSides: 4, minRadius: 0.0012, leafKeep: 0.5, coarseClumps: false },
+  { pointStep: 3, trunkSides: 5, branchSides: 3, minRadius: 0.0025, leafKeep: 0.25, coarseClumps: true },
+  { pointStep: 5, trunkSides: 4, branchSides: 3, minRadius: 0.005, leafKeep: 0.12, coarseClumps: true },
+];
+
+/** The mesh and, per vertex, [windLevel, windPhase, ao]. */
+export interface TreeMesh {
+  mesh: RawMesh;
+  extra: Float32Array;
+}
+
+const BARK_U = 0.5;
+/** The leaf tile's inner part (a margin keeps neighbours from bleeding in). */
+const LEAF_U0 = 0.5 + 2 / 512, LEAF_U1 = 1 - 2 / 512, LEAF_V0 = 2 / 256, LEAF_V1 = 1 - 2 / 256;
+
+/**
+ * Builds the mesh of a skeleton at one level of detail.
+ * @param skeleton The tree.
+ * @param shape Clumps or cards.
+ * @param detail How coarse.
+ */
+export function treeMesh(skeleton: TreeSkeleton, shape: TreeLeafShape, detail: TreeDetail): TreeMesh {
+  const mesh: RawMesh = { positions: [], normals: [], uvs: [], indices: [] };
+  const extra: number[] = [];
+  const crown = crownOf(skeleton.leaves);
+  for (const b of skeleton.branches) {
+    if (b.level > 0 && b.radii[0] < detail.minRadius) continue;
+    // Twigs are thin: fewer sides than the branches they grow on.
+    const sides = b.level === 0 ? detail.trunkSides : b.level === 1 ? detail.branchSides : Math.max(3, detail.branchSides - 2);
+    tube(b, sides, detail.pointStep, mesh, extra);
+  }
+  const boost = Math.pow(1 / detail.leafKeep, 0.4);
+  for (const leaf of skeleton.leaves) {
+    if (leaf.rank >= detail.leafKeep) continue;
+    if (shape === 'cards') card(leaf, leaf.size * boost * 1.6, crown, mesh, extra);
+    else clump(leaf, leaf.size * boost, crown, detail.coarseClumps, mesh, extra);
+  }
+  return { mesh, extra: Float32Array.from(extra) };
+}
+
+/** The middle of the leaves and how far they reach from it: the crown, for leaf normals and AO. */
+function crownOf(leaves: TreeLeaf[]): { center: V3; radius: number } {
+  if (!leaves.length) return { center: [0, 0.6, 0], radius: 0.4 };
+  let c: V3 = [0, 0, 0];
+  for (const l of leaves) c = add(c, l.at);
+  c = scale(c, 1 / leaves.length);
+  let r = 0;
+  for (const l of leaves) r = Math.max(r, length(sub(l.at, c)));
+  return { center: c, radius: r || 0.4 };
+}
+
+/** The points a level keeps: every `step`-th, and always the last. */
+function kept(count: number, step: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < count; i += step) out.push(i);
+  if (out[out.length - 1] !== count - 1) out.push(count - 1);
+  return out;
+}
+
+function tube(b: TreeBranch, sides: number, step: number, mesh: RawMesh, extra: number[]): void {
+  const idx = kept(b.points.length, Math.max(1, step));
+  if (idx.length < 2) return;
+  const first = mesh.positions.length / 3;
+  let u: V3 | null = null;
+  idx.forEach((i, k) => {
+    const prev = b.points[idx[Math.max(k - 1, 0)]], next = b.points[idx[Math.min(k + 1, idx.length - 1)]];
+    const t = normalize(sub(next, prev));
+    // Parallel transport: each ring turns the least from the one before, so the tube does not twist.
+    if (!u) u = basis(t)[0];
+    else u = normalize(sub(u, scale(t, dot(u, t))));
+    const v = cross(t, u);
+    const along = i / (b.points.length - 1);
+    for (let s = 0; s <= sides; s++) {
+      const a = (s / sides) * Math.PI * 2;
+      const n = add(scale(u, Math.cos(a)), scale(v, Math.sin(a)));
+      let r = b.radii[i];
+      if (b.flare && b.flare.amount[i] > 0) {
+        const lobes = b.flare.count > 0 ? 0.55 + 0.45 * Math.cos(b.flare.count * a + b.flare.turn) : 1;
+        r *= 1 + b.flare.amount[i] * lobes;
+      }
+      const p = add(b.points[i], scale(n, r));
+      mesh.positions.push(p[0], p[1], p[2]);
+      mesh.normals.push(n[0], n[1], n[2]);
+      mesh.uvs.push((s / sides) * BARK_U, along);
+      // Darker low on the trunk and where branches are deep in the crown.
+      const ao = b.level === 0 ? 0.5 + 0.5 * Math.min(1, p[1] * 2.5) : 0.62 + 0.3 * along;
+      extra.push(b.wind[i], b.phase, ao);
+    }
+  });
+  for (let k = 0; k + 1 < idx.length; k++) {
+    for (let s = 0; s < sides; s++) {
+      const a = first + k * (sides + 1) + s, c = a + sides + 1;
+      mesh.indices.push(a, a + 1, c, a + 1, c + 1, c);
+    }
+  }
+}
+
+/** A leaf's normal: mostly away from the crown's middle, so the crown shades as one volume. */
+function leafNormal(p: V3, own: V3, crown: { center: V3 }): V3 {
+  return normalize(add(scale(normalize(sub(p, crown.center)), 0.7), scale(own, 0.3)));
+}
+
+/** Darker inside the crown and underneath. */
+function leafAo(p: V3, crown: { center: V3; radius: number }): number {
+  const out = Math.min(length(sub(p, crown.center)) / crown.radius, 1);
+  const below = Math.min(Math.max((p[1] - crown.center[1]) / crown.radius + 0.6, 0), 1);
+  return 0.38 + 0.42 * out * out + 0.2 * below;
+}
+
+const ICO = (() => {
+  const t = (1 + Math.sqrt(5)) / 2;
+  const v: V3[] = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]]
+    .map((p) => normalize(p as V3));
+  const f = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
+    3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1];
+  return { v, f };
+})();
+const OCTA = { v: [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as V3[], f: [0, 2, 4, 0, 4, 3, 0, 3, 5, 0, 5, 2, 1, 2, 5, 1, 5, 3, 1, 3, 4, 1, 4, 2] };
+
+function clump(leaf: TreeLeaf, size: number, crown: { center: V3; radius: number }, coarse: boolean, mesh: RawMesh, extra: number[]): void {
+  const shape = coarse ? OCTA : ICO;
+  const first = mesh.positions.length / 3;
+  for (const v of shape.v) {
+    const turned = rotate(v, [0, 1, 0], leaf.turn);
+    const p = add(leaf.at, [turned[0] * size, turned[1] * size * 0.75, turned[2] * size]);
+    const n = leafNormal(p, turned, crown);
+    mesh.positions.push(p[0], p[1], p[2]);
+    mesh.normals.push(n[0], n[1], n[2]);
+    mesh.uvs.push(LEAF_U0 + (LEAF_U1 - LEAF_U0) * (0.5 + v[0] * 0.5), LEAF_V0 + (LEAF_V1 - LEAF_V0) * (0.5 + v[2] * 0.5));
+    extra.push(leaf.wind, leaf.phase, leafAo(p, crown));
+  }
+  for (const i of shape.f) mesh.indices.push(first + i);
+}
+
+function card(leaf: TreeLeaf, size: number, crown: { center: V3; radius: number }, mesh: RawMesh, extra: number[]): void {
+  // Two crossed cards along the branch, turned about it.
+  const up = normalize(add(leaf.along, [0, 0.6, 0]));
+  const [a, b] = basis(up);
+  const side0 = add(scale(a, Math.cos(leaf.turn)), scale(b, Math.sin(leaf.turn)));
+  for (const side of [side0, cross(up, side0)]) {
+    const first = mesh.positions.length / 3;
+    const corners: [number, number][] = [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]];
+    const own = normalize(cross(side, up));
+    for (const [x, y] of corners) {
+      const p = add(add(leaf.at, scale(side, x * size)), scale(up, (y - 0.3) * size));
+      const n = leafNormal(p, own, crown);
+      mesh.positions.push(p[0], p[1], p[2]);
+      mesh.normals.push(n[0], n[1], n[2]);
+      mesh.uvs.push(LEAF_U0 + (LEAF_U1 - LEAF_U0) * (x + 0.5), LEAF_V1 - (LEAF_V1 - LEAF_V0) * y);
+      extra.push(leaf.wind + y * 0.05, leaf.phase, leafAo(p, crown));
+    }
+    mesh.indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
+  }
+}

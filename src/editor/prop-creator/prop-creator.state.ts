@@ -4,7 +4,7 @@ import { bakeGeometry, bakeStats, propBinInput, variantCount } from '@editor/sce
 import { writePropBin } from '@editor/scene/props/format/prop-bin-writer';
 import { generatorOf } from '@editor/scene/props/generators/registry';
 import { ModelSource, ModelSources } from '@editor/scene/props/models/model-source';
-import { GeneratorId, GrassRecipe, ModelRecipe, PropDocument, RockRecipe, defaultRecipe } from '@editor/scene/props/prop-types';
+import { GeneratorId, GrassRecipe, ModelRecipe, PropDocument, RockRecipe, TreeRecipe, defaultRecipe } from '@editor/scene/props/prop-types';
 import { ModelLoaderService } from './model-loader.service';
 import { decodeImage, encodePng, toImageData } from './png-codec';
 import { ImageFile, PropFile, PropFilesService } from './prop-files.service';
@@ -13,7 +13,7 @@ import { tr } from './prop-creator.utils';
 /** The recipe's colour fields, as a key: a change to one of them redraws the texture. */
 function colourKey(recipe: object): string {
   const r = recipe as Record<string, unknown>;
-  return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount'].map((k) => String(r[k] ?? '')).join(':');
+  return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount', 'barkColor', 'barkDark', 'leafColor', 'leafColor2', 'leafShape'].map((k) => String(r[k] ?? '')).join(':');
 }
 
 /** How long the generated texture waits after the last change before it is redrawn. */
@@ -74,6 +74,12 @@ export class PropCreatorState implements OnDestroy {
   readonly doubleSided = computed(() => {
     const doc = this.doc();
     return doc ? generatorOf(doc.generator).doubleSided(doc.recipe as never) : false;
+  });
+
+  /** Alpha below which the albedo is cut out (leaf cards). */
+  readonly alphaCutoff = computed(() => {
+    const doc = this.doc();
+    return doc ? (generatorOf(doc.generator).alphaCutoff?.(doc.recipe as never) ?? 0) : 0;
   });
 
   /** The albedo the preview draws with. */
@@ -142,6 +148,16 @@ export class PropCreatorState implements OnDestroy {
     const doc = this.doc();
     if (!doc || doc.generator === generator) return;
     this.update({ generator, recipe: defaultRecipe(generator, doc.category) });
+  }
+
+  /**
+   * Changes fields of the tree recipe.
+   * @param patch The fields.
+   */
+  updateTree(patch: Partial<TreeRecipe>): void {
+    const doc = this.doc();
+    if (!doc) return;
+    this.update({ recipe: { ...(doc.recipe as TreeRecipe), ...patch } });
   }
 
   /**
