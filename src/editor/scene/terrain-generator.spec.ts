@@ -1,5 +1,5 @@
 import { TerrainBehaviour } from 'omega-game-engine';
-import { freeCellOnRay, freeCells, wheelBrushSize } from '@editor/behaviours/scene-editor/terrain-edit.behaviour';
+import { freeCellOnRay, freeCells, wheelBrushSize } from '@editor/behaviours/terrain/terrain-edit.behaviour';
 import {
   addBiome, biomeHasLayer, formatReliefValue, matchingReliefPreset, RELIEF_DEFAULT, RELIEF_GROUPS, RELIEF_PRESETS,
   reliefFrom, reliefPreview, removeBiome, sameBiomes, setBiome, startingBiomes, toggleBiomeLayer, withPreset,
