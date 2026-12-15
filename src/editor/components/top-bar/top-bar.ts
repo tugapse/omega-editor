@@ -168,10 +168,11 @@ export class TopBar implements OnInit {
   }
 
   /**
-   * @method goHome
-   * @description Navigates the user to the main home page of the application.
+   * @method goToProject
+   * @description Leaves the editor for the page of the open project, or the projects list when none is open.
    */
-  goHome() {
-    this.router.navigate(["/home"]);
+  goToProject() {
+    const project = this.editorState.activeProject();
+    this.router.navigate(project ? ["/home", project.id] : ["/home"]);
   }
 }

@@ -15,6 +15,7 @@ Needs `omega-game-engine` 6.12.0.
 
 ### Changed
 
+- The editor's back button goes to the project's page instead of the projects list.
 - Saving a scene while the game plays is refused, with a message: it stored the running state over the scene.
 
 ### Fixed
