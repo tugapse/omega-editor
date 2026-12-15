@@ -1330,7 +1330,6 @@ export const BUILT_IN: Record<string, string> = {
   "editor.prop_creator.title.leaf_shape": "Clumps are solid and cheap; cards show single leaves cut out of the texture",
   "editor.prop_creator.label.leaf_shape_clumps": "Clumps",
   "editor.prop_creator.label.leaf_shape_cards": "Cards",
-  "editor.prop_creator.info.leaf_cards": "Cards need the engine to cut out transparent texels (ticket Props 4); until then they draw as squares in the game.",
   "editor.prop_creator.label.bark_colour": "Bark",
   "editor.prop_creator.label.bark_dark": "Bark grooves",
   "editor.prop_creator.label.leaf_colour": "Leaves",
