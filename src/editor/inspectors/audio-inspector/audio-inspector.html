@@ -1,0 +1,52 @@
+<editor-inpector-toggle-panel [title]="title" [rightAlign]="true" [collapsed]="false">
+  <div class="header-content" header-content>
+    <input type="checkbox" [checked]="behaviour.active" (change)="behaviour.active = !behaviour.active" [title]="tr('label.active')" [attr.aria-label]="tr('label.active')">
+    <app-icon class="icon" iconName="fa-trash" (click)="remove()"></app-icon>
+  </div>
+
+  @if (emitter; as e) {
+    <h5>{{ tr('title.sound') }}</h5>
+    <editor-clip-list [emitter]="e"></editor-clip-list>
+    <label class="row">{{ tr('label.volume') }} <input type="range" min="0" max="2" step="0.01" [value]="e.volume" (input)="setNumber('volume', $event)"><span>{{ percent(e.volume) }}</span></label>
+    <label class="row">{{ tr('label.pitch') }} <input type="range" min="0.25" max="3" step="0.01" [value]="e.pitch" (input)="setNumber('pitch', $event)"><span>{{ percent(e.pitch) }}</span></label>
+    <label class="row" [title]="tr('title.pitch_variation')">{{ tr('label.pitch_variation') }} <input type="range" min="0" max="0.5" step="0.01" [value]="e.pitchVariation" (input)="setNumber('pitchVariation', $event)"><span>±{{ percent(e.pitchVariation) }}</span></label>
+    <label class="row">{{ tr('label.loop') }} <input type="checkbox" [checked]="e.loop" (change)="toggle('loop')"></label>
+    <label class="row">{{ tr('label.play_on_start') }} <input type="checkbox" [checked]="e.playOnStart" (change)="toggle('playOnStart')"></label>
+    <label class="row" [title]="tr('title.bus')">{{ tr('label.bus') }}
+      <select (change)="setBus($event)">@for (b of buses; track b.id) { <option [value]="b.id" [selected]="b.id === e.bus">{{ b.label }}</option> }</select>
+    </label>
+
+    <h5>{{ tr('title.space') }}</h5>
+    <label class="row" [title]="tr('title.spatial')">{{ tr('label.spatial') }} <input type="range" min="0" max="1" step="0.01" [value]="e.spatial" (input)="setNumber('spatial', $event)"><span>{{ percent(e.spatial) }}</span></label>
+    @if (e.spatial > 0) {
+      <label class="row">{{ tr('label.rolloff') }}
+        <select (change)="setRolloff($event)">@for (r of rolloffs; track r.id) { <option [value]="r.id" [selected]="r.id === e.rolloff">{{ r.label }}</option> }</select>
+      </label>
+      <label class="row" [title]="tr('title.min_distance')">{{ tr('label.min_distance') }} <span class="metres"><input type="number" min="0" step="0.5" [value]="e.minDistance" (change)="setNumber('minDistance', $event)"> m</span></label>
+      @if (e.rolloff !== 'none') {
+        <label class="row" [title]="tr('title.max_distance')">{{ tr('label.max_distance') }} <span class="metres"><input type="number" min="0" step="1" [value]="e.maxDistance" (change)="setNumber('maxDistance', $event)"> m</span></label>
+        @if (e.maxDistance <= e.minDistance) { <p class="hint warn">{{ tr('warn.distances') }}</p> }
+        <editor-distance-curve [min]="e.minDistance" [max]="e.maxDistance" [rolloff]="e.rolloff"></editor-distance-curve>
+      }
+      <label class="row" [title]="tr('title.cone')">{{ tr('label.cone') }} <input type="checkbox" [checked]="e.cone" (change)="toggle('cone')"></label>
+      @if (e.cone) {
+        <label class="row">{{ tr('label.cone_inner') }} <input type="range" min="0" max="360" step="1" [value]="e.coneInner" (input)="setNumber('coneInner', $event)"><span>{{ e.coneInner }}°</span></label>
+        <label class="row">{{ tr('label.cone_outer') }} <input type="range" min="0" max="360" step="1" [value]="e.coneOuter" (input)="setNumber('coneOuter', $event)"><span>{{ e.coneOuter }}°</span></label>
+        <label class="row">{{ tr('label.cone_volume') }} <input type="range" min="0" max="1" step="0.01" [value]="e.coneVolume" (input)="setNumber('coneVolume', $event)"><span>{{ percent(e.coneVolume) }}</span></label>
+      }
+    }
+    <label class="row" [title]="tr('title.reverb_send')">{{ tr('label.reverb_send') }} <input type="range" min="0" max="1" step="0.01" [value]="e.reverb" (input)="setNumber('reverb', $event)"><span>{{ percent(e.reverb) }}</span></label>
+  }
+
+  @if (listener; as l) {
+    @if (otherListener; as other) { <p class="hint warn">{{ tr('warn.other_listener', { name: other }) }}</p> }
+    <p class="hint">{{ tr('info.listener') }}</p>
+    <label class="row">{{ tr('label.game_volume') }} <input type="range" min="0" max="2" step="0.01" [value]="l.volume" (input)="setListenerVolume($event)"><span>{{ percent(l.volume) }}</span></label>
+    <label class="row" [title]="tr('title.orientation')">{{ tr('label.orientation') }}
+      <select (change)="setOrientation($event)">@for (o of orientations; track o.id) { <option [value]="o.id" [selected]="o.id === l.orientation">{{ o.label }}</option> }</select>
+    </label>
+  }
+
+  <h5>{{ tr('title.filters') }}</h5>
+  <editor-filter-list [owner]="behaviour"></editor-filter-list>
+</editor-inpector-toggle-panel>

@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { vec3 } from 'gl-matrix';
 import { instantiatePrefab, SceneEntity, Transform } from 'omega-game-engine';
 import { LoadingService } from 'src/app/services/loading.service';
+import { clipName, createEmitterEntity, isAudioFile } from '../../scene/audio-entity';
 import { EditorService } from '../../services/editor.service';
 import { SceneTreeService } from '../../services/scene-tree.service';
 import { FileEntry } from './asset-paths';
@@ -11,12 +12,12 @@ import { scoped } from '../../../i18n/i18n';
 const tr = scoped('editor.asset_explorer.asset_placement');
 
 /**
- * Files that can be placed in a scene: prefabs, and models (through their prefab).
+ * Files that can be placed in a scene: prefabs, models (through their prefab) and sounds (in an emitter).
  * @param file The file entry containing name and type.
- * @returns True if the file is a placeable prefab or an importable model.
+ * @returns True if the file can be placed.
  */
 export function isPlaceable(file: Pick<FileEntry, 'name' | 'type'>): boolean {
-  return file.type === 'prefab' || /\.prefab$/i.test(file.name) || isImportableModel(file.name);
+  return file.type === 'prefab' || /\.prefab$/i.test(file.name) || isImportableModel(file.name) || isAudioFile(file);
 }
 
 /**
@@ -29,7 +30,8 @@ export const isPlaceableModel = (name: string) => isImportableModel(name);
 /**
  * Puts prefabs in the open scene, from the Asset Explorer (double-click), a
  * drop on the viewport or a drop on the scene tree. A model is placed
- * through its prefab, which is made first when it has none.
+ * through its prefab, which is made first when it has none; a sound, in a new
+ * entity that plays it.
  * @injectable
  */
 @Injectable({ providedIn: 'root' })
@@ -49,6 +51,7 @@ export class AssetPlacementService {
    * @returns A Promise resolving to the newly created SceneEntity, or null if placement fails.
    */
   async place(file: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null> {
+    if (isAudioFile(file)) return this.placeSound(file, parent, at);
     if (isImportableModel(file.name)) {
       let prefab = await this.imports.prefabFor(file);
       if (!prefab) {
@@ -81,14 +84,36 @@ export class AssetPlacementService {
     try {
       const data = await this.imports.readPrefab(prefab);
       const { root } = await instantiatePrefab(gl, scene, data, { prefabUri: `asset://${prefab.id}`, parent: parent ?? null });
-      if (!parent && at) root.transform.setWorldPosition(at[0], at[1], at[2]);
-      else if (!parent) this.placeInFrontOfCamera(root);
-      this.editorService.onSceneUpdated.emit(scene);
-      this.sceneTree.onEntitySelected.emit(root);
+      this.settle(root, parent, at);
       return root;
     } finally {
       this.loading.hide();
     }
+  }
+
+  /**
+   * Places a new entity that plays a sound.
+   * @param file The audio file.
+   * @param parent Optional Transform to put it under.
+   * @param at Optional world position.
+   * @returns The entity, or null without an open scene.
+   */
+  private placeSound(file: FileEntry, parent?: Transform | null, at?: vec3): SceneEntity | null {
+    const scene = this.editorService.scene;
+    if (!scene) return null;
+    const entity = createEmitterEntity(clipName(file.name), file);
+    if (parent) entity.transform.setParent(parent);
+    scene.addEntity(entity);
+    this.settle(entity, parent, at);
+    return entity;
+  }
+
+  /** Puts something new where it was dropped (or in front of the camera), and selects it. */
+  private settle(root: SceneEntity, parent?: Transform | null, at?: vec3): void {
+    if (!parent && at) root.transform.setWorldPosition(at[0], at[1], at[2]);
+    else if (!parent) this.placeInFrontOfCamera(root);
+    this.editorService.onSceneUpdated.emit(this.editorService.scene!);
+    this.sceneTree.onEntitySelected.emit(root);
   }
 
   /**

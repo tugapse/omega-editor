@@ -1,0 +1,34 @@
+import { AudioEmitterBehaviour, AudioListenerBehaviour, SceneEntity } from 'omega-game-engine';
+import { emitterReach, hasAudioIcon } from './audio-icons';
+
+describe('audio icons', () => {
+  const entityWith = (fields: Partial<AudioEmitterBehaviour>) => {
+    const entity = new SceneEntity('Speaker');
+    entity.transform.setLocalPosition(5, 0, 0);
+    entity.addBehaviour(Object.assign(new AudioEmitterBehaviour(), fields));
+    return entity;
+  };
+
+  it('emitters and listeners have one, other entities do not', () => {
+    const ears = new SceneEntity('Ears');
+    expect(hasAudioIcon(ears)).toBeFalse();
+    ears.addBehaviour(new AudioListenerBehaviour());
+    expect(hasAudioIcon(ears)).toBeTrue();
+    expect(hasAudioIcon(entityWith({}))).toBeTrue();
+  });
+
+  it('shows the two distances around the emitter, in metres', () => {
+    const lines = emitterReach(entityWith({ minDistance: 2, maxDistance: 10 }));
+    expect(lines.length).toBe(6);
+    const radius = (i: number) => Math.hypot(lines[i].points[7][0] - 5, lines[i].points[7][1], lines[i].points[7][2]);
+    expect(radius(0)).toBeCloseTo(2);
+    expect(radius(5)).toBeCloseTo(10);
+    expect(lines[5].faint).toBeTrue();
+  });
+
+  it('a sound heard everywhere has no reach, a cone adds lines', () => {
+    expect(emitterReach(entityWith({ spatial: 0 }))).toEqual([]);
+    expect(emitterReach(entityWith({ rolloff: 'none' }))).toEqual([]);
+    expect(emitterReach(entityWith({ cone: true })).length).toBeGreaterThan(6);
+  });
+});

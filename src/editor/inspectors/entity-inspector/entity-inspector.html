@@ -118,6 +118,8 @@
           <!-- shown in the terrain's inspector -->
         } @else if (isPhysics(behaviour)) {
           <editor-physics-inspector [behaviour]="$any(behaviour)"></editor-physics-inspector>
+        } @else if (isAudio(behaviour)) {
+          <editor-audio-inspector [behaviour]="$any(behaviour)"></editor-audio-inspector>
         } @else {
           <editor-behaviour-inspector
           [behaviour]="behaviour"

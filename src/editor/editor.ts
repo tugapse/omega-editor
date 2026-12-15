@@ -58,6 +58,7 @@ import {
   Engine,
   PhysicsWorld,
   Scenes,
+  Sound,
   TerrainBehaviour,
   prefabInstanceRoot,
 } from "omega-game-engine";
@@ -71,6 +72,7 @@ import {
 } from "./components/asset-explorer/drop-raycast";
 import { captureCanvas } from "./scene/thumbnail-capture";
 import { PlaySceneHost } from "./scene/play-scene-host";
+import { hearScene, silenceWhenHidden, startSceneAudio } from "src/runtime/scene-audio";
 import { startScenePhysics } from "src/runtime/scene-physics";
 import { GameScene } from "src/game-build/game-format";
 import { gameScenes, isScene } from "src/game-build/game-assets";
@@ -85,6 +87,7 @@ import { AssetsExplorerService } from "./components/asset-explorer/assets-explor
 import { draggedAsset } from "./components/asset-explorer/asset-drag";
 import { OMEGA_ASSET_DRAG_TYPE } from "./scene/texture-refs";
 import { PrefabLinkService } from "./components/asset-explorer/prefab-link.service";
+import { AudioPreviewService } from "@editor/services/audio-preview.service";
 import { EditorVisibilityService } from "@editor/services/editor-visibility.service";
 import { SceneHistoryService } from "@editor/services/scene-history.service";
 import { SceneDirtyService } from "@editor/services/scene-dirty.service";
@@ -145,6 +148,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     SCENE_LOAD_TIMEOUT_MS,
     () => this.onLoadTimeout(),
   );
+  private audioPreview = inject(AudioPreviewService);
   private placement = inject(AssetPlacementService);
   private explorer = inject(AssetsExplorerService);
   private prefabLinks = inject(PrefabLinkService);
@@ -168,6 +172,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   protected cameraPreview?: CameraPreview;
   /** The physics of the scene while it plays (made on Play when the scene has physics, gone on Stop). */
   private physics: PhysicsWorld | null = null;
+
+  /** Stops following whether the tab is hidden. */
+  private readonly stopSilencing = silenceWhenHidden();
   /** From Play to Stop, paused or not: the scene in the viewport is the game's, not the file's. */
   private playing = false;
 
@@ -738,6 +745,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     this.loadWatchdog.disarm();
     this.rememberView();
     this.endPlay();
+    this.stopSilencing();
     this.destroy$.next();
     this.destroy$.complete();
     this.editorService.gameEngine?.destroy();
@@ -868,6 +876,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
     await this.hostGameScenes();
     // Stopped, or left the editor, while it was getting ready.
     if (!this.playing || this.scene !== scene) return;
+    // Files may have been replaced since the last Play.
+    this.audioPreview.stop();
+    Sound.clips.clear();
+    startSceneAudio(scene);
+    hearScene(scene);
     this.scene.initialize();
     this.scene.isRunning = true;
     this.isPaused = false;
@@ -908,6 +921,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
    * @param physics Its physics world, if it has one.
    */
   private showGameScene(scene: Scene, physics: PhysicsWorld | null): void {
+    hearScene(scene);
     this.editorService.loadScene(scene);
     this.physics = physics;
     scene.isRunning = true;

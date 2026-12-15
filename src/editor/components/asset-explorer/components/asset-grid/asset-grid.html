@@ -18,6 +18,20 @@
   }
 </ng-template>
 
+<ng-template #listenButton let-entry>
+  @if (isAudio(entry)) {
+    <button
+      type="button"
+      class="listen"
+      [class.on]="isHeard(entry)"
+      [title]="isHeard(entry) ? tr('button.stop') : tr('button.listen')"
+      [attr.aria-label]="isHeard(entry) ? tr('button.stop') : tr('button.listen')"
+      (click)="listen.emit(entry); $event.stopPropagation()"
+      (dblclick)="$event.stopPropagation()"
+    ><i class="fa-solid" [class.fa-stop]="isHeard(entry)" [class.fa-play]="!isHeard(entry)"></i></button>
+  }
+</ng-template>
+
 @if (mode() === 'grid') {
   <div class="grid" role="listbox" aria-multiselectable="true">
     @for (entry of entries(); track key(entry)) {
@@ -50,6 +64,7 @@
           @if (locked()(entry)) {
             <span class="badge" [title]="tr('title.generated_by_editor')"><i class="fa-solid fa-lock"></i></span>
           }
+          <ng-container *ngTemplateOutlet="listenButton; context: { $implicit: entry }"></ng-container>
         </div>
         <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: entry }"></ng-container>
         @if (showFolder()) {
@@ -96,6 +111,7 @@
             @if (locked()(entry)) {
               <i class="fa-solid fa-lock lock" [title]="tr('title.generated_by_editor')"></i>
             }
+            <ng-container *ngTemplateOutlet="listenButton; context: { $implicit: entry }"></ng-container>
             @if (entry.kind === 'file' && entry.missing) {
               <span class="badge warn inline" [title]="tr('error.file_missing_server')">{{ tr('warn.file_missing_inline') }}</span>
             }

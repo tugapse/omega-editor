@@ -23,6 +23,9 @@ import { AssetsUploadTriggerService } from './assets-upload-triger.service';
 import { AssetsExplorerService, errorMessage } from './assets-explorer.service';
 import { AssetThumbnailService } from './asset-thumbnail.service';
 import { AssetPlacementService, isPlaceable } from './asset-placement.service';
+import { isAudioFile } from '@editor/scene/audio-entity';
+import { toAssetUri } from '@editor/scene/texture-refs';
+import { AudioPreviewService } from '@editor/services/audio-preview.service';
 import { kindOfType } from './asset-kinds';
 import { draggedEntityId, draggedKeys, folderAcceptsDrag, hasDraggedEntity, hasDraggedEntries, hasDraggedFiles, setDragData } from './asset-drag';
 import { DroppedFiles, readDroppedItems } from './dropped-files';
@@ -100,6 +103,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   readonly thumbs = inject(AssetThumbnailService);
   private uploads = inject(AssetsUploadTriggerService);
   private placement = inject(AssetPlacementService);
+  protected readonly audioPreview = inject(AudioPreviewService);
   private settings = inject(EditorSettingsService);
   private windows = inject(WindowService);
   private editor = inject(EditorService);
@@ -252,6 +256,9 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'preview':
         await this.showPreview(entry);
         return;
+      case 'listen':
+        await this.listen(entry);
+        return;
       case 'terrain':
         this.svc.openInTerrain(entry);
         return;
@@ -267,7 +274,16 @@ export class AssetsExplorerComponent implements OnDestroy {
   }
 
   /**
-   * Adds a prefab (or a model, through its prefab) to the open scene.
+   * Plays an audio file, or stops it when it is playing.
+   * @param {FileEntry} entry The audio file.
+   */
+  async listen(entry: FileEntry): Promise<void> {
+    const ok = await this.audioPreview.toggle(toAssetUri(entry.id));
+    if (!ok) this.svc.notify(tr('error.cannot_play', { name: entry.name }), 'error');
+  }
+
+  /**
+   * Adds a prefab, a model (through its prefab) or a sound to the open scene.
    * @param {FileEntry} entry The file entry to place.
    * @returns {Promise<void>} A promise that resolves when placement is complete.
    */
@@ -555,7 +571,7 @@ export class AssetsExplorerComponent implements OnDestroy {
     const anyLocked = targets.some((t) => this.svc.isLocked(t));
     const actions: MenuAction[] = [];
     if (single) actions.push({ id: 'open', label: tr('menu.open'), icon: 'fa-arrow-up-right-from-square', shortcut: 'Enter' });
-    if (file && file.type === 'prefab') actions.push({ id: 'place', label: tr('menu.add_to_scene'), icon: 'fa-plus' });
+    if (file && (file.type === 'prefab' || isAudioFile(file))) actions.push({ id: 'place', label: tr('menu.add_to_scene'), icon: 'fa-plus' });
     if (single && this.svc.searching()) actions.push({ id: 'reveal', label: tr('menu.show_in_folder'), icon: 'fa-folder-open' });
     if (single?.kind === 'folder') {
       actions.push({ id: 'uploadHere', label: tr('menu.upload_here'), icon: 'fa-upload' });
@@ -586,6 +602,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'prefab': return tr('menu.open_prefab_edit');
       case 'code': return tr('menu.open_code_editor');
       case 'preview': return tr('menu.preview');
+      case 'listen': return tr('menu.listen');
       case 'terrain': return tr('menu.open_in_terrain');
       case 'prop': return tr('menu.open_in_prop_creator');
     }

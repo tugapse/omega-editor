@@ -26,6 +26,8 @@ import {
   TerrainErosionBehaviour,
   ColliderBehaviour,
   RigidBodyBehaviour,
+  AudioEmitterBehaviour,
+  AudioListenerBehaviour,
 } from 'omega-game-engine';
 
 import { DropdownItem } from 'src/app/components/dropdown/dropdown';
@@ -44,6 +46,7 @@ import { TransformInspector } from '../transform-inspector/transform-inspector';
 import { TextInputInspector } from '@editor/components/inspector-components/text-input-inspector/text-input-inspector';
 import { TerrainInspector } from '../terrain-inspector/terrain-inspector';
 import { PhysicsInspector } from '../physics-inspector/physics-inspector';
+import { AudioInspector } from '../audio-inspector/audio-inspector';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.inspectors.entity_inspector');
@@ -73,6 +76,7 @@ const TERRAIN_PART_NAMES = new Set(['TerrainVegetationBehaviour', 'TerrainGrassB
     TextInputInspector,
     TerrainInspector,
     PhysicsInspector,
+    AudioInspector,
   ],
   templateUrl: './entity-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -387,6 +391,11 @@ export class EntityInspector extends ObjectInspector {
    */
   isPhysics(behaviour: EntityBehaviour): boolean {
     return behaviour instanceof ColliderBehaviour || behaviour instanceof RigidBodyBehaviour;
+  }
+
+  /** Whether a behaviour emits sound or listens, and has the audio inspector. */
+  isAudio(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof AudioEmitterBehaviour || behaviour instanceof AudioListenerBehaviour;
   }
 
   /**

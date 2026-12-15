@@ -18,5 +18,6 @@
       }
     </select>
   </label>
+  <app-icon class="icon" [iconName]="muted() ? 'fa-volume-xmark' : 'fa-volume-high'" [iconSize]="14" (click)="toggleMuted()" [isButton]="true" [isSelected]="muted()" [title]="muted() ? tr('title.unmute_game') : tr('title.mute_game')"></app-icon>
   <app-icon class="icon" iconName="fa-chart-line" [iconSize]="14" (click)="toggleStats()" [isButton]="true" [isSelected]="statsVisible" [title]="statsVisible ? tr('title.stats_toggle') : tr('title.show_stats')"></app-icon>
 }

@@ -9,7 +9,7 @@
  */
 
 /** What opening a file of a kind does. */
-export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'place' | 'download';
+export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'place' | 'listen' | 'download';
 
 /** An editor document: a JSON envelope with a format id and version (see editor-document.ts). */
 export interface AssetDocumentFormat {
@@ -47,7 +47,7 @@ export const ASSET_KINDS: readonly AssetKind[] = [
   { type: 'prefab', extensions: ['prefab'], icon: 'fa-cubes', labelKey: 'type_label.prefab', text: true, open: 'prefab' },
   { type: 'image', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'svg'], icon: 'fa-image', labelKey: 'type_label.image', folder: 'Textures', open: 'preview' },
   { type: 'code', extensions: ['ts', 'js'], icon: 'fa-file-code', labelKey: 'type_label.script', folder: 'Scripts', text: true, open: 'code' },
-  { type: 'audio', extensions: ['wav', 'mp3', 'ogg', 'flac', 'm4a'], icon: 'fa-headphones', labelKey: 'type_label.audio', folder: 'Audio' },
+  { type: 'audio', extensions: ['wav', 'mp3', 'ogg', 'flac', 'm4a'], icon: 'fa-headphones', labelKey: 'type_label.audio', folder: 'Audio', open: 'listen' },
   { type: 'model', extensions: ['fbx', 'dae', 'glb', 'gltf', 'obj'], icon: 'fa-cube', labelKey: 'type_label.model', folder: 'Models', open: 'place' },
   { type: 'font', extensions: ['ttf', 'otf', 'woff', 'woff2'], icon: 'fa-font', labelKey: 'type_label.font', folder: 'Fonts' },
   {
