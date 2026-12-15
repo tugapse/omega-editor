@@ -47,15 +47,15 @@
       </div>
     </section>
     <aside class="panels">
-      <editor-prop-source-panel [category]="doc.category" [generator]="doc.generator" (change)="state.setGenerator($event)"></editor-prop-source-panel>
+      <editor-prop-source-panel [category]="doc.category" [generator]="doc.generator" (changed)="state.setGenerator($event)"></editor-prop-source-panel>
       @if (rock(); as r) {
-        <editor-prop-rock-panel [recipe]="r" (change)="state.updateRock($event)"></editor-prop-rock-panel>
+        <editor-prop-rock-panel [recipe]="r" (changed)="state.updateRock($event)"></editor-prop-rock-panel>
       }
       @if (grass(); as g) {
-        <editor-prop-grass-panel [recipe]="g" (change)="state.updateGrass($event)"></editor-prop-grass-panel>
+        <editor-prop-grass-panel [recipe]="g" (changed)="state.updateGrass($event)"></editor-prop-grass-panel>
       }
       @if (tree(); as t) {
-        <editor-prop-tree-panel [recipe]="t" (change)="state.updateTree($event)"></editor-prop-tree-panel>
+        <editor-prop-tree-panel [recipe]="t" (changed)="state.updateTree($event)"></editor-prop-tree-panel>
       }
       @if (model(); as m) {
         <editor-prop-model-panel
@@ -64,10 +64,10 @@
           [sources]="state.sources()"
           [errors]="state.modelErrors()"
           [loading]="state.loadingModels()"
-          (change)="state.updateModel($event)"
+          (changed)="state.updateModel($event)"
         ></editor-prop-model-panel>
       }
-      <editor-prop-settings-panel [prop]="doc" [images]="state.images()" (change)="state.update($event)" (randomize)="state.randomize()"></editor-prop-settings-panel>
+      <editor-prop-settings-panel [prop]="doc" [images]="state.images()" (changed)="state.update($event)" (randomize)="state.randomize()"></editor-prop-settings-panel>
     </aside>
   </div>
 } @else {

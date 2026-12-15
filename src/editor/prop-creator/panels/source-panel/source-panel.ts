@@ -16,12 +16,12 @@ export class SourcePanel {
   protected readonly tr = tr;
   readonly category = input.required<PropCategory>();
   readonly generator = input.required<GeneratorId>();
-  readonly change = output<GeneratorId>();
+  readonly changed = output<GeneratorId>();
 
   protected readonly options = computed(() => generatorsFor(this.category()));
 
   protected pick(e: Event): void {
-    this.change.emit((e.target as HTMLSelectElement).value as GeneratorId);
+    this.changed.emit((e.target as HTMLSelectElement).value as GeneratorId);
   }
 
   protected label(id: GeneratorId): string {

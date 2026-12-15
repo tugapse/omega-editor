@@ -22,7 +22,7 @@ export class SettingsPanel {
 
   readonly prop = input.required<PropDocument>();
   readonly images = input<ImageFile[]>([]);
-  readonly change = output<Partial<PropDocument>>();
+  readonly changed = output<Partial<PropDocument>>();
   readonly randomize = output<void>();
 
   /** Generated shapes have variants and a seed; models are their own variants. */
@@ -36,17 +36,17 @@ export class SettingsPanel {
 
   protected setVariants(e: Event): void {
     const v = this.value(e);
-    if (Number.isFinite(v)) this.change.emit({ variants: v });
+    if (Number.isFinite(v)) this.changed.emit({ variants: v });
   }
 
   protected setSeed(e: Event): void {
     const v = Math.round(this.value(e));
-    if (Number.isFinite(v) && v >= 0) this.change.emit({ seed: v });
+    if (Number.isFinite(v) && v >= 0) this.changed.emit({ seed: v });
   }
 
   protected setAlbedo(e: Event): void {
     const ref = (e.target as HTMLSelectElement).value;
-    this.change.emit({ material: { albedo: ref ? { source: 'png', asset: ref } : { source: 'generated' } } });
+    this.changed.emit({ material: { albedo: ref ? { source: 'png', asset: ref } : { source: 'generated' } } });
   }
 
   protected albedoRef(): string {
@@ -62,12 +62,12 @@ export class SettingsPanel {
 
   protected setCollision(e: Event): void {
     const kind = (e.target as HTMLSelectElement).value as PropCollisionKind;
-    this.change.emit({ collision: { ...this.prop().collision, kind } });
+    this.changed.emit({ collision: { ...this.prop().collision, kind } });
   }
 
   protected setMinSize(e: Event): void {
     const v = this.value(e);
-    if (Number.isFinite(v) && v >= 0) this.change.emit({ collision: { ...this.prop().collision, minSize: v } });
+    if (Number.isFinite(v) && v >= 0) this.changed.emit({ collision: { ...this.prop().collision, minSize: v } });
   }
 
   protected setLevels(e: Event): void {
@@ -75,7 +75,7 @@ export class SettingsPanel {
     if (!Number.isFinite(levels)) return;
     const distances = [...this.prop().lod.distances];
     while (distances.length < levels - 1) distances.push((distances[distances.length - 1] ?? 20) * 2);
-    this.change.emit({ lod: { levels, distances: distances.slice(0, levels - 1) } });
+    this.changed.emit({ lod: { levels, distances: distances.slice(0, levels - 1) } });
   }
 
   protected setDistance(i: number, e: Event): void {
@@ -83,11 +83,11 @@ export class SettingsPanel {
     if (!Number.isFinite(v) || v <= 0) return;
     const distances = [...this.prop().lod.distances];
     distances[i] = v;
-    this.change.emit({ lod: { ...this.prop().lod, distances } });
+    this.changed.emit({ lod: { ...this.prop().lod, distances } });
   }
 
   protected setShadows(e: Event): void {
-    this.change.emit({ shadows: (e.target as HTMLInputElement).checked });
+    this.changed.emit({ shadows: (e.target as HTMLInputElement).checked });
   }
 
   protected collisionLabel(kind: PropCollisionKind): string {

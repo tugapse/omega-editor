@@ -24,7 +24,7 @@ export class TreePanel {
   protected readonly tr = tr;
   protected readonly presets = TREE_PRESETS;
   readonly recipe = input.required<TreeRecipe>();
-  readonly change = output<Partial<TreeRecipe>>();
+  readonly changed = output<Partial<TreeRecipe>>();
 
   private readonly picked = signal(0);
   /** The chosen function, kept inside the stack. */
@@ -47,21 +47,21 @@ export class TreePanel {
     const node: TreeNode = kind === 'branch' ? structuredClone(DEFAULT_TWIGS) : { ...DEFAULT_LEAVES };
     const nodes = [...this.recipe().nodes];
     nodes.splice(at, 0, node);
-    this.change.emit({ nodes });
+    this.changed.emit({ nodes });
     this.picked.set(at);
   }
 
   protected remove(i: number, e: Event): void {
     e.stopPropagation();
     if (i === 0) return;
-    this.change.emit({ nodes: this.recipe().nodes.filter((_, k) => k !== i) });
+    this.changed.emit({ nodes: this.recipe().nodes.filter((_, k) => k !== i) });
     if (this.picked() >= i) this.picked.set(Math.max(0, this.picked() - 1));
   }
 
   protected setNode(node: TreeNode): void {
     const nodes = [...this.recipe().nodes];
     nodes[this.selected()] = node;
-    this.change.emit({ nodes });
+    this.changed.emit({ nodes });
   }
 
   protected applyPreset(e: Event): void {
@@ -69,7 +69,7 @@ export class TreePanel {
     const preset = this.presets[Number(select.value)];
     select.value = '';
     if (!preset) return;
-    this.change.emit(structuredClone(preset.recipe));
+    this.changed.emit(structuredClone(preset.recipe));
     this.picked.set(0);
   }
 
@@ -78,10 +78,10 @@ export class TreePanel {
   }
 
   protected setShape(e: Event): void {
-    this.change.emit({ leafShape: (e.target as HTMLSelectElement).value as TreeLeafShape });
+    this.changed.emit({ leafShape: (e.target as HTMLSelectElement).value as TreeLeafShape });
   }
 
   protected setColour(key: TreeColour, e: Event): void {
-    this.change.emit({ [key]: (e.target as HTMLInputElement).value });
+    this.changed.emit({ [key]: (e.target as HTMLInputElement).value });
   }
 }
