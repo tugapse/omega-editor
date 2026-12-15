@@ -10,6 +10,9 @@ import {
   TerrainGrid,
   TerrainSettings,
 } from 'omega-game-engine';
+import { decodeTiff } from '@editor/images/tiff/tiff-decoder';
+import { isTiff } from '@editor/images/tiff/tiff-image';
+import { toHeightmap } from '@editor/images/tiff/tiff-samples';
 import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('editor.scene.terrain_factory');
@@ -17,7 +20,7 @@ const tr = scoped('editor.scene.terrain_factory');
 /** A heightmap read from a file, with what the form needs to know about it. */
 export interface LoadedHeightmap {
   map: Heightmap;
-  /** 16 for .r16/.raw files; 8 for images (a canvas gives 8 bits per channel). */
+  /** 16 for .r16/.raw files and TIFFs of 16 bits or more; 8 for other images (a canvas gives 8 bits per channel). */
   bits: 8 | 16;
   fileName: string;
 }
@@ -203,7 +206,8 @@ export function rebuildTerrain(terrain: TerrainBehaviour, grid: TerrainGrid): vo
 }
 
 /**
- * Reads a .r16/.raw file (16-bit, square) or an image (its red channel).
+ * Reads a .r16/.raw file (16-bit, square), a TIFF (up to 32 bits) or another
+ * image (its red channel).
  *
  * @param file The File object selected by the user.
  * @returns {Promise<LoadedHeightmap>} A promise that resolves with the loaded heightmap data.
@@ -214,6 +218,11 @@ export async function loadHeightmapFile(file: File): Promise<LoadedHeightmap> {
     const map = rawToHeightmap(new Uint8Array(await file.arrayBuffer()));
     if (map.width < 2) throw new Error(tr('error.file_too_small'));
     return { map, bits: 16, fileName: file.name };
+  }
+  if (isTiff(file.name)) {
+    const image = await decodeTiff(await file.arrayBuffer());
+    if (Math.min(image.width, image.height) < 2) throw new Error(tr('error.file_too_small'));
+    return { map: toHeightmap(image), bits: image.bits >= 16 ? 16 : 8, fileName: file.name };
   }
   const bitmap = await createImageBitmap(file);
   const c = document.createElement('canvas');
@@ -235,7 +244,7 @@ export function pickHeightmapFile(): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.png,.jpg,.jpeg,.webp,.r16,.raw';
+    input.accept = '.png,.jpg,.jpeg,.webp,.tif,.tiff,.r16,.raw';
     input.addEventListener('change', () => resolve(input.files?.[0] ?? null), { once: true });
     input.addEventListener('cancel', () => resolve(null), { once: true });
     input.click();

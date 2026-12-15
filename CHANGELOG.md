@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- TIFF files: an upload stores them as PNG (8 bits per channel), and a terrain heightmap reads them with up to 32 bits. The decoder loads only when a TIFF is used.
+
 ### Fixed
 
 - Asset Explorer: dropping a folder from the computer uploads its files and keeps the hierarchy (it failed before). Hidden, system and empty files inside it are left out, and the dialog says how many.

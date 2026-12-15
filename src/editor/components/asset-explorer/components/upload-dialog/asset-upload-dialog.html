@@ -63,7 +63,7 @@
                   } @else {
                     <span class="name static">{{ row.name }}</span>
                   }
-                  <span class="meta">{{ label(typeOf(row.name)) }} · {{ bytes(row.file.size) }}</span>
+                  <span class="meta">{{ label(typeOf(row.name)) }} · {{ bytes(row.file.size) }}{{ row.fromTiff ? ' · ' + tr('label.converted_from_tiff') : '' }}</span>
                 </div>
                 <div class="line small">
                   @if (row.state === 'ready' && nameProblem(row.name); as problem) {

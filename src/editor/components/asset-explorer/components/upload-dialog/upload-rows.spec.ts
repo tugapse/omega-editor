@@ -15,6 +15,13 @@ describe('upload-rows', () => {
     expect(rowDestination(row(1, 'a.png'), { folder: 'Art', sortByType: true })).toBe('Art');
   });
 
+  it('names a TIFF after the PNG it becomes', () => {
+    const tiff = row(1, 'Rock.tif');
+    expect([tiff.name, tiff.fromTiff]).toEqual(['Rock.png', true]);
+    expect(rowDestination(tiff, ROOT)).toBe('Textures');
+    expect([...conflictingRows([row(0, 'rock.png'), tiff], ROOT, () => [])]).toEqual([1]);
+  });
+
   it('finds names taken in the project, without case', () => {
     const names = (folder: string) => (folder === 'Pack' ? ['A.png'] : []);
     const ids = conflictingRows([row(1, 'a.png', 'Pack'), row(2, 'a.png', 'Pack/sub')], ROOT, names);
