@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ColorFieldDirective } from '@editor/directives/color-field.directive';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { RockRecipe } from '@editor/scene/props/prop-types';
@@ -10,7 +11,7 @@ type RockColor = 'color' | 'darkColor' | 'mossColor';
 /** The rock generator's shape and colours. */
 @Component({
   selector: 'editor-prop-rock-panel',
-  imports: [InpectorTogglePanel, RangeFillDirective],
+  imports: [ColorFieldDirective, InpectorTogglePanel, RangeFillDirective],
   templateUrl: './rock-panel.html',
   styleUrl: '../panels.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

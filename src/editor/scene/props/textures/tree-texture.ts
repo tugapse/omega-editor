@@ -1,10 +1,11 @@
 /**
  * The generated tree atlas: bark on the left half (streaks running up the
- * trunk), leaves on the right. For clumps the leaf half is leafy noise; for
- * cards it is a cluster of leaves on transparent ground, cut out by alpha. Pure.
+ * trunk), leaves on the right. For clumps the leaf half is leafy noise
+ * (with leaves drawn on it when the recipe asks); for cards it is a cluster of leaves on transparent ground, cut out by alpha. Pure.
  */
 import { TreeRecipe } from '../prop-types';
-import { hash2, parseHex, TexturePixels, tileFbm, tileNoise } from './texture-noise';
+import { drawCover, drawTwig } from './foliage';
+import { parseHex, TexturePixels, tileFbm, tileNoise } from './texture-noise';
 
 export const TREE_TILE = 256;
 
@@ -33,53 +34,23 @@ export function treeTexture(recipe: TreeRecipe, seed: number, size = TREE_TILE):
     // The transparent ground keeps the leaves' colour, so filtering at their edges does not darken them.
     const ground = mix(leaf, leaf2, 0.5);
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) put(pixels, (y * width + x + size) * 4, ground, 0);
-    drawLeafCluster(pixels, width, size, leaf, leaf2, seed);
+    drawTwig({ out: { pixels, width, height: size }, x: size, size }, recipe, seed);
   } else {
+    // Under drawn leaves the noise is the dark inside of the crown.
+    const under = recipe.foliage.onClumps ? 0.55 : 1;
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const u = x / size, v = y / size;
         const t = tileFbm(u, v, 5, 4, seed + 11);
         const speck = tileNoise(u, v, 48, seed + 13);
-        const shade = 0.72 + 0.28 * speck;
+        const shade = (0.72 + 0.28 * speck) * under;
         const c = mix(leaf, leaf2, Math.min(Math.max((t - 0.35) * 2.2, 0), 1)).map((ch) => ch * shade);
         put(pixels, (y * width + x + size) * 4, c, 255);
       }
     }
+    if (recipe.foliage.onClumps) drawCover({ out: { pixels, width, height: size }, x: size, size }, recipe, seed);
   }
   return { width, height: size, pixels };
-}
-
-/** Leaves (pointed ellipses) scattered round a twig on transparent ground. */
-function drawLeafCluster(px: Uint8ClampedArray, width: number, size: number, a: number[], b: number[], seed: number): void {
-  const count = 34;
-  for (let i = 0; i < count; i++) {
-    const r1 = hash2(i, 1, seed), r2 = hash2(i, 2, seed), r3 = hash2(i, 3, seed), r4 = hash2(i, 4, seed);
-    // Along a stem up the middle, fanning out.
-    const along = 0.12 + 0.8 * r1;
-    const cx = 0.5 + (r2 - 0.5) * 0.75 * Math.sin(along * Math.PI);
-    const cy = 1 - along;
-    const len = 0.11 + 0.07 * r3;
-    const wid = len * 0.42;
-    const ang = (r2 - 0.5) * 1.6 + (cx - 0.5) * 1.5;
-    const colour = mix(a, b, r4).map((c) => c * (0.8 + 0.25 * hash2(i, 5, seed)));
-    const reach = Math.ceil(len * size);
-    const px0 = Math.round(cx * size), py0 = Math.round(cy * size);
-    for (let dy = -reach; dy <= reach; dy++) {
-      for (let dx = -reach; dx <= reach; dx++) {
-        const x = px0 + dx, y = py0 + dy;
-        if (x < 2 || y < 2 || x >= size - 2 || y >= size - 2) continue;
-        // Into the leaf's own frame: along its length (l) and across (w).
-        const l = (dx * Math.cos(ang) + dy * Math.sin(ang)) / size;
-        const w = (-dx * Math.sin(ang) + dy * Math.cos(ang)) / size;
-        const k = l / len;
-        if (Math.abs(k) > 1) continue;
-        const half = wid * Math.sqrt(1 - k * k) * (1 - 0.35 * Math.max(k, 0));
-        if (Math.abs(w) > half) continue;
-        const vein = Math.abs(w) < half * 0.12 ? 0.85 : 1;
-        put(px, (y * width + x + size) * 4, colour.map((c) => c * vein * (0.9 + 0.1 * (1 - Math.abs(w) / half))), 255);
-      }
-    }
-  }
 }
 
 const mix = (a: number[], b: number[], t: number): number[] => [0, 1, 2].map((c) => a[c] + (b[c] - a[c]) * t);

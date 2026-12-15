@@ -5,6 +5,7 @@ import { Icon } from 'src/app/components/icon/icon';
 import { TextureSlot } from '../../../texture-slot/texture-slot';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { fromHex, groundOptions, hex, tr } from '../../terrain-inspector.utils';
+import { ColorFieldDirective } from '@editor/directives/color-field.directive';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 
 /**
@@ -13,7 +14,7 @@ import { RangeFillDirective } from '@editor/directives/range-fill.directive';
  */
 @Component({
   selector: 'editor-terrain-layers-tab',
-  imports: [RangeFillDirective, Icon, TextureSlot],
+  imports: [ColorFieldDirective, RangeFillDirective, Icon, TextureSlot],
   templateUrl: './terrain-layers-tab.html',
   styleUrl: './terrain-layers-tab.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

@@ -187,10 +187,45 @@ export type TreeNode = TreeTrunkNode | TreeBranchNode | TreeLeafNode;
 /** How leaves are drawn: opaque clumps, or cards with cut-out leaves (both sides). */
 export type TreeLeafShape = 'clumps' | 'cards';
 
+/** The outline of a drawn leaf. */
+export const LEAF_FORMS = ['oval', 'pointed', 'heart', 'lobed', 'maple', 'needle'] as const;
+export type LeafForm = (typeof LEAF_FORMS)[number];
+
+/** How leaves sit in the texture: round a twig, in pairs along it, or spread from one point. */
+export const LEAF_LAYOUTS = ['scattered', 'pairs', 'fan'] as const;
+export type LeafLayout = (typeof LEAF_LAYOUTS)[number];
+
+/** The leaves drawn in a tree's generated texture. */
+export interface Foliage {
+  /** On clumps, draws these leaves instead of plain leafy noise (cards always have them). */
+  onClumps: boolean;
+  form: LeafForm;
+  layout: LeafLayout;
+  /** Leaves in the texture. */
+  count: number;
+  /** Length of a leaf, in texture widths. */
+  length: number;
+  /** Width against the form's natural one. */
+  width: number;
+  /** How far they spread from the twig, 0 to 1. */
+  spread: number;
+  /** Turns the leaves up (positive) or down, in degrees. */
+  lift: number;
+  /** Teeth along the edge, 0 to 1. */
+  teeth: number;
+  /** How strong the veins are, 0 to 1. */
+  veins: number;
+  /** How much the leaves differ in colour, 0 to 1. */
+  variation: number;
+  /** Thickness of the twig, 0 (none) to 1. */
+  twig: number;
+}
+
 /** The tree generator's recipe: a stack of functions, trunk first. */
 export interface TreeRecipe {
   nodes: TreeNode[];
   leafShape: TreeLeafShape;
+  foliage: Foliage;
   barkColor: string;
   barkDark: string;
   leafColor: string;
@@ -303,10 +338,26 @@ export const DEFAULT_LEAVES: TreeLeafNode = {
   size: 0.09,
 };
 
+export const DEFAULT_FOLIAGE: Foliage = {
+  onClumps: false,
+  form: 'oval',
+  layout: 'scattered',
+  count: 34,
+  length: 0.29,
+  width: 1,
+  spread: 0.75,
+  lift: 0,
+  teeth: 0,
+  veins: 0.5,
+  variation: 1,
+  twig: 0,
+};
+
 /** A broadleaf: trunk, branches, twigs, leaves. */
 export const DEFAULT_TREE_RECIPE: TreeRecipe = {
   nodes: [DEFAULT_TRUNK, DEFAULT_BRANCH, DEFAULT_TWIGS, DEFAULT_LEAVES],
   leafShape: 'clumps',
+  foliage: DEFAULT_FOLIAGE,
   barkColor: '#6b5442',
   barkDark: '#3a2c22',
   leafColor: '#4f7a2e',

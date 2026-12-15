@@ -46,6 +46,9 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     this.updateAlphaPointerPosition();
   }
 
+  /** Whether the opacity slider shows. */
+  @Input() showAlpha = true;
+
   /**
    * @description Output event emitted when the color selection changes.
    * @event colorChange Emits an object containing the RGBA values and the Hex string of the selected color.

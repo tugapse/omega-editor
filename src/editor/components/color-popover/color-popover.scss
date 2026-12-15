@@ -1,0 +1,38 @@
+@use '../../styles/inspector-controls' as controls;
+
+:host {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 220px;
+  box-sizing: border-box;
+  padding: 8px;
+  border: var(--editor-panel-border);
+  background: var(--editor-panel-background, #1f2937);
+  color: var(--editor-panel-color);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  --color-area-height: 140px;
+}
+
+.value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+
+  .sample {
+    width: 22px;
+    height: 22px;
+    flex: none;
+  }
+
+  input {
+    @include controls.field;
+    flex: 1;
+    min-width: 0;
+  }
+
+  button {
+    @include controls.button;
+  }
+}

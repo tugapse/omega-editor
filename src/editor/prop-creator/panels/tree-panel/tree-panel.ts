@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ColorFieldDirective } from '@editor/directives/color-field.directive';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { MAX_TREE_NODES } from '@editor/scene/props/prop-document';
 import { TREE_PRESETS } from '@editor/scene/props/generators/tree/tree-presets';
 import { DEFAULT_LEAVES, DEFAULT_TWIGS, TreeLeafShape, TreeNode, TreeRecipe } from '@editor/scene/props/prop-types';
 import { tr } from '../../prop-creator.utils';
+import { FoliagePanel } from './foliage-panel/foliage-panel';
 import { TreeNodeEditor } from './tree-node-editor/tree-node-editor';
 
 type TreeColour = 'barkColor' | 'barkDark' | 'leafColor' | 'leafColor2';
@@ -15,7 +17,7 @@ type TreeColour = 'barkColor' | 'barkDark' | 'leafColor' | 'leafColor2';
  */
 @Component({
   selector: 'editor-prop-tree-panel',
-  imports: [InpectorTogglePanel, TreeNodeEditor],
+  imports: [ColorFieldDirective, InpectorTogglePanel, TreeNodeEditor, FoliagePanel],
   templateUrl: './tree-panel.html',
   styleUrls: ['../panels.scss', './tree-panel.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +26,10 @@ export class TreePanel {
   protected readonly tr = tr;
   protected readonly presets = TREE_PRESETS;
   readonly recipe = input.required<TreeRecipe>();
+  /** The prop's texture as it is, to show its leaves. */
+  readonly texture = input<ImageData | null>(null);
+  /** The leaves come from a project image, not from the recipe. */
+  readonly leavesGiven = input(false);
   readonly changed = output<Partial<TreeRecipe>>();
 
   private readonly picked = signal(0);
