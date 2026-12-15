@@ -40,19 +40,28 @@ export class AssetCodeService {
    * @returns A Promise that resolves to an array of ScriptFile objects containing all project scripts and their content.
    */
   async loadWorkspace(projectId: string): Promise<ScriptFile[]> {
+    const files = await this.readScripts(projectId);
+    if (!files.some((f) => f.path === ENTRY_SCRIPT)) {
+      files.push(await this.createScript(projectId, ENTRY_SCRIPT, scriptTemplate('game', 'Game')));
+    }
+    return files;
+  }
+
+  /**
+   * Every script of the project with its content, as saved; creates nothing.
+   * @param projectId The ID of the project.
+   * @returns A Promise that resolves to the scripts (empty when the project has none).
+   */
+  async readScripts(projectId: string): Promise<ScriptFile[]> {
     const index = await firstValueFrom(this.assets.listAssets(projectId));
     const scriptAssets = index.assets.filter(isScriptAsset);
-    const files = await Promise.all(
+    return Promise.all(
       scriptAssets.map(async (asset) => ({
         path: toScriptPath(asset.virtualPath),
         assetId: asset.id,
         content: await firstValueFrom(this.assets.getTextAssetContent(projectId, asset.id)),
       })),
     );
-    if (!files.some((f) => f.path === ENTRY_SCRIPT)) {
-      files.push(await this.createScript(projectId, ENTRY_SCRIPT, scriptTemplate('game', 'Game')));
-    }
-    return files;
   }
 
   /**

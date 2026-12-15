@@ -39,9 +39,9 @@ export interface HomeNotice {
 /**
  * @type {HomeDialog}
  * @description Defines the structure for a dialog that can be opened over the hub.
- * It can be for creating a new project or deleting an existing one.
+ * It can be for creating a new project, deleting an existing one or building one as a game.
  */
-export type HomeDialog = { kind: 'new'; template?: string } | { kind: 'delete'; project: ProjectResponse };
+export type HomeDialog = { kind: 'new'; template?: string } | { kind: 'delete'; project: ProjectResponse } | { kind: 'build'; project: ProjectResponse };
 
 const PREFS_KEY = 'omega.home';
 const SCENES_FOLDER = '/Scenes';

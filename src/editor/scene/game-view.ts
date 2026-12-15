@@ -1,4 +1,5 @@
 import { Camera, SceneEntity } from 'omega-game-engine';
+import { gameCamera } from '../../runtime/game-camera';
 import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('editor.scene.game_view');
@@ -23,8 +24,7 @@ export function gameViewCamera(
   editorCamera: Camera,
   running: boolean,
 ): Camera | null {
-  if (running && current && current !== editorCamera && current.active && objects.includes(current)) return current;
-  return Camera.findMain(objects);
+  return gameCamera(objects, current === editorCamera ? null : current, running);
 }
 
 /**

@@ -42,6 +42,7 @@ import {
   MAX_FRAME_RADIUS,
   sceneBounds,
 } from "../scene/editor-view";
+import { fitCamera } from "src/runtime/game-camera";
 import { Viewport2DController } from "../scene/viewport-2d-controller";
 import { uniqueEntityName } from "../scene/entity-tree";
 import { EditorCameraBehaviour } from "../behaviours/scene-editor/editor-camera-behaviour";
@@ -354,12 +355,7 @@ export class EditorService {
     if (this.gameCameraMissing() !== missing)
       this.gameCameraMissing.set(missing);
     if (Camera.mainCamera !== camera) Camera.setMainCamera(camera);
-    const w = CanvasViewport.rendererWidth,
-      h = CanvasViewport.rendererHeight;
-    if (w > 0 && h > 0 && Math.abs(camera.aspectRatio - w / h) > 1e-6) {
-      camera.aspectRatio = w / h;
-      camera.updateProjectionMatrix();
-    }
+    fitCamera(camera, CanvasViewport.rendererWidth, CanvasViewport.rendererHeight);
   }
 
   /**

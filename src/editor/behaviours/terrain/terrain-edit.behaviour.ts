@@ -39,7 +39,6 @@ import {
 } from "@editor/scene/relief-layers/shape-handles";
 import { ReliefMask } from "@editor/scene/relief-mask";
 import { terrainBusy } from "@editor/scene/terrain-jobs/frame-job";
-import { syncTerrainLayerTextures } from "@editor/scene/terrain-layer-textures";
 import { scoped } from "../../../i18n/i18n";
 import { drawMaskOverlay } from "./terrain-mask-overlay";
 import { TerrainOverlay } from "./terrain-overlay";
@@ -1089,12 +1088,6 @@ export class TerrainEditBehaviour {
       if (!terrain) continue;
       terrain.refreshBiomes();
       terrain.refreshCaves();
-      syncTerrainLayerTextures(
-        this.gl,
-        terrain.material,
-        this.editorService.resourceLoader,
-        () => this.editorService.terrainHistoryChanged.emit(),
-      );
       e.getBehaviour(TerrainVegetationBehaviour)?.refresh();
       e.getBehaviour(TerrainGrassBehaviour)?.refresh();
       e.getBehaviour(TerrainPebblesBehaviour)?.refresh();

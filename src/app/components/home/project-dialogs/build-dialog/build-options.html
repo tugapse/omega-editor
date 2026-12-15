@@ -1,0 +1,52 @@
+<div class="field">
+  <span>{{ tr('label.scenes') }}</span>
+  <div class="list">
+    @for (s of form().scenes; track s.id) {
+      <div class="row">
+        <label class="check">
+          <input type="checkbox" [checked]="!form().excluded().has(s.id)" (change)="form().toggleScene(s.id)" />
+          {{ s.name }}
+        </label>
+        <label class="check start" [class.off]="form().excluded().has(s.id)">
+          <input type="radio" name="start" [checked]="form().start() === s.id" [disabled]="form().excluded().has(s.id)" (change)="form().setStart(s.id)" />
+          {{ tr('label.starts_here') }}
+        </label>
+      </div>
+    } @empty {
+      <small class="muted">{{ tr('status.no_scenes') }}</small>
+    }
+  </div>
+  @if (form().scenes.length && !form().start()) {
+    <small class="error">{{ tr('error.pick_a_scene') }}</small>
+  }
+</div>
+
+<div class="pair">
+  <label class="field">
+    <span>{{ tr('label.version') }}</span>
+    <input name="version" [ngModel]="form().version()" (ngModelChange)="form().version.set($event.trim())" autocomplete="off" />
+    @if (!form().versionValid()) {
+      <small class="error">{{ tr('error.version_format') }}</small>
+    }
+  </label>
+  <label class="field">
+    <span>{{ tr('label.background') }}</span>
+    <input type="color" [value]="form().background()" (input)="form().background.set($any($event.target).value)" [title]="tr('title.background')" />
+  </label>
+</div>
+
+<details class="field">
+  <summary>{{ tr('label.always_include', { count: form().included().size }) }}</summary>
+  <small class="muted">{{ tr('info.always_include') }}</small>
+  <input name="filter" [ngModel]="filter()" (ngModelChange)="filter.set($event)" [placeholder]="tr('placeholder.filter_files')" autocomplete="off" />
+  <div class="list">
+    @for (f of files(); track f.id) {
+      <label class="check row">
+        <input type="checkbox" [checked]="form().included().has(f.id)" (change)="form().toggleFile(f.id)" />
+        <span class="path" [title]="f.path">{{ f.path }}</span>
+      </label>
+    } @empty {
+      <small class="muted">{{ tr('status.no_files') }}</small>
+    }
+  </div>
+</details>

@@ -52,6 +52,7 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
   * Scene tree with an add menu (empty object, cube, sphere, plane, quad, cylinder, torus) and drag-and-drop parenting and ordering.
   * Inspector docked on the right, with Unity-style texture slots (pick from the project or drop from the Asset Explorer; empty slots show magenta).
   * Integrated asset and project management.
+  * **Build game**: exports a project as a web game that plays without the editor (see [Building a game](#-building-a-game)).
   * UI theming (e.g. "Autumn Rust" and "Default").
 
 ---
@@ -136,9 +137,35 @@ npx ng build --base-href /omega/
 
 ---
 
+## 📦 Building a game
+
+**Build game**, on the project page, makes a zip with the game and its player. Extract it on any static web server (a subfolder works) or upload it to itch.io as an HTML game. It does not open by double-clicking `index.html`: browsers block modules and data on `file://`. To try it locally, run `npx serve` in the extracted folder.
+
+```
+index.html
+player/            the player and the engine
+game/game.json     name, version, scenes and files
+game/scripts.js    the project's compiled scripts
+game/assets/       the files the game uses, named by their content
+```
+
+Only files referenced by the chosen scenes, or by what they use, go in. A script that puts an asset's id together at run time needs that file ticked under "Always include". The build reads the project as saved.
+
+Scripts change scene by name, in Play and in the exported game:
+
+```ts
+import { Scenes } from 'omega-game-engine';
+
+await Scenes.load('Level 2'); // Scenes.names lists them, Scenes.current is the running one
+```
+
+The player's source is in `player/`. `npm run build-player` builds it into `build/player/`; `npm start` and `npm run build` do it first.
+
+---
+
 ## 🚢 Deploy (production)
 
-Production is https://editor.omegagameengine.com (Hostinger shared hosting). This repository deploys the editor with its own pipeline (`.github/workflows/deploy-hostinger.yml`): every push to `master` runs `ng build` and copies the build to the site folder. The API is deployed separately.
+Production is https://editor.omegagameengine.com (Hostinger shared hosting). This repository deploys the editor with its own pipeline (`.github/workflows/deploy-hostinger.yml`): every push to `master` runs `npm run build` and copies the build to the site folder. The API is deployed separately.
 
 Pushes to `develop` deploy nothing. The usual path is a git-flow release: merging `release/x.y.z` into `master` and pushing deploys it. If an editor feature needs a new API route, release the API first.
 
@@ -186,6 +213,7 @@ The full, current list is in the bugs sheet (see `BUGS.md`).
 | `npm run dev` | Editor + API locally (see Getting Started) |
 | `npm start` | Dev server on `:4200` (needs the API on `:8080`) |
 | `npm run build` | Production build into `dist/` |
+| `npm run build-player` | The player of exported games into `build/player/` |
 | `npm run watch` | Development build in watch mode |
 | `npm test` | Unit tests (Karma + Jasmine) |
 | `npm run build-docs` | TypeDoc API docs into `docs/` (published at [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/), with the Knowledge viewer at [/knowledge/](https://tugapse.github.io/omega-editor/knowledge/)) |

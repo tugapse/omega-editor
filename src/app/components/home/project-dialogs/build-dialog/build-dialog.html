@@ -1,0 +1,39 @@
+<div class="backdrop" (mousedown)="close()">
+  <form class="dialog wide" role="dialog" aria-labelledby="bd-title" (mousedown)="$event.stopPropagation()" (submit)="$event.preventDefault(); build()" (keydown.escape)="close()">
+    <header>
+      <h3 id="bd-title"><i class="fa-solid fa-rocket"></i> {{ tr('title.build', { name: project().name }) }}</h3>
+      <button type="button" class="icon" [title]="tr('title.close_esc')" [disabled]="!!progress()" (click)="close()"><i class="fa-solid fa-xmark"></i></button>
+    </header>
+
+    <div class="body">
+      @if (progress(); as p) {
+        <p role="status">{{ p.text }}</p>
+        <progress [attr.value]="p.done" max="1"></progress>
+      } @else if (result(); as r) {
+        <app-build-result [result]="r" [fileName]="fileName()"></app-build-result>
+      } @else if (form(); as f) {
+        <p class="muted">{{ tr('info.what_it_makes') }}</p>
+        <app-build-options [form]="f"></app-build-options>
+      } @else if (!error()) {
+        <p class="muted">{{ tr('status.loading_files') }}</p>
+      }
+      @if (error()) {
+        <div class="error-box" role="alert"><i class="fa-solid fa-triangle-exclamation"></i> {{ error() }}</div>
+      }
+    </div>
+
+    <footer>
+      <span class="spacer"></span>
+      @if (progress()) {
+        <button type="button" class="btn secondary" (click)="cancel()">{{ tr('button.cancel') }}</button>
+      } @else if (result()) {
+        <button type="button" class="btn secondary" (click)="again()">{{ tr('button.back') }}</button>
+        <button type="button" class="btn secondary" (click)="download()">{{ tr('button.download_again') }}</button>
+        <button type="button" class="btn primary" (click)="close()">{{ tr('button.done') }}</button>
+      } @else {
+        <button type="button" class="btn secondary" (click)="close()">{{ tr('button.close') }}</button>
+        <button type="submit" class="btn primary" [disabled]="!form()?.valid()">{{ tr('button.build') }}</button>
+      }
+    </footer>
+  </form>
+</div>

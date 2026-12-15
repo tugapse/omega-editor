@@ -1,0 +1,227 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { AssetService } from 'src/app/api/services/asset.service';
+import { appUrl } from 'src/app/app-url';
+import { AssetCodeService } from 'src/code-editor/asset-code.service';
+import { BrowserCompilerService } from 'src/code-editor/browser-compiler.service';
+import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-workspace';
+import { scoped } from '../i18n/i18n';
+import { AssetClosure, collectAssets, hasCamera } from './asset-closure';
+import {
+  BUILD_SETTINGS_DIR,
+  BUILD_SETTINGS_FILE,
+  BuildSettings,
+  DEFAULT_BUILD_SETTINGS,
+  readBuildSettings,
+  writeBuildSettings,
+} from './build-settings';
+import { BuildAsset, gameScenes, isEditorOnly, isScene, pathOf } from './game-assets';
+import { GAME_DIR, SCRIPTS_FILE } from './game-format';
+import { assetFile, GameZip, makeManifest, makePage } from './game-packager';
+
+const tr = scoped('game_build');
+
+/** Files downloaded at the same time. */
+const DOWNLOADS = 6;
+
+/** What to build. */
+export interface GameBuildOptions {
+  projectId: string;
+  name: string;
+  gameVersion: string;
+  background: string;
+  /** Asset ids of the scenes in the game. */
+  scenes: string[];
+  startScene: string;
+  /** Asset ids always in the game. */
+  include: string[];
+}
+
+/** How far a build is: what it is doing, and how much of it (0 to 1; null: unknown). */
+export interface BuildProgress {
+  text: string;
+  done: number | null;
+}
+
+export interface GameBuildResult {
+  zip: Blob;
+  files: number;
+  warnings: string[];
+  /** Paths of the project's files that are not in the game. */
+  unused: string[];
+}
+
+/** The build was cancelled by the user. */
+export class BuildCancelled extends Error {}
+
+/** The project cannot be built as it is. The message is for the user. */
+export class BuildError extends Error {}
+
+/**
+ * Makes a playable game out of a project: its scripts compiled anew, the files
+ * its scenes use, and the player, in a zip for any web server.
+ * It all happens in the browser; what is built is the project as it is saved.
+ */
+@Injectable({ providedIn: 'root' })
+export class GameBuildService {
+  private readonly http = inject(HttpClient);
+  private readonly api = inject(AssetService);
+  private readonly code = inject(AssetCodeService);
+  private readonly compiler = inject(BrowserCompilerService);
+
+  /** The project's files. */
+  async listFiles(projectId: string): Promise<BuildAsset[]> {
+    return (await firstValueFrom(this.api.listAssets(projectId))).assets;
+  }
+
+  /** The choices of the project's last build, or the defaults. */
+  async loadSettings(projectId: string, files: readonly BuildAsset[]): Promise<BuildSettings> {
+    const file = files.find((f) => pathOf(f) === BUILD_SETTINGS_DIR + BUILD_SETTINGS_FILE);
+    if (!file) return DEFAULT_BUILD_SETTINGS;
+    return readBuildSettings(await firstValueFrom(this.api.getTextAssetContent(projectId, file.id)));
+  }
+
+  /** Keeps the choices for the next build. */
+  async saveSettings(projectId: string, settings: BuildSettings): Promise<void> {
+    const file = new File([writeBuildSettings(settings)], BUILD_SETTINGS_FILE, { type: 'application/json' });
+    await firstValueFrom(this.api.uploadAsset(projectId, file, BUILD_SETTINGS_DIR, 'text'));
+  }
+
+  /**
+   * Builds the game.
+   * @param options What to build.
+   * @param signal Cancels it.
+   * @param progress Told what is going on.
+   * @throws {BuildCancelled} When cancelled.
+   * @throws {BuildError} With a message for the user when it cannot be built.
+   */
+  async build(options: GameBuildOptions, signal: AbortSignal, progress: (p: BuildProgress) => void): Promise<GameBuildResult> {
+    const { projectId } = options;
+    if (!options.scenes.length) throw new BuildError(tr('error.no_scenes'));
+
+    progress({ text: tr('status.compiling_scripts'), done: null });
+    const scripts = await this.compile(projectId);
+    check(signal);
+
+    const files = await this.listFiles(projectId);
+    const closure = await collectAssets(
+      [...options.scenes, ...options.include],
+      scripts,
+      files,
+      async (asset) => {
+        check(signal);
+        return firstValueFrom(this.api.getTextAssetContent(projectId, asset.id));
+      },
+      (path) => progress({ text: tr('status.reading_file', { path }), done: null }),
+    );
+    const inGame = new Set(closure.assets.map((a) => a.id));
+    const lost = files.find((f) => options.scenes.includes(f.id) && !inGame.has(f.id));
+    if (lost) throw new BuildError(tr('error.scene_file_missing', { path: pathOf(lost) }));
+
+    const zip = new GameZip();
+    try {
+      const manifest = makeManifest(
+        {
+          name: options.name,
+          gameVersion: options.gameVersion,
+          build: Date.now().toString(36),
+          background: options.background,
+          startScene: options.startScene,
+          scenes: gameScenes(closure.assets.filter((a) => options.scenes.includes(a.id))),
+          scripts: scripts === null ? null : SCRIPTS_FILE,
+        },
+        closure.assets,
+      );
+      await this.addPlayer(zip, (template) => makePage(template, manifest));
+      if (scripts !== null) zip.add(GAME_DIR + SCRIPTS_FILE, scripts);
+      await this.addAssets(zip, projectId, closure, signal, progress);
+      progress({ text: tr('status.packing'), done: null });
+      const blob = await zip.finish(manifest);
+      check(signal);
+      return {
+        zip: blob,
+        files: zip.size,
+        warnings: this.warnings(options, closure),
+        unused: files.filter((f) => !inGame.has(f.id) && !isScene(f) && !isEditorOnly(f)).map(pathOf),
+      };
+    } catch (error) {
+      zip.abort();
+      throw error;
+    }
+  }
+
+  /** The project's scripts compiled for a game, or null when it has none. */
+  private async compile(projectId: string): Promise<string | null> {
+    const scripts = await this.code.readScripts(projectId);
+    if (!scripts.length) return null;
+    const files = new Map(scripts.map((s) => [s.path, s.content] as [string, string]));
+    const { code, errors } = await this.compiler.bundle(files, ENTRY_SCRIPT, { production: true });
+    if (code !== null && !errors.length) return code;
+    const first = errors[0];
+    throw new BuildError(
+      tr('error.scripts_do_not_compile', { path: SCRIPTS_DIR + (first?.path ?? ENTRY_SCRIPT), line: first?.line ?? 1, text: first?.text ?? '' }),
+    );
+  }
+
+  /** The page and the player's files (built by scripts/player.mjs). */
+  private async addPlayer(zip: GameZip, page: (template: string) => string): Promise<void> {
+    const base = 'assets/player/';
+    const list = await firstValueFrom(this.http.get<{ page: string; files: string[] }>(appUrl(`${base}files.json`)));
+    const [template, ...contents] = await Promise.all([
+      firstValueFrom(this.http.get(appUrl(base + list.page), { responseType: 'text' })),
+      ...list.files.map((f) => firstValueFrom(this.http.get(appUrl(base + f), { responseType: 'arraybuffer' }))),
+    ]);
+    zip.add('index.html', page(template));
+    contents.forEach((content, i) => zip.add(list.files[i], new Uint8Array(content)));
+  }
+
+  /** Downloads the files and adds them as they arrive. */
+  private async addAssets(
+    zip: GameZip,
+    projectId: string,
+    closure: AssetClosure,
+    signal: AbortSignal,
+    progress: (p: BuildProgress) => void,
+  ): Promise<void> {
+    const queue = [...closure.assets];
+    const total = queue.length;
+    let done = 0;
+    const work = async () => {
+      for (let asset = queue.shift(); asset; asset = queue.shift()) {
+        check(signal);
+        const name = GAME_DIR + assetFile(asset);
+        if (!zip.has(name)) {
+          const text = closure.texts.get(asset.id);
+          zip.add(name, text ?? (await this.download(projectId, asset)));
+        }
+        progress({ text: tr('status.downloading_files', { done: ++done, total }), done: done / total });
+      }
+    };
+    await Promise.all(Array.from({ length: DOWNLOADS }, work));
+  }
+
+  private async download(projectId: string, asset: BuildAsset): Promise<Uint8Array> {
+    try {
+      const blob = await firstValueFrom(this.api.getRawAssetContent(projectId, asset.id));
+      return new Uint8Array(await blob.arrayBuffer());
+    } catch (error) {
+      console.error(error);
+      throw new BuildError(tr('error.file_download_failed', { path: pathOf(asset) }));
+    }
+  }
+
+  private warnings(options: GameBuildOptions, { assets, texts, missing }: AssetClosure): string[] {
+    const noCamera = assets
+      .filter((a) => options.scenes.includes(a.id) && !hasCamera(texts.get(a.id) ?? '{}'))
+      .map((a) => tr('warn.scene_without_camera', { path: pathOf(a) }));
+    const gone = missing.map(({ id, usedBy }) =>
+      usedBy ? tr('warn.missing_reference', { path: usedBy.replace(/^\/+/, ''), id }) : tr('warn.missing_included_file', { id }),
+    );
+    return [...noCamera, ...gone];
+  }
+}
+
+function check(signal: AbortSignal): void {
+  if (signal.aborted) throw new BuildCancelled();
+}
