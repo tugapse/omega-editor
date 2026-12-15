@@ -1,0 +1,43 @@
+@use '../terrain-inspector-shared' as shared;
+
+:host {
+  @include shared.terrain-inspector-controls;
+}
+
+.entry {
+  border: var(--editor-panel-text-input-border);
+  border-radius: 4px;
+  margin: 4px 0;
+  padding: 2px 4px;
+
+  &.open {
+    padding-bottom: 6px;
+  }
+
+  &.off .asset {
+    opacity: 0.5;
+  }
+}
+
+.entry-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+
+  select.asset {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  app-icon {
+    opacity: 0.7;
+    padding: 0 2px;
+    cursor: pointer;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}

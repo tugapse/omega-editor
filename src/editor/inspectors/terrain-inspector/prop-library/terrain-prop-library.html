@@ -1,0 +1,63 @@
+<div class="library">
+  <p class="hint small">{{ tr(entries.length ? 'info.prop_library' : 'info.prop_library_empty') }}</p>
+  @for (e of entries; track $index; let i = $index) {
+    <div class="entry" [class.open]="open === i" [class.off]="!e.enabled">
+      <div class="entry-head">
+        <input type="checkbox" [checked]="e.enabled" (change)="set(i, { enabled: !e.enabled })" [title]="tr('label.prop_enabled')">
+        <select class="asset" [value]="e.asset" (change)="setAsset(i, $event)" [title]="tr('label.prop_asset')">
+          @for (c of choices(e); track c.asset) {
+            <option [value]="c.asset" [selected]="c.asset === e.asset">{{ label(c) }}</option>
+          }
+        </select>
+        <app-icon [iconName]="open === i ? 'fa-chevron-up' : 'fa-chevron-down'" (click)="open = open === i ? -1 : i" [title]="tr('label.prop_details')"></app-icon>
+        <app-icon iconName="fa-trash" (click)="remove(i)" [title]="tr('label.prop_remove')"></app-icon>
+      </div>
+      @if (open === i) {
+        <label class="row" [title]="tr('label.prop_weight_description')">
+          {{ tr('label.prop_weight') }}
+          <input type="range" min="0.1" max="4" step="0.1" [value]="e.weight" (input)="setNumber(i, 'weight', $event)">
+          <span>{{ e.weight }}</span>
+        </label>
+        <label class="row" [title]="tr('label.prop_size_description')">
+          {{ tr('label.prop_size_min') }}
+          <input type="range" min="0.1" max="4" step="0.05" [value]="e.size[0]" (input)="setSize(i, 0, $event)">
+          <span>{{ (e.size[0] * 100).toFixed(0) }}%</span>
+        </label>
+        <label class="row" [title]="tr('label.prop_size_description')">
+          {{ tr('label.prop_size_max') }}
+          <input type="range" min="0.1" max="4" step="0.05" [value]="e.size[1]" (input)="setSize(i, 1, $event)">
+          <span>{{ (e.size[1] * 100).toFixed(0) }}%</span>
+        </label>
+        <label class="row">
+          {{ tr('label.prop_slope_limit') }}
+          <input type="checkbox" [checked]="e.slope !== undefined" (change)="toggleSlope(i)">
+        </label>
+        @if (e.slope !== undefined) {
+          <label class="row">
+            {{ tr('label.max_slope_value') }}
+            <input type="range" min="5" max="85" step="1" [value]="e.slope" (input)="setNumber(i, 'slope', $event)">
+            <span>{{ e.slope }}°</span>
+          </label>
+        }
+        <label class="row">
+          {{ tr('label.prop_heights_limit') }}
+          <input type="checkbox" [checked]="!!e.heights" (change)="toggleHeights(i)">
+        </label>
+        @if (e.heights; as h) {
+          <label class="row">
+            {{ tr('label.prop_heights') }}
+            <input type="number" step="1" [value]="h[0]" (change)="setHeight(i, 0, $event)">
+            <input type="number" step="1" [value]="h[1]" (change)="setHeight(i, 1, $event)">
+          </label>
+        }
+        <p class="hint small">{{ tr('info.prop_layers') }}</p>
+        <editor-chip-toggle-list [items]="layerItems(e)" (toggleIndex)="toggleLayer(i, $event)"></editor-chip-toggle-list>
+      }
+    </div>
+  }
+  @if (entries.length < max) {
+    <div class="actions">
+      <button type="button" (click)="add()">+ {{ tr('button.add_prop') }}</button>
+    </div>
+  }
+</div>

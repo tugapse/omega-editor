@@ -7,6 +7,8 @@ import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-br
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
+import { TerrainPropLibrary } from '../../../prop-library/terrain-prop-library';
+import type { TerrainPropEntry } from 'omega-game-engine';
 
 /**
  * Grass (TerrainGrassBehaviour) and grass kinds configuration section inside the Plants tab.
@@ -14,7 +16,7 @@ import { RangeFillDirective } from '@editor/directives/range-fill.directive';
  */
 @Component({
   selector: 'editor-terrain-grass-section',
-  imports: [RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush],
+  imports: [RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush, TerrainPropLibrary],
   templateUrl: './terrain-grass-section.html',
   styleUrl: './terrain-grass-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -145,5 +147,21 @@ export class TerrainGrassSection {
    */
   onBrushChange(e: BrushChangeEvent): void {
     this.state.setBrushValue(e.key, e.value);
+  }
+
+  /** The terrain's layer names, for the library's layer chips. */
+  get layerNames(): string[] {
+    return this.state.layers.map((l) => l.name);
+  }
+
+  /**
+   * Replaces the library of terrain details; the behaviour builds its chunks again.
+   * @param entries The new library.
+   */
+  setEntries(entries: TerrainPropEntry[]): void {
+    const b = this.state.grass;
+    if (!b) return;
+    b.entries = entries;
+    this.state.notifySceneEdited();
   }
 }
