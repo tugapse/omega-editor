@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LowPassFilter } from 'omega-game-engine';
+import { DependencyManager, LowPassFilter } from 'omega-game-engine';
 import { from, of, throwError } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { testProviders } from '../../testing/test-providers';
@@ -8,6 +8,8 @@ import { ProjectSoundService } from './project-sound.service';
 import { ToastService } from './toastr.service';
 
 describe('ProjectSoundService', () => {
+  beforeAll(() => new DependencyManager().registerDependencies());
+
   let written: { text: string; dir: string }[];
   let api: { listAssets: jasmine.Spy; getTextAssetContent: jasmine.Spy; uploadAsset: jasmine.Spy };
 
@@ -49,6 +51,7 @@ describe('ProjectSoundService', () => {
     const [a, b] = [sound.filtersOf('Muffled')[0], sound.filtersOf('Muffled')[0]] as LowPassFilter[];
     expect(a.frequency).toBe(321);
     expect(a).not.toBe(b);
+    expect(a.uuid).not.toBe(b.uuid);
     await sound.savePreset('Muffled', []);
     expect(sound.presets().length).toBe(2);
     await sound.removePreset('Muffled');

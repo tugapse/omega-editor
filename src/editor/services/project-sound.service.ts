@@ -78,7 +78,7 @@ export class ProjectSoundService {
   /** Keeps filters under a name, in place of the preset that has it. */
   savePreset(name: string, filters: readonly AudioFilter[]): Promise<void> {
     if (!this.ready()) return Promise.resolve();
-    const preset = { name, filters: filters.map((f) => f.toJsonObject()) };
+    const preset = { name, filters: filters.map(withoutId) };
     this.presets.update((all) => (all.some((p) => p.name === name) ? all.map((p) => (p.name === name ? preset : p)) : [...all, preset]));
     return this.save();
   }
@@ -137,6 +137,14 @@ export class ProjectSoundService {
       if (this.projectId === projectId) this.reading = false;
     }
   }
+}
+
+/** A filter's fields. Without its id: each use of a preset makes other filters. */
+function withoutId(filter: AudioFilter): JsonSerializedData {
+  const fields = { ...filter.toJsonObject() } as Record<string, unknown>;
+  delete fields['uuid'];
+  delete fields['_uuid'];
+  return fields as JsonSerializedData;
 }
 
 function parse(text: string): Record<string, unknown> {
