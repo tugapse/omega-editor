@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Asset Explorer: dropping a folder from the computer uploads its files and keeps the hierarchy (it failed before). Hidden, system and empty files inside it are left out, and the dialog says how many.
+
 ## 0.13.0 (2026-12-13)
 
 ### Added

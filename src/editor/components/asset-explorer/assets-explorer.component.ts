@@ -24,7 +24,8 @@ import { AssetsExplorerService, errorMessage } from './assets-explorer.service';
 import { AssetThumbnailService } from './asset-thumbnail.service';
 import { AssetPlacementService, isPlaceable } from './asset-placement.service';
 import { kindOfType } from './asset-kinds';
-import { draggedEntityId, draggedKeys, folderAcceptsDrag, hasDraggedEntity, hasDraggedFiles, setDragData } from './asset-drag';
+import { draggedEntityId, draggedKeys, folderAcceptsDrag, hasDraggedEntity, hasDraggedEntries, hasDraggedFiles, setDragData } from './asset-drag';
+import { DroppedFiles, readDroppedItems } from './dropped-files';
 import { isImportableModel, ModelImportReport, ModelImportService } from './model-import.service';
 import { ModelImportDialogComponent } from './components/import-dialog/model-import-dialog';
 import { PrefabImportSettings, prefabFromEntity } from 'omega-game-engine';
@@ -662,10 +663,10 @@ export class AssetsExplorerComponent implements OnDestroy {
         await this.svc.newProp(PROP_MENU[id]);
         break;
       case 'upload':
-        this.openUpload([], state.folder);
+        this.openUpload(undefined, state.folder);
         break;
       case 'uploadHere':
-        if (first) this.openUpload([], first.path);
+        if (first) this.openUpload(undefined, first.path);
         break;
       case 'refresh':
         await this.svc.refresh();
@@ -719,11 +720,11 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   /**
    * Opens the file upload dialog, either for the current folder or a specified one.
-   * @param {File[]} files Optional array of files to pre-select for upload.
+   * @param {Promise<DroppedFiles>} files Dropped files to start with, if any.
    * @param {string} folder The target folder path for the upload.
    * @returns {void}
    */
-  openUpload(files: File[] = [], folder = this.svc.currentFolder()): void {
+  openUpload(files?: Promise<DroppedFiles>, folder = this.svc.currentFolder()): void {
     const projectId = this.svc.projectId();
     if (!projectId) return;
     const label = folder ? folder : this.svc.projectName();
@@ -769,9 +770,8 @@ export class AssetsExplorerComponent implements OnDestroy {
       await this.createPrefabFromEntity(entityId, folder);
       return;
     }
-    const files = Array.from(event.dataTransfer?.files ?? []);
-    if (files.length) {
-      this.openUpload(files, folder);
+    if (hasDraggedFiles(event) && !hasDraggedEntries(event)) {
+      this.openUpload(readDroppedItems(event.dataTransfer), folder);
       return;
     }
     const keys = new Set(draggedKeys(event));
@@ -839,8 +839,8 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (!hasDraggedFiles(event)) return;
     event.preventDefault();
     this.resetDesktopDrag();
-    const files = Array.from(event.dataTransfer?.files ?? []);
-    if (files.length && !this.svc.showTrash()) this.openUpload(files, this.svc.searching() ? '' : this.svc.currentFolder());
+    if (hasDraggedEntries(event) || this.svc.showTrash()) return;
+    this.openUpload(readDroppedItems(event.dataTransfer), this.svc.searching() ? '' : this.svc.currentFolder());
   }
 
   /**

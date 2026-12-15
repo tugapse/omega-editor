@@ -9,12 +9,18 @@
     </header>
 
     <div class="body">
-      <omega-dropzone (filesDropped)="add($event)">
+      <omega-dropzone (filesDropped)="receive($event)">
         <div class="drop">
           <i class="fa-solid fa-cloud-arrow-up"></i>
           <p>{{ tr('prompt.drop_files_here') }} <span class="link">{{ tr('prompt.choose_files') }}</span></p>
         </div>
       </omega-dropzone>
+
+      @if (reading()) {
+        <div class="note"><i class="fa-solid fa-spinner fa-spin"></i> {{ tr('status.reading_folder') }}</div>
+      } @else if (ignored()) {
+        <div class="note">{{ tr('info.files_ignored', { count: ignored() }) }}</div>
+      }
 
       @if (atRoot()) {
         <label class="option">
@@ -112,7 +118,7 @@
         <span class="summary error">{{ tr('error.upload_failed', { failed: failed(), value1: failed() > 1 ? 's' : '' }) }}</span>
       }
       <button type="button" class="btn secondary" (click)="cancel()" [disabled]="running()">{{ done() ? tr('button.close') : tr('button.cancel') }}</button>
-      <button type="button" class="btn primary" (click)="start()" [disabled]="running() || !pending().length || invalid()">
+      <button type="button" class="btn primary" (click)="start()" [disabled]="running() || !!reading() || !pending().length || invalid()">
         @if (running()) {
           {{ tr('status.uploading_indicator') }}
         } @else if (done() && failed()) {

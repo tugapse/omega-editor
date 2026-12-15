@@ -1,5 +1,6 @@
 import { ApplicationRef, ComponentRef, createComponent, EnvironmentInjector, inject, Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
+import { DroppedFiles } from './dropped-files';
 import { AssetUploadDialogComponent, UploadSummary } from './components/upload-dialog/asset-upload-dialog';
 
 /**
@@ -15,8 +16,8 @@ export interface UploadDialogOptions {
   folderLabel: string;
   /** A function that determines the list of names present in the specified folder. */
   namesIn: (folder: string) => string[];
-  /** Optional array of files to be uploaded immediately. */
-  files?: File[];
+  /** Files dropped on the explorer, maybe still being read. */
+  files?: Promise<DroppedFiles>;
 }
 
 /**
@@ -43,7 +44,7 @@ export class AssetsUploadTriggerService {
     const result$ = new Subject<UploadSummary>();
     if (this.open) {
       // Already open: add the files to it.
-      if (options.files?.length) this.open.instance.add(options.files);
+      if (options.files) void this.open.instance.receive(options.files);
       result$.complete();
       return result$;
     }
@@ -52,7 +53,7 @@ export class AssetsUploadTriggerService {
     ref.setInput('folder', options.folder);
     ref.setInput('folderLabel', options.folderLabel);
     ref.setInput('namesIn', options.namesIn);
-    ref.setInput('initialFiles', options.files ?? []);
+    ref.setInput('initialFiles', options.files ?? null);
     ref.instance.finished.subscribe((summary) => result$.next(summary));
     ref.instance.closed.subscribe(() => {
       result$.complete();
