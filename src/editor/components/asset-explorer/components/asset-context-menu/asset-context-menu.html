@@ -1,4 +1,4 @@
-<ul class="menu" role="menu" [style.left.px]="pos().left" [style.top.px]="pos().top" (contextmenu)="$event.preventDefault()">
+<ul class="menu" role="menu" [class.sub-left]="subLeft()" [style.left.px]="pos().left" [style.top.px]="pos().top" (contextmenu)="$event.preventDefault()">
   @for (action of actions(); track action.id) {
     @if (action.separator) {
       <li class="sep" role="separator"></li>
@@ -8,13 +8,32 @@
       role="menuitem"
       [class.danger]="action.danger"
       [class.disabled]="action.disabled"
+      [class.has-sub]="!!action.children"
       [attr.aria-disabled]="action.disabled"
+      [attr.aria-haspopup]="action.children ? 'menu' : null"
       (click)="pick(action, $event)"
     >
       <i class="fa-solid icon" [class]="action.icon ?? ''"></i>
       <span class="label">{{ action.label }}</span>
       @if (action.shortcut) {
         <span class="shortcut">{{ action.shortcut }}</span>
+      }
+      @if (action.children; as children) {
+        <i class="fa-solid fa-caret-right caret"></i>
+        <ul class="menu sub" role="menu">
+          @for (child of children; track child.id) {
+            <li
+              class="item"
+              role="menuitem"
+              [class.disabled]="child.disabled"
+              [attr.aria-disabled]="child.disabled"
+              (click)="pick(child, $event)"
+            >
+              <i class="fa-solid icon" [class]="child.icon ?? ''"></i>
+              <span class="label">{{ child.label }}</span>
+            </li>
+          }
+        </ul>
       }
     </li>
   }

@@ -63,3 +63,29 @@
   background-color: var(--editor-panel-background-50);
   border-top: var(--editor-panel-border);
 }
+
+.has-sub {
+  position: relative;
+
+  .caret {
+    opacity: 0.6;
+    font-size: 10px;
+  }
+
+  > .sub {
+    display: none;
+    top: -5px;
+    left: 100%;
+    z-index: 1;
+    color: var(--editor-panel-color);
+  }
+
+  &:hover > .sub {
+    display: block;
+  }
+}
+
+.sub-left .has-sub > .sub {
+  left: auto;
+  right: 100%;
+}
