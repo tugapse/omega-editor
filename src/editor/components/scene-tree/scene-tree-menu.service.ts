@@ -5,6 +5,7 @@ import { ContextMenuRegistry, MenuNode } from '@editor/context-menu/context-menu
 import { EditorService } from '@editor/services/editor.service';
 import { EntityClipboardService } from '@editor/services/entity-clipboard.service';
 import { EntityOpsService } from '@editor/services/entity-ops.service';
+import { SceneTreeService } from '@editor/services/scene-tree.service';
 import { SceneHistoryService } from '@editor/services/scene-history.service';
 import { ToastService } from '@editor/services/toast.service';
 import { PrefabLinkService } from '@editor/components/asset-explorer/prefab-link.service';
@@ -34,6 +35,12 @@ export type SceneTreeRequest =
   | { kind: 'rename'; entity: SceneEntity }
   | { kind: 'create-child'; parent: SceneEntity; x: number; y: number };
 
+/** Who answers for the selection. */
+export interface TreeSelectionSource {
+  selectedEntities(): SceneEntity[];
+  primaryEntity(): SceneEntity | null;
+}
+
 /**
  * @class SceneTreeMenuService
  * @description Manages all context menu interactions and actions for the Scene Tree component. It registers built-in menu items and handles operations like copy, paste, duplication, and prefab management.
@@ -46,6 +53,11 @@ export class SceneTreeMenuService {
   readonly registry = new ContextMenuRegistry<SceneTreeMenuContext>();
   /** Subject used to dispatch internal requests to the Scene Tree component (e.g., rename, create child). */
   readonly requests = new Subject<SceneTreeRequest>();
+
+  /** The Scene Tree while it is on screen: it knows the whole selection. */
+  tree: TreeSelectionSource | null = null;
+  /** The last entity picked anywhere, for when the tree is hidden. */
+  private lastPicked: SceneEntity | null = null;
 
   private readonly editorService = inject(EditorService);
   private readonly clipboard = inject(EntityClipboardService);
@@ -60,6 +72,7 @@ export class SceneTreeMenuService {
    * Initializes the service and registers all default context menu actions.
    */
   constructor() {
+    inject(SceneTreeService).onEntitySelected.subscribe((entity) => (this.lastPicked = entity ?? null));
     this.registerBuiltIns();
   }
 
@@ -70,6 +83,32 @@ export class SceneTreeMenuService {
    */
   build(context: SceneTreeMenuContext): MenuNode[] {
     return this.registry.build(context);
+  }
+
+  /** What is selected, in the tree's order. */
+  selectedEntities(): SceneEntity[] {
+    if (this.tree) return this.tree.selectedEntities();
+    const entity = this.primaryEntity();
+    return entity ? [entity] : [];
+  }
+
+  /** The selected entity shown in the inspector. */
+  primaryEntity(): SceneEntity | null {
+    if (this.tree) return this.tree.primaryEntity();
+    const entity = this.lastPicked;
+    return entity && this.editorService.scene?.objects.includes(entity) ? entity : null;
+  }
+
+  /** The same rows for what is selected now; empty without a selection. */
+  buildForSelection(): MenuNode[] {
+    const entities = this.selectedEntities();
+    const scene = this.editorService.scene;
+    return scene && entities.length ? this.build({ entity: this.primaryEntity() ?? entities[0], entities, scene }) : [];
+  }
+
+  /** There is something to paste. */
+  canPaste(): boolean {
+    return this.clipboard.hasEntity();
   }
 
   // ---- Actions (menu and shortcuts) ----

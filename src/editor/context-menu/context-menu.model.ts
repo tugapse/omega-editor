@@ -41,6 +41,10 @@ export interface MenuNode {
   shortcut?: string;
   disabled?: boolean;
   separatorBefore?: boolean;
+  /** On or off, for a row that says a state; absent on the others. */
+  checked?: boolean;
+  /** The state is one out of several rows (a dot instead of a tick). */
+  radio?: boolean;
   /** A submenu (then there is no run). */
   children?: MenuNode[];
   /** The action to execute if this node is a leaf option. */

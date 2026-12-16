@@ -2,21 +2,16 @@ import {
   Component,
   EventEmitter,
   Input,
-  OnInit,
   Output,
   ChangeDetectionStrategy,
+  inject,
 } from "@angular/core";
 import { EditorService } from "@editor/services/editor.service";
 import { Scene } from "omega-game-engine";
 import { Icon } from "src/app/components/icon/icon";
 
-import { Router } from "@angular/router";
-
+import { EditorExitService } from "@editor/services/editor-exit.service";
 import { EditorStateService } from "@editor/services/editor-state.service";
-import { AuthService } from "../../../app/api/services/auth.service";
-import { UserService } from "../../../app/api/services/user.service";
-import { UserResponse } from "../../../app/api/models/omega-api.models";
-import { SceneTreeService } from "@editor/services/scene-tree.service";
 import { ThemeSelector } from "../theme-selector/theme-selector";
 import { LanguageSelector } from "../language-selector/language-selector";
 import { ViewportToolbar } from "../viewport-toolbar/viewport-toolbar";
@@ -27,8 +22,7 @@ const tr = scoped("editor.top_bar");
 /**
  * @component
  * @description The main toolbar component displayed at the top of the editor interface.
- * It provides global controls such as scene playback, asset management, user authentication,
- * and view configuration.
+ * It provides global controls such as scene playback, the menus and view configuration.
  */
 @Component({
   selector: "editor-top-bar",
@@ -37,8 +31,9 @@ const tr = scoped("editor.top_bar");
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./top-bar.scss",
 })
-export class TopBar implements OnInit {
+export class TopBar {
   protected readonly tr = tr;
+  protected readonly exit = inject(EditorExitService);
 
   /**
    * @input scene The current scene being edited.
@@ -57,55 +52,15 @@ export class TopBar implements OnInit {
    */
   @Output() toggleFullscreen = new EventEmitter();
 
-  /** The currently logged-in user's response data. */
-  public user: UserResponse | undefined;
-
   /**
    * @constructor
    * @param editorService Service responsible for managing the editor's core operations.
    * @param editorState Service managing the global state of the editor view.
-   * @param authService Service handling user authentication logic.
-   * @param userService Service for fetching user-specific data.
-   * @param sceneTreeService Service managing the scene hierarchy and selection.
-   * @param router Angular Router for navigation.
    */
   constructor(
     private editorService: EditorService,
     public editorState: EditorStateService,
-    private authService: AuthService,
-    private userService: UserService,
-    private sceneTreeService: SceneTreeService,
-    private router: Router,
   ) {}
-
-  /**
-   * @method ngOnInit
-   * @description Lifecycle hook executed after component initialization. It attempts to fetch user details if the user is logged in.
-   */
-  ngOnInit(): void {
-    if (this.isLoggedIn()) {
-      this.userService.getMe().subscribe((user) => {
-        this.user = user;
-      });
-    }
-  }
-
-  /**
-   * @method showAssets
-   * @description Changes the central view of the editor to display the asset browser.
-   */
-  showAssets() {
-    this.editorState.setCentralView("assets");
-  }
-
-  /**
-   * @method isAssetsActive
-   * @description Checks if the current central view of the editor is set to "assets".
-   * @returns {boolean} True if the assets view is active, false otherwise.
-   */
-  isAssetsActive() {
-    return this.editorState.centralView() === "assets";
-  }
 
   /**
    * @method onPlay
@@ -137,42 +92,5 @@ export class TopBar implements OnInit {
    */
   onCodeEditor() {
     this.editorState.setCentralView("code");
-  }
-
-  /**
-   * @method isLoggedIn
-   * @description Checks the authentication service to determine if a user is currently logged in.
-   * @returns {boolean} True if the user is authenticated, false otherwise.
-   */
-  isLoggedIn(): boolean {
-    return this.authService.isLoggedIn();
-  }
-
-  /**
-   * @method onLogout
-   * @description Logs the current user out via the authentication service, clears the user state, and redirects to the login page.
-   */
-  onLogout() {
-    this.authService.logout().subscribe(() => {
-      this.user = undefined;
-      this.router.navigate(["/login"]);
-    });
-  }
-
-  /**
-   * @method inspectCamera
-   * @description Emits an event to the scene tree service, selecting the editor's camera entity for inspection.
-   */
-  inspectCamera() {
-    this.sceneTreeService.onEntitySelected.emit(this.editorService.camera);
-  }
-
-  /**
-   * @method goToProject
-   * @description Leaves the editor for the page of the open project, or the projects list when none is open.
-   */
-  goToProject() {
-    const project = this.editorState.activeProject();
-    this.router.navigate(project ? ["/home", project.id] : ["/home"]);
   }
 }

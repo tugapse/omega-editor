@@ -1,0 +1,17 @@
+@for (menu of menus(); track menu.id; let i = $index) {
+  <button
+    type="button"
+    role="menuitem"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="open()?.index === i"
+    [attr.data-menu]="menu.id"
+    [class.open]="open()?.index === i"
+    (mousedown)="press(i, $event)"
+    (mouseenter)="hover(i)"
+    (click)="activate(i, $event)"
+  >{{ menu.label }}</button>
+}
+<!-- Tracked by object: each menu opened is placed anew. -->
+@for (menu of open() ? [open()!] : []; track menu) {
+  <editor-menu-stack [nav]="nav" [anchor]="menu.anchor" [dragPick]="held()" (picked)="pick($event)" />
+}

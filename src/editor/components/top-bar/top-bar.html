@@ -1,7 +1,7 @@
 <div class="top-bar-container">
   <div class="top-bar">
     <div class="left-menu">
-      <span class="item" (click)="goToProject()">
+      <span class="item" (click)="exit.toProject()">
         <app-icon iconName="fa-arrow-left"></app-icon> {{ tr('label.back_to_project') }}</span
       >
       <ng-content></ng-content>
@@ -9,9 +9,6 @@
         <span class="toolbar-divider"></span>
         <editor-viewport-toolbar></editor-viewport-toolbar>
       }
-      <!-- <span class="item" (click)="inspectCamera()">
-        <app-icon iconName="fa-camera"></app-icon> Editor Camera</span
-      > -->
     </div>
     <div class="center-menu">
       <app-icon

@@ -5,7 +5,6 @@ import { GAME_ASPECTS, GameAspectId, ViewMode } from "@editor/scene/game-view";
 import { EditorService } from "@editor/services/editor.service";
 import { EditorSettingsService } from "@editor/services/editor.settings";
 import { Icon } from "src/app/components/icon/icon";
-import { Sound } from "omega-game-engine";
 import { scoped } from "../../../i18n/i18n";
 import { GizmoMode } from "@editor/behaviours/gizmos/gizmo-mode.enum";
 
@@ -93,12 +92,11 @@ export class ViewportToolbar {
   }
 
   /** The game is silent here; it is not saved with the project. */
-  readonly muted = signal(Sound.muted);
+  readonly muted = this.editorService.gameMuted;
 
   /** Silences the game, or lets it be heard again. */
   toggleMuted(): void {
-    Sound.muted = !Sound.muted;
-    this.muted.set(Sound.muted);
+    this.editorService.setGameMuted(!this.muted());
   }
 
   /**

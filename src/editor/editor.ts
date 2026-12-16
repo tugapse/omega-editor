@@ -92,6 +92,8 @@ import { AudioPreviewService } from "@editor/services/audio-preview.service";
 import { EditorVisibilityService } from "@editor/services/editor-visibility.service";
 import { SceneHistoryService } from "@editor/services/scene-history.service";
 import { SceneDirtyService } from "@editor/services/scene-dirty.service";
+import { EditorHost, EditorHostService } from "@editor/services/editor-host.service";
+import { BuildDialog } from "src/app/components/home/project-dialogs/build-dialog/build-dialog";
 import { createDefaultScene } from "./scene/default-scene";
 import { ConfirmationService } from "src/app/services/confirmation.service";
 import { EditorSettings } from "./interfaces/editor-settings";
@@ -118,6 +120,7 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
     SceneTree,
     NewTerrainDialog,
     HeightmapTerrainDialog,
+    BuildDialog,
     AssetExplorerWindow,
     EngineStatsComponent,
     WorkspaceComponent,
@@ -131,7 +134,9 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./editor.scss",
 })
-export class Editor implements OnDestroy, AfterViewInit, OnInit {
+export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
+  /** Lets the menu bar call the editor. */
+  protected readonly menuHost = inject(EditorHostService);
   protected readonly tr = tr;
 
   scene!: Scene;
@@ -178,7 +183,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
   /** Stops following whether the tab is hidden. */
   private readonly stopSilencing = silenceWhenHidden();
   /** From Play to Stop, paused or not: the scene in the viewport is the game's, not the file's. */
-  private playing = false;
+  public playing = false;
 
   private settings!: EditorSettings;
   private destroy$ = new Subject<void>();
@@ -287,6 +292,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
    */
   ngOnInit(): void {
     this.loadingservice.show();
+    this.menuHost.host = this;
     window.addEventListener("keydown", this.onSaveKey, true);
   }
 
@@ -744,6 +750,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit {
    */
   ngOnDestroy(): void {
     window.removeEventListener("keydown", this.onSaveKey, true);
+    if (this.menuHost.host === this) this.menuHost.host = null;
+    this.menuHost.building.set(null);
     this.loadWatchdog.disarm();
     this.rememberView();
     this.endPlay();

@@ -193,6 +193,11 @@ export class AssetsExplorerComponent implements OnDestroy {
   private dragDepth = 0;
 
   constructor() {
+    effect(() => {
+      if (!this.svc.uploadAsked()) return;
+      this.svc.uploadAsked.set(false);
+      untracked(() => this.openUpload());
+    });
     // Load who uses the selected file, for the details bar.
     effect(() => {
       const file = this.selectedFile();

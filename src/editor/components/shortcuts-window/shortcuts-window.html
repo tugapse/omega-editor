@@ -1,0 +1,19 @@
+@for (group of groups; track group.title) {
+  <section>
+    <h4>{{ group.title }}</h4>
+    <dl>
+      @for (shortcut of group.shortcuts; track shortcut.label) {
+        <dt>{{ shortcut.label }}</dt>
+        <dd>
+          @for (way of shortcut.keys; track $index) {
+            <span class="way">
+              @for (key of way; track key) {
+                <kbd>{{ key }}</kbd>
+              }
+            </span>
+          }
+        </dd>
+      }
+    </dl>
+  </section>
+}

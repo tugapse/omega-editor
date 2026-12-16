@@ -104,3 +104,6 @@
 
 <editor-new-terrain-dialog></editor-new-terrain-dialog>
 <editor-heightmap-terrain-dialog></editor-heightmap-terrain-dialog>
+@if (menuHost.building(); as project) {
+  <app-build-dialog [project]="project" (closed)="menuHost.building.set(null)"></app-build-dialog>
+}
