@@ -74,6 +74,15 @@ export class WindowService {
     else this.open(config);
   }
 
+  /** How many windows are open. */
+  get count(): number {
+    return this.windowsSubject.value.length;
+  }
+
+  closeAll(): void {
+    this.windowsSubject.value.forEach((w) => this.close(w.id));
+  }
+
   /**
    * Closes all windows that are displaying a specific component.
    * @param component The component identifier to match for closing windows.

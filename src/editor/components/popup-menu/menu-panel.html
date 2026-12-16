@@ -1,0 +1,35 @@
+@for (node of nodes(); track node.id; let i = $index) {
+  @if (node.separatorBefore && i > 0) {
+    <div class="sep" role="separator"></div>
+  }
+  <div
+    class="item"
+    [attr.role]="node.checked === undefined ? 'menuitem' : node.radio ? 'menuitemradio' : 'menuitemcheckbox'"
+    [attr.data-row]="i"
+    [attr.data-id]="node.id"
+    [class.lit]="nav().isLit(level(), i)"
+    [class.disabled]="node.disabled"
+    [attr.aria-disabled]="node.disabled || null"
+    [attr.aria-checked]="node.checked ?? null"
+    [attr.aria-haspopup]="node.children ? 'menu' : null"
+    [attr.aria-expanded]="node.children ? nav().isOpen(level(), i) : null"
+    (mouseenter)="nav().hover(level(), i)"
+    (click)="choose(node, i)"
+    (mouseup)="release(node, $event)"
+  >
+    <i
+      class="icon fa-solid"
+      [class]="node.icon ?? ''"
+      [class.fa-check]="node.checked && !node.radio"
+      [class.fa-circle]="node.checked && node.radio"
+      [class.radio]="node.checked && node.radio"
+    ></i>
+    <span class="label">{{ node.label }}</span>
+    @if (node.shortcut) {
+      <span class="shortcut">{{ shortcut(node.shortcut) }}</span>
+    }
+    @if (node.children) {
+      <i class="fa-solid fa-chevron-right arrow"></i>
+    }
+  </div>
+}

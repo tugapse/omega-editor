@@ -49,6 +49,7 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
   * Interactive 3D transform gizmos (translate, rotate, scale).
   * Real-time performance profiling (FPS, Update, Render and Idle ms).
   * Projects created from templates: **Empty** or **Sample** (a scene with lights, primitives and textures). User files live in the project, never in the editor.
+  * Menu bar (File, Edit, Entity, View, Game, Window, Help) with keyboard access (F10) and the shortcuts listed under Help.
   * Scene tree with an add menu (empty object, cube, sphere, plane, quad, cylinder, torus) and drag-and-drop parenting and ordering.
   * Inspector docked on the right, with Unity-style texture slots (pick from the project or drop from the Asset Explorer; empty slots show magenta).
   * Integrated asset and project management.

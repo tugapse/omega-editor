@@ -127,6 +127,9 @@ export class AssetsExplorerService {
   readonly sortDesc = signal<boolean>(readPrefs().desc ?? false);
   /** The key of the entry currently being renamed inline. */
   readonly renaming = signal<string | null>(null);
+
+  /** The upload dialog was asked for outside the panel; the one on screen opens it. */
+  readonly uploadAsked = signal(false);
   /** The current notification message displayed to the user. */
   readonly notice = signal<Notice | null>(null);
   /** A map where keys are asset IDs and values are arrays of FileEntry objects that reference that asset. */
@@ -659,7 +662,7 @@ export class AssetsExplorerService {
    * @returns A promise that resolves when the scene file creation and selection are complete.
    */
   async newScene(): Promise<void> {
-    const folder = this.currentFolder() || tr('info.could_not_create_folder');
+    const folder = this.currentFolder() || kindOfType('scene').folder || '';
     const name = freeName(tr('button.new_scene'), this.namesIn(folder));
     const scene = createDefaultScene(name.replace(/\.scene$/, ''));
     const file = new File([JSON.stringify(scene.toJsonObject())], name, { type: 'application/json' });
