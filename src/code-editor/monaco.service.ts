@@ -258,7 +258,10 @@ export class MonacoService {
     this.registerGlslLanguageFeatures(monaco);
 
     monaco.languages.typescript.typescriptDefaults.setCompilerOptions({
-      target: monaco.languages.typescript.ScriptTarget.ES2022,
+      // Monaco's enum stops at ES2020 (ES2022 is undefined, which falls back to ES5
+      // and its library): ESNext, with the libraries named, as the scripts are compiled.
+      target: monaco.languages.typescript.ScriptTarget.ESNext,
+      lib: ['esnext', 'dom', 'dom.iterable'],
       module: monaco.languages.typescript.ModuleKind.ESNext,
       moduleResolution: monaco.languages.typescript.ModuleResolutionKind.NodeJs,
       allowNonTsExtensions: true,
