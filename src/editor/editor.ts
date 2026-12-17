@@ -78,6 +78,7 @@ import { EditorVisibilityService } from "@editor/core/editor-visibility.service"
 import { SceneHistoryService } from "@editor/scene/history/scene-history.service";
 import { SceneDirtyService } from "@editor/scene/history/scene-dirty.service";
 import { EditorHost, EditorHostService } from "@editor/core/editor-host.service";
+import { ProjectSyncService } from "@editor/core/project-sync.service";
 import { BuildDialog } from "src/app/components/home/project-dialogs/build-dialog/build-dialog";
 import { ConfirmationService } from "src/app/services/confirmation.service";
 import { EditorSettings } from "@editor/core/editor-settings";
@@ -184,6 +185,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private settings!: EditorSettings;
   private destroy$ = new Subject<void>();
   private projectService = inject(ProjectService);
+  private projectSync = inject(ProjectSyncService);
   /** Saves waiting for the next frame's picture (taken before gizmos and the grid are drawn). */
   private thumbnailWaiters: ((picture: Blob | null) => void)[] = [];
   /** The scene or prefab whose camera view is remembered. */
@@ -368,6 +370,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
           this.projectService.markOpened(projectId, sceneId).subscribe({
             error: (err) =>
               console.warn("Could not record the opened scene", err),
+          });
+          this.projectSync.start(projectId, {
+            onExternalChange: () => void this.explorer.refresh(),
+            onScriptsRecompiled: () => this.requestScriptsReload(false),
           });
 
           SceneManager.loadScene(this.gl, sceneData)
@@ -753,6 +759,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * destroys editor behaviors, and releases the WebGL context.
    */
   ngOnDestroy(): void {
+    this.projectSync.stop();
     window.removeEventListener("keydown", this.onSaveKey, true);
     if (this.menuHost.host === this) this.menuHost.host = null;
     this.menuHost.building.set(null);
