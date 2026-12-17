@@ -10,6 +10,7 @@ import { HeightmapFileService } from '@editor/terrain/heightmap/heightmap-file.s
 import { TerrainFactory } from '@editor/terrain/creation/terrain-factory';
 import { TerrainPlacement } from '@editor/terrain/creation/terrain-placement';
 import { AudioEntities } from '@editor/scene/entities/audio-entities';
+import { FrontPlacement } from '@editor/scene/entities/front-placement';
 import { EntityTree } from '@editor/scene/entities/entity-tree';
 
 const tr = scoped('editor.scene_tree');
@@ -61,7 +62,7 @@ export class EntityCreatorService {
   }
 
   /**
-   * Adds a new entity to the open scene and selects it.
+   * Adds a new entity to the open scene, in front of the camera, and selects it.
    * @param kind What to add.
    * @param parent The entity it goes under; null: the top of the scene.
    */
@@ -70,8 +71,11 @@ export class EntityCreatorService {
     const entity = scene ? await kind.create() : null;
     // Another scene may have opened while a dialog waited.
     if (!entity || this.editor.scene !== scene) return;
+    const under = parent && scene.objects.includes(parent) ? parent : null;
+    // A child starts at its parent; a new terrain has its place beside the others.
+    if (!under && kind.group !== 'terrain') FrontPlacement.place(entity, scene, this.editor.camera);
     scene.addEntity(entity);
-    if (parent && scene.objects.includes(parent)) entity.transform.setParent(parent.transform);
+    if (under) entity.transform.setParent(under.transform);
     await this.ops.added(entity, tr('label.history_create', { name: entity.name }));
   }
 

@@ -33,7 +33,8 @@ export interface SceneTreeMenuContext {
  */
 export type SceneTreeRequest =
   | { kind: 'rename'; entity: SceneEntity }
-  | { kind: 'create-child'; parent: SceneEntity; x: number; y: number };
+  | { kind: 'create-child'; parent: SceneEntity; x: number; y: number }
+  | { kind: 'add-behaviour'; entities: SceneEntity[]; x: number; y: number };
 
 /** Who answers for the selection. */
 export interface TreeSelectionSource {
@@ -301,6 +302,12 @@ export class SceneTreeMenuService {
     return entities.length === 1 ? tr(one, { name: entities[0].name }) : tr(more, { count: entities.length });
   }
 
+  /** Where a popup about an entity opens: under its row. */
+  private below(entity: SceneEntity): { x: number; y: number } {
+    const row = document.getElementById(entity.uuid)?.getBoundingClientRect();
+    return { x: row?.left ?? 0, y: row?.bottom ?? 0 };
+  }
+
   /**
    * Registers all the default, built-in context menu items and shortcuts for the Scene Tree.
    * @private
@@ -337,10 +344,7 @@ export class SceneTreeMenuService {
       order: 32,
       separatorBefore: true,
       visible: single,
-      run: ({ entity }) => {
-        const anchor = document.getElementById(entity.uuid)?.getBoundingClientRect();
-        this.requests.next({ kind: 'create-child', parent: entity, x: anchor?.left ?? 0, y: anchor?.bottom ?? 0 });
-      },
+      run: ({ entity }) => this.requests.next({ kind: 'create-child', parent: entity, ...this.below(entity) }),
     });
     r.register({
       id: 'create-empty-child',
@@ -349,6 +353,13 @@ export class SceneTreeMenuService {
       order: 34,
       visible: single,
       run: ({ entity }) => this.createEmptyChild(entity),
+    });
+    r.register({
+      id: 'add-behaviour',
+      path: tr('label.add_behaviour'),
+      icon: 'fa-puzzle-piece',
+      order: 35,
+      run: ({ entity, entities }) => this.requests.next({ kind: 'add-behaviour', entities, ...this.below(entity) }),
     });
     r.register({
       id: 'move-to-root',

@@ -19,6 +19,7 @@ import { ListedNode, TreeView } from './tree-view';
 import { TreeSelection } from './tree-selection';
 import { EditorVisibilityService } from '@editor/core/editor-visibility.service';
 import { EntityCreatorService, EntityKind } from '@editor/scene/entities/entity-creator.service';
+import { BehaviourCreatorService } from '@editor/scene/entities/behaviour-creator.service';
 import { SceneDirtyService } from '@editor/scene/history/scene-dirty.service';
 import { AssetPlacementService } from '@editor/assets/explorer/asset-placement.service';
 import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
@@ -65,6 +66,7 @@ export class SceneTree implements TreeNodeHost {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly visibility = inject(EditorVisibilityService);
   private readonly creator = inject(EntityCreatorService);
+  private readonly behaviours = inject(BehaviourCreatorService);
   /** The scene has changes that are not saved yet (Ctrl+S). */
   protected readonly dirty = inject(SceneDirtyService).dirty;
 
@@ -703,7 +705,8 @@ export class SceneTree implements TreeNodeHost {
    */
   private onRequest(request: SceneTreeRequest): void {
     if (request.kind === 'rename') this.startRename(request.entity);
-    else this.openAddMenu(request.x, request.y, request.parent);
+    else if (request.kind === 'create-child') this.openAddMenu(request.x, request.y, request.parent);
+    else this.behaviourMenu = { ...request, behaviours: this.behaviours.kinds() };
   }
 
   /**
@@ -743,6 +746,23 @@ export class SceneTree implements TreeNodeHost {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     // Slightly below the button.
     this.openAddMenu(rect.left, rect.bottom + 5, null);
+  }
+
+  /** A right click on the empty part of the tree: what to add, at the mouse. */
+  onEmptyContextMenu(event: MouseEvent): void {
+    event.preventDefault();
+    this.contextMenu = null;
+    this.openAddMenu(event.clientX, event.clientY, null);
+  }
+
+  /** The "Add behaviour" popup: where it is, what it offers and who gets it. */
+  behaviourMenu: { x: number; y: number; behaviours: ClassMetadata[]; entities: SceneEntity[] } | null = null;
+
+  /** Gives the chosen behaviour to the entities the popup opened for. */
+  onBehaviourSelected(behaviour: ClassMetadata): void {
+    if (this.behaviourMenu) this.behaviours.add(this.behaviourMenu.entities, behaviour);
+    this.behaviourMenu = null;
+    this.host.nativeElement.focus({ preventScroll: true });
   }
 
   /**

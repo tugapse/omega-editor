@@ -47,7 +47,7 @@ export class SceneRaycast {
    * @param {vec3} direction The ray direction in world space.
    * @returns {DropPoint | null} The DropPoint if a hit occurs, otherwise null.
    */
-  static scene(scene: Scene, origin: vec3, direction: vec3): DropPoint | null {
+  static scene(scene: { readonly objects: readonly SceneEntity[] }, origin: vec3, direction: vec3): DropPoint | null {
     let best: DropPoint | null = null;
     let bestT = Infinity;
     for (const entity of scene.objects) {

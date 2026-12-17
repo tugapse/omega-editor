@@ -7,6 +7,7 @@ import { SceneTreeService } from '@editor/scene/tree/scene-tree.service';
 import { FileEntry } from './asset-paths';
 import { ModelImportService } from './model-import.service';
 import { scoped } from '../../../i18n/i18n';
+import { FrontPlacement } from '@editor/scene/entities/front-placement';
 import { AudioEntities } from '@editor/scene/entities/audio-entities';
 
 const tr = scoped('editor.asset_explorer.asset_placement');
@@ -95,23 +96,9 @@ export class AssetPlacementService {
   /** Puts something new where it was dropped (or in front of the camera), and selects it. */
   private settle(root: SceneEntity, parent?: Transform | null, at?: vec3): void {
     if (!parent && at) root.transform.setWorldPosition(at[0], at[1], at[2]);
-    else if (!parent) this.placeInFrontOfCamera(root);
+    else if (!parent) FrontPlacement.place(root, this.editorService.scene, this.editorService.camera);
     this.editorService.onSceneUpdated.emit(this.editorService.scene!);
     this.sceneTree.onEntitySelected.emit(root);
-  }
-
-  /**
-   * Places the entity root at a position 4 meters in front of the editor camera,
-   * constrained to the ground plane (y=0).
-   * @param root The SceneEntity root to position.
-   */
-  private placeInFrontOfCamera(root: SceneEntity): void {
-    const camera = this.editorService.camera;
-    if (!camera) return;
-    const eye = camera.transform.worldPosition;
-    const f = camera.transform.forward;
-    const flat = Math.hypot(f[0], f[2]) || 1;
-    root.transform.setLocalPosition(eye[0] + (f[0] / flat) * 4, 0, eye[2] + (f[2] / flat) * 4);
   }
 
   /**

@@ -26,6 +26,15 @@
       (closeMenu)="isAddEntityMenuOpen = false"
     >
     </editor-add-behaviour-menu>
+    <editor-add-behaviour-menu
+      [isOpen]="!!behaviourMenu"
+      [behaviours]="behaviourMenu?.behaviours ?? []"
+      [menuX]="behaviourMenu?.x ?? 0"
+      [menuY]="behaviourMenu?.y ?? 0"
+      (behaviourSelected)="onBehaviourSelected($event)"
+      (closeMenu)="behaviourMenu = null"
+    >
+    </editor-add-behaviour-menu>
     <!-- <app-icon class="icon" iconName="fa-filter"></app-icon> -->
   </div>
 </div>
@@ -43,7 +52,7 @@
     <app-icon class="clear" iconName="fa-xmark" [iconSize]="11" (click)="setQuery('')" [title]="tr('title.clear_search')"></app-icon>
   }
 </div>
-<div class="tree-body" (dragover)="onBodyDragOver($event)" (drop)="onBodyDrop($event)">
+<div class="tree-body" (contextmenu)="onEmptyContextMenu($event)" (dragover)="onBodyDragOver($event)" (drop)="onBodyDrop($event)">
   @for (node of shownNodes; track node.id) {
     <app-tree-node [node]="node" />
   } @empty {

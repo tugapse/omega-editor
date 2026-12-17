@@ -9,6 +9,8 @@
 
 ### Changed
 
+- New entities go in front of the camera, from the Scene Tree, the Entity menu or the Asset Explorer, and stand on what the view looks at: on top of the terrain when there is one. They used to go to the centre of the scene.
+- Scene Tree: a right click on its empty part opens the list of entities to add, and an entity's menu has "Add behaviour", for all the selected ones. Adding a behaviour can be undone.
 - The code's loose functions are classes: services where they touch the page, files or the API, domain classes where they share data, and static ones where they only calculate. Nothing changes for who uses the editor, and saved files are the same.
 - `src/editor` is organised by area: `core`, `shell`, `scene`, `viewport`, `terrain`, `props`, `assets`, `audio`, `inspectors`, `quality` and `shared`. Files are named after their class.
 - Needs omega-game-engine 7.0.0, whose functions are now static methods of classes. Project scripts that call the engine's old functions need the new names (the table is in the engine's changelog).
