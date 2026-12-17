@@ -13,13 +13,11 @@ export class Raycast {
    * camera through the point. Orthographic: the view direction (every ray is
    * parallel; see screenPointToRayOrigin for where each starts).
    * @param {Camera} camera The camera object defining the view.
-   * @param {{ webgl: WebGL2RenderingContext }} game The game context containing WebGL resources.
    * @param {{ x: number; y: number }} [position=Mouse.mousePosition] The screen coordinates to cast the ray from.
    * @returns {vec3} The normalized direction vector of the ray in world space.
    */
   public static screenPointToRay(
     camera: Camera,
-    game: { webgl: WebGL2RenderingContext },
     position: { x: number; y: number } = Mouse.mousePosition,
   ): vec3 {
     if (camera.cameraType === CameraType.ORTHOGRAPHIC) return Raycast.viewDirection(camera);

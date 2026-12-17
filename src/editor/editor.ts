@@ -1195,6 +1195,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.editorGridBehaviour.gridColor = this.settings.gridColor;
     }
     if (this.gizmosBehaviour) {
+      this.gizmosBehaviour.snapSteps = this.settings.snap;
       this.gizmosBehaviour.selectedBoundingBoxColor =
         this.settings.selectedBoundingBoxColor;
       this.gizmosBehaviour.hoveredBoundingBoxColor =

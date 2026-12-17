@@ -8,6 +8,7 @@
   <app-icon class="icon" iconName="fa-sync-alt" [iconSize]="14" (click)="setGizmoMode(GizmoMode.Rotate)" [isButton]="true" [isSelected]="gizmoMode() === GizmoMode.Rotate" [title]="tr('title.gizmo_rotate')"></app-icon>
   <app-icon class="icon" iconName="fa-expand-arrows-alt" [iconSize]="14" (click)="setGizmoMode(GizmoMode.Scale)" [isButton]="true" [isSelected]="gizmoMode() === GizmoMode.Scale" [title]="tr('title.gizmo_scale')"></app-icon>
   <button type="button" class="space" (click)="toggleTransformSpace()" [title]="tr('title.transform_space')">{{ transformSpace() }}</button>
+  <editor-snap-settings></editor-snap-settings>
   <button type="button" class="space mode-2d" [class.on]="is2D()" [attr.aria-pressed]="is2D()" (click)="toggle2D()" [title]="is2D() ? tr('title.view_3d') : tr('title.view_2d')">2D</button>
 } @else {
   <label class="aspect" [title]="tr('title.aspect_shape')">

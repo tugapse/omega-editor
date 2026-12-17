@@ -5,12 +5,20 @@
 ### Added
 
 - Relief recipes: a layer's "Whole terrain" shape can be limited to a range of heights (from, to and a fade), measured on the ground the layers below made. For example, rough rock only on the peaks, or dunes only on the low ground.
+- Hold Ctrl while dragging a gizmo to go in steps: entities move on a grid, and turn and scale in steps. The grid's size and the other steps are set with the magnet button of the viewport's toolbar.
 
 ### Changed
 
 - The code's loose functions are classes: services where they touch the page, files or the API, domain classes where they share data, and static ones where they only calculate. Nothing changes for who uses the editor, and saved files are the same.
 - `src/editor` is organised by area: `core`, `shell`, `scene`, `viewport`, `terrain`, `props`, `assets`, `audio`, `inspectors`, `quality` and `shared`. Files are named after their class.
 - Needs omega-game-engine 7.0.0, whose functions are now static methods of classes. Project scripts that call the engine's old functions need the new names (the table is in the engine's changelog).
+
+### Fixed
+
+- Gizmos answer to what is dragged on the screen, not to the camera's distance:
+  - Moving keeps the entity under the mouse, at any distance and whatever the entity's scale. In local space, the scale used to change how far it went: a small entity hardly moved and a big one shot away.
+  - Scaling: half the viewport's height doubles the size outwards and halves it inwards. Turning: half the viewport's height along the ring is half a turn.
+  - A slow drag starts too, and the first pixels are no longer lost. Turning works around the right axis for entities that are turned already or are inside one that is.
 
 ## 0.16.1 (2026-12-17)
 
