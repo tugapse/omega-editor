@@ -3,6 +3,7 @@ import { PrefabLinkService } from '@editor/assets/explorer/prefab-link.service';
 import { PrefabInstances } from 'omega-game-engine';
 import { FileEntry } from '@editor/assets/explorer/asset-paths';
 import { EditorStateService } from '@editor/core/editor-state.service';
+import { BehaviourCreatorService } from '@editor/scene/entities/behaviour-creator.service';
 import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 
@@ -14,9 +15,7 @@ import {
   EntityBehaviour,
   SceneEntity,
   NumberRange,
-  ObjectInstanciator,
   ClassMetadata,
-  ClassType,
   TerrainBehaviour,
   TerrainVegetationBehaviour,
   TerrainGrassBehaviour,
@@ -49,8 +48,6 @@ const tr = scoped('editor.inspectors.entity_inspector');
 
 /** Behaviours that belong to a terrain and are handled by its inspector. */
 const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, TerrainPebblesBehaviour, TerrainOutcropsBehaviour, TerrainErosionBehaviour];
-/** Their registered names (class names are minified in production builds). */
-const TERRAIN_PART_NAMES = new Set(['TerrainVegetationBehaviour', 'TerrainGrassBehaviour', 'TerrainPebblesBehaviour', 'TerrainOutcropsBehaviour', 'TerrainErosionBehaviour']);
 
 /**
  * @description Inspector component responsible for displaying and allowing modification of properties
@@ -262,6 +259,8 @@ export class EntityInspector extends ObjectInspector {
     this.entity = entity;
   }
 
+  private readonly behaviourCreator = inject(BehaviourCreatorService);
+
   entity?: SceneEntity | null;
   isAddBehaviourMenuOpen = false;
   availableBehaviours: ClassMetadata[] = [];
@@ -371,12 +370,7 @@ export class EntityInspector extends ObjectInspector {
     this.menuX = rect.right - 320;
     this.menuY = rect.bottom + 4;
 
-    this.availableBehaviours = ObjectInstanciator.getMetadata([
-      ClassType.EntityBehaviour,
-      ClassType.RenderBehaviour,
-    ]).filter(
-      (b) => b.name !== 'EntityBehaviour' && b.name !== 'RenderBehaviour' && !TERRAIN_PART_NAMES.has(b.name),
-    ) as ClassMetadata[];
+    this.availableBehaviours = this.behaviourCreator.kinds();
     this.isAddBehaviourMenuOpen = true;
   }
 
@@ -417,15 +411,7 @@ export class EntityInspector extends ObjectInspector {
    * @param {ClassMetadata} behaviour The metadata of the behaviour to add.
    */
   onBehaviourSelected(behaviour: ClassMetadata) {
-    if (!this.entity) return;
-    const instance = ObjectInstanciator.instanciateObjectFromJsonData(
-      behaviour.name,
-      [this.editorService.gl],
-    );
-    if (instance) {
-      this.entity.addBehaviour(instance as EntityBehaviour);
-      this.editorService.onSceneUpdated.emit(this.editorService.scene);
-    }
+    if (this.entity) this.behaviourCreator.add([this.entity], behaviour);
   }
 
   /**

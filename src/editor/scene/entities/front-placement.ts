@@ -1,0 +1,92 @@
+import { vec3 } from 'gl-matrix';
+import { Camera, CameraType, Light, RendererBehaviour, Scene, SceneEntity, TerrainBehaviour } from 'omega-game-engine';
+import { SceneRaycast } from '@editor/assets/explorer/scene-raycast';
+import { Viewport2D } from '@editor/viewport/camera/viewport-2d';
+
+/** Things go on what the view's centre meets up to this far, or this many times the camera's height. */
+const REACH = 30;
+const REACH_HEIGHTS = 2;
+/** With nothing there, they go this far in front of the camera (m). */
+const AIR_DISTANCE = 8;
+/** Lights and cameras stand this far above the ground, not in it (m). */
+const STAND_HEIGHT = 2;
+
+interface Spot {
+  point: vec3;
+  /** It is on a surface, not in the air. */
+  onGround: boolean;
+}
+
+/** Puts new entities where the editor camera looks, on top of the terrain when there is one. */
+export class FrontPlacement {
+  /**
+   * Moves an entity in front of the camera, standing on what is there.
+   * @param entity The new entity (in the scene already, or not yet).
+   * @param scene The scene it goes to.
+   * @param camera The editor's camera.
+   */
+  static place(entity: SceneEntity, scene: Scene, camera: Camera): void {
+    const others = scene.objects.filter((e) => !FrontPlacement.isPartOf(e, entity));
+    const { point, onGround } = FrontPlacement.spot(others, camera);
+    const lift = onGround ? FrontPlacement.lift(entity) : 0;
+    entity.transform.setWorldPosition(point[0], point[1] + lift, point[2]);
+    entity.transform.updateMatrices();
+  }
+
+  /**
+   * Where the camera looks.
+   * @param objects What is in the scene.
+   * @param camera The editor's camera.
+   * @returns The point, and whether something is under it.
+   */
+  static spot(objects: readonly SceneEntity[], camera: Camera): Spot {
+    const eye = camera.transform.worldPosition;
+    const forward = vec3.normalize(vec3.create(), camera.transform.forward);
+    if (camera.cameraType === CameraType.ORTHOGRAPHIC)
+      return { point: Viewport2D.pivot(eye, forward), onGround: false };
+
+    const reach = Math.max(REACH, Math.abs(eye[1]) * REACH_HEIGHTS);
+    const hit = SceneRaycast.scene({ objects }, eye, forward);
+    if (hit && vec3.distance(eye, hit.point) <= reach) {
+      const top = FrontPlacement.terrainTop(objects, hit.point);
+      // Something that stands on the terrain (a bridge, a roof) is higher than it.
+      if (top !== undefined && top > hit.point[1]) hit.point[1] = top;
+      return { point: hit.point, onGround: true };
+    }
+    const point = vec3.scaleAndAdd(vec3.create(), eye, forward, AIR_DISTANCE);
+    const top = FrontPlacement.terrainTop(objects, point);
+    if (top !== undefined) {
+      point[1] = top;
+      return { point, onGround: true };
+    }
+    const toFloor = forward[1] ? -eye[1] / forward[1] : -1;
+    if (toFloor > 0 && toFloor <= reach)
+      return { point: vec3.scaleAndAdd(point, eye, forward, toFloor), onGround: true };
+    return { point, onGround: false };
+  }
+
+  /** The height of the highest terrain at a point, or undefined off every terrain. */
+  private static terrainTop(objects: readonly SceneEntity[], point: vec3): number | undefined {
+    const tops = objects
+      .map((e) => e.getBehaviour(TerrainBehaviour)?.heightAt(point[0], point[2]))
+      .filter((h) => h !== undefined);
+    return tops.length ? Math.max(...tops) : undefined;
+  }
+
+  /** How far above the ground the entity's origin goes, so it stands on it. */
+  private static lift(entity: SceneEntity): number {
+    if (entity instanceof Camera || entity instanceof Light) return STAND_HEIGHT;
+    const vertices = entity.getBehaviour(RendererBehaviour)?.mesh?.meshData?.vertices;
+    if (!vertices?.length) return 0;
+    const m = entity.transform.modelMatrix;
+    let lowest = Infinity;
+    for (const v of vertices) lowest = Math.min(lowest, m[1] * v[0] + m[5] * v[1] + m[9] * v[2]);
+    return -lowest;
+  }
+
+  private static isPartOf(entity: SceneEntity, root: SceneEntity): boolean {
+    for (let e: SceneEntity | null | undefined = entity; e; e = e.transform.parent?.parentEntity)
+      if (e === root) return true;
+    return false;
+  }
+}

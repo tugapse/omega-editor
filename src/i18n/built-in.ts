@@ -1763,6 +1763,8 @@ export const BUILT_IN: Record<string, string> = {
   "editor.scene_tree.status.no_match": "No entity has that name.",
   "editor.scene_tree.label.history_create": "Create \"{name}\"",
   "editor.scene_tree.menu.label.rename": "Rename",
+  "editor.scene_tree.label.history_add_behaviour": "Add {name}",
+  "editor.scene_tree.menu.label.add_behaviour": "Add behaviour",
   "editor.scene_tree.menu.label.create_child": "Create child...",
   "editor.scene_tree.menu.label.create_empty_child": "Create empty child",
   "editor.scene_tree.menu.label.empty_child_name": "Empty Object",
