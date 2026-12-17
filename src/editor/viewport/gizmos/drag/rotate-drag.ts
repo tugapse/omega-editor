@@ -3,6 +3,7 @@ import { Transform } from 'omega-game-engine';
 import { TransformSpace } from '../../scene-editor/transform-space.enum';
 import { AxisIndex, GizmoAxes } from './gizmo-axes';
 import { GizmoDrag } from './gizmo-drag';
+import { GizmoSnap } from './gizmo-snap';
 import { GizmoView, ScreenPoint } from './gizmo-view';
 
 /** The ring's radius, in gizmo units. */
@@ -47,8 +48,9 @@ export class RotateDrag extends GizmoDrag {
   }
 
   /** @inheritdoc */
-  override moveTo(view: GizmoView, mouse: ScreenPoint): void {
-    const angle = this.halfViewports(view, mouse, this.direction) * Math.PI;
+  override moveTo(view: GizmoView, mouse: ScreenPoint, snap?: GizmoSnap | null): void {
+    const free = this.halfViewports(view, mouse, this.direction) * Math.PI;
+    const angle = snap?.angle(free) ?? free;
     const turn = quat.setAxisAngle(quat.create(), this.localAxis, angle);
     const rotation = quat.multiply(quat.create(), this.start, turn);
     this.transform.setLocalRotationQuat(quat.normalize(rotation, rotation));

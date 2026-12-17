@@ -35,6 +35,8 @@ import { TerrainPlacement } from "@editor/terrain/creation/terrain-placement";
 import { GizmoScale } from "./gizmo-scale";
 import { GizmoAxes } from "./drag/gizmo-axes";
 import { GizmoDrag } from "./drag/gizmo-drag";
+import { DEFAULT_SNAP, GizmoSnap, SnapSettings } from "./drag/gizmo-snap";
+import { SnapKey } from "./drag/snap-key";
 import { GizmoView, ScreenPoint } from "./drag/gizmo-view";
 import { ROTATE_RING_RADIUS, RotateDrag } from "./drag/rotate-drag";
 import { ScaleDrag } from "./drag/scale-drag";
@@ -51,6 +53,9 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   public selectedBoundingBoxLineWidth = 3.0;
   public selectedBoundingBox!: BoundingBox | null;
   private selectedEntity!: SceneEntity;
+
+  /** The steps of a drag while Ctrl is held. */
+  public snapSteps: SnapSettings = { ...DEFAULT_SNAP };
 
   private gizmoMode: GizmoMode = GizmoMode.Translate;
   private transformSpace: TransformSpace = TransformSpace.Local;
@@ -177,6 +182,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.dephMode = DephFunction.LessOrEqual;
 
     this.createMesh();
+    SnapKey.listen();
 
     this.editorService.gizmoMode.subscribe((mode) => {
       this.gizmoMode = mode;
@@ -784,7 +790,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       // Measured from the press, so a slow drag starts too.
       const moved = Math.hypot(mouse.x - this.pressedAt.x, mouse.y - this.pressedAt.y);
       if (!this.drag && moved > this.dragThreshold) this.drag = this.startDrag(view);
-      this.drag?.moveTo(view, mouse);
+      this.drag?.moveTo(view, mouse, SnapKey.held ? new GizmoSnap(this.snapSteps) : null);
     } else if (!Mouse.mouseButtonDown[0]) {
       if (this.drag && this.activeHandle?.startsWith(GizmoMode.Translate))
         this.stitchDroppedTerrain();

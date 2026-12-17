@@ -49,6 +49,7 @@ export class ShortcutsWindow {
       shortcuts: [
         { label: tr('label.tools'), keys: [['1'], ['2'], ['3']] },
         { label: tr('label.axes'), keys: [['4']] },
+        { label: tr('label.snap'), keys: [['Ctrl', tr('key.drag')]] },
         { label: tr('label.look'), keys: [[tr('key.right_button')]] },
         { label: tr('label.pan'), keys: [[tr('key.middle_button')]] },
         { label: tr('label.fly'), keys: [['W'], ['A'], ['S'], ['D']] },

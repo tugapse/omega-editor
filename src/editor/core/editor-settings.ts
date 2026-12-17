@@ -5,6 +5,7 @@ import {
   JsonSerializedData,
   QualityOverrides,
 } from "omega-game-engine";
+import { DEFAULT_SNAP, GizmoSnap, SnapSettings } from "@editor/viewport/gizmos/drag/gizmo-snap";
 import { PreviewQuality } from "@editor/quality/preview-quality";
 
 /**
@@ -81,6 +82,8 @@ export class EditorSettings extends JsonSerializable {
   };
   /** Camera settings for the editor's viewport. */
   public viewportCamera: ViewportCameraSettings = { ...DEFAULT_VIEWPORT_CAMERA };
+  /** The steps of the gizmos while Ctrl is held. */
+  public snap: SnapSettings = { ...DEFAULT_SNAP };
   /**
    * The Engine Quality window's preview: overrides on top of the scene's own
    * quality, for the editor's view only (never saved with a scene).
@@ -116,6 +119,7 @@ export class EditorSettings extends JsonSerializable {
     super.fromJson(jsonObject);
     const { preview, viewportQuality, ...rest } = jsonObject as JsonSerializedData;
     this.deserializeAutomatically(rest);
+    this.snap = GizmoSnap.clean(jsonObject["snap"]);
     // The automatic loading fills only the keys an object already has: the preview starts empty.
     this.preview = preview && typeof preview === "object" ? PreviewQuality.clean(preview) : PreviewQuality.migrate(viewportQuality);
   }

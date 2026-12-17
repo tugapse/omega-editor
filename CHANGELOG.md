@@ -5,6 +5,7 @@
 ### Added
 
 - Relief recipes: a layer's "Whole terrain" shape can be limited to a range of heights (from, to and a fade), measured on the ground the layers below made. For example, rough rock only on the peaks, or dunes only on the low ground.
+- Hold Ctrl while dragging a gizmo to go in steps: entities move on a grid, and turn and scale in steps. The grid's size and the other steps are set with the magnet button of the viewport's toolbar.
 
 ### Changed
 

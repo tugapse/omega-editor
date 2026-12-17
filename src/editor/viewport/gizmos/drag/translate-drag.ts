@@ -3,6 +3,7 @@ import { Transform } from 'omega-game-engine';
 import { TransformSpace } from '../../scene-editor/transform-space.enum';
 import { AxisIndex, GizmoAxes } from './gizmo-axes';
 import { GizmoDrag } from './gizmo-drag';
+import { GizmoSnap } from './gizmo-snap';
 import { GizmoView, ScreenPoint } from './gizmo-view';
 
 /** An axis drawn shorter than this (in pixels) points at the camera. */
@@ -21,7 +22,7 @@ export class TranslateDrag extends GizmoDrag {
    * @param view The view when it was pressed.
    * @param space The space the gizmo works in.
    * @param axes One axis, or the two of a plane.
-   * @param adjust Changes the new position before it is used (to snap it).
+   * @param adjust Changes the new position before it is used (to snap it to others), when it is not on the grid.
    */
   constructor(
     transform: Transform,
@@ -39,12 +40,13 @@ export class TranslateDrag extends GizmoDrag {
   }
 
   /** @inheritdoc */
-  override moveTo(view: GizmoView, mouse: ScreenPoint): void {
+  override moveTo(view: GizmoView, mouse: ScreenPoint, snap?: GizmoSnap | null): void {
     const target = { x: mouse.x - this.grab.x, y: mouse.y - this.grab.y };
-    const position = this.axes.length > 1 ? this.onPlane(view, target) : this.onAxis(view, target);
+    const free = this.axes.length > 1 ? this.onPlane(view, target) : this.onAxis(view, target);
     // Past the horizon or behind the camera: it stays where it was.
-    if (!position) return;
-    this.adjust(position);
+    if (!free) return;
+    const position = snap?.position(free, this.start, this.axes) ?? free;
+    if (!snap) this.adjust(position);
     this.transform.setWorldPosition(position[0], position[1], position[2]);
     this.transform.updateMatrices();
   }

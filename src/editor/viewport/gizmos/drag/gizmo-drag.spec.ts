@@ -2,6 +2,7 @@ import { quat, vec3 } from 'gl-matrix';
 import { Camera, CanvasViewport, SceneEntity, Transform } from 'omega-game-engine';
 import { TransformSpace } from '../../scene-editor/transform-space.enum';
 import { AxisIndex } from './gizmo-axes';
+import { DEFAULT_SNAP, GizmoSnap } from './gizmo-snap';
 import { GizmoView, ScreenPoint } from './gizmo-view';
 import { ROTATE_RING_RADIUS, RotateDrag } from './rotate-drag';
 import { ScaleDrag } from './scale-drag';
@@ -184,6 +185,45 @@ describe('Gizmo drags', () => {
       new RotateDrag(t, pressed, view, Local, 2).moveTo(view, moved(pressed, 60, 90));
       const after = vec3.transformQuat(vec3.create(), [0, 0, 1], t.worldRotationQuat);
       expect(vec3.distance(axis, after)).toBeLessThan(1e-4);
+    });
+  });
+
+  describe('in steps', () => {
+    const snap = new GizmoSnap({ move: 0.5, rotate: 15, scale: 10 });
+
+    it('moves on the world grid and leaves the other axes alone', () => {
+      const view = viewFrom([0, 0, 1], 20);
+      const t = entity(3);
+      t.setWorldPosition(0.2, 0.3, 0);
+      const pressed = handle(view, t, [1, 0, 0]);
+      const drag = new TranslateDrag(t, pressed, view, Local, [0], () => fail('no other snapping'));
+      for (const pixels of [40, 95, 170]) {
+        drag.moveTo(view, moved(pressed, pixels, 0), snap);
+        expect((t.worldPosition[0] * 2) % 1).toBeCloseTo(0, 4);
+        expect(t.worldPosition[1]).toBeCloseTo(0.3, 5);
+      }
+      expect(t.worldPosition[0]).not.toBeCloseTo(0.2, 1);
+    });
+
+    it('moves whole steps from the start along an axis that is turned', () => {
+      const axis = vec3.normalize(vec3.create(), [1, 1, 0]);
+      const start = vec3.fromValues(0.2, 0.3, 0);
+      const free = vec3.scaleAndAdd(vec3.create(), start, axis, 1.4);
+      const at = snap.position(free, start, [axis]);
+      expect(vec3.distance(at, start)).toBeCloseTo(1.5, 4);
+    });
+
+    it('turns and scales in steps', () => {
+      expect(snap.angle(0.5)).toBeCloseTo(Math.PI / 6, 6);
+      expect(snap.factor(1.234)).toBeCloseTo(1.2, 6);
+      expect(snap.factor(1.04)).toBe(1);
+      expect(snap.factor(0.01)).toBeCloseTo(0.1, 6);
+      expect(new GizmoSnap({ ...DEFAULT_SNAP, scale: 30 }).factor(1.02)).toBe(1);
+    });
+
+    it('uses the defaults for settings that cannot be used', () => {
+      expect(GizmoSnap.clean(undefined)).toEqual(DEFAULT_SNAP);
+      expect(GizmoSnap.clean({ move: 0, rotate: NaN, scale: 'a' })).toEqual({ ...DEFAULT_SNAP, move: 0.01 });
     });
   });
 });

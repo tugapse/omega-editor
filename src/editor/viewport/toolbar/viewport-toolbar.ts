@@ -5,6 +5,7 @@ import { GAME_ASPECTS, GameAspectId, ViewMode } from "@editor/viewport/camera/ga
 import { EditorService } from "@editor/core/editor.service";
 import { EditorSettingsService } from "@editor/core/editor.settings";
 import { Icon } from "src/app/components/icon/icon";
+import { SnapSettingsButton } from "./snap-settings/snap-settings";
 import { scoped } from "../../../i18n/i18n";
 import { GizmoMode } from "@editor/viewport/gizmos/gizmo-mode.enum";
 
@@ -17,7 +18,7 @@ const tr = scoped("editor.viewport_toolbar");
  */
 @Component({
   selector: "editor-viewport-toolbar",
-  imports: [Icon],
+  imports: [Icon, SnapSettingsButton],
   templateUrl: "./viewport-toolbar.html",
   styleUrl: "./viewport-toolbar.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

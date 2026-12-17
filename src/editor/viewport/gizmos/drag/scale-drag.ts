@@ -3,6 +3,7 @@ import { Transform } from 'omega-game-engine';
 import { TransformSpace } from '../../scene-editor/transform-space.enum';
 import { AxisIndex, GizmoAxes } from './gizmo-axes';
 import { GizmoDrag } from './gizmo-drag';
+import { GizmoSnap } from './gizmo-snap';
 import { GizmoView, ScreenPoint } from './gizmo-view';
 
 /** Scales an entity along an axis: half a viewport outwards doubles it, inwards halves it. */
@@ -35,9 +36,10 @@ export class ScaleDrag extends GizmoDrag {
   }
 
   /** @inheritdoc */
-  override moveTo(view: GizmoView, mouse: ScreenPoint): void {
+  override moveTo(view: GizmoView, mouse: ScreenPoint, snap?: GizmoSnap | null): void {
     const scale = vec3.clone(this.start);
-    scale[this.axis] *= 2 ** this.halfViewports(view, mouse, this.direction);
+    const factor = 2 ** this.halfViewports(view, mouse, this.direction);
+    scale[this.axis] *= snap?.factor(factor) ?? factor;
     this.transform.setLocalScale(scale[0], scale[1], scale[2]);
   }
 }

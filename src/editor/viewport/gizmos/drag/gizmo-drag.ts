@@ -1,4 +1,5 @@
 import { Transform } from 'omega-game-engine';
+import { GizmoSnap } from './gizmo-snap';
 import { GizmoView, ScreenPoint } from './gizmo-view';
 
 /**
@@ -19,8 +20,9 @@ export abstract class GizmoDrag {
    * Changes the transform for where the mouse is now.
    * @param view The view now (the camera can move during a drag).
    * @param mouse The mouse's pixel.
+   * @param snap The steps to go in, or null to go freely.
    */
-  abstract moveTo(view: GizmoView, mouse: ScreenPoint): void;
+  abstract moveTo(view: GizmoView, mouse: ScreenPoint, snap?: GizmoSnap | null): void;
 
   /**
    * The pixels dragged along a direction, as a part of half the viewport's height.
