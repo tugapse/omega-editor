@@ -14,6 +14,7 @@ import { PropDefaults } from '@editor/props/prop-defaults';
 import { PropDocumentFile } from '@editor/props/prop-document-file';
 import { AppUrl } from 'src/app/app-url';
 import { ScriptTemplates } from 'src/code-editor/script-templates';
+import { ScriptBuildService } from 'src/code-editor/script-build.service';
 import { AssetKinds } from './asset-kinds';
 import { ErrorText } from '../../../shared/error-text';
 import { DefaultScene } from '@editor/scene/default-scene';
@@ -46,6 +47,7 @@ export class AssetsExplorerService {
   private editorState = inject(EditorStateService);
   private confirmation = inject(ConfirmationService);
   private downloads = inject(FileDownloadService);
+  private scriptBuild = inject(ScriptBuildService);
 
   // --- data
   /** The ID of the currently loaded project. */
@@ -94,6 +96,8 @@ export class AssetsExplorerService {
 
   /** Scripts created from the explorer and not renamed yet: a rename also renames their class. */
   private freshScripts = new Set<string>();
+  /** Scripts created from the explorer and not compiled yet: that waits for their name. */
+  private unbuiltScripts = new Set<string>();
   /** Timer handle for clearing the notice message. */
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -520,6 +524,7 @@ export class AssetsExplorerService {
     if (used.length) lines.push('', tr('info.still_in_use_warning'), ...used);
     lines.push('', tr('info.can_restore_from_trash'));
     if (!(await this.ask(tr('button.move_to_trash'), lines.join('\n'), tr('button.move_to_trash')))) return;
+    const scripts = this.files().some((f) => ScriptPaths.isScript({ virtualPath: f.path }) && deletable.some((e) => AssetPaths.isInside(f.path, e.path)));
     try {
       for (const entry of deletable) {
         if (entry.kind === 'folder') await firstValueFrom(this.api.deleteFolder(id, entry.path));
@@ -532,6 +537,7 @@ export class AssetsExplorerService {
     }
     this.clearSelection();
     await this.refresh();
+    if (scripts) await this.buildScripts();
   }
 
   /**
@@ -542,8 +548,8 @@ export class AssetsExplorerService {
   async restore(entries: AssetEntry[]): Promise<void> {
     const id = this.projectId();
     if (!id) return;
+    const restored: AssetResponse[] = [];
     try {
-      const restored: AssetResponse[] = [];
       for (const e of entries) if (e.kind === 'file') restored.push(await firstValueFrom(this.api.restoreAsset(id, e.id)));
       const renamed = restored.filter((r, i) => (entries[i] as FileEntry).originalPath && r.virtualPath !== (entries[i] as FileEntry).originalPath);
       this.notify(
@@ -554,6 +560,7 @@ export class AssetsExplorerService {
     }
     this.clearSelection();
     await this.refresh();
+    if (restored.some(ScriptPaths.isScript)) await this.buildScripts();
   }
 
   /**
@@ -637,8 +644,50 @@ export class AssetsExplorerService {
     const name = AssetPaths.free('NewBehaviour.ts', this.namesIn(folder));
     const file = new File([ScriptTemplates.create('behaviour', ScriptPaths.className(name))], name, { type: 'text/plain' });
     const created = await this.createFile(file, folder, 'code');
-    if (created) this.freshScripts.add(created.id);
+    if (created) {
+      this.freshScripts.add(created.id);
+      this.unbuiltScripts.add(created.id);
+    }
     if (folder !== current) this.notify(tr('info.scripts_location_warning', { scriptsRoot: scriptsRoot, folder: AssetPaths.join(folder, name) }));
+  }
+
+  /**
+   * The naming of an asset ended, with a new name or not: a script just created is compiled now.
+   * @param id The asset's id.
+   */
+  async namingEnded(id: string): Promise<void> {
+    if (this.unbuiltScripts.delete(id)) await this.buildScripts();
+  }
+
+  /**
+   * The code of a script was changed: a later rename must not write the template again.
+   * @param id The script's asset id.
+   */
+  scriptEdited(id: string): void {
+    this.freshScripts.delete(id);
+  }
+
+  /**
+   * Compiles the project's scripts as they are saved, so their behaviours can be used in the scene.
+   * @returns Whether they compiled.
+   */
+  async buildScripts(): Promise<boolean> {
+    const id = this.projectId();
+    if (!id) return false;
+    this.notify(tr('status.compiling_scripts'));
+    try {
+      const problem = await this.scriptBuild.build(id);
+      if (problem) {
+        this.notify(tr('error.scripts_do_not_compile', { path: SCRIPTS_DIR + (problem.path ?? ''), line: problem.line, text: problem.text }), 'error');
+        return false;
+      }
+      await this.refresh();
+      this.notify(tr('status.scripts_compiled'));
+      return true;
+    } catch (err) {
+      this.fail(err, tr('error.compile_scripts_failed'));
+      return false;
+    }
   }
 
   /**
@@ -796,6 +845,8 @@ export class AssetsExplorerService {
       this.notify(tr('error.scripts_location_restriction', { SCRIPTS_DIR: SCRIPTS_DIR }), 'error');
       return;
     }
+    // Its code may change now: a later rename must not write the template again.
+    this.freshScripts.delete(entry.id);
     this.editorState.openScript(entry.path.slice(SCRIPTS_DIR.length));
   }
 

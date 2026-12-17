@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { NumberRange } from 'omega-game-engine';
 import { DefaultInspector } from './default-inspector';
 
 /**
@@ -30,5 +31,21 @@ describe('DefaultInspector', () => {
    */
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('keeps a range as a range, with its limits, when its slider moves', () => {
+    const range = new NumberRange(1, 0, 10, 0.5);
+    component.item = { key: 'speed', type: 'range', value: range };
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const emitted: unknown[] = [];
+    component.change.subscribe((value) => emitted.push(value));
+    const slider: HTMLInputElement = fixture.nativeElement.querySelector('input[type=range]');
+    expect([slider.min, slider.max, slider.step]).toEqual(['0', '10', '0.5']);
+    slider.value = '4';
+    slider.dispatchEvent(new Event('input'));
+    expect(emitted.find((value) => !(value instanceof Event))).toBe(range);
+    expect(component.item.value).toBe(range);
+    expect(range.value).toBe(4);
   });
 });
