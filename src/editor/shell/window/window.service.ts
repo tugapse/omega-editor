@@ -1,0 +1,170 @@
+import { Injectable, Type } from '@angular/core';
+import { WindowConfig } from '@editor/shell/window/window.interface';
+import { BehaviorSubject } from 'rxjs';
+import { RandomId } from 'src/app/random-id';
+
+/**
+ * @description Manages the state and lifecycle of editor windows and floating panels.
+ * This service tracks which windows are open, which one is currently focused,
+ * and manages the stacking order (z-index) for both windows and floating layers.
+ * @injectable
+ */
+@Injectable({ providedIn: 'root' })
+export class WindowService {
+  /**
+   * @description Subject holding the current array of all open window configurations.
+   * @private
+   */
+  private windowsSubject = new BehaviorSubject<WindowConfig[]>([]);
+  /**
+   * @description Observable stream providing read-only access to the list of all windows.
+   * @public
+   */
+  public windows$ = this.windowsSubject.asObservable();
+
+  /**
+   * @description Subject tracking the ID of the currently active/focused window or layer.
+   * @private
+   */
+  private activeWindowIdSubject = new BehaviorSubject<string | null>(null);
+  /**
+   * @description Observable stream providing read-only access to the ID of the active element.
+   * @public
+   */
+  public activeWindowId$ = this.activeWindowIdSubject.asObservable();
+
+  /**
+   * @description Counter used to assign unique and increasing z-indices to new windows.
+   * @private
+   */
+  private zIndexCounter = 100;
+
+  /**
+   * @description Map tracking the z-index for floating panels (layers) that are not full windows.
+   * Key is the layer ID, value is its assigned z-index.
+   * @private
+   */
+  private layerZ = new Map<string, number>();
+
+  /**
+   * Opens a new window instance.
+   * Assigns a unique ID and the next highest z-index.
+   * @param config Configuration object for the new window, excluding ID and zIndex.
+   * @returns void
+   */
+  open(config: Omit<WindowConfig, 'id' | 'zIndex'>) {
+    const newWindow: WindowConfig = {
+      ...config,
+      id: RandomId.create(),
+      zIndex: ++this.zIndexCounter, // Assign top-most z-index
+    };
+
+    this.windowsSubject.next([...this.windowsSubject.value, newWindow]);
+    this.activeWindowIdSubject.next(newWindow.id); // Focus on open
+  }
+
+  /**
+   * Opens a window if it doesn't exist, or focuses it if it is already open.
+   * @param config Configuration object for the window to open or focus, excluding ID and zIndex.
+   * @returns void
+   */
+  openOnce(config: Omit<WindowConfig, 'id' | 'zIndex'>) {
+    const open = this.windowsSubject.value.find((w) => w.component === config.component);
+    if (open) this.focus(open.id);
+    else this.open(config);
+  }
+
+  /** How many windows are open. */
+  get count(): number {
+    return this.windowsSubject.value.length;
+  }
+
+  closeAll(): void {
+    this.windowsSubject.value.forEach((w) => this.close(w.id));
+  }
+
+  /**
+   * Closes all windows that are displaying a specific component.
+   * @param component The component identifier to match for closing windows.
+   * @returns void
+   */
+  closeByComponent(component: unknown) {
+    this.windowsSubject.value.filter((w) => w.component === component).forEach((w) => this.close(w.id));
+  }
+
+  /**
+   * Brings a specific window to the front by updating its z-index to the highest available value.
+   * @param id The ID of the window to focus.
+   * @returns void
+   */
+  focus(id: string) {
+    // Prevent unnecessary updates if already focused
+    if (this.activeWindowIdSubject.value === id) return;
+
+    // Find the window and give it the newest, highest z-index
+    const updatedWindows = this.windowsSubject.value.map((win) =>
+      win.id === id ? { ...win, zIndex: ++this.zIndexCounter } : win,
+    );
+
+    this.windowsSubject.next(updatedWindows);
+    this.activeWindowIdSubject.next(id);
+  }
+
+  /**
+   * Raises a floating panel (layer) to the front, giving it a new, high z-index.
+   * @param layerId The unique identifier of the floating layer.
+   * @returns void
+   */
+  raiseLayer(layerId: string) {
+    if (this.activeWindowIdSubject.value === layerId) return;
+    this.layerZ.set(layerId, ++this.zIndexCounter);
+    this.activeWindowIdSubject.next(layerId);
+  }
+
+  /**
+   * Retrieves the current z-index assigned to a specific floating layer.
+   * @param layerId The unique identifier of the floating layer.
+   * @returns The z-index number, or undefined if the layer has not been raised yet.
+   */
+  layerZIndex(layerId: string): number | undefined {
+    return this.layerZ.get(layerId);
+  }
+
+  /**
+   * Removes a floating panel from the stacking order tracking.
+   * If the removed layer was active, the active ID is reset to null.
+   * @param layerId The unique identifier of the floating layer to remove.
+   * @returns void
+   */
+  removeLayer(layerId: string) {
+    this.layerZ.delete(layerId);
+    if (this.activeWindowIdSubject.value === layerId) this.activeWindowIdSubject.next(null);
+  }
+
+  /**
+   * Closes a window by its ID.
+   * If the closed window was active, it attempts to focus the next highest z-index window,
+   * or sets the active ID to null if no windows remain.
+   * @param id The ID of the window to close.
+   * @returns void
+   */
+  close(id: string) {
+    const remainingWindows = this.windowsSubject.value.filter(
+      (w) => w.id !== id,
+    );
+    this.windowsSubject.next(remainingWindows);
+
+    // If we closed the active window, focus the most recent one (highest z-index)
+    if (
+      this.activeWindowIdSubject.value === id &&
+      remainingWindows.length > 0
+    ) {
+      const topWindow = remainingWindows.reduce((prev, current) =>
+        prev.zIndex > current.zIndex ? prev : current,
+      );
+      this.activeWindowIdSubject.next(topWindow.id);
+    } else if (remainingWindows.length === 0) {
+      this.activeWindowIdSubject.next(null);
+    }
+  }
+}

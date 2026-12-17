@@ -1,19 +1,5 @@
 import { JsonSerializedData, LoadedImage, ResourceLoader, Resources } from 'omega-game-engine';
-import { assetIdOf, GAME_DIR, GameManifest, MANIFEST_FILE, parseManifest } from '../../src/game-build/game-format';
-
-const gameUrl = (file: string) => new URL(GAME_DIR + file, document.baseURI).href;
-
-async function fetchFile(url: string, what: string, init?: RequestInit): Promise<Response> {
-  const response = await fetch(url, init);
-  if (!response.ok) throw new Error(`Could not load ${what} (HTTP ${response.status}).`);
-  return response;
-}
-
-/** Reads game.json, never from the browser's cache: it says where everything else is. */
-export async function loadManifest(): Promise<GameManifest> {
-  const response = await fetchFile(gameUrl(MANIFEST_FILE), MANIFEST_FILE, { cache: 'no-cache' });
-  return parseManifest(await response.json());
-}
+import { GAME_DIR, GameManifest, MANIFEST_FILE, GameFormat } from '../../src/game-build/game-format';
 
 /**
  * How the engine loads files inside an exported game: `asset://<id>` is a
@@ -37,7 +23,7 @@ export class GameLoader implements ResourceLoader {
 
   /** The compiled scripts' URL, or null. */
   get scriptsUrl(): string | null {
-    return this.manifest.scripts ? `${gameUrl(this.manifest.scripts)}?v=${this.manifest.build}` : null;
+    return this.manifest.scripts ? `${GameLoader.fileUrl(this.manifest.scripts)}?v=${this.manifest.build}` : null;
   }
 
   async loadText(uri: string): Promise<string> {
@@ -57,20 +43,36 @@ export class GameLoader implements ResourceLoader {
   }
 
   private url(uri: string): string {
-    const id = assetIdOf(uri);
+    const id = GameFormat.assetId(uri);
     if (!id) return uri;
     const file = this.manifest.assets[id];
     if (!file) throw new Error(`${uri} is not in this build.`);
-    return gameUrl(file);
+    return GameLoader.fileUrl(file);
   }
 
   private async fetch(uri: string): Promise<Response> {
     this.started++;
     try {
-      return await fetchFile(this.url(uri), uri);
+      return await GameLoader.fetchFile(this.url(uri), uri);
     } finally {
       this.done++;
       this.onProgress?.(this.done, this.started);
     }
+  }
+
+  /** Reads game.json, never from the browser's cache: it says where everything else is. */
+  static async manifest(): Promise<GameManifest> {
+    const response = await GameLoader.fetchFile(GameLoader.fileUrl(MANIFEST_FILE), MANIFEST_FILE, { cache: 'no-cache' });
+    return GameFormat.parseManifest(await response.json());
+  }
+
+  private static fileUrl(file: string) {
+    return new URL(GAME_DIR + file, document.baseURI).href;
+  }
+
+  private static async fetchFile(url: string, what: string, init?: RequestInit): Promise<Response> {
+    const response = await fetch(url, init);
+    if (!response.ok) throw new Error(`Could not load ${what} (HTTP ${response.status}).`);
+    return response;
   }
 }

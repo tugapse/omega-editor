@@ -55,39 +55,43 @@ const KNOWN: Record<string, KnownFilter> = {
   },
 };
 
-/** A filter's name for people: the engine's are translated, a project's own are read from the class name. */
-export function filterLabel(className: string): string {
-  const known = KNOWN[className];
-  if (known) return known.label();
-  const words = className.replace(/Filter$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').trim();
-  return words || className;
-}
-
-/** The fields of a filter to edit; those of a project's own filter are its plain properties. */
-export function filterFields(filter: AudioFilter): FilterField[] {
-  const known = KNOWN[filter.className];
-  if (known) return known.fields();
-  const fields: FilterField[] = [];
-  for (const key of Object.keys(filter)) {
-    if (key[0] === '_' || key === 'enabled' || key === 'name') continue;
-    const kind = { number: 'number', boolean: 'toggle', string: 'text' }[typeof filter[key] as string] as FilterField['kind'] | undefined;
-    if (kind) fields.push({ key, label: key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase(), kind });
+/** A filter's fields, and how the sliders show them. */
+export class FilterFields {
+  /** A filter's name for people: the engine's are translated, a project's own are read from the class name. */
+  static label(className: string): string {
+    const known = KNOWN[className];
+    if (known) return known.label();
+    const words = className.replace(/Filter$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').trim();
+    return words || className;
   }
-  return fields;
+
+  /** The fields of a filter to edit; those of a project's own filter are its plain properties. */
+  static of(filter: AudioFilter): FilterField[] {
+    const known = KNOWN[filter.className];
+    if (known) return known.fields();
+    const fields: FilterField[] = [];
+    for (const key of Object.keys(filter)) {
+      if (key[0] === '_' || key === 'enabled' || key === 'name') continue;
+      const kind = { number: 'number', boolean: 'toggle', string: 'text' }[typeof filter[key] as string] as FilterField['kind'] | undefined;
+      if (kind) fields.push({ key, label: key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase(), kind });
+    }
+    return fields;
+  }
+
+  /** Where the slider is for a value. */
+  static toSlider(field: FilterField, value: number): number {
+    return field.log ? Math.log10(Math.max(field.min ?? 1, value)) : value;
+  }
+
+  /** The value for a place of the slider; frequencies come out as whole numbers. */
+  static fromSlider(field: FilterField, position: number): number {
+    return field.log ? Math.round(Math.pow(10, position)) : position;
+  }
+
+  /** The slider's ends and step. */
+  static sliderRange(field: FilterField): { min: number; max: number; step: number } {
+    if (field.log) return { min: Math.log10(field.min!), max: Math.log10(field.max!), step: 0.005 };
+    return { min: field.min ?? 0, max: field.max ?? 1, step: field.step ?? 0.01 };
+  }
 }
 
-/** Where the slider is for a value. */
-export function toSlider(field: FilterField, value: number): number {
-  return field.log ? Math.log10(Math.max(field.min ?? 1, value)) : value;
-}
-
-/** The value for a place of the slider; frequencies come out as whole numbers. */
-export function fromSlider(field: FilterField, position: number): number {
-  return field.log ? Math.round(Math.pow(10, position)) : position;
-}
-
-/** The slider's ends and step. */
-export function sliderRange(field: FilterField): { min: number; max: number; step: number } {
-  if (field.log) return { min: Math.log10(field.min!), max: Math.log10(field.max!), step: 0.005 };
-  return { min: field.min ?? 0, max: field.max ?? 1, step: field.step ?? 0.01 };
-}

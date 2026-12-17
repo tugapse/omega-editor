@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { formatBytes } from '@editor/components/asset-explorer/asset-paths';
 import { GameBuildResult } from 'src/game-build/game-build.service';
 import { scoped } from '../../../../../i18n/i18n';
+import { AssetFormat } from '@editor/assets/explorer/asset-format';
 
 const tr = scoped('app.home.project_dialogs.build_dialog.build_result');
 
@@ -38,7 +38,7 @@ const tr = scoped('app.home.project_dialogs.build_dialog.build_result');
 })
 export class BuildResult {
   protected readonly tr = tr;
-  protected readonly formatBytes = formatBytes;
+  protected readonly formatBytes = AssetFormat.bytes;
 
   readonly result = input.required<GameBuildResult>();
   readonly fileName = input.required<string>();

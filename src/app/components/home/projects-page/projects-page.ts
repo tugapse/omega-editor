@@ -2,12 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { ProjectResponse } from '../../../api/models/omega-api.models';
 import { HomeService } from '../home.service';
-import { formatBytes } from '@editor/components/asset-explorer/asset-paths';
-import { isArchived, lastActivity, projectNameError, ProjectSort, projectSummary, relativeTime, sceneDisplayName } from '../home-utils';
+import { ProjectSort, ProjectList } from '../project-list';
 import { HomeMenu, HomeMenuItem } from '../project-dialogs/home-menu';
 import { ProjectThumb } from '../project-thumb';
 import { TemplateCard } from '../template-card';
 import { scoped } from '../../../../i18n/i18n';
+import { ProjectNames } from '../project-names';
+import { ProjectCard } from '../project-card';
+import { AssetFormat } from '@editor/assets/explorer/asset-format';
 
 const tr = scoped('app.home.projects_page');
 
@@ -38,7 +40,7 @@ export class ProjectsPage {
   /** Computed signal that checks for renaming errors based on the current text and project ID. */
   readonly renameError = computed(() => {
     const id = this.renaming();
-    return id ? projectNameError(this.renameText(), this.home.projects(), id) : null;
+    return id ? ProjectNames.projectError(this.renameText(), this.home.projects(), id) : null;
   });
 
   /** Defines the available sorting options for the project list. */
@@ -62,7 +64,7 @@ export class ProjectsPage {
       { id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone' },
       { id: 'build', label: tr('menu.build'), icon: 'fa-rocket' },
       { id: 'export', label: tr('menu.export'), icon: 'fa-file-zipper' },
-      isArchived(project)
+      ProjectList.isArchived(project)
         ? { id: 'unarchive', label: tr('menu.unarchive'), icon: 'fa-box-open' }
         : { id: 'archive', label: tr('menu.archive'), icon: 'fa-box-archive' },
       { id: 'delete', label: tr('menu.delete'), icon: 'fa-trash', danger: true, separated: true, shortcut: 'Del' },
@@ -70,13 +72,13 @@ export class ProjectsPage {
   }
 
   /** Utility function to format file sizes. */
-  readonly formatBytes = formatBytes;
+  readonly formatBytes = AssetFormat.bytes;
   /** Utility function to determine if a project is archived. */
-  readonly isArchived = isArchived;
+  readonly isArchived = ProjectList.isArchived;
   /** Utility function to calculate the time difference. */
-  readonly lastActivity = lastActivity;
+  readonly lastActivity = ProjectList.lastActivity;
   /** Utility function to calculate relative time. */
-  readonly relativeTime = relativeTime;
+  readonly relativeTime = ProjectCard.relativeTime;
 
   /**
    * Gets the display name for the scene file, or a default message if none exists.
@@ -84,7 +86,7 @@ export class ProjectsPage {
    * @returns The display name or the default string.
    */
   sceneName(fileName: string | null | undefined): string {
-    return fileName ? sceneDisplayName(fileName) : tr('scene.last_scene');
+    return fileName ? ProjectNames.sceneDisplay(fileName) : tr('scene.last_scene');
   }
 
   /**
@@ -93,7 +95,7 @@ export class ProjectsPage {
    * @returns The summary string.
    */
   summary(project: ProjectResponse): string {
-    return projectSummary(project, formatBytes);
+    return ProjectList.summary(project, AssetFormat.bytes);
   }
 
   /**
@@ -109,8 +111,8 @@ export class ProjectsPage {
    * @returns A localized string describing the last activity.
    */
   activity(project: ProjectResponse): string {
-    if (project.lastOpenedAt && project.lastOpenedAt >= project.updatedAt) return tr('activity.opened', { project: relativeTime(project.lastOpenedAt) });
-    return tr('activity.modified', { project: relativeTime(project.updatedAt) });
+    if (project.lastOpenedAt && project.lastOpenedAt >= project.updatedAt) return tr('activity.opened', { project: ProjectCard.relativeTime(project.lastOpenedAt) });
+    return tr('activity.modified', { project: ProjectCard.relativeTime(project.updatedAt) });
   }
 
   /**

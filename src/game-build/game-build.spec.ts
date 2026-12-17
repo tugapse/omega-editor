@@ -1,10 +1,10 @@
 import { unzipSync, strFromU8 } from 'fflate';
-import { collectAssets, hasCamera } from './asset-closure';
-import { assetRefs, stripEditorData } from './asset-refs';
-import { DEFAULT_BUILD_SETTINGS, readBuildSettings, writeBuildSettings } from './build-settings';
-import { BuildAsset, gameScenes } from './game-assets';
-import { assetIdOf, parseManifest } from './game-format';
-import { assetFile, GameZip, makeManifest, makePage } from './game-packager';
+import { DEFAULT_BUILD_SETTINGS, BuildSettingsFile } from './build-settings-file';
+import { BuildAsset, GameAssets } from './game-assets';
+import { GameZip, GamePackager } from './game-packager';
+import { AssetClosure } from './asset-closure';
+import { AssetRefs } from './asset-refs';
+import { GameFormat } from './game-format';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const uri = (n: number) => `asset://${id(n)}`;
@@ -20,15 +20,15 @@ describe('game build', () => {
   describe('references', () => {
     it('finds each id once: plain, with a part, in a cubemap list, with escaped slashes', () => {
       const text = `"${uri(1)}" "${uri(2)}#mesh/0" "${uri(3)}|${uri(1)}" "asset:\\/\\/${id(4)}" asset://nope`;
-      expect(assetRefs(text)).toEqual([id(1), id(2), id(3), id(4)]);
+      expect(AssetRefs.of(text)).toEqual([id(1), id(2), id(3), id(4)]);
     });
 
     it('drops what only the editor reads', () => {
-      expect(stripEditorData(JSON.stringify({ editorView: { a: 1 }, objects: [] }, null, 2))).toBe('{"objects":[]}');
-      expect(stripEditorData(JSON.stringify({ type: 'Prefab', source: { model: uri(1) }, root: 'r' }))).toBe('{"type":"Prefab","root":"r"}');
+      expect(AssetRefs.stripEditorData(JSON.stringify({ editorView: { a: 1 }, objects: [] }, null, 2))).toBe('{"objects":[]}');
+      expect(AssetRefs.stripEditorData(JSON.stringify({ type: 'Prefab', source: { model: uri(1) }, root: 'r' }))).toBe('{"type":"Prefab","root":"r"}');
       // Elsewhere "source" may be anything.
-      expect(stripEditorData('{"source":1}')).toBe('{"source":1}');
-      expect(stripEditorData('not json')).toBe('not json');
+      expect(AssetRefs.stripEditorData('{"source":1}')).toBe('{"source":1}');
+      expect(AssetRefs.stripEditorData('not json')).toBe('not json');
     });
   });
 
@@ -45,61 +45,61 @@ describe('game build', () => {
     const read = async (a: BuildAsset) => texts[a.id];
 
     it('follow the references, leave out the rest, and report what is gone', async () => {
-      const found = await collectAssets([id(1)], `load("${uri(8)}")`, files, read);
+      const found = await AssetClosure.collect([id(1)], `load("${uri(8)}")`, files, read);
       expect(found.assets.map((a) => a.id).sort()).toEqual([1, 2, 3, 7, 8].map(id));
       expect(found.missing).toEqual([{ id: id(9), usedBy: '/Scenes/A.scene' }, { id: id(99), usedBy: '/Scenes/A.scene' }]);
       expect(found.texts.get(id(1))).not.toContain('editorView');
     });
 
     it('take the files always included', async () => {
-      const found = await collectAssets([id(1), id(4)], null, files, read);
+      const found = await AssetClosure.collect([id(1), id(4)], null, files, read);
       expect(found.assets.map((a) => a.id)).toContain(id(4));
     });
   });
 
   it('knows a scene without a camera', () => {
-    expect(hasCamera('{"objects":[{"className":"Camera"}]}')).toBeTrue();
-    expect(hasCamera('{"objects":[{"className":"Camera","active":false},{"className":"Light"}]}')).toBeFalse();
-    expect(hasCamera('{}')).toBeFalse();
+    expect(AssetClosure.hasCamera('{"objects":[{"className":"Camera"}]}')).toBeTrue();
+    expect(AssetClosure.hasCamera('{"objects":[{"className":"Camera","active":false},{"className":"Light"}]}')).toBeFalse();
+    expect(AssetClosure.hasCamera('{}')).toBeFalse();
   });
 
   it('names scenes by their file, and by their path when two have the same name', () => {
     const scenes = [asset(1, '/Scenes/Menu.scene'), asset(2, '/Scenes/W1/Intro.scene'), asset(3, 'Scenes/W2/Intro.scene')];
-    expect(gameScenes(scenes).map((s) => s.name)).toEqual(['Menu', 'W1/Intro', 'W2/Intro']);
+    expect(GameAssets.scenes(scenes).map((s) => s.name)).toEqual(['Menu', 'W1/Intro', 'W2/Intro']);
   });
 
   it('keeps the choices as asset:// uris and survives a broken file', () => {
     const settings = { excludedScenes: [id(1)], include: [id(2)], background: '#102030' };
-    const text = writeBuildSettings(settings);
+    const text = BuildSettingsFile.write(settings);
     expect(text).toContain(uri(1));
-    expect(readBuildSettings(text)).toEqual(settings);
-    expect(readBuildSettings('{')).toEqual(DEFAULT_BUILD_SETTINGS);
-    expect(readBuildSettings('{"background":"red","include":[3,"x"]}')).toEqual(DEFAULT_BUILD_SETTINGS);
+    expect(BuildSettingsFile.read(text)).toEqual(settings);
+    expect(BuildSettingsFile.read('{')).toEqual(DEFAULT_BUILD_SETTINGS);
+    expect(BuildSettingsFile.read('{"background":"red","include":[3,"x"]}')).toEqual(DEFAULT_BUILD_SETTINGS);
   });
 
   it('packs a game the player can read', async () => {
     const files = [asset(1, 'Scenes/A.scene'), asset(2, 'T/a.png'), { ...asset(3, 'T/copy.png'), sha256: asset(2, '').sha256 }];
-    const manifest = makeManifest(
+    const manifest = GamePackager.manifest(
       { name: 'A <b>', gameVersion: '1.0.0', build: 'x', background: '#000000', startScene: id(1), scenes: [{ id: id(1), name: 'A' }], scripts: null },
       files,
     );
     const zip = new GameZip();
-    for (const f of files) zip.add(`game/${assetFile(f)}`, f.assetType === 'scene' ? '{"objects":[]}' : new Uint8Array([1, 2, 3]));
+    for (const f of files) zip.add(`game/${GamePackager.assetFile(f)}`, f.assetType === 'scene' ? '{"objects":[]}' : new Uint8Array([1, 2, 3]));
     const entries = unzipSync(new Uint8Array(await (await zip.finish(manifest)).arrayBuffer()));
 
     // The two equal pictures are one file.
     expect(Object.keys(entries).length).toBe(3);
-    const read = parseManifest(JSON.parse(strFromU8(entries['game/game.json'])));
+    const read = GameFormat.parseManifest(JSON.parse(strFromU8(entries['game/game.json'])));
     expect(read.assets[id(2)]).toBe(read.assets[id(3)]);
     expect(strFromU8(entries[`game/${read.assets[id(1)]}`])).toBe('{"objects":[]}');
     expect(Array.from(entries[`game/${read.assets[id(2)]}`])).toEqual([1, 2, 3]);
-    expect(makePage('<title>%TITLE%</title>%BUILD%', manifest)).toBe('<title>A &lt;b&gt;</title>x');
+    expect(GamePackager.page('<title>%TITLE%</title>%BUILD%', manifest)).toBe('<title>A &lt;b&gt;</title>x');
   });
 
   it('refuses a game it cannot run', () => {
-    expect(() => parseManifest({})).toThrowError(/not an Omega game/);
-    expect(() => parseManifest({ format: 'omega-game', version: 99, scenes: [], assets: {} })).toThrowError(/newer player/);
-    expect(assetIdOf(`${uri(1)}#image/2`)).toBe(id(1));
-    expect(assetIdOf('builtin://white')).toBeNull();
+    expect(() => GameFormat.parseManifest({})).toThrowError(/not an Omega game/);
+    expect(() => GameFormat.parseManifest({ format: 'omega-game', version: 99, scenes: [], assets: {} })).toThrowError(/newer player/);
+    expect(GameFormat.assetId(`${uri(1)}#image/2`)).toBe(id(1));
+    expect(GameFormat.assetId('builtin://white')).toBeNull();
   });
 });

@@ -11,7 +11,7 @@ import {
   UpdateAssetTextRequest,
   UploadConflictMode,
 } from '../models/omega-api.models';
-import { EngineAssetType } from '@editor/models/asset-types';
+import { EngineAssetType } from '@editor/assets/asset-type';
 
 /**
  * Service for handling all asset-related API interactions within a project.

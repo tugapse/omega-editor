@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
-import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
+import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
 import { AudioChoice, AudioSlot } from '@editor/inspectors/audio-slot/audio-slot';
-import { clipName } from '@editor/scene/audio-entity';
-import { toAssetUri } from '@editor/scene/texture-refs';
-import { AudioPreviewService } from '@editor/services/audio-preview.service';
+import { AudioPreviewService } from '@editor/audio/audio-preview.service';
 import { AudioClip, AudioEmitterBehaviour } from 'omega-game-engine';
 import { scoped } from '../../../../i18n/i18n';
+import { AudioEntities } from '@editor/scene/entities/audio-entities';
+import { TextureRefs } from '@editor/assets/texture-refs';
 
 const tr = scoped('editor.inspectors.audio_inspector');
 
@@ -25,13 +25,13 @@ export class ClipList {
   @Input({ required: true }) emitter!: AudioEmitterBehaviour;
 
   add(choice: AudioChoice): void {
-    this.emitter.clips.push({ name: clipName(choice.name), uri: toAssetUri(choice.id) });
+    this.emitter.clips.push({ name: AudioEntities.clipName(choice.name), uri: TextureRefs.uri(choice.id) });
   }
 
   /** Another file for a clip. Its name follows, unless somebody chose it. */
   replace(clip: AudioClip, choice: AudioChoice, before: string): void {
-    if (!clip.name || clip.name === clipName(before)) clip.name = clipName(choice.name);
-    clip.uri = toAssetUri(choice.id);
+    if (!clip.name || clip.name === AudioEntities.clipName(before)) clip.name = AudioEntities.clipName(choice.name);
+    clip.uri = TextureRefs.uri(choice.id);
   }
 
   remove(clip: AudioClip): void {

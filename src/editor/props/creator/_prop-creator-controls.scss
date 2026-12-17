@@ -1,0 +1,51 @@
+// Form controls of the Prop Creator's panels: the editor-wide inspector look.
+@use '../../shared/styles/inspector-controls' as controls;
+
+@mixin panel-controls {
+  display: block;
+  font-size: 12px;
+  color: var(--editor-panel-color);
+
+  button {
+    @include controls.button;
+  }
+
+  input[type='number'],
+  input[type='text'] {
+    @include controls.field;
+    width: 72px;
+  }
+
+  select {
+    @include controls.select-field;
+    min-width: 72px;
+    max-width: 160px;
+  }
+
+  input[type='range'] {
+    @include controls.range-input;
+  }
+
+  input[type='checkbox'] {
+    @include controls.switch-checkbox;
+  }
+
+  input[type='color'] {
+    width: 34px;
+    height: 22px;
+    padding: 0;
+    border: var(--editor-panel-text-input-border);
+    background: none;
+  }
+
+  .row {
+    @include controls.row;
+  }
+
+  .hint {
+    opacity: 0.7;
+    margin: 4px 4px 6px;
+    line-height: 1.35;
+    font-size: 11px;
+  }
+}

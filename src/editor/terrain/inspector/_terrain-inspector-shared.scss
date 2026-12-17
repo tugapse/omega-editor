@@ -1,0 +1,109 @@
+// Shared form and layout styles for TerrainInspector and its internal sub-components.
+// Controls come from the editor-wide inspector look, so Terrain matches the other inspectors.
+
+@use '../../shared/styles/inspector-controls' as controls;
+
+@mixin terrain-inspector-controls {
+  display: block;
+  font-size: 12px;
+  color: var(--editor-panel-color);
+
+  button {
+    @include controls.button;
+  }
+
+  input[type='number'],
+  input[type='text'] {
+    @include controls.field;
+    width: 72px;
+  }
+
+  select {
+    @include controls.select-field;
+    width: 72px;
+  }
+
+  input[type='range'] {
+    @include controls.range-input;
+  }
+
+  input[type='checkbox'] {
+    @include controls.switch-checkbox;
+  }
+
+  input[type='color'] {
+    width: 34px;
+    height: 22px;
+    padding: 0;
+    border: var(--editor-panel-text-input-border);
+    background: none;
+  }
+
+  .modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px 0 6px;
+    padding: 0 4px;
+
+    button {
+      flex: 1;
+    }
+  }
+
+  .warn {
+    color: #ffaa3c;
+  }
+
+  .hint {
+    opacity: 0.7;
+    margin: 4px 4px 6px;
+    line-height: 1.35;
+
+    &.small {
+      font-size: 11px;
+      margin: 2px;
+    }
+  }
+
+  .row {
+    @include controls.row;
+
+    &.off {
+      opacity: 0.5;
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 6px 0;
+    padding: 0 4px;
+  }
+
+  .group-label {
+    margin: 8px 4px 2px;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+
+  // Controls shown in a child panel's header, next to its chevron.
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    padding: 1px 5px;
+  }
+
+  .dot-color {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+  }
+}

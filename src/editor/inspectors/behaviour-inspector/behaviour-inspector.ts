@@ -1,7 +1,7 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
-import { BooleanInspector } from '@editor/components/inspector-components/boolean-inspector/boolean-inspector';
-import { TextInputInspector } from '@editor/components/inspector-components/text-input-inspector/text-input-inspector';
+import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
+import { BooleanInspector } from '@editor/inspectors/controls/boolean-inspector/boolean-inspector';
+import { TextInputInspector } from '@editor/inspectors/controls/text-input-inspector/text-input-inspector';
 import {
   Color,
   CullFace,

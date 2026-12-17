@@ -2,25 +2,24 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
-import { appUrl } from 'src/app/app-url';
 import { AssetCodeService } from 'src/code-editor/asset-code.service';
 import { BrowserCompilerService } from 'src/code-editor/browser-compiler.service';
-import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-workspace';
+import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-paths';
 import { scoped } from '../i18n/i18n';
-import { AssetClosure, collectAssets, hasCamera } from './asset-closure';
+import { AssetClosure } from './asset-closure';
 import {
   BUILD_SETTINGS_DIR,
   BUILD_SETTINGS_FILE,
   BuildSettings,
   DEFAULT_BUILD_SETTINGS,
-  readBuildSettings,
-  writeBuildSettings,
-} from './build-settings';
-import { BuildAsset, gameScenes, isEditorOnly, isScene, pathOf } from './game-assets';
+  BuildSettingsFile,
+} from './build-settings-file';
+import { BuildAsset, GameAssets } from './game-assets';
 import { PROJECT_SOUND_PATH } from './project-sound-file';
-import { readSoundSettings, SoundSettings } from '../runtime/sound-settings';
+import { SoundSettings, SoundSettingsReader } from '../runtime/sound-settings-reader';
 import { GAME_DIR, SCRIPTS_FILE } from './game-format';
-import { assetFile, GameZip, makeManifest, makePage } from './game-packager';
+import { GameZip, GamePackager } from './game-packager';
+import { AppUrl } from 'src/app/app-url';
 
 const tr = scoped('game_build');
 
@@ -79,14 +78,14 @@ export class GameBuildService {
 
   /** The choices of the project's last build, or the defaults. */
   async loadSettings(projectId: string, files: readonly BuildAsset[]): Promise<BuildSettings> {
-    const file = files.find((f) => pathOf(f) === BUILD_SETTINGS_DIR + BUILD_SETTINGS_FILE);
+    const file = files.find((f) => GameAssets.path(f) === BUILD_SETTINGS_DIR + BUILD_SETTINGS_FILE);
     if (!file) return DEFAULT_BUILD_SETTINGS;
-    return readBuildSettings(await firstValueFrom(this.api.getTextAssetContent(projectId, file.id)));
+    return BuildSettingsFile.read(await firstValueFrom(this.api.getTextAssetContent(projectId, file.id)));
   }
 
   /** Keeps the choices for the next build. */
   async saveSettings(projectId: string, settings: BuildSettings): Promise<void> {
-    const file = new File([writeBuildSettings(settings)], BUILD_SETTINGS_FILE, { type: 'application/json' });
+    const file = new File([BuildSettingsFile.write(settings)], BUILD_SETTINGS_FILE, { type: 'application/json' });
     await firstValueFrom(this.api.uploadAsset(projectId, file, BUILD_SETTINGS_DIR, 'text'));
   }
 
@@ -104,29 +103,29 @@ export class GameBuildService {
 
     progress({ text: tr('status.compiling_scripts'), done: null });
     const scripts = await this.compile(projectId);
-    check(signal);
+    GameBuildService.check(signal);
 
     const files = await this.listFiles(projectId);
-    const closure = await collectAssets(
+    const closure = await AssetClosure.collect(
       [...options.scenes, ...options.include],
       scripts,
       files,
       async (asset) => {
-        check(signal);
+        GameBuildService.check(signal);
         return firstValueFrom(this.api.getTextAssetContent(projectId, asset.id));
       },
       (path) => progress({ text: tr('status.reading_file', { path }), done: null }),
     );
     const inGame = new Set(closure.assets.map((a) => a.id));
     const lost = files.find((f) => options.scenes.includes(f.id) && !inGame.has(f.id));
-    if (lost) throw new BuildError(tr('error.scene_file_missing', { path: pathOf(lost) }));
+    if (lost) throw new BuildError(tr('error.scene_file_missing', { path: GameAssets.path(lost) }));
 
     const sound = await this.readSound(projectId, files);
-    check(signal);
+    GameBuildService.check(signal);
 
     const zip = new GameZip();
     try {
-      const manifest = makeManifest(
+      const manifest = GamePackager.manifest(
         {
           name: options.name,
           gameVersion: options.gameVersion,
@@ -134,22 +133,22 @@ export class GameBuildService {
           background: options.background,
           sound,
           startScene: options.startScene,
-          scenes: gameScenes(closure.assets.filter((a) => options.scenes.includes(a.id))),
+          scenes: GameAssets.scenes(closure.assets.filter((a) => options.scenes.includes(a.id))),
           scripts: scripts === null ? null : SCRIPTS_FILE,
         },
         closure.assets,
       );
-      await this.addPlayer(zip, (template) => makePage(template, manifest));
+      await this.addPlayer(zip, (template) => GamePackager.page(template, manifest));
       if (scripts !== null) zip.add(GAME_DIR + SCRIPTS_FILE, scripts);
       await this.addAssets(zip, projectId, closure, signal, progress);
       progress({ text: tr('status.packing'), done: null });
       const blob = await zip.finish(manifest);
-      check(signal);
+      GameBuildService.check(signal);
       return {
         zip: blob,
         files: zip.size,
         warnings: this.warnings(options, closure),
-        unused: files.filter((f) => !inGame.has(f.id) && !isScene(f) && !isEditorOnly(f)).map(pathOf),
+        unused: files.filter((f) => !inGame.has(f.id) && !GameAssets.isScene(f) && !GameAssets.isEditorOnly(f)).map(GameAssets.path),
       };
     } catch (error) {
       zip.abort();
@@ -172,23 +171,23 @@ export class GameBuildService {
 
   /** The project's volumes and limits; the defaults when it never set them. */
   private async readSound(projectId: string, files: readonly BuildAsset[]): Promise<SoundSettings> {
-    const file = files.find((f) => pathOf(f) === PROJECT_SOUND_PATH);
-    if (!file) return readSoundSettings(null);
+    const file = files.find((f) => GameAssets.path(f) === PROJECT_SOUND_PATH);
+    if (!file) return SoundSettingsReader.read(null);
     const text = await firstValueFrom(this.api.getTextAssetContent(projectId, file.id));
     try {
-      return readSoundSettings(JSON.parse(text));
+      return SoundSettingsReader.read(JSON.parse(text));
     } catch {
-      return readSoundSettings(null);
+      return SoundSettingsReader.read(null);
     }
   }
 
   /** The page and the player's files (built by scripts/player.mjs). */
   private async addPlayer(zip: GameZip, page: (template: string) => string): Promise<void> {
     const base = 'assets/player/';
-    const list = await firstValueFrom(this.http.get<{ page: string; files: string[] }>(appUrl(`${base}files.json`)));
+    const list = await firstValueFrom(this.http.get<{ page: string; files: string[] }>(AppUrl.to(`${base}files.json`)));
     const [template, ...contents] = await Promise.all([
-      firstValueFrom(this.http.get(appUrl(base + list.page), { responseType: 'text' })),
-      ...list.files.map((f) => firstValueFrom(this.http.get(appUrl(base + f), { responseType: 'arraybuffer' }))),
+      firstValueFrom(this.http.get(AppUrl.to(base + list.page), { responseType: 'text' })),
+      ...list.files.map((f) => firstValueFrom(this.http.get(AppUrl.to(base + f), { responseType: 'arraybuffer' }))),
     ]);
     zip.add('index.html', page(template));
     contents.forEach((content, i) => zip.add(list.files[i], new Uint8Array(content)));
@@ -207,8 +206,8 @@ export class GameBuildService {
     let done = 0;
     const work = async () => {
       for (let asset = queue.shift(); asset; asset = queue.shift()) {
-        check(signal);
-        const name = GAME_DIR + assetFile(asset);
+        GameBuildService.check(signal);
+        const name = GAME_DIR + GamePackager.assetFile(asset);
         if (!zip.has(name)) {
           const text = closure.texts.get(asset.id);
           zip.add(name, text ?? (await this.download(projectId, asset)));
@@ -225,21 +224,22 @@ export class GameBuildService {
       return new Uint8Array(await blob.arrayBuffer());
     } catch (error) {
       console.error(error);
-      throw new BuildError(tr('error.file_download_failed', { path: pathOf(asset) }));
+      throw new BuildError(tr('error.file_download_failed', { path: GameAssets.path(asset) }));
     }
   }
 
   private warnings(options: GameBuildOptions, { assets, texts, missing }: AssetClosure): string[] {
     const noCamera = assets
-      .filter((a) => options.scenes.includes(a.id) && !hasCamera(texts.get(a.id) ?? '{}'))
-      .map((a) => tr('warn.scene_without_camera', { path: pathOf(a) }));
+      .filter((a) => options.scenes.includes(a.id) && !AssetClosure.hasCamera(texts.get(a.id) ?? '{}'))
+      .map((a) => tr('warn.scene_without_camera', { path: GameAssets.path(a) }));
     const gone = missing.map(({ id, usedBy }) =>
       usedBy ? tr('warn.missing_reference', { path: usedBy.replace(/^\/+/, ''), id }) : tr('warn.missing_included_file', { id }),
     );
     return [...noCamera, ...gone];
   }
+
+  private static check(signal: AbortSignal): void {
+    if (signal.aborted) throw new BuildCancelled();
+  }
 }
 
-function check(signal: AbortSignal): void {
-  if (signal.aborted) throw new BuildCancelled();
-}
