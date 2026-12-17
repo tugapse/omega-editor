@@ -91,6 +91,8 @@ export class CodeWorkspaceComponent
   private subscriptions = new Subscription();
   public projectId!: string;
   public rootNode: WorkspaceNode | null = null;
+  /** Paths of the folders the user closed in the tree; kept across tree rebuilds. */
+  private collapsedFolders = new Set<string>();
   /** Every script of the project; each has a Monaco model so imports between files type-check. */
   private scripts: ScriptFile[] = [];
   private engineTypingsLoaded = false;
@@ -320,13 +322,30 @@ export class CodeWorkspaceComponent
     this.cdr.detectChanges();
   }
 
+  /** Whether a folder of the tree shows its children. */
+  public isFolderOpen(node: WorkspaceNode): boolean {
+    return !node.relativePath || !this.collapsedFolders.has(node.relativePath);
+  }
+
+  /** Opens a closed folder of the tree, or closes an open one. */
+  public toggleFolder(node: WorkspaceNode): void {
+    if (!node.relativePath) return;
+    if (this.collapsedFolders.has(node.relativePath)) this.collapsedFolders.delete(node.relativePath);
+    else this.collapsedFolders.add(node.relativePath);
+    this.cdr.detectChanges();
+  }
+
   /**
    * @method handleNodeClick
    * @description Handles a click event on a node in the workspace tree, opening the corresponding script if it is a file.
    * @param node The WorkspaceNode clicked.
    */
   public handleNodeClick(node: WorkspaceNode): void {
-    if (node.isDirectory || !this.projectId) return;
+    if (node.isDirectory) {
+      this.toggleFolder(node);
+      return;
+    }
+    if (!this.projectId) return;
     const script = this.scripts.find((f) => f.path === node.relativePath);
     if (script) this.openScript(script);
     this.cdr.detectChanges();
