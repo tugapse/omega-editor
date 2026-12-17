@@ -9,7 +9,7 @@
   </a>
 </p>
 
-**Omega Editor** is a web-based 2D/3D game engine and editor built with Angular and WebGL.
+**Omega Editor** is a web-based 2D/3D game engine and editor built with Angular and WebGL. Try it at https://editor.omegagameengine.com.
 
 This is an ongoing personal project rather than a commercial product. I built it as a practical sandbox to apply and consolidate years of learning in Angular architecture, game systems design, and low-level engine development. While it is very much a work in progress, it already features a robust rendering pipeline supporting custom shaders, complex materials, dynamic lighting, and shadows. Beyond rendering, the editor provides deep visibility into the engine's state, allowing for live inspection of entities, components, and underlying engine code directly through the UI.
 
@@ -106,7 +106,7 @@ The script installs what is missing (`npm ci`, `composer install`), starts the A
 | Command | What it does |
 | :--- | :--- |
 | `scripts/dev.sh` | API in docker + `ng serve` on `:4200` (live reload) |
-| `scripts/dev.sh prod` | Production build of the editor, served with the API on `:8080`, like the server |
+| `scripts/dev.sh prod` | Production build of the editor, served with the API on `:8080` |
 | `scripts/dev.sh stop` | Stops the API containers |
 | `KEEP_API=1 scripts/dev.sh` | Leaves the API running after Ctrl+C |
 
@@ -129,7 +129,7 @@ The API's own settings (`DATABASE_URL`, `JWT_SECRET`, storage root) are in its R
 
 ## 🖥️ Self-hosting
 
-The API repository has scripts that install the API and serve this editor from one Debian or Raspberry Pi OS server (php-fpm + nginx), at the root or under a sub-path such as `/omega/`: see [`deploy/server/README.md`](https://github.com/tugapse/omega-api/blob/master/deploy/server/README.md) there.
+The API repository has scripts that install the API and serve this editor from your own Linux server, at the root or under a sub-path such as `/omega/`: see [`deploy/server/README.md`](https://github.com/tugapse/omega-api/blob/master/deploy/server/README.md) there.
 
 For a sub-path, build the editor with the same base path; asset URLs, links and the API address (`<base>/api`) follow it:
 
@@ -184,29 +184,6 @@ await Scenes.load('Level 2'); // Scenes.names lists them, Scenes.current is the 
 ```
 
 The player's source is in `player/`. `npm run build-player` builds it into `build/player/`; `npm start` and `npm run build` do it first.
-
----
-
-## 🚢 Deploy (production)
-
-Production is https://editor.omegagameengine.com (Hostinger shared hosting). This repository deploys the editor with its own pipeline (`.github/workflows/deploy-hostinger.yml`): every push to `master` runs `npm run build` and copies the build to the site folder. The API is deployed separately.
-
-Pushes to `develop` deploy nothing. The usual path is a git-flow release: merging `release/x.y.z` into `master` and pushing deploys it. If an editor feature needs a new API route, release the API first.
-
-To run the pipeline again without new code (after a failure, or to republish `master`):
-
-```bash
-gh workflow run deploy-hostinger.yml --repo tugapse/omega-editor --ref master
-```
-
-or GitHub → **Actions** → "Deploy to Hostinger" → **Run workflow**. To follow a run:
-
-```bash
-gh run list --repo tugapse/omega-editor --limit 3
-gh run watch --repo tugapse/omega-editor
-```
-
-The pipeline needs the repository secrets `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` and `SSH_KNOWN_HOSTS`.
 
 ---
 
