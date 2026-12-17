@@ -4,10 +4,14 @@
  * recipe gives the same ground.
  */
 import { BandShape, BlobShape, LayerShape, PaintedShape, PathShape, TerrainEdge } from './layer-types';
+import { HeightBands } from './height-band';
 import { ShapeNoise } from './shape-noise';
 
-/** Weight at a relative point (u across, v deep, each 0–1). */
-export type Weight = (u: number, v: number) => number;
+/**
+ * Weight at a relative point (u across, v deep, each 0–1), where the ground so
+ * far is `ground` metres high (0 when not given).
+ */
+export type Weight = (u: number, v: number, ground?: number) => number;
 
 /**
  * The terrain's sides over its larger side (1 and 1 when square). Lengths of
@@ -63,7 +67,10 @@ export class ShapeWeights {
    */
   static of(shape: LayerShape, blobs: ShapeBlobs = {}, frame: ShapeFrame = SQUARE): Weight {
     switch (shape.kind) {
-      case 'whole': return () => 1;
+      case 'whole': {
+        const { heights } = shape;
+        return heights ? (_u, _v, ground = 0) => HeightBands.weight(heights, ground) : () => 1;
+      }
       case 'band': return ShapeWeights.band(shape, frame);
       case 'blob': return ShapeWeights.blob(shape, frame);
       case 'path': return ShapeWeights.path(shape, frame);
@@ -82,10 +89,10 @@ export class ShapeWeights {
     const fns = shapes.map((s) => ShapeWeights.of(s, blobs, frame));
     if (fns.length === 0) return () => 0;
     if (fns.length === 1) return fns[0];
-    return (u, v) => {
+    return (u, v, ground) => {
       let w = 0;
       for (const f of fns) {
-        w = Math.max(w, f(u, v));
+        w = Math.max(w, f(u, v, ground));
         if (w >= 1) return 1;
       }
       return w;

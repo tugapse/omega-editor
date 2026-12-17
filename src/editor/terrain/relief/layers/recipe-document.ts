@@ -1,5 +1,6 @@
 import { BlobArrays, BlobTable, EditorDocuments } from '@editor/assets/documents/editor-document';
 import { LayerBlend, LayerShape, ReliefLayer, ReliefRecipe, TerrainEdge } from './layer-types';
+import { HeightBands } from './height-band';
 import { LayerParts } from './layer-parts';
 import { ReliefOptions } from '../relief-options';
 import { BlobPack } from '@editor/assets/documents/blob-pack';
@@ -72,7 +73,10 @@ export class RecipeDocument {
     if (kind !== 'whole' && kind !== 'band' && kind !== 'blob' && kind !== 'path' && kind !== 'painted') return null;
     const d: any = LayerParts.shape(kind);
     switch (kind) {
-      case 'whole': return d;
+      case 'whole': {
+        const heights = HeightBands.read(raw.heights);
+        return heights ? { kind, heights } : d;
+      }
       case 'band': return {
         kind, edge: EDGES.includes(raw.edge) ? raw.edge : d.edge,
         full: RecipeDocument.number(raw.full, d.full, 0, 2), reach: RecipeDocument.number(raw.reach, d.reach, 0, 2),

@@ -6,8 +6,8 @@ import { ShapeBlobs, Weight, ShapeWeights } from './shape-weights';
 /** A layer made ready to sample: its height field and weight in world metres. */
 interface ComposedLayer {
   height: (x: number, z: number) => number;
-  /** Weight at world (x, z), strength included. */
-  weight: (x: number, z: number) => number;
+  /** Weight at world (x, z) over ground of that height, strength included. */
+  weight: (x: number, z: number, ground: number) => number;
   blend: LayerBlend;
 }
 
@@ -41,7 +41,7 @@ export class LayerComposition {
   heightAt(x: number, z: number): number {
     let h = 0;
     for (const l of this.layers) {
-      const w = l.weight(x, z);
+      const w = l.weight(x, z, h);
       if (w > 0) h = LayerComposition.blend(h, l.height(x, z), w, l.blend);
     }
     return h;
@@ -71,7 +71,7 @@ export class LayerComposition {
     const strength = Math.min(Math.max(l.strength, 0), 1);
     return {
       height: TerrainRelief.heightField({ ...l.relief, biomes: undefined }, this.area, null, []),
-      weight: (x, z) => w(frame.toU(x), frame.toV(z)) * strength,
+      weight: (x, z, ground) => w(frame.toU(x), frame.toV(z), ground) * strength,
       blend: l.blend,
     };
   }

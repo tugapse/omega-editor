@@ -8,6 +8,7 @@
  * (radius, edge, width…) are fractions of the area's larger side.
  */
 import { ReliefSettings } from '../relief-options';
+import { HeightBand } from './height-band';
 
 /** How a layer meets the ground the layers below made. */
 export type LayerBlend =
@@ -23,9 +24,11 @@ export type LayerBlend =
 /** An edge of the terrain, for bands. */
 export type TerrainEdge = 'near' | 'far' | 'left' | 'right';
 
-/** Everywhere. */
+/** Everywhere, or everywhere the ground is within some heights. */
 export interface WholeShape {
   kind: 'whole';
+  /** The heights it acts on, of the ground the layers below made. */
+  heights?: HeightBand;
 }
 
 /** A strip along an edge: full up to `full` from the edge, fading out by `reach`. */
