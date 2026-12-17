@@ -2,7 +2,7 @@ import { bakeGeometry, propBinInput } from '../bake/bake';
 import { readPropBin } from '../format/prop-bin-reader';
 import { writePropBin } from '../format/prop-bin-writer';
 import { VERTEX_FLOATS, VERTEX_LAYOUT } from '../format/prop-vertex';
-import { generatorOf } from '../generators/registry';
+import { PropGenerators } from '../generators/registry';
 import { ModelSource } from '../models/model-source';
 import { propFrom, readProp, writeProp } from '../prop-document';
 import { DEFAULT_MODEL_RECIPE, newProp, PropDocument } from '../prop-types';
@@ -21,8 +21,8 @@ const at = (t: TexturePixels, u: number, v: number): number[] => {
   return [...t.pixels.slice(i, i + 4)];
 };
 const RED = [255, 0, 0, 255], BLUE = [0, 0, 255, 255], CLEAR = [0, 0, 0, 0];
-const part = (doc: PropDocument): TexturePart[] => generatorOf(doc.generator).parts(doc.recipe as never, new Map());
-const generated = (doc: PropDocument) => () => generatorOf(doc.generator).texture(doc.recipe as never, doc.seed, new Map());
+const part = (doc: PropDocument): TexturePart[] => PropGenerators.get(doc.generator).parts(doc.recipe as never, new Map());
+const generated = (doc: PropDocument) => () => PropGenerators.get(doc.generator).texture(doc.recipe as never, doc.seed, new Map());
 
 describe('prop textures from images', () => {
   it('keeps the generated texture where no image is given', () => {
@@ -101,9 +101,9 @@ describe('prop textures from images', () => {
     doc.material.parts = { 'asset://m#1': { albedo: 'asset://i', strength: 1, flipGreen: false } };
     const images = new Map([['asset://i', halves(128, RED, BLUE)]]);
     const sources = withGivenImages(new Map([['asset://m', model]]), doc, images);
-    const parts = generatorOf('model').parts(doc.recipe as never, sources);
+    const parts = PropGenerators.get('model').parts(doc.recipe as never, sources);
     expect(parts.map((p) => p.label)).toEqual(['Bark', '#2']);
-    const made = composeTextures(() => generatorOf('model').texture(doc.recipe as never, 1, sources), parts, doc.material, images);
+    const made = composeTextures(() => PropGenerators.get('model').texture(doc.recipe as never, 1, sources), parts, doc.material, images);
     const [x0, y0, x1, y1] = parts[1].rect;
     expect(at(made.albedo, (x0 + x1) / 2, y0 + (y1 - y0) * 0.2)).toEqual(RED);
     expect(withGivenImages(new Map([['asset://m', model]]), newProp('tree'), images).get('asset://m')).toBe(model);

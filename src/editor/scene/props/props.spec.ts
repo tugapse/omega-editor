@@ -4,11 +4,11 @@ import { bakeMesh, boxUnwrap, RawMesh } from './bake/mesh-bake';
 import { PropBinError, readPropBin } from './format/prop-bin-reader';
 import { writePropBin } from './format/prop-bin-writer';
 import { EXTRA, VERTEX_FLOATS, VERTEX_LAYOUT } from './format/prop-vertex';
-import { generatorsFor } from './generators/registry';
-import { tuftAt } from './generators/grass';
+import { PropGenerators } from './generators/registry';
+import { GrassGenerator } from './generators/grass';
 import { grassFromKind } from './generators/grass-presets';
 import { GRASS_PRESETS } from 'omega-game-engine';
-import { rockDetail } from './generators/rock';
+import { RockGenerator } from './generators/rock';
 import { bakedNameFor, propFrom, readProp, writeProp } from './prop-document';
 import { newProp } from './prop-types';
 import { rockTexture } from './textures/rock-texture';
@@ -117,7 +117,7 @@ describe('props', () => {
       expect(stats.map((s) => s.lod)).toEqual([0, 1, 2]);
       expect(stats[0].triangles).toBeGreaterThan(stats[1].triangles);
       expect(stats[1].triangles).toBeGreaterThan(stats[2].triangles);
-      expect(rockDetail(doc.recipe as any, 9)).toBe(0);
+      expect(RockGenerator.detail(doc.recipe as any, 9)).toBe(0);
     });
 
     it('measures the footprint and sizes the stone sphere from it', () => {
@@ -150,9 +150,9 @@ describe('props', () => {
     });
 
     it('lists the rock generator for stones and rocks only, models for every category', () => {
-      expect(generatorsFor('stone')).toEqual(['rock', 'model']);
-      expect(generatorsFor('grass')).toEqual(['grass', 'model']);
-      expect(generatorsFor('tree')).toEqual(['tree', 'model']);
+      expect(PropGenerators.for('stone')).toEqual(['rock', 'model']);
+      expect(PropGenerators.for('grass')).toEqual(['grass', 'model']);
+      expect(PropGenerators.for('tree')).toEqual(['tree', 'model']);
     });
   });
 
@@ -178,7 +178,7 @@ describe('props', () => {
       expect(input.doubleSided).toBeTrue();
       const m = g.meshes[0].mesh;
       const X = VERTEX_LAYOUT.extra.offset, V = VERTEX_LAYOUT.uv.offset + 1;
-      const perBlade = tuftAt(doc.recipe as any, 0).segments * 2 + 1;
+      const perBlade = GrassGenerator.tuftAt(doc.recipe as any, 0).segments * 2 + 1;
       for (let i = 0; i < m.vertices.length / VERTEX_FLOATS; i++) {
         const o = i * VERTEX_FLOATS;
         expect(m.vertices[o + X + EXTRA.windLevel]).toBeCloseTo(m.vertices[o + V] ** 2, 5);
@@ -191,8 +191,8 @@ describe('props', () => {
 
     it('keeps fewer blades and pieces further away', () => {
       const r = newProp('grass').recipe as any;
-      expect(tuftAt(r, 1).blades).toBeLessThan(tuftAt(r, 0).blades);
-      expect(tuftAt({ ...r, segments: 2 }, 3).segments).toBe(2);
+      expect(GrassGenerator.tuftAt(r, 1).blades).toBeLessThan(GrassGenerator.tuftAt(r, 0).blades);
+      expect(GrassGenerator.tuftAt({ ...r, segments: 2 }, 3).segments).toBe(2);
     });
 
     it('starts from the engine grass kinds', () => {

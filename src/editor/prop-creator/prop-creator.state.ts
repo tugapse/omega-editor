@@ -2,7 +2,7 @@ import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
 import { EditorStateService } from '@editor/services/editor-state.service';
 import { alphaCutoffOf, bakeGeometry, bakeStats, propBinInput, variantCount } from '@editor/scene/props/bake/bake';
 import { writePropBin } from '@editor/scene/props/format/prop-bin-writer';
-import { generatorOf } from '@editor/scene/props/generators/registry';
+import { PropGenerators } from '@editor/scene/props/generators/registry';
 import { ModelSource, ModelSources } from '@editor/scene/props/models/model-source';
 import { GeneratorId, GrassRecipe, ModelRecipe, PropDocument, RockRecipe, TreeRecipe, defaultRecipe } from '@editor/scene/props/prop-types';
 import { composeTextures, PropTextures, TEXTURE_MAX } from '@editor/scene/props/textures/compose';
@@ -63,7 +63,7 @@ export class PropCreatorState implements OnDestroy {
   /** The parts images can be given to. */
   readonly parts = computed(() => {
     const doc = this.doc();
-    return doc ? generatorOf(doc.generator).parts(doc.recipe as never, this.givenSources()) : [];
+    return doc ? PropGenerators.get(doc.generator).parts(doc.recipe as never, this.givenSources()) : [];
   });
 
   /** Every variant at every level, baked. */
@@ -89,7 +89,7 @@ export class PropCreatorState implements OnDestroy {
   /** Whether the prop's triangles are seen from both sides. */
   readonly doubleSided = computed(() => {
     const doc = this.doc();
-    return doc ? generatorOf(doc.generator).doubleSided(doc.recipe as never) : false;
+    return doc ? PropGenerators.get(doc.generator).doubleSided(doc.recipe as never) : false;
   });
 
   /** Alpha below which the albedo is cut out (leaf cards). */
@@ -267,7 +267,7 @@ export class PropCreatorState implements OnDestroy {
   private compose(doc: PropDocument): PropTextures {
     const sources = this.givenSources();
     return composeTextures(
-      () => generatorOf(doc.generator).texture(doc.recipe as never, doc.seed, sources), this.parts(), doc.material, this.images(),
+      () => PropGenerators.get(doc.generator).texture(doc.recipe as never, doc.seed, sources), this.parts(), doc.material, this.images(),
     );
   }
 

@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { API_URL } from 'src/app/api/api-url.token';
 import { DEFAULT_TREE_RECIPE, GeneratorId, PropMaterial, TreeRecipe } from '@editor/scene/props/prop-types';
-import { TREE_GENERATOR } from '@editor/scene/props/generators/tree';
+import { TreeGenerator } from '@editor/scene/props/generators/tree';
 import { SourcePanel } from './source-panel/source-panel';
 import { TexturesPanel } from './textures-panel/textures-panel';
 import { TreePanel } from './tree-panel/tree-panel';
@@ -21,7 +21,7 @@ import { TreePanel } from './tree-panel/tree-panel';
 class Host {
   readonly recipe = signal<TreeRecipe>(structuredClone(DEFAULT_TREE_RECIPE));
   readonly generators: GeneratorId[] = [];
-  readonly parts = TREE_GENERATOR.parts(DEFAULT_TREE_RECIPE, new Map());
+  readonly parts = new TreeGenerator().parts(DEFAULT_TREE_RECIPE);
   readonly material = signal<PropMaterial>({ size: 512, parts: { bark: { normal: 'asset://n', strength: 1, flipGreen: false } } });
 
   patch(p: Partial<TreeRecipe>): void {

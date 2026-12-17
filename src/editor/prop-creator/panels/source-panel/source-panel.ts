@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
-import { generatorsFor } from '@editor/scene/props/generators/registry';
+import { PropGenerators } from '@editor/scene/props/generators/registry';
 import { GeneratorId, PropCategory } from '@editor/scene/props/prop-types';
 import { tr } from '../../prop-creator.utils';
 
@@ -18,7 +18,7 @@ export class SourcePanel {
   readonly generator = input.required<GeneratorId>();
   readonly changed = output<GeneratorId>();
 
-  protected readonly options = computed(() => generatorsFor(this.category()));
+  protected readonly options = computed(() => PropGenerators.for(this.category()));
 
   protected pick(e: Event): void {
     this.changed.emit((e.target as HTMLSelectElement).value as GeneratorId);

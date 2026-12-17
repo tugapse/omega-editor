@@ -5,7 +5,7 @@
  */
 import { PropBinInput, TextureInput } from '../format/prop-bin-writer';
 import { BakedMesh, vertexCount } from '../format/prop-vertex';
-import { generatorOf } from '../generators/registry';
+import { PropGenerators } from '../generators/registry';
 import { GeometryRequest } from '../generators/generator';
 import { ModelSources } from '../models/model-source';
 import { PropCollision, PropDocument, PropFootprint, WHOLE_PART, windOf } from '../prop-types';
@@ -47,7 +47,7 @@ export interface BakeStats {
 export function bakeGeometry(
   doc: PropDocument, generatedAtlas = !doc.material.parts[WHOLE_PART]?.albedo, sources: ModelSources = NO_SOURCES,
 ): BakedGeometry {
-  const generator = generatorOf(doc.generator);
+  const generator = PropGenerators.get(doc.generator);
   const variants = variantCount(doc);
   const levels = clampInt(doc.lod.levels, 1, MAX_LEVELS);
   const meshes: BakedGeometry['meshes'] = [];
@@ -91,7 +91,7 @@ export function propBinInput(doc: PropDocument, geometry: BakedGeometry, texture
     collision: geometry.collision,
     wind: windOf(doc.category),
     shadows: doc.shadows,
-    doubleSided: generatorOf(doc.generator).doubleSided(doc.recipe as never),
+    doubleSided: PropGenerators.get(doc.generator).doubleSided(doc.recipe as never),
     alphaCutoff: alphaCutoffOf(doc, !!textures.cutout),
     lod,
     meshes: geometry.meshes,
@@ -107,7 +107,7 @@ export function propBinInput(doc: PropDocument, geometry: BakedGeometry, texture
  * @returns The cutoff; 0: opaque.
  */
 export function alphaCutoffOf(doc: PropDocument, cutout: boolean): number {
-  return generatorOf(doc.generator).alphaCutoff?.(doc.recipe as never) || (cutout ? 0.5 : 0);
+  return PropGenerators.get(doc.generator).alphaCutoff?.(doc.recipe as never) || (cutout ? 0.5 : 0);
 }
 
 /**
@@ -116,7 +116,7 @@ export function alphaCutoffOf(doc: PropDocument, cutout: boolean): number {
  * @param doc The recipe.
  */
 export function variantCount(doc: PropDocument): number {
-  const own = generatorOf(doc.generator).variants?.(doc.recipe as never);
+  const own = PropGenerators.get(doc.generator).variants?.(doc.recipe as never);
   return clampInt(own ?? doc.variants, 1, MAX_VARIANTS);
 }
 

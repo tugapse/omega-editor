@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { MAX_VARIANTS } from '@editor/scene/props/bake/bake';
-import { recipeModels } from '@editor/scene/props/generators/model';
+import { ModelGenerator } from '@editor/scene/props/generators/model';
 import { atlasLayout, clampsUvs } from '@editor/scene/props/models/model-atlas';
 import { ModelSources } from '@editor/scene/props/models/model-source';
 import { ModelRecipe } from '@editor/scene/props/prop-types';
@@ -39,7 +39,7 @@ export class ModelPanel {
 
   protected readonly rows = computed<ModelRow[]>(() => {
     const recipe = this.recipe();
-    const models = recipeModels(recipe, this.sources());
+    const models = ModelGenerator.models(recipe, this.sources());
     const layout = atlasLayout(models);
     return recipe.models.map((ref, i) => {
       const source = this.sources().get(ref);

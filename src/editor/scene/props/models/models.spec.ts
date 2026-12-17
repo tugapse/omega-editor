@@ -3,8 +3,8 @@ import type { ModelData } from 'omega-game-engine';
 import { bakeGeometry, bakeStats, propBinInput, variantCount } from '../bake/bake';
 import { RawMesh } from '../bake/mesh-bake';
 import { VERTEX_FLOATS } from '../format/prop-vertex';
-import { MODEL_GENERATOR } from '../generators/model';
-import { generatorsFor } from '../generators/registry';
+import { ModelGenerator } from '../generators/model';
+import { PropGenerators } from '../generators/registry';
 import { propFrom } from '../prop-document';
 import { ModelRecipe, newProp } from '../prop-types';
 import { TexturePixels } from '../textures/texture-noise';
@@ -163,7 +163,7 @@ describe('props from models', () => {
     }
 
     it('is offered to every category', () => {
-      for (const c of ['tree', 'grass', 'stone', 'rock'] as const) expect(generatorsFor(c)).toContain('model');
+      for (const c of ['tree', 'grass', 'stone', 'rock'] as const) expect(PropGenerators.for(c)).toContain('model');
     });
 
     it('makes one variant per model, scaled together, standing on the ground', () => {
@@ -192,7 +192,7 @@ describe('props from models', () => {
     it('bakes nothing for models not loaded yet', () => {
       const g = bakeGeometry(treeDoc(['asset://missing']), true, new Map());
       expect(g.meshes.every((m) => m.mesh.indices.length === 0)).toBeTrue();
-      expect(MODEL_GENERATOR.texture(recipe(['asset://missing']), 1, new Map()).width).toBeGreaterThan(0);
+      expect(new ModelGenerator().texture(recipe(['asset://missing']), 1, new Map()).width).toBeGreaterThan(0);
     });
 
     it('reads model recipes from documents', () => {

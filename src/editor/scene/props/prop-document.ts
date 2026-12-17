@@ -6,7 +6,7 @@
 import { kindOfType } from '@editor/components/asset-explorer/asset-kinds';
 import { readDocument, writeDocument } from '@editor/assets/editor-document';
 import { MAX_LEVELS, MAX_VARIANTS } from './bake/bake';
-import { generatorsFor } from './generators/registry';
+import { PropGenerators } from './generators/registry';
 import {
   DEFAULT_BRANCH, DEFAULT_GRASS_RECIPE, DEFAULT_FOLIAGE, DEFAULT_LEAVES, DEFAULT_MODEL_RECIPE, DEFAULT_ROCK_RECIPE, DEFAULT_TREE_RECIPE, DEFAULT_TRUNK, GeneratorId,
   GeneratorRecipes, GrassRecipe, ModelRecipe, PROP_CATEGORIES, PropCategory, PartTextures, Foliage, LEAF_FORMS, LEAF_LAYOUTS, PropCollisionKind, PropDocument, PropMaterial, RockRecipe,
@@ -207,7 +207,7 @@ export function propFrom(raw: any): PropDocument {
     ? raw.lod.distances.slice(0, levels - 1).map((x: unknown, i: number) => num(x, d.lod.distances[i] ?? 40, 1, 5000))
     : d.lod.distances.slice(0, levels - 1);
   // The generator must be one the category can use; otherwise the category's own.
-  const generator: GeneratorId = generatorsFor(category).includes(raw?.generator) ? raw.generator : d.generator;
+  const generator: GeneratorId = PropGenerators.for(category).includes(raw?.generator) ? raw.generator : d.generator;
   return {
     category,
     generator,
