@@ -7,6 +7,8 @@
 - New scripts register themselves: a script has a `static metadata` (name, type, folder and description), and every script with one is registered through the `Game` of `main.ts`, in the editor and in an exported game. There is no need to import it in `main.ts` or to write `addDependency` any more. Scripts registered by hand keep working.
 - A script created in the Asset Explorer is compiled as soon as it is named, and its behaviour is then in "Add behaviour". Scripts that are uploaded, trashed or restored are compiled too. While the scene plays, the new scripts load on Stop.
 - Asset Explorer: "Script settings" in a script's menu edits its metadata, and adds it to scripts that have none.
+- New project: templates are shown as starting points and examples.
+- A project whose scripts were never compiled, such as one made from an example, compiles them when it opens.
 - New scripts start with a `NumberRange` field, which the inspector shows as a slider with its limits, and save their fields with the scene.
 
 ### Fixed

@@ -54,15 +54,11 @@
       <i class="fa-solid fa-cubes hero-icon"></i>
       <h2>{{ tr('title.create_first_project') }}</h2>
       <p>{{ tr('info.pick_starting_point') }}</p>
-      <div class="templates">
-        @for (t of home.templates(); track t.id) {
-          <button type="button" class="template" (click)="newProject(t.id)">
-            <app-template-card [template]="t"></app-template-card>
-          </button>
-        } @empty {
-          <button type="button" class="btn primary" (click)="newProject()"><i class="fa-solid fa-plus"></i> {{ tr('button.new_project') }}</button>
-        }
-      </div>
+      @if (home.templates().length) {
+        <app-template-picker [templates]="home.templates()" (picked)="newProject($event)"></app-template-picker>
+      } @else {
+        <button type="button" class="btn primary" (click)="newProject()"><i class="fa-solid fa-plus"></i> {{ tr('button.new_project') }}</button>
+      }
     </div>
   } @else {
     @if (home.continueList().length && !home.query()) {

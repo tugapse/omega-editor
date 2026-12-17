@@ -187,6 +187,8 @@ export const BUILT_IN: Record<string, string> = {
   "app.home.projects_page.activity.modified": "Modified {project}",
   "app.home.projects_page.rename.success": "Renamed to {name}.",
   "app.home.projects_page.menu.build": "Build game…",
+  "app.home.template_picker.title.starting_points": "Starting points",
+  "app.home.template_picker.title.examples": "Examples",
   "app.home.title.all_projects": "All projects",
   "app.home.label.docs": "Docs",
   "app.home.error.project_not_available": "This project is not available",

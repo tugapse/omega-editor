@@ -21,6 +21,7 @@ import { EditorResourceLoader } from "@editor/assets/editor-resource-loader.serv
 import { API_URL } from "src/app/api/api-url.token";
 import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
+import { ScriptBuildService } from "src/code-editor/script-build.service";
 import { quat, vec3 } from "gl-matrix";
 import { GameAspectId, ViewMode, GameView } from "@editor/viewport/camera/game-view";
 import { EditorView, FRAME_DIRECTION, MAX_FRAME_RADIUS, EditorViews } from "@editor/viewport/camera/editor-views";
@@ -48,6 +49,7 @@ export class EditorService {
   apiUrl = inject(API_URL);
   private authService = inject(AuthService);
   private codeService = inject(AssetCodeService);
+  private scriptBuild = inject(ScriptBuildService);
   private scriptRegistry = inject(ScriptRegistryService);
   public readonly resourceLoader = inject(EditorResourceLoader);
 
@@ -603,12 +605,15 @@ export class EditorService {
 
     // The compiled scripts are the asset Build/scripts.js (written by the code
     // editor's in-browser compiler). Fetched with the JWT in the header (never in
-    // the URL), then imported from a blob URL. No asset: no scripts compiled yet.
+    // the URL), then imported from a blob URL. No asset: the scripts of a project
+    // just made from a template are not compiled yet, or it has none.
     let bundleAssetId: string | null;
     try {
       bundleAssetId = await this.codeService.findBundleAssetId(project.id);
+      if (!bundleAssetId && (await this.scriptBuild.buildMissing(project.id)))
+        bundleAssetId = await this.codeService.findBundleAssetId(project.id);
     } catch (err) {
-      console.error(`Could not list the assets of project ${project.id}.`, err);
+      console.error(`Could not read the scripts of project ${project.id}.`, err);
       return null;
     }
     if (!bundleAssetId) {
