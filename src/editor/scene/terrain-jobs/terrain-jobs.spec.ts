@@ -1,14 +1,15 @@
 import { DEFAULT_EROSION_RULES, generateRelief, ruleWeight, TerrainGrid } from 'omega-game-engine';
-import { ReliefMask, paintMask } from '../relief-mask';
-import { boxRuleWeight, erosionSteps } from './erosion-job';
+import { ReliefMask } from '../relief-mask';
+import { erosionSteps } from './erosion-job';
 import { HeightBox } from './height-box';
 import { FrameJob, JobSteps } from './frame-job';
-import { reliefSteps } from './relief-job';
-import { layersSteps } from './layers-job';
 import { LayerComposition } from '../relief-layers/layer-composition';
-import { valleyRecipe } from '../relief-layers/valley-recipe';
 import { gridArea } from 'omega-game-engine';
 import { StaleNeighbours } from './stale-neighbours';
+import { ValleyRecipe } from '../relief-layers/valley-recipe';
+import { ReliefJob } from './relief-job';
+import { LayersJob } from './layers-job';
+import { RuleWeights } from './rule-weights';
 
 function grid(): TerrainGrid {
   const g = new TerrainGrid({ resolution: 16, size: 32, heightRange: [-64, 192], splatResolution: 16 });
@@ -66,8 +67,8 @@ describe('terrain-jobs', () => {
 
   it('writes a relief recipe into every vertex, borders equal', () => {
     const g = grid();
-    const recipe = valleyRecipe();
-    const progress = drain(layersSteps(g, recipe));
+    const recipe = ValleyRecipe.create();
+    const progress = drain(new LayersJob(g, recipe).steps());
     expect(progress[progress.length - 1]).toBeCloseTo(1, 2);
     const layers = new LayerComposition(recipe, gridArea(g));
     const [a, b] = g.all();
@@ -83,14 +84,14 @@ describe('terrain-jobs', () => {
   it('writes the same relief as the engine without a mask', () => {
     const a = grid(), b = grid();
     generateRelief(a, relief);
-    drain(reliefSteps(b, relief, null));
+    drain(new ReliefJob(b, relief, null).steps());
     a.all().forEach((c, q) => expect(Array.from(b.all()[q].heights)).toEqual(Array.from(c.heights)));
   });
 
   it('acts only where the mask is painted', () => {
     const g = grid(), m = new ReliefMask(16);
-    for (let k = 0; k < 20; k++) paintMask(m, g, 8, 16, { radius: 6, strength: 1, hardness: 0.9 }, 0.1);
-    drain(reliefSteps(g, relief, m));
+    for (let k = 0; k < 20; k++) m.paint(g, 8, 16, { radius: 6, strength: 1, hardness: 0.9 }, 0.1);
+    drain(new ReliefJob(g, relief, m).steps());
     const side = 17, s = 2;
     // Under the brush the relief, far from it the flat ground.
     const under = g.all()[0].heights[8 * side + 4];
@@ -105,7 +106,7 @@ describe('terrain-jobs', () => {
     generateRelief(g, { ...relief, amplitude: 80 });
     const before = g.all().map((c) => c.heights.slice());
     const m = new ReliefMask(16);
-    for (let k = 0; k < 20; k++) paintMask(m, g, 8, 16, { radius: 6, strength: 1, hardness: 0.9 }, 0.1);
+    for (let k = 0; k < 20; k++) m.paint(g, 8, 16, { radius: 6, strength: 1, hardness: 0.9 }, 0.1);
     drain(erosionSteps({ grid: g }, { drops: 1, thermal: 4, talus: 20 }, m));
     // The second chunk is unchanged, the painted spot is not.
     expect(Array.from(g.all()[1].heights)).toEqual(Array.from(before[1]));
@@ -128,7 +129,7 @@ describe('terrain-jobs', () => {
     const box = HeightBox.read(g, 0, 0, 32, 16);
     const scratch = { layers: new Float32Array(8), biomes: new Float32Array(4) };
     for (const [gi, gj] of [[3, 4], [10, 10], [16, 8], [25, 2], [31, 15]]) {
-      const ours = boxRuleWeight(box, { grid: g }, rules, gi, gj, 2, scratch);
+      const ours = RuleWeights.at(box, { grid: g }, rules, gi, gj, 2, scratch);
       expect(ours).toBeCloseTo(ruleWeight({ grid: g }, rules, gi * 2, gj * 2), 4);
     }
   });

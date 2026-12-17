@@ -3,15 +3,16 @@ import {
 } from '@angular/core';
 import { ChipToggleItem, ChipToggleList } from '@editor/components/inspector-components/chip-toggle-list/chip-toggle-list';
 import {
-  addBiome, BIOME_FIELDS, biomeBar, BiomeField, biomeHasLayer, formatReliefValue, ReliefField,
-  reliefPreview, removeBiome, setBiome, startingBiomes, toggleBiomeLayer,
-} from '@editor/scene/terrain-generator';
+  ReliefField, ReliefOptions } from '@editor/scene/terrain-generator';
 import { cloneBiomeOptions, gridArea, MAX_BIOMES, TerrainBiome } from 'omega-game-engine';
 import { Subscription } from 'rxjs';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
-import { fromHex, tr } from '../../terrain-inspector.utils';
+import { tr } from '../../terrain-inspector.utils';
 import { ColorFieldDirective } from '@editor/directives/color-field.directive';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
+import { BiomeField, BIOME_FIELDS, BiomeEditor } from '@editor/scene/biome-editor';
+import { ReliefPreviewRenderer } from '@editor/scene/relief-preview-renderer';
+import { HexColor } from '../../../../../shared/hex-color';
 
 /** Biome configuration section embedded inside the relief generator. */
 @Component({
@@ -23,7 +24,7 @@ import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 })
 export class TerrainBiomeEditor implements OnInit, OnDestroy {
   protected readonly tr = tr;
-  protected readonly fromHex = fromHex;
+  protected readonly fromHex = HexColor.toRgb;
   protected readonly biomeFields = BIOME_FIELDS;
   protected readonly maxBiomes = MAX_BIOMES;
 
@@ -87,7 +88,7 @@ export class TerrainBiomeEditor implements OnInit, OnDestroy {
    * Toggles the visibility of the biome configuration panel.
    */
   toggleBiomes(): void {
-    this.state.biomes = this.state.biomes ? null : startingBiomes();
+    this.state.biomes = this.state.biomes ? null : BiomeEditor.starting();
     this.state.requestPreview();
   }
 
@@ -110,7 +111,7 @@ export class TerrainBiomeEditor implements OnInit, OnDestroy {
    * @returns {string} The formatted string representation of the value.
    */
   formatBiomeField(f: BiomeField, v: number): string {
-    return formatReliefValue({ ...f, key: 'scale' } as ReliefField, v);
+    return ReliefOptions.format({ ...f, key: 'scale' } as ReliefField, v);
   }
 
   /**
@@ -179,7 +180,7 @@ export class TerrainBiomeEditor implements OnInit, OnDestroy {
    */
   addBiome(): void {
     if (!this.state.biomes) return;
-    this.state.biomes = addBiome(this.state.biomes);
+    this.state.biomes = BiomeEditor.add(this.state.biomes);
     this.state.openBiomes = new Set([...this.state.openBiomes, this.state.biomes.biomes.length - 1]);
     this.state.requestPreview();
   }
@@ -193,7 +194,7 @@ export class TerrainBiomeEditor implements OnInit, OnDestroy {
     this.state.openBiomes = new Set(
       [...this.state.openBiomes].filter((i) => i !== k).map((i) => (i > k ? i - 1 : i)),
     );
-    this.state.biomes = removeBiome(this.state.biomes, k);
+    this.state.biomes = BiomeEditor.remove(this.state.biomes, k);
     if (this.state.biomeBrush !== null && this.state.biomeBrush >= this.state.biomes.biomes.length) {
       this.state.biomeBrush = -1;
     }
@@ -207,7 +208,7 @@ export class TerrainBiomeEditor implements OnInit, OnDestroy {
    */
   editBiome(k: number, change: Partial<TerrainBiome>): void {
     if (!this.state.biomes) return;
-    this.state.biomes = setBiome(this.state.biomes, k, change);
+    this.state.biomes = BiomeEditor.update(this.state.biomes, k, change);
     this.state.requestPreview();
   }
 
@@ -230,7 +231,7 @@ export class TerrainBiomeEditor implements OnInit, OnDestroy {
   biomeLayerItems(b: TerrainBiome): ChipToggleItem[] {
     return this.state.layers.map((l, i) => ({
       label: l.name,
-      active: biomeHasLayer(b, i),
+      active: BiomeEditor.hasLayer(b, i),
       disabled: i === 0,
       title: i === 0 ? tr('title.base_layer_under_every_biome') : l.name,
     }));
@@ -243,7 +244,7 @@ export class TerrainBiomeEditor implements OnInit, OnDestroy {
    */
   toggleBiomeLayer(k: number, layer: number): void {
     if (!this.state.biomes) return;
-    this.state.biomes = toggleBiomeLayer(this.state.biomes, k, layer, this.state.layers.length);
+    this.state.biomes = BiomeEditor.toggleLayer(this.state.biomes, k, layer, this.state.layers.length);
   }
 
   /**
@@ -262,7 +263,7 @@ export class TerrainBiomeEditor implements OnInit, OnDestroy {
     const area = gridArea(this.state.terrain.grid);
     const overrides = this.state.terrain.grid.biomeOverrides();
     if (this.biomeMapEl) {
-      const m = reliefPreview(this.state.relief, area, this.biomeMapEl.width, this.state.biomes, overrides, true);
+      const m = ReliefPreviewRenderer.relief(this.state.relief, area, this.biomeMapEl.width, this.state.biomes, overrides, true);
       this.biomeMapEl.getContext('2d')?.putImageData(
         new ImageData(m.rgba as Uint8ClampedArray<ArrayBuffer>, m.size, m.size),
         0,
@@ -270,7 +271,7 @@ export class TerrainBiomeEditor implements OnInit, OnDestroy {
       );
     }
     if (this.biomeBarEl) {
-      const bar = biomeBar(this.state.biomes, this.biomeBarEl.width);
+      const bar = ReliefPreviewRenderer.biomeBar(this.state.biomes, this.biomeBarEl.width);
       this.biomeBarEl.getContext('2d')?.putImageData(
         new ImageData(bar as Uint8ClampedArray<ArrayBuffer>, this.biomeBarEl.width, 1),
         0,

@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, HostListener, inject, signal } from '@angular/core';
 import {
-  clampNewTerrain, MAX_NEW_TERRAIN_CHUNKS, MAX_NEW_TERRAIN_SIDE, NEW_TERRAIN_CHUNK_SIZES, NEW_TERRAIN_DEFAULT, NEW_TERRAIN_RESOLUTIONS,
-  NewTerrainOptions,
-} from '@editor/scene/terrain-factory';
+  MAX_NEW_TERRAIN_CHUNKS, MAX_NEW_TERRAIN_SIDE, NEW_TERRAIN_CHUNK_SIZES, NEW_TERRAIN_DEFAULT, NEW_TERRAIN_RESOLUTIONS,
+  NewTerrainOptions, TerrainFactory } from '@editor/scene/terrain-factory';
 import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
 import { scoped } from '../../../i18n/i18n';
 
@@ -46,7 +45,7 @@ export class NewTerrainDialog {
      */
     effect(() => {
       const r = this.dialog.request();
-      if (r) this.options.set(clampNewTerrain(r));
+      if (r) this.options.set(TerrainFactory.clampOptions(r));
     });
   }
 
@@ -57,7 +56,7 @@ export class NewTerrainDialog {
    */
   set(key: keyof NewTerrainOptions, e: Event): void {
     const v = Number((e.target as HTMLInputElement | HTMLSelectElement).value);
-    this.options.set(clampNewTerrain({ ...this.options(), [key]: v }));
+    this.options.set(TerrainFactory.clampOptions({ ...this.options(), [key]: v }));
   }
 
   /**
@@ -66,7 +65,7 @@ export class NewTerrainDialog {
    * @param z The number of blocks deep (chunksZ).
    */
   pick(x: number, z: number): void {
-    this.options.set(clampNewTerrain({ ...this.options(), chunksX: x, chunksZ: z }));
+    this.options.set(TerrainFactory.clampOptions({ ...this.options(), chunksX: x, chunksZ: z }));
   }
 
   /**
@@ -86,7 +85,7 @@ export class NewTerrainDialog {
   /**
    * Finalizes the configuration and responds to the dialog service with the chosen terrain options.
    */
-  create(): void { this.dialog.respond(clampNewTerrain(this.options())); }
+  create(): void { this.dialog.respond(TerrainFactory.clampOptions(this.options())); }
   /**
    * Cancels the creation process and responds to the dialog service with null.
    */

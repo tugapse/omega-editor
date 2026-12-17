@@ -33,74 +33,46 @@ export const GROUND_NAMES: Record<GroundKind, string> = {
   get gravel() { return tr('ground.gravel'); },
 };
 
-/**
- * @description Generates an array of options objects for ground selection in the UI.
- * @returns {{ id: GroundKind; label: string }[]} An array where each element specifies a ground kind and its localized label.
- */
-export function groundOptions(): { id: GroundKind; label: string }[] {
-  return GROUND_KINDS.map((k) => ({ id: k, label: GROUND_NAMES[k] }));
+/** Texts and swatches of the terrain inspector. */
+export class TerrainLabels {
+  /**
+   * @description Generates an array of options objects for ground selection in the UI.
+   * @returns {{ id: GroundKind; label: string }[]} An array where each element specifies a ground kind and its localized label.
+   */
+  static groundOptions(): { id: GroundKind; label: string }[] {
+    return GROUND_KINDS.map((k) => ({ id: k, label: GROUND_NAMES[k] }));
+  }
+
+  /**
+   * @description Retrieves the localized display name for a specific plant channel.
+   * @param {PlantChannel} channel - The channel identifier for the plant type.
+   * @returns {string} The localized name corresponding to the plant channel.
+   */
+  static plantChannel(channel: PlantChannel): string {
+    return {
+      trees: tr('plant.trees'),
+      grass: tr('ground.grass'),
+      stones: tr('plant.stones'),
+      rocks: tr('plant.outcrops'),
+    }[channel];
+  }
+
+  /**
+   * @description Renders a visual swatch (image URL) representing a specific ground texture.
+   * It generates a temporary canvas to draw the texture data.
+   * @param {GroundKind} kind - The ground kind whose swatch is to be rendered.
+   * @returns {string} A data URL string pointing to the rendered texture swatch.
+   */
+  static groundSwatch(kind: GroundKind): string {
+    const t = cachedGroundTexture(kind, 64);
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    c.getContext('2d')!.putImageData(
+      new ImageData(new Uint8ClampedArray(t.albedo.map((v, k) => (k % 4 === 3 ? 255 : v))), 64, 64),
+      0,
+      0,
+    );
+    return `url(${c.toDataURL()})`;
+  }
 }
 
-/**
- * @description Converts an RGB color array (normalized 0-1) into a hexadecimal color string.
- * @param {number[]} c - An array containing three normalized color components [R, G, B].
- * @returns {string} The hexadecimal color string (e.g., "#RRGGBB").
- */
-export function hex(c: [number, number, number]): string {
-  return '#' + c.map((v) => Math.round(Math.min(Math.max(v, 0), 1) * 255).toString(16).padStart(2, '0')).join('');
-}
-
-/**
- * @description Converts a hexadecimal color string into an RGB color array (normalized 0-1).
- * @param {string} h - The hexadecimal color string (e.g., "#RRGGBB").
- * @returns {[number, number, number]} An array containing the normalized color components [R, G, B].
- */
-export function fromHex(h: string): [number, number, number] {
-  return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
-}
-
-/**
- * @description Retrieves the localized display name for a specific plant channel.
- * @param {PlantChannel} channel - The channel identifier for the plant type.
- * @returns {string} The localized name corresponding to the plant channel.
- */
-export function plantChannelName(channel: PlantChannel): string {
-  return {
-    trees: tr('plant.trees'),
-    grass: tr('ground.grass'),
-    stones: tr('plant.stones'),
-    rocks: tr('plant.outcrops'),
-  }[channel];
-}
-
-/**
- * @description Renders a visual swatch (image URL) representing a specific ground texture.
- * It generates a temporary canvas to draw the texture data.
- * @param {GroundKind} kind - The ground kind whose swatch is to be rendered.
- * @returns {string} A data URL string pointing to the rendered texture swatch.
- */
-export function renderGroundSwatch(kind: GroundKind): string {
-  const t = cachedGroundTexture(kind, 64);
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  c.getContext('2d')!.putImageData(
-    new ImageData(new Uint8ClampedArray(t.albedo.map((v, k) => (k % 4 === 3 ? 255 : v))), 64, 64),
-    0,
-    0,
-  );
-  return `url(${c.toDataURL()})`;
-}
-
-/**
- * @description Triggers the download of a Blob object with a specified filename.
- * @param {Blob} blob - The data blob to be downloaded.
- * @param {string} name - The desired name for the downloaded file.
- * @returns {void}
- */
-export function downloadBlob(blob: Blob, name: string): void {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}

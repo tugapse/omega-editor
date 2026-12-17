@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import {
-  formatReliefValue, matchingReliefPreset, RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, withPreset,
-} from '@editor/scene/terrain-generator';
+  RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, ReliefOptions } from '@editor/scene/terrain-generator';
 import { LayerBlend, LayerShape, ShapeKind } from '@editor/scene/relief-layers/layer-types';
 import { ReliefRecipeState } from '../../relief-recipe/relief-recipe.state';
 import { tr } from '../../terrain-inspector.utils';
@@ -24,7 +23,7 @@ export class TerrainReliefLayerEditor {
   protected readonly tr = tr;
   protected readonly reliefGroups = RELIEF_GROUPS;
   protected readonly reliefPresets = RELIEF_PRESETS;
-  protected readonly formatRelief = formatReliefValue;
+  protected readonly formatRelief = ReliefOptions.format;
   protected readonly blends: LayerBlend[] = ['replace', 'add', 'raise', 'carve'];
   protected readonly shapeKinds: ShapeKind[] = ['whole', 'band', 'blob', 'path', 'painted'];
 
@@ -35,7 +34,7 @@ export class TerrainReliefLayerEditor {
   }
 
   protected get preset(): string | null {
-    return matchingReliefPreset(this.layer.relief);
+    return ReliefOptions.matchingPreset(this.layer.relief);
   }
 
   protected shapeLabel(s: LayerShape | ShapeKind): string {
@@ -72,7 +71,7 @@ export class TerrainReliefLayerEditor {
   }
 
   protected applyPreset(id: string): void {
-    this.recipe.updateLayer({ relief: withPreset(this.layer.relief, id) });
+    this.recipe.updateLayer({ relief: ReliefOptions.withPreset(this.layer.relief, id) });
   }
 
   protected addShape(e: Event): void {

@@ -1,7 +1,8 @@
 import { Heightmap } from 'omega-game-engine';
 import {
-  clampNewTerrain, heightmapGrid, LoadedHeightmap, MAX_HEIGHTMAP_CHUNKS, MAX_NEW_TERRAIN_CHUNKS, newTerrainGrid, planHeightmapTerrain,
-} from './terrain-factory';
+  MAX_NEW_TERRAIN_CHUNKS, TerrainFactory } from './terrain-factory';
+import { MAX_HEIGHTMAP_CHUNKS, HeightmapTerrain } from './heightmap-terrain';
+import { LoadedHeightmap } from './heightmap-file.service';
 
 /**
  * Creates a heightmap where the values transition linearly from black (0) on the left
@@ -21,7 +22,7 @@ const options = { width: 512, minHeight: 0, maxHeight: 100, smooth: false };
 
 describe('terrain-factory', () => {
   it('makes a block of 128 cells for each 128 pixels', () => {
-    const plan = planHeightmapTerrain(ramp(513, 257), options);
+    const plan = HeightmapTerrain.plan(ramp(513, 257), options);
     expect(plan.chunksX).toBe(4);
     expect(plan.chunksZ).toBe(2);
     expect(plan.settings.resolution).toBe(128);
@@ -30,18 +31,18 @@ describe('terrain-factory', () => {
   });
 
   it('keeps the proportions in whole blocks', () => {
-    const plan = planHeightmapTerrain(ramp(300, 200), options);
+    const plan = HeightmapTerrain.plan(ramp(300, 200), options);
     expect([plan.chunksX, plan.chunksZ]).toEqual([2, 1]);
   });
 
   it('gives a small image one block', () => {
-    const plan = planHeightmapTerrain(ramp(33, 33), options);
+    const plan = HeightmapTerrain.plan(ramp(33, 33), options);
     expect(plan.chunksX * plan.chunksZ).toBe(1);
     expect(plan.settings.size).toBe(512);
   });
 
   it('keeps large images under the most blocks', () => {
-    const plan = planHeightmapTerrain(ramp(4097, 4097), { ...options, width: 4096 });
+    const plan = HeightmapTerrain.plan(ramp(4097, 4097), { ...options, width: 4096 });
     expect(plan.settings.resolution).toBe(256);
     expect(plan.chunksX * plan.chunksZ).toBeLessThanOrEqual(MAX_HEIGHTMAP_CHUNKS);
     expect(plan.settings.size * plan.chunksX).toBeCloseTo(4096);
@@ -49,7 +50,7 @@ describe('terrain-factory', () => {
 
   it('writes the heights and leaves room to sculpt', () => {
     const loaded: LoadedHeightmap = { map: ramp(257, 257), bits: 16, fileName: 'ramp.r16' };
-    const grid = heightmapGrid(loaded, options);
+    const grid = HeightmapTerrain.grid(loaded, options);
     expect(grid.count).toBe(4);
     const n = grid.settings.resolution;
     expect(grid.vertexHeight(0, 0)).toBeCloseTo(0, 1);
@@ -61,7 +62,7 @@ describe('terrain-factory', () => {
   });
 
   it('makes a flat terrain of width × height chunks of the chosen size', () => {
-    const g = newTerrainGrid({ chunkSize: 64, resolution: 64, chunksX: 3, chunksZ: 2 });
+    const g = TerrainFactory.flatGrid({ chunkSize: 64, resolution: 64, chunksX: 3, chunksZ: 2 });
     expect(g.count).toBe(6);
     expect(g.settings.size).toBe(64);
     expect(g.settings.resolution).toBe(64);
@@ -70,9 +71,9 @@ describe('terrain-factory', () => {
   });
 
   it('keeps new terrain options to listed sizes and a sane number of chunks', () => {
-    expect(clampNewTerrain({ chunkSize: 100, resolution: 100, chunksX: 0, chunksZ: NaN }))
+    expect(TerrainFactory.clampOptions({ chunkSize: 100, resolution: 100, chunksX: 0, chunksZ: NaN }))
       .toEqual({ chunkSize: 128, resolution: 128, chunksX: 1, chunksZ: 1 });
-    const big = clampNewTerrain({ chunkSize: 128, resolution: 128, chunksX: 99, chunksZ: 99 });
+    const big = TerrainFactory.clampOptions({ chunkSize: 128, resolution: 128, chunksX: 99, chunksZ: 99 });
     expect(big.chunksX).toBe(16);
     expect(big.chunksX * big.chunksZ).toBeLessThanOrEqual(MAX_NEW_TERRAIN_CHUNKS);
   });

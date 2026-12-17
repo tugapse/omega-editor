@@ -25,12 +25,6 @@ import { mat4, quat, vec3 } from "gl-matrix";
 import { ConeHelper } from "./cone.helper";
 import { CubeHelper } from "./cube.helper";
 import { GizmoMode } from "./gizmo-mode.enum";
-import {
-  otherTerrains,
-  terrainFootprint,
-  snapPosition,
-  stitchTerrain,
-} from "@editor/scene/terrain-snap";
 import { EditorService } from "@editor/services/editor.service";
 import { AsyncPixelReader } from "../scene-editor/async-pixel-reader";
 import { PlaneHelper } from "../scene-editor/plane.helper";
@@ -38,6 +32,8 @@ import { Raycast } from "../scene-editor/raycast";
 import { ScaleBoxHelper } from "../scene-editor/scale-box.helper";
 import { TorusHelper } from "../scene-editor/torus.helper";
 import { TransformSpace } from "../scene-editor/transform-space.enum";
+import { TerrainStitcher } from "@editor/scene/terrain-stitcher";
+import { TerrainPlacement } from "@editor/scene/terrain-placement";
 
 /**
  * @class GizmosBoxBehaviour
@@ -1350,16 +1346,16 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   private snapTerrain(position: vec3): void {
     const terrain = this.selectedEntity?.getBehaviour(TerrainBehaviour);
     if (!terrain || Keybord.keyDown["alt"]) return;
-    const others = otherTerrains(this.editorService.scene.objects, terrain).map(
-      (t) => terrainFootprint(t),
+    const others = TerrainPlacement.others(this.editorService.scene.objects, terrain).map(
+      (t) => TerrainPlacement.footprint(t),
     );
     if (!others.length) return;
-    const own = terrainFootprint(terrain, { x: 0, z: 0 });
+    const own = TerrainPlacement.footprint(terrain, { x: 0, z: 0 });
     const threshold = Math.min(
       16,
       0.15 * Math.min(own.x1 - own.x0, own.z1 - own.z0),
     );
-    const snapped = snapPosition(
+    const snapped = TerrainPlacement.snap(
       own,
       { x: position[0], z: position[2] },
       others,
@@ -1385,9 +1381,9 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     )
       return;
     if (
-      stitchTerrain(
+      TerrainStitcher.stitch(
         terrain,
-        otherTerrains(this.editorService.scene.objects, terrain),
+        TerrainPlacement.others(this.editorService.scene.objects, terrain),
       )
     ) {
       this.editorService.terrainHistoryChanged.emit();

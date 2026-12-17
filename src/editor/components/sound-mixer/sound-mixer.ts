@@ -24,6 +24,7 @@ import { PresetListComponent } from './components/preset-list/preset-list.compon
 import { SoundDesignerComponent } from './sound-designer/sound-designer.component';
 import { PRESET_COLORS, SoundMixerStateService } from './sound-mixer-state.service';
 import { SoundMixerPlaybackService } from './sound-mixer.service';
+import { FileDownloadService } from 'src/shared/file-download.service';
 
 const tr = scoped('editor.sound_mixer');
 
@@ -58,6 +59,7 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
   private readonly assetService = inject(AssetService);
   private readonly editorState = inject(EditorStateService);
   private readonly toast = inject(ToastService);
+  private readonly downloads = inject(FileDownloadService);
 
   @ViewChild(MixerTimelineComponent) timeline?: MixerTimelineComponent;
   @ViewChild(PresetListComponent) presetList?: PresetListComponent;
@@ -389,12 +391,7 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
   saveProjectJson(): void {
     const data = this.state.toProjectData();
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `sound-mix-${Date.now()}.mixer.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.downloads.save(blob, `sound-mix-${Date.now()}.mixer.json`);
   }
 
   /**

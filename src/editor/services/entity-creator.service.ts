@@ -3,14 +3,14 @@ import { ClassMetadata, ClassType, ObjectInstanciator, SceneEntity, TerrainBehav
 import { createEmitterEntity } from '@editor/scene/audio-entity';
 import { uniqueEntityName } from '@editor/scene/entity-tree';
 import { createPrimitiveEntity, PRIMITIVES } from '@editor/scene/primitive-factory';
-import {
-  createTerrainEntity, heightmapGrid, heightmapSources, loadHeightmapFile, newTerrainGrid, pickHeightmapFile,
-} from '@editor/scene/terrain-factory';
-import { placeNewTerrain } from '@editor/scene/terrain-snap';
 import { scoped } from '../../i18n/i18n';
 import { EditorService } from './editor.service';
 import { EntityOpsService } from './entity-ops.service';
 import { TerrainDialogService } from './terrain-dialog.service';
+import { heightmapSources, HeightmapTerrain } from '@editor/scene/heightmap-terrain';
+import { HeightmapFileService } from '@editor/scene/heightmap-file.service';
+import { TerrainFactory } from '@editor/scene/terrain-factory';
+import { TerrainPlacement } from '@editor/scene/terrain-placement';
 
 const tr = scoped('editor.scene_tree');
 
@@ -34,6 +34,7 @@ export class EntityCreatorService {
   private readonly editor = inject(EditorService);
   private readonly ops = inject(EntityOpsService);
   private readonly terrainDialog = inject(TerrainDialogService);
+  private readonly files = inject(HeightmapFileService);
 
   /** What the editor makes itself. */
   private readonly builtIn: EntityKind[] = [
@@ -85,17 +86,17 @@ export class EntityCreatorService {
   private async flatTerrain(): Promise<SceneEntity | null> {
     const options = await this.terrainDialog.ask();
     if (!options) return null;
-    return this.besideOthers(createTerrainEntity(this.editor.gl, this.freeName(tr('label.terrain')), newTerrainGrid(options)));
+    return this.besideOthers(TerrainFactory.createEntity(this.editor.gl, this.freeName(tr('label.terrain')), TerrainFactory.flatGrid(options)));
   }
 
   private async heightmapTerrain(): Promise<SceneEntity | null> {
-    const file = await pickHeightmapFile();
+    const file = await this.files.pick();
     if (!file) return null;
     try {
-      const answer = await this.terrainDialog.askHeightmap(await loadHeightmapFile(file));
+      const answer = await this.terrainDialog.askHeightmap(await this.files.load(file));
       if (!answer) return null;
       const { loaded, options } = answer;
-      const entity = createTerrainEntity(this.editor.gl, this.freeName(tr('label.terrain')), heightmapGrid(loaded, options));
+      const entity = TerrainFactory.createEntity(this.editor.gl, this.freeName(tr('label.terrain')), HeightmapTerrain.grid(loaded, options));
       const terrain = entity.getBehaviour(TerrainBehaviour);
       if (terrain) heightmapSources.set(terrain, { loaded, options });
       return this.besideOthers(entity);
@@ -107,7 +108,7 @@ export class EntityCreatorService {
 
   /** A new terrain goes next to the ones there are, not over them. */
   private besideOthers(entity: SceneEntity): SceneEntity {
-    placeNewTerrain(entity, this.editor.scene?.objects ?? []);
+    TerrainPlacement.placeNew(entity, this.editor.scene?.objects ?? []);
     return entity;
   }
 }

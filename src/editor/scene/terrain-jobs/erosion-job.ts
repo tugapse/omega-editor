@@ -8,16 +8,16 @@
 import {
   DEFAULT_EROSION_RULES, ErosionGround, ErosionRules, MAX_TERRAIN_LAYERS, seededRandom, TerrainChunkData,
 } from 'omega-game-engine';
-import { maskAtVertex, ReliefMask } from '../relief-mask';
+import { ReliefMask } from '../relief-mask';
 import { FrameJob, JobSteps } from './frame-job';
 import { HeightBox } from './height-box';
-import { runDrops } from './hydraulic';
 import { StaleNeighbours } from './stale-neighbours';
+import { WaterDrops } from './hydraulic';
+import { RuleWeights } from './rule-weights';
+import { EarthSliding } from './earth-sliding';
 
 /** Water drops run between two yields. */
 const DROPS_A_STEP = 250;
-/** Vertices of earth sliding worked between two yields. */
-const SLIDE_A_STEP = 60000;
 /** Rows of rule weights worked out between two yields. */
 const WEIGHT_ROWS_A_STEP = 8;
 
@@ -57,8 +57,8 @@ export function* erosionSteps(ground: ErosionGround, rules: Partial<ErosionRules
     for (let j = 0; j <= n; j++) {
       for (let i = 0; i <= n; i++) {
         const k = j * n1 + i;
-        const m = mask ? maskAtVertex(mask, c.cx, c.cz, k) : 1;
-        const w = m > 0 ? boxRuleWeight(box, ground, r, c.cx * n + i, c.cz * n + j, spacing, scratch) * m : 0;
+        const m = mask ? mask.atVertex(c.cx, c.cz, k) : 1;
+        const w = m > 0 ? RuleWeights.at(box, ground, r, c.cx * n + i, c.cz * n + j, spacing, scratch) * m : 0;
         weights[k] = w;
         any ||= w > 0;
       }
@@ -81,7 +81,7 @@ export function* erosionSteps(ground: ErosionGround, rules: Partial<ErosionRules
       const random = seededRandom((r.seed * 2654435761) ^ (c.cx * 374761393) ^ (c.cz * 668265263));
       const area = { cx: c.cx * n + n / 2, cz: c.cz * n + n / 2, radius: 0.72 * n, reach, hardness: 1, strength: r.strength };
       for (let done = 0; done < perChunk; done += DROPS_A_STEP) {
-        runDrops(box, area, Math.min(DROPS_A_STEP, perChunk - done), random, spacing);
+        WaterDrops.run(box, area, Math.min(DROPS_A_STEP, perChunk - done), random, spacing);
         yield base + SHARE.drops * (q + Math.min(done + DROPS_A_STEP, perChunk) / Math.max(perChunk, 1)) / active.length;
       }
     }
@@ -98,7 +98,7 @@ export function* erosionSteps(ground: ErosionGround, rules: Partial<ErosionRules
       i1: Math.min(Math.max(...active.map((c) => (c.cx + 1) * n)) + pad - box.gi0, box.W - 1),
       j1: Math.min(Math.max(...active.map((c) => (c.cz + 1) * n)) + pad - box.gj0, box.H - 1),
     };
-    for (const f of thermalSteps(box, rounds, r.talus, spacing, region)) yield base + SHARE.slide * f;
+    for (const f of EarthSliding.steps(box, rounds, r.talus, spacing, region)) yield base + SHARE.slide * f;
   }
   base += SHARE.slide;
 
@@ -123,97 +123,3 @@ export function* erosionSteps(ground: ErosionGround, rules: Partial<ErosionRules
   for (const f of rebuild.flush()) yield FrameJob.pauseAt(1 - 1e-3 * (1 - f));
 }
 
-const smoothstep = (a: number, b: number, x: number): number => {
-  if (b <= a) return x < a ? 0 : 1;
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-const band = (v: number, lo: number, hi: number, fade: number): number =>
-  smoothstep(lo - fade, lo + fade, v) * (1 - smoothstep(hi - fade, hi + fade, v));
-
-/**
- * The rules' weight at a vertex (the engine's ruleWeight), its height and
- * slope read from a height box; the terrain is asked only for its layers and
- * biomes, and only when the rules name some.
- * @param box The heights.
- * @param ground The terrain.
- * @param r The rules.
- * @param gi Global vertex column.
- * @param gj Global vertex row.
- * @param spacing Metres between vertices.
- * @param scratch Reused arrays.
- * @returns The weight (0 to 1).
- */
-export function boxRuleWeight(
-  box: HeightBox, ground: ErosionGround, r: ErosionRules, gi: number, gj: number, spacing: number,
-  scratch: { layers: Float32Array; biomes: Float32Array },
-): number {
-  const { heights: hs, has, W, H } = box;
-  const i = gi - box.gi0, j = gj - box.gj0, k = j * W + i;
-  if (i < 0 || j < 0 || i >= W || j >= H || !has[k]) return 0;
-  const h = hs[k];
-  const at = (ii: number, jj: number): number => (ii < 0 || jj < 0 || ii >= W || jj >= H || !has[jj * W + ii] ? h : hs[jj * W + ii]);
-  // The vertex normal (l − r, 2s, d − u), as the grid's.
-  const nx = at(i - 1, j) - at(i + 1, j), ny = 2 * spacing, nz = at(i, j - 1) - at(i, j + 1);
-  const slope = Math.acos(Math.min(ny / Math.hypot(nx, ny, nz), 1)) * 180 / Math.PI;
-  let w = band(slope, r.slope[0], r.slope[1], r.fade) * band(h, r.heights[0], r.heights[1], r.fade);
-  if (w <= 0) return 0;
-  const x = gi * spacing, z = gj * spacing;
-  if (r.layers.length && ground.layerWeightsAt) {
-    ground.layerWeightsAt(x, z, scratch.layers);
-    let f = 0;
-    for (const l of r.layers) f += scratch.layers[l] ?? 0;
-    w *= Math.min(f, 1);
-  }
-  if (w > 0 && r.biomes.length && ground.biomeWeightsAt) {
-    const b = ground.biomeWeightsAt(x, z, scratch.biomes);
-    if (b) {
-      let f = 0;
-      for (const q of r.biomes) f += b[q] ?? 0;
-      w *= Math.min(f, 1);
-    }
-  }
-  return w;
-}
-
-/**
- * Earth sliding (the engine's thermalErosion) on a height box, a few rows at
- * a time: in each round a vertex steeper than the talus to its lowest
- * neighbour gives it half the excess.
- * @param box The heights (changed in place).
- * @param rounds Rounds of sliding.
- * @param talus The steepest slope earth stays on (degrees).
- * @param spacing Metres between vertices.
- * @param region The part of the box it works on (box columns and rows, inclusive); all of it by default.
- * @returns Steps yielding how far it got (0 to 1).
- */
-export function* thermalSteps(
-  box: HeightBox, rounds: number, talus: number, spacing: number,
-  region = { i0: 0, j0: 0, i1: box.W - 1, j1: box.H - 1 },
-): Generator<number, void, void> {
-  if (rounds <= 0) return;
-  const { heights: hs, has, W, H } = box;
-  const max = Math.tan(Math.min(Math.max(talus, 1), 89) * Math.PI / 180) * spacing;
-  const RW = region.i1 - region.i0 + 1, RH = region.j1 - region.j0 + 1;
-  const rowsAStep = Math.max(1, Math.floor(SLIDE_A_STEP / RW));
-  for (let r = 0; r < rounds; r++) {
-    // Alternate the sweep's direction, so earth does not drift one way.
-    const flip = r % 2 === 1;
-    for (let jj = 0; jj < RH; jj++) {
-      const j = region.j0 + (flip ? RH - 1 - jj : jj);
-      for (let ii = 0; ii < RW; ii++) {
-        const i = region.i0 + (flip ? RW - 1 - ii : ii), k = j * W + i;
-        if (!has[k]) continue;
-        let low = -1, drop = max;
-        if (i + 1 < W && has[k + 1] && hs[k] - hs[k + 1] > drop) { drop = hs[k] - hs[k + 1]; low = k + 1; }
-        if (i > 0 && has[k - 1] && hs[k] - hs[k - 1] > drop) { drop = hs[k] - hs[k - 1]; low = k - 1; }
-        if (j + 1 < H && has[k + W] && hs[k] - hs[k + W] > drop) { drop = hs[k] - hs[k + W]; low = k + W; }
-        if (j > 0 && has[k - W] && hs[k] - hs[k - W] > drop) { drop = hs[k] - hs[k - W]; low = k - W; }
-        if (low < 0) continue;
-        const move = (drop - max) * 0.5;
-        hs[k] -= move; hs[low] += move;
-      }
-      if (jj % rowsAStep === rowsAStep - 1) yield (r + (jj + 1) / RH) / rounds;
-    }
-  }
-}

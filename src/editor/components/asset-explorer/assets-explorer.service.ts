@@ -35,6 +35,7 @@ import { writeProp } from '@editor/scene/props/prop-document';
 import { newProp, PropCategory } from '@editor/scene/props/prop-types';
 import { kindOfType } from './asset-kinds';
 import { scoped } from '../../../i18n/i18n';
+import { FileDownloadService } from 'src/shared/file-download.service';
 
 const tr = scoped('editor.asset_explorer.assets_explorer');
 
@@ -89,6 +90,7 @@ export class AssetsExplorerService {
   private projects = inject(ProjectService);
   private editorState = inject(EditorStateService);
   private confirmation = inject(ConfirmationService);
+  private downloads = inject(FileDownloadService);
 
   // --- data
   /** The ID of the currently loaded project. */
@@ -768,12 +770,7 @@ export class AssetsExplorerService {
     if (!id) return;
     try {
       const blob = await firstValueFrom(this.api.getRawAssetContent(id, entry.id));
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = entry.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      this.downloads.save(blob, entry.name);
     } catch (err) {
       this.fail(err, tr('error.download_failed', { name: entry.name }));
     }

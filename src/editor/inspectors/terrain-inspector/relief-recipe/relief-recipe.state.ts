@@ -10,32 +10,20 @@ import {
   ShapeKind,
 } from "@editor/scene/relief-layers/layer-types";
 import {
-  addLayer,
-  addShape,
-  duplicateLayer,
-  emptyRecipe,
-  freePaintedName,
-  moveLayer,
-  newLayer,
-  removeLayer,
-  removeShape,
-  updateLayer,
-  updateShape,
-} from "@editor/scene/relief-layers/recipe-edit";
-import { valleyRecipe } from "@editor/scene/relief-layers/valley-recipe";
-import { layersSteps } from "@editor/scene/terrain-jobs/layers-job";
-import {
   NO_SHAPE_TOOL,
   TerrainInspectorStateService,
 } from "../terrain-inspector.state";
 import { ShapeToolState } from "@editor/behaviours/terrain/terrain-edit.behaviour";
-import { paintMap } from "@editor/scene/relief-layers/painted-map";
 import { gridArea } from "omega-game-engine";
 import { tr } from "../terrain-inspector.utils";
 import {
   RecipeFile,
   ReliefRecipeFilesService,
 } from "./relief-recipe-files.service";
+import { PaintedMap } from "@editor/scene/relief-layers/painted-map";
+import { RecipeEditor } from "@editor/scene/relief-layers/recipe-editor";
+import { ValleyRecipe } from "@editor/scene/relief-layers/valley-recipe";
+import { LayersJob } from "@editor/scene/terrain-jobs/layers-job";
 
 /** What the inspector keeps of a terrain's recipe while the editor is open. */
 interface RecipeMemory {
@@ -59,7 +47,7 @@ export class ReliefRecipeState {
   private readonly editorState = inject(EditorStateService);
   private readonly files = inject(ReliefRecipeFilesService);
 
-  recipe: ReliefRecipe = emptyRecipe();
+  recipe: ReliefRecipe = RecipeEditor.empty();
   arrays: BlobArrays = {};
   file: RecipeFile | null = null;
   dirty = false;
@@ -137,7 +125,7 @@ export class ReliefRecipeState {
     }
     const area = gridArea(this.state.terrain.grid);
     const b = this.state.maskBrush;
-    const changed = paintMap(map, s.size, {
+    const changed = PaintedMap.paint(map, s.size, {
       u,
       v,
       ru: b.radius / Math.max(area.x1 - area.x0, 1e-6),
@@ -210,9 +198,9 @@ export class ReliefRecipeState {
 
   /** Starts a new recipe with one layer over the whole terrain. */
   newRecipe(): void {
-    this.recipe = addLayer(
-      emptyRecipe(),
-      newLayer(tr("recipe.layer_ground"), true),
+    this.recipe = RecipeEditor.addLayer(
+      RecipeEditor.empty(),
+      RecipeEditor.newLayer(tr("recipe.layer_ground"), true),
     );
     this.arrays = {};
     this.file = null;
@@ -222,7 +210,7 @@ export class ReliefRecipeState {
 
   /** Starts from the river valley example. */
   useValley(): void {
-    this.recipe = valleyRecipe((part) => tr(`recipe.valley_${part}`));
+    this.recipe = ValleyRecipe.create((part) => tr(`recipe.valley_${part}`));
     this.arrays = {};
     this.file = null;
     this.dirty = true;
@@ -246,9 +234,9 @@ export class ReliefRecipeState {
   addLayer(): void {
     const first = this.recipe.layers.length === 0;
     this.edit(
-      addLayer(
+      RecipeEditor.addLayer(
         this.recipe,
-        newLayer(
+        RecipeEditor.newLayer(
           tr("recipe.layer_n", { n: this.recipe.layers.length + 1 }),
           first,
         ),
@@ -258,35 +246,35 @@ export class ReliefRecipeState {
   }
 
   removeLayer(index: number): void {
-    this.edit(removeLayer(this.recipe, index), false);
+    this.edit(RecipeEditor.removeLayer(this.recipe, index), false);
   }
 
   moveLayer(index: number, by: number): void {
-    const next = moveLayer(this.recipe, index, by);
+    const next = RecipeEditor.moveLayer(this.recipe, index, by);
     if (next === this.recipe) return;
     this.edit(next);
     if (this.layer === index) this.select(index + by, this.shape);
   }
 
   duplicateLayer(index: number): void {
-    this.edit(duplicateLayer(this.recipe, index, tr("recipe.copy_suffix")));
+    this.edit(RecipeEditor.duplicateLayer(this.recipe, index, tr("recipe.copy_suffix")));
     this.select(index + 1, 0);
   }
 
   updateLayer(change: Partial<ReliefLayer>, index = this.layer): void {
-    this.edit(updateLayer(this.recipe, index, change));
+    this.edit(RecipeEditor.updateLayer(this.recipe, index, change));
   }
 
   addShape(kind: ShapeKind): void {
     if (this.layer < 0) return;
     this.edit(
-      addShape(this.recipe, this.layer, kind, freePaintedName(this.recipe)),
+      RecipeEditor.addShape(this.recipe, this.layer, kind, RecipeEditor.freePaintedName(this.recipe)),
     );
     this.select(this.layer, this.recipe.layers[this.layer].shapes.length - 1);
   }
 
   removeShape(index: number): void {
-    this.edit(removeShape(this.recipe, this.layer, index));
+    this.edit(RecipeEditor.removeShape(this.recipe, this.layer, index));
   }
 
   updateShape(
@@ -294,7 +282,7 @@ export class ReliefRecipeState {
     shape = this.shape,
     layer = this.layer,
   ): void {
-    this.edit(updateShape(this.recipe, layer, shape, change));
+    this.edit(RecipeEditor.updateShape(this.recipe, layer, shape, change));
   }
 
   /**
@@ -403,7 +391,7 @@ export class ReliefRecipeState {
     try {
       ok = await this.state.runJob(
         "layers",
-        layersSteps(terrain.grid, recipe, arrays),
+        new LayersJob(terrain.grid, recipe, arrays).steps(),
       );
     } finally {
       terrain.endStroke();

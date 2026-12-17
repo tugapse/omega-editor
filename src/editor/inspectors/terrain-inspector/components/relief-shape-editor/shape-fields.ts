@@ -37,18 +37,22 @@ export const SHAPE_FIELDS: Record<ShapeKind, ShapeField[]> = {
   painted: [],
 };
 
-/**
- * A relative value as shown.
- * @param unit Its unit.
- * @param v The relative value.
- * @param size Metres of the larger side, the width and the depth.
- * @returns The text.
- */
-export function formatShapeValue(unit: ShapeUnit, v: number, size: { len: number; x: number; z: number }): string {
-  switch (unit) {
-    case 'len': case 'x': case 'z': return `${(v * size[unit]).toFixed(v * size[unit] < 10 ? 1 : 0)} m`;
-    case 'pct': return `${(v * 100).toFixed(0)}%`;
-    case 'deg': return `${v.toFixed(0)}°`;
-    case 'n': return String(v);
+/** A shape's sliders and how their values are shown. */
+export class ShapeFields {
+  /**
+   * A relative value as shown.
+   * @param unit Its unit.
+   * @param v The relative value.
+   * @param size Metres of the larger side, the width and the depth.
+   * @returns The text.
+   */
+  static format(unit: ShapeUnit, v: number, size: { len: number; x: number; z: number }): string {
+    switch (unit) {
+      case 'len': case 'x': case 'z': return `${(v * size[unit]).toFixed(v * size[unit] < 10 ? 1 : 0)} m`;
+      case 'pct': return `${(v * 100).toFixed(0)}%`;
+      case 'deg': return `${v.toFixed(0)}°`;
+      case 'n': return String(v);
+    }
   }
 }
+

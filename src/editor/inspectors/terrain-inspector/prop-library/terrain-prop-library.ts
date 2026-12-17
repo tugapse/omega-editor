@@ -6,8 +6,7 @@ import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { PropCategory } from '@editor/scene/props/prop-types';
 import { tr } from '../terrain-inspector.utils';
 import {
-  choicesFor, MAX_ENTRIES, newEntry, PropChoice, removeEntry, setSizeEnd, toggleLayer, updateEntry,
-} from './prop-library.utils';
+  MAX_ENTRIES, PropChoice, PropLibrary } from './prop-library.utils';
 import { TerrainPropCatalogService } from './terrain-prop-catalog.service';
 
 /**
@@ -48,7 +47,7 @@ export class TerrainPropLibrary {
    * @param entry The entry.
    */
   protected choices(entry: TerrainPropEntry): PropChoice[] {
-    return choicesFor(this.category, this.props(), entry.asset, tr('label.prop_missing'));
+    return PropLibrary.choices(this.category, this.props(), entry.asset, tr('label.prop_missing'));
   }
 
   /** The label of a choice. */
@@ -64,16 +63,16 @@ export class TerrainPropLibrary {
   protected add(): void {
     if (this.entries.length >= MAX_ENTRIES) return;
     this.open = this.entries.length;
-    this.emit([...this.entries, newEntry(this.category, this.props()[0]?.asset)]);
+    this.emit([...this.entries, PropLibrary.newEntry(this.category, this.props()[0]?.asset)]);
   }
 
   protected remove(index: number): void {
     this.open = -1;
-    this.emit(removeEntry(this.entries, index));
+    this.emit(PropLibrary.remove(this.entries, index));
   }
 
   protected set(index: number, change: Partial<TerrainPropEntry>): void {
-    this.emit(updateEntry(this.entries, index, change));
+    this.emit(PropLibrary.update(this.entries, index, change));
   }
 
   protected setAsset(index: number, e: Event): void {
@@ -87,7 +86,7 @@ export class TerrainPropLibrary {
 
   protected setSize(index: number, end: 0 | 1, e: Event): void {
     const v = Number((e.target as HTMLInputElement).value);
-    if (Number.isFinite(v)) this.set(index, { size: setSizeEnd(this.entries[index].size, end, v) });
+    if (Number.isFinite(v)) this.set(index, { size: PropLibrary.setSizeEnd(this.entries[index].size, end, v) });
   }
 
   protected toggleSlope(index: number): void {
@@ -101,11 +100,11 @@ export class TerrainPropLibrary {
   protected setHeight(index: number, end: 0 | 1, e: Event): void {
     const v = Number((e.target as HTMLInputElement).value), h = this.entries[index].heights;
     if (!h || !Number.isFinite(v)) return;
-    this.set(index, { heights: setSizeEnd(h, end, v) });
+    this.set(index, { heights: PropLibrary.setSizeEnd(h, end, v) });
   }
 
   protected toggleLayer(index: number, layer: number): void {
-    this.set(index, { layers: toggleLayer(this.entries[index].layers, layer) });
+    this.set(index, { layers: PropLibrary.toggleLayer(this.entries[index].layers, layer) });
   }
 
   private emit(next: TerrainPropEntry[]): void {

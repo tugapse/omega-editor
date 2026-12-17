@@ -5,12 +5,12 @@ import { firstValueFrom, Subscription } from 'rxjs';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { gridArea } from 'omega-game-engine';
 import { LayerComposition } from '@editor/scene/relief-layers/layer-composition';
-import { heightPreview } from '@editor/scene/terrain-generator';
 import { LayerBlend } from '@editor/scene/relief-layers/layer-types';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { ReliefRecipeState } from '../../relief-recipe/relief-recipe.state';
 import { tr } from '../../terrain-inspector.utils';
 import { TerrainReliefLayerEditor } from '../relief-layer-editor/terrain-relief-layer-editor';
+import { ReliefPreviewRenderer } from '@editor/scene/relief-preview-renderer';
 
 /**
  * Relief layers: the recipe's file (new, example, open, save), its preview,
@@ -138,7 +138,7 @@ export class TerrainReliefRecipeSection implements OnInit, OnDestroy {
     } else {
       const area = gridArea(grid);
       const layers = new LayerComposition(this.recipe.recipe, area, this.recipe.arrays);
-      const p = heightPreview((x, z) => layers.heightAt(x, z), area, this.previewEl.width);
+      const p = ReliefPreviewRenderer.heights((x, z) => layers.heightAt(x, z), area, this.previewEl.width);
       ctx.putImageData(new ImageData(p.rgba as Uint8ClampedArray<ArrayBuffer>, p.size, p.size), 0, 0);
       this.previewRange = tr('preview.range', { p: p.min.toFixed(0), p1: p.max.toFixed(0) });
     }

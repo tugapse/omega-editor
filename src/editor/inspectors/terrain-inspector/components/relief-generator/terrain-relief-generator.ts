@@ -2,13 +2,9 @@ import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild,
 } from '@angular/core';
 import {
-  formatReliefValue, matchingReliefPreset, RELIEF_GROUPS, RELIEF_PRESETS, ReliefField,
-  reliefFrom, reliefPreview, withPreset,
-} from '@editor/scene/terrain-generator';
+  RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, ReliefOptions } from '@editor/scene/terrain-generator';
 import { cloneBiomeOptions, gridArea } from 'omega-game-engine';
-import { maskAt } from '@editor/scene/relief-mask';
 import { FrameJob } from '@editor/scene/terrain-jobs/frame-job';
-import { reliefSteps } from '@editor/scene/terrain-jobs/relief-job';
 import { erosionSteps } from '@editor/scene/terrain-jobs/erosion-job';
 import { TerrainReliefMaskSection } from '../relief-mask-section/terrain-relief-mask-section';
 import { Subscription } from 'rxjs';
@@ -16,6 +12,8 @@ import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-inspector.utils';
 import { TerrainBiomeEditor } from '../biome-editor/terrain-biome-editor';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
+import { ReliefPreviewRenderer } from '@editor/scene/relief-preview-renderer';
+import { ReliefJob } from '@editor/scene/terrain-jobs/relief-job';
 
 /**
  * Procedural relief generator section (preview, presets, seed, sliders, biomes, generate actions).
@@ -32,7 +30,7 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
   protected readonly tr = tr;
   protected readonly reliefGroups = RELIEF_GROUPS;
   protected readonly reliefPresets = RELIEF_PRESETS;
-  protected readonly formatRelief = formatReliefValue;
+  protected readonly formatRelief = ReliefOptions.format;
 
   previewRange = '';
 
@@ -77,7 +75,7 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
    * @returns The name of the matching preset, or null if none matches.
    */
   get reliefPreset(): string | null {
-    return matchingReliefPreset(this.state.relief);
+    return ReliefOptions.matchingPreset(this.state.relief);
   }
 
   /**
@@ -117,7 +115,7 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
    * @param id The ID of the preset to apply.
    */
   applyReliefPreset(id: string): void {
-    this.state.relief = withPreset(this.state.relief, id);
+    this.state.relief = ReliefOptions.withPreset(this.state.relief, id);
     this.state.requestPreview();
   }
 
@@ -126,7 +124,7 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
    * Also restores biome options if they were previously set.
    */
   revertRelief(): void {
-    this.state.relief = reliefFrom(this.state.terrain.relief);
+    this.state.relief = ReliefOptions.from(this.state.terrain.relief);
     this.state.biomes = this.state.terrain.relief?.biomes ? cloneBiomeOptions(this.state.terrain.relief.biomes) : null;
     this.state.requestPreview();
   }
@@ -161,7 +159,7 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
     let ok = false;
     try {
       ok = await this.state.runJob('generate', FrameJob.chain([
-        { weight: 1, steps: () => reliefSteps(terrain.grid, options, mask) },
+        { weight: 1, steps: () => new ReliefJob(terrain.grid, options, mask).steps() },
         ...(rules ? [{ weight: 2, steps: () => erosionSteps(terrain, rules, mask) }] : []),
       ]));
     } finally {
@@ -196,8 +194,8 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
     const grid = this.state.terrain.grid;
     const overrides = grid.biomeOverrides();
     const mask = this.state.activeMask();
-    const blend = mask ? { weight: (x: number, z: number) => maskAt(mask, grid, x, z), current: (x: number, z: number) => grid.heightAt(x, z) } : null;
-    const p = reliefPreview(this.state.relief, area, this.previewEl.width, this.state.biomes, overrides, false, blend);
+    const blend = mask ? { weight: (x: number, z: number) => mask.at(grid, x, z), current: (x: number, z: number) => grid.heightAt(x, z) } : null;
+    const p = ReliefPreviewRenderer.relief(this.state.relief, area, this.previewEl.width, this.state.biomes, overrides, false, blend);
     this.previewEl.getContext('2d')?.putImageData(
       new ImageData(p.rgba as Uint8ClampedArray<ArrayBuffer>, p.size, p.size),
       0,

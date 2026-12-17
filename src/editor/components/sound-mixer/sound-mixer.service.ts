@@ -5,6 +5,7 @@ import { AudioEngine } from 'omega-game-engine';
 import { SoundMixerStateService } from './sound-mixer-state.service';
 import { applyMusicalTuning, buildGameDemoSong, isGameDemo } from './game-demo-songs';
 import { ActiveVoice, triggerManagedVoice } from './mixer-voice-engine';
+import { FileDownloadService } from 'src/shared/file-download.service';
 
 const MAX_ACTIVE_VOICES = 48;
 const SCHEDULER_INTERVAL_MS = 25;
@@ -19,6 +20,7 @@ const LOOKAHEAD_SEC = 0.16;
 export class SoundMixerPlaybackService {
   private audioService = inject(AudioService);
   private state = inject(SoundMixerStateService);
+  private downloads = inject(FileDownloadService);
 
   // Single source of truth for sequence & duration lives in SoundMixerStateService.
   readonly sequence = this.state.sequence;
@@ -452,17 +454,7 @@ export class SoundMixerPlaybackService {
   async exportWav(fileName = `SoundMixer_${Date.now()}.wav`) {
     const wavBlob = await this.renderWavBlob();
     if (!wavBlob) return;
-    const url = URL.createObjectURL(wavBlob);
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 100);
+    this.downloads.save(wavBlob, fileName);
   }
 
   /**

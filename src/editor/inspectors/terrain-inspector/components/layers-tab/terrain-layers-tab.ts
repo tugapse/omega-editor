@@ -4,9 +4,10 @@ import { GroundKind, makeLayer, MAX_TERRAIN_LAYERS, TerrainLayer } from 'omega-g
 import { Icon } from 'src/app/components/icon/icon';
 import { TextureSlot } from '../../../texture-slot/texture-slot';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
-import { fromHex, groundOptions, hex, tr } from '../../terrain-inspector.utils';
+import { tr, TerrainLabels } from '../../terrain-inspector.utils';
 import { ColorFieldDirective } from '@editor/directives/color-field.directive';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
+import { HexColor } from '../../../../../shared/hex-color';
 
 /**
  * Terrain material layers tab: layer stack, auto-placement rules, and global material blending.
@@ -21,8 +22,8 @@ import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 })
 export class TerrainLayersTab {
   protected readonly tr = tr;
-  protected readonly hex = hex;
-  protected readonly grounds = groundOptions();
+  protected readonly hex = HexColor.from;
+  protected readonly grounds = TerrainLabels.groundOptions();
   protected readonly maxLayers = MAX_TERRAIN_LAYERS;
 
   openLayer = -1;
@@ -90,7 +91,7 @@ export class TerrainLayersTab {
    * @param e The DOM event from the input element.
    */
   setLayerTint(l: TerrainLayer, e: Event): void {
-    l.tint = fromHex((e.target as HTMLInputElement).value);
+    l.tint = HexColor.toRgb((e.target as HTMLInputElement).value);
     this.layerChanged();
   }
 

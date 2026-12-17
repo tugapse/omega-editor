@@ -10,7 +10,7 @@ import {
 import { ReliefRecipeState } from "../../relief-recipe/relief-recipe.state";
 import { TerrainInspectorStateService } from "../../terrain-inspector.state";
 import { tr } from "../../terrain-inspector.utils";
-import { formatShapeValue, SHAPE_FIELDS, ShapeField } from "./shape-fields";
+import { SHAPE_FIELDS, ShapeField, ShapeFields } from "./shape-fields";
 
 /**
  * The selected shape of a recipe layer: its sliders in metres, and what the
@@ -57,7 +57,7 @@ export class TerrainReliefShapeEditor {
   }
 
   protected format(f: ShapeField): string {
-    return formatShapeValue(f.unit, this.value(f), this.size);
+    return ShapeFields.format(f.unit, this.value(f), this.size);
   }
 
   protected set(f: ShapeField, e: Event): void {

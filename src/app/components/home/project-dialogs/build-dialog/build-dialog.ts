@@ -8,7 +8,8 @@ import { scoped } from '../../../../../i18n/i18n';
 import { BuildForm } from './build-form';
 import { BuildOptions } from './build-options';
 import { BuildResult } from './build-result';
-import { downloadBlob, hexColor } from './build-dialog.utils';
+import { hexColor } from './build-dialog.utils';
+import { FileDownloadService } from 'src/shared/file-download.service';
 
 const tr = scoped('app.home.project_dialogs.build_dialog');
 
@@ -25,6 +26,7 @@ export class BuildDialog implements OnInit, OnDestroy {
 
   private readonly builder = inject(GameBuildService);
   private readonly home = inject(HomeService);
+  private readonly downloads = inject(FileDownloadService);
   private readonly editorSettings = inject(EditorSettingsService);
 
   readonly project = input.required<ProjectResponse>();
@@ -84,7 +86,7 @@ export class BuildDialog implements OnInit, OnDestroy {
 
   download(): void {
     const result = this.result();
-    if (result) downloadBlob(result.zip, this.fileName());
+    if (result) this.downloads.save(result.zip, this.fileName());
   }
 
   /** Back to the options. */

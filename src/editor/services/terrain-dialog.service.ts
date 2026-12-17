@@ -1,7 +1,9 @@
 import { Injectable, signal } from '@angular/core';
 import {
-  defaultHeightmapOptions, HeightmapTerrainOptions, LoadedHeightmap, NEW_TERRAIN_DEFAULT, NewTerrainOptions,
+  NEW_TERRAIN_DEFAULT, NewTerrainOptions,
 } from '@editor/scene/terrain-factory';
+import { HeightmapTerrainOptions, HeightmapTerrain } from '@editor/scene/heightmap-terrain';
+import { LoadedHeightmap } from '@editor/scene/heightmap-file.service';
 
 /** A heightmap the popup shows, and how it would become a terrain. */
 export interface HeightmapRequest { loaded: LoadedHeightmap; options: HeightmapTerrainOptions }
@@ -47,7 +49,7 @@ export class TerrainDialogService {
    */
   askHeightmap(loaded: LoadedHeightmap): Promise<HeightmapRequest | null> {
     this.resolveHeightmap?.(null);
-    this.heightmapRequest.set({ loaded, options: defaultHeightmapOptions(loaded) });
+    this.heightmapRequest.set({ loaded, options: HeightmapTerrain.defaults(loaded) });
     return new Promise((resolve) => (this.resolveHeightmap = resolve));
   }
 

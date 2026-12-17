@@ -1,5 +1,6 @@
 import { SceneEntity, TerrainBehaviour } from 'omega-game-engine';
-import { centredPosition, placeBeside, placeNewTerrain, snapPosition, stitchTerrain } from './terrain-snap';
+import { TerrainStitcher } from './terrain-stitcher';
+import { TerrainPlacement } from './terrain-placement';
 
 /**
  * @typedef {object} Box
@@ -56,30 +57,30 @@ describe('terrain-snap', () => {
   };
 
   it('puts the first terrain with its middle chunk (or the one nearest the middle) centred on the origin', () => {
-    expect(centredPosition(grid(1, 1))).toEqual({ x: -32, z: -32 });
-    expect(centredPosition(grid(3, 3))).toEqual({ x: -96, z: -96 });
-    expect(centredPosition(grid(5, 1))).toEqual({ x: -160, z: -32 });
-    const even = centredPosition(grid(4, 2));
+    expect(TerrainPlacement.centred(grid(1, 1))).toEqual({ x: -32, z: -32 });
+    expect(TerrainPlacement.centred(grid(3, 3))).toEqual({ x: -96, z: -96 });
+    expect(TerrainPlacement.centred(grid(5, 1))).toEqual({ x: -160, z: -32 });
+    const even = TerrainPlacement.centred(grid(4, 2));
     expect([-96, -160]).toContain(even.x);
     expect([-32, -96]).toContain(even.z);
     const e = SceneEntity.instanciate('First');
     e.addBehaviour(grid(3, 3));
-    placeNewTerrain(e, []);
+    TerrainPlacement.placeNew(e, []);
     expect([e.transform.localPosition[0], e.transform.localPosition[2]]).toEqual([-96, -96]);
   });
 
   it('places a terrain east of the one reaching furthest east', () => {
-    const spot = placeBeside(box(0, 0, 64, 64), [box(0, 0, 128, 128), box(-200, 50, -72, 178)]);
+    const spot = TerrainPlacement.beside(box(0, 0, 64, 64), [box(0, 0, 128, 128), box(-200, 50, -72, 178)]);
     expect([spot.x, spot.z, spot.beside]).toEqual([128, 0, 0]);
   });
 
   it('snaps an edge onto a nearby edge, each axis on its own', () => {
-    const s = snapPosition(box(0, 0, 64, 64), { x: 131, z: 5 }, [box(0, 0, 128, 128)], 8);
+    const s = TerrainPlacement.snap(box(0, 0, 64, 64), { x: 131, z: 5 }, [box(0, 0, 128, 128)], 8);
     expect([s.x, s.z, s.snapped]).toEqual([128, 0, true]);
   });
 
   it('leaves far terrains alone', () => {
-    const s = snapPosition(box(0, 0, 64, 64), { x: 300, z: 300 }, [box(0, 0, 128, 128)], 8);
+    const s = TerrainPlacement.snap(box(0, 0, 64, 64), { x: 300, z: 300 }, [box(0, 0, 128, 128)], 8);
     expect([s.x, s.z, s.snapped]).toEqual([300, 300, false]);
   });
 
@@ -87,7 +88,7 @@ describe('terrain-snap', () => {
     const hill = terrainEntity('A', 0, (x) => x);             // rises to 64 at its east edge
     const flat = terrainEntity('B', 64, () => 0);
     const tb = flat.getBehaviour(TerrainBehaviour)!;
-    expect(stitchTerrain(tb, [hill.getBehaviour(TerrainBehaviour)!])).toBeTrue();
+    expect(TerrainStitcher.stitch(tb, [hill.getBehaviour(TerrainBehaviour)!])).toBeTrue();
     const h = tb.grid.get(0, 0)!.heights;
     expect(h[0]).toBeCloseTo(64, 0);                          // on the edge
     expect(h[16]).toBe(0);                                     // the far side is untouched
@@ -99,7 +100,7 @@ describe('terrain-snap', () => {
   it('puts a new terrain against the others and stitches it', () => {
     const hill = terrainEntity('A', 0, (x) => x);
     const fresh = terrainEntity('B', 0, () => 0);
-    placeNewTerrain(fresh, [hill]);
+    TerrainPlacement.placeNew(fresh, [hill]);
     expect(fresh.transform.worldPosition[0]).toBe(64);
     expect(fresh.getBehaviour(TerrainBehaviour)!.grid.get(0, 0)!.heights[0]).toBeCloseTo(64, 0);
   });

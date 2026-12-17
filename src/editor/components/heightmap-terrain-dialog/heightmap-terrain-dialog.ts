@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { heightmapToRgba } from 'omega-game-engine';
-import {
-  HeightmapTerrainOptions, LoadedHeightmap, loadHeightmapFile, MAX_HEIGHTMAP_CHUNKS, pickHeightmapFile, planHeightmapTerrain,
-} from '@editor/scene/terrain-factory';
 import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
 import { scoped } from '../../../i18n/i18n';
+import { HeightmapTerrainOptions, MAX_HEIGHTMAP_CHUNKS, HeightmapTerrain } from '@editor/scene/heightmap-terrain';
+import { LoadedHeightmap, HeightmapFileService } from '@editor/scene/heightmap-file.service';
 
 const tr = scoped('editor.heightmap_terrain_dialog');
 
@@ -27,6 +26,7 @@ export class HeightmapTerrainDialog {
   protected readonly tr = tr;
 
   private readonly dialog = inject(TerrainDialogService);
+  private readonly files = inject(HeightmapFileService);
   /** Determines if the heightmap request dialog is currently open. */
   readonly open = computed(() => this.dialog.heightmapRequest() !== null);
   /** Holds the loaded heightmap data, or null if none is loaded. */
@@ -42,11 +42,11 @@ export class HeightmapTerrainDialog {
 
   /**
    * Computes the terrain plan based on the loaded heightmap and current options.
-   * @returns {ReturnType<typeof planHeightmapTerrain> | null} The terrain plan, or null if no heightmap is loaded.
+   * @returns {ReturnType<typeof HeightmapTerrain.plan> | null} The terrain plan, or null if no heightmap is loaded.
    */
   readonly plan = computed(() => {
     const l = this.loaded();
-    return l ? planHeightmapTerrain(l.map, this.options()) : null;
+    return l ? HeightmapTerrain.plan(l.map, this.options()) : null;
   });
   /**
    * Computes the total depth of the terrain based on the plan dimensions.
@@ -98,11 +98,11 @@ export class HeightmapTerrainDialog {
    * @returns {Promise<void>} A promise that resolves when the file selection and loading process is complete.
    */
   async chooseFile(): Promise<void> {
-    const file = await pickHeightmapFile();
+    const file = await this.files.pick();
     if (!file) return;
     this.busy.set(true);
     try {
-      const loaded = await loadHeightmapFile(file);
+      const loaded = await this.files.load(file);
       const keep = this.options();
       this.setLoaded(loaded);
       // A new image keeps the heights; its width follows the pixels, as at first.
@@ -167,9 +167,9 @@ export class HeightmapTerrainDialog {
    * Draws the heightmap preview onto the canvas, overlaying the chunk grid lines.
    * @param {HTMLCanvasElement | undefined} canvas The canvas element to draw upon.
    * @param {LoadedHeightmap | null} loaded The loaded heightmap data.
-   * @param {ReturnType<typeof planHeightmapTerrain> | null} plan The calculated terrain plan.
+   * @param {ReturnType<typeof HeightmapTerrain.plan> | null} plan The calculated terrain plan.
    */
-  private draw(canvas: HTMLCanvasElement | undefined, loaded: LoadedHeightmap | null, plan: ReturnType<typeof planHeightmapTerrain> | null): void {
+  private draw(canvas: HTMLCanvasElement | undefined, loaded: LoadedHeightmap | null, plan: ReturnType<typeof HeightmapTerrain.plan> | null): void {
     if (!canvas || !loaded || !plan || !this.picture) return;
     // The terrain's proportions (whole chunks), the image stretched over them.
     const aspect = plan.chunksZ / plan.chunksX;

@@ -25,22 +25,17 @@ import {
 } from "omega-game-engine";
 import { EditorService } from "@editor/services/editor.service";
 import { Raycast } from "../scene-editor/raycast";
-import {
-  drawShapeGizmo,
-  handleAt,
-} from "./terrain-shape-gizmo";
 import { LayerShape } from "@editor/scene/relief-layers/layer-types";
-import {
-  dragHandle,
-  insertPathPoint,
-  shapeHandles,
-} from "@editor/scene/relief-layers/shape-handles";
 import { ReliefMask } from "@editor/scene/relief-mask";
 import { TerrainLock } from "@editor/scene/terrain-jobs/terrain-lock";
 import { scoped } from "../../../i18n/i18n";
 import { TerrainGizmoSpace } from "./terrain-gizmo-space";
-import { drawMaskOverlay } from "./terrain-mask-overlay";
 import { TerrainOverlay } from "./terrain-overlay";
+import { ShapeHandles } from "@editor/scene/relief-layers/shape-handles";
+import { TerrainShapeGizmo } from "./terrain-shape-gizmo";
+import { TerrainMaskOverlay } from "./terrain-mask-overlay";
+import { FreeCell, FreeCells } from "./free-cells";
+import { BRUSH_SIZE_RANGE, BrushSize } from "./brush-size";
 
 const tr = scoped("editor.behaviours.scene_editor.terrain_edit.behaviour");
 
@@ -115,88 +110,6 @@ export interface ChunkToolState {
 }
 
 /**
- * @typedef {object} FreeCell
- * @property {number} cx - The X coordinate of the cell.
- * @property {number} cz - The Z coordinate of the cell.
- * @property {number} y - The calculated mean height of the cell's rim.
- * @property {number} x0 - The minimum X coordinate of the cell.
- * @property {number} z0 - The minimum Z coordinate of the cell.
- * @property {number} x1 - The maximum X coordinate of the cell.
- * @property {number} z1 - The maximum Z coordinate of the cell.
- * @description Represents a free cell adjacent to existing terrain chunks.
- */
-export interface FreeCell {
-  cx: number;
-  cz: number;
-  y: number;
-  x0: number;
-  z0: number;
-  x1: number;
-  z1: number;
-}
-
-/**
- * Calculates all free cells adjacent to the terrain chunks.
- * @param {TerrainBehaviour} terrain - The terrain behaviour instance.
- * @returns {FreeCell[]} An array of free cell definitions.
- */
-export function freeCells(terrain: TerrainBehaviour): FreeCell[] {
-  const grid = terrain.grid,
-    size = grid.settings.size;
-  return grid.freeNeighbours().map(([cx, cz]) => {
-    const x0 = cx * size,
-      z0 = cz * size,
-      x1 = x0 + size,
-      z1 = z0 + size;
-    let sum = 0,
-      n = 0;
-    const edge = (ax: number, az: number, bx: number, bz: number) => {
-      for (let k = 0; k <= 8; k++) {
-        const h = grid.heightAt(
-          ax + ((bx - ax) * k) / 8,
-          az + ((bz - az) * k) / 8,
-        );
-        if (h !== undefined) {
-          sum += h;
-          n++;
-        }
-      }
-    };
-    // Just inside the chunk beside it: its edge (a point on the line belongs to one side only).
-    const e = size * 1e-4;
-    if (grid.get(cx - 1, cz)) edge(x0 - e, z0, x0 - e, z1);
-    if (grid.get(cx + 1, cz)) edge(x1 + e, z0, x1 + e, z1);
-    if (grid.get(cx, cz - 1)) edge(x0, z0 - e, x1, z0 - e);
-    if (grid.get(cx, cz + 1)) edge(x0, z1 + e, x1, z1 + e);
-    return { cx, cz, y: n ? sum / n : 0, x0, z0, x1, z1 };
-  });
-}
-
-/**
- * Finds the first free cell intersected by a terrain-space ray.
- * @param {FreeCell[]} cells - Array of potential free cells.
- * @param {ArrayLike<number>} o - Ray origin [x, y, z].
- * @param {ArrayLike<number>} d - Ray direction [x, y, z].
- * @returns {{ cell: FreeCell; t: number } | null} The intersected cell and the distance parameter t, or null if no intersection.
- */
-export function freeCellOnRay(
-  cells: FreeCell[],
-  o: ArrayLike<number>,
-  d: ArrayLike<number>,
-): { cell: FreeCell; t: number } | null {
-  let best: { cell: FreeCell; t: number } | null = null;
-  if (Math.abs(d[1]) < 1e-6) return null;
-  for (const c of cells) {
-    const t = (c.y - o[1]) / d[1];
-    if (t <= 0 || (best && t >= best.t)) continue;
-    const x = o[0] + d[0] * t,
-      z = o[2] + d[2] * t;
-    if (x >= c.x0 && x <= c.x1 && z >= c.z0 && z <= c.z1) best = { cell: c, t };
-  }
-  return best;
-}
-
-/**
  * @typedef {object} PlantToolState
  * @property {PlantChannel} channel - The channel (e.g., grass, tree) to paint.
  * @property {PlantPaintMode} mode - The painting mode (e.g., paint in, paint out).
@@ -257,27 +170,6 @@ export interface TerrainToolState {
   chunks: ChunkToolState;
   mask: MaskToolState;
   shape: ShapeToolState;
-}
-
-/**
- * @type {tuple<number, number>}
- * @description The range of brush sizes (minimum and maximum) controlled by Ctrl + wheel.
- */
-export const BRUSH_SIZE_RANGE: [number, number] = [1, 80];
-
-/**
- * Calculates the brush size based on the current radius and the number of wheel notches.
- * @param {number} radius - The current brush radius.
- * @param {number} notches - The number of wheel notches (positive for larger, negative for smaller).
- * @returns {number} The calculated and clamped brush size in meters.
- */
-export function wheelBrushSize(radius: number, notches: number): number {
-  const next = radius * Math.pow(1.12, notches);
-  const rounded =
-    notches > 0
-      ? Math.max(Math.round(next), radius + 1)
-      : Math.min(Math.round(next), radius - 1);
-  return Math.min(Math.max(rounded, BRUSH_SIZE_RANGE[0]), BRUSH_SIZE_RANGE[1]);
 }
 
 /**
@@ -369,7 +261,7 @@ export class TerrainEditBehaviour {
     }
     const max = s.tool === "cave" ? MAX_CAVE_RADIUS : BRUSH_SIZE_RANGE[1];
     s.brush.radius = Math.min(
-      wheelBrushSize(s.brush.radius, e.deltaY < 0 ? 1 : -1),
+      BrushSize.afterWheel(s.brush.radius, e.deltaY < 0 ? 1 : -1),
       max,
     );
     this.editorService.terrainHistoryChanged.emit();
@@ -550,12 +442,12 @@ export class TerrainEditBehaviour {
       this.mouseClaimed = !!ground || performance.now() < this.claimUntil;
       return;
     }
-    this.cells = freeCells(terrain);
+    this.cells = FreeCells.of(terrain);
     // The ray in terrain space (the terrain may be moved, turned or scaled).
     const o = terrain.toLocal(origin),
       far = terrain.toLocal(vec3.scaleAndAdd(vec3.create(), origin, dir, 1));
     const d = vec3.subtract(vec3.create(), far, o);
-    const hit = freeCellOnRay(this.cells, o, d);
+    const hit = FreeCells.onRay(this.cells, o, d);
     // The ground in front of the cell hides it.
     const groundT = ground
       ? vec3.distance(terrain.toLocal(ground), o) /
@@ -873,15 +765,15 @@ export class TerrainEditBehaviour {
     if (this.dragHandle !== null) {
       if (p) {
         const [u, v] = rel(p);
-        const change = dragHandle(shape, this.dragHandle, u, v, space.frame);
+        const change = ShapeHandles.drag(shape, this.dragHandle, u, v, space.frame);
         if (Object.keys(change).length) s.shape.update(change);
       }
       return;
     }
     const mouse = Mouse.mousePosition;
     const point = vec3.create();
-    const hit = handleAt(
-      shapeHandles(shape, space.frame),
+    const hit = TerrainShapeGizmo.handleAt(
+      ShapeHandles.of(shape, space.frame),
       (h) => this.overlay.project(space.groundPoint(h.u, h.v, point)),
       mouse,
       PICK,
@@ -899,7 +791,7 @@ export class TerrainEditBehaviour {
     }
     if (double && p && shape.kind === "path") {
       const [u, v] = rel(p);
-      s.shape.update({ points: insertPathPoint(shape.points, u, v) });
+      s.shape.update({ points: ShapeHandles.insertPathPoint(shape.points, u, v) });
       s.shape.done();
     }
   }
@@ -933,9 +825,9 @@ export class TerrainEditBehaviour {
       this.drawRamp(ctx, this.ramp.from, this.ramp.to, s.brush.radius, px);
     if (caves) this.drawDraft(ctx, s, px);
     if (chunks) this.drawCells(ctx, s, px);
-    if (mask) drawMaskOverlay(ctx, this.overlay, s.terrain, s.mask.mask(), px);
+    if (mask) TerrainMaskOverlay.draw(ctx, this.overlay, s.terrain, s.mask.mask(), px);
     if (shape)
-      drawShapeGizmo(
+      TerrainShapeGizmo.draw(
         ctx,
         this.overlay,
         s.terrain,

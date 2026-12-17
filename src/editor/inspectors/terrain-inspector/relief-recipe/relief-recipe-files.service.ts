@@ -5,8 +5,8 @@ import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-
 import { kindOfType } from '@editor/components/asset-explorer/asset-kinds';
 import { joinPath, parentPath } from '@editor/components/asset-explorer/asset-paths';
 import { BlobArrays, unpackBlobs } from '@editor/assets/editor-document';
-import { binNameFor, readRecipe, writeRecipe } from '@editor/scene/relief-layers/recipe-document';
 import { ReliefRecipe } from '@editor/scene/relief-layers/layer-types';
+import { RecipeDocument } from '@editor/scene/relief-layers/recipe-document';
 
 /** A recipe file of the project. */
 export interface RecipeFile {
@@ -53,7 +53,7 @@ export class ReliefRecipeFilesService {
    */
   async load(projectId: string, file: RecipeFile): Promise<LoadedRecipe> {
     const text = await firstValueFrom(this.api.getTextAssetContent(projectId, file.id));
-    const { recipe, blobs } = readRecipe(text);
+    const { recipe, blobs } = RecipeDocument.read(text);
     let arrays: BlobArrays = {};
     if (blobs) {
       const binPath = joinPath(parentPath(file.path), blobs.file);
@@ -87,12 +87,12 @@ export class ReliefRecipeFilesService {
       file = { id: created.id, path: created.virtualPath };
     }
     const fileName = file.path.split('/').pop()!;
-    const { text, bytes } = writeRecipe(recipe, arrays, binNameFor(fileName));
+    const { text, bytes } = RecipeDocument.write(recipe, arrays, RecipeDocument.binName(fileName));
     await firstValueFrom(this.api.updateRawAssetContent(projectId, file.id, { text }));
     if (bytes) {
       const folder = parentPath(file.path);
       await firstValueFrom(this.api.uploadAsset(
-        projectId, new File([bytes as Uint8Array<ArrayBuffer>], binNameFor(fileName), { type: 'application/octet-stream' }),
+        projectId, new File([bytes as Uint8Array<ArrayBuffer>], RecipeDocument.binName(fileName), { type: 'application/octet-stream' }),
         folder ? `${folder}/` : '', undefined, 'replace',
       ));
     }

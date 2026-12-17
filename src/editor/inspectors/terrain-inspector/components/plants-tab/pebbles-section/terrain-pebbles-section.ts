@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ChipToggleItem, ChipToggleList } from '@editor/components/inspector-components/chip-toggle-list/chip-toggle-list';
 import { stonyLayers, TerrainPebblesBehaviour } from 'omega-game-engine';
 import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
-import { fromHex, hex, tr } from '../../../terrain-inspector.utils';
+import { tr } from '../../../terrain-inspector.utils';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
 import { ColorFieldDirective } from '@editor/directives/color-field.directive';
@@ -10,6 +10,7 @@ import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/in
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { TerrainPropLibrary } from '../../../prop-library/terrain-prop-library';
 import type { TerrainPropEntry } from 'omega-game-engine';
+import { HexColor } from '../../../../../../shared/hex-color';
 
 /**
  * Stones / pebbles (TerrainPebblesBehaviour) configuration section inside the Plants tab.
@@ -25,7 +26,7 @@ import type { TerrainPropEntry } from 'omega-game-engine';
 })
 export class TerrainPebblesSection {
   protected readonly tr = tr;
-  protected readonly hex = hex;
+  protected readonly hex = HexColor.from;
 
   /**
    * @param state The service managing the overall terrain inspector state.
@@ -90,7 +91,7 @@ export class TerrainPebblesSection {
    */
   setPebbleColor(e: Event): void {
     const p = this.pebbles;
-    if (p) p.color = fromHex((e.target as HTMLInputElement).value);
+    if (p) p.color = HexColor.toRgb((e.target as HTMLInputElement).value);
   }
 
   /**

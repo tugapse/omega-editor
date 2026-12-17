@@ -29,71 +29,75 @@ const NEW_SIZE: Record<PropCategory, [number, number]> = { tree: [0.8, 1.2], gra
 /** Most entries a library holds (the engine's MAX_PROP_ENTRIES). */
 export const MAX_ENTRIES = 8;
 
-/**
- * A new entry: the first project prop of the category, or its first built-in look.
- * @param category The behaviour's category.
- * @param first The first project prop's asset, if any.
- */
-export function newEntry(category: PropCategory, first?: string): TerrainPropEntry {
-  return { asset: first ?? BUILTIN_CHOICES[category][0].asset, weight: 1, layers: [], size: [...NEW_SIZE[category]], enabled: true };
-}
+/** Edits of a terrain behaviour's library of props. Each returns a new array. */
+export class PropLibrary {
+  /**
+   * A new entry: the first project prop of the category, or its first built-in look.
+   * @param category The behaviour's category.
+   * @param first The first project prop's asset, if any.
+   */
+  static newEntry(category: PropCategory, first?: string): TerrainPropEntry {
+    return { asset: first ?? BUILTIN_CHOICES[category][0].asset, weight: 1, layers: [], size: [...NEW_SIZE[category]], enabled: true };
+  }
 
-/**
- * The entries with one replaced by a changed copy.
- * @param entries The library.
- * @param index Which entry.
- * @param change The fields to change (`undefined` removes an optional field).
- */
-export function updateEntry(entries: readonly TerrainPropEntry[], index: number, change: Partial<TerrainPropEntry>): TerrainPropEntry[] {
-  return entries.map((e, i) => {
-    if (i !== index) return e;
-    const next: TerrainPropEntry = { ...e, ...change };
-    if ('heights' in change && !change.heights) delete next.heights;
-    if ('slope' in change && change.slope === undefined) delete next.slope;
+  /**
+   * The entries with one replaced by a changed copy.
+   * @param entries The library.
+   * @param index Which entry.
+   * @param change The fields to change (`undefined` removes an optional field).
+   */
+  static update(entries: readonly TerrainPropEntry[], index: number, change: Partial<TerrainPropEntry>): TerrainPropEntry[] {
+    return entries.map((e, i) => {
+      if (i !== index) return e;
+      const next: TerrainPropEntry = { ...e, ...change };
+      if ('heights' in change && !change.heights) delete next.heights;
+      if ('slope' in change && change.slope === undefined) delete next.slope;
+      return next;
+    });
+  }
+
+  /**
+   * The entries without one.
+   * @param entries The library.
+   * @param index Which entry.
+   */
+  static remove(entries: readonly TerrainPropEntry[], index: number): TerrainPropEntry[] {
+    return entries.filter((_, i) => i !== index);
+  }
+
+  /**
+   * An entry's layers with one switched on or off (kept in order).
+   * @param layers The entry's layers.
+   * @param layer The layer.
+   */
+  static toggleLayer(layers: readonly number[], layer: number): number[] {
+    return layers.includes(layer) ? layers.filter((l) => l !== layer) : [...layers, layer].sort((a, b) => a - b);
+  }
+
+  /**
+   * A size range with one end moved; the other follows when they would cross.
+   * @param size The range.
+   * @param end Which end.
+   * @param value Its new value.
+   */
+  static setSizeEnd(size: readonly [number, number], end: 0 | 1, value: number): [number, number] {
+    const next: [number, number] = [size[0], size[1]];
+    next[end] = value;
+    if (next[0] > next[1]) next[end === 0 ? 1 : 0] = value;
     return next;
-  });
+  }
+
+  /**
+   * The choices of an entry's prop list: the category's built-in looks, its
+   * project props, and the entry's own prop when it is no longer there.
+   * @param category The category.
+   * @param props The project's props of the category.
+   * @param current The entry's asset.
+   * @param missingLabel The label of a prop that is gone.
+   */
+  static choices(category: PropCategory, props: readonly PropChoice[], current: string, missingLabel: string): PropChoice[] {
+    const all = [...BUILTIN_CHOICES[category], ...props];
+    return all.some((c) => c.asset === current) ? all : [...all, { asset: current, label: missingLabel }];
+  }
 }
 
-/**
- * The entries without one.
- * @param entries The library.
- * @param index Which entry.
- */
-export function removeEntry(entries: readonly TerrainPropEntry[], index: number): TerrainPropEntry[] {
-  return entries.filter((_, i) => i !== index);
-}
-
-/**
- * An entry's layers with one switched on or off (kept in order).
- * @param layers The entry's layers.
- * @param layer The layer.
- */
-export function toggleLayer(layers: readonly number[], layer: number): number[] {
-  return layers.includes(layer) ? layers.filter((l) => l !== layer) : [...layers, layer].sort((a, b) => a - b);
-}
-
-/**
- * A size range with one end moved; the other follows when they would cross.
- * @param size The range.
- * @param end Which end.
- * @param value Its new value.
- */
-export function setSizeEnd(size: readonly [number, number], end: 0 | 1, value: number): [number, number] {
-  const next: [number, number] = [size[0], size[1]];
-  next[end] = value;
-  if (next[0] > next[1]) next[end === 0 ? 1 : 0] = value;
-  return next;
-}
-
-/**
- * The choices of an entry's prop list: the category's built-in looks, its
- * project props, and the entry's own prop when it is no longer there.
- * @param category The category.
- * @param props The project's props of the category.
- * @param current The entry's asset.
- * @param missingLabel The label of a prop that is gone.
- */
-export function choicesFor(category: PropCategory, props: readonly PropChoice[], current: string, missingLabel: string): PropChoice[] {
-  const all = [...BUILTIN_CHOICES[category], ...props];
-  return all.some((c) => c.asset === current) ? all : [...all, { asset: current, label: missingLabel }];
-}

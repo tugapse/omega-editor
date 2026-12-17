@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
-import {
-  defaultHeightmapOptions, heightmapGrid, heightmapSources, loadHeightmapFile,
-  planHeightmapTerrain, rebuildTerrain,
-} from '@editor/scene/terrain-factory';
 import { exportHeightmap, heightmapToRaw, heightmapToRgba, importHeightmap, smoothHeightmap } from 'omega-game-engine';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
-import { downloadBlob, tr } from '../../terrain-inspector.utils';
+import { tr } from '../../terrain-inspector.utils';
+import { heightmapSources, HeightmapTerrain } from '@editor/scene/heightmap-terrain';
+import { HeightmapFileService } from '@editor/scene/heightmap-file.service';
+import { TerrainFactory } from '@editor/scene/terrain-factory';
+import { FileDownloadService } from 'src/shared/file-download.service';
 
 /**
  * Heightmap import/apply and PNG/R16 export section inside the Sculpt tab.
@@ -25,11 +25,15 @@ export class TerrainHeightmapSection {
    * @param state The service managing the state of the terrain inspector.
    * @param confirmation The service used for displaying confirmation dialogs.
    * @param cdr The ChangeDetectorRef used to manually trigger change detection.
+   * @param files Reads heightmap files.
+   * @param downloads Saves the exported heightmap.
    */
   constructor(
     protected readonly state: TerrainInspectorStateService,
     private readonly confirmation: ConfirmationService,
     private readonly cdr: ChangeDetectorRef,
+    private readonly files: HeightmapFileService,
+    private readonly downloads: FileDownloadService,
   ) {}
 
   /**
@@ -37,7 +41,7 @@ export class TerrainHeightmapSection {
    * @returns {any | null} The planned heightmap terrain or null if no heightmap is loaded.
    */
   get hmPlan() {
-    return this.state.heightmap ? planHeightmapTerrain(this.state.heightmap.map, this.state.hmOptions) : null;
+    return this.state.heightmap ? HeightmapTerrain.plan(this.state.heightmap.map, this.state.hmOptions) : null;
   }
 
   /**
@@ -51,8 +55,8 @@ export class TerrainHeightmapSection {
     input.value = '';
     if (!file) return;
     try {
-      this.state.heightmap = await loadHeightmapFile(file);
-      this.state.hmOptions = defaultHeightmapOptions(this.state.heightmap);
+      this.state.heightmap = await this.files.load(file);
+      this.state.hmOptions = HeightmapTerrain.defaults(this.state.heightmap);
       this.state.hmError = '';
     } catch (err) {
       this.state.heightmap = undefined;
@@ -92,7 +96,7 @@ export class TerrainHeightmapSection {
     }).subscribe((ok) => {
       if (!ok) return;
       const options = { ...this.state.hmOptions };
-      rebuildTerrain(this.state.terrain, heightmapGrid(loaded, options));
+      TerrainFactory.rebuild(this.state.terrain, HeightmapTerrain.grid(loaded, options));
       heightmapSources.set(this.state.terrain, { loaded, options });
       this.state.notifySceneUpdated();
       this.cdr.detectChanges();
@@ -128,7 +132,7 @@ export class TerrainHeightmapSection {
       0,
       0,
     );
-    c.toBlob((b) => b && downloadBlob(b, 'terrain.png'));
+    c.toBlob((b) => b && this.downloads.save(b, 'terrain.png'));
   }
 
   /**
@@ -138,7 +142,7 @@ export class TerrainHeightmapSection {
   exportRaw(): void {
     const map = exportHeightmap(this.state.terrain.grid);
     if (map) {
-      downloadBlob(new Blob([heightmapToRaw(map) as BlobPart]), `terrain-${map.width}x${map.height}.r16`);
+      this.downloads.save(new Blob([heightmapToRaw(map) as BlobPart]), `terrain-${map.width}x${map.height}.r16`);
     }
   }
 }

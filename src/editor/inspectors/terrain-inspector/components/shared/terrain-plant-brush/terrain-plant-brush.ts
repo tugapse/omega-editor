@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { PlantChannel, PlantPaintMode } from 'omega-game-engine';
-import { plantChannelName, tr } from '../../../terrain-inspector.utils';
+import { tr, TerrainLabels } from '../../../terrain-inspector.utils';
 import { BrushChangeEvent, TerrainBrushControls } from '../terrain-brush-controls/terrain-brush-controls';
 import { TerrainUndoBar } from '../terrain-undo-bar/terrain-undo-bar';
 
@@ -121,6 +121,6 @@ export class TerrainPlantBrush {
    * @returns {string} The label of the channel.
    */
   get channelLabel(): string {
-    return plantChannelName(this.channel);
+    return TerrainLabels.plantChannel(this.channel);
   }
 }

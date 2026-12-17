@@ -22,6 +22,7 @@ import {
   sortProjects,
 } from './home-utils';
 import { scoped } from '../../../i18n/i18n';
+import { FileDownloadService } from 'src/shared/file-download.service';
 
 const tr = scoped('app.home');
 
@@ -95,6 +96,7 @@ export class HomeService {
   private assets = inject(AssetService);
   private router = inject(Router);
   private loadingOverlay = inject(LoadingService);
+  private downloads = inject(FileDownloadService);
 
   /** The observable signal holding the list of all projects. */
   readonly projects = signal<ProjectResponse[]>([]);
@@ -333,12 +335,7 @@ export class HomeService {
     this.loadingOverlay.show(tr('status.packing', { name: project.name }));
     try {
       const blob = await firstValueFrom(this.projectsApi.exportProject(project.id));
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${project.slug || 'project'}.omega.zip`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      this.downloads.save(blob, `${project.slug || 'project'}.omega.zip`);
       this.notify(tr('status.project_exported', { name: project.name }));
     } catch (err) {
       this.fail(err, tr('error.export_failed', { name: project.name }));

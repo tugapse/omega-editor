@@ -1,7 +1,7 @@
 import { heightField, ReliefArea } from 'omega-game-engine';
 import { AreaFrame } from './area-frame';
 import { LayerBlend, ReliefLayer, ReliefRecipe } from './layer-types';
-import { ShapeBlobs, shapesWeight, Weight } from './layer-shapes';
+import { ShapeBlobs, Weight, ShapeWeights } from './layer-shapes';
 
 /** A layer made ready to sample: its height field and weight in world metres. */
 interface ComposedLayer {
@@ -67,7 +67,7 @@ export class LayerComposition {
 
   private compose(l: ReliefLayer): ComposedLayer {
     const { frame } = this;
-    const w: Weight = shapesWeight(l.shapes, this.blobs, frame.proportions);
+    const w: Weight = ShapeWeights.strongest(l.shapes, this.blobs, frame.proportions);
     const strength = Math.min(Math.max(l.strength, 0), 1);
     return {
       height: heightField({ ...l.relief, biomes: undefined }, this.area, null, []),

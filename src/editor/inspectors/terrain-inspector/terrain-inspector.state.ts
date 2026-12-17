@@ -7,26 +7,12 @@ import {
   TerrainTool,
 } from "@editor/behaviours/terrain/terrain-edit.behaviour";
 import {
-  clearMask,
-  fitMask,
-  invertMask,
-  maskPainted,
-  paintMask,
   ReliefMask,
 } from "@editor/scene/relief-mask";
 import { FrameJob, JobSteps } from "@editor/scene/terrain-jobs/frame-job";
 import { TerrainLock } from "@editor/scene/terrain-jobs/terrain-lock";
 import {
-  HeightmapTerrainOptions,
-  heightmapSources,
-  LoadedHeightmap,
-} from "@editor/scene/terrain-factory";
-import {
-  BIOME_COLORS,
-  reliefFrom,
-  ReliefSettings,
-  sameBiomes,
-} from "@editor/scene/terrain-generator";
+  ReliefSettings, ReliefOptions } from "@editor/scene/terrain-generator";
 import { EditorResourceLoader } from "@editor/services/editor-resource-loader.service";
 import { EditorService } from "@editor/services/editor.service";
 import {
@@ -51,7 +37,11 @@ import {
   TerrainVegetationBehaviour,
 } from "omega-game-engine";
 import { Subject, Subscription } from "rxjs";
-import { hex, renderGroundSwatch, TerrainTab } from "./terrain-inspector.utils";
+import { TerrainTab, TerrainLabels } from "./terrain-inspector.utils";
+import { BIOME_COLORS, BiomeEditor } from "@editor/scene/biome-editor";
+import { HeightmapTerrainOptions, heightmapSources } from "@editor/scene/heightmap-terrain";
+import { LoadedHeightmap } from "@editor/scene/heightmap-file.service";
+import { HexColor } from "../../../shared/hex-color";
 
 /** What the inspector remembers of a terrain while it is closed: its tab, brushes and generator state. */
 export interface InspectorMemory {
@@ -109,7 +99,7 @@ export class TerrainInspectorStateService {
   tool: TerrainTool | null = null;
   layer = 0;
   brush: BrushSettings = { radius: 10, strength: 0.5, hardness: 0.35 };
-  relief: ReliefSettings = reliefFrom();
+  relief: ReliefSettings = ReliefOptions.from();
   biomes: BiomeOptions | null = null;
   plantMode: PlantPaintMode = "draw";
   plantChannel: PlantChannel = "trees";
@@ -151,9 +141,7 @@ export class TerrainInspectorStateService {
     brush: () => this.maskBrush,
     paint: (x, z, dt) => {
       if (
-        paintMask(
-          this.mask,
-          this.terrain.grid,
+        this.mask.paint(this.terrain.grid,
           x,
           z,
           this.maskBrush,
@@ -203,7 +191,7 @@ export class TerrainInspectorStateService {
       mask = new ReliefMask(this.terrain.settings.resolution);
       masks.set(this.terrain, mask);
     }
-    fitMask(mask, this.terrain.settings.resolution);
+    mask.fit(this.terrain.settings.resolution);
     this.mask = mask;
 
     const source = heightmapSources.get(this.terrain);
@@ -232,7 +220,7 @@ export class TerrainInspectorStateService {
         this.setBiomeBrush(m.biomeBrush);
       }
     } else if (this.terrain.relief) {
-      this.relief = reliefFrom(this.terrain.relief);
+      this.relief = ReliefOptions.from(this.terrain.relief);
       this.biomes = this.terrain.relief.biomes
         ? cloneBiomeOptions(this.terrain.relief.biomes)
         : null;
@@ -378,7 +366,7 @@ export class TerrainInspectorStateService {
       (Object.keys(this.relief) as (keyof ReliefSettings)[]).some(
         (k) => r[k] !== this.relief[k],
       ) ||
-      !sameBiomes(r.biomes, this.biomes)
+      !BiomeEditor.same(r.biomes, this.biomes)
     );
   }
 
@@ -457,7 +445,7 @@ export class TerrainInspectorStateService {
    * @returns True if the mask has some paint (or is read inverted).
    */
   get maskPainted(): boolean {
-    return this.mask.inverted || maskPainted(this.mask);
+    return this.mask.inverted || this.mask.isPainted();
   }
 
   /**
@@ -501,13 +489,13 @@ export class TerrainInspectorStateService {
 
   /** Reads the mask the other way round. */
   invertMask(): void {
-    invertMask(this.mask);
+    this.mask.invert();
     this.requestPreview();
   }
 
   /** Takes all the paint off the mask. */
   clearMask(): void {
-    clearMask(this.mask);
+    this.mask.clear();
     this.requestPreview();
   }
 
@@ -648,7 +636,7 @@ export class TerrainInspectorStateService {
    * @returns The hex color string.
    */
   biomeColor(b: TerrainBiome, k: number): string {
-    return hex(b.color ?? BIOME_COLORS[k % BIOME_COLORS.length]);
+    return HexColor.from(b.color ?? BIOME_COLORS[k % BIOME_COLORS.length]);
   }
 
   // ---- Chunks helpers (shared with viewport ChunkToolState) ----
@@ -712,7 +700,7 @@ export class TerrainInspectorStateService {
   swatch(kind: GroundKind): string {
     let url = this.swatches.get(kind);
     if (!url) {
-      url = renderGroundSwatch(kind);
+      url = TerrainLabels.groundSwatch(kind);
       this.swatches.set(kind, url);
     }
     return url;
