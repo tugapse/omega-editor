@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { scoped } from '../i18n/i18n';
 import { AppUrl } from 'src/app/app-url';
 import { ScriptBundling } from './script-bundling';
+import { REGISTRATION_SCRIPT, ScriptRegistration } from './script-registration';
 
 const tr = scoped('code_editor.browser_compiler');
 
@@ -43,9 +44,10 @@ export class BrowserCompilerService {
   private esbuild: Promise<Esbuild> | null = null;
 
   /**
-   * Bundles the provided script files into a single output bundle.
+   * Bundles the provided script files into a single output bundle. Scripts with a
+   * `static metadata` are registered by the bundle's `Game` (see ScriptRegistration).
    * @param files A Map where keys are script paths relative to Scripts/ (e.g., `behaviours/Player.ts`) and values are their content.
-   * @param entry The entry point script path.
+   * @param entry The script that exports the project's `Game`.
    * @param options `production` makes the code smaller, for an exported game (class names are kept: scenes save them).
    * @returns A Promise resolving to the BundleResult containing the compiled code and any reported issues.
    */
@@ -53,7 +55,7 @@ export class BrowserCompilerService {
     const esbuild = await this.load();
     try {
       const result = await esbuild.build({
-        entryPoints: [entry],
+        entryPoints: [REGISTRATION_SCRIPT],
         bundle: true,
         write: false,
         format: 'esm',
@@ -64,7 +66,7 @@ export class BrowserCompilerService {
         minifyIdentifiers: options.production,
         keepNames: options.production,
         legalComments: 'none',
-        plugins: [ScriptBundling.scriptsPlugin(files), ScriptBundling.enginePlugin(ScriptBundling.engineExportNames())],
+        plugins: [ScriptBundling.scriptsPlugin(ScriptRegistration.withEntry(files, entry)), ScriptBundling.enginePlugin(ScriptBundling.engineExportNames())],
       });
       return {
         code: result.outputFiles?.[0]?.text ?? '',

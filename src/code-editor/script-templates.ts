@@ -30,9 +30,19 @@ export class Game extends Engine {
 }
 `;
       case "behaviour":
-        return `import { EntityBehaviour } from "omega-game-engine";
+        return `import { ClassMetadata, ClassType, EntityBehaviour, JsonSerializedData, NumberRange } from "omega-game-engine";
 
 export class ${className} extends EntityBehaviour {
+
+    static metadata: ClassMetadata = {
+        name: "${className}",
+        type: ClassType.EntityBehaviour,
+        path: "Scripts",
+        description: "",
+    };
+
+    /** Value, minimum, maximum and step: a slider in the inspector. Read it with this.speed.value. */
+    speed = new NumberRange(1, 0, 10, 0.1);
 
     constructor() {
         super();
@@ -45,6 +55,16 @@ export class ${className} extends EntityBehaviour {
 
     override update(elapsed: number): void {
         super.update(elapsed);
+    }
+
+    // Saves the fields with the scene, and loads them.
+    override toJsonObject(): JsonSerializedData {
+        return this.serializeAutomatically();
+    }
+
+    override fromJson(jsonObject: JsonSerializedData): void {
+        super.fromJson(jsonObject);
+        this.deserializeAutomatically(jsonObject);
     }
 
 }

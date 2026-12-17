@@ -27,6 +27,10 @@ import { AudioPreviewService } from '@editor/audio/audio-preview.service';
 import { DroppedFiles, DroppedFilesReader } from './dropped-files-reader';
 import { ModelImportReport, ModelImportService } from './model-import.service';
 import { ModelImportDialogComponent } from './components/import-dialog/model-import-dialog';
+import { ScriptSettingsDialog } from './components/script-settings/script-settings-dialog';
+import { ScriptSettings, ScriptSettingsService } from './script-settings.service';
+import { ScriptMetadata } from 'src/code-editor/script-metadata-literal';
+import { ScriptPaths } from 'src/code-editor/script-paths';
 import { PrefabImportSettings, Prefabs } from 'omega-game-engine';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
@@ -75,7 +79,7 @@ const PROP_MENU: Record<'newPropTree' | 'newPropGrass' | 'newPropStone' | 'newPr
 @Component({
   selector: 'app-assets-explorer',
   standalone: true,
-  imports: [AssetTreeComponent, AssetGridComponent, AssetContextMenuComponent, ModelImportDialogComponent],
+  imports: [AssetTreeComponent, AssetGridComponent, AssetContextMenuComponent, ModelImportDialogComponent, ScriptSettingsDialog],
   templateUrl: './assets-explorer.component.html',
   styleUrls: ['./assets-explorer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -97,6 +101,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   private editorState = inject(EditorStateService);
   private imports = inject(ModelImportService);
   private api = inject(AssetService);
+  private scripts = inject(ScriptSettingsService);
 
   @ViewChild('root') root?: ElementRef<HTMLElement>;
   @ViewChild('search') searchBox?: ElementRef<HTMLInputElement>;
@@ -109,6 +114,9 @@ export class AssetsExplorerComponent implements OnDestroy {
   /** Reports of the last model import (the import dialog is open while set). */
   readonly importReports = signal<ModelImportReport[] | null>(null);
   readonly importBusy = signal<string | null>(null);
+  /** The script whose settings are open. */
+  readonly scriptSettings = signal<ScriptSettings | null>(null);
+  readonly scriptBusy = signal(false);
   /** Project images, to pick textures a model did not find. */
   readonly images = computed(() => this.svc.files().filter((f) => f.type === 'image'));
 
@@ -436,8 +444,12 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (this.svc.renaming() !== AssetTree.key(entry)) return;
     this.svc.renaming.set(null);
     const ok = await this.svc.rename(entry, base);
-    if (!ok) this.svc.renaming.set(AssetTree.key(entry));
-    else this.focus();
+    if (!ok) {
+      this.svc.renaming.set(AssetTree.key(entry));
+      return;
+    }
+    this.focus();
+    await this.svc.namingEnded(AssetTree.key(entry));
   }
 
   /**
@@ -445,8 +457,10 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @returns void
    */
   cancelRename(): void {
+    const key = this.svc.renaming();
     this.svc.renaming.set(null);
     this.focus();
+    if (key) void this.svc.namingEnded(key);
   }
 
   /**
@@ -458,6 +472,50 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (!entry || this.svc.isLocked(entry) || this.svc.showTrash()) return;
     this.svc.select(AssetTree.key(entry));
     this.svc.renaming.set(AssetTree.key(entry));
+  }
+
+  // --------------------------------------------------------- script settings
+
+  /**
+   * Opens the settings of a script.
+   * @param {FileEntry} file The script.
+   */
+  async openScriptSettings(file: FileEntry): Promise<void> {
+    const id = this.svc.projectId();
+    if (!id) return;
+    try {
+      this.scriptSettings.set(await this.scripts.load(id, file));
+    } catch (err) {
+      this.svc.notify(ErrorText.of(err, tr('error.could_not_open', { name: file.name })), 'error');
+    }
+  }
+
+  /**
+   * Saves a script's settings in its code and compiles the scripts with them.
+   * @param {FileEntry} file The script.
+   * @param {ScriptMetadata} metadata The new settings.
+   */
+  async saveScriptSettings(file: FileEntry, metadata: ScriptMetadata): Promise<void> {
+    const id = this.svc.projectId();
+    if (!id) return;
+    this.scriptBusy.set(true);
+    try {
+      if (!(await this.scripts.save(id, file, metadata))) throw new Error();
+      this.svc.scriptEdited(file.id);
+    } catch (err) {
+      this.svc.notify(ErrorText.of(err, tr('error.could_not_save_script_settings', { name: file.name })), 'error');
+      return;
+    } finally {
+      this.scriptBusy.set(false);
+    }
+    this.closeScriptSettings();
+    await this.svc.buildScripts();
+  }
+
+  /** Closes the script settings. */
+  closeScriptSettings(): void {
+    this.scriptSettings.set(null);
+    this.focus();
   }
 
   // ------------------------------------------------------------------- menus
@@ -571,6 +629,10 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (file && ModelImportService.isImportable(file.name)) {
       actions.push({ id: 'importModel', label: tr('menu.import_as_prefab'), icon: 'fa-cubes' });
     }
+    if (file && ScriptSettingsService.applies(file)) {
+      // The code editor has its own copy of the scripts: it would save over the settings.
+      actions.push({ id: 'scriptSettings', label: tr('menu.script_settings'), icon: 'fa-sliders', disabled: this.editorState.centralView() === 'code' });
+    }
     actions.push({ id: 'rename', label: tr('menu.rename'), icon: 'fa-pen', shortcut: 'F2', disabled: !single || anyLocked, separator: true });
     if (file) {
       actions.push({ id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone', shortcut: 'Ctrl+D', disabled: anyLocked });
@@ -624,6 +686,9 @@ export class AssetsExplorerComponent implements OnDestroy {
           this.svc.navigate(AssetPaths.parent(first.path));
           this.svc.select(AssetTree.key(first));
         }
+        break;
+      case 'scriptSettings':
+        if (first?.kind === 'file') await this.openScriptSettings(first);
         break;
       case 'rename':
         this.startRename(first);
@@ -752,6 +817,7 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.svc.notify(tr('status.uploaded_files', { uploaded: summary.uploaded, value1: summary.uploaded > 1 ? 's' : '' }));
         const models = uploaded.filter((f) => ModelImportService.isImportable(f.name));
         if (summary.importModels && models.length) await this.importModels(models);
+        if (uploaded.some((f) => ScriptPaths.isScript({ virtualPath: f.path }))) await this.svc.buildScripts();
       });
   }
 

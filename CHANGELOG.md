@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- New scripts register themselves: a script has a `static metadata` (name, type, folder and description), and every script with one is registered through the `Game` of `main.ts`, in the editor and in an exported game. There is no need to import it in `main.ts` or to write `addDependency` any more. Scripts registered by hand keep working.
+- A script created in the Asset Explorer is compiled as soon as it is named, and its behaviour is then in "Add behaviour". Scripts that are uploaded, trashed or restored are compiled too. While the scene plays, the new scripts load on Stop.
+- Asset Explorer: "Script settings" in a script's menu edits its metadata, and adds it to scripts that have none.
+- New scripts start with a `NumberRange` field, which the inspector shows as a slider with its limits, and save their fields with the scene.
+
+### Fixed
+
+- Inspector: moving the slider of a behaviour's own `NumberRange` field turned the field into a plain number, and the slider and its limits were lost.
+- Asset Explorer: renaming a new script after opening it in the code editor no longer replaces its code with the template.
+
 ## 0.17.0 (2026-12-17)
 
 ### Added

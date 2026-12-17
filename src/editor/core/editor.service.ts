@@ -31,6 +31,7 @@ import { GizmoMode } from "@editor/viewport/gizmos/gizmo-mode.enum";
 import { CameraFocus } from "@editor/viewport/camera/camera-focus";
 import { EntityTree } from "@editor/scene/entities/entity-tree";
 import { GameCamera } from "src/runtime/game-camera";
+import { ScriptRegistryService } from "./script-registry.service";
 
 const tr = scoped("editor.services.editor");
 
@@ -47,6 +48,7 @@ export class EditorService {
   apiUrl = inject(API_URL);
   private authService = inject(AuthService);
   private codeService = inject(AssetCodeService);
+  private scriptRegistry = inject(ScriptRegistryService);
   public readonly resourceLoader = inject(EditorResourceLoader);
 
   /** Emitted when a scene is successfully loaded into the editor. */
@@ -651,6 +653,7 @@ export class EditorService {
       }
 
       engine.registerDependencies();
+      this.scriptRegistry.loaded(gameModule.scriptNames ?? []);
       this._gameEngine = engine;
       return engine;
     } catch (error) {

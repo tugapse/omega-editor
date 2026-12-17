@@ -176,6 +176,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private readonly stopSilencing = GameSound.silenceWhenHidden();
   /** From Play to Stop, paused or not: the scene in the viewport is the game's, not the file's. */
   public playing = false;
+  /** Scripts were compiled while the game played: they are loaded on Stop. */
+  private reloadScriptsOnStop = false;
+  /** The last reload of the scripts asked for; the next one waits for it. */
+  private scriptsReload: Promise<void> = Promise.resolve();
 
   private settings!: EditorSettings;
   private destroy$ = new Subject<void>();
@@ -263,12 +267,20 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     (window as any)["omegaEditor"] = this;
     // The code view replaces the viewport: what was drawn over it goes too.
     // Back from it, the scripts may have changed: reload them and the scene.
+    // So do scripts compiled elsewhere (the Asset Explorer).
     let previousView = this.editorState.centralView();
+    let loadedBuild = this.editorState.scriptBuilds();
     effect(() => {
       const view = this.editorState.centralView();
+      const build = this.editorState.scriptBuilds();
       if (view !== "canvas") TerrainOverlay.releaseAll();
-      if (previousView === "code" && view === "canvas")
-        untracked(() => void this.reloadAfterCode());
+      else {
+        const fromCode = previousView === "code";
+        const rebuilt = build !== loadedBuild;
+        loadedBuild = build;
+        if (fromCode || rebuilt)
+          untracked(() => this.requestScriptsReload(fromCode));
+      }
       previousView = view;
     });
     // The 2D view faces the XY plane: the grid lies there instead of on the ground.
@@ -760,6 +772,20 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   }
 
   /**
+   * @method requestScriptsReload
+   * @description Reloads the scripts and the scene, one reload at a time. A game that is playing is
+   * left alone until Stop, unless it must give way.
+   * @param {boolean} stopGame - Whether a playing game is stopped for it.
+   */
+  private requestScriptsReload(stopGame: boolean): void {
+    if (this.playing && !stopGame) {
+      this.reloadScriptsOnStop = true;
+      return;
+    }
+    this.scriptsReload = this.scriptsReload.then(() => this.reloadAfterCode());
+  }
+
+  /**
    * @method reloadAfterCode
    * @description Reloads the editor state after returning from the code editor view. It reloads the engine runtime
    * and attempts to restore the scene or prefab state, preserving unsaved edits.
@@ -768,6 +794,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private async reloadAfterCode(): Promise<void> {
     const projectId = this.editorState.activeProject()?.id;
     if (!this.scene || !this.gl || !projectId) return;
+    this.reloadScriptsOnStop = false;
     this.loadingservice.show(tr("status.reloading_scripts"));
     try {
       // Playing: back to the scene as it was before Play first.
@@ -983,6 +1010,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.loadingservice.hide();
       this.showToast(tr("error.stop_reload_failed"));
     }
+    if (this.reloadScriptsOnStop) this.requestScriptsReload(false);
   }
 
   /**
