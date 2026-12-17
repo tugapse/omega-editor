@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.1 (2026-12-17)
+
+### Changed
+
+- README: the address of the site, and a shorter self-hosting section.
+
 ## 0.16.0 (2026-12-17)
 
 ### Added
