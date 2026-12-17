@@ -54,39 +54,56 @@ export interface TextureChoice {
   previewUrl?: string;
 }
 
-/**
- * Converts an asset ID into its corresponding asset URI format.
- * @param {string} assetId The ID of the asset.
- * @returns {string} The full asset URI.
- */
-export function toAssetUri(assetId: string): string {
-  return ASSET_URI_PREFIX + assetId;
-}
+/** References to texture assets. */
+export class TextureRefs {
+  /**
+   * Converts an asset ID into its corresponding asset URI format.
+   * @param {string} assetId The ID of the asset.
+   * @returns {string} The full asset URI.
+   */
+  static uri(assetId: string): string {
+    return ASSET_URI_PREFIX + assetId;
+  }
 
-/**
- * Extracts the asset ID from a given URI.
- * @param {string | undefined | null} uri The URI string to parse.
- * @returns {string | null} The asset ID if the URI starts with the asset prefix, otherwise null.
- */
-export function assetIdFromUri(uri: string | undefined | null): string | null {
-  return uri?.startsWith(ASSET_URI_PREFIX) ? uri.slice(ASSET_URI_PREFIX.length) : null;
+  /**
+   * Extracts the asset ID from a given URI.
+   * @param {string | undefined | null} uri The URI string to parse.
+   * @returns {string | null} The asset ID if the URI starts with the asset prefix, otherwise null.
+   */
+  static assetId(uri: string | undefined | null): string | null {
+    return uri?.startsWith(ASSET_URI_PREFIX) ? uri.slice(ASSET_URI_PREFIX.length) : null;
+  }
+
+  /**
+   * Checks if a given asset object qualifies as a 2D texture asset.
+   * @param { { type?: string; assetType?: string; name?: string; filename?: string; mimeType?: string } } asset The asset object to check.
+   * @returns {boolean} True if the asset is recognized as a texture, false otherwise.
+   */
+  static isTexture(asset: { type?: string; assetType?: string; name?: string; filename?: string; mimeType?: string }): boolean {
+    const type = asset.assetType ?? asset.type;
+    if (type === 'image' || type === 'texture') return true;
+    if (asset.mimeType?.startsWith('image/')) return true;
+    const ext = (asset.filename ?? asset.name ?? '').split('.').pop()?.toLowerCase() ?? '';
+    return IMAGE_EXTENSIONS.includes(ext);
+  }
+
+  /**
+   * Generates a readable name for a texture URI.
+   * If the URI is null/undefined, returns the 'none' string. If it's the missing texture, returns 'none'.
+   * If it starts with 'builtin://', it returns the built-in name. Otherwise, it returns the last path segment.
+   * @param {string | undefined | null} uri The texture URI.
+   * @returns {string} The display name of the texture.
+   */
+  static displayName(uri: string | undefined | null): string {
+    if (!uri) return tr('info.none');
+    if (uri === MISSING_TEXTURE_URI) return tr('info.none');
+    if (uri.startsWith('builtin://')) return uri.slice('builtin://'.length);
+    return uri.split('/').pop() || uri;
+  }
 }
 
 /** List of common image file extensions recognized as valid 2D textures. */
 const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'];
-
-/**
- * Checks if a given asset object qualifies as a 2D texture asset.
- * @param { { type?: string; assetType?: string; name?: string; filename?: string; mimeType?: string } } asset The asset object to check.
- * @returns {boolean} True if the asset is recognized as a texture, false otherwise.
- */
-export function isTextureAsset(asset: { type?: string; assetType?: string; name?: string; filename?: string; mimeType?: string }): boolean {
-  const type = asset.assetType ?? asset.type;
-  if (type === 'image' || type === 'texture') return true;
-  if (asset.mimeType?.startsWith('image/')) return true;
-  const ext = (asset.filename ?? asset.name ?? '').split('.').pop()?.toLowerCase() ?? '';
-  return IMAGE_EXTENSIONS.includes(ext);
-}
 
 /**
  * Engine built-in textures, always available in the picker.
@@ -96,18 +113,5 @@ export const BUILTIN_TEXTURES: TextureChoice[] = [
   BuiltinTextures.white,
   BuiltinTextures.black,
   BuiltinTextures.normal,
-].map((uri) => ({ uri, name: textureDisplayName(uri), previewUrl: builtinTextureUrl(uri) ?? uri }));
+].map((uri) => ({ uri, name: TextureRefs.displayName(uri), previewUrl: builtinTextureUrl(uri) ?? uri }));
 
-/**
- * Generates a readable name for a texture URI.
- * If the URI is null/undefined, returns the 'none' string. If it's the missing texture, returns 'none'.
- * If it starts with 'builtin://', it returns the built-in name. Otherwise, it returns the last path segment.
- * @param {string | undefined | null} uri The texture URI.
- * @returns {string} The display name of the texture.
- */
-export function textureDisplayName(uri: string | undefined | null): string {
-  if (!uri) return tr('info.none');
-  if (uri === MISSING_TEXTURE_URI) return tr('info.none');
-  if (uri.startsWith('builtin://')) return uri.slice('builtin://'.length);
-  return uri.split('/').pop() || uri;
-}

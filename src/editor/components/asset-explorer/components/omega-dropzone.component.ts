@@ -1,15 +1,7 @@
-import {
-  Component,
-  output,
-  signal,
-  HostListener,
-  viewChild,
-  ElementRef,
-  ChangeDetectionStrategy
-} from '@angular/core';
-import { DroppedFiles, looseFiles, readDroppedItems } from '../dropped-files';
-import { hasDraggedFiles } from '../asset-drag';
+import { Component, output, signal, HostListener, viewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { DroppedFiles, DroppedFilesReader } from '../dropped-files';
 import { scoped } from '../../../../i18n/i18n';
+import { AssetDrag } from '../asset-drag';
 
 const tr = scoped('editor.asset_explorer.omega_dropzone');
 
@@ -180,7 +172,7 @@ export class OmegaDropzoneComponent {
     event.stopPropagation();
     this.isDragging.set(false);
 
-    if (hasDraggedFiles(event)) this.filesDropped.emit(readDroppedItems(event.dataTransfer));
+    if (AssetDrag.hasFiles(event)) this.filesDropped.emit(DroppedFilesReader.read(event.dataTransfer));
   }
 
   /**
@@ -197,7 +189,7 @@ export class OmegaDropzoneComponent {
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
-      this.filesDropped.emit(Promise.resolve({ items: looseFiles(input.files), ignored: 0 }));
+      this.filesDropped.emit(Promise.resolve({ items: DroppedFilesReader.loose(input.files), ignored: 0 }));
       input.value = ''; // Reset pointer pool stream
     }
   }

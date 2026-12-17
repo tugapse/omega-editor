@@ -1,6 +1,5 @@
 import { TerrainBehaviour } from 'omega-game-engine';
-import {
-  RELIEF_DEFAULT, RELIEF_GROUPS, RELIEF_PRESETS, ReliefOptions } from './terrain-generator';
+import { RELIEF_DEFAULT, RELIEF_GROUPS, RELIEF_PRESETS, ReliefOptions } from './terrain-generator';
 import { ReliefPreviewRenderer } from './relief-preview-renderer';
 import { BiomeEditor } from './biome-editor';
 import { FreeCells } from '@editor/behaviours/terrain/free-cells';

@@ -27,18 +27,22 @@ export const SOUND_LIMITS: Record<keyof SoundSettings, readonly [number, number]
 
 export const DEFAULT_SOUND_SETTINGS: Readonly<SoundSettings> = { master: 1, sfx: 1, music: 1, synth: 1, maxVoices: 32 };
 
-/**
- * Reads the settings out of parsed JSON; what is missing or wrong falls back to the default.
- * @param value The JSON.
- */
-export function readSoundSettings(value: unknown): SoundSettings {
-  const json = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
-  const settings = { ...DEFAULT_SOUND_SETTINGS };
-  for (const key of Object.keys(settings) as (keyof SoundSettings)[]) {
-    const given = json[key];
-    if (typeof given !== 'number' || !Number.isFinite(given)) continue;
-    const [min, max] = SOUND_LIMITS[key];
-    settings[key] = Math.min(max, Math.max(min, key === 'maxVoices' ? Math.round(given) : given));
+/** Reads a project's sound settings. */
+export class SoundSettingsReader {
+  /**
+   * Reads the settings out of parsed JSON; what is missing or wrong falls back to the default.
+   * @param value The JSON.
+   */
+  static read(value: unknown): SoundSettings {
+    const json = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+    const settings = { ...DEFAULT_SOUND_SETTINGS };
+    for (const key of Object.keys(settings) as (keyof SoundSettings)[]) {
+      const given = json[key];
+      if (typeof given !== 'number' || !Number.isFinite(given)) continue;
+      const [min, max] = SOUND_LIMITS[key];
+      settings[key] = Math.min(max, Math.max(min, key === 'maxVoices' ? Math.round(given) : given));
+    }
+    return settings;
   }
-  return settings;
 }
+

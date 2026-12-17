@@ -1,8 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ClassMetadata, ClassType, ObjectInstanciator, SceneEntity, TerrainBehaviour } from 'omega-game-engine';
-import { createEmitterEntity } from '@editor/scene/audio-entity';
-import { uniqueEntityName } from '@editor/scene/entity-tree';
-import { createPrimitiveEntity, PRIMITIVES } from '@editor/scene/primitive-factory';
+import { PRIMITIVES, PrimitiveFactory } from '@editor/scene/primitive-factory';
 import { scoped } from '../../i18n/i18n';
 import { EditorService } from './editor.service';
 import { EntityOpsService } from './entity-ops.service';
@@ -11,6 +9,8 @@ import { heightmapSources, HeightmapTerrain } from '@editor/scene/heightmap-terr
 import { HeightmapFileService } from '@editor/scene/heightmap-file.service';
 import { TerrainFactory } from '@editor/scene/terrain-factory';
 import { TerrainPlacement } from '@editor/scene/terrain-placement';
+import { AudioEntities } from '@editor/scene/audio-entity';
+import { EntityTree } from '@editor/scene/entity-tree';
 
 const tr = scoped('editor.scene_tree');
 
@@ -40,9 +40,9 @@ export class EntityCreatorService {
   private readonly builtIn: EntityKind[] = [
     this.kind('empty', tr('label.empty_object'), 'Built-in', tr('label.empty_object_description'), (name) => SceneEntity.instanciate(name)),
     ...PRIMITIVES.map((p) =>
-      this.kind('primitive', p.name, tr('label.primitives'), p.description, (name) => createPrimitiveEntity(this.editor.gl, p, name)),
+      this.kind('primitive', p.name, tr('label.primitives'), p.description, (name) => PrimitiveFactory.create(this.editor.gl, p, name)),
     ),
-    this.kind('sound', tr('label.sound_emitter'), tr('label.sound'), tr('label.sound_emitter_description'), (name) => createEmitterEntity(name)),
+    this.kind('sound', tr('label.sound_emitter'), tr('label.sound'), tr('label.sound_emitter_description'), (name) => AudioEntities.createEmitter(name)),
     this.kind('terrain', tr('label.terrain'), tr('label.terrain'), tr('label.terrain_description'), () => this.flatTerrain()),
     this.kind('terrain', tr('label.terrain_heightmap'), tr('label.terrain'), tr('label.terrain_heightmap_description'), () => this.heightmapTerrain()),
   ];
@@ -80,7 +80,7 @@ export class EntityCreatorService {
   }
 
   private freeName(base: string): string {
-    return uniqueEntityName((this.editor.scene?.objects ?? []).map((e) => e.name), base);
+    return EntityTree.uniqueName((this.editor.scene?.objects ?? []).map((e) => e.name), base);
   }
 
   private async flatTerrain(): Promise<SceneEntity | null> {

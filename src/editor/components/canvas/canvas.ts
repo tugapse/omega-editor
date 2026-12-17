@@ -27,8 +27,8 @@ import { fromEvent, Subject } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
 import { GpuTimer } from "./gpu-timer";
 import { FrameStatsService } from "@editor/services/frame-stats.service";
-import { SceneStats, sceneStats } from "@editor/scene/scene-stats";
-import { fitAspect, GAME_ASPECTS } from "@editor/scene/game-view";
+import { SceneStats, SceneStatistics } from "@editor/scene/scene-stats";
+import { GAME_ASPECTS, GameView } from "@editor/scene/game-view";
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.canvas');
@@ -377,7 +377,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
         browserTimeMs: Number(
           (this.accumulatedBrowserTime / this.rafCount).toFixed(2),
         ),
-        scene: sceneStats(this.editorService.scene),
+        scene: SceneStatistics.of(this.editorService.scene),
       };
       this.stats.emit(stats);
       this.frameStats.latest.set(stats);
@@ -511,7 +511,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
     const stage = this.stage?.nativeElement;
     if (!stage) return;
     const ratio = this.viewMode() === "game" ? GAME_ASPECTS.find((a) => a.id === this.editorService.gameAspect())?.ratio ?? 0 : 0;
-    const next = ratio > 0 ? fitAspect(stage.clientWidth, stage.clientHeight, ratio) : null;
+    const next = ratio > 0 ? GameView.fitAspect(stage.clientWidth, stage.clientHeight, ratio) : null;
     const same = next?.width === this.canvasSize?.width && next?.height === this.canvasSize?.height;
     if (same) return;
     this.canvasSize = next;

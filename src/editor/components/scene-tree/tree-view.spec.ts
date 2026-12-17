@@ -1,5 +1,5 @@
 import { TreeNode } from './scene-node';
-import { filterTree, idsBetween, listedNodes } from './tree-view';
+import { TreeView } from './tree-view';
 
 /**
  * @typedef {object} TreeNode
@@ -30,7 +30,7 @@ describe('tree view', () => {
    * @type {void}
    */
   it('lists the open nodes top to bottom with their parents', () => {
-    const listed = listedNodes(tree, (n) => n.id === 'a2');
+    const listed = TreeView.listed(tree, (n) => n.id === 'a2');
     expect(listed.map((l) => l.node.id)).toEqual(['a', 'a1', 'a2', 'b']);
     expect(listed[1].parentId).toBe('a');
     expect(listed[3].parentId).toBeNull();
@@ -41,11 +41,11 @@ describe('tree view', () => {
    * @type {void}
    */
   it('keeps the matches and the nodes above them', () => {
-    const filtered = filterTree(tree, 'DEE');
+    const filtered = TreeView.filter(tree, 'DEE');
     expect(filtered.map((n) => n.id)).toEqual(['a']);
     expect(filtered[0].children!.map((n) => n.id)).toEqual(['a2']);
     expect(filtered[0].children![0].children!.map((n) => n.id)).toEqual(['deep']);
-    expect(filterTree(tree, '  ')).toBe(tree);
+    expect(TreeView.filter(tree, '  ')).toBe(tree);
   });
 
   /**
@@ -53,8 +53,8 @@ describe('tree view', () => {
    * @type {void}
    */
   it('gives the ids between two listed nodes in either direction', () => {
-    const listed = listedNodes(tree, () => false);
-    expect(idsBetween(listed, 'deep', 'a1')).toEqual(['a1', 'a2', 'deep']);
-    expect(idsBetween(listed, 'a', 'missing')).toEqual([]);
+    const listed = TreeView.listed(tree, () => false);
+    expect(TreeView.between(listed, 'deep', 'a1')).toEqual(['a1', 'a2', 'deep']);
+    expect(TreeView.between(listed, 'a', 'missing')).toEqual([]);
   });
 });

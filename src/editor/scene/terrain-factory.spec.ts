@@ -1,6 +1,5 @@
 import { Heightmap } from 'omega-game-engine';
-import {
-  MAX_NEW_TERRAIN_CHUNKS, TerrainFactory } from './terrain-factory';
+import { MAX_NEW_TERRAIN_CHUNKS, TerrainFactory } from './terrain-factory';
 import { MAX_HEIGHTMAP_CHUNKS, HeightmapTerrain } from './heightmap-terrain';
 import { LoadedHeightmap } from './heightmap-file.service';
 

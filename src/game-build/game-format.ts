@@ -47,23 +47,27 @@ export interface GameManifest {
 
 const ASSET_URI = /^asset:\/\/([0-9a-f-]{36})/i;
 
-/**
- * The asset id of an `asset://<id>` URI (with or without a `#part`), or null.
- * @param uri The URI.
- */
-export function assetIdOf(uri: string): string | null {
-  return ASSET_URI.exec(uri)?.[1].toLowerCase() ?? null;
+/** Reads the exported format. */
+export class GameFormat {
+  /**
+   * The asset id of an `asset://<id>` URI (with or without a `#part`), or null.
+   * @param uri The URI.
+   */
+  static assetId(uri: string): string | null {
+    return ASSET_URI.exec(uri)?.[1].toLowerCase() ?? null;
+  }
+
+  /**
+   * Checks what was read from game.json.
+   * @param value The parsed JSON.
+   * @returns The manifest.
+   * @throws {Error} When it is not one this player can run.
+   */
+  static parseManifest(value: unknown): GameManifest {
+    const m = value as GameManifest | null;
+    if (m?.format !== GAME_FORMAT || !Array.isArray(m.scenes) || !m.assets) throw new Error('game.json is not an Omega game.');
+    if (m.version > GAME_FORMAT_VERSION) throw new Error('The game was made for a newer player.');
+    return m;
+  }
 }
 
-/**
- * Checks what was read from game.json.
- * @param value The parsed JSON.
- * @returns The manifest.
- * @throws {Error} When it is not one this player can run.
- */
-export function parseManifest(value: unknown): GameManifest {
-  const m = value as GameManifest | null;
-  if (m?.format !== GAME_FORMAT || !Array.isArray(m.scenes) || !m.assets) throw new Error('game.json is not an Omega game.');
-  if (m.version > GAME_FORMAT_VERSION) throw new Error('The game was made for a newer player.');
-  return m;
-}

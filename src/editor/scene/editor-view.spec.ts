@@ -1,4 +1,4 @@
-import { isEditorView, makeView, newerView } from './editor-view';
+import { EditorViews } from './editor-view';
 
 /**
  * @description Tests the functionality of the editor-view module, ensuring views are correctly created,
@@ -10,12 +10,12 @@ describe('editor-view', () => {
    * @returns {void}
    */
   it('makes and checks views', () => {
-    const v = makeView([1, 2, 3], [0, 0, -5], new Date('2026-12-01T10:00:00Z'));
+    const v = EditorViews.create([1, 2, 3], [0, 0, -5], new Date('2026-12-01T10:00:00Z'));
     expect(v.forward).toEqual([0, 0, -1]);
-    expect(isEditorView(v)).toBeTrue();
-    expect(isEditorView({ position: [0, 0], forward: [0, 0, 1], at: 'x' })).toBeFalse();
-    expect(isEditorView({ position: [0, 0, 0], forward: [0, 0, 0], at: 'x' })).toBeFalse();
-    expect(isEditorView(null)).toBeFalse();
+    expect(EditorViews.isView(v)).toBeTrue();
+    expect(EditorViews.isView({ position: [0, 0], forward: [0, 0, 1], at: 'x' })).toBeFalse();
+    expect(EditorViews.isView({ position: [0, 0, 0], forward: [0, 0, 0], at: 'x' })).toBeFalse();
+    expect(EditorViews.isView(null)).toBeFalse();
   });
 
   /**
@@ -23,11 +23,11 @@ describe('editor-view', () => {
    * @returns {void}
    */
   it('picks the newer view', () => {
-    const old = makeView([0, 0, 0], [0, 0, 1], new Date('2026-12-01T10:00:00Z'));
-    const fresh = makeView([5, 0, 0], [0, 0, 1], new Date('2026-12-01T11:00:00Z'));
-    expect(newerView(old, fresh)).toBe(fresh);
-    expect(newerView(fresh, old)).toBe(fresh);
-    expect(newerView(undefined, old)).toBe(old);
-    expect(newerView({ bad: true }, null)).toBeNull();
+    const old = EditorViews.create([0, 0, 0], [0, 0, 1], new Date('2026-12-01T10:00:00Z'));
+    const fresh = EditorViews.create([5, 0, 0], [0, 0, 1], new Date('2026-12-01T11:00:00Z'));
+    expect(EditorViews.newer(old, fresh)).toBe(fresh);
+    expect(EditorViews.newer(fresh, old)).toBe(fresh);
+    expect(EditorViews.newer(undefined, old)).toBe(old);
+    expect(EditorViews.newer({ bad: true }, null)).toBeNull();
   });
 });

@@ -4,7 +4,7 @@ import { ErosionRules, TerrainErosionBehaviour } from 'omega-game-engine';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-inspector.utils';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
-import { erosionSteps } from '@editor/scene/terrain-jobs/erosion-job';
+import { ErosionJob } from '@editor/scene/terrain-jobs/erosion-job';
 
 /**
  * Hydraulic and thermal erosion rules section inside the Sculpt tab.
@@ -153,7 +153,7 @@ export class TerrainErosionSection {
     for (const c of terrain.grid.all()) terrain.history.save(c);
     let ok = false;
     try {
-      ok = await this.state.runJob('erode', erosionSteps(terrain, rules, mask));
+      ok = await this.state.runJob('erode', new ErosionJob(terrain, rules, mask).steps());
     } finally {
       terrain.endStroke();
       if (!ok) terrain.undo();

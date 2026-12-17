@@ -9,10 +9,8 @@ import { EditorService } from '@editor/services/editor.service';
 import { EditorSettingsService } from '@editor/services/editor.settings';
 import { EngineQualityService } from '@editor/services/engine-quality.service';
 import { WindowService } from '@editor/services/window.service';
-import { openEngineQualityWindow } from '@editor/components/engine-quality-window/engine-quality-window';
-import {
-  copyPreviewToScene, matchingPreview, matchingScene, migrateViewportQuality, previewPreset, readSceneQuality, writeSceneQuality,
-} from './quality-model';
+import { PreviewQuality, SceneQualityEditor } from './quality-model';
+import { EngineQualityWindow } from '@editor/components/engine-quality-window/engine-quality-window';
 
 const gl = {} as WebGL2RenderingContext;
 
@@ -43,16 +41,16 @@ describe('quality-model', () => {
    * and that modifications outside the defined preset structure result in null matches.
    */
   it('preview presets are shares of High, High itself only choices', () => {
-    const low = previewPreset(RenderQuality.Low);
+    const low = PreviewQuality.preset(RenderQuality.Low);
     expect(low.renderScale).toBe(0.5);
     expect(low.shadowMapSize).toBe(ShadowMapSize.Small);
     expect(low.triplanar).toBeFalse();
-    const high = previewPreset(RenderQuality.High);
+    const high = PreviewQuality.preset(RenderQuality.High);
     expect(high.renderScale).toBeUndefined();
     expect(high.grassRadius).toBeUndefined();
-    expect(matchingPreview(low)).toBe(RenderQuality.Low);
-    expect(matchingPreview({ ...low, renderScale: 0.6 })).toBeNull();
-    expect(matchingPreview({})).toBeNull();
+    expect(PreviewQuality.matching(low)).toBe(RenderQuality.Low);
+    expect(PreviewQuality.matching({ ...low, renderScale: 0.6 })).toBeNull();
+    expect(PreviewQuality.matching({})).toBeNull();
   });
 
   /**
@@ -61,16 +59,16 @@ describe('quality-model', () => {
    */
   it('reads one value for all terrains, mixed when they differ, and writes every one', () => {
     const { scene, terrains, grass } = terrainScene();
-    expect(readSceneQuality(scene).lodBias).toBe(1);
+    expect(SceneQualityEditor.read(scene).lodBias).toBe(1);
     terrains[1].lodBias = 2;
-    expect(readSceneQuality(scene).lodBias).toBe('mixed');
-    writeSceneQuality(scene, 'lodBias', 0.5);
-    writeSceneQuality(scene, 'grassRadius', 30);
-    writeSceneQuality(scene, 'shadowDistance', 80);
+    expect(SceneQualityEditor.read(scene).lodBias).toBe('mixed');
+    SceneQualityEditor.write(scene, 'lodBias', 0.5);
+    SceneQualityEditor.write(scene, 'grassRadius', 30);
+    SceneQualityEditor.write(scene, 'shadowDistance', 80);
     expect(terrains.map((t) => t.lodBias)).toEqual([0.5, 0.5]);
     expect(grass.map((g) => g.radius)).toEqual([30, 30]);
     expect(scene.renderPipeline.settings.shadowDistance.value).toBe(80);
-    expect(readSceneQuality(new Scene()).lodBias).toBeUndefined();
+    expect(SceneQualityEditor.read(new Scene()).lodBias).toBeUndefined();
   });
 
   /**
@@ -79,11 +77,11 @@ describe('quality-model', () => {
    */
   it('tells which scene preset the values are', () => {
     const { scene } = terrainScene();
-    expect(matchingScene(readSceneQuality(scene))).toBe(RenderQuality.High);
+    expect(SceneQualityEditor.matching(SceneQualityEditor.read(scene))).toBe(RenderQuality.High);
     scene.applyQuality(RenderQuality.Low);
-    expect(matchingScene(readSceneQuality(scene))).toBe(RenderQuality.Low);
-    writeSceneQuality(scene, 'grassRadius', 99);
-    expect(matchingScene(readSceneQuality(scene))).toBeNull();
+    expect(SceneQualityEditor.matching(SceneQualityEditor.read(scene))).toBe(RenderQuality.Low);
+    SceneQualityEditor.write(scene, 'grassRadius', 99);
+    expect(SceneQualityEditor.matching(SceneQualityEditor.read(scene))).toBeNull();
   });
 
   /**
@@ -93,7 +91,7 @@ describe('quality-model', () => {
    */
   it('copying the preview multiplies the scene numbers and replaces its choices', () => {
     const { scene, terrains, grass, trees } = terrainScene();
-    copyPreviewToScene(scene, { renderScale: 0.5, shadows: false, terrainLodBias: 0.5, grassDensity: 2, treeDensity: 4, terrainDetailDistance: 80 });
+    SceneQualityEditor.copyPreview(scene, { renderScale: 0.5, shadows: false, terrainLodBias: 0.5, grassDensity: 2, treeDensity: 4, terrainDetailDistance: 80 });
     const s = scene.renderPipeline.settings;
     expect(s.renderScale.value).toBe(0.5);
     expect(s.shadowsEnabled).toBeFalse();
@@ -108,8 +106,8 @@ describe('quality-model', () => {
    * It ensures that known, supported old values are migrated correctly, while unknown or unsupported values are discarded.
    */
   it('migrates the old viewport quality, defaults left out', () => {
-    expect(migrateViewportQuality({ renderScale: 1, dynamicResolution: false, terrainDetailDistance: 150 })).toEqual({});
-    expect(migrateViewportQuality({ renderScale: 0.75, dynamicResolution: true, terrainDetailDistance: 60 }))
+    expect(PreviewQuality.migrate({ renderScale: 1, dynamicResolution: false, terrainDetailDistance: 150 })).toEqual({});
+    expect(PreviewQuality.migrate({ renderScale: 0.75, dynamicResolution: true, terrainDetailDistance: 60 }))
       .toEqual({ renderScale: 0.75, dynamicResolution: true, terrainDetailDistance: 60 });
   });
 });
@@ -181,7 +179,7 @@ describe('EngineQualityService', () => {
     service.setPreview('grassRadius', 0.5);
     expect(JSON.parse(localStorage.getItem('omg_settings')!).preview).toEqual({ grassRadius: 0.5 });
     service.applyPreviewPreset(RenderQuality.Low);
-    expect(matchingPreview(settings.settings.preview)).toBe(RenderQuality.Low);
+    expect(PreviewQuality.matching(settings.settings.preview)).toBe(RenderQuality.Low);
   });
 
   /**
@@ -236,8 +234,8 @@ describe('Engine Quality window', () => {
     const windows = new WindowService();
     let count = 0;
     windows.windows$.subscribe((w) => (count = w.length));
-    openEngineQualityWindow(windows);
-    openEngineQualityWindow(windows);
+    EngineQualityWindow.open(windows);
+    EngineQualityWindow.open(windows);
     expect(count).toBe(1);
   });
 });

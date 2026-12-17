@@ -1,5 +1,5 @@
 import { AudioEmitterBehaviour, Scene, SceneAudio, SceneEntity, Sound } from 'omega-game-engine';
-import { hearScene, soundsOnStart, startSceneAudio } from './scene-audio';
+import { GameSound } from './scene-audio';
 
 describe('scene audio', () => {
   afterEach(() => Sound.setScene(null));
@@ -17,22 +17,22 @@ describe('scene audio', () => {
 
   it('gives a scene one SceneAudio, however often it is asked', () => {
     const scene = sceneWith();
-    expect(startSceneAudio(scene)).toBe(startSceneAudio(scene));
+    expect(GameSound.start(scene)).toBe(GameSound.start(scene));
     expect(scene.behaviours.filter((b) => b instanceof SceneAudio).length).toBe(1);
   });
 
   it('makes the scene the one heard, and lets go of it when it is destroyed', () => {
     const scene = sceneWith();
-    const audio = startSceneAudio(scene);
-    hearScene(scene);
+    const audio = GameSound.start(scene);
+    GameSound.hear(scene);
     expect(Sound.scene).toBe(audio);
     scene.destroy();
     expect(Sound.scene).toBeNull();
   });
 
   it('knows whether a scene sounds from the start', () => {
-    expect(soundsOnStart(sceneWith())).toBeFalse();
-    expect(soundsOnStart(sceneWith({ clips }))).toBeTrue();
-    expect(soundsOnStart(sceneWith({ clips, playOnStart: false }, { clips: [] }, { clips, active: false }))).toBeFalse();
+    expect(GameSound.soundsOnStart(sceneWith())).toBeFalse();
+    expect(GameSound.soundsOnStart(sceneWith({ clips }))).toBeTrue();
+    expect(GameSound.soundsOnStart(sceneWith({ clips, playOnStart: false }, { clips: [] }, { clips, active: false }))).toBeFalse();
   });
 });

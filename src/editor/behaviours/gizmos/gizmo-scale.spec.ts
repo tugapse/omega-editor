@@ -1,5 +1,6 @@
 import { Camera } from 'omega-game-engine';
-import { GIZMO_SCREEN_PIXELS, gizmoScreenScale } from './gizmos-behaviour';
+import { GIZMO_SCREEN_PIXELS } from './gizmos-behaviour';
+import { GizmoScale } from './gizmo-scale';
 
 /**
  * @description Tests the gizmoScreenScale function to ensure it correctly scales
@@ -25,8 +26,8 @@ describe('gizmoScreenScale', () => {
   it('grows with the distance, so the size on screen stays the same', () => {
     const c = camera();
     const f = c.transform.forward;
-    const near = gizmoScreenScale(c, [f[0] * 10, f[1] * 10, f[2] * 10], 1000);
-    const far = gizmoScreenScale(c, [f[0] * 100, f[1] * 100, f[2] * 100], 1000);
+    const near = GizmoScale.onScreen(c, [f[0] * 10, f[1] * 10, f[2] * 10], 1000);
+    const far = GizmoScale.onScreen(c, [f[0] * 100, f[1] * 100, f[2] * 100], 1000);
     expect(far / near).toBeCloseTo(10, 5);
     // fov 90 at 10 m: the view is 20 m tall over 1000 px.
     expect(near).toBeCloseTo((20 / 1000) * GIZMO_SCREEN_PIXELS, 5);
@@ -37,7 +38,7 @@ describe('gizmoScreenScale', () => {
    * @test
    */
   it('is 1 without a camera or a viewport', () => {
-    expect(gizmoScreenScale(null, [0, 0, 0], 800)).toBe(1);
-    expect(gizmoScreenScale(camera(), [0, 0, 5], 0)).toBe(1);
+    expect(GizmoScale.onScreen(null, [0, 0, 0], 800)).toBe(1);
+    expect(GizmoScale.onScreen(camera(), [0, 0, 5], 0)).toBe(1);
   });
 });

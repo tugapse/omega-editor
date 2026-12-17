@@ -19,7 +19,11 @@ export interface TiffImage {
   samples: ArrayLike<number>;
 }
 
-/** Whether a file name is a TIFF's. */
-export function isTiff(name: string): boolean {
-  return /\.tiff?$/i.test(name);
+/** Recognises TIFF files. */
+export class TiffFiles {
+  /** Whether a file name is a TIFF's. */
+  static matches(name: string): boolean {
+    return /\.tiff?$/i.test(name);
+  }
 }
+

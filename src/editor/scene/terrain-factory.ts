@@ -1,9 +1,4 @@
-import {
-  DEFAULT_TERRAIN_SETTINGS,
-  SceneEntity,
-  TerrainBehaviour,
-  TerrainGrid
-} from 'omega-game-engine';
+import { DEFAULT_TERRAIN_SETTINGS, SceneEntity, TerrainBehaviour, TerrainGrid } from 'omega-game-engine';
 import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('editor.scene.terrain_factory');

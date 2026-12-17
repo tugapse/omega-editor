@@ -12,7 +12,6 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
-import { randomId } from 'src/app/random-id';
 import { EditorStateService } from '@editor/services/editor-state.service';
 import { ToastService } from '@editor/services/toastr.service';
 import { MixerProjectData, SoundPatternPreset, SynthNote, SynthPreset } from '../../models/synth.types';
@@ -25,6 +24,7 @@ import { SoundDesignerComponent } from './sound-designer/sound-designer.componen
 import { PRESET_COLORS, SoundMixerStateService } from './sound-mixer-state.service';
 import { SoundMixerPlaybackService } from './sound-mixer.service';
 import { FileDownloadService } from 'src/shared/file-download.service';
+import { RandomId } from 'src/app/random-id';
 
 const tr = scoped('editor.sound_mixer');
 
@@ -207,7 +207,7 @@ export class SoundMixerComponent implements AfterViewInit, OnDestroy {
    */
   getDefaultPreset(): SynthPreset {
     return {
-      id: randomId(),
+      id: RandomId.create(),
       name: tr('group.preset_name'),
       waveform: 'sawtooth',
       frequency: 440,

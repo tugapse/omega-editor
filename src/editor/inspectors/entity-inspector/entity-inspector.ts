@@ -1,7 +1,6 @@
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
 import { PrefabLinkService } from '@editor/components/asset-explorer/prefab-link.service';
 import { prefabInstanceRoot } from 'omega-game-engine';
-import { makeMainCamera } from '@editor/scene/game-view';
 import { FileEntry } from '@editor/components/asset-explorer/asset-paths';
 import { EditorStateService } from '@editor/services/editor-state.service';
 import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
@@ -37,17 +36,14 @@ import { AddBehaviourMenuComponent } from '../../components/add-behaviour-menu/a
 import { BehaviourInspector } from '../behaviour-inspector/behaviour-inspector';
 import { ColorInspector } from '../color-inspector/color-inspector';
 import { DefaultInspector } from '../default-inspector/default-inspector';
-import {
-  ITargetObject,
-  ITargetProperty,
-  ObjectInspector,
-} from '../object-inspector/object-inspector';
+import { ITargetObject, ITargetProperty, ObjectInspector } from '../object-inspector/object-inspector';
 import { TransformInspector } from '../transform-inspector/transform-inspector';
 import { TextInputInspector } from '@editor/components/inspector-components/text-input-inspector/text-input-inspector';
 import { TerrainInspector } from '../terrain-inspector/terrain-inspector';
 import { PhysicsInspector } from '../physics-inspector/physics-inspector';
 import { AudioInspector } from '../audio-inspector/audio-inspector';
 import { scoped } from '../../../i18n/i18n';
+import { GameView } from '@editor/scene/game-view';
 
 const tr = scoped('editor.inspectors.entity_inspector');
 
@@ -455,7 +451,7 @@ export class EntityInspector extends ObjectInspector {
     this.entity![item.key] = value;
     // One main camera per scene: marking this one unmarks the others.
     if (item.key === 'isMain' && value === true && this.entity instanceof Camera && this.entity.scene) {
-      makeMainCamera(this.entity.scene.objects, this.entity);
+      GameView.makeMainCamera(this.entity.scene.objects, this.entity);
     }
     this.editorService.requestCanvasResize();
   }

@@ -1,5 +1,5 @@
 import { Directive, ElementRef, HostListener, Renderer2, Input, OnInit, OnDestroy, signal } from '@angular/core';
-import { randomId } from "src/app/random-id";
+import { RandomId } from 'src/app/random-id';
 
 /**
  * @directive MovableDirective
@@ -93,7 +93,7 @@ export class MovableDirective implements OnInit, OnDestroy {
     if (!foundResizeHandle && this.showResize) {
       const defaultResizeId = this.el.nativeElement.id
         ? `${this.el.nativeElement.id}-default-resize-handle`
-        : `movable-resize-handle-${randomId()}`;
+        : `movable-resize-handle-${RandomId.create()}`;
 
       const newResizeHandle = this.renderer.createElement('div');
       this.renderer.setAttribute(newResizeHandle, 'id', defaultResizeId);

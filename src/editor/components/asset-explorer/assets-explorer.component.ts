@@ -20,22 +20,26 @@ import { AssetContextMenuComponent, MenuAction } from './components/asset-contex
 import { AssetGridComponent, EntryClick } from './components/asset-grid/asset-grid';
 import { AssetTreeComponent } from './components/asset-tree/asset-tree';
 import { AssetsUploadTriggerService } from './assets-upload-triger.service';
-import { AssetsExplorerService, errorMessage } from './assets-explorer.service';
+import { AssetsExplorerService } from './assets-explorer.service';
 import { AssetThumbnailService } from './asset-thumbnail.service';
-import { AssetPlacementService, isPlaceable } from './asset-placement.service';
-import { isAudioFile } from '@editor/scene/audio-entity';
-import { toAssetUri } from '@editor/scene/texture-refs';
+import { AssetPlacementService } from './asset-placement.service';
 import { AudioPreviewService } from '@editor/services/audio-preview.service';
-import { kindOfType } from './asset-kinds';
-import { draggedEntityId, draggedKeys, folderAcceptsDrag, hasDraggedEntity, hasDraggedEntries, hasDraggedFiles, setDragData } from './asset-drag';
-import { DroppedFiles, readDroppedItems } from './dropped-files';
-import { isImportableModel, ModelImportReport, ModelImportService } from './model-import.service';
+import { DroppedFiles, DroppedFilesReader } from './dropped-files';
+import { ModelImportReport, ModelImportService } from './model-import.service';
 import { ModelImportDialogComponent } from './components/import-dialog/model-import-dialog';
 import { PrefabImportSettings, prefabFromEntity } from 'omega-game-engine';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
-import { AssetEntry, entryKey, FileEntry, formatBytes, formatDate, joinPath, parentPath, typeLabel } from './asset-paths';
+import { AssetEntry, FileEntry, AssetPaths } from './asset-paths';
 import { scoped } from '../../../i18n/i18n';
+import { AssetDrag } from './asset-drag';
+import { AssetKinds } from './asset-kinds';
+import { ErrorText } from '../../../shared/error-text';
+import { AudioEntities } from '@editor/scene/audio-entity';
+import { TextureRefs } from '@editor/scene/texture-refs';
+import { AssetTypes } from './asset-types';
+import { AssetTree } from './asset-tree';
+import { AssetFormat } from './asset-format';
 
 const tr = scoped('editor.asset_explorer.assets_explorer');
 
@@ -51,23 +55,6 @@ interface MenuState {
   targets: AssetEntry[];
   /** Folder the background / tree menu acts on. */
   folder: string;
-}
-
-/**
- * Opens the Asset Explorer docked in the footer (View → Asset Explorer).
- * @param settings The service managing editor settings.
- * @param windows The service managing application windows.
- * @param editor The main editor service instance.
- * @param state The service managing the global editor state.
- * @returns void
- */
-export function showDockedAssetExplorer(settings: EditorSettingsService, windows: WindowService, editor: EditorService, state: EditorStateService): void {
-  settings.settings.workspace.showFooter = true;
-  settings.settings.workspace.footerTab = 'assets';
-  settings.saveSettings();
-  state.footerTab.set('assets');
-  windows.closeByComponent(AssetsExplorerComponent);
-  setTimeout(() => editor.requestCanvasResize(), 30);
 }
 
 /** The category each "new terrain detail" menu entry creates. */
@@ -131,9 +118,9 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @returns boolean True if the entry is locked.
    */
   readonly locked = (entry: AssetEntry) => this.svc.isLocked(entry);
-  readonly bytes = formatBytes;
-  readonly date = formatDate;
-  readonly typeName = typeLabel;
+  readonly bytes = AssetFormat.bytes;
+  readonly date = AssetFormat.date;
+  readonly typeName = AssetTypes.label;
 
   /**
    * The single selected file, for the details bar.
@@ -164,7 +151,7 @@ export class AssetsExplorerComponent implements OnDestroy {
     const sel = this.svc.selectedEntries();
     const files = sel.filter((e): e is FileEntry => e.kind === 'file');
     const size = files.reduce((n, f) => n + f.size, 0);
-    return `${sel.length} selected` + (files.length ? ` · ${formatBytes(size)}` : '');
+    return `${sel.length} selected` + (files.length ? ` · ${AssetFormat.bytes(size)}` : '');
   });
 
   /**
@@ -250,7 +237,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       this.svc.notify(tr('status.missing_on_server', { name: entry.name }), 'error');
       return;
     }
-    switch (kindOfType(entry.type).open) {
+    switch (AssetKinds.ofType(entry.type).open) {
       case 'scene':
       case 'prefab':
         await this.svc.openScene(entry);
@@ -271,7 +258,7 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.svc.openProp(entry);
         return;
     }
-    if (isPlaceable(entry)) {
+    if (AssetPlacementService.isPlaceable(entry)) {
       await this.placeInScene(entry);
       return;
     }
@@ -283,7 +270,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @param {FileEntry} entry The audio file.
    */
   async listen(entry: FileEntry): Promise<void> {
-    const ok = await this.audioPreview.toggle(toAssetUri(entry.id));
+    const ok = await this.audioPreview.toggle(TextureRefs.uri(entry.id));
     if (!ok) this.svc.notify(tr('error.cannot_play', { name: entry.name }), 'error');
   }
 
@@ -297,7 +284,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       const root = await this.placement.place(entry);
       if (root) this.svc.notify(tr('status.added_to_scene', { name: root.name }));
       // Placing a model may have made its prefab.
-      if (isImportableModel(entry.name)) await this.svc.refresh();
+      if (ModelImportService.isImportable(entry.name)) await this.svc.refresh();
     } catch (err) {
       console.error(`Cannot place ${entry.name}`, err);
       this.svc.notify(tr('error.could_not_add', { name: entry.name, value1: (err as Error).message }), 'error');
@@ -364,7 +351,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @returns {Promise<FileEntry[]>} A promise resolving to an array of models without prefabs.
    */
   private async modelsWithoutPrefab(): Promise<FileEntry[]> {
-    const models = this.svc.files().filter((f) => isImportableModel(f.name) && !f.missing);
+    const models = this.svc.files().filter((f) => ModelImportService.isImportable(f.name) && !f.missing);
     const without: FileEntry[] = [];
     for (const m of models) if (!(await this.imports.prefabFor(m))) without.push(m);
     return without;
@@ -392,7 +379,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       this.svc.select(created.id);
       this.svc.notify(`Saved ${entity.name} as ${created.virtualPath}.`);
     } catch (err) {
-      this.svc.notify(errorMessage(err, `Could not save ${entity.name} as a prefab.`), 'error');
+      this.svc.notify(ErrorText.of(err, `Could not save ${entity.name} as a prefab.`), 'error');
     }
   }
 
@@ -423,7 +410,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       this.closePreview();
       this.preview.set({ name: file.name, url });
     } catch (err) {
-      this.svc.notify(errorMessage(err, tr('error.could_not_open', { name: file.name })), 'error');
+      this.svc.notify(ErrorText.of(err, tr('error.could_not_open', { name: file.name })), 'error');
     }
   }
 
@@ -446,10 +433,10 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @returns {Promise<void>}
    */
   async commitRename(entry: AssetEntry, base: string): Promise<void> {
-    if (this.svc.renaming() !== entryKey(entry)) return;
+    if (this.svc.renaming() !== AssetTree.key(entry)) return;
     this.svc.renaming.set(null);
     const ok = await this.svc.rename(entry, base);
-    if (!ok) this.svc.renaming.set(entryKey(entry));
+    if (!ok) this.svc.renaming.set(AssetTree.key(entry));
     else this.focus();
   }
 
@@ -469,8 +456,8 @@ export class AssetsExplorerComponent implements OnDestroy {
    */
   startRename(entry: AssetEntry | undefined): void {
     if (!entry || this.svc.isLocked(entry) || this.svc.showTrash()) return;
-    this.svc.select(entryKey(entry));
-    this.svc.renaming.set(entryKey(entry));
+    this.svc.select(AssetTree.key(entry));
+    this.svc.renaming.set(AssetTree.key(entry));
   }
 
   // ------------------------------------------------------------------- menus
@@ -483,9 +470,9 @@ export class AssetsExplorerComponent implements OnDestroy {
   openItemMenu({ entry, event }: EntryClick): void {
     event.preventDefault();
     event.stopPropagation();
-    if (!this.svc.selection().has(entryKey(entry))) this.svc.select(entryKey(entry));
+    if (!this.svc.selection().has(AssetTree.key(entry))) this.svc.select(AssetTree.key(entry));
     const targets = this.svc.selectedEntries();
-    this.showMenu(event, this.itemActions(targets), targets, parentPath(entry.path));
+    this.showMenu(event, this.itemActions(targets), targets, AssetPaths.parent(entry.path));
   }
 
   /**
@@ -516,7 +503,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       return;
     }
     const entry: AssetEntry = { kind: 'folder', name: path.split('/').pop()!, path };
-    this.showMenu(event, this.itemActions([entry]), [entry], parentPath(path));
+    this.showMenu(event, this.itemActions([entry]), [entry], AssetPaths.parent(path));
   }
 
   /**
@@ -554,7 +541,7 @@ export class AssetsExplorerComponent implements OnDestroy {
         ],
       },
       { id: 'upload', label: tr('menu.upload_files'), icon: 'fa-upload', separator: true },
-      { id: 'importAll', label: tr('menu.create_prefabs_for_3d_models'), icon: 'fa-cubes', disabled: !this.svc.files().some((f) => isImportableModel(f.name)) },
+      { id: 'importAll', label: tr('menu.create_prefabs_for_3d_models'), icon: 'fa-cubes', disabled: !this.svc.files().some((f) => ModelImportService.isImportable(f.name)) },
       { id: 'refresh', label: tr('menu.refresh'), icon: 'fa-rotate', separator: true },
     ];
   }
@@ -576,12 +563,12 @@ export class AssetsExplorerComponent implements OnDestroy {
     const anyLocked = targets.some((t) => this.svc.isLocked(t));
     const actions: MenuAction[] = [];
     if (single) actions.push({ id: 'open', label: tr('menu.open'), icon: 'fa-arrow-up-right-from-square', shortcut: 'Enter' });
-    if (file && (file.type === 'prefab' || isAudioFile(file))) actions.push({ id: 'place', label: tr('menu.add_to_scene'), icon: 'fa-plus' });
+    if (file && (file.type === 'prefab' || AudioEntities.isAudioFile(file))) actions.push({ id: 'place', label: tr('menu.add_to_scene'), icon: 'fa-plus' });
     if (single && this.svc.searching()) actions.push({ id: 'reveal', label: tr('menu.show_in_folder'), icon: 'fa-folder-open' });
     if (single?.kind === 'folder') {
       actions.push({ id: 'uploadHere', label: tr('menu.upload_here'), icon: 'fa-upload' });
     }
-    if (file && isImportableModel(file.name)) {
+    if (file && ModelImportService.isImportable(file.name)) {
       actions.push({ id: 'importModel', label: tr('menu.import_as_prefab'), icon: 'fa-cubes' });
     }
     actions.push({ id: 'rename', label: tr('menu.rename'), icon: 'fa-pen', shortcut: 'F2', disabled: !single || anyLocked, separator: true });
@@ -602,7 +589,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    */
   private openLabel(entry: AssetEntry): string {
     if (entry.kind === 'folder') return tr('menu.open_folder');
-    switch (kindOfType(entry.type).open) {
+    switch (AssetKinds.ofType(entry.type).open) {
       case 'scene': return tr('menu.open_scene');
       case 'prefab': return tr('menu.open_prefab_edit');
       case 'code': return tr('menu.open_code_editor');
@@ -611,7 +598,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'terrain': return tr('menu.open_in_terrain');
       case 'prop': return tr('menu.open_in_prop_creator');
     }
-    if (isPlaceable(entry)) return tr('menu.add_to_scene');
+    if (AssetPlacementService.isPlaceable(entry)) return tr('menu.add_to_scene');
     return tr('menu.download');
   }
 
@@ -634,8 +621,8 @@ export class AssetsExplorerComponent implements OnDestroy {
         break;
       case 'reveal':
         if (first) {
-          this.svc.navigate(parentPath(first.path));
-          this.svc.select(entryKey(first));
+          this.svc.navigate(AssetPaths.parent(first.path));
+          this.svc.select(AssetTree.key(first));
         }
         break;
       case 'rename':
@@ -763,7 +750,7 @@ export class AssetsExplorerComponent implements OnDestroy {
         }
         this.svc.selection.set(new Set(uploaded.map((f) => f.id)));
         this.svc.notify(tr('status.uploaded_files', { uploaded: summary.uploaded, value1: summary.uploaded > 1 ? 's' : '' }));
-        const models = uploaded.filter((f) => isImportableModel(f.name));
+        const models = uploaded.filter((f) => ModelImportService.isImportable(f.name));
         if (summary.importModels && models.length) await this.importModels(models);
       });
   }
@@ -776,8 +763,8 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @returns void
    */
   onItemDragStart({ entry, event }: { entry: AssetEntry; event: DragEvent }): void {
-    if (!this.svc.selection().has(entryKey(entry))) this.svc.select(entryKey(entry));
-    setDragData(event, this.svc.selectedEntries());
+    if (!this.svc.selection().has(AssetTree.key(entry))) this.svc.select(AssetTree.key(entry));
+    AssetDrag.set(event, this.svc.selectedEntries());
   }
 
   /**
@@ -787,18 +774,18 @@ export class AssetsExplorerComponent implements OnDestroy {
    */
   async onDropOnFolder({ folder, event }: { folder: string; event: DragEvent }): Promise<void> {
     this.resetDesktopDrag();
-    const entityId = draggedEntityId(event);
+    const entityId = AssetDrag.entityId(event);
     if (entityId) {
       await this.createPrefabFromEntity(entityId, folder);
       return;
     }
-    if (hasDraggedFiles(event) && !hasDraggedEntries(event)) {
-      this.openUpload(readDroppedItems(event.dataTransfer), folder);
+    if (AssetDrag.hasFiles(event) && !AssetDrag.hasEntries(event)) {
+      this.openUpload(DroppedFilesReader.read(event.dataTransfer), folder);
       return;
     }
-    const keys = new Set(draggedKeys(event));
+    const keys = new Set(AssetDrag.keys(event));
     if (!keys.size) return;
-    const entries = this.svc.entries().filter((e) => keys.has(entryKey(e)));
+    const entries = this.svc.entries().filter((e) => keys.has(AssetTree.key(e)));
     await this.svc.move(entries, folder);
   }
 
@@ -808,7 +795,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @returns void
    */
   onCrumbDragOver(event: DragEvent): void {
-    if (!folderAcceptsDrag(event)) return;
+    if (!AssetDrag.folderAccepts(event)) return;
     event.preventDefault();
     event.stopPropagation();
   }
@@ -819,7 +806,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @returns void
    */
   onRootDragEnter(event: DragEvent): void {
-    if (!hasDraggedFiles(event)) return;
+    if (!AssetDrag.hasFiles(event)) return;
     this.dragDepth++;
     this.desktopDrag.set(true);
   }
@@ -830,7 +817,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @returns void
    */
   onRootDragLeave(event: DragEvent): void {
-    if (!hasDraggedFiles(event)) return;
+    if (!AssetDrag.hasFiles(event)) return;
     this.dragDepth = Math.max(0, this.dragDepth - 1);
     if (!this.dragDepth) this.desktopDrag.set(false);
   }
@@ -841,7 +828,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @returns void
    */
   onRootDragOver(event: DragEvent): void {
-    if ((!hasDraggedFiles(event) && !hasDraggedEntity(event)) || this.svc.showTrash()) return;
+    if ((!AssetDrag.hasFiles(event) && !AssetDrag.hasEntity(event)) || this.svc.showTrash()) return;
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
   }
@@ -852,17 +839,17 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @returns {void}
    */
   onRootDrop(event: DragEvent): void {
-    const entityId = draggedEntityId(event);
+    const entityId = AssetDrag.entityId(event);
     if (entityId && !this.svc.showTrash()) {
       event.preventDefault();
       this.createPrefabFromEntity(entityId, this.svc.searching() ? '' : this.svc.currentFolder());
       return;
     }
-    if (!hasDraggedFiles(event)) return;
+    if (!AssetDrag.hasFiles(event)) return;
     event.preventDefault();
     this.resetDesktopDrag();
-    if (hasDraggedEntries(event) || this.svc.showTrash()) return;
-    this.openUpload(readDroppedItems(event.dataTransfer), this.svc.searching() ? '' : this.svc.currentFolder());
+    if (AssetDrag.hasEntries(event) || this.svc.showTrash()) return;
+    this.openUpload(DroppedFilesReader.read(event.dataTransfer), this.svc.searching() ? '' : this.svc.currentFolder());
   }
 
   /**
@@ -997,7 +984,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       this.editorState.footerTab.set('console');
       this.windows.openOnce({ component: AssetsExplorerComponent, title: tr('title.asset_explorer'), iconName: 'fa-folder', footer: '' });
     } else {
-      showDockedAssetExplorer(this.settings, this.windows, this.editor, this.editorState);
+      AssetsExplorerComponent.showDocked(this.settings, this.windows, this.editor, this.editorState);
     }
   }
 
@@ -1033,5 +1020,22 @@ export class AssetsExplorerComponent implements OnDestroy {
    * Utility function to join paths.
    * @type {Function}
    */
-  readonly joinPath = joinPath;
+  readonly joinPath = AssetPaths.join;
+
+  /**
+   * Opens the Asset Explorer docked in the footer (View → Asset Explorer).
+   * @param settings The service managing editor settings.
+   * @param windows The service managing application windows.
+   * @param editor The main editor service instance.
+   * @param state The service managing the global editor state.
+   * @returns void
+   */
+  static showDocked(settings: EditorSettingsService, windows: WindowService, editor: EditorService, state: EditorStateService): void {
+    settings.settings.workspace.showFooter = true;
+    settings.settings.workspace.footerTab = 'assets';
+    settings.saveSettings();
+    state.footerTab.set('assets');
+    windows.closeByComponent(AssetsExplorerComponent);
+    setTimeout(() => editor.requestCanvasResize(), 30);
+  }
 }

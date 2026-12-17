@@ -1,3 +1,5 @@
+import { ContextMenuBuilder } from './context-menu-builder';
+
 /**
  * Context menus built from registered options. Each option says where it
  * goes with a path ("Copy", or "Camera/Align with view": every "/" opens a
@@ -51,65 +53,6 @@ export interface MenuNode {
   run?: () => void | Promise<void>;
 }
 
-const DEFAULT_ORDER = 100;
-
-/**
- * The labels of a path, without empty parts ("A//B/" is "A", "B").
- * @param path The path string to split.
- * @returns An array of non-empty path segments.
- */
-export function splitMenuPath(path: string): string[] {
-  return path.split('/').map((p) => p.trim()).filter((p) => p.length > 0);
-}
-
-/**
- * The menu for `context`: the visible options in order, grouped into
- * submenus by their paths. A submenu sits where its first option would.
- * @template C The context type.
- * @param options An array of registered context menu options.
- * @param context The specific context object for which the menu is being built.
- * @param groupIcons A map providing icons for specific menu paths (submenus).
- * @returns An array of MenuNode objects representing the final menu structure.
- */
-export function buildMenu<C>(
-  options: readonly ContextMenuOption<C>[],
-  context: C,
-  groupIcons: ReadonlyMap<string, string> = new Map(),
-): MenuNode[] {
-  const visible = options
-    .map((option, index) => ({ option, index }))
-    .filter(({ option }) => option.visible?.(context) ?? true)
-    .sort((a, b) => (a.option.order ?? DEFAULT_ORDER) - (b.option.order ?? DEFAULT_ORDER) || a.index - b.index);
-
-  const root: MenuNode[] = [];
-  for (const { option } of visible) {
-    const labels = splitMenuPath(option.path);
-    if (!labels.length) continue;
-    let level = root;
-    let groupPath = '';
-    for (const label of labels.slice(0, -1)) {
-      groupPath = groupPath ? `${groupPath}/${label}` : label;
-      let group = level.find((n) => n.children && n.label === label);
-      if (!group) {
-        group = { id: `group:${groupPath}`, label, icon: groupIcons.get(groupPath), children: [] };
-        if (option.separatorBefore && level === root) group.separatorBefore = true;
-        level.push(group);
-      }
-      level = group.children!;
-    }
-    level.push({
-      id: option.id,
-      label: labels[labels.length - 1],
-      icon: option.icon,
-      shortcut: option.shortcut,
-      separatorBefore: labels.length === 1 ? option.separatorBefore : undefined,
-      disabled: !(option.enabled?.(context) ?? true),
-      run: () => option.run(context),
-    });
-  }
-  return root;
-}
-
 /**
  * The options of one kind of context menu (e.g. the Scene Tree's), open to registration.
  * @template C The context type for this registry.
@@ -146,7 +89,7 @@ export class ContextMenuRegistry<C> {
    * @param icon The Font Awesome icon class string.
    */
   setGroupIcon(path: string, icon: string): void {
-    this.groupIcons.set(splitMenuPath(path).join('/'), icon);
+    this.groupIcons.set(ContextMenuBuilder.splitPath(path).join('/'), icon);
   }
 
   /**
@@ -155,6 +98,6 @@ export class ContextMenuRegistry<C> {
    * @returns An array of MenuNode objects representing the fully constructed menu.
    */
   build(context: C): MenuNode[] {
-    return buildMenu(this.options, context, this.groupIcons);
+    return ContextMenuBuilder.build(this.options, context, this.groupIcons);
   }
 }

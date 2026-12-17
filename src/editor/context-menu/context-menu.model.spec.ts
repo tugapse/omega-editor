@@ -1,4 +1,5 @@
-import { buildMenu, ContextMenuOption, ContextMenuRegistry, splitMenuPath } from './context-menu.model';
+import { ContextMenuOption, ContextMenuRegistry } from './context-menu.model';
+import { ContextMenuBuilder } from './context-menu-builder';
 
 /**
  * @interface Ctx
@@ -33,7 +34,7 @@ describe('context menu model', () => {
    * @description Verifies that the splitMenuPath function correctly splits paths by "/" and discards empty segments.
    */
   it('splits paths on "/" and drops empty parts', () => {
-    expect(splitMenuPath(' A // B / ')).toEqual(['A', 'B']);
+    expect(ContextMenuBuilder.splitPath(' A // B / ')).toEqual(['A', 'B']);
   });
 
   /**
@@ -41,7 +42,7 @@ describe('context menu model', () => {
    * @description Tests the construction of a menu using buildMenu, ensuring correct nesting and icon assignment based on paths.
    */
   it('nests options under submenus by path, with group icons', () => {
-    const menu = buildMenu(
+    const menu = ContextMenuBuilder.build(
       [option('a', 'Copy'), option('b', 'Camera/Align with view'), option('c', 'Camera/Reset')],
       { kind: 'x' },
       new Map([['Camera', 'fa-camera']]),
@@ -56,7 +57,7 @@ describe('context menu model', () => {
    * @description Checks that buildMenu correctly filters options based on visibility and enabled status, and sorts them by order.
    */
   it('shows only visible options, sorted by order, and marks disabled ones', () => {
-    const menu = buildMenu(
+    const menu = ContextMenuBuilder.build(
       [
         option('late', 'Late', { order: 200 }),
         option('hidden', 'Hidden', { visible: (c) => c.kind === 'camera' }),
@@ -74,7 +75,7 @@ describe('context menu model', () => {
    */
   it('runs an option with the context it was built for', () => {
     let seen = '';
-    const [node] = buildMenu([option('a', 'A', { run: (c) => void (seen = c.kind) })], { kind: 'camera' });
+    const [node] = ContextMenuBuilder.build([option('a', 'A', { run: (c) => void (seen = c.kind) })], { kind: 'camera' });
     node.run!();
     expect(seen).toBe('camera');
   });

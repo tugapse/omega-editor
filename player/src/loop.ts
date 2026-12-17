@@ -1,6 +1,6 @@
 import { Camera, cleanLastFrame, Engine } from 'omega-game-engine';
-import { fitCamera, gameCamera } from '../../src/runtime/game-camera';
 import { PlayerViewport } from './viewport';
+import { GameCamera } from '../../src/runtime/game-camera';
 
 /** The longest step a frame takes, in seconds: coming back from another tab is not one huge step. */
 const MAX_STEP = 0.1;
@@ -39,11 +39,11 @@ export class GameLoop {
   private pickCamera(): boolean {
     const scene = this.engine.currentScene;
     if (!scene) return false;
-    const camera = gameCamera(scene.objects, Camera.mainCamera, true);
+    const camera = GameCamera.pick(scene.objects, Camera.mainCamera, true);
     this.onCamera(!!camera);
     if (!camera) return false;
     if (Camera.mainCamera !== camera) Camera.setMainCamera(camera);
-    fitCamera(camera, this.gl.canvas.width, this.gl.canvas.height);
+    GameCamera.fit(camera, this.gl.canvas.width, this.gl.canvas.height);
     return true;
   }
 

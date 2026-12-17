@@ -1,4 +1,4 @@
-import { coverRect } from './thumbnail-capture';
+import { ThumbnailCapture } from './thumbnail-capture';
 
 /**
  * @description Tests the thumbnail-capture utility function to ensure it correctly calculates
@@ -12,12 +12,12 @@ describe('thumbnail-capture', () => {
    * calculations for wide and tall inputs to ensure correct centering and scaling.
    */
   it('crops a wide view to 16:9 around its centre', () => {
-    expect(coverRect(1920, 1080)).toEqual({ x: 0, y: 0, w: 1920, h: 1080 });
-    const wide = coverRect(2000, 800);
+    expect(ThumbnailCapture.coverRect(1920, 1080)).toEqual({ x: 0, y: 0, w: 1920, h: 1080 });
+    const wide = ThumbnailCapture.coverRect(2000, 800);
     expect(wide.h).toBeCloseTo(800);
     expect(wide.w).toBeCloseTo(800 * 16 / 9);
     expect(wide.x).toBeCloseTo((2000 - 800 * 16 / 9) / 2);
-    const tall = coverRect(800, 1000);
+    const tall = ThumbnailCapture.coverRect(800, 1000);
     expect(tall.w).toBeCloseTo(800);
     expect(tall.h).toBeCloseTo(450);
     expect(tall.y).toBeCloseTo(275);

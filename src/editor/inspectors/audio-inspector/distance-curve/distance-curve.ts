@@ -9,20 +9,6 @@ export const CURVE_WIDTH = 200;
 export const CURVE_HEIGHT = 48;
 const STEPS = 80;
 
-/**
- * The line of an emitter's volume by distance, from the emitter to a little past its maximum distance.
- * @returns The points of an SVG polyline.
- */
-export function curvePoints(min: number, max: number, rolloff: AudioRolloff): string {
-  const end = Math.max(min, max, 1e-3) * 1.05;
-  const points: string[] = [];
-  for (let i = 0; i <= STEPS; i++) {
-    const gain = distanceGain((i / STEPS) * end, min, max, rolloff);
-    points.push(`${((i / STEPS) * CURVE_WIDTH).toFixed(1)},${((1 - gain) * CURVE_HEIGHT).toFixed(1)}`);
-  }
-  return points.join(' ');
-}
-
 /** A small drawing of how an emitter's volume falls with the distance. */
 @Component({
   selector: 'editor-distance-curve',
@@ -40,6 +26,20 @@ export class DistanceCurve {
   @Input() rolloff: AudioRolloff = 'natural';
 
   get points(): string {
-    return curvePoints(this.min, this.max, this.rolloff);
+    return DistanceCurve.curve(this.min, this.max, this.rolloff);
+  }
+
+  /**
+   * The line of an emitter's volume by distance, from the emitter to a little past its maximum distance.
+   * @returns The points of an SVG polyline.
+   */
+  static curve(min: number, max: number, rolloff: AudioRolloff): string {
+    const end = Math.max(min, max, 1e-3) * 1.05;
+    const points: string[] = [];
+    for (let i = 0; i <= STEPS; i++) {
+      const gain = distanceGain((i / STEPS) * end, min, max, rolloff);
+      points.push(`${((i / STEPS) * CURVE_WIDTH).toFixed(1)},${((1 - gain) * CURVE_HEIGHT).toFixed(1)}`);
+    }
+    return points.join(' ');
   }
 }

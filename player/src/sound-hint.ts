@@ -1,5 +1,5 @@
 import { Scene, Sound } from 'omega-game-engine';
-import { soundsOnStart } from '../../src/runtime/scene-audio';
+import { GameSound } from '../../src/runtime/scene-audio';
 
 /**
  * The note that asks for a click: browsers keep a page silent until the
@@ -11,7 +11,7 @@ export class SoundHint {
 
   /** A scene started. */
   show(scene: Scene): void {
-    if (Sound.unlocked || !soundsOnStart(scene)) return;
+    if (Sound.unlocked || !GameSound.soundsOnStart(scene)) return;
     this.note.hidden = false;
     Sound.onUnlocked(() => (this.note.hidden = true));
   }

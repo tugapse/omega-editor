@@ -1,19 +1,7 @@
 import { ProjectResponse } from '../../api/models/omega-api.models';
-import {
-  continueProjects,
-  filterProjects,
-  projectSummary,
-  sceneToOpen,
-  freeCopyName,
-  lastActivity,
-  projectInitials,
-  projectNameError,
-  relativeTime,
-  sceneDisplayName,
-  sceneFileName,
-  sceneNameError,
-  sortProjects,
-} from './home-utils';
+import { ProjectNames } from './project-names';
+import { ProjectCard } from './project-card';
+import { ProjectList } from './home-utils';
 
 /**
  * Creates a mock ProjectResponse object for testing purposes.
@@ -41,11 +29,11 @@ describe('home-utils', () => {
    */
   it('sorts by last activity, counting when a project was opened', () => {
     const opened = { ...a, lastOpenedAt: '2026-11-29T00:00:00Z', lastSceneId: 's1', lastSceneName: 'Main.scene' };
-    expect(sortProjects([opened, b, c], 'recent').map((p) => p.id)).toEqual(['a', 'b', 'c']);
-    expect(lastActivity(b)).toBe(b.updatedAt);
-    expect(sortProjects([c, b, a], 'name').map((p) => p.id)).toEqual(['a', 'b', 'c']);
-    expect(sortProjects([a, b, c], 'created').map((p) => p.id)).toEqual(['c', 'a', 'b']);
-    expect(continueProjects([opened, b, { ...c, lastOpenedAt: '2026-11-30T00:00:00Z', lastSceneId: 's2', lastSceneName: 'X.scene', status: 'archived' }]).map((p) => p.id)).toEqual(['a']);
+    expect(ProjectList.sort([opened, b, c], 'recent').map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(ProjectList.lastActivity(b)).toBe(b.updatedAt);
+    expect(ProjectList.sort([c, b, a], 'name').map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(ProjectList.sort([a, b, c], 'created').map((p) => p.id)).toEqual(['c', 'a', 'b']);
+    expect(ProjectList.toContinue([opened, b, { ...c, lastOpenedAt: '2026-11-30T00:00:00Z', lastSceneId: 's2', lastSceneName: 'X.scene', status: 'archived' }]).map((p) => p.id)).toEqual(['a']);
   });
 
   /**
@@ -53,9 +41,9 @@ describe('home-utils', () => {
    */
   it('filters by name and description, archived only when asked', () => {
     const archived = { ...c, status: 'archived' as const };
-    expect(filterProjects([a, b, archived], 'SHOOT').map((p) => p.id)).toEqual(['a']);
-    expect(filterProjects([a, b, archived], '  ').length).toBe(2);
-    expect(filterProjects([a, b, archived], '', true).length).toBe(3);
+    expect(ProjectList.filter([a, b, archived], 'SHOOT').map((p) => p.id)).toEqual(['a']);
+    expect(ProjectList.filter([a, b, archived], '  ').length).toBe(2);
+    expect(ProjectList.filter([a, b, archived], '', true).length).toBe(3);
   });
 
   /**
@@ -67,38 +55,38 @@ describe('home-utils', () => {
       { id: 's2', updatedAt: '2026-11-05' },
       { id: 's3', updatedAt: '2026-11-03' },
     ];
-    expect(sceneToOpen(a, scenes)?.id).toBe('s2');
-    expect(sceneToOpen({ ...a, settings: { ...a.settings, startScene: 's3' } }, scenes)?.id).toBe('s3');
-    expect(sceneToOpen({ ...a, lastSceneId: 's1', settings: { ...a.settings, startScene: 's3' } }, scenes)?.id).toBe('s1');
-    expect(sceneToOpen(a, [])).toBeNull();
+    expect(ProjectList.sceneToOpen(a, scenes)?.id).toBe('s2');
+    expect(ProjectList.sceneToOpen({ ...a, settings: { ...a.settings, startScene: 's3' } }, scenes)?.id).toBe('s3');
+    expect(ProjectList.sceneToOpen({ ...a, lastSceneId: 's1', settings: { ...a.settings, startScene: 's3' } }, scenes)?.id).toBe('s1');
+    expect(ProjectList.sceneToOpen(a, [])).toBeNull();
     const fmt = (n: number) => `${n} B`;
-    expect(projectSummary(a, fmt)).toBe('');
-    expect(projectSummary({ ...a, stats: { sceneCount: 1, assetCount: 3, sizeBytes: 10, missingFiles: false } }, fmt)).toBe('1 scene · 10 B');
-    expect(projectSummary({ ...a, stats: { sceneCount: 0, assetCount: 0, sizeBytes: 0, missingFiles: false } }, fmt)).toBe('0 scenes');
+    expect(ProjectList.summary(a, fmt)).toBe('');
+    expect(ProjectList.summary({ ...a, stats: { sceneCount: 1, assetCount: 3, sizeBytes: 10, missingFiles: false } }, fmt)).toBe('1 scene · 10 B');
+    expect(ProjectList.summary({ ...a, stats: { sceneCount: 0, assetCount: 0, sizeBytes: 0, missingFiles: false } }, fmt)).toBe('0 scenes');
   });
 
   /**
    * @description Tests validation for project names, ensuring they are not empty and do not conflict with existing names.
    */
   it('checks project names', () => {
-    expect(projectNameError(' ', [a])).toBeTruthy();
-    expect(projectNameError('alpha', [a])).toContain('already');
-    expect(projectNameError('alpha', [a], 'a')).toBeNull();
-    expect(projectNameError('x'.repeat(101), [])).toBeTruthy();
+    expect(ProjectNames.projectError(' ', [a])).toBeTruthy();
+    expect(ProjectNames.projectError('alpha', [a])).toContain('already');
+    expect(ProjectNames.projectError('alpha', [a], 'a')).toBeNull();
+    expect(ProjectNames.projectError('x'.repeat(101), [])).toBeTruthy();
   });
 
   /**
    * @description Tests scene naming conventions, including file extension addition, display name extraction, and conflict checking.
    */
   it('names scenes', () => {
-    expect(sceneFileName('Level 1')).toBe('Level 1.scene');
-    expect(sceneFileName('Level 1.scene')).toBe('Level 1.scene');
-    expect(sceneDisplayName('Level 1.scene')).toBe('Level 1');
-    expect(sceneNameError('level 1', ['Level 1.scene'])).toContain('exists');
-    expect(sceneNameError('a/b', [])).toBeTruthy();
-    expect(sceneNameError('Level 2', ['Level 1.scene'])).toBeNull();
-    expect(freeCopyName('Level 1', ['Level 1', 'level 1 2'])).toBe('Level 1 3');
-    expect(freeCopyName('New', [])).toBe('New');
+    expect(ProjectNames.sceneFile('Level 1')).toBe('Level 1.scene');
+    expect(ProjectNames.sceneFile('Level 1.scene')).toBe('Level 1.scene');
+    expect(ProjectNames.sceneDisplay('Level 1.scene')).toBe('Level 1');
+    expect(ProjectNames.sceneError('level 1', ['Level 1.scene'])).toContain('exists');
+    expect(ProjectNames.sceneError('a/b', [])).toBeTruthy();
+    expect(ProjectNames.sceneError('Level 2', ['Level 1.scene'])).toBeNull();
+    expect(ProjectNames.freeCopy('Level 1', ['Level 1', 'level 1 2'])).toBe('Level 1 3');
+    expect(ProjectNames.freeCopy('New', [])).toBe('New');
   });
 
   /**
@@ -106,21 +94,21 @@ describe('home-utils', () => {
    */
   it('says how long ago', () => {
     const now = new Date('2026-11-30T12:00:00Z');
-    expect(relativeTime('2026-11-30T11:59:30Z', now)).toBe('just now');
-    expect(relativeTime('2026-11-30T11:55:00Z', now)).toBe('5 min ago');
-    expect(relativeTime('2026-11-30T09:00:00Z', now)).toBe('3 h ago');
-    expect(relativeTime('2026-11-29T10:00:00Z', now)).toBe('yesterday');
-    expect(relativeTime('2026-11-25T10:00:00Z', now)).toBe('5 days ago');
-    expect(relativeTime(null, now)).toBe('');
+    expect(ProjectCard.relativeTime('2026-11-30T11:59:30Z', now)).toBe('just now');
+    expect(ProjectCard.relativeTime('2026-11-30T11:55:00Z', now)).toBe('5 min ago');
+    expect(ProjectCard.relativeTime('2026-11-30T09:00:00Z', now)).toBe('3 h ago');
+    expect(ProjectCard.relativeTime('2026-11-29T10:00:00Z', now)).toBe('yesterday');
+    expect(ProjectCard.relativeTime('2026-11-25T10:00:00Z', now)).toBe('5 days ago');
+    expect(ProjectCard.relativeTime(null, now)).toBe('');
   });
 
   /**
    * @description Tests the generation of initials from a given string, handling empty or complex inputs.
    */
   it('makes initials', () => {
-    expect(projectInitials('Terrain Example')).toBe('TE');
-    expect(projectInitials('test')).toBe('TE');
-    expect(projectInitials('my-cool_game')).toBe('MC');
-    expect(projectInitials('')).toBe('?');
+    expect(ProjectCard.initials('Terrain Example')).toBe('TE');
+    expect(ProjectCard.initials('test')).toBe('TE');
+    expect(ProjectCard.initials('my-cool_game')).toBe('MC');
+    expect(ProjectCard.initials('')).toBe('?');
   });
 });

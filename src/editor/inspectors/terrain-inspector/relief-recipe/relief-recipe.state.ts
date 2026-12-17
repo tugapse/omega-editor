@@ -9,17 +9,11 @@ import {
   ReliefRecipe,
   ShapeKind,
 } from "@editor/scene/relief-layers/layer-types";
-import {
-  NO_SHAPE_TOOL,
-  TerrainInspectorStateService,
-} from "../terrain-inspector.state";
+import { NO_SHAPE_TOOL, TerrainInspectorStateService } from "../terrain-inspector.state";
 import { ShapeToolState } from "@editor/behaviours/terrain/terrain-edit.behaviour";
 import { gridArea } from "omega-game-engine";
 import { tr } from "../terrain-inspector.utils";
-import {
-  RecipeFile,
-  ReliefRecipeFilesService,
-} from "./relief-recipe-files.service";
+import { RecipeFile, ReliefRecipeFilesService } from "./relief-recipe-files.service";
 import { PaintedMap } from "@editor/scene/relief-layers/painted-map";
 import { RecipeEditor } from "@editor/scene/relief-layers/recipe-editor";
 import { ValleyRecipe } from "@editor/scene/relief-layers/valley-recipe";

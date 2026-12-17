@@ -6,13 +6,10 @@ import {
   ShapeToolState,
   TerrainTool,
 } from "@editor/behaviours/terrain/terrain-edit.behaviour";
-import {
-  ReliefMask,
-} from "@editor/scene/relief-mask";
+import { ReliefMask } from "@editor/scene/relief-mask";
 import { FrameJob, JobSteps } from "@editor/scene/terrain-jobs/frame-job";
 import { TerrainLock } from "@editor/scene/terrain-jobs/terrain-lock";
-import {
-  ReliefSettings, ReliefOptions } from "@editor/scene/terrain-generator";
+import { ReliefSettings, ReliefOptions } from "@editor/scene/terrain-generator";
 import { EditorResourceLoader } from "@editor/services/editor-resource-loader.service";
 import { EditorService } from "@editor/services/editor.service";
 import {

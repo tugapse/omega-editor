@@ -1,11 +1,9 @@
 import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild,
 } from '@angular/core';
-import {
-  RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, ReliefOptions } from '@editor/scene/terrain-generator';
+import { RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, ReliefOptions } from '@editor/scene/terrain-generator';
 import { cloneBiomeOptions, gridArea } from 'omega-game-engine';
 import { FrameJob } from '@editor/scene/terrain-jobs/frame-job';
-import { erosionSteps } from '@editor/scene/terrain-jobs/erosion-job';
 import { TerrainReliefMaskSection } from '../relief-mask-section/terrain-relief-mask-section';
 import { Subscription } from 'rxjs';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
@@ -14,6 +12,7 @@ import { TerrainBiomeEditor } from '../biome-editor/terrain-biome-editor';
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { ReliefPreviewRenderer } from '@editor/scene/relief-preview-renderer';
 import { ReliefJob } from '@editor/scene/terrain-jobs/relief-job';
+import { ErosionJob } from '@editor/scene/terrain-jobs/erosion-job';
 
 /**
  * Procedural relief generator section (preview, presets, seed, sliders, biomes, generate actions).
@@ -160,7 +159,7 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
     try {
       ok = await this.state.runJob('generate', FrameJob.chain([
         { weight: 1, steps: () => new ReliefJob(terrain.grid, options, mask).steps() },
-        ...(rules ? [{ weight: 2, steps: () => erosionSteps(terrain, rules, mask) }] : []),
+        ...(rules ? [{ weight: 2, steps: () => new ErosionJob(terrain, rules, mask).steps() }] : []),
       ]));
     } finally {
       terrain.endStroke();

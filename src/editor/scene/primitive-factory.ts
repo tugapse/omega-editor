@@ -111,31 +111,35 @@ function capsuleProfile(halfHeight: number, radius: number, steps = 8): [number,
   return out;
 }
 
-/**
- * Creates a primitive the same way the demo scene does: an empty entity
- * holding a MeshRendererBehaviour with the mesh and a plain white lit material.
- * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
- * @param {PrimitiveDefinition} primitive - The definition of the primitive to create.
- * @param {string} entityName - The desired name for the resulting scene entity.
- * @returns {Promise<SceneEntity>} A promise that resolves to the newly created SceneEntity.
- */
-export async function createPrimitiveEntity(
-  gl: WebGL2RenderingContext,
-  primitive: PrimitiveDefinition,
-  entityName: string,
-): Promise<SceneEntity> {
-  const entity = SceneEntity.instanciate(entityName);
+/** Makes entities with simple shapes. */
+export class PrimitiveFactory {
+  /**
+   * Creates a primitive the same way the demo scene does: an empty entity
+   * holding a MeshRendererBehaviour with the mesh and a plain white lit material.
+   * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
+   * @param {PrimitiveDefinition} primitive - The definition of the primitive to create.
+   * @param {string} entityName - The desired name for the resulting scene entity.
+   * @returns {Promise<SceneEntity>} A promise that resolves to the newly created SceneEntity.
+   */
+  static async create(
+    gl: WebGL2RenderingContext,
+    primitive: PrimitiveDefinition,
+    entityName: string,
+  ): Promise<SceneEntity> {
+    const entity = SceneEntity.instanciate(entityName);
 
-  const mesh = new Mesh();
-  mesh.meshData = primitive.meshData();
+    const mesh = new Mesh();
+    mesh.meshData = primitive.meshData();
 
-  const material = new LitMaterial();
-  material.mainTex = await Resources.for(gl).getTexture(BuiltinTextures.white);
+    const material = new LitMaterial();
+    material.mainTex = await Resources.for(gl).getTexture(BuiltinTextures.white);
 
-  const renderer = new MeshRendererBehaviour(gl);
-  renderer.mesh = mesh;
-  renderer.shader = new LitShader(gl, material);
+    const renderer = new MeshRendererBehaviour(gl);
+    renderer.mesh = mesh;
+    renderer.shader = new LitShader(gl, material);
 
-  entity.addBehaviour(renderer);
-  return entity;
+    entity.addBehaviour(renderer);
+    return entity;
+  }
 }
+

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal, viewChild, OnInit } from '@angular/core';
 import { ColorPickerComponent } from 'src/app/components/color-picker/color-picker';
 import { scoped } from '../../../i18n/i18n';
-import { Anchor, popoverPosition } from './popover-position';
+import { Anchor, PopoverPosition } from './popover-position';
 
 /** Chrome's screen colour picker; not in every browser. */
 type EyeDropperCtor = new () => { open(): Promise<{ sRGBHex: string }> };
@@ -51,7 +51,7 @@ export class ColorPopover implements OnInit {
   /** Shows it above everything, next to its field. */
   open(): void {
     this.host.showPopover();
-    const { left, top } = popoverPosition(
+    const { left, top } = PopoverPosition.beside(
       this.anchor(), this.host.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight },
     );
     this.host.style.left = `${left}px`;

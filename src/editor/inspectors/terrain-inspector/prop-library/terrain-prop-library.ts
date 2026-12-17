@@ -5,8 +5,7 @@ import { ChipToggleItem, ChipToggleList } from '@editor/components/inspector-com
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { PropCategory } from '@editor/scene/props/prop-types';
 import { tr } from '../terrain-inspector.utils';
-import {
-  MAX_ENTRIES, PropChoice, PropLibrary } from './prop-library.utils';
+import { MAX_ENTRIES, PropChoice, PropLibrary } from './prop-library.utils';
 import { TerrainPropCatalogService } from './terrain-prop-catalog.service';
 
 /**

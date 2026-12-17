@@ -6,7 +6,11 @@ import { FrameStatsService } from '@editor/services/frame-stats.service';
 import { EngineQualityService } from '@editor/services/engine-quality.service';
 import { WindowService } from '@editor/services/window.service';
 import {
-  matchingPreview, matchingScene, previewPreset, presetSceneValue, QUALITIES, SceneQuality, SceneQualityKey,
+  QUALITIES,
+  SceneQuality,
+  SceneQualityKey,
+  PreviewQuality,
+  SceneQualityEditor,
 } from '@editor/quality/quality-model';
 import { scoped } from '../../../i18n/i18n';
 
@@ -171,11 +175,6 @@ export const QUALITY_GROUPS: QualityGroup[] = [
     ],
   },
 ];
-
-/** Opens the Engine Quality window, or brings it to the front. */
-export function openEngineQualityWindow(windows: WindowService): void {
-  windows.openOnce({ component: EngineQualityWindow, title: tr('group.engine_quality_window_title'), iconName: 'fa-gauge-high', footer: '' });
-}
 
 /**
  * The engine's level of detail, set by eye: the stats strip and frame-time
@@ -351,12 +350,12 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     const v = this.raw(f), q = this.matching ?? this.reference[this.mode];
     if (q === null) return v !== undefined;
     if (this.mode === 'scene') {
-      const want = presetSceneValue(q, f.scene.key);
+      const want = SceneQualityEditor.presetValue(q, f.scene.key);
       if (want === undefined || v === undefined || v === 'mixed') return false;
       return typeof v === 'number' ? Math.abs(v - Number(want)) > 1e-6 : v !== want;
     }
     // Preview: unset ("as the scene") is a value too.
-    const want = previewPreset(q)[f.preview!.key];
+    const want = PreviewQuality.preset(q)[f.preview!.key];
     if (v === undefined || want === undefined) return v !== want;
     return typeof v === 'number' ? Math.abs(v - Number(want)) > 1e-6 : v !== want;
   }
@@ -437,8 +436,8 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
    * @returns The matching RenderQuality object or null.
    */
   get matching(): RenderQuality | null {
-    if (this.mode === 'preview') return matchingPreview(this.quality.preview);
-    return this.sceneValues ? matchingScene(this.sceneValues) : null;
+    if (this.mode === 'preview') return PreviewQuality.matching(this.quality.preview);
+    return this.sceneValues ? SceneQualityEditor.matching(this.sceneValues) : null;
   }
 
   /**
@@ -498,9 +497,9 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
   private refreshScene(): void {
     this.sceneValues = this.quality.readScene();
     // While the values match a preset, it is the one to compare with, also after they leave it.
-    const m = this.sceneValues && matchingScene(this.sceneValues);
+    const m = this.sceneValues && SceneQualityEditor.matching(this.sceneValues);
     if (m !== null && m !== undefined) this.reference.scene = m;
-    const p = matchingPreview(this.quality.preview);
+    const p = PreviewQuality.matching(this.quality.preview);
     if (p !== null) this.reference.preview = p;
   }
 
@@ -566,5 +565,10 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
       if (i === 0) ctx.moveTo(x, y(ms)); else ctx.lineTo(x, y(ms));
     });
     ctx.stroke();
+  }
+
+  /** Opens the Engine Quality window, or brings it to the front. */
+  static open(windows: WindowService): void {
+    windows.openOnce({ component: EngineQualityWindow, title: tr('group.engine_quality_window_title'), iconName: 'fa-gauge-high', footer: '' });
   }
 }

@@ -3,10 +3,10 @@ import { MenuNode } from '@editor/context-menu/context-menu.model';
 import { EditorStateService } from '@editor/services/editor-state.service';
 import { WindowService } from '@editor/services/window.service';
 import { scoped } from '../../../../i18n/i18n';
-import { openEngineQualityWindow } from '../../engine-quality-window/engine-quality-window';
-import { openProjectSoundWindow } from '../../project-sound-window/project-sound-window';
 import { SoundMixerComponent } from '../../sound-mixer/sound-mixer';
 import { PanelsService } from '../panels.service';
+import { EngineQualityWindow } from '../../engine-quality-window/engine-quality-window';
+import { ProjectSoundWindow } from '../../project-sound-window/project-sound-window';
 
 const tr = scoped('editor.editor_main_menu');
 
@@ -22,12 +22,12 @@ export class WindowMenu {
       { id: 'assets', label: tr('menu.asset_explorer'), icon: 'fa-folder', run: () => this.panels.showAssets() },
       { id: 'console', label: tr('menu.console'), icon: 'fa-terminal', run: () => this.panels.showConsole() },
       { id: 'code', label: tr('menu.code_editor'), icon: 'fa-code', run: () => this.state.setCentralView('code') },
-      { id: 'project-sound', label: tr('menu.project_sound'), icon: 'fa-volume-high', separatorBefore: true, run: () => openProjectSoundWindow(this.windows) },
+      { id: 'project-sound', label: tr('menu.project_sound'), icon: 'fa-volume-high', separatorBefore: true, run: () => ProjectSoundWindow.open(this.windows) },
       {
         id: 'mixer', label: tr('menu.sound_mixer'), icon: 'fa-sliders',
         run: () => this.windows.openOnce({ component: SoundMixerComponent, title: tr('window.sounds_mixer'), iconName: 'fa-sliders', footer: '' }),
       },
-      { id: 'quality', label: tr('menu.engine_quality'), icon: 'fa-gauge-high', run: () => openEngineQualityWindow(this.windows) },
+      { id: 'quality', label: tr('menu.engine_quality'), icon: 'fa-gauge-high', run: () => EngineQualityWindow.open(this.windows) },
       { id: 'close-all', label: tr('menu.close_windows'), icon: 'fa-xmark', separatorBefore: true, disabled: !this.windows.count, run: () => this.windows.closeAll() },
     ];
   }

@@ -5,9 +5,9 @@ import {
 } from 'omega-game-engine';
 import { testProviders } from '../../../testing/test-providers';
 import { AudioInspector } from './audio-inspector';
-import { curvePoints } from './distance-curve/distance-curve';
 import { FilterList } from './filter-list/filter-list';
 import { FilterFields } from './filter-list/filter-fields';
+import { DistanceCurve } from './distance-curve/distance-curve';
 
 class TremoloFilter extends AudioFilter {
   protected override _className = 'SlowTremoloFilter';
@@ -121,7 +121,7 @@ describe('FilterList', () => {
 
 describe('curvePoints', () => {
   it('starts at the top and ends at the bottom', () => {
-    const points = curvePoints(1, 20, 'linear').split(' ');
+    const points = DistanceCurve.curve(1, 20, 'linear').split(' ');
     expect(points[0]).toBe('0.0,0.0');
     expect(points.at(-1)).toBe('200.0,48.0');
   });

@@ -9,8 +9,9 @@ import {
   SynthNote,
   SynthPreset,
 } from '@editor/models/synth.types';
-import { randomId } from 'src/app/random-id';
 import { scoped } from '../../../i18n/i18n';
+import { RandomId } from 'src/app/random-id';
+import { MixerDefaults } from './mixer-defaults';
 
 const tr = scoped('editor.sound_mixer.sound_mixer_state');
 
@@ -42,54 +43,6 @@ export const PRESET_COLORS = [
 ];
 
 /**
- * @function createDefaultPresets
- * @description Creates and returns a predefined array of standard sound presets for the mixer.
- * @returns {SynthPreset[]} An array of default SynthPreset objects.
- */
-export function createDefaultPresets(): SynthPreset[] {
-  return [
-    // Drums & Rhythm
-    { id: 'p1', name: 'Deep Kick', category: 'drums', waveform: 'sine', frequency: 52, cutoff: 200, duration: 0.28, colorClass: PRESET_COLORS[0], delayMix: 0, lfoRate: 0, lfoDepth: 0, reverbMix: 0, distortionMix: 0.2, pan: 0, chorusMix: 0, glideTime: 0 },
-    { id: 'p2', name: 'White Noise Snare', category: 'drums', waveform: 'noise', frequency: 1000, cutoff: 6500, duration: 0.14, colorClass: PRESET_COLORS[1], delayMix: 0, lfoRate: 0, lfoDepth: 0, reverbMix: 0.25, distortionMix: 0, pan: 0, chorusMix: 0, glideTime: 0 },
-    { id: 'p7', name: 'Closed Hi-Hat', category: 'drums', waveform: 'noise', frequency: 4000, cutoff: 8500, duration: 0.05, colorClass: PRESET_COLORS[1], delayMix: 0, lfoRate: 0, lfoDepth: 0, reverbMix: 0.05, distortionMix: 0, pan: 0.15, chorusMix: 0, glideTime: 0 },
-    { id: 'p8', name: 'Open Hi-Hat', category: 'drums', waveform: 'noise', frequency: 3500, cutoff: 7000, duration: 0.24, colorClass: PRESET_COLORS[1], delayMix: 0, lfoRate: 0, lfoDepth: 0, reverbMix: 0.2, distortionMix: 0, pan: -0.15, chorusMix: 0, glideTime: 0 },
-    { id: 'p9', name: 'Tom Drum', category: 'drums', waveform: 'sine', frequency: 125, cutoff: 500, duration: 0.22, colorClass: PRESET_COLORS[0], delayMix: 0, lfoRate: 0, lfoDepth: 0, reverbMix: 0.15, distortionMix: 0.1, pan: 0, chorusMix: 0, glideTime: 0.06 },
-
-    // Bass
-    { id: 'p10', name: 'Sub Bass', category: 'bass', waveform: 'triangle', frequency: 55, cutoff: 360, duration: 0.6, colorClass: PRESET_COLORS[3], delayMix: 0, lfoRate: 0, lfoDepth: 0, reverbMix: 0, distortionMix: 0.05, pan: 0, chorusMix: 0, glideTime: 0.04 },
-    { id: 'p4', name: 'Acid Bass', category: 'bass', waveform: 'square', frequency: 65, cutoff: 800, duration: 0.8, colorClass: PRESET_COLORS[3], delayMix: 0, lfoRate: 0, lfoDepth: 0, reverbMix: 0, distortionMix: 0.6, pan: 0, chorusMix: 0, glideTime: 0.1 },
-
-    // Melodic & Harmonic Synths
-    { id: 'p11', name: '8-Bit Lead', category: 'synth', waveform: 'square', frequency: 523.25, cutoff: 4200, duration: 0.3, colorClass: PRESET_COLORS[2], delayMix: 0.15, lfoRate: 0, lfoDepth: 0, reverbMix: 0.15, distortionMix: 0, pan: 0, chorusMix: 0.1, glideTime: 0 },
-    { id: 'p3', name: 'Pluck Synth', category: 'synth', waveform: 'sawtooth', frequency: 440, cutoff: 1500, duration: 0.2, colorClass: PRESET_COLORS[2], delayMix: 0.3, lfoRate: 0, lfoDepth: 0, reverbMix: 0.2, distortionMix: 0, pan: 0, chorusMix: 0.4, glideTime: 0 },
-    { id: 'p12', name: 'Bell Chime', category: 'synth', waveform: 'sine', frequency: 880, cutoff: 6000, duration: 0.75, colorClass: PRESET_COLORS[7], delayMix: 0.25, lfoRate: 0, lfoDepth: 0, reverbMix: 0.55, distortionMix: 0, pan: 0, chorusMix: 0.35, glideTime: 0 },
-    { id: 'p13', name: 'Organ Brass', category: 'synth', waveform: 'sawtooth', frequency: 329.63, cutoff: 1800, duration: 0.9, colorClass: PRESET_COLORS[5], delayMix: 0.1, lfoRate: 5, lfoDepth: 4, reverbMix: 0.45, distortionMix: 0.1, pan: 0, chorusMix: 0.4, glideTime: 0 },
-    { id: 'p6', name: 'Pad Chord', category: 'synth', waveform: 'sine', frequency: 261.63, cutoff: 1000, duration: 2.0, colorClass: PRESET_COLORS[5], delayMix: 0, lfoRate: 4, lfoDepth: 8, reverbMix: 0.8, distortionMix: 0, pan: 0, chorusMix: 0.8, glideTime: 0.5 },
-
-    // Game & UI FX
-    { id: 'p14', name: 'Coin Pickup', category: 'fx', waveform: 'square', frequency: 987.77, cutoff: 6500, duration: 0.12, colorClass: PRESET_COLORS[4], delayMix: 0.2, lfoRate: 0, lfoDepth: 0, reverbMix: 0.15, distortionMix: 0, pan: 0, chorusMix: 0, glideTime: 0 },
-    { id: 'p5', name: 'Laser FX', category: 'fx', waveform: 'sawtooth', frequency: 1200, cutoff: 6000, duration: 0.4, colorClass: PRESET_COLORS[4], delayMix: 0.2, lfoRate: 15, lfoDepth: 200, reverbMix: 0.5, distortionMix: 0.1, pan: 0, chorusMix: 0.5, glideTime: 0 },
-    { id: 'p15', name: 'Impact Boom', category: 'fx', waveform: 'sine', frequency: 42, cutoff: 260, duration: 0.55, colorClass: PRESET_COLORS[6], delayMix: 0.1, lfoRate: 0, lfoDepth: 0, reverbMix: 0.4, distortionMix: 0.45, pan: 0, chorusMix: 0, glideTime: 0 },
-  ];
-}
-
-/**
- * @function createDefaultTracks
- * @description Creates a specified number of default mixer tracks.
- * @param {number} [count=5] The number of tracks to create.
- * @returns {MixerTrack[]} An array of default MixerTrack objects.
- */
-export function createDefaultTracks(count = 5): MixerTrack[] {
-  return Array.from({ length: count }, (_, i) => ({
-    id: `track-${i + 1}`,
-    name: tr('track.default_name', { value1: i + 1 }),
-    muted: false,
-    solo: false,
-    volume: 1,
-  }));
-}
-
-/**
  * @class SoundMixerStateService
  * @description Component-scoped state store for the Sound Mixer. Manages tracks, presets,
  * compound pattern presets, timeline notes, selection, clipboard, tempo/grid snap,
@@ -110,9 +63,9 @@ export class SoundMixerStateService {
   readonly pixelsPerSecond = signal(150);
 
   /** @property {Signal<MixerTrack[]>} tracks - The list of active mixer tracks. */
-  readonly tracks = signal<MixerTrack[]>(createDefaultTracks(5));
+  readonly tracks = signal<MixerTrack[]>(MixerDefaults.tracks(5));
   /** @property {Signal<SynthPreset[]>} presets - The available sound presets. */
-  readonly presets = signal<SynthPreset[]>(createDefaultPresets());
+  readonly presets = signal<SynthPreset[]>(MixerDefaults.presets());
   /** @property {Signal<SoundPatternPreset[]>} patterns - The library of compound pattern presets. */
   readonly patterns = signal<SoundPatternPreset[]>([]);
   /** @property {Signal<SynthNote[]>} sequence - The timeline of individual notes. */
@@ -383,7 +336,7 @@ export class SoundMixerStateService {
     const clampedTrack = Math.max(0, Math.min(this.tracks().length - 1, trackIndex));
     const note: SynthNote = {
       ...preset,
-      id: randomId(),
+      id: RandomId.create(),
       presetId: preset.id,
       startTime: Math.max(0, startTime),
       trackIndex: clampedTrack,
@@ -527,7 +480,7 @@ export class SoundMixerStateService {
     this.ensureTrackCount(targetTrack + maxOffset + 1);
     const created: SynthNote[] = items.map((item) => ({
       ...item.note,
-      id: randomId(),
+      id: RandomId.create(),
       startTime: Math.max(0, this.snapTime(targetTime + item.offsetTime)),
       trackIndex: targetTrack + item.trackOffset,
     }));
@@ -551,7 +504,7 @@ export class SoundMixerStateService {
     this.pushHistory();
     const created: SynthNote[] = selected.map((n) => ({
       ...n,
-      id: randomId(),
+      id: RandomId.create(),
       startTime: Math.max(0, this.snapTime(n.startTime + span)),
     }));
     this.sequence.update((seq) => [...seq, ...created]);
@@ -578,7 +531,7 @@ export class SoundMixerStateService {
         ),
       );
     } else {
-      this.presets.update((list) => [...list, { ...draft, id: draft.id || randomId() }]);
+      this.presets.update((list) => [...list, { ...draft, id: draft.id || RandomId.create() }]);
     }
   }
 
@@ -589,7 +542,7 @@ export class SoundMixerStateService {
    * @returns {SynthPreset} The newly created duplicate preset.
    */
   duplicatePreset(preset: SynthPreset): SynthPreset {
-    const copy: SynthPreset = { ...preset, id: randomId(), name: tr('preset.copy', { name: preset.name }) };
+    const copy: SynthPreset = { ...preset, id: RandomId.create(), name: tr('preset.copy', { name: preset.name }) };
     this.presets.update((list) => [...list, copy]);
     return copy;
   }
@@ -628,7 +581,7 @@ export class SoundMixerStateService {
     });
 
     const pattern: SoundPatternPreset = {
-      id: randomId(),
+      id: RandomId.create(),
       name: name.trim() || tr('pattern.default_name', { length: this.patterns().length + 1 }),
       colorClass: selected[0].colorClass,
       duration: Math.max(MIN_DURATION, Math.round((maxEnd - minTime) * 1000) / 1000),
@@ -653,7 +606,7 @@ export class SoundMixerStateService {
     this.ensureTrackCount(trackIndex + maxOffset + 1);
     const created: SynthNote[] = pattern.notes.map((entry) => ({
       ...entry.note,
-      id: randomId(),
+      id: RandomId.create(),
       startTime: Math.max(0, this.snapTime(startTime + entry.offsetTime)),
       trackIndex: trackIndex + entry.trackOffset,
     }));
@@ -683,7 +636,7 @@ export class SoundMixerStateService {
   duplicatePattern(pattern: SoundPatternPreset): SoundPatternPreset {
     const copy: SoundPatternPreset = {
       ...pattern,
-      id: randomId(),
+      id: RandomId.create(),
       name: tr('pattern.copy', { name: pattern.name }),
       notes: pattern.notes.map((n) => ({ ...n, note: { ...n.note } })),
     };
@@ -712,7 +665,7 @@ export class SoundMixerStateService {
     const nextIdx = this.tracks().length + 1;
     this.tracks.update((list) => [
       ...list,
-      { id: randomId(), name: name || tr('track.default_name_add', { nextIdx: nextIdx }), muted: false, solo: false, volume: 1 },
+      { id: RandomId.create(), name: name || tr('track.default_name_add', { nextIdx: nextIdx }), muted: false, solo: false, volume: 1 },
     ]);
   }
 
@@ -726,7 +679,7 @@ export class SoundMixerStateService {
     if (minCount <= current) return;
     const extra: MixerTrack[] = [];
     for (let i = current + 1; i <= minCount; i++) {
-      extra.push({ id: randomId(), name: tr('track.default_name_ensure', { i: i }), muted: false, solo: false, volume: 1 });
+      extra.push({ id: RandomId.create(), name: tr('track.default_name_ensure', { i: i }), muted: false, solo: false, volume: 1 });
     }
     this.tracks.update((list) => [...list, ...extra]);
   }

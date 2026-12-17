@@ -19,14 +19,7 @@ import { Icon } from "src/app/components/icon/icon";
 import { AssetCodeService, ScriptFile } from "../asset-code.service";
 import { WorkspaceNode, FileContentResult } from "../asset-code.models";
 import { BrowserCompilerService } from "../browser-compiler.service";
-import {
-  ENTRY_SCRIPT,
-  SCRIPTS_DIR,
-  buildWorkspaceTree,
-  classNameFor,
-  normalizeScriptPath,
-} from "../script-workspace";
-import { scriptTemplate } from "../script-templates";
+import { ENTRY_SCRIPT, SCRIPTS_DIR, ScriptPaths } from "../script-workspace";
 import { EditorStateService } from "@editor/services/editor-state.service";
 import { Subscription } from "rxjs";
 import { LoadingService } from "src/app/services/loading.service";
@@ -34,6 +27,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { MonacoService } from "../monaco.service";
 import { WorkspaceComponent } from "@editor/components/workspace/workspace";
 import { scoped } from '../../i18n/i18n';
+import { ScriptTemplates } from "../script-templates";
 
 const tr = scoped('code_editor.editor.code_editor');
 
@@ -322,7 +316,7 @@ export class CodeWorkspaceComponent
    * @description Rebuilds the hierarchical workspace tree structure based on the current list of loaded scripts.
    */
   private refreshTree(): void {
-    this.rootNode = buildWorkspaceTree(this.scripts.map((f) => f.path));
+    this.rootNode = ScriptPaths.tree(this.scripts.map((f) => f.path));
     this.cdr.detectChanges();
   }
 
@@ -527,7 +521,7 @@ export class CodeWorkspaceComponent
    */
   private async createScript(input: string): Promise<void> {
     if (!this.projectId) return;
-    const path = normalizeScriptPath(input);
+    const path = ScriptPaths.normalize(input);
     if (!path) {
       this.showToast(tr('error.invalid_script_name', { input: input }), "error");
       return;
@@ -537,7 +531,7 @@ export class CodeWorkspaceComponent
       return;
     }
     try {
-      const content = scriptTemplate(path === ENTRY_SCRIPT ? "game" : "behaviour", classNameFor(path));
+      const content = ScriptTemplates.create(path === ENTRY_SCRIPT ? "game" : "behaviour", ScriptPaths.className(path));
       const script = await this.codeService.createScript(this.projectId, path, content);
       this.scripts.push(script);
       this.monacoService.createOrGetModel(SCRIPTS_DIR + path, content, "typescript");

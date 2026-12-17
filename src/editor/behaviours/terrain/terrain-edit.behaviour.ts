@@ -19,10 +19,7 @@ import {
   TerrainGrassBehaviour,
   TerrainVegetationBehaviour,
 } from "omega-game-engine";
-import {
-  TerrainOutcropsBehaviour,
-  TerrainPebblesBehaviour,
-} from "omega-game-engine";
+import { TerrainOutcropsBehaviour, TerrainPebblesBehaviour } from "omega-game-engine";
 import { EditorService } from "@editor/services/editor.service";
 import { Raycast } from "../scene-editor/raycast";
 import { LayerShape } from "@editor/scene/relief-layers/layer-types";

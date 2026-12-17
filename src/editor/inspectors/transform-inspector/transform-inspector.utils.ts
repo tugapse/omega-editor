@@ -22,15 +22,19 @@ export const TRANSFORM_ROWS: readonly { row: TransformRow; labelKey: string }[] 
  */
 export const AXES = ['x', 'y', 'z'] as const;
 
-/**
- * A transform value as shown in a field: at most `decimals` decimals, no
- * trailing zeros and never "-0", so long floats fit the narrow fields.
- * @param {number} value - The numeric value to format.
- * @param {number} [decimals=3] - The maximum number of decimal places to display.
- * @returns {string} The formatted string representation of the value.
- */
-export function formatAxisValue(value: number, decimals = 3): string {
-  if (!Number.isFinite(value)) return String(value);
-  const rounded = Number(value.toFixed(decimals));
-  return Object.is(rounded, -0) ? '0' : String(rounded);
+/** How the transform's numbers show. */
+export class AxisValue {
+  /**
+   * A transform value as shown in a field: at most `decimals` decimals, no
+   * trailing zeros and never "-0", so long floats fit the narrow fields.
+   * @param {number} value - The numeric value to format.
+   * @param {number} [decimals=3] - The maximum number of decimal places to display.
+   * @returns {string} The formatted string representation of the value.
+   */
+  static format(value: number, decimals = 3): string {
+    if (!Number.isFinite(value)) return String(value);
+    const rounded = Number(value.toFixed(decimals));
+    return Object.is(rounded, -0) ? '0' : String(rounded);
+  }
 }
+

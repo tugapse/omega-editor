@@ -3,13 +3,15 @@ import { HttpEventType } from '@angular/common/http';
 import { UploadConflictMode } from 'src/app/api/models/omega-api.models';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { OmegaDropzoneComponent } from '../omega-dropzone.component';
-import { assetTypeOf, formatBytes, joinPath, nameError, typeIcon, typeLabel } from '../../asset-paths';
 import { DroppedFiles, UploadItem } from '../../dropped-files';
-import { errorMessage } from '../../assets-explorer.service';
-import { isImportableModel, ModelImportService } from '../../model-import.service';
-import { tiffToPng } from '@editor/images/tiff/tiff-to-png';
-import { conflictingRows, ConflictChoice, newRow, rowDestination, UploadRow, UploadTarget } from './upload-rows';
+import { ModelImportService } from '../../model-import.service';
+import { ConflictChoice, UploadRow, UploadTarget, UploadRows } from './upload-rows';
 import { scoped } from '../../../../../i18n/i18n';
+import { ErrorText } from '../../../../../shared/error-text';
+import { TiffConverter } from '@editor/images/tiff/tiff-to-png';
+import { AssetTypes } from '../../asset-types';
+import { AssetFormat } from '../../asset-format';
+import { AssetPaths } from '../../asset-paths';
 
 const tr = scoped('editor.asset_explorer.upload_dialog.asset_upload_dialog');
 
@@ -81,28 +83,28 @@ export class AssetUploadDialogComponent implements OnInit {
   /** Make a prefab for each uploaded 3D model (remembered). */
   readonly importModels = signal(this.imports.autoImport);
   /** Computed signal: true if any row is an importable model and has not been skipped. */
-  readonly hasModels = computed(() => this.rows().some((r) => isImportableModel(r.name) && r.state !== 'skipped'));
+  readonly hasModels = computed(() => this.rows().some((r) => ModelImportService.isImportable(r.name) && r.state !== 'skipped'));
 
   /** Computed signal: true if the current folder is the project root. */
   readonly atRoot = computed(() => this.folder() === '');
   /** Computed signal: where the upload goes. */
   private readonly target = computed<UploadTarget>(() => ({ folder: this.folder(), sortByType: this.sortByType() }));
   /** Computed signal: ids of the rows whose name is taken. */
-  private readonly conflictIds = computed(() => conflictingRows(this.rows(), this.target(), this.namesIn()));
+  private readonly conflictIds = computed(() => UploadRows.conflicting(this.rows(), this.target(), this.namesIn()));
   /** Computed signal: rows that are ready to upload or have encountered an error. */
   readonly pending = computed(() => this.rows().filter((r) => r.state === 'ready' || r.state === 'error'));
   /** Computed signal: rows that are ready and have a name conflict. */
   readonly conflicts = computed(() => this.rows().filter((r) => r.state === 'ready' && this.conflict(r)));
   /** Computed signal: true if any ready row has a name error. */
-  readonly invalid = computed(() => this.rows().some((r) => r.state === 'ready' && !!nameError(r.name)));
+  readonly invalid = computed(() => this.rows().some((r) => r.state === 'ready' && !!AssetPaths.nameError(r.name)));
   /** Computed signal: the count of rows that have failed during upload. */
   readonly failed = computed(() => this.rows().filter((r) => r.state === 'error').length);
 
-  readonly icon = typeIcon;
-  readonly label = typeLabel;
-  readonly bytes = formatBytes;
-  readonly typeOf = assetTypeOf;
-  readonly nameProblem = nameError;
+  readonly icon = AssetTypes.icon;
+  readonly label = AssetTypes.label;
+  readonly bytes = AssetFormat.bytes;
+  readonly typeOf = AssetTypes.ofName;
+  readonly nameProblem = AssetPaths.nameError;
 
   /**
    * Lifecycle hook called after component initialization.
@@ -137,7 +139,7 @@ export class AssetUploadDialogComponent implements OnInit {
     this.done.set(false);
     this.rows.update((rows) => [
       ...rows.filter((r) => r.state !== 'done' && r.state !== 'skipped'),
-      ...items.map((item) => newRow(this.nextId++, item)),
+      ...items.map((item) => UploadRows.create(this.nextId++, item)),
     ]);
   }
 
@@ -181,7 +183,7 @@ export class AssetUploadDialogComponent implements OnInit {
    * @returns The calculated destination folder path.
    */
   destination(row: UploadRow): string {
-    return rowDestination(row, this.target());
+    return UploadRows.destination(row, this.target());
   }
 
   /**
@@ -235,7 +237,7 @@ export class AssetUploadDialogComponent implements OnInit {
     let file = row.file;
     if (row.fromTiff) {
       try {
-        file = await tiffToPng(row.file);
+        file = await TiffConverter.toPng(row.file);
       } catch (err) {
         console.error(`[assets] "${row.file.name}" could not be converted to PNG.`, err);
         this.patch(row, { state: 'error', error: tr('error.tiff_failed') });
@@ -250,11 +252,11 @@ export class AssetUploadDialogComponent implements OnInit {
           }
           if (event.type === HttpEventType.Response) {
             this.patch(row, { state: 'done', progress: 100 });
-            resolve(event.body?.virtualPath ?? joinPath(this.destination(row), row.name));
+            resolve(event.body?.virtualPath ?? AssetPaths.join(this.destination(row), row.name));
           }
         },
         error: (err) => {
-          this.patch(row, { state: 'error', error: errorMessage(err, 'Upload failed.') });
+          this.patch(row, { state: 'error', error: ErrorText.of(err, 'Upload failed.') });
           resolve(null);
         },
       });

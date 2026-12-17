@@ -33,25 +33,26 @@ export class RangeFillDirective implements AfterViewChecked {
    * since the last check to prevent unnecessary DOM manipulation.
    */
   update(): void {
-    const pos = `${rangeFillPercent(this.input.value, this.input.min, this.input.max)}%`;
+    const pos = `${RangeFillDirective.percent(this.input.value, this.input.min, this.input.max)}%`;
     if (pos === this.last) return;
     this.last = pos;
     this.input.style.setProperty('--slider-pos', pos);
   }
+
+  /**
+   * Calculates the percentage position of a given value relative to a minimum and maximum range.
+   *
+   * @param {string} value The current value of the range input (as a string).
+   * @param {string} min The minimum value of the range (as a string). Defaults to 0 if empty.
+   * @param {string} max The maximum value of the range (as a string). Defaults to 100 if empty.
+   * @returns {number} The calculated position as a percentage (0-100), or 0 if inputs are invalid.
+   */
+  static percent(value: string, min: string, max: string): number {
+    const lo = min === '' ? 0 : Number(min);
+    const hi = max === '' ? 100 : Number(max);
+    const v = Number(value);
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || !Number.isFinite(v) || hi <= lo) return 0;
+    return Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100));
+  }
 }
 
-/**
- * Calculates the percentage position of a given value relative to a minimum and maximum range.
- *
- * @param {string} value The current value of the range input (as a string).
- * @param {string} min The minimum value of the range (as a string). Defaults to 0 if empty.
- * @param {string} max The maximum value of the range (as a string). Defaults to 100 if empty.
- * @returns {number} The calculated position as a percentage (0-100), or 0 if inputs are invalid.
- */
-export function rangeFillPercent(value: string, min: string, max: string): number {
-  const lo = min === '' ? 0 : Number(min);
-  const hi = max === '' ? 100 : Number(max);
-  const v = Number(value);
-  if (!Number.isFinite(lo) || !Number.isFinite(hi) || !Number.isFinite(v) || hi <= lo) return 0;
-  return Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100));
-}

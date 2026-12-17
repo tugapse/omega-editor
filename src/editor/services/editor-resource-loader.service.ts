@@ -3,8 +3,8 @@ import { firstValueFrom } from 'rxjs';
 import { builtinTextureUrl, isRenderTextureUri, LoadedImage, ResourceLoader, Resources } from 'omega-game-engine';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { EditorStateService } from './editor-state.service';
-import { assetIdFromUri } from '../scene/texture-refs';
 import { scoped } from '../../i18n/i18n';
+import { TextureRefs } from '../scene/texture-refs';
 
 const tr = scoped('editor.services.editor_resource_loader');
 
@@ -35,7 +35,7 @@ export class EditorResourceLoader implements ResourceLoader {
    * @returns A promise that resolves to the text content.
    */
   async loadText(uri: string): Promise<string> {
-    const assetId = assetIdFromUri(uri);
+    const assetId = TextureRefs.assetId(uri);
     if (!assetId) return Resources.defaultLoader.loadText(uri);
     return (await this.download(assetId)).text();
   }
@@ -46,7 +46,7 @@ export class EditorResourceLoader implements ResourceLoader {
    * @returns A promise that resolves to the ArrayBuffer containing the binary data.
    */
   async loadBinary(uri: string): Promise<ArrayBuffer> {
-    const assetId = assetIdFromUri(uri);
+    const assetId = TextureRefs.assetId(uri);
     if (!assetId) return Resources.defaultLoader.loadBinary!(uri);
     return (await this.download(assetId)).arrayBuffer();
   }
@@ -57,7 +57,7 @@ export class EditorResourceLoader implements ResourceLoader {
    * @returns A promise that resolves to a LoadedImage object.
    */
   async loadImage(uri: string): Promise<LoadedImage> {
-    const assetId = assetIdFromUri(uri);
+    const assetId = TextureRefs.assetId(uri);
     if (!assetId) return Resources.defaultLoader.loadImage(uri);
     const blob = await this.download(assetId);
     if (!this.previews.has(uri)) this.previews.set(uri, URL.createObjectURL(blob));
@@ -72,7 +72,7 @@ export class EditorResourceLoader implements ResourceLoader {
    */
   previewUrl(uri: string | null | undefined): string | null {
     if (!uri) return null;
-    if (assetIdFromUri(uri)) return this.previews.get(uri) ?? null;
+    if (TextureRefs.assetId(uri)) return this.previews.get(uri) ?? null;
     // A camera's render texture has no image file to show.
     if (isRenderTextureUri(uri)) return null;
     return builtinTextureUrl(uri) ?? uri;

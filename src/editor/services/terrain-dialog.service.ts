@@ -1,7 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import {
-  NEW_TERRAIN_DEFAULT, NewTerrainOptions,
-} from '@editor/scene/terrain-factory';
+import { NEW_TERRAIN_DEFAULT, NewTerrainOptions } from '@editor/scene/terrain-factory';
 import { HeightmapTerrainOptions, HeightmapTerrain } from '@editor/scene/heightmap-terrain';
 import { LoadedHeightmap } from '@editor/scene/heightmap-file.service';
 

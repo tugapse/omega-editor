@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { FolderNode } from '../../asset-paths';
-import { folderAcceptsDrag, hasDraggedEntries } from '../../asset-drag';
+import { AssetDrag } from '../../asset-drag';
 
 /**
  * The project's folders (no files): click to open a folder, the arrow to expand it, drop to move into it.
@@ -66,10 +66,10 @@ export class AssetTreeComponent {
    * @param path The path of the folder element being hovered over.
    */
   onDragOver(event: DragEvent, path: string): void {
-    if (!event.dataTransfer || !folderAcceptsDrag(event)) return;
+    if (!event.dataTransfer || !AssetDrag.folderAccepts(event)) return;
     event.preventDefault();
     event.stopPropagation();
-    event.dataTransfer.dropEffect = hasDraggedEntries(event) ? 'move' : 'copy';
+    event.dataTransfer.dropEffect = AssetDrag.hasEntries(event) ? 'move' : 'copy';
     this.dropTarget.set(path);
   }
 

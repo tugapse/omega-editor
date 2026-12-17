@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Scene, SceneEntity } from 'omega-game-engine';
-import { subtreeWithTransient } from '@editor/scene/entity-tree';
 import { EditorService } from './editor.service';
+import { EntityTree } from '@editor/scene/entity-tree';
 
 /**
  * Editor-only visibility and locking, like Unity's scene visibility: hidden
@@ -120,7 +120,7 @@ export class EditorVisibilityService {
     const hide = new Set<SceneEntity>();
     for (const uuid of this.hidden()) {
       const root = scene.getEntitieByUuid(uuid);
-      if (root) for (const e of subtreeWithTransient(scene.objects, root)) hide.add(e);
+      if (root) for (const e of EntityTree.subtree(scene.objects, root)) hide.add(e);
     }
     for (const e of scene.objects) {
       const wasHidden = this.realShow.has(e.uuid);

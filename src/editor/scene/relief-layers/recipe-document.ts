@@ -1,15 +1,11 @@
-/**
- * .relief documents: a recipe in the editor-document envelope, with painted
- * maps in the binary beside it. Reading checks every field, so a hand-edited
- * or damaged file gives a usable recipe or a clear error, never a crash later.
- */
-import { kindOfType } from '@editor/components/asset-explorer/asset-kinds';
-import { BlobArrays, BlobTable, packBlobs, readDocument, writeDocument } from '@editor/assets/editor-document';
+import { BlobArrays, BlobTable, EditorDocuments } from '@editor/assets/editor-document';
 import { LayerBlend, LayerShape, ReliefLayer, ReliefRecipe, TerrainEdge } from './layer-types';
 import { LayerParts } from './layer-parts';
 import { ReliefOptions } from '../terrain-generator';
+import { BlobPack } from '@editor/assets/blob-pack';
+import { AssetKinds } from '@editor/components/asset-explorer/asset-kinds';
 
-const FORMAT = kindOfType('relief').document!;
+const FORMAT = AssetKinds.ofType('relief').document!;
 const BLENDS: LayerBlend[] = ['replace', 'add', 'raise', 'carve'];
 const EDGES: TerrainEdge[] = ['near', 'far', 'left', 'right'];
 
@@ -22,7 +18,7 @@ export class RecipeDocument {
    * @throws DocumentError when it is not a relief recipe or is newer than the editor.
    */
   static read(text: string): { recipe: ReliefRecipe; blobs: BlobTable | null } {
-    const doc = readDocument<any>(text, FORMAT);
+    const doc = EditorDocuments.read<any>(text, FORMAT);
     const layers = Array.isArray(doc.data?.layers) ? doc.data.layers.map(RecipeDocument.readLayer) : [];
     return { recipe: { layers }, blobs: doc.blobs ?? null };
   }
@@ -37,9 +33,9 @@ export class RecipeDocument {
   static write(recipe: ReliefRecipe, arrays: BlobArrays, binFile: string): { text: string; bytes: Uint8Array | null } {
     const used: BlobArrays = {};
     for (const l of recipe.layers) for (const s of l.shapes) if (s.kind === 'painted' && arrays[s.blob]) used[s.blob] = arrays[s.blob];
-    if (Object.keys(used).length === 0) return { text: writeDocument(FORMAT, recipe), bytes: null };
-    const { bytes, table } = packBlobs(used, binFile);
-    return { text: writeDocument(FORMAT, recipe, table), bytes };
+    if (Object.keys(used).length === 0) return { text: EditorDocuments.write(FORMAT, recipe), bytes: null };
+    const { bytes, table } = BlobPack.pack(used, binFile);
+    return { text: EditorDocuments.write(FORMAT, recipe, table), bytes };
   }
 
   /**

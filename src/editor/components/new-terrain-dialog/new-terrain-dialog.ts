@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, effect, HostListener, inject, signal } from '@angular/core';
 import {
-  MAX_NEW_TERRAIN_CHUNKS, MAX_NEW_TERRAIN_SIDE, NEW_TERRAIN_CHUNK_SIZES, NEW_TERRAIN_DEFAULT, NEW_TERRAIN_RESOLUTIONS,
-  NewTerrainOptions, TerrainFactory } from '@editor/scene/terrain-factory';
+  MAX_NEW_TERRAIN_CHUNKS,
+  MAX_NEW_TERRAIN_SIDE,
+  NEW_TERRAIN_CHUNK_SIZES,
+  NEW_TERRAIN_DEFAULT,
+  NEW_TERRAIN_RESOLUTIONS,
+  NewTerrainOptions,
+  TerrainFactory,
+} from '@editor/scene/terrain-factory';
 import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
 import { scoped } from '../../../i18n/i18n';
 

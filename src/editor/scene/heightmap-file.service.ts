@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { rawToHeightmap, rgbaToHeightmap, Heightmap } from 'omega-game-engine';
-import { decodeTiff } from '@editor/images/tiff/tiff-decoder';
-import { isTiff } from '@editor/images/tiff/tiff-image';
-import { toHeightmap } from '@editor/images/tiff/tiff-samples';
 import { scoped } from '../../i18n/i18n';
+import { TiffFiles } from '@editor/images/tiff/tiff-image';
+import { TiffDecoder } from '@editor/images/tiff/tiff-decoder';
+import { TiffSamples } from '@editor/images/tiff/tiff-samples';
 
 const tr = scoped('editor.scene.terrain_factory');
 
@@ -32,10 +32,10 @@ export class HeightmapFileService {
       if (map.width < 2) throw new Error(tr('error.file_too_small'));
       return { map, bits: 16, fileName: file.name };
     }
-    if (isTiff(file.name)) {
-      const image = await decodeTiff(await file.arrayBuffer());
+    if (TiffFiles.matches(file.name)) {
+      const image = await TiffDecoder.decode(await file.arrayBuffer());
       if (Math.min(image.width, image.height) < 2) throw new Error(tr('error.file_too_small'));
-      return { map: toHeightmap(image), bits: image.bits >= 16 ? 16 : 8, fileName: file.name };
+      return { map: TiffSamples.toHeightmap(image), bits: image.bits >= 16 ? 16 : 8, fileName: file.name };
     }
     const bitmap = await createImageBitmap(file);
     const c = document.createElement('canvas');

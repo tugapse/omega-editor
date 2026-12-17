@@ -1,7 +1,7 @@
 import { vec3 } from 'gl-matrix';
 import { Camera, CameraType } from 'omega-game-engine';
 import { EditorCameraBehaviour } from '../behaviours/scene-editor/editor-camera-behaviour';
-import { orthoSizeFor, orthoSizeToFrame, standOffFor, VIEW_2D_FORWARD, view2DPosition, viewPivot } from './viewport-2d';
+import { VIEW_2D_FORWARD, Viewport2D } from './viewport-2d';
 
 /** Where the editor camera was and looked in 3D, to go back to it. */
 interface Pose3D {
@@ -52,11 +52,11 @@ export class Viewport2DController {
     const position = vec3.clone(camera.transform.worldPosition);
     const forward = vec3.clone(camera.transform.forward);
     this.pose3D = { position, forward };
-    const pivot = viewPivot(position, forward);
-    camera.orthoSize = orthoSizeFor(vec3.distance(position, pivot), camera.fieldOfView);
+    const pivot = Viewport2D.pivot(position, forward);
+    camera.orthoSize = Viewport2D.orthoSize(vec3.distance(position, pivot), camera.fieldOfView);
     this._active = true;
     this.setProjection(CameraType.ORTHOGRAPHIC);
-    this.place(view2DPosition(pivot, this.standOff()), VIEW_2D_FORWARD);
+    this.place(Viewport2D.position(pivot, this.standOff()), VIEW_2D_FORWARD);
   }
 
   /**
@@ -82,7 +82,7 @@ export class Viewport2DController {
   adaptView(position: vec3, forward: vec3): Pose3D {
     if (!this._active) return { position, forward };
     this.pose3D = { position: vec3.clone(position), forward: vec3.clone(forward) };
-    return { position: view2DPosition(viewPivot(position, forward), this.standOff()), forward: VIEW_2D_FORWARD };
+    return { position: Viewport2D.position(Viewport2D.pivot(position, forward), this.standOff()), forward: VIEW_2D_FORWARD };
   }
 
   /**
@@ -94,10 +94,10 @@ export class Viewport2DController {
   framePoint(target: vec3, radius?: number): vec3 {
     const camera = this.camera();
     if (radius !== undefined) {
-      camera.orthoSize = orthoSizeToFrame(radius);
+      camera.orthoSize = Viewport2D.orthoSizeToFrame(radius);
       camera.updateProjectionMatrix();
     }
-    return view2DPosition(target, this.standOff(radius));
+    return Viewport2D.position(target, this.standOff(radius));
   }
 
   /**
@@ -107,7 +107,7 @@ export class Viewport2DController {
    */
   private standOff(radius?: number): number {
     const camera = this.camera();
-    return standOffFor(radius ?? camera.orthoSize * Math.max(1, camera.aspectRatio), camera.farPlane);
+    return Viewport2D.standOff(radius ?? camera.orthoSize * Math.max(1, camera.aspectRatio), camera.farPlane);
   }
 
   /**

@@ -1,11 +1,11 @@
 import { Engine, isPrefabData, PrefabData, refreshPrefabInstances, Scene, SceneHost, SceneManager } from 'omega-game-engine';
 import { GameScene } from '../../src/game-build/game-format';
 import { SceneHold } from '../../src/runtime/scene-hold';
-import { hearScene, startSceneAudio } from '../../src/runtime/scene-audio';
 import { SoundSettings } from '../../src/runtime/sound-settings';
-import { startScenePhysics } from '../../src/runtime/scene-physics';
 import { GameLoader } from './game-loader';
 import { SoundHint } from './sound-hint';
+import { GameSound } from '../../src/runtime/scene-audio';
+import { ScenePhysics } from '../../src/runtime/scene-physics';
 
 /** Loads the game's scenes and runs them in the engine (`Scenes.load` in scripts). */
 export class PlayerSceneHost implements SceneHost {
@@ -32,15 +32,15 @@ export class PlayerSceneHost implements SceneHost {
     scene.setGlRenderingContext(this.gl);
     // A prefab edited after the scene was saved: the editor brings its instances up to date on opening.
     await refreshPrefabInstances(this.gl, scene, (uri) => this.loadPrefab(uri));
-    await startScenePhysics(scene);
-    startSceneAudio(scene, this.sound);
+    await ScenePhysics.start(scene);
+    GameSound.start(scene, this.sound);
     return scene;
   }
 
   activate(_name: string, scene: Scene): void {
     const before = this.engine.currentScene;
     this.hold.release();
-    hearScene(scene);
+    GameSound.hear(scene);
     this.engine.loadScene(scene);
     scene.isRunning = true;
     before?.destroy();

@@ -1,17 +1,12 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-  HTTP_INTERCEPTORS,
-  withXhr
-} from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, HTTP_INTERCEPTORS, withXhr } from '@angular/common/http';
 
 import { routes } from './app.routes';
 import { AuthInterceptor } from './api/auth.interceptor';
 import { environment } from '../environment';
 import { API_URL } from './api/api-url.token';
-import { appUrl } from './app-url';
+import { AppUrl } from './app-url';
 
 /**
  * @description Configuration object for the Angular application.
@@ -56,7 +51,7 @@ export const appConfig: ApplicationConfig = {
      */
     {
       provide: API_URL,
-      useValue: environment.apiUrl ? environment.apiUrl + '/api' : new URL(appUrl('api')).pathname,
+      useValue: environment.apiUrl ? environment.apiUrl + '/api' : new URL(AppUrl.to('api')).pathname,
     },
   ],
 };

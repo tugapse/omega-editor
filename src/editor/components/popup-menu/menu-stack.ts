@@ -4,18 +4,6 @@ import { MenuNavigator } from './menu-navigator';
 import { MenuPanel } from './menu-panel';
 import { MenuAnchor } from './menu-placement';
 
-/**
- * Runs what was picked. Whoever shows the menu closes it first.
- * @param node The row picked.
- */
-export async function runMenuNode(node: MenuNode): Promise<void> {
-  try {
-    await node.run?.();
-  } catch (err) {
-    console.error(`[menu] "${node.label}" failed.`, err);
-  }
-}
-
 /** An open menu with its open submenus, each in a panel of its own so that long ones can scroll. */
 @Component({
   selector: 'editor-menu-stack',
@@ -54,5 +42,17 @@ export class MenuStack {
       const panel = parent.element.getBoundingClientRect();
       return { left: panel.left, right: panel.right, top: row.top, bottom: row.bottom, side: 'beside' };
     };
+  }
+
+  /**
+   * Runs what was picked. Whoever shows the menu closes it first.
+   * @param node The row picked.
+   */
+  static async run(node: MenuNode): Promise<void> {
+    try {
+      await node.run?.();
+    } catch (err) {
+      console.error(`[menu] "${node.label}" failed.`, err);
+    }
   }
 }

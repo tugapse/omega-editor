@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ProjectResponse } from '../../api/models/omega-api.models';
 import { ProjectService } from '../../api/services/project.service';
-import { projectHue, projectInitials } from './home-utils';
 import { Picture } from './picture';
+import { ProjectCard } from './project-card';
 
 /**
  * A project's picture: a scene's thumbnail (taken when it is saved), else
@@ -100,10 +100,10 @@ export class ProjectThumb {
    * @computed hue - Computes the hue value based on the project ID.
    * @returns {number} The calculated hue value.
    */
-  readonly hue = computed(() => projectHue(this.project().id));
+  readonly hue = computed(() => ProjectCard.hue(this.project().id));
   /**
    * @computed initials - Computes the initials based on the project name.
    * @returns {string} The calculated initials.
    */
-  readonly initials = computed(() => projectInitials(this.project().name));
+  readonly initials = computed(() => ProjectCard.initials(this.project().name));
 }

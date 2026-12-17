@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, input, OnDestroy, OnInit, output } from '@angular/core';
 import { MenuNode } from '@editor/context-menu/context-menu.model';
 import { MenuNavigator } from './menu-navigator';
-import { pointAnchor } from './menu-placement';
-import { MenuStack, runMenuNode } from './menu-stack';
+import { MenuStack } from './menu-stack';
+import { MenuPlacement } from './menu-placement';
 
 /**
  * A popup menu at a screen point (a context menu): kept on screen, with
@@ -24,7 +24,7 @@ export class PopupMenu implements OnInit, OnDestroy {
 
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly nav = new MenuNavigator();
-  protected readonly anchor = computed(() => pointAnchor(this.x(), this.y()));
+  protected readonly anchor = computed(() => MenuPlacement.atPoint(this.x(), this.y()));
 
   ngOnInit(): void {
     this.nav.reset(this.items());
@@ -39,7 +39,7 @@ export class PopupMenu implements OnInit, OnDestroy {
 
   protected pick(node: MenuNode): void {
     this.closed.emit();
-    void runMenuNode(node);
+    void MenuStack.run(node);
   }
 
   private readonly onKey = (event: KeyboardEvent): void => {

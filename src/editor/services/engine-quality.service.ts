@@ -1,8 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { QualityOverrides, RenderPipelineSettings, RenderQuality, Scene } from 'omega-game-engine';
 import {
-  applyScenePreset, clean, copyPreviewToScene, previewPreset, readSceneQuality, SceneQuality,
-  SceneQualityKey, SceneQualitySnapshot, writeSceneQuality,
+  SceneQuality,
+  SceneQualityKey,
+  SceneQualitySnapshot,
+  PreviewQuality,
+  SceneQualityEditor,
 } from '@editor/quality/quality-model';
 import { EditorService } from './editor.service';
 import { EditorSettingsService } from './editor.settings';
@@ -55,7 +58,7 @@ export class EngineQualityService {
    */
   setPreview<K extends keyof QualityOverrides>(key: K, value: QualityOverrides[K] | undefined): void {
     const next = { ...this.preview, [key]: value };
-    this.settings.settings.preview = clean(next);
+    this.settings.settings.preview = PreviewQuality.clean(next);
     this.settings.apply();
   }
 
@@ -66,7 +69,7 @@ export class EngineQualityService {
   applyPreviewPreset(q: RenderQuality): void {
     // Tree density is not in presets: kept as it was.
     const treeDensity = this.preview.treeDensity;
-    this.settings.settings.preview = clean({ ...previewPreset(q), treeDensity });
+    this.settings.settings.preview = PreviewQuality.clean({ ...PreviewQuality.preset(q), treeDensity });
     this.settings.apply();
   }
 
@@ -86,7 +89,7 @@ export class EngineQualityService {
     const scene = this.scene;
     if (!scene) return;
     this.snapshot(scene);
-    copyPreviewToScene(scene, this.preview);
+    SceneQualityEditor.copyPreview(scene, this.preview);
     this.resetPreview();
   }
 
@@ -97,7 +100,7 @@ export class EngineQualityService {
    * @returns {SceneQuality | null} The scene quality settings, or null if no scene is active.
    */
   readScene(): SceneQuality | null {
-    return this.scene ? readSceneQuality(this.scene) : null;
+    return this.scene ? SceneQualityEditor.read(this.scene) : null;
   }
 
   /**
@@ -109,7 +112,7 @@ export class EngineQualityService {
     const scene = this.scene;
     if (!scene) return;
     this.snapshot(scene);
-    writeSceneQuality(scene, key, value);
+    SceneQualityEditor.write(scene, key, value);
   }
 
   /**
@@ -120,7 +123,7 @@ export class EngineQualityService {
     const scene = this.scene;
     if (!scene) return;
     this.snapshot(scene);
-    applyScenePreset(scene, q);
+    SceneQualityEditor.applyPreset(scene, q);
   }
 
   /**

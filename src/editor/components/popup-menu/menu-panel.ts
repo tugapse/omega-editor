@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, effect, ElementRef, inject, input, output, signal } from '@angular/core';
 import { MenuNode } from '@editor/context-menu/context-menu.model';
 import { MenuNavigator } from './menu-navigator';
-import { MenuAnchor, MenuPosition, placeMenu } from './menu-placement';
+import { MenuAnchor, MenuPosition, MenuPlacement } from './menu-placement';
 
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -42,7 +42,7 @@ export class MenuPanel implements AfterViewInit {
 
   ngAfterViewInit(): void {
     const size = { width: this.element.offsetWidth, height: this.element.offsetHeight };
-    this.place.set(placeMenu(this.anchor()(), size, { width: window.innerWidth, height: window.innerHeight }));
+    this.place.set(MenuPlacement.place(this.anchor()(), size, { width: window.innerWidth, height: window.innerHeight }));
   }
 
   /** The element of a row, for placing its submenu. */

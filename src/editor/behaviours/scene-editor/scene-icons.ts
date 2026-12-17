@@ -12,7 +12,7 @@ import {
   SpotLight,
 } from "omega-game-engine";
 import { TerrainOverlay } from "../terrain/terrain-overlay";
-import { drawAudioGlyph, emitterReach, hasAudioIcon } from "./audio-icons";
+import { AudioIcons } from "./audio-icons";
 
 /** An icon on screen this frame (renderer pixels). */
 export interface PlacedIcon {
@@ -31,79 +31,6 @@ const LINE = "rgba(255, 230, 140, 0.85)";
 const REACH = "rgba(143, 211, 255, 0.9)";
 const REACH_FAINT = "rgba(143, 211, 255, 0.4)";
 const FRUSTUM = "rgba(230, 230, 230, 0.85)";
-
-/**
- * The icon under (x, y): the nearest within `radius`, else null.
- * @param icons The array of placed icons.
- * @param x The x-coordinate in screen space.
- * @param y The y-coordinate in screen space.
- * @param radius The maximum search radius.
- * @returns The SceneEntity corresponding to the nearest icon, or null.
- */
-export function iconAt(
-  icons: readonly PlacedIcon[],
-  x: number,
-  y: number,
-  radius = ICON_HIT_RADIUS,
-): SceneEntity | null {
-  let best: SceneEntity | null = null;
-  let bestD = radius * radius;
-  for (const icon of icons) {
-    const d = (icon.x - x) ** 2 + (icon.y - y) ** 2;
-    if (d <= bestD) {
-      bestD = d;
-      best = icon.entity;
-    }
-  }
-  return best;
-}
-
-/**
- * Whether an entity gets an icon in the Scene view: lights, cameras, and what makes or hears sound.
- * @param entity The SceneEntity to check.
- * @returns True if the entity has an icon, false otherwise.
- */
-export function hasSceneIcon(entity: SceneEntity): boolean {
-  return entity instanceof Light || entity instanceof Camera || hasAudioIcon(entity);
-}
-
-/**
- * The four corners of a camera's view at `distance` in front of it (world),
- * in order top-left, top-right, bottom-right, bottom-left.
- * @param camera The Camera object.
- * @param aspect The aspect ratio of the camera view.
- * @param distance The distance along the camera's forward vector.
- * @returns An array of four vec3 representing the corner points in world space.
- */
-export function frustumCorners(
-  camera: Camera,
-  aspect: number,
-  distance: number,
-): vec3[] {
-  const halfH =
-    camera.cameraType === CameraType.ORTHOGRAPHIC
-      ? camera.orthoSize
-      : Math.tan((camera.fieldOfView * Math.PI) / 360) * distance;
-  const halfW = halfH * aspect;
-  const local: [number, number][] = [
-    [-halfW, halfH],
-    [halfW, halfH],
-    [halfW, -halfH],
-    [-halfW, -halfH],
-  ];
-  // The camera looks along its transform's forward; the corners follow its right and up.
-  const pos = camera.transform.worldPosition;
-  const f = camera.transform.forward,
-    r = camera.transform.right,
-    u = camera.transform.up;
-  return local.map(([x, y]) =>
-    vec3.fromValues(
-      pos[0] + f[0] * distance + r[0] * x + u[0] * y,
-      pos[1] + f[1] * distance + r[1] * x + u[1] * y,
-      pos[2] + f[2] * distance + r[2] * x + u[2] * y,
-    ),
-  );
-}
 
 /**
  * Icons for the scene's lights, cameras and sounds, drawn over the Scene view
@@ -132,7 +59,7 @@ export class SceneIcons {
    * @returns The SceneEntity icon found at (x, y), or null.
    */
   entityAt(x: number, y: number): SceneEntity | null {
-    return this.shown ? iconAt(this.icons, x, y) : null;
+    return this.shown ? SceneIcons.at(this.icons, x, y) : null;
   }
 
   /**
@@ -141,7 +68,7 @@ export class SceneIcons {
    */
   update(scene: Scene | null | undefined): void {
     this.icons = [];
-    const entities = scene?.objects.filter(hasSceneIcon) ?? [];
+    const entities = scene?.objects.filter(SceneIcons.has) ?? [];
     if (!entities.length) {
       if (this.shown) this.overlay.begin();
       this.shown = false;
@@ -151,7 +78,7 @@ export class SceneIcons {
     if (!ctx) return;
     this.shown = true;
     const eye = Camera.mainCamera?.transform.worldPosition;
-    const hover = iconAt(
+    const hover = SceneIcons.at(
       this.placeAll(entities),
       Mouse.mousePosition.x,
       Mouse.mousePosition.y,
@@ -162,7 +89,7 @@ export class SceneIcons {
 
     // Far ones first, so near icons sit on top.
     const placed = [...this.icons].sort(
-      (a, b) => dist(b.entity, eye) - dist(a.entity, eye),
+      (a, b) => SceneIcons.distance(b.entity, eye) - SceneIcons.distance(a.entity, eye),
     );
     for (const icon of placed) {
       const isSelected = icon.entity === this.selected;
@@ -237,9 +164,9 @@ export class SceneIcons {
 
     ctx.translate(x, y);
     ctx.scale(GLYPH_SCALE, GLYPH_SCALE);
-    if (entity instanceof Camera) drawCameraGlyph(ctx, 0, 0, entity.isMain);
-    else if (entity instanceof Light) drawLightGlyph(ctx, 0, 0, entity);
-    else drawAudioGlyph(ctx, entity);
+    if (entity instanceof Camera) SceneIcons.cameraGlyph(ctx, 0, 0, entity.isMain);
+    else if (entity instanceof Light) SceneIcons.lightGlyph(ctx, 0, 0, entity);
+    else AudioIcons.drawGlyph(ctx, entity);
     ctx.restore();
   }
 
@@ -265,7 +192,7 @@ export class SceneIcons {
         ? entity.targetWidth / Math.max(entity.targetHeight, 1)
         : w / Math.max(h, 1);
       const far = Math.min(entity.farPlane, 12);
-      const corners = frustumCorners(entity, aspect, far);
+      const corners = SceneIcons.frustumCorners(entity, aspect, far);
       ctx.strokeStyle = FRUSTUM;
       for (const c of corners) this.line(ctx, p, c);
       for (let i = 0; i < 4; i++)
@@ -282,7 +209,7 @@ export class SceneIcons {
       this.line(ctx, up, corners[1]);
     } else if (entity instanceof DirectionalLight) {
       // Parallel rays, as long on screen whatever the distance.
-      const len = Math.max(dist(entity, eye) * 0.18, 0.5);
+      const len = Math.max(SceneIcons.distance(entity, eye) * 0.18, 0.5);
       const d = entity.direction;
       const r = entity.transform.right,
         u = entity.transform.up;
@@ -343,7 +270,7 @@ export class SceneIcons {
         this.polyline(ctx, ring);
       }
     }
-    for (const { points, faint } of emitterReach(entity)) {
+    for (const { points, faint } of AudioIcons.reach(entity)) {
       ctx.strokeStyle = faint ? REACH_FAINT : REACH;
       this.polyline(ctx, points);
     }
@@ -389,111 +316,185 @@ export class SceneIcons {
     }
     ctx.stroke();
   }
-}
 
-/**
- * Calculates the distance between a SceneEntity's world position and a given eye position.
- * @param entity The entity whose position is to be measured.
- * @param eye The eye position (world coordinates).
- * @returns The distance between the two points.
- */
-function dist(entity: SceneEntity, eye: vec3 | undefined): number {
-  return eye ? vec3.distance(entity.transform.worldPosition, eye) : 0;
-}
-
-/**
- * Determines the color string representation of a light based on its color property.
- * @param light The Light object.
- * @returns A CSS color string (e.g., 'rgb(r, g, b)').
- */
-export function lightColor(light: Light): string {
-  const c = light.color;
-  if (!c) return "#ffe68c";
-  const ch = [c.r, c.g, c.b].map((v) => Math.max(0, v ?? 0));
-  const max = Math.max(...ch);
-  if (max <= 1e-6) return "rgb(255, 255, 255)";
-  const [r, g, b] = ch.map((v) => Math.round((v / max) * 255));
-  return `rgb(${r}, ${g}, ${b})`;
-}
-
-/**
- * Draws the glyph icon for a Camera.
- * @param ctx The 2D rendering context.
- * @param x The center x-coordinate for drawing.
- * @param y The center y-coordinate for drawing.
- * @param main True if this is the main camera.
- */
-function drawCameraGlyph(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  main: boolean,
-): void {
-  ctx.fillStyle = main ? "#ffffff" : "rgba(220, 220, 220, 0.9)";
-  ctx.beginPath();
-  ctx.roundRect(x - 6.5, y - 4, 9, 8, 1.5);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(x + 2.5, y - 1);
-  ctx.lineTo(x + 6.5, y - 3.5);
-  ctx.lineTo(x + 6.5, y + 3.5);
-  ctx.lineTo(x + 2.5, y + 1);
-  ctx.closePath();
-  ctx.fill();
-}
-
-/**
- * Draws the glyph icon for a Light (Directional, Spot, Point, or Ambient).
- * @param ctx The 2D rendering context.
- * @param x The center x-coordinate for drawing.
- * @param y The center y-coordinate for drawing.
- * @param light The Light object.
- */
-function drawLightGlyph(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  light: Light,
-): void {
-  const color = lightColor(light);
-  ctx.fillStyle = color;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.4;
-  if (light instanceof DirectionalLight) {
-    // A sun: a disc and rays.
-    ctx.beginPath();
-    ctx.arc(x, y, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      ctx.moveTo(x + Math.cos(a) * 5, y + Math.sin(a) * 5);
-      ctx.lineTo(x + Math.cos(a) * 7.5, y + Math.sin(a) * 7.5);
+  /**
+   * The icon under (x, y): the nearest within `radius`, else null.
+   * @param icons The array of placed icons.
+   * @param x The x-coordinate in screen space.
+   * @param y The y-coordinate in screen space.
+   * @param radius The maximum search radius.
+   * @returns The SceneEntity corresponding to the nearest icon, or null.
+   */
+  static at(
+    icons: readonly PlacedIcon[],
+    x: number,
+    y: number,
+    radius = ICON_HIT_RADIUS,
+  ): SceneEntity | null {
+    let best: SceneEntity | null = null;
+    let bestD = radius * radius;
+    for (const icon of icons) {
+      const d = (icon.x - x) ** 2 + (icon.y - y) ** 2;
+      if (d <= bestD) {
+        bestD = d;
+        best = icon.entity;
+      }
     }
-    ctx.stroke();
-  } else if (light instanceof SpotLight) {
-    // A beam widening downwards.
+    return best;
+  }
+
+  /**
+   * Whether an entity gets an icon in the Scene view: lights, cameras, and what makes or hears sound.
+   * @param entity The SceneEntity to check.
+   * @returns True if the entity has an icon, false otherwise.
+   */
+  static has(entity: SceneEntity): boolean {
+    return entity instanceof Light || entity instanceof Camera || AudioIcons.has(entity);
+  }
+
+  /**
+   * The four corners of a camera's view at `distance` in front of it (world),
+   * in order top-left, top-right, bottom-right, bottom-left.
+   * @param camera The Camera object.
+   * @param aspect The aspect ratio of the camera view.
+   * @param distance The distance along the camera's forward vector.
+   * @returns An array of four vec3 representing the corner points in world space.
+   */
+  static frustumCorners(
+    camera: Camera,
+    aspect: number,
+    distance: number,
+  ): vec3[] {
+    const halfH =
+      camera.cameraType === CameraType.ORTHOGRAPHIC
+        ? camera.orthoSize
+        : Math.tan((camera.fieldOfView * Math.PI) / 360) * distance;
+    const halfW = halfH * aspect;
+    const local: [number, number][] = [
+      [-halfW, halfH],
+      [halfW, halfH],
+      [halfW, -halfH],
+      [-halfW, -halfH],
+    ];
+    // The camera looks along its transform's forward; the corners follow its right and up.
+    const pos = camera.transform.worldPosition;
+    const f = camera.transform.forward,
+      r = camera.transform.right,
+      u = camera.transform.up;
+    return local.map(([x, y]) =>
+      vec3.fromValues(
+        pos[0] + f[0] * distance + r[0] * x + u[0] * y,
+        pos[1] + f[1] * distance + r[1] * x + u[1] * y,
+        pos[2] + f[2] * distance + r[2] * x + u[2] * y,
+      ),
+    );
+  }
+
+  /**
+   * Determines the color string representation of a light based on its color property.
+   * @param light The Light object.
+   * @returns A CSS color string (e.g., 'rgb(r, g, b)').
+   */
+  static lightColor(light: Light): string {
+    const c = light.color;
+    if (!c) return "#ffe68c";
+    const ch = [c.r, c.g, c.b].map((v) => Math.max(0, v ?? 0));
+    const max = Math.max(...ch);
+    if (max <= 1e-6) return "rgb(255, 255, 255)";
+    const [r, g, b] = ch.map((v) => Math.round((v / max) * 255));
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  /**
+   * Calculates the distance between a SceneEntity's world position and a given eye position.
+   * @param entity The entity whose position is to be measured.
+   * @param eye The eye position (world coordinates).
+   * @returns The distance between the two points.
+   */
+  private static distance(entity: SceneEntity, eye: vec3 | undefined): number {
+    return eye ? vec3.distance(entity.transform.worldPosition, eye) : 0;
+  }
+
+  /**
+   * Draws the glyph icon for a Camera.
+   * @param ctx The 2D rendering context.
+   * @param x The center x-coordinate for drawing.
+   * @param y The center y-coordinate for drawing.
+   * @param main True if this is the main camera.
+   */
+  private static cameraGlyph(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    main: boolean,
+  ): void {
+    ctx.fillStyle = main ? "#ffffff" : "rgba(220, 220, 220, 0.9)";
     ctx.beginPath();
-    ctx.moveTo(x - 2, y - 6);
-    ctx.lineTo(x + 2, y - 6);
-    ctx.lineTo(x + 6, y + 5);
-    ctx.lineTo(x - 6, y + 5);
-    ctx.closePath();
+    ctx.roundRect(x - 6.5, y - 4, 9, 8, 1.5);
     ctx.fill();
-  } else if (light instanceof PointLight) {
-    // A bulb.
     ctx.beginPath();
-    ctx.arc(x, y - 1.5, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillRect(x - 2, y + 3, 4, 3);
-  } else {
-    // Ambient: a half-lit disc.
-    ctx.beginPath();
-    ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(x, y, 5.5, -Math.PI / 2, Math.PI / 2);
+    ctx.moveTo(x + 2.5, y - 1);
+    ctx.lineTo(x + 6.5, y - 3.5);
+    ctx.lineTo(x + 6.5, y + 3.5);
+    ctx.lineTo(x + 2.5, y + 1);
     ctx.closePath();
     ctx.fill();
   }
+
+  /**
+   * Draws the glyph icon for a Light (Directional, Spot, Point, or Ambient).
+   * @param ctx The 2D rendering context.
+   * @param x The center x-coordinate for drawing.
+   * @param y The center y-coordinate for drawing.
+   * @param light The Light object.
+   */
+  private static lightGlyph(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    light: Light,
+  ): void {
+    const color = SceneIcons.lightColor(light);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.4;
+    if (light instanceof DirectionalLight) {
+      // A sun: a disc and rays.
+      ctx.beginPath();
+      ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ctx.moveTo(x + Math.cos(a) * 5, y + Math.sin(a) * 5);
+        ctx.lineTo(x + Math.cos(a) * 7.5, y + Math.sin(a) * 7.5);
+      }
+      ctx.stroke();
+    } else if (light instanceof SpotLight) {
+      // A beam widening downwards.
+      ctx.beginPath();
+      ctx.moveTo(x - 2, y - 6);
+      ctx.lineTo(x + 2, y - 6);
+      ctx.lineTo(x + 6, y + 5);
+      ctx.lineTo(x - 6, y + 5);
+      ctx.closePath();
+      ctx.fill();
+    } else if (light instanceof PointLight) {
+      // A bulb.
+      ctx.beginPath();
+      ctx.arc(x, y - 1.5, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(x - 2, y + 3, 4, 3);
+    } else {
+      // Ambient: a half-lit disc.
+      ctx.beginPath();
+      ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, 5.5, -Math.PI / 2, Math.PI / 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
 }
+

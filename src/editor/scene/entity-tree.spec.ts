@@ -1,4 +1,4 @@
-import { placeAfter, topLevel, uniqueEntityName } from './entity-tree';
+import { EntityTree } from './entity-tree';
 
 /**
  * @description Tests the utility functions for managing entity names, ordering, and hierarchy within the entity tree structure.
@@ -12,7 +12,7 @@ describe('uniqueEntityName', () => {
    * @returns {string} The unique name.
    */
   it('keeps a free name', () => {
-    expect(uniqueEntityName(['Tree'], 'Rock')).toBe('Rock');
+    expect(EntityTree.uniqueName(['Tree'], 'Rock')).toBe('Rock');
   });
 
   /**
@@ -22,8 +22,8 @@ describe('uniqueEntityName', () => {
    * @returns {string} The unique name.
    */
   it('numbers a taken name', () => {
-    expect(uniqueEntityName(['Tree'], 'Tree')).toBe('Tree (1)');
-    expect(uniqueEntityName(['Tree', 'Tree (1)'], 'Tree')).toBe('Tree (2)');
+    expect(EntityTree.uniqueName(['Tree'], 'Tree')).toBe('Tree (1)');
+    expect(EntityTree.uniqueName(['Tree', 'Tree (1)'], 'Tree')).toBe('Tree (2)');
   });
 
   /**
@@ -33,7 +33,7 @@ describe('uniqueEntityName', () => {
    * @returns {string} The unique name.
    */
   it('counts on from the stem of a numbered name', () => {
-    expect(uniqueEntityName(['Tree', 'Tree (1)', 'Tree (2)'], 'Tree (1)')).toBe('Tree (3)');
+    expect(EntityTree.uniqueName(['Tree', 'Tree (1)', 'Tree (2)'], 'Tree (1)')).toBe('Tree (3)');
   });
 });
 
@@ -50,7 +50,7 @@ describe('placeAfter', () => {
    */
   it('moves the entity right after the anchor', () => {
     const objects = [a, b, c];
-    placeAfter(objects, c, a);
+    EntityTree.placeAfter(objects, c, a);
     expect(objects).toEqual([a, c, b]);
   });
 
@@ -62,7 +62,7 @@ describe('placeAfter', () => {
    */
   it('leaves the order alone when either is missing', () => {
     const objects = [a, b];
-    placeAfter(objects, c, a);
+    EntityTree.placeAfter(objects, c, a);
     expect(objects).toEqual([a, b]);
   });
 });
@@ -77,6 +77,6 @@ describe('topLevel', () => {
     const parent = { transform: { parent: null } } as never as import('omega-game-engine').SceneEntity;
     const child = { transform: { parent: parent.transform } } as never as import('omega-game-engine').SceneEntity;
     const other = { transform: { parent: null } } as never as import('omega-game-engine').SceneEntity;
-    expect(topLevel([child, parent, other, parent])).toEqual([parent, other]);
+    expect(EntityTree.topLevel([child, parent, other, parent])).toEqual([parent, other]);
   });
 });

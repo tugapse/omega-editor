@@ -2,8 +2,7 @@ import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild,
 } from '@angular/core';
 import { ChipToggleItem, ChipToggleList } from '@editor/components/inspector-components/chip-toggle-list/chip-toggle-list';
-import {
-  ReliefField, ReliefOptions } from '@editor/scene/terrain-generator';
+import { ReliefField, ReliefOptions } from '@editor/scene/terrain-generator';
 import { cloneBiomeOptions, gridArea, MAX_BIOMES, TerrainBiome } from 'omega-game-engine';
 import { Subscription } from 'rxjs';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';

@@ -1,6 +1,6 @@
 import { vec3 } from 'gl-matrix';
 import { Camera, Color, DirectionalLight, Light, SceneEntity } from 'omega-game-engine';
-import { frustumCorners, hasSceneIcon, iconAt, lightColor } from './scene-icons';
+import { SceneIcons } from './scene-icons';
 
 /**
  * @description Tests the scene icon detection logic, including entity type recognition,
@@ -12,10 +12,10 @@ describe('scene icons', () => {
    * are flagged as having a scene icon, while generic SceneEntity instances are not.
    */
   it('lights and cameras get an icon, other entities do not', () => {
-    expect(hasSceneIcon(new Camera())).toBe(true);
-    expect(hasSceneIcon(new Light('Ambient'))).toBe(true);
-    expect(hasSceneIcon(new DirectionalLight('Sun'))).toBe(true);
-    expect(hasSceneIcon(new SceneEntity('Box'))).toBe(false);
+    expect(SceneIcons.has(new Camera())).toBe(true);
+    expect(SceneIcons.has(new Light('Ambient'))).toBe(true);
+    expect(SceneIcons.has(new DirectionalLight('Sun'))).toBe(true);
+    expect(SceneIcons.has(new SceneEntity('Box'))).toBe(false);
   });
 
   /**
@@ -30,9 +30,9 @@ describe('scene icons', () => {
     const a = new SceneEntity('A');
     const b = new SceneEntity('B');
     const icons = [{ entity: a, x: 100, y: 100 }, { entity: b, x: 110, y: 100 }];
-    expect(iconAt(icons, 108, 101)).toBe(b);
-    expect(iconAt(icons, 99, 99)).toBe(a);
-    expect(iconAt(icons, 200, 200)).toBeNull();
+    expect(SceneIcons.at(icons, 108, 101)).toBe(b);
+    expect(SceneIcons.at(icons, 99, 99)).toBe(a);
+    expect(SceneIcons.at(icons, 200, 200)).toBeNull();
   });
 
   /**
@@ -47,7 +47,7 @@ describe('scene icons', () => {
     const camera = new Camera();
     camera.fieldOfView = 90;
     camera.transform.setLocalPosition(0, 0, 0);
-    const corners = frustumCorners(camera, 2, 10);
+    const corners = SceneIcons.frustumCorners(camera, 2, 10);
     const f = camera.transform.forward;
     const center = corners.reduce((acc, c) => vec3.add(acc, acc, c), vec3.create());
     vec3.scale(center, center, 0.25);
@@ -68,8 +68,8 @@ describe('lightColor', () => {
   it('keeps the hue at full brightness', () => {
     const light = new Light('Ambient');
     light.color = new Color(0.1, 0.05, 0.0, 1);
-    expect(lightColor(light)).toBe('rgb(255, 128, 0)');
+    expect(SceneIcons.lightColor(light)).toBe('rgb(255, 128, 0)');
     light.color = new Color(0, 0, 0, 1);
-    expect(lightColor(light)).toBe('rgb(255, 255, 255)');
+    expect(SceneIcons.lightColor(light)).toBe('rgb(255, 255, 255)');
   });
 });

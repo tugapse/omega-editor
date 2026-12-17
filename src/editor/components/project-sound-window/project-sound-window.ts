@@ -7,14 +7,6 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.project_sound');
 
-/**
- * Opens the project's sound settings.
- * @param windows The window service.
- */
-export function openProjectSoundWindow(windows: WindowService): void {
-  windows.openOnce({ component: ProjectSoundWindow, title: tr('title.window'), iconName: 'fa-volume-high', footer: '' });
-}
-
 interface VolumeField {
   key: keyof SoundSettings;
   label: string;
@@ -60,5 +52,13 @@ export class ProjectSoundWindow {
     this.set(key, event);
     (event.target as HTMLInputElement).value = String(this.sound.settings()[key]);
     void this.sound.save();
+  }
+
+  /**
+   * Opens the project's sound settings.
+   * @param windows The window service.
+   */
+  static open(windows: WindowService): void {
+    windows.openOnce({ component: ProjectSoundWindow, title: tr('title.window'), iconName: 'fa-volume-high', footer: '' });
   }
 }

@@ -1,5 +1,5 @@
-import { buildWorkspaceTree, classNameFor, isScriptAsset, normalizeScriptPath, toScriptPath } from './script-workspace';
-import { resolveScript } from './browser-compiler.service';
+import { ScriptBundling } from './script-bundling';
+import { ScriptPaths } from './script-workspace';
 
 /**
  * @description Tests the functionality of the script workspace utilities, including asset identification,
@@ -12,11 +12,11 @@ describe('script-workspace', () => {
    * @type {import('@jest/globals').Test}
    */
   it('keeps only code under Scripts/', () => {
-    expect(isScriptAsset({ virtualPath: 'Scripts/main.ts' })).toBeTrue();
-    expect(isScriptAsset({ virtualPath: 'Scripts/a/b.js' })).toBeTrue();
-    expect(isScriptAsset({ virtualPath: 'Build/scripts.js' })).toBeFalse();
-    expect(isScriptAsset({ virtualPath: 'Scripts/readme.md' })).toBeFalse();
-    expect(toScriptPath('Scripts/a/b.ts')).toBe('a/b.ts');
+    expect(ScriptPaths.isScript({ virtualPath: 'Scripts/main.ts' })).toBeTrue();
+    expect(ScriptPaths.isScript({ virtualPath: 'Scripts/a/b.js' })).toBeTrue();
+    expect(ScriptPaths.isScript({ virtualPath: 'Build/scripts.js' })).toBeFalse();
+    expect(ScriptPaths.isScript({ virtualPath: 'Scripts/readme.md' })).toBeFalse();
+    expect(ScriptPaths.fromVirtual('Scripts/a/b.ts')).toBe('a/b.ts');
   });
 
   /**
@@ -25,11 +25,11 @@ describe('script-workspace', () => {
    * @type {import('@jest/globals').Test}
    */
   it('normalizes typed names', () => {
-    expect(normalizeScriptPath('Player')).toBe('Player.ts');
-    expect(normalizeScriptPath(' /behaviours\\Player.js ')).toBe('behaviours/Player.ts');
-    expect(normalizeScriptPath('a//b.ts')).toBe('a/b.ts');
-    expect(normalizeScriptPath('../x.ts')).toBeNull();
-    expect(normalizeScriptPath('  ')).toBeNull();
+    expect(ScriptPaths.normalize('Player')).toBe('Player.ts');
+    expect(ScriptPaths.normalize(' /behaviours\\Player.js ')).toBe('behaviours/Player.ts');
+    expect(ScriptPaths.normalize('a//b.ts')).toBe('a/b.ts');
+    expect(ScriptPaths.normalize('../x.ts')).toBeNull();
+    expect(ScriptPaths.normalize('  ')).toBeNull();
   });
 
   /**
@@ -37,7 +37,7 @@ describe('script-workspace', () => {
    * @type {import('@jest/globals').Test}
    */
   it('builds a sorted tree, folders first', () => {
-    const tree = buildWorkspaceTree(['main.ts', 'behaviours/z.ts', 'behaviours/a.ts', 'b.ts']);
+    const tree = ScriptPaths.tree(['main.ts', 'behaviours/z.ts', 'behaviours/a.ts', 'b.ts']);
     expect(tree.children!.map((c) => c.name)).toEqual(['behaviours', 'b.ts', 'main.ts']);
     const folder = tree.children![0];
     expect(folder.isDirectory).toBeTrue();
@@ -49,8 +49,8 @@ describe('script-workspace', () => {
    * @type {import('@jest/globals').Test}
    */
   it('derives class names', () => {
-    expect(classNameFor('behaviours/player-input.ts')).toBe('PlayerInput');
-    expect(classNameFor('3d.ts')).toBe('Script3d');
+    expect(ScriptPaths.className('behaviours/player-input.ts')).toBe('PlayerInput');
+    expect(ScriptPaths.className('3d.ts')).toBe('Script3d');
   });
 });
 
@@ -73,10 +73,10 @@ describe('resolveScript', () => {
    * @type {import('@jest/globals').Test}
    */
   it('resolves relative imports with and without extensions', () => {
-    expect(resolveScript(files, 'main.ts', './behaviours/player')).toBe('behaviours/player.ts');
-    expect(resolveScript(files, 'main.ts', './behaviours')).toBe('behaviours/index.ts');
-    expect(resolveScript(files, 'behaviours/player.ts', '../util/math')).toBe('util/math.js');
-    expect(resolveScript(files, 'behaviours/player.ts', '../main.ts')).toBe('main.ts');
+    expect(ScriptBundling.resolve(files, 'main.ts', './behaviours/player')).toBe('behaviours/player.ts');
+    expect(ScriptBundling.resolve(files, 'main.ts', './behaviours')).toBe('behaviours/index.ts');
+    expect(ScriptBundling.resolve(files, 'behaviours/player.ts', '../util/math')).toBe('util/math.js');
+    expect(ScriptBundling.resolve(files, 'behaviours/player.ts', '../main.ts')).toBe('main.ts');
   });
 
   /**
@@ -84,7 +84,7 @@ describe('resolveScript', () => {
    * @type {import('@jest/globals').Test}
    */
   it('rejects missing files and paths above Scripts/', () => {
-    expect(resolveScript(files, 'main.ts', './nope')).toBeNull();
-    expect(resolveScript(files, 'main.ts', '../outside')).toBeNull();
+    expect(ScriptBundling.resolve(files, 'main.ts', './nope')).toBeNull();
+    expect(ScriptBundling.resolve(files, 'main.ts', '../outside')).toBeNull();
   });
 });

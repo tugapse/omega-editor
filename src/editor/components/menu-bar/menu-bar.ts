@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, i
 import { MenuNode } from '@editor/context-menu/context-menu.model';
 import { MenuNavigator } from '../popup-menu/menu-navigator';
 import { MenuAnchor } from '../popup-menu/menu-placement';
-import { MenuStack, runMenuNode } from '../popup-menu/menu-stack';
+import { MenuStack } from '../popup-menu/menu-stack';
 
 /** A menu of the bar. */
 export interface BarMenu {
@@ -81,7 +81,7 @@ export class MenuBar implements OnDestroy {
 
   protected pick(node: MenuNode): void {
     this.close();
-    void runMenuNode(node);
+    void MenuStack.run(node);
   }
 
   @HostListener('document:mouseup')

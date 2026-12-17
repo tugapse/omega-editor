@@ -1,7 +1,7 @@
 import { Injectable, Type } from '@angular/core';
-import { randomId } from "src/app/random-id";
 import { WindowConfig } from '@editor/interfaces/window';
 import { BehaviorSubject } from 'rxjs';
+import { RandomId } from 'src/app/random-id';
 
 /**
  * @description Manages the state and lifecycle of editor windows and floating panels.
@@ -55,7 +55,7 @@ export class WindowService {
   open(config: Omit<WindowConfig, 'id' | 'zIndex'>) {
     const newWindow: WindowConfig = {
       ...config,
-      id: randomId(),
+      id: RandomId.create(),
       zIndex: ++this.zIndexCounter, // Assign top-most z-index
     };
 

@@ -22,33 +22,15 @@ import { API_URL } from "src/app/api/api-url.token";
 import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
 import { quat, vec3 } from "gl-matrix";
-import {
-  entityRadius,
-  focusPointDistance,
-  focusPosition,
-} from "../scene/camera-focus";
-import {
-  GameAspectId,
-  gameViewCamera,
-  makeMainCamera,
-  readGameAspect,
-  storeGameAspect,
-  ViewMode,
-} from "../scene/game-view";
-import {
-  EditorView,
-  FRAME_DIRECTION,
-  frameTarget,
-  makeView,
-  MAX_FRAME_RADIUS,
-  sceneBounds,
-} from "../scene/editor-view";
-import { fitCamera } from "src/runtime/game-camera";
+import { GameAspectId, ViewMode, GameView } from "../scene/game-view";
+import { EditorView, FRAME_DIRECTION, MAX_FRAME_RADIUS, EditorViews } from "../scene/editor-view";
 import { Viewport2DController } from "../scene/viewport-2d-controller";
-import { uniqueEntityName } from "../scene/entity-tree";
 import { EditorCameraBehaviour } from "../behaviours/scene-editor/editor-camera-behaviour";
 import { scoped } from "../../i18n/i18n";
 import { GizmoMode } from "@editor/behaviours/gizmos/gizmo-mode.enum";
+import { CameraFocus } from "../scene/camera-focus";
+import { EntityTree } from "../scene/entity-tree";
+import { GameCamera } from "src/runtime/game-camera";
 
 const tr = scoped("editor.services.editor");
 
@@ -313,7 +295,7 @@ export class EditorService {
   /**
    * Signal holding the current aspect ratio ID for the Game view, persisted in the browser.
    */
-  public readonly gameAspect = signal<GameAspectId>(readGameAspect());
+  public readonly gameAspect = signal<GameAspectId>(GameView.readAspect());
 
   /** The game is silent in the editor; this is not saved with the project. */
   public readonly gameMuted = signal(Sound.muted);
@@ -330,7 +312,7 @@ export class EditorService {
    */
   public setGameAspect(id: GameAspectId): void {
     this.gameAspect.set(id);
-    storeGameAspect(id);
+    GameView.storeAspect(id);
   }
 
   /**
@@ -353,7 +335,7 @@ export class EditorService {
     let camera = this._camera;
     let missing = false;
     if (this.viewMode() === "game" && scene) {
-      const game = gameViewCamera(
+      const game = GameView.camera(
         scene.objects,
         Camera.mainCamera,
         this._camera,
@@ -365,7 +347,7 @@ export class EditorService {
     if (this.gameCameraMissing() !== missing)
       this.gameCameraMissing.set(missing);
     if (Camera.mainCamera !== camera) Camera.setMainCamera(camera);
-    fitCamera(camera, CanvasViewport.rendererWidth, CanvasViewport.rendererHeight);
+    GameCamera.fit(camera, CanvasViewport.rendererWidth, CanvasViewport.rendererHeight);
   }
 
   /**
@@ -384,7 +366,7 @@ export class EditorService {
     const f = this._camera.transform.forward;
     camera.transform.lookAt(vec3.add(vec3.create(), p, f));
     scene.addEntity(camera);
-    makeMainCamera(scene.objects, camera);
+    GameView.makeMainCamera(scene.objects, camera);
     this.onSceneUpdated.emit(scene);
     this.prepareFrame();
     return camera;
@@ -397,7 +379,7 @@ export class EditorService {
    * @returns {string} The unique entity name.
    */
   private uniqueName(scene: Scene, base: string): string {
-    return uniqueEntityName(
+    return EntityTree.uniqueName(
       scene.objects.map((e) => e.name),
       base,
     );
@@ -414,13 +396,13 @@ export class EditorService {
     const camera = this._camera;
     if (!camera || !entity) return;
     const target = vec3.clone(entity.transform.worldPosition);
-    const radius = entityRadius(this.scene, entity);
+    const radius = CameraFocus.radius(this.scene, entity);
     if (this.view2D.active) {
       this.slideCamera(this.view2D.framePoint(target, radius));
       return;
     }
     this.slideCamera(
-      focusPosition(
+      CameraFocus.position(
         target,
         camera.transform.forward,
         radius,
@@ -441,7 +423,7 @@ export class EditorService {
       this.slideCamera(this.view2D.framePoint(point));
       return;
     }
-    const distance = focusPointDistance(
+    const distance = CameraFocus.pointDistance(
       vec3.distance(camera.transform.worldPosition, point),
     );
     const forward = vec3.normalize(vec3.create(), camera.transform.forward);
@@ -494,8 +476,8 @@ export class EditorService {
     if (!camera) return null;
     // In 2D the scene keeps its 3D view: the one the camera goes back to.
     const pose = this.view2D.returnPose;
-    if (pose) return makeView(pose.position, pose.forward);
-    return makeView(camera.transform.worldPosition, camera.transform.forward);
+    if (pose) return EditorViews.create(pose.position, pose.forward);
+    return EditorViews.create(camera.transform.worldPosition, camera.transform.forward);
   }
 
   /**
@@ -517,7 +499,7 @@ export class EditorService {
    */
   public frameScene(scene: Scene): boolean {
     const camera = this._camera;
-    const bounds = sceneBounds(scene);
+    const bounds = EditorViews.sceneBounds(scene);
     if (!camera || !bounds) return false;
     // A big world is not shown whole (it would be tiny and in the fog): its middle, from nearby.
     const radius = Math.min(
@@ -527,8 +509,8 @@ export class EditorService {
     );
     const forward = vec3.normalize(vec3.create(), FRAME_DIRECTION);
     this.placeCamera(
-      focusPosition(
-        frameTarget(scene, bounds.center),
+      CameraFocus.position(
+        EditorViews.frameTarget(scene, bounds.center),
         forward,
         radius,
         camera.fieldOfView,

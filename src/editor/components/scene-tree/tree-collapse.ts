@@ -19,7 +19,7 @@ export class TreeCollapseState {
    * @returns True if the node is explicitly collapsed or if it meets the auto-collapse criteria.
    */
   isCollapsed(node: TreeNode<unknown>): boolean {
-    return this.byId.get(node.id) ?? descendantCount(node) > TreeCollapseState.AUTO_COLLAPSE_DESCENDANTS;
+    return this.byId.get(node.id) ?? TreeCollapseState.descendantCount(node) > TreeCollapseState.AUTO_COLLAPSE_DESCENDANTS;
   }
 
   /**
@@ -39,15 +39,15 @@ export class TreeCollapseState {
   toggle(node: TreeNode<unknown>): void {
     this.set(node.id, !this.isCollapsed(node));
   }
-}
 
-/**
- * Recursively counts the total number of descendants for a given node.
- * @param node The starting TreeNode.
- * @returns The total count of all children and their descendants.
- */
-export function descendantCount(node: TreeNode<unknown>): number {
-  return (node.children ?? []).reduce((n, c) => n + 1 + descendantCount(c), 0);
+  /**
+   * Recursively counts the total number of descendants for a given node.
+   * @param node The starting TreeNode.
+   * @returns The total count of all children and their descendants.
+   */
+  static descendantCount(node: TreeNode<unknown>): number {
+    return (node.children ?? []).reduce((n, c) => n + 1 + TreeCollapseState.descendantCount(c), 0);
+  }
 }
 
 /** The scene tree's collapsed state (one tree in the editor). */

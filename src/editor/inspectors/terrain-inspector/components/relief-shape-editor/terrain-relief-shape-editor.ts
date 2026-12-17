@@ -3,10 +3,7 @@ import { gridArea } from "omega-game-engine";
 import { RangeFillDirective } from "@editor/directives/range-fill.directive";
 import { MAX_MASK_RADIUS } from "@editor/behaviours/terrain/terrain-edit.behaviour";
 import { AreaFrame } from "@editor/scene/relief-layers/area-frame";
-import {
-  LayerShape,
-  TerrainEdge,
-} from "@editor/scene/relief-layers/layer-types";
+import { LayerShape, TerrainEdge } from "@editor/scene/relief-layers/layer-types";
 import { ReliefRecipeState } from "../../relief-recipe/relief-recipe.state";
 import { TerrainInspectorStateService } from "../../terrain-inspector.state";
 import { tr } from "../../terrain-inspector.utils";

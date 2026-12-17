@@ -17,7 +17,7 @@ import { AssetService } from 'src/app/api/services/asset.service';
 import { EditorService } from '../../services/editor.service';
 import { EditorStateService } from '../../services/editor-state.service';
 import { SceneTreeService } from '../../services/scene-tree.service';
-import { assetIdFromUri } from '@editor/scene/texture-refs';
+import { TextureRefs } from '@editor/scene/texture-refs';
 
 /**
  * Keeps prefab instances in scenes linked to their prefabs: brings them up
@@ -38,7 +38,7 @@ export class PrefabLinkService {
    * @returns A Promise resolving to the PrefabData or null.
    */
   async read(uri: string): Promise<PrefabData | null> {
-    const id = assetIdFromUri(uri);
+    const id = TextureRefs.assetId(uri);
     const projectId = this.state.activeProject()?.id;
     if (!id || !projectId) return null;
     try {
@@ -112,7 +112,7 @@ export class PrefabLinkService {
    * @returns A Promise resolving to the updated SceneEntity, or null on failure.
    */
   async applyToPrefab(root: SceneEntity): Promise<SceneEntity | null> {
-    const id = assetIdFromUri(root.prefabUri);
+    const id = TextureRefs.assetId(root.prefabUri);
     const projectId = this.state.activeProject()?.id;
     const previous = await this.read(root.prefabUri);
     const scene = this.editor.scene;

@@ -8,7 +8,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { MovableDirective } from '@editor/directives/moveable.directive';
 import { Icon } from 'src/app/components/icon/icon';
-import { compactCount, SceneStats } from '@editor/scene/scene-stats';
+import { SceneStats, SceneStatistics } from '@editor/scene/scene-stats';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.engine_stats');
@@ -66,5 +66,5 @@ export class EngineStatsComponent {
    * @readonly compact
    * @description A function reference to compact the scene count.
    */
-  readonly compact = compactCount;
+  readonly compact = SceneStatistics.compact;
 }

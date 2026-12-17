@@ -1,5 +1,5 @@
 import { InstancedMeshRendererBehaviour, MeshRendererBehaviour, Scene, SceneEntity } from 'omega-game-engine';
-import { compactCount, sceneStats } from './scene-stats';
+import { SceneStatistics } from './scene-stats';
 
 /**
  * @description Tests the sceneStats utility function and related helpers.
@@ -13,7 +13,7 @@ describe('scene-stats', () => {
    * @description Tests that sceneStats returns zero counts when provided with a null scene.
    */
   it('counts nothing without a scene', () => {
-    expect(sceneStats(null).triangles).toBe(0);
+    expect(SceneStatistics.of(null).triangles).toBe(0);
   });
 
   /**
@@ -52,7 +52,7 @@ describe('scene-stats', () => {
     Object.defineProperty(inst, 'instancesDrawn', { get: () => 100 });
     grass.addBehaviour(inst);
     scene.objects.push(grass);
-    const s = sceneStats(scene);
+    const s = SceneStatistics.of(scene);
     expect(s.entities).toBe(2);
     expect(s.allEntities).toBe(4);
     expect(s.meshes).toBe(3);
@@ -65,8 +65,8 @@ describe('scene-stats', () => {
    * into human-readable strings (e.g., '12.3k', '2.5M').
    */
   it('writes large counts short', () => {
-    expect(compactCount(950)).toBe('950');
-    expect(compactCount(12345)).toBe('12.3k');
-    expect(compactCount(2500000)).toBe('2.5M');
+    expect(SceneStatistics.compact(950)).toBe('950');
+    expect(SceneStatistics.compact(12345)).toBe('12.3k');
+    expect(SceneStatistics.compact(2500000)).toBe('2.5M');
   });
 });

@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Scene, SceneEntity } from 'omega-game-engine';
-import { DropPosition, isDescendantOf, moveEntity, placeAfter, removeEntityTree, topLevel, uniqueEntityName } from '@editor/scene/entity-tree';
+import { DropPosition, EntityTree } from '@editor/scene/entity-tree';
 import { EditorService } from './editor.service';
 import { EntitySnapshot, EntitySnapshotService } from './entity-snapshot.service';
 import { SceneHistoryService } from './scene-history.service';
@@ -39,7 +39,7 @@ export class EntityOpsService {
    * @returns A promise that resolves to an array of EntitySnapshot objects.
    */
   async take(entities: SceneEntity[]): Promise<EntitySnapshot[]> {
-    return Promise.all(topLevel(entities).map((e) => this.snapshots.take(e)));
+    return Promise.all(EntityTree.topLevel(entities).map((e) => this.snapshots.take(e)));
   }
 
   /**
@@ -50,7 +50,7 @@ export class EntityOpsService {
    */
   async remove(entities: SceneEntity[], label: string): Promise<number> {
     const scene = this.scene();
-    const roots = topLevel(entities).filter((e) => e !== (scene as unknown as SceneEntity));
+    const roots = EntityTree.topLevel(entities).filter((e) => e !== (scene as unknown as SceneEntity));
     if (!scene || !roots.length) return 0;
     const removed: Removed[] = await Promise.all(
       roots.map(async (e) => ({ snapshot: await this.snapshots.take(e), place: this.placeOf(scene, e) })),
@@ -94,11 +94,11 @@ export class EntityOpsService {
     const scene = this.scene();
     if (!scene) return [];
     const roots: SceneEntity[] = [];
-    for (const original of topLevel(entities)) {
+    for (const original of EntityTree.topLevel(entities)) {
       const root = await this.snapshots.restore(await this.snapshots.take(original), original.transform.parent, false);
       if (!root) continue;
-      root.name = uniqueEntityName(scene.objects.filter((e) => e !== root).map((e) => e.name), original.name);
-      placeAfter(scene.objects, root, original);
+      root.name = EntityTree.uniqueName(scene.objects.filter((e) => e !== root).map((e) => e.name), original.name);
+      EntityTree.placeAfter(scene.objects, root, original);
       roots.push(root);
     }
     await this.recordAdded(scene, roots, label);
@@ -128,14 +128,14 @@ export class EntityOpsService {
   move(entities: SceneEntity[], target: SceneEntity | null, position: DropPosition, label: string): number {
     const scene = this.scene();
     if (!scene) return 0;
-    const moving = topLevel(entities).filter((e) => e !== target && !(target && isDescendantOf(target, e)));
+    const moving = EntityTree.topLevel(entities).filter((e) => e !== target && !(target && EntityTree.isDescendant(target, e)));
     if (!moving.length) return 0;
     const before = moving.map((e) => this.placeOf(scene, e));
     if (target) {
       // Below a target, each one goes below the one placed before it, so they keep their order.
       let anchor = target;
       for (const e of position === 'above' ? [...moving].reverse() : moving) {
-        moveEntity(scene.objects, e, anchor, position);
+        EntityTree.move(scene.objects, e, anchor, position);
         if (position !== 'inside') anchor = e;
       }
     } else {
@@ -225,7 +225,7 @@ export class EntityOpsService {
   private removeByUuid(scene: Scene, uuids: string[]): void {
     for (const uuid of uuids) {
       const e = scene.getEntitieByUuid(uuid);
-      if (e) removeEntityTree(scene, e);
+      if (e) EntityTree.remove(scene, e);
     }
     this.editorService.onSceneUpdated.emit(scene);
     this.select(undefined);
@@ -244,7 +244,7 @@ export class EntityOpsService {
       const parent = place.parentUuid ? scene.getEntitieByUuid(place.parentUuid) : null;
       const root = await this.snapshots.restore(snapshot, parent?.transform ?? null, true);
       if (!root) continue;
-      moveToIndex(scene.objects, root, place.index);
+      EntityOpsService.moveToIndex(scene.objects, root, place.index);
       first ??= root;
     }
     this.editorService.onSceneUpdated.emit(scene);
@@ -262,7 +262,7 @@ export class EntityOpsService {
       if (!e) throw new Error(`[scene history] Entity ${place.uuid} is gone.`);
       const parent = place.parentUuid ? (scene.getEntitieByUuid(place.parentUuid)?.transform ?? null) : null;
       if (e.transform.parent !== parent) e.transform.setParent(parent);
-      moveToIndex(scene.objects, e, place.index);
+      EntityOpsService.moveToIndex(scene.objects, e, place.index);
     }
     this.editorService.onSceneUpdated.emit(scene);
     this.select(scene.getEntitieByUuid(places[0].uuid));
@@ -294,17 +294,18 @@ export class EntityOpsService {
     if (!scene) throw new Error('[scene history] No scene is open.');
     return scene;
   }
+
+  /**
+   * Moves a specific entity within the objects array to a specified index.
+   * @param objects The array of SceneEntity objects.
+   * @param entity The entity to move.
+   * @param index The target index.
+   */
+  private static moveToIndex(objects: SceneEntity[], entity: SceneEntity, index: number): void {
+    const from = objects.indexOf(entity);
+    if (from < 0) return;
+    objects.splice(from, 1);
+    objects.splice(Math.min(index, objects.length), 0, entity);
+  }
 }
 
-/**
- * Moves a specific entity within the objects array to a specified index.
- * @param objects The array of SceneEntity objects.
- * @param entity The entity to move.
- * @param index The target index.
- */
-function moveToIndex(objects: SceneEntity[], entity: SceneEntity, index: number): void {
-  const from = objects.indexOf(entity);
-  if (from < 0) return;
-  objects.splice(from, 1);
-  objects.splice(Math.min(index, objects.length), 0, entity);
-}

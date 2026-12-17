@@ -70,20 +70,24 @@ const BY_TYPE = new Map<string, AssetKind>([...ASSET_KINDS, FOLDER_KIND].map((k)
 const BY_EXTENSION = new Map<string, AssetKind>(ASSET_KINDS.flatMap((k) => k.extensions.map((e) => [e, k] as const)));
 const RAW = BY_TYPE.get('raw')!;
 
-/**
- * The kind of a type; unknown types are 'raw'.
- * @param type The asset type.
- * @returns The kind.
- */
-export function kindOfType(type: string): AssetKind {
-  return BY_TYPE.get(type) ?? RAW;
+/** Finds the kind of an asset. */
+export class AssetKinds {
+  /**
+   * The kind of a type; unknown types are 'raw'.
+   * @param type The asset type.
+   * @returns The kind.
+   */
+  static ofType(type: string): AssetKind {
+    return BY_TYPE.get(type) ?? RAW;
+  }
+
+  /**
+   * The kind of an extension; unknown extensions are 'raw'.
+   * @param extension Lowercase extension without the dot.
+   * @returns The kind.
+   */
+  static ofExtension(extension: string): AssetKind {
+    return BY_EXTENSION.get(extension) ?? RAW;
+  }
 }
 
-/**
- * The kind of an extension; unknown extensions are 'raw'.
- * @param extension Lowercase extension without the dot.
- * @returns The kind.
- */
-export function kindOfExtension(extension: string): AssetKind {
-  return BY_EXTENSION.get(extension) ?? RAW;
-}

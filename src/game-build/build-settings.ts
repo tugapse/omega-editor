@@ -1,4 +1,4 @@
-import { assetIdOf } from './game-format';
+import { GameFormat } from './game-format';
 
 /** Where a project keeps the choices of its last build. */
 export const BUILD_SETTINGS_DIR = 'Build/';
@@ -19,38 +19,43 @@ export interface BuildSettings {
 
 export const DEFAULT_BUILD_SETTINGS: BuildSettings = { excludedScenes: [], include: [], background: null };
 
-const toIds = (value: unknown) =>
-  (Array.isArray(value) ? value : []).map((uri) => (typeof uri === 'string' ? assetIdOf(uri) : null)).filter((id) => id !== null);
-
-/**
- * Reads Build/settings.json; anything unexpected in it falls back to the default.
- * @param text The file's text.
- */
-export function readBuildSettings(text: string): BuildSettings {
-  let json: Record<string, unknown>;
-  try {
-    json = JSON.parse(text) ?? {};
-  } catch {
-    return DEFAULT_BUILD_SETTINGS;
+/** Reads and writes a project's build settings. */
+export class BuildSettingsFile {
+  /**
+   * Reads Build/settings.json; anything unexpected in it falls back to the default.
+   * @param text The file's text.
+   */
+  static read(text: string): BuildSettings {
+    let json: Record<string, unknown>;
+    try {
+      json = JSON.parse(text) ?? {};
+    } catch {
+      return DEFAULT_BUILD_SETTINGS;
+    }
+    const background = json['background'];
+    return {
+      excludedScenes: BuildSettingsFile.ids(json['excludedScenes']),
+      include: BuildSettingsFile.ids(json['include']),
+      background: typeof background === 'string' && /^#[0-9a-f]{6}$/i.test(background) ? background : null,
+    };
   }
-  const background = json['background'];
-  return {
-    excludedScenes: toIds(json['excludedScenes']),
-    include: toIds(json['include']),
-    background: typeof background === 'string' && /^#[0-9a-f]{6}$/i.test(background) ? background : null,
-  };
+
+  /**
+   * The text of Build/settings.json. Assets are written as `asset://<id>`, which the
+   * API rewrites when it duplicates or imports a project.
+   * @param settings The choices.
+   */
+  static write(settings: BuildSettings): string {
+    const uris = (ids: string[]) => ids.map((id) => `asset://${id}`);
+    return JSON.stringify(
+      { excludedScenes: uris(settings.excludedScenes), include: uris(settings.include), background: settings.background },
+      null,
+      2,
+    );
+  }
+
+  private static ids(value: unknown) {
+    return (Array.isArray(value) ? value : []).map((uri) => (typeof uri === 'string' ? GameFormat.assetId(uri) : null)).filter((id) => id !== null);
+  }
 }
 
-/**
- * The text of Build/settings.json. Assets are written as `asset://<id>`, which the
- * API rewrites when it duplicates or imports a project.
- * @param settings The choices.
- */
-export function writeBuildSettings(settings: BuildSettings): string {
-  const uris = (ids: string[]) => ids.map((id) => `asset://${id}`);
-  return JSON.stringify(
-    { excludedScenes: uris(settings.excludedScenes), include: uris(settings.include), background: settings.background },
-    null,
-    2,
-  );
-}

@@ -2,30 +2,14 @@ import { inject, Injectable } from '@angular/core';
 import { vec3 } from 'gl-matrix';
 import { instantiatePrefab, SceneEntity, Transform } from 'omega-game-engine';
 import { LoadingService } from 'src/app/services/loading.service';
-import { clipName, createEmitterEntity, isAudioFile } from '../../scene/audio-entity';
 import { EditorService } from '../../services/editor.service';
 import { SceneTreeService } from '../../services/scene-tree.service';
 import { FileEntry } from './asset-paths';
-import { isImportableModel, ModelImportService } from './model-import.service';
+import { ModelImportService } from './model-import.service';
 import { scoped } from '../../../i18n/i18n';
+import { AudioEntities } from '../../scene/audio-entity';
 
 const tr = scoped('editor.asset_explorer.asset_placement');
-
-/**
- * Files that can be placed in a scene: prefabs, models (through their prefab) and sounds (in an emitter).
- * @param file The file entry containing name and type.
- * @returns True if the file can be placed.
- */
-export function isPlaceable(file: Pick<FileEntry, 'name' | 'type'>): boolean {
-  return file.type === 'prefab' || /\.prefab$/i.test(file.name) || isImportableModel(file.name) || isAudioFile(file);
-}
-
-/**
- * @deprecated name kept for callers: models are placed through their prefab.
- * @param name The name of the model file.
- * @returns True if the model name corresponds to an importable model.
- */
-export const isPlaceableModel = (name: string) => isImportableModel(name);
 
 /**
  * Puts prefabs in the open scene, from the Asset Explorer (double-click), a
@@ -51,8 +35,8 @@ export class AssetPlacementService {
    * @returns A Promise resolving to the newly created SceneEntity, or null if placement fails.
    */
   async place(file: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null> {
-    if (isAudioFile(file)) return this.placeSound(file, parent, at);
-    if (isImportableModel(file.name)) {
+    if (AudioEntities.isAudioFile(file)) return this.placeSound(file, parent, at);
+    if (ModelImportService.isImportable(file.name)) {
       let prefab = await this.imports.prefabFor(file);
       if (!prefab) {
         this.loading.show(tr('status.importing', { name: file.name }));
@@ -101,7 +85,7 @@ export class AssetPlacementService {
   private placeSound(file: FileEntry, parent?: Transform | null, at?: vec3): SceneEntity | null {
     const scene = this.editorService.scene;
     if (!scene) return null;
-    const entity = createEmitterEntity(clipName(file.name), file);
+    const entity = AudioEntities.createEmitter(AudioEntities.clipName(file.name), file);
     if (parent) entity.transform.setParent(parent);
     scene.addEntity(entity);
     this.settle(entity, parent, at);
@@ -128,5 +112,23 @@ export class AssetPlacementService {
     const f = camera.transform.forward;
     const flat = Math.hypot(f[0], f[2]) || 1;
     root.transform.setLocalPosition(eye[0] + (f[0] / flat) * 4, 0, eye[2] + (f[2] / flat) * 4);
+  }
+
+  /**
+   * Files that can be placed in a scene: prefabs, models (through their prefab) and sounds (in an emitter).
+   * @param file The file entry containing name and type.
+   * @returns True if the file can be placed.
+   */
+  static isPlaceable(file: Pick<FileEntry, 'name' | 'type'>): boolean {
+    return file.type === 'prefab' || /\.prefab$/i.test(file.name) || ModelImportService.isImportable(file.name) || AudioEntities.isAudioFile(file);
+  }
+
+  /**
+   * @deprecated name kept for callers: models are placed through their prefab.
+   * @param name The name of the model file.
+   * @returns True if the model name corresponds to an importable model.
+   */
+  static isPlaceableModel(name: string) {
+    return ModelImportService.isImportable(name);
   }
 }

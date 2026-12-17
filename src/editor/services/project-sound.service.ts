@@ -2,13 +2,13 @@ import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { AudioFilter, filtersFromJson, JsonSerializedData, Sound } from 'omega-game-engine';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
-import { pathOf } from 'src/game-build/game-assets';
 import { PROJECT_SOUND_DIR, PROJECT_SOUND_FILE, PROJECT_SOUND_PATH } from 'src/game-build/project-sound-file';
-import { applySoundSettings } from 'src/runtime/scene-audio';
-import { DEFAULT_SOUND_SETTINGS, readSoundSettings, SoundSettings } from 'src/runtime/sound-settings';
+import { DEFAULT_SOUND_SETTINGS, SoundSettings, SoundSettingsReader } from 'src/runtime/sound-settings';
 import { scoped } from '../../i18n/i18n';
 import { EditorStateService } from './editor-state.service';
 import { ToastService } from './toastr.service';
+import { GameAssets } from 'src/game-build/game-assets';
+import { GameSound } from 'src/runtime/scene-audio';
 
 const tr = scoped('editor.project_sound');
 
@@ -16,11 +16,6 @@ const tr = scoped('editor.project_sound');
 export interface FilterPreset {
   name: string;
   filters: JsonSerializedData[];
-}
-
-/** Reads the presets out of parsed JSON, without what is not one. */
-export function readFilterPresets(value: unknown): FilterPreset[] {
-  return (Array.isArray(value) ? value : []).filter((p) => typeof p?.name === 'string' && p.name && Array.isArray(p.filters));
 }
 
 /**
@@ -59,7 +54,7 @@ export class ProjectSoundService {
   /** Changes a setting, heard at once when the game is playing. `save` keeps it. */
   set(key: keyof SoundSettings, value: number): void {
     if (!this.ready()) return;
-    const settings = readSoundSettings({ ...this.settings(), [key]: value });
+    const settings = SoundSettingsReader.read({ ...this.settings(), [key]: value });
     this.settings.set(settings);
     if (!Sound.scene) return;
     if (key === 'maxVoices') Sound.scene.maxVoices = settings.maxVoices;
@@ -70,7 +65,7 @@ export class ProjectSoundService {
   reset(): Promise<void> {
     if (!this.ready()) return Promise.resolve();
     this.settings.set({ ...DEFAULT_SOUND_SETTINGS });
-    applySoundSettings(this.settings());
+    GameSound.apply(this.settings());
     if (Sound.scene) Sound.scene.maxVoices = this.settings().maxVoices;
     return this.save();
   }
@@ -78,7 +73,7 @@ export class ProjectSoundService {
   /** Keeps filters under a name, in place of the preset that has it. */
   savePreset(name: string, filters: readonly AudioFilter[]): Promise<void> {
     if (!this.ready()) return Promise.resolve();
-    const preset = { name, filters: filters.map(withoutId) };
+    const preset = { name, filters: filters.map(ProjectSoundService.withoutId) };
     this.presets.update((all) => (all.some((p) => p.name === name) ? all.map((p) => (p.name === name ? preset : p)) : [...all, preset]));
     return this.save();
   }
@@ -125,11 +120,11 @@ export class ProjectSoundService {
     this.reading = true;
     try {
       const { assets } = await firstValueFrom(this.assets.listAssets(projectId));
-      const file = assets.find((a) => pathOf(a) === PROJECT_SOUND_PATH);
-      const json = file ? parse(await firstValueFrom(this.assets.getTextAssetContent(projectId, file.id))) : {};
+      const file = assets.find((a) => GameAssets.path(a) === PROJECT_SOUND_PATH);
+      const json = file ? ProjectSoundService.parse(await firstValueFrom(this.assets.getTextAssetContent(projectId, file.id))) : {};
       if (this.projectId !== projectId) return;
-      this.settings.set(readSoundSettings(json));
-      this.presets.set(readFilterPresets(json['presets']));
+      this.settings.set(SoundSettingsReader.read(json));
+      this.presets.set(ProjectSoundService.readPresets(json['presets']));
       this.ready.set(true);
     } catch (error) {
       console.error("The project's sound settings could not be read.", error);
@@ -137,20 +132,26 @@ export class ProjectSoundService {
       if (this.projectId === projectId) this.reading = false;
     }
   }
-}
 
-/** A filter's fields. Without its id: each use of a preset makes other filters. */
-function withoutId(filter: AudioFilter): JsonSerializedData {
-  const fields = { ...filter.toJsonObject() } as Record<string, unknown>;
-  delete fields['uuid'];
-  delete fields['_uuid'];
-  return fields as JsonSerializedData;
-}
+  /** Reads the presets out of parsed JSON, without what is not one. */
+  static readPresets(value: unknown): FilterPreset[] {
+    return (Array.isArray(value) ? value : []).filter((p) => typeof p?.name === 'string' && p.name && Array.isArray(p.filters));
+  }
 
-function parse(text: string): Record<string, unknown> {
-  try {
-    return JSON.parse(text) ?? {};
-  } catch {
-    return {};
+  /** A filter's fields. Without its id: each use of a preset makes other filters. */
+  private static withoutId(filter: AudioFilter): JsonSerializedData {
+    const fields = { ...filter.toJsonObject() } as Record<string, unknown>;
+    delete fields['uuid'];
+    delete fields['_uuid'];
+    return fields as JsonSerializedData;
+  }
+
+  private static parse(text: string): Record<string, unknown> {
+    try {
+      return JSON.parse(text) ?? {};
+    } catch {
+      return {};
+    }
   }
 }
+

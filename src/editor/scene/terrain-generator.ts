@@ -1,9 +1,7 @@
 // The relief generator's data for the terrain inspector: the numbers it
 // edits, the presets, and a shaded preview of a relief from above. The relief
 // itself is the engine's (heightField).
-import {
-  ReliefFieldOptions
-} from 'omega-game-engine';
+import { ReliefFieldOptions } from 'omega-game-engine';
 import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('editor.scene.terrain_generator');

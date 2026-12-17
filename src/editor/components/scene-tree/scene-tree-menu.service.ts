@@ -10,8 +10,8 @@ import { SceneHistoryService } from '@editor/services/scene-history.service';
 import { ToastService } from '@editor/services/toast.service';
 import { PrefabLinkService } from '@editor/components/asset-explorer/prefab-link.service';
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
-import { assetIdFromUri } from '@editor/scene/texture-refs';
 import { scoped } from '../../../i18n/i18n';
+import { TextureRefs } from '@editor/scene/texture-refs';
 
 const tr = scoped('editor.scene_tree.menu');
 
@@ -268,7 +268,7 @@ export class SceneTreeMenuService {
    * @param root The root entity of the prefab instance.
    */
   private openPrefab(root: SceneEntity): void {
-    const id = assetIdFromUri(root.prefabUri);
+    const id = TextureRefs.assetId(root.prefabUri);
     const file = id ? this.explorer.findFile(id) : null;
     if (!file) return this.toast.show(tr('error.prefab_not_found'));
     void this.explorer.openScene(file);

@@ -24,13 +24,13 @@ export class EditorMainMenu implements OnInit, OnDestroy {
   protected readonly label = tr('label.menu_bar');
 
   readonly menus: BarMenu[] = [
-    menu('file', tr('menu.file'), inject(FileMenu)),
-    menu('edit', tr('menu.edit'), inject(EditMenu)),
-    menu('entity', tr('menu.entity'), inject(EntityMenu)),
-    menu('view', tr('menu.view'), inject(ViewMenu)),
-    menu('game', tr('menu.game'), inject(GameMenu)),
-    menu('window', tr('menu.window'), inject(WindowMenu)),
-    menu('help', tr('menu.help'), inject(HelpMenu)),
+    EditorMainMenu.menu('file', tr('menu.file'), inject(FileMenu)),
+    EditorMainMenu.menu('edit', tr('menu.edit'), inject(EditMenu)),
+    EditorMainMenu.menu('entity', tr('menu.entity'), inject(EntityMenu)),
+    EditorMainMenu.menu('view', tr('menu.view'), inject(ViewMenu)),
+    EditorMainMenu.menu('game', tr('menu.game'), inject(GameMenu)),
+    EditorMainMenu.menu('window', tr('menu.window'), inject(WindowMenu)),
+    EditorMainMenu.menu('help', tr('menu.help'), inject(HelpMenu)),
   ];
 
   ngOnInit(): void {
@@ -40,8 +40,9 @@ export class EditorMainMenu implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.shortcuts.stop();
   }
+
+  private static menu(id: string, label: string, source: Pick<BarMenu, 'items'>): BarMenu {
+    return { id, label, items: () => source.items() };
+  }
 }
 
-function menu(id: string, label: string, source: Pick<BarMenu, 'items'>): BarMenu {
-  return { id, label, items: () => source.items() };
-}

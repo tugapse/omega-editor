@@ -9,9 +9,9 @@ import {
 } from 'omega-game-engine';
 import type { GameScene } from 'src/game-build/game-format';
 import { SceneHold } from 'src/runtime/scene-hold';
-import { startSceneAudio } from 'src/runtime/scene-audio';
 import type { SoundSettings } from 'src/runtime/sound-settings';
-import { startScenePhysics } from 'src/runtime/scene-physics';
+import { GameSound } from 'src/runtime/scene-audio';
+import { ScenePhysics } from 'src/runtime/scene-physics';
 
 /** What the editor gives the host: the project's files and the viewport. */
 export interface PlaySceneSource {
@@ -50,8 +50,8 @@ export class PlaySceneHost implements SceneHost {
     const { id } = scenes.find((s) => s.name === name)!;
     const scene = await SceneManager.loadScene(gl, await this.source.loadScene(id));
     await refreshPrefabInstances(gl, scene, (uri) => this.source.loadPrefab(uri));
-    this.physics = await startScenePhysics(scene);
-    startSceneAudio(scene, this.source.sound());
+    this.physics = await ScenePhysics.start(scene);
+    GameSound.start(scene, this.source.sound());
     return scene;
   }
 

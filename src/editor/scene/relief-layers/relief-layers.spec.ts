@@ -1,4 +1,3 @@
-import { unpackBlobs } from '@editor/assets/editor-document';
 import { RELIEF_DEFAULT } from '../terrain-generator';
 import { LayerComposition } from './layer-composition';
 import { ReliefLayer, ReliefRecipe } from './layer-types';
@@ -7,6 +6,7 @@ import { ShapeWeights } from './layer-shapes';
 import { RecipeDocument } from './recipe-document';
 import { RecipeEditor } from './recipe-editor';
 import { ValleyRecipe } from './valley-recipe';
+import { BlobPack } from '@editor/assets/blob-pack';
 
 const flatRelief = (base: number) => ({ ...RELIEF_DEFAULT, amplitude: 0, base });
 const layer = (over: Partial<ReliefLayer>): ReliefLayer =>
@@ -136,7 +136,7 @@ describe('relief recipe documents', () => {
     const back = RecipeDocument.read(text);
     expect(back.blobs!.file).toBe('V.relief.bin');
     expect(Object.keys(back.blobs!.entries)).toEqual(['a']);
-    expect(Array.from(unpackBlobs(bytes!, back.blobs!)['a'])).toEqual([1, 2, 3, 4]);
+    expect(Array.from(BlobPack.unpack(bytes!, back.blobs!)['a'])).toEqual([1, 2, 3, 4]);
   });
 
   it('repairs damaged fields and drops unknown shapes', () => {

@@ -2,9 +2,9 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { DEFAULT_VIEWPORT_CAMERA, ViewportCameraSettings } from '@editor/interfaces/editor-settings';
 import { WindowService } from '@editor/services/window.service';
-import { openEngineQualityWindow } from '../engine-quality-window/engine-quality-window';
 import { EditorSettingsService } from '@editor/services/editor.settings';
 import { scoped } from '../../../i18n/i18n';
+import { EngineQualityWindow } from '../engine-quality-window/engine-quality-window';
 
 const tr = scoped('editor.settings_window');
 
@@ -101,7 +101,7 @@ export class SettingsWindow {
    * Opens the dedicated window for engine quality settings.
    */
   openEngineQuality(): void {
-    openEngineQualityWindow(this.windows);
+    EngineQualityWindow.open(this.windows);
   }
 
   /**

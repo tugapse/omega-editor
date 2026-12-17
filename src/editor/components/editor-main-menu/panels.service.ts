@@ -6,7 +6,7 @@ import { EditorService } from '@editor/services/editor.service';
 import { EditorSettingsService } from '@editor/services/editor.settings';
 import { WindowService } from '@editor/services/window.service';
 import { scoped } from '../../../i18n/i18n';
-import { showDockedAssetExplorer } from '../asset-explorer/assets-explorer.component';
+import { AssetsExplorerComponent } from '../asset-explorer/assets-explorer.component';
 
 const tr = scoped('editor.editor_main_menu');
 
@@ -42,7 +42,7 @@ export class PanelsService {
 
   showAssets(): void {
     this.leaveViewportOnly();
-    showDockedAssetExplorer(this.settings, this.windows, this.editor, this.state);
+    AssetsExplorerComponent.showDocked(this.settings, this.windows, this.editor, this.state);
   }
 
   showConsole(): void {

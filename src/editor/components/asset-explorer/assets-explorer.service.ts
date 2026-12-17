@@ -1,42 +1,23 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { ProjectService } from 'src/app/api/services/project.service';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { AssetResponse } from 'src/app/api/models/omega-api.models';
-import { createDefaultScene } from '@editor/scene/default-scene';
-import { classNameFor, SCRIPTS_DIR } from 'src/code-editor/script-workspace';
-import { scriptTemplate } from 'src/code-editor/script-templates';
+import { SCRIPTS_DIR, ScriptPaths } from 'src/code-editor/script-workspace';
 import { EditorStateService } from '../../services/editor-state.service';
-import {
-  allFolderPaths,
-  AssetEntry,
-  baseName,
-  breadcrumb,
-  buildFolderTree,
-  entriesIn,
-  entryKey,
-  FileEntry,
-  freeName,
-  isGenerated,
-  isInside,
-  joinPath,
-  nameError,
-  parentPath,
-  renamedName,
-  searchEntries,
-  SortKey,
-  sortEntries,
-  toFileEntry,
-} from './asset-paths';
-import { appUrl } from 'src/app/app-url';
+import { AssetEntry, FileEntry, SortKey, AssetPaths } from './asset-paths';
 import { PropCategory } from '@editor/scene/props/prop-types';
-import { kindOfType } from './asset-kinds';
 import { scoped } from '../../../i18n/i18n';
 import { FileDownloadService } from 'src/shared/file-download.service';
 import { PropDefaults } from '@editor/scene/props/prop-defaults';
 import { PropDocumentFile } from '@editor/scene/props/prop-document';
+import { AppUrl } from 'src/app/app-url';
+import { ScriptTemplates } from 'src/code-editor/script-templates';
+import { AssetKinds } from './asset-kinds';
+import { ErrorText } from '../../../shared/error-text';
+import { DefaultScene } from '@editor/scene/default-scene';
+import { AssetTree } from './asset-tree';
 
 const tr = scoped('editor.asset_explorer.assets_explorer');
 
@@ -51,33 +32,6 @@ export interface Notice {
 
 /** Key used for storing Asset Explorer preferences in localStorage. */
 const PREFS_KEY = 'omega.assetExplorer';
-
-/**
- * Reads the stored preferences from localStorage for the Asset Explorer.
- * @returns An object containing view mode, sort key, and sort direction, or an empty object if parsing fails.
- */
-function readPrefs(): { view?: ViewMode; sort?: SortKey; desc?: boolean } {
-  try {
-    return JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}');
-  } catch {
-    return {};
-  }
-}
-
-/**
- * Generates a user-friendly error message from an HTTP error response or a fallback string.
- * @param err The error object received from the HTTP request.
- * @param fallback A default message to use if the error cannot be parsed.
- * @returns A formatted error string.
- */
-export function errorMessage(err: unknown, fallback: string): string {
-  if (err instanceof HttpErrorResponse) {
-    const detail = err.error?.detail ?? err.error?.message;
-    if (typeof detail === 'string' && detail) return detail;
-    if (err.status === 0) return tr('status.server_unreachable');
-  }
-  return fallback;
-}
 
 /**
  * State and actions of the Asset Explorer, shared by the docked panel and the
@@ -123,11 +77,11 @@ export class AssetsExplorerService {
   /** Whether the trash view is currently active. */
   readonly showTrash = signal(false);
   /** The current view mode ('grid' or 'list'). */
-  readonly viewMode = signal<ViewMode>(readPrefs().view ?? 'grid');
+  readonly viewMode = signal<ViewMode>(AssetsExplorerService.readPrefs().view ?? 'grid');
   /** The key used for sorting assets (e.g., 'name', 'date'). */
-  readonly sortKey = signal<SortKey>(readPrefs().sort ?? 'name');
+  readonly sortKey = signal<SortKey>(AssetsExplorerService.readPrefs().sort ?? 'name');
   /** Whether the assets are sorted in descending order. */
-  readonly sortDesc = signal<boolean>(readPrefs().desc ?? false);
+  readonly sortDesc = signal<boolean>(AssetsExplorerService.readPrefs().desc ?? false);
   /** The key of the entry currently being renamed inline. */
   readonly renaming = signal<string | null>(null);
 
@@ -145,11 +99,11 @@ export class AssetsExplorerService {
 
   // --- derived
   /** Computes all possible folder paths from the current files and explicit folders. */
-  readonly folderPaths = computed(() => allFolderPaths(this.files(), this.explicitFolders()));
+  readonly folderPaths = computed(() => AssetTree.folderPaths(this.files(), this.explicitFolders()));
   /** Computes the hierarchical tree structure of the assets. */
-  readonly tree = computed(() => buildFolderTree(this.files(), this.explicitFolders(), this.projectName()));
+  readonly tree = computed(() => AssetTree.build(this.files(), this.explicitFolders(), this.projectName()));
   /** Computes the breadcrumb navigation path based on the current folder. */
-  readonly crumbs = computed(() => breadcrumb(this.currentFolder(), this.projectName()));
+  readonly crumbs = computed(() => AssetTree.breadcrumb(this.currentFolder(), this.projectName()));
   /** Determines if the search query is non-empty. */
   readonly searching = computed(() => this.query().trim().length > 0);
 
@@ -162,9 +116,9 @@ export class AssetsExplorerService {
     const raw = this.showTrash()
       ? this.trash()
       : this.searching()
-        ? searchEntries(this.query(), this.files(), this.folderPaths())
-        : entriesIn(this.currentFolder(), this.files(), this.folderPaths());
-    return sortEntries(raw, this.sortKey(), this.sortDesc());
+        ? AssetTree.search(this.query(), this.files(), this.folderPaths())
+        : AssetTree.entriesIn(this.currentFolder(), this.files(), this.folderPaths());
+    return AssetTree.sort(raw, this.sortKey(), this.sortDesc());
   });
 
   /**
@@ -173,7 +127,7 @@ export class AssetsExplorerService {
    */
   readonly selectedEntries = computed(() => {
     const keys = this.selection();
-    return this.entries().filter((e) => keys.has(entryKey(e)));
+    return this.entries().filter((e) => keys.has(AssetTree.key(e)));
   });
 
   constructor() {
@@ -232,17 +186,17 @@ export class AssetsExplorerService {
         firstValueFrom(this.api.listTrash(id)).catch(() => ({ assets: [] as AssetResponse[] })),
       ]);
       if (id !== this.projectId()) return;
-      this.files.set(index.assets.map(toFileEntry));
+      this.files.set(index.assets.map(AssetTree.toFile));
       this.explicitFolders.set(index.folders ?? []);
-      this.trash.set(trash.assets.map(toFileEntry));
+      this.trash.set(trash.assets.map(AssetTree.toFile));
       this.loadError.set(null);
       this.usages.set(new Map());
       const folder = this.currentFolder();
       if (folder && !this.folderPaths().has(folder)) this.currentFolder.set('');
-      const visible = new Set(this.entries().map(entryKey));
+      const visible = new Set(this.entries().map(AssetTree.key));
       this.selection.update((s) => new Set([...s].filter((k) => visible.has(k))));
     } catch (err) {
-      this.loadError.set(errorMessage(err, tr('error.load_failed')));
+      this.loadError.set(ErrorText.of(err, tr('error.load_failed')));
     } finally {
       this.loading.set(false);
     }
@@ -262,7 +216,7 @@ export class AssetsExplorerService {
     // Show where we are in the tree.
     this.expanded.update((set) => {
       const next = new Set(set);
-      for (let p = folder; p; p = parentPath(p)) next.add(parentPath(p));
+      for (let p = folder; p; p = AssetPaths.parent(p)) next.add(AssetPaths.parent(p));
       return next;
     });
   }
@@ -278,7 +232,7 @@ export class AssetsExplorerService {
     }
     if (this.currentFolder()) {
       const from = this.currentFolder();
-      this.navigate(parentPath(from));
+      this.navigate(AssetPaths.parent(from));
       this.select('folder:' + from);
     }
   }
@@ -344,9 +298,9 @@ export class AssetsExplorerService {
    * @param shift True if Shift key was held.
    */
   clickSelect(entry: AssetEntry, ctrl: boolean, shift: boolean): void {
-    const key = entryKey(entry);
+    const key = AssetTree.key(entry);
     if (shift && this.anchor()) {
-      const keys = this.entries().map(entryKey);
+      const keys = this.entries().map(AssetTree.key);
       const a = keys.indexOf(this.anchor()!);
       const b = keys.indexOf(key);
       if (a >= 0 && b >= 0) {
@@ -371,7 +325,7 @@ export class AssetsExplorerService {
    * Selects all visible entries in the current view.
    */
   selectAll(): void {
-    this.selection.set(new Set(this.entries().map(entryKey)));
+    this.selection.set(new Set(this.entries().map(AssetTree.key)));
   }
 
   /**
@@ -380,7 +334,7 @@ export class AssetsExplorerService {
    * @param extend If true, adds the new item to the selection instead of replacing it.
    */
   moveSelection(delta: number, extend: boolean): void {
-    const keys = this.entries().map(entryKey);
+    const keys = this.entries().map(AssetTree.key);
     if (!keys.length) return;
     const current = this.anchor() && keys.includes(this.anchor()!) ? keys.indexOf(this.anchor()!) : -1;
     const next = Math.max(0, Math.min(keys.length - 1, current < 0 ? 0 : current + delta));
@@ -412,7 +366,7 @@ export class AssetsExplorerService {
    */
   private fail(err: unknown, fallback: string): void {
     console.error(fallback, err);
-    this.notify(errorMessage(err, fallback), 'error');
+    this.notify(ErrorText.of(err, fallback), 'error');
   }
 
   // ------------------------------------------------------------ simple checks
@@ -423,7 +377,7 @@ export class AssetsExplorerService {
    * @returns True if the asset is locked/generated.
    */
   isLocked(entry: AssetEntry): boolean {
-    return isGenerated(entry.path);
+    return AssetPaths.isGenerated(entry.path);
   }
 
   /**
@@ -441,7 +395,7 @@ export class AssetsExplorerService {
    * @returns An array of names found in that folder.
    */
   namesIn(folder: string): string[] {
-    return entriesIn(folder, this.files(), this.folderPaths()).map((e) => e.name);
+    return AssetTree.entriesIn(folder, this.files(), this.folderPaths()).map((e) => e.name);
   }
 
   // ------------------------------------------------------------------ actions
@@ -455,29 +409,29 @@ export class AssetsExplorerService {
   async rename(entry: AssetEntry, newBase: string): Promise<boolean> {
     const id = this.projectId();
     if (!id) return true;
-    const newName = renamedName(entry.name, newBase.trim(), entry.kind === 'folder');
+    const newName = AssetPaths.renamed(entry.name, newBase.trim(), entry.kind === 'folder');
     if (newName === entry.name) return true;
-    const problem = nameError(newBase.trim());
+    const problem = AssetPaths.nameError(newBase.trim());
     if (problem) {
       this.notify(problem, 'error');
       return false;
     }
-    const folder = parentPath(entry.path);
+    const folder = AssetPaths.parent(entry.path);
     if (this.namesIn(folder).some((n) => n.toLowerCase() === newName.toLowerCase() && n !== entry.name)) {
       this.notify(tr('error.name_already_exists', { newName: newName }), 'error');
       return false;
     }
     try {
       if (entry.kind === 'folder') {
-        const to = joinPath(folder, newName);
+        const to = AssetPaths.join(folder, newName);
         await firstValueFrom(this.api.moveFolder(id, entry.path, to));
-        if (isInside(this.currentFolder(), entry.path)) this.currentFolder.set(to + this.currentFolder().slice(entry.path.length));
+        if (AssetPaths.isInside(this.currentFolder(), entry.path)) this.currentFolder.set(to + this.currentFolder().slice(entry.path.length));
         await this.refresh();
         this.select('folder:' + to);
       } else {
-        const updated = await firstValueFrom(this.api.updateAsset(id, entry.id, { virtualPath: joinPath(folder, newName) }));
+        const updated = await firstValueFrom(this.api.updateAsset(id, entry.id, { virtualPath: AssetPaths.join(folder, newName) }));
         if (this.freshScripts.delete(entry.id) && entry.type === 'code') {
-          await firstValueFrom(this.api.updateRawAssetContent(id, entry.id, { text: scriptTemplate('behaviour', classNameFor(baseName(updated.virtualPath))) }));
+          await firstValueFrom(this.api.updateRawAssetContent(id, entry.id, { text: ScriptTemplates.create('behaviour', ScriptPaths.className(AssetPaths.baseName(updated.virtualPath))) }));
         }
         await this.refresh();
         this.select(entry.id);
@@ -498,7 +452,7 @@ export class AssetsExplorerService {
   async move(entries: AssetEntry[], folder: string): Promise<void> {
     const id = this.projectId();
     if (!id) return;
-    const movable = entries.filter((e) => !this.isLocked(e) && parentPath(e.path) !== folder && !(e.kind === 'folder' && isInside(folder, e.path)));
+    const movable = entries.filter((e) => !this.isLocked(e) && AssetPaths.parent(e.path) !== folder && !(e.kind === 'folder' && AssetPaths.isInside(folder, e.path)));
     if (movable.length < entries.length && movable.length === 0) {
       this.notify(tr('error.items_cannot_be_moved'), 'error');
       return;
@@ -522,9 +476,9 @@ export class AssetsExplorerService {
     try {
       for (const entry of movable) {
         if (entry.kind === 'folder') {
-          await firstValueFrom(this.api.moveFolder(id, entry.path, joinPath(folder, entry.name)));
+          await firstValueFrom(this.api.moveFolder(id, entry.path, AssetPaths.join(folder, entry.name)));
         } else {
-          await firstValueFrom(this.api.updateAsset(id, entry.id, { virtualPath: joinPath(folder, entry.name), onConflict: keepBoth ? 'rename' : 'fail' }));
+          await firstValueFrom(this.api.updateAsset(id, entry.id, { virtualPath: AssetPaths.join(folder, entry.name), onConflict: keepBoth ? 'rename' : 'fail' }));
         }
       }
       this.notify(tr('status.items_moved', { length: movable.length, value1: movable.length > 1 ? 's' : '', value2: folder || this.projectName() }));
@@ -549,7 +503,7 @@ export class AssetsExplorerService {
     }
     const files = deletable.filter((e): e is FileEntry => e.kind === 'file');
     const folders = deletable.filter((e) => e.kind === 'folder');
-    const inFolders = folders.reduce((n, f) => n + this.files().filter((x) => isInside(x.path, f.path)).length, 0);
+    const inFolders = folders.reduce((n, f) => n + this.files().filter((x) => AssetPaths.isInside(x.path, f.path)).length, 0);
     const used: string[] = [];
     await Promise.all(
       files.map(async (f) => {
@@ -649,9 +603,9 @@ export class AssetsExplorerService {
     const id = this.projectId();
     if (!id) return;
     const parent = this.currentFolder();
-    const name = freeName(tr('error.empty_trash_failed'), this.namesIn(parent));
+    const name = AssetPaths.free(tr('error.empty_trash_failed'), this.namesIn(parent));
     try {
-      const { path } = await firstValueFrom(this.api.createFolder(id, joinPath(parent, name)));
+      const { path } = await firstValueFrom(this.api.createFolder(id, AssetPaths.join(parent, name)));
       await this.refresh();
       this.select('folder:' + path);
       this.renaming.set('folder:' + path);
@@ -665,9 +619,9 @@ export class AssetsExplorerService {
    * @returns A promise that resolves when the scene file creation and selection are complete.
    */
   async newScene(): Promise<void> {
-    const folder = this.currentFolder() || kindOfType('scene').folder || '';
-    const name = freeName(tr('button.new_scene'), this.namesIn(folder));
-    const scene = createDefaultScene(name.replace(/\.scene$/, ''));
+    const folder = this.currentFolder() || AssetKinds.ofType('scene').folder || '';
+    const name = AssetPaths.free(tr('button.new_scene'), this.namesIn(folder));
+    const scene = DefaultScene.create(name.replace(/\.scene$/, ''));
     const file = new File([JSON.stringify(scene.toJsonObject())], name, { type: 'application/json' });
     await this.createFile(file, folder, 'scene');
   }
@@ -679,12 +633,12 @@ export class AssetsExplorerService {
   async newScript(): Promise<void> {
     const scriptsRoot = SCRIPTS_DIR.replace(/\/$/, '');
     const current = this.currentFolder();
-    const folder = isInside(current, scriptsRoot) && current ? current : scriptsRoot;
-    const name = freeName('NewBehaviour.ts', this.namesIn(folder));
-    const file = new File([scriptTemplate('behaviour', classNameFor(name))], name, { type: 'text/plain' });
+    const folder = AssetPaths.isInside(current, scriptsRoot) && current ? current : scriptsRoot;
+    const name = AssetPaths.free('NewBehaviour.ts', this.namesIn(folder));
+    const file = new File([ScriptTemplates.create('behaviour', ScriptPaths.className(name))], name, { type: 'text/plain' });
     const created = await this.createFile(file, folder, 'code');
     if (created) this.freshScripts.add(created.id);
-    if (folder !== current) this.notify(tr('info.scripts_location_warning', { scriptsRoot: scriptsRoot, folder: joinPath(folder, name) }));
+    if (folder !== current) this.notify(tr('info.scripts_location_warning', { scriptsRoot: scriptsRoot, folder: AssetPaths.join(folder, name) }));
   }
 
   /**
@@ -696,8 +650,8 @@ export class AssetsExplorerService {
   async newProp(category: PropCategory): Promise<void> {
     const id = this.projectId();
     if (!id) return;
-    const folder = this.currentFolder() || kindOfType('prop').folder || '';
-    const name = freeName(`${tr(`list.new_prop_${category}`)}.prop`, this.namesIn(folder));
+    const folder = this.currentFolder() || AssetKinds.ofType('prop').folder || '';
+    const name = AssetPaths.free(`${tr(`list.new_prop_${category}`)}.prop`, this.namesIn(folder));
     const file = new File([PropDocumentFile.write(PropDefaults.create(category))], name, { type: 'application/json' });
     try {
       const created = await firstValueFrom(this.api.uploadAsset(id, file, folder ? `${folder}/` : '', 'prop', 'rename'));
@@ -752,7 +706,7 @@ export class AssetsExplorerService {
     try {
       const blob = await firstValueFrom(this.api.getRawAssetContent(id, entry.id));
       const copy = await firstValueFrom(
-        this.api.uploadAsset(id, new File([blob], entry.name, { type: entry.mimeType }), `${parentPath(entry.path)}/`, entry.type, 'rename'),
+        this.api.uploadAsset(id, new File([blob], entry.name, { type: entry.mimeType }), `${AssetPaths.parent(entry.path)}/`, entry.type, 'rename'),
       );
       await this.refresh();
       this.select(copy.id);
@@ -803,7 +757,7 @@ export class AssetsExplorerService {
     if (cached || !id) return cached ?? [];
     try {
       const { usages } = await firstValueFrom(this.api.getAssetUsages(id, file.id));
-      const list = usages.map(toFileEntry);
+      const list = usages.map(AssetTree.toFile);
       this.usages.update((m) => new Map(m).set(file.id, list));
       return list;
     } catch {
@@ -830,7 +784,7 @@ export class AssetsExplorerService {
       prefab ? tr('button.open_prefab') : tr('button.open_scene'),
     );
     // A full page load gives the new scene a clean engine and WebGL context.
-    if (ok) window.location.assign(appUrl(`editor/${project.id}/${entry.id}`));
+    if (ok) window.location.assign(AppUrl.to(`editor/${project.id}/${entry.id}`));
   }
 
   /**
@@ -871,5 +825,17 @@ export class AssetsExplorerService {
         complete: () => !answered && resolve(false),
       });
     });
+  }
+
+  /**
+   * Reads the stored preferences from localStorage for the Asset Explorer.
+   * @returns An object containing view mode, sort key, and sort direction, or an empty object if parsing fails.
+   */
+  private static readPrefs(): { view?: ViewMode; sort?: SortKey; desc?: boolean } {
+    try {
+      return JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}');
+    } catch {
+      return {};
+    }
   }
 }

@@ -19,8 +19,6 @@ interface Row {
   index: number;
 }
 
-const usable = (node: MenuNode | undefined): node is MenuNode => !!node && !node.disabled;
-
 /**
  * Where a menu stands: which submenus are open and which row is lit, for the
  * pointer and the keyboard alike. It knows nothing of the page.
@@ -93,7 +91,7 @@ export class MenuNavigator {
     this.cancel();
     const node = this.levels()[level]?.nodes[index];
     const open = this.open().slice(0, level);
-    this.open.set(usable(node) && node.children ? [...open, index] : open);
+    this.open.set(MenuNavigator.usable(node) && node.children ? [...open, index] : open);
   }
 
   // --- keyboard ---
@@ -120,7 +118,7 @@ export class MenuNavigator {
       case 'Enter':
       case ' ': {
         const node = nodes[row.index];
-        if (!usable(node)) return { kind: 'moved' };
+        if (!MenuNavigator.usable(node)) return { kind: 'moved' };
         if (node.children) return this.enter(row), { kind: 'moved' };
         return { kind: 'pick', node };
       }
@@ -149,7 +147,7 @@ export class MenuNavigator {
   /** Goes into the row's submenu. */
   private enter({ level, index }: Row): boolean {
     const node = this.levels()[level].nodes[index];
-    if (!usable(node) || !node.children) return false;
+    if (!MenuNavigator.usable(node) || !node.children) return false;
     this.show(level, index);
     this.light(level + 1, this.step(node.children, -1, 1));
     return true;
@@ -169,7 +167,7 @@ export class MenuNavigator {
   private step(nodes: MenuNode[], from: number, by: 1 | -1): number {
     for (let i = 1; i <= nodes.length; i++) {
       const index = (((from + by * i) % nodes.length) + nodes.length) % nodes.length;
-      if (usable(nodes[index])) return index;
+      if (MenuNavigator.usable(nodes[index])) return index;
     }
     return -1;
   }
@@ -179,7 +177,7 @@ export class MenuNavigator {
     const plain = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     for (let i = 1; i <= nodes.length; i++) {
       const index = (from + i + nodes.length) % nodes.length;
-      if (usable(nodes[index]) && plain(nodes[index].label).startsWith(plain(letter))) return index;
+      if (MenuNavigator.usable(nodes[index]) && plain(nodes[index].label).startsWith(plain(letter))) return index;
     }
     return -1;
   }
@@ -187,5 +185,9 @@ export class MenuNavigator {
   private cancel(): void {
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
+  }
+
+  private static usable(node: MenuNode | undefined): node is MenuNode {
+    return !!node && !node.disabled;
   }
 }

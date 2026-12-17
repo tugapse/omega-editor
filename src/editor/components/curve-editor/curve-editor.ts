@@ -49,7 +49,7 @@ export class CurveEditor {
     const box = this.svg().nativeElement.getBoundingClientRect();
     const x = ((e.clientX - box.left) / box.width) * W;
     const y = ((e.clientY - box.top) / box.height) * H;
-    return [clamp01((x - PAD) / (W - PAD * 2)), clamp01((H - PAD - y) / (H - PAD * 2))];
+    return [CurveEditor.clamp01((x - PAD) / (W - PAD * 2)), CurveEditor.clamp01((H - PAD - y) / (H - PAD * 2))];
   }
 
   protected grab(index: number, e: PointerEvent): void {
@@ -69,7 +69,7 @@ export class CurveEditor {
     if (i === 0) x = 0;
     else if (i === pts.length - 1) x = 1;
     else x = Math.min(Math.max(x, pts[i - 1][0] + 0.01), pts[i + 1][0] - 0.01);
-    const next = pts.map((p, k) => (k === i ? [round(x), round(y)] : p) as CurvePoint);
+    const next = pts.map((p, k) => (k === i ? [CurveEditor.round(x), CurveEditor.round(y)] : p) as CurvePoint);
     this.live.set(next);
     this.changed.emit(next);
   }
@@ -83,7 +83,7 @@ export class CurveEditor {
     const [x, y] = this.at(e);
     const pts = this.points();
     if (x <= 0 || x >= 1) return;
-    const next = [...pts, [round(x), round(y)] as CurvePoint].sort((a, b) => a[0] - b[0]);
+    const next = [...pts, [CurveEditor.round(x), CurveEditor.round(y)] as CurvePoint].sort((a, b) => a[0] - b[0]);
     this.changed.emit(next);
   }
 
@@ -93,7 +93,13 @@ export class CurveEditor {
     if (index === 0 || index === pts.length - 1 || pts.length <= 2) return;
     this.changed.emit(pts.filter((_, k) => k !== index));
   }
+
+  private static clamp01(v: number): number {
+    return Math.min(Math.max(v, 0), 1);
+  }
+
+  private static round(v: number): number {
+    return Math.round(v * 1000) / 1000;
+  }
 }
 
-const clamp01 = (v: number): number => Math.min(Math.max(v, 0), 1);
-const round = (v: number): number => Math.round(v * 1000) / 1000;

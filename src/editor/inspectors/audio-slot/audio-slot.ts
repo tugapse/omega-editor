@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, HostListener, inject, input, output, signal } from '@angular/core';
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
-import { draggedAsset } from '@editor/components/asset-explorer/asset-drag';
-import { isAudioFile } from '@editor/scene/audio-entity';
-import { assetIdFromUri, OMEGA_ASSET_DRAG_TYPE } from '@editor/scene/texture-refs';
+import { OMEGA_ASSET_DRAG_TYPE, TextureRefs } from '@editor/scene/texture-refs';
 import { scoped } from '../../../i18n/i18n';
+import { AssetDrag } from '@editor/components/asset-explorer/asset-drag';
+import { AudioEntities } from '@editor/scene/audio-entity';
 
 const tr = scoped('editor.inspectors.audio_slot');
 
@@ -40,7 +40,7 @@ export class AudioSlot {
   readonly name = computed(() => {
     const uri = this.uri();
     if (!uri) return this.emptyLabel() || tr('label.none');
-    const id = assetIdFromUri(uri);
+    const id = TextureRefs.assetId(uri);
     if (!id) return uri.split('/').pop() || uri;
     return this.explorer.files().find((f) => f.id === id)?.name ?? tr('error.missing_file');
   });
@@ -49,7 +49,7 @@ export class AudioSlot {
     const query = this.search().trim().toLowerCase();
     return this.explorer
       .files()
-      .filter((f) => isAudioFile(f) && (!query || f.path.toLowerCase().includes(query)))
+      .filter((f) => AudioEntities.isAudioFile(f) && (!query || f.path.toLowerCase().includes(query)))
       .sort((a, b) => a.name.localeCompare(b.name));
   });
 
@@ -78,11 +78,11 @@ export class AudioSlot {
 
   onDrop(event: DragEvent): void {
     this.isDragOver.set(false);
-    const asset = draggedAsset(event);
+    const asset = AssetDrag.asset(event);
     if (!asset) return;
     event.preventDefault();
     event.stopPropagation();
-    if (isAudioFile(asset)) this.choose(asset);
+    if (AudioEntities.isAudioFile(asset)) this.choose(asset);
     else this.explorer.notify(tr('error.not_audio', { name: asset.name }), 'error');
   }
 }

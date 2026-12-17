@@ -1,6 +1,6 @@
-import { decodeTiff } from './tiff-decoder';
-import { toHeightmap, toRgba8 } from './tiff-samples';
-import { pngName, tiffToPng } from './tiff-to-png';
+import { TiffDecoder } from './tiff-decoder';
+import { TiffSamples } from './tiff-samples';
+import { TiffConverter } from './tiff-to-png';
 
 /** 8 × 4, RGB of 16 bits, big-endian, LZW with a horizontal predictor: red is 3x, green 6y and blue 2(x + y), in 8 bits. */
 const MAC_LZW =
@@ -39,20 +39,20 @@ function greyTiff(width: number, values: number[], kind: 'u16' | 'f32', littleEn
 describe('tiff-decoder', () => {
   it('reads 16-bit heights exactly, in both byte orders', async () => {
     for (const littleEndian of [true, false]) {
-      const map = toHeightmap(await decodeTiff(greyTiff(2, [0, 1, 40001, 65535], 'u16', littleEndian)));
+      const map = TiffSamples.toHeightmap(await TiffDecoder.decode(greyTiff(2, [0, 1, 40001, 65535], 'u16', littleEndian)));
       expect([map.width, map.height]).toEqual([2, 2]);
       expect([...map.data]).toEqual([0, 1, 40001, 65535]);
     }
   });
 
   it('reads float elevations', async () => {
-    const image = await decodeTiff(greyTiff(3, [-10, 0, 10], 'f32', true));
+    const image = await TiffDecoder.decode(greyTiff(3, [-10, 0, 10], 'f32', true));
     expect([image.format, image.bits]).toEqual(['float', 32]);
-    expect([...toHeightmap(image).data]).toEqual([0, 32768, 65535]);
+    expect([...TiffSamples.toHeightmap(image).data]).toEqual([0, 32768, 65535]);
   });
 
   it('reads big-endian 16-bit colour with a predictor', async () => {
-    const { pixels } = toRgba8(await decodeTiff(bytes(MAC_LZW)));
+    const { pixels } = TiffSamples.toRgba8(await TiffDecoder.decode(bytes(MAC_LZW)));
     for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) {
       const at = (y * 8 + x) * 4;
       expect([...pixels.slice(at, at + 4)]).toEqual([3 * x, 6 * y, 2 * (x + y), 255]);
@@ -60,8 +60,8 @@ describe('tiff-decoder', () => {
   });
 
   it('converts to PNG, and a broken file does not stop the next', async () => {
-    const broken = tiffToPng(new File(['not a tiff'], 'bad.tif'));
-    const good = tiffToPng(new File([bytes(MAC_LZW)], 'Rock.TIFF'));
+    const broken = TiffConverter.toPng(new File(['not a tiff'], 'bad.tif'));
+    const good = TiffConverter.toPng(new File([bytes(MAC_LZW)], 'Rock.TIFF'));
     await expectAsync(broken).toBeRejected();
     const png = await good;
     expect([png.name, png.type]).toEqual(['Rock.png', 'image/png']);
@@ -70,7 +70,7 @@ describe('tiff-decoder', () => {
   });
 
   it('names the PNG after the TIFF', () => {
-    expect(pngName('a.tif')).toBe('a.png');
-    expect(pngName('a.tif.tiff')).toBe('a.tif.png');
+    expect(TiffConverter.pngName('a.tif')).toBe('a.png');
+    expect(TiffConverter.pngName('a.tif.tiff')).toBe('a.tif.png');
   });
 });

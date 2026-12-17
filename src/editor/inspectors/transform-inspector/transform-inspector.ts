@@ -1,15 +1,12 @@
 import { Component, inject, Input, ChangeDetectionStrategy } from "@angular/core";
-import {
-  DragEventData,
-  DragHandleDirective,
-} from "@editor/directives/mouse-drag.directive";
+import { DragEventData, DragHandleDirective } from "@editor/directives/mouse-drag.directive";
 import { InpectorTogglePanel } from "../../components/inpector-toggle-panel/inpector-toggle-panel";
 import { SceneEntity, Transform } from "omega-game-engine";
 import { EngineLogger } from "src/engine/logger";
 import { Icon } from "src/app/components/icon/icon";
 import { ConfirmationService } from "src/app/services/confirmation.service";
 import { scoped } from '../../../i18n/i18n';
-import { AXES, formatAxisValue, TRANSFORM_ROWS, TransformRow } from './transform-inspector.utils';
+import { AXES, TRANSFORM_ROWS, TransformRow, AxisValue } from './transform-inspector.utils';
 
 const tr = scoped('editor.inspectors.transform_inspector');
 
@@ -102,7 +99,7 @@ export class TransformInspector {
    * @returns The formatted string value.
    */
   displayValue(row: TransformRow, axis: number): string {
-    return formatAxisValue(this.vectorOf(row)[axis]);
+    return AxisValue.format(this.vectorOf(row)[axis]);
   }
 
   /**

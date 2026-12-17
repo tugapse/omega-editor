@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { ProjectResponse } from '../../../../api/models/omega-api.models';
-import { errorMessage } from '@editor/components/asset-explorer/assets-explorer.service';
 import { EditorSettingsService } from '@editor/services/editor.settings';
 import { BuildCancelled, BuildError, BuildProgress, GameBuildResult, GameBuildService } from 'src/game-build/game-build.service';
 import { HomeService } from '../../home.service';
@@ -8,8 +7,9 @@ import { scoped } from '../../../../../i18n/i18n';
 import { BuildForm } from './build-form';
 import { BuildOptions } from './build-options';
 import { BuildResult } from './build-result';
-import { hexColor } from './build-dialog.utils';
+import { HexColor } from 'src/shared/hex-color';
 import { FileDownloadService } from 'src/shared/file-download.service';
+import { ErrorText } from 'src/shared/error-text';
 
 const tr = scoped('app.home.project_dialogs.build_dialog');
 
@@ -54,10 +54,11 @@ export class BuildDialog implements OnInit, OnDestroy {
     try {
       const files = await this.builder.listFiles(this.project().id);
       const settings = await this.builder.loadSettings(this.project().id, files);
-      this.form.set(new BuildForm(this.project(), files, settings, hexColor(this.editorSettings.settings.viewportClearColor)));
+      const background = this.editorSettings.settings.viewportClearColor;
+      this.form.set(new BuildForm(this.project(), files, settings, HexColor.from([background.r, background.g, background.b])));
     } catch (err) {
       console.error(err);
-      this.error.set(errorMessage(err, tr('error.files_not_loaded')));
+      this.error.set(ErrorText.of(err, tr('error.files_not_loaded')));
     }
   }
 
@@ -78,7 +79,7 @@ export class BuildDialog implements OnInit, OnDestroy {
     } catch (err) {
       if (err instanceof BuildCancelled) return;
       console.error(err);
-      this.error.set(err instanceof BuildError ? err.message : errorMessage(err, tr('error.build_failed')));
+      this.error.set(err instanceof BuildError ? err.message : ErrorText.of(err, tr('error.build_failed')));
     } finally {
       if (this.abort === abort) this.progress.set(null);
     }

@@ -15,20 +15,20 @@ import { TreeNode } from './scene-node';
 import { TreeNodeComponent } from './tree-node/tree-node';
 import { AssetDrop, NodeDrop, TREE_NODE_HOST, TreeNodeHost } from './tree-node/tree-node-host';
 import { sceneTreeCollapse } from './tree-collapse';
-import { filterTree, idsBetween, ListedNode, listedNodes } from './tree-view';
+import { ListedNode, TreeView } from './tree-view';
 import { TreeSelection } from './tree-selection';
 import { EditorVisibilityService } from '@editor/services/editor-visibility.service';
 import { EntityCreatorService, EntityKind } from '@editor/services/entity-creator.service';
 import { SceneDirtyService } from '@editor/services/scene-dirty.service';
-import { AssetPlacementService, isPlaceable } from '@editor/components/asset-explorer/asset-placement.service';
+import { AssetPlacementService } from '@editor/components/asset-explorer/asset-placement.service';
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
 import { OMEGA_ASSET_DRAG_TYPE } from '@editor/scene/texture-refs';
-import { draggedAsset } from '@editor/components/asset-explorer/asset-drag';
 import { AddBehaviourMenuComponent } from '../../components/add-behaviour-menu/add-behaviour-menu';
 import { MenuNode } from '@editor/context-menu/context-menu.model';
 import { PopupMenu } from '@editor/components/popup-menu/popup-menu';
 import { SceneTreeMenuService, SceneTreeRequest } from './scene-tree-menu.service';
 import { scoped } from '../../../i18n/i18n';
+import { AssetDrag } from '@editor/components/asset-explorer/asset-drag';
 
 const tr = scoped('editor.scene_tree');
 
@@ -188,7 +188,7 @@ export class SceneTree implements TreeNodeHost {
    * @returns {Promise<void>} A promise that resolves after asset placement.
    */
   async onBodyDrop(event: DragEvent): Promise<void> {
-    const asset = draggedAsset(event);
+    const asset = AssetDrag.asset(event);
     if (!asset) return;
     event.preventDefault();
     await this.placeAsset(asset.id, undefined);
@@ -203,7 +203,7 @@ export class SceneTree implements TreeNodeHost {
    */
   private async placeAsset(assetId: string, parent: Transform | null | undefined): Promise<void> {
     const file = this.explorer.findFile(assetId);
-    if (!file || !isPlaceable(file)) {
+    if (!file || !AssetPlacementService.isPlaceable(file)) {
       this.explorer.notify(tr('error.asset_drop_invalid'), 'error');
       return;
     }
@@ -376,7 +376,7 @@ export class SceneTree implements TreeNodeHost {
     this.focusTree();
     if (event.ctrlKey || event.metaKey) this.selection.toggle(node.id);
     else if (event.shiftKey && this.selection.anchor) {
-      this.selection.range(idsBetween(this.listed(), this.selection.anchor, node.id), node.id);
+      this.selection.range(TreeView.between(this.listed(), this.selection.anchor, node.id), node.id);
     } else this.selection.only(node.id);
     this.emitPrimary();
   }
@@ -541,7 +541,7 @@ export class SceneTree implements TreeNodeHost {
     if (!listed.length) return;
     const at = listed.findIndex((l) => l.node.id === this.selection.primary);
     const next = listed[at < 0 ? (delta > 0 ? 0 : listed.length - 1) : Math.max(0, Math.min(listed.length - 1, at + delta))];
-    if (extend && this.selection.anchor) this.selection.range(idsBetween(listed, this.selection.anchor, next.node.id), next.node.id);
+    if (extend && this.selection.anchor) this.selection.range(TreeView.between(listed, this.selection.anchor, next.node.id), next.node.id);
     else this.selection.only(next.node.id);
     this.emitPrimary();
   }
@@ -606,7 +606,7 @@ export class SceneTree implements TreeNodeHost {
    * @description Recalculates the list of visible nodes based on the current search query.
    */
   private refreshShown(): void {
-    this.shownNodes = filterTree(this.sceneTreeNodes ?? [], this.query);
+    this.shownNodes = TreeView.filter(this.sceneTreeNodes ?? [], this.query);
   }
 
   /**
@@ -645,7 +645,7 @@ export class SceneTree implements TreeNodeHost {
    * @returns {ListedNode<string>[]} An array of nodes that are visible and ordered correctly.
    */
   private listed(): ListedNode<string>[] {
-    return listedNodes(this.shownNodes, (n) => !this.forceExpanded && sceneTreeCollapse.isCollapsed(n));
+    return TreeView.listed(this.shownNodes, (n) => !this.forceExpanded && sceneTreeCollapse.isCollapsed(n));
   }
 
   /**

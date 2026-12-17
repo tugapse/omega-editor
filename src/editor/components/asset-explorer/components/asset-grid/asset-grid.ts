@@ -9,23 +9,15 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
-import {
-  AssetEntry,
-  entryKey,
-  FileEntry,
-  formatBytes,
-  formatDate,
-  parentPath,
-  SortKey,
-  splitName,
-  typeIcon,
-  typeLabel,
-} from '../../asset-paths';
+import { AssetEntry, FileEntry, SortKey, AssetPaths } from '../../asset-paths';
 import { ViewMode } from '../../assets-explorer.service';
-import { folderAcceptsDrag, hasDraggedEntries } from '../../asset-drag';
-import { isAudioFile } from '@editor/scene/audio-entity';
-import { toAssetUri } from '@editor/scene/texture-refs';
 import { scoped } from '../../../../../i18n/i18n';
+import { AssetDrag } from '../../asset-drag';
+import { AudioEntities } from '@editor/scene/audio-entity';
+import { TextureRefs } from '@editor/scene/texture-refs';
+import { AssetTypes } from '../../asset-types';
+import { AssetTree } from '../../asset-tree';
+import { AssetFormat } from '../../asset-format';
 
 const tr = scoped('editor.asset_explorer.asset_grid');
 
@@ -158,13 +150,13 @@ export class AssetGridComponent implements AfterViewChecked {
   private focusedRename: string | null = null;
   readonly dropTarget = signal<string | null>(null);
 
-  readonly key = entryKey;
-  readonly isAudio = (entry: AssetEntry) => entry.kind === 'file' && !entry.deletedAt && isAudioFile(entry);
-  readonly isHeard = (entry: AssetEntry) => entry.kind === 'file' && this.heard() === toAssetUri(entry.id);
-  readonly icon = typeIcon;
-  readonly label = typeLabel;
-  readonly bytes = formatBytes;
-  readonly date = formatDate;
+  readonly key = AssetTree.key;
+  readonly isAudio = (entry: AssetEntry) => entry.kind === 'file' && !entry.deletedAt && AudioEntities.isAudioFile(entry);
+  readonly isHeard = (entry: AssetEntry) => entry.kind === 'file' && this.heard() === TextureRefs.uri(entry.id);
+  readonly icon = AssetTypes.icon;
+  readonly label = AssetTypes.label;
+  readonly bytes = AssetFormat.bytes;
+  readonly date = AssetFormat.date;
 
   /**
    * @method ngAfterViewChecked
@@ -190,7 +182,7 @@ export class AssetGridComponent implements AfterViewChecked {
    * @returns The base name of the entry.
    */
   editableName(entry: AssetEntry): string {
-    return entry.kind === 'folder' ? entry.name : splitName(entry.name).base;
+    return entry.kind === 'folder' ? entry.name : AssetPaths.split(entry.name).base;
   }
 
   /**
@@ -200,7 +192,7 @@ export class AssetGridComponent implements AfterViewChecked {
    * @returns The file extension string.
    */
   extension(entry: AssetEntry): string {
-    return entry.kind === 'folder' ? '' : splitName(entry.name).ext;
+    return entry.kind === 'folder' ? '' : AssetPaths.split(entry.name).ext;
   }
 
   /**
@@ -210,8 +202,8 @@ export class AssetGridComponent implements AfterViewChecked {
    * @returns The path string of the containing folder.
    */
   folderOf(entry: AssetEntry): string {
-    if (entry.kind === 'file') return entry.originalPath ? parentPath(entry.originalPath) : entry.folder;
-    return parentPath(entry.path);
+    if (entry.kind === 'file') return entry.originalPath ? AssetPaths.parent(entry.originalPath) : entry.folder;
+    return AssetPaths.parent(entry.path);
   }
 
   /**
@@ -250,7 +242,7 @@ export class AssetGridComponent implements AfterViewChecked {
    * @returns void
    */
   onRenameBlur(event: FocusEvent, entry: AssetEntry): void {
-    if (this.renaming() === entryKey(entry)) this.renameCommit.emit({ entry, base: (event.target as HTMLInputElement).value });
+    if (this.renaming() === AssetTree.key(entry)) this.renameCommit.emit({ entry, base: (event.target as HTMLInputElement).value });
   }
 
   /**
@@ -261,7 +253,7 @@ export class AssetGridComponent implements AfterViewChecked {
    * @returns void
    */
   onDragStart(event: DragEvent, entry: AssetEntry): void {
-    if (this.renaming() === entryKey(entry)) {
+    if (this.renaming() === AssetTree.key(entry)) {
       event.preventDefault();
       return;
     }
@@ -277,10 +269,10 @@ export class AssetGridComponent implements AfterViewChecked {
    */
   onDragOver(event: DragEvent, entry: AssetEntry): void {
     if (entry.kind !== 'folder' || !event.dataTransfer) return;
-    if (!folderAcceptsDrag(event)) return;
+    if (!AssetDrag.folderAccepts(event)) return;
     event.preventDefault();
     event.stopPropagation();
-    event.dataTransfer.dropEffect = hasDraggedEntries(event) ? 'move' : 'copy';
+    event.dataTransfer.dropEffect = AssetDrag.hasEntries(event) ? 'move' : 'copy';
     this.dropTarget.set(entry.path);
   }
 

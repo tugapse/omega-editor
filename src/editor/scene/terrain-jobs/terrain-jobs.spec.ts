@@ -1,6 +1,5 @@
 import { DEFAULT_EROSION_RULES, generateRelief, ruleWeight, TerrainGrid } from 'omega-game-engine';
 import { ReliefMask } from '../relief-mask';
-import { erosionSteps } from './erosion-job';
 import { HeightBox } from './height-box';
 import { FrameJob, JobSteps } from './frame-job';
 import { LayerComposition } from '../relief-layers/layer-composition';
@@ -10,6 +9,7 @@ import { ValleyRecipe } from '../relief-layers/valley-recipe';
 import { ReliefJob } from './relief-job';
 import { LayersJob } from './layers-job';
 import { RuleWeights } from './rule-weights';
+import { ErosionJob } from './erosion-job';
 
 function grid(): TerrainGrid {
   const g = new TerrainGrid({ resolution: 16, size: 32, heightRange: [-64, 192], splatResolution: 16 });
@@ -107,7 +107,7 @@ describe('terrain-jobs', () => {
     const before = g.all().map((c) => c.heights.slice());
     const m = new ReliefMask(16);
     for (let k = 0; k < 20; k++) m.paint(g, 8, 16, { radius: 6, strength: 1, hardness: 0.9 }, 0.1);
-    drain(erosionSteps({ grid: g }, { drops: 1, thermal: 4, talus: 20 }, m));
+    drain(new ErosionJob({ grid: g }, { drops: 1, thermal: 4, talus: 20 }, m).steps());
     // The second chunk is unchanged, the painted spot is not.
     expect(Array.from(g.all()[1].heights)).toEqual(Array.from(before[1]));
     expect(Array.from(g.all()[0].heights)).not.toEqual(Array.from(before[0]));

@@ -5,7 +5,7 @@ import {
   JsonSerializedData,
   QualityOverrides,
 } from "omega-game-engine";
-import { clean, migrateViewportQuality } from "@editor/quality/quality-model";
+import { PreviewQuality } from "@editor/quality/quality-model";
 
 /**
  * Defines the camera and movement parameters for the editor's viewport.
@@ -105,7 +105,7 @@ export class EditorSettings extends JsonSerializable {
    * @returns {JsonSerializedData} The serialized data.
    */
   override toJsonObject(): JsonSerializedData {
-    return { ...this.serializeAutomatically(), preview: clean(this.preview) };
+    return { ...this.serializeAutomatically(), preview: PreviewQuality.clean(this.preview) };
   }
 
   /**
@@ -117,6 +117,6 @@ export class EditorSettings extends JsonSerializable {
     const { preview, viewportQuality, ...rest } = jsonObject as JsonSerializedData;
     this.deserializeAutomatically(rest);
     // The automatic loading fills only the keys an object already has: the preview starts empty.
-    this.preview = preview && typeof preview === "object" ? clean(preview) : migrateViewportQuality(viewportQuality);
+    this.preview = preview && typeof preview === "object" ? PreviewQuality.clean(preview) : PreviewQuality.migrate(viewportQuality);
   }
 }

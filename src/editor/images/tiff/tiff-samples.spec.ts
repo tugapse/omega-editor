@@ -1,5 +1,5 @@
-import { isTiff, TiffImage } from './tiff-image';
-import { toHeightmap, toRgba8 } from './tiff-samples';
+import { TiffImage, TiffFiles } from './tiff-image';
+import { TiffSamples } from './tiff-samples';
 
 /** A one-row image, 8-bit grey unless told otherwise. */
 function image(samples: number[], extra: Partial<TiffImage> = {}): TiffImage {
@@ -12,12 +12,12 @@ function image(samples: number[], extra: Partial<TiffImage> = {}): TiffImage {
 
 /** The pixels of an image. */
 function rgba(samples: number[], extra?: Partial<TiffImage>): number[] {
-  return [...toRgba8(image(samples, extra)).pixels];
+  return [...TiffSamples.toRgba8(image(samples, extra)).pixels];
 }
 
 describe('tiff-samples', () => {
   it('knows TIFF names', () => {
-    expect(['a.tif', 'a.TIFF', 'a.png', 'tif'].map(isTiff)).toEqual([true, true, false, false]);
+    expect(['a.tif', 'a.TIFF', 'a.png', 'tif'].map(TiffFiles.matches)).toEqual([true, true, false, false]);
   });
 
   it('makes grey, white-is-zero and 16-bit images 8-bit RGBA', () => {
@@ -40,14 +40,14 @@ describe('tiff-samples', () => {
   });
 
   it('scales 8-bit heights and leaves missing elevations out of the range', () => {
-    expect([...toHeightmap(image([0, 1, 255])).data]).toEqual([0, 257, 65535]);
+    expect([...TiffSamples.toHeightmap(image([0, 1, 255])).data]).toEqual([0, 257, 65535]);
     const elevations = image([-9999, NaN, 100, 300], { bits: 32, format: 'float', noData: -9999 });
-    expect([...toHeightmap(elevations).data]).toEqual([0, 0, 0, 65535]);
-    expect([...toHeightmap(image([-32768, 5, 10], { bits: 16, format: 'int', noData: -32768 })).data]).toEqual([0, 0, 65535]);
+    expect([...TiffSamples.toHeightmap(elevations).data]).toEqual([0, 0, 0, 65535]);
+    expect([...TiffSamples.toHeightmap(image([-32768, 5, 10], { bits: 16, format: 'int', noData: -32768 })).data]).toEqual([0, 0, 65535]);
   });
 
   it('makes a flat map from equal or missing values', () => {
-    expect([...toHeightmap(image([7, 7], { bits: 32, format: 'float' })).data]).toEqual([0, 0]);
-    expect([...toHeightmap(image([NaN, NaN], { bits: 32, format: 'float' })).data]).toEqual([0, 0]);
+    expect([...TiffSamples.toHeightmap(image([7, 7], { bits: 32, format: 'float' })).data]).toEqual([0, 0]);
+    expect([...TiffSamples.toHeightmap(image([NaN, NaN], { bits: 32, format: 'float' })).data]).toEqual([0, 0]);
   });
 });

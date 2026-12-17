@@ -5,10 +5,10 @@ import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-
 import { EditorExitService } from '@editor/services/editor-exit.service';
 import { EditorHostService } from '@editor/services/editor-host.service';
 import { EditorStateService } from '@editor/services/editor-state.service';
-import { gameScenes } from 'src/game-build/game-assets';
 import { scoped } from '../../../../i18n/i18n';
 import { PanelsService } from '../panels.service';
 import { GameBuildLauncher } from '../game-build-launcher';
+import { GameAssets } from 'src/game-build/game-assets';
 
 const tr = scoped('editor.editor_main_menu');
 
@@ -63,7 +63,7 @@ export class FileMenu {
 
   private scenes(): MenuNode[] {
     const files = this.explorer.files().filter((f) => f.type === 'scene');
-    const names = new Map(gameScenes(files.map((f) => ({ id: f.id, virtualPath: f.path }))).map((s) => [s.id, s.name]));
+    const names = new Map(GameAssets.scenes(files.map((f) => ({ id: f.id, virtualPath: f.path }))).map((s) => [s.id, s.name]));
     const openId = this.state.activeProject()?.scene;
     return files
       .map((file): MenuNode => ({

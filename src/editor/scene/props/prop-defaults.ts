@@ -1,4 +1,14 @@
-import { PropCategory, PropWind, GeneratorRecipes, GeneratorId, PropDocument, DEFAULT_ROCK_RECIPE, DEFAULT_GRASS_RECIPE, DEFAULT_TREE_RECIPE, DEFAULT_MODEL_RECIPE } from './prop-types';
+import {
+  PropCategory,
+  PropWind,
+  GeneratorRecipes,
+  GeneratorId,
+  PropDocument,
+  DEFAULT_ROCK_RECIPE,
+  DEFAULT_GRASS_RECIPE,
+  DEFAULT_TREE_RECIPE,
+  DEFAULT_MODEL_RECIPE,
+} from './prop-types';
 
 /** What new props start with, per category. */
 export class PropDefaults {

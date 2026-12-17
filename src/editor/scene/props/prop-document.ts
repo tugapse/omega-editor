@@ -1,20 +1,39 @@
-/**
- * .prop documents: a prop's recipe in the editor-document envelope. Reading
- * checks every field, so a hand-edited or damaged file gives a usable recipe
- * or a clear error, never a crash in the bake.
- */
-import { kindOfType } from '@editor/components/asset-explorer/asset-kinds';
-import { readDocument, writeDocument } from '@editor/assets/editor-document';
 import { MAX_LEVELS, MAX_VARIANTS } from './bake/bake';
 import { PropGenerators } from './generators/registry';
 import {
-  DEFAULT_BRANCH, DEFAULT_GRASS_RECIPE, DEFAULT_FOLIAGE, DEFAULT_LEAVES, DEFAULT_MODEL_RECIPE, DEFAULT_ROCK_RECIPE, DEFAULT_TREE_RECIPE, DEFAULT_TRUNK, GeneratorId,
-  GeneratorRecipes, GrassRecipe, ModelRecipe, PROP_CATEGORIES, PropCategory, PartTextures, Foliage, LEAF_FORMS, LEAF_LAYOUTS, PropCollisionKind, PropDocument, PropMaterial, RockRecipe,
-  TEXTURE_SIZES, TreeCurve, TreeNode, TreeRecipe, WHOLE_PART
+  DEFAULT_BRANCH,
+  DEFAULT_GRASS_RECIPE,
+  DEFAULT_FOLIAGE,
+  DEFAULT_LEAVES,
+  DEFAULT_MODEL_RECIPE,
+  DEFAULT_ROCK_RECIPE,
+  DEFAULT_TREE_RECIPE,
+  DEFAULT_TRUNK,
+  GeneratorId,
+  GeneratorRecipes,
+  GrassRecipe,
+  ModelRecipe,
+  PROP_CATEGORIES,
+  PropCategory,
+  PartTextures,
+  Foliage,
+  LEAF_FORMS,
+  LEAF_LAYOUTS,
+  PropCollisionKind,
+  PropDocument,
+  PropMaterial,
+  RockRecipe,
+  TEXTURE_SIZES,
+  TreeCurve,
+  TreeNode,
+  TreeRecipe,
+  WHOLE_PART,
 } from './prop-types';
 import { PropDefaults } from './prop-defaults';
+import { EditorDocuments } from '@editor/assets/editor-document';
+import { AssetKinds } from '@editor/components/asset-explorer/asset-kinds';
 
-const FORMAT = kindOfType('prop').document!;
+const FORMAT = AssetKinds.ofType('prop').document!;
 const COLLISIONS: PropCollisionKind[] = ['none', 'trunk', 'sphere'];
 
 /** Reads and writes .prop documents. */
@@ -56,7 +75,7 @@ export class PropDocumentFile {
    * @throws DocumentError when it is not a prop document this editor can read.
    */
   static read(text: string): PropDocument {
-    return PropDocumentFile.from(readDocument(text, FORMAT).data);
+    return PropDocumentFile.from(EditorDocuments.read(text, FORMAT).data);
   }
 
   /**
@@ -65,7 +84,7 @@ export class PropDocumentFile {
    * @returns JSON.
    */
   static write(prop: PropDocument): string {
-    return writeDocument(FORMAT, prop);
+    return EditorDocuments.write(FORMAT, prop);
   }
 
   /**

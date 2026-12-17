@@ -1,4 +1,4 @@
-import { previewRect } from './camera-preview';
+import { CameraPreview } from './camera-preview';
 
 /**
  * @description Tests the functionality of the previewRect function, ensuring it calculates
@@ -15,7 +15,7 @@ describe('previewRect', () => {
    * @returns {void}
    */
   it('sits in the bottom-right corner, a quarter of the width', () => {
-    expect(previewRect(1200, 800, 16 / 9)).toEqual({ x: 1200 - 300 - 12, y: 12, width: 300, height: 169 });
+    expect(CameraPreview.rect(1200, 800, 16 / 9)).toEqual({ x: 1200 - 300 - 12, y: 12, width: 300, height: 169 });
   });
   /**
    * @description Ensures that the calculated width of the preview rectangle does not exceed 360 pixels,
@@ -26,7 +26,7 @@ describe('previewRect', () => {
    * @returns {void}
    */
   it('is at most 360 px wide', () => {
-    expect(previewRect(3000, 2000, 16 / 9)!.width).toBe(360);
+    expect(CameraPreview.rect(3000, 2000, 16 / 9)!.width).toBe(360);
   });
   /**
    * @description Tests the scenario where the aspect ratio is tall (e.g., 9/16), ensuring the height
@@ -37,7 +37,7 @@ describe('previewRect', () => {
    * @returns {void}
    */
   it('a tall shape is limited by the height', () => {
-    const r = previewRect(1200, 600, 9 / 16)!;
+    const r = CameraPreview.rect(1200, 600, 9 / 16)!;
     expect(r.height).toBe(240);
     expect(r.width).toBe(135);
   });
@@ -49,6 +49,6 @@ describe('previewRect', () => {
    * @returns {void}
    */
   it('none in a tiny viewport', () => {
-    expect(previewRect(150, 100, 1)).toBeNull();
+    expect(CameraPreview.rect(150, 100, 1)).toBeNull();
   });
 });

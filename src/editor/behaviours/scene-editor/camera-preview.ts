@@ -15,27 +15,6 @@ export interface PreviewRect {
   height: number;
 }
 
-/**
- * Where the preview goes: the bottom-right corner, a quarter of the
- * viewport's width (at most 360 px), with the given shape, `margin` from the edges.
- * @param canvasWidth The total width of the canvas.
- * @param canvasHeight The total height of the canvas.
- * @param ratio The aspect ratio of the preview.
- * @param margin The margin to leave from the edges.
- * @returns The calculated PreviewRect, or null if dimensions are too small or ratio is invalid.
- */
-export function previewRect(canvasWidth: number, canvasHeight: number, ratio: number, margin = 12): PreviewRect | null {
-  if (canvasWidth < 200 || canvasHeight < 150 || !(ratio > 0)) return null;
-  let width = Math.min(Math.round(canvasWidth * 0.25), 360);
-  let height = Math.round(width / ratio);
-  const maxH = Math.round(canvasHeight * 0.4);
-  if (height > maxH) {
-    height = maxH;
-    width = Math.round(height * ratio);
-  }
-  return { x: canvasWidth - width - margin, y: margin, width, height };
-}
-
 const VS = `#version 300 es
 out vec2 v_uv;
 void main() {
@@ -80,7 +59,7 @@ export class CameraPreview {
     this.rect = null;
     if (!(selected instanceof Camera) || selected === Camera.mainCamera || !selected.active || !selected.scene) return;
     const gl = this.gl;
-    const rect = previewRect(gl.drawingBufferWidth, gl.drawingBufferHeight, ratio);
+    const rect = CameraPreview.rect(gl.drawingBufferWidth, gl.drawingBufferHeight, ratio);
     if (!rect) return;
     this.camera = selected;
     this.rect = rect;
@@ -192,5 +171,26 @@ export class CameraPreview {
     this.program = p;
     this.vao = gl.createVertexArray();
     return p;
+  }
+
+  /**
+   * Where the preview goes: the bottom-right corner, a quarter of the
+   * viewport's width (at most 360 px), with the given shape, `margin` from the edges.
+   * @param canvasWidth The total width of the canvas.
+   * @param canvasHeight The total height of the canvas.
+   * @param ratio The aspect ratio of the preview.
+   * @param margin The margin to leave from the edges.
+   * @returns The calculated PreviewRect, or null if dimensions are too small or ratio is invalid.
+   */
+  static rect(canvasWidth: number, canvasHeight: number, ratio: number, margin = 12): PreviewRect | null {
+    if (canvasWidth < 200 || canvasHeight < 150 || !(ratio > 0)) return null;
+    let width = Math.min(Math.round(canvasWidth * 0.25), 360);
+    let height = Math.round(width / ratio);
+    const maxH = Math.round(canvasHeight * 0.4);
+    if (height > maxH) {
+      height = maxH;
+      width = Math.round(height * ratio);
+    }
+    return { x: canvasWidth - width - margin, y: margin, width, height };
   }
 }

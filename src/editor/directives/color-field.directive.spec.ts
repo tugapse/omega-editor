@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { popoverPosition } from '../components/color-popover/popover-position';
 import { ColorFieldDirective } from './color-field.directive';
+import { PopoverPosition } from '../components/color-popover/popover-position';
 
 @Component({
   imports: [ColorFieldDirective],
@@ -17,11 +17,11 @@ const popover = () => document.querySelector<HTMLElement>('editor-color-popover'
 describe('colour fields', () => {
   it('place their picker inside the window', () => {
     const size = { width: 220, height: 250 }, view = { width: 1000, height: 600 };
-    const at = (left: number, top: number) => popoverPosition({ left, top, right: left + 34, bottom: top + 22 }, size, view);
+    const at = (left: number, top: number) => PopoverPosition.beside({ left, top, right: left + 34, bottom: top + 22 }, size, view);
     expect(at(960, 100)).toEqual({ left: 772, top: 126 });
     expect(at(960, 500)).toEqual({ left: 772, top: 246 });
     expect(at(0, 100).left).toBe(8);
-    expect(popoverPosition({ left: 0, top: 100, right: 34, bottom: 122 }, size, { width: 1000, height: 300 }).top).toBe(42);
+    expect(PopoverPosition.beside({ left: 0, top: 100, right: 34, bottom: 122 }, size, { width: 1000, height: 300 }).top).toBe(42);
   });
 
   it('open the picker without changing the colour, and send native events when it changes', () => {

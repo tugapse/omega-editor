@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { RangeFillDirective, rangeFillPercent } from './range-fill.directive';
+import { RangeFillDirective } from './range-fill.directive';
 
 /**
  * @component
@@ -31,7 +31,7 @@ describe('rangeFillPercent', () => {
    * @description Verifies that rangeFillPercent correctly maps a value within the specified min and max range.
    */
   it('maps the value between min and max', () => {
-    expect(rangeFillPercent('15', '10', '30')).toBe(25);
+    expect(RangeFillDirective.percent('15', '10', '30')).toBe(25);
   });
 
   /**
@@ -39,7 +39,7 @@ describe('rangeFillPercent', () => {
    * @description Verifies that if min and max are empty, the function defaults to using the provided value as the percentage.
    */
   it('uses the HTML defaults when min and max are empty', () => {
-    expect(rangeFillPercent('40', '', '')).toBe(40);
+    expect(RangeFillDirective.percent('40', '', '')).toBe(40);
   });
 
   /**
@@ -47,8 +47,8 @@ describe('rangeFillPercent', () => {
    * @description Tests boundary conditions, ensuring the result is clamped correctly and handles empty ranges.
    */
   it('clamps and guards against an empty range', () => {
-    expect(rangeFillPercent('50', '10', '30')).toBe(100);
-    expect(rangeFillPercent('5', '10', '10')).toBe(0);
+    expect(RangeFillDirective.percent('50', '10', '30')).toBe(100);
+    expect(RangeFillDirective.percent('5', '10', '10')).toBe(0);
   });
 });
 

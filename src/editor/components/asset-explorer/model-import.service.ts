@@ -4,22 +4,13 @@ import { isPrefabData, ModelColliderKind, modelToPrefab, PrefabData, PrefabImpor
 import { AssetService } from 'src/app/api/services/asset.service';
 import { EditorService } from '../../services/editor.service';
 import { AssetsExplorerService } from './assets-explorer.service';
-import { baseName, FileEntry, joinPath, parentPath, splitName } from './asset-paths';
+import { FileEntry, AssetPaths } from './asset-paths';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.model_import');
 
 /** Model files the engine can read (and so import as prefabs). */
 export const IMPORTABLE_MODEL = /\.(fbx|dae)$/i;
-
-/**
- * Checks if a given file name matches the pattern for an importable 3D model.
- * @param name The name of the file to check.
- * @returns True if the name matches an importable model extension, false otherwise.
- */
-export function isImportableModel(name: string): boolean {
-  return IMPORTABLE_MODEL.test(name);
-}
 
 /**
  * Defines the report structure returned after attempting to import a model.
@@ -95,7 +86,7 @@ export class ModelImportService {
     const users = await this.explorer.loadUsages(model);
     const prefabs = users.filter((u) => u.type === 'prefab' || /\.prefab$/i.test(u.name));
     if (!prefabs.length) return null;
-    const expected = joinPath(parentPath(model.path), splitName(model.name).base + '.prefab').toLowerCase();
+    const expected = AssetPaths.join(AssetPaths.parent(model.path), AssetPaths.split(model.name).base + '.prefab').toLowerCase();
     const live = prefabs.map((p) => this.explorer.findFile(p.id) ?? p);
     return live.find((p) => p.path.toLowerCase() === expected) ?? live[0];
   }
@@ -150,7 +141,7 @@ export class ModelImportService {
       }
       const s = report.settings;
       const result = await modelToPrefab(gl, `asset://${model.id}`, {
-        name: splitName(model.name).base,
+        name: AssetPaths.split(model.name).base,
         scale: s.scale,
         collider: s.collider as ModelColliderKind | undefined,
         textureMap: s.textureMap,
@@ -163,9 +154,9 @@ export class ModelImportService {
         report.prefab = { id: existing.id, path: existing.path };
         report.reimported = true;
       } else {
-        const name = splitName(model.name).base + '.prefab';
+        const name = AssetPaths.split(model.name).base + '.prefab';
         const file = new File([text], name, { type: 'application/json' });
-        const created = await firstValueFrom(this.api.uploadAsset(projectId, file, `${parentPath(model.path)}/`, 'prefab', 'rename'));
+        const created = await firstValueFrom(this.api.uploadAsset(projectId, file, `${AssetPaths.parent(model.path)}/`, 'prefab', 'rename'));
         report.prefab = { id: created.id, path: created.virtualPath };
       }
       Object.assign(report, {
@@ -201,10 +192,19 @@ export class ModelImportService {
    */
   resolveProjectImage(path: string): string | undefined {
     const normalized = path.replace(/\\/g, '/');
-    const name = baseName(normalized).toLowerCase();
+    const name = AssetPaths.baseName(normalized).toLowerCase();
     const tail = normalized.toLowerCase();
     const matches = this.explorer.files().filter((f) => f.name.toLowerCase() === name);
     const best = matches.find((f) => f.path.toLowerCase().endsWith(tail)) ?? matches[0];
     return best ? `asset://${best.id}` : undefined;
+  }
+
+  /**
+   * Checks if a given file name matches the pattern for an importable 3D model.
+   * @param name The name of the file to check.
+   * @returns True if the name matches an importable model extension, false otherwise.
+   */
+  static isImportable(name: string): boolean {
+    return IMPORTABLE_MODEL.test(name);
   }
 }

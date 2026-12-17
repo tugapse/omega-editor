@@ -3,9 +3,9 @@ import { SoundPatternPreset, SynthNote, SynthPreset } from '@editor/models/synth
 import { AudioService } from '@editor/services/audio.service';
 import { AudioEngine } from 'omega-game-engine';
 import { SoundMixerStateService } from './sound-mixer-state.service';
-import { applyMusicalTuning, buildGameDemoSong, isGameDemo } from './game-demo-songs';
-import { ActiveVoice, triggerManagedVoice } from './mixer-voice-engine';
+import { ActiveVoice, MixerVoices } from './mixer-voice-engine';
 import { FileDownloadService } from 'src/shared/file-download.service';
+import { GameDemoSongs } from './game-demo-songs';
 
 const MAX_ACTIVE_VOICES = 48;
 const SCHEDULER_INTERVAL_MS = 25;
@@ -121,7 +121,7 @@ export class SoundMixerPlaybackService {
    */
   previewPreset(preset: SynthPreset) {
     const ctx = this.initAudio();
-    const voice = triggerManagedVoice(
+    const voice = MixerVoices.trigger(
       ctx,
       this.engine.getSynthBus(),
       this.engine.getReverbBus(),
@@ -148,7 +148,7 @@ export class SoundMixerPlaybackService {
     const sorted = [...pattern.notes].sort((a, b) => a.offsetTime - b.offsetTime);
 
     for (const entry of sorted) {
-      const voice = triggerManagedVoice(
+      const voice = MixerVoices.trigger(
         ctx,
         this.engine.getSynthBus(),
         this.engine.getReverbBus(),
@@ -217,7 +217,7 @@ export class SoundMixerPlaybackService {
 
         const targetTime = originCtxTime + note.startTime;
         const trackGain = this.getTrackGain(note.trackIndex);
-        const voice = triggerManagedVoice(
+        const voice = MixerVoices.trigger(
           ctx,
           trackGain,
           this.engine.getReverbBus(),
@@ -421,7 +421,7 @@ export class SoundMixerPlaybackService {
         .sort((a, b) => a.startTime - b.startTime);
 
       for (const note of sortedSeq) {
-        triggerManagedVoice(
+        MixerVoices.trigger(
           offlineCtx,
           offlineMaster,
           offlineReverb,
@@ -546,8 +546,8 @@ export class SoundMixerPlaybackService {
   ) {
     this.stopSequence();
 
-    if (isGameDemo(type)) {
-      const song = buildGameDemoSong(type, presets);
+    if (GameDemoSongs.has(type)) {
+      const song = GameDemoSongs.build(type, presets);
       this.state.pushHistory();
       this.state.bpm.set(song.bpm);
       this.state.loop.set(true);
@@ -979,7 +979,7 @@ export class SoundMixerPlaybackService {
       }
     }
 
-    const fineTunedSequence = applyMusicalTuning(type, fullSequence);
+    const fineTunedSequence = GameDemoSongs.tune(type, fullSequence);
 
     this.state.pushHistory();
     this.state.bpm.set(120);

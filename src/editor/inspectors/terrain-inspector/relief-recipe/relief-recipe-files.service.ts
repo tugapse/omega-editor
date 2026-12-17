@@ -2,11 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
-import { kindOfType } from '@editor/components/asset-explorer/asset-kinds';
-import { joinPath, parentPath } from '@editor/components/asset-explorer/asset-paths';
-import { BlobArrays, unpackBlobs } from '@editor/assets/editor-document';
+import { BlobArrays } from '@editor/assets/editor-document';
 import { ReliefRecipe } from '@editor/scene/relief-layers/layer-types';
 import { RecipeDocument } from '@editor/scene/relief-layers/recipe-document';
+import { BlobPack } from '@editor/assets/blob-pack';
+import { AssetKinds } from '@editor/components/asset-explorer/asset-kinds';
+import { AssetPaths } from '@editor/components/asset-explorer/asset-paths';
 
 /** A recipe file of the project. */
 export interface RecipeFile {
@@ -56,10 +57,10 @@ export class ReliefRecipeFilesService {
     const { recipe, blobs } = RecipeDocument.read(text);
     let arrays: BlobArrays = {};
     if (blobs) {
-      const binPath = joinPath(parentPath(file.path), blobs.file);
+      const binPath = AssetPaths.join(AssetPaths.parent(file.path), blobs.file);
       const index = await firstValueFrom(this.api.listAssets(projectId));
       const bin = index.assets.find((a) => a.virtualPath === binPath);
-      if (bin) arrays = unpackBlobs(await (await firstValueFrom(this.api.getRawAssetContent(projectId, bin.id))).arrayBuffer(), blobs);
+      if (bin) arrays = BlobPack.unpack(await (await firstValueFrom(this.api.getRawAssetContent(projectId, bin.id))).arrayBuffer(), blobs);
     }
     return { recipe, arrays, file };
   }
@@ -80,7 +81,7 @@ export class ReliefRecipeFilesService {
     } else {
       // Reserve the name first (the API picks a free one), so the binary can be named after it.
       const name = `${(target as string).trim() || 'Relief'}.relief`;
-      const folder = kindOfType('relief').folder ?? '';
+      const folder = AssetKinds.ofType('relief').folder ?? '';
       const created = await firstValueFrom(this.api.uploadAsset(
         projectId, new File(['{}'], name, { type: 'application/json' }), folder ? `${folder}/` : '', 'relief', 'rename',
       ));
@@ -90,7 +91,7 @@ export class ReliefRecipeFilesService {
     const { text, bytes } = RecipeDocument.write(recipe, arrays, RecipeDocument.binName(fileName));
     await firstValueFrom(this.api.updateRawAssetContent(projectId, file.id, { text }));
     if (bytes) {
-      const folder = parentPath(file.path);
+      const folder = AssetPaths.parent(file.path);
       await firstValueFrom(this.api.uploadAsset(
         projectId, new File([bytes as Uint8Array<ArrayBuffer>], RecipeDocument.binName(fileName), { type: 'application/octet-stream' }),
         folder ? `${folder}/` : '', undefined, 'replace',
