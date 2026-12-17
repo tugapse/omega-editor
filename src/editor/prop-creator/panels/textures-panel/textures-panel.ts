@@ -4,9 +4,9 @@ import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { TextureSlot } from '@editor/inspectors/texture-slot/texture-slot';
 import { TextureChoice } from '@editor/scene/texture-refs';
 import { PartTextures, PropMaterial, TEXTURE_SIZES, WHOLE_PART } from '@editor/scene/props/prop-types';
-import { repeatOf } from '@editor/scene/props/textures/compose';
 import { TexturePart } from '@editor/scene/props/textures/texture-parts';
 import { tr } from '../../prop-creator.utils';
+import { TextureComposer } from '@editor/scene/props/textures/compose';
 
 /** One image over the whole prop, offered for models (and for props that already had one). */
 const WHOLE: TexturePart = { id: WHOLE_PART, rect: [0, 0, 1, 1], upright: false, repeat: 'none', defaultRepeat: 1, holes: true };
@@ -50,7 +50,7 @@ export class TexturesPanel {
   }
 
   protected repeat(part: TexturePart): number {
-    return repeatOf(part, this.set(part));
+    return TextureComposer.repeat(part, this.set(part));
   }
 
   protected setImage(part: TexturePart, which: 'albedo' | 'normal', choice: TextureChoice | null): void {

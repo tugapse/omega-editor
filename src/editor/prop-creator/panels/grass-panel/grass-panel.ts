@@ -4,8 +4,8 @@ import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/in
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { GrassRecipe } from '@editor/scene/props/prop-types';
 import { GRASS_PRESETS } from 'omega-game-engine';
-import { grassFromKind } from '@editor/scene/props/generators/grass-presets';
 import { tr } from '../../prop-creator.utils';
+import { GrassPresets } from '@editor/scene/props/generators/grass-presets';
 
 type GrassNumber = 'blades' | 'segments' | 'spread' | 'lean' | 'droop' | 'bladeWidth' | 'heightVariation' | 'width' | 'tipShade' | 'tipAmount';
 type GrassColor = 'color' | 'tipColor';
@@ -37,7 +37,7 @@ export class GrassPanel {
     const select = e.target as HTMLSelectElement;
     const kind = GRASS_PRESETS[Number(select.value)];
     select.value = '';
-    if (kind) this.changed.emit(grassFromKind(kind));
+    if (kind) this.changed.emit(GrassPresets.fromKind(kind));
   }
 
   protected presetLabel(name: string): string {

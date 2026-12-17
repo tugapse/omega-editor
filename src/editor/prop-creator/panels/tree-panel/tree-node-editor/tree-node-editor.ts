@@ -63,11 +63,11 @@ export class TreeNodeEditor {
   }
 
   protected label(key: string): string {
-    return tr(`label.tree_${snake(key)}`);
+    return tr(`label.tree_${TreeNodeEditor.snake(key)}`);
   }
 
   protected hint(key: string): string {
-    return tr(`title.tree_${snake(key)}`);
+    return tr(`title.tree_${TreeNodeEditor.snake(key)}`);
   }
 
   protected shown(s: NodeSlider): string {
@@ -89,6 +89,9 @@ export class TreeNodeEditor {
   protected title(): string {
     return tr(`label.node_${this.node().kind}`);
   }
+
+  private static snake(key: string): string {
+    return key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+  }
 }
 
-const snake = (key: string): string => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);

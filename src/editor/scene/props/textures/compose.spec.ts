@@ -1,14 +1,15 @@
-import { bakeGeometry, propBinInput } from '../bake/bake';
-import { readPropBin } from '../format/prop-bin-reader';
-import { writePropBin } from '../format/prop-bin-writer';
 import { VERTEX_FLOATS, VERTEX_LAYOUT } from '../format/prop-vertex';
 import { PropGenerators } from '../generators/registry';
 import { ModelSource } from '../models/model-source';
-import { propFrom, readProp, writeProp } from '../prop-document';
-import { DEFAULT_MODEL_RECIPE, newProp, PropDocument } from '../prop-types';
-import { composeTextures } from './compose';
-import { TexturePart, withGivenImages, imagesOf } from './texture-parts';
+import { DEFAULT_MODEL_RECIPE, PropDocument } from '../prop-types';
+import { TexturePart, TextureParts } from './texture-parts';
 import { TexturePixels } from './texture-noise';
+import { PropDefaults } from '../prop-defaults';
+import { PropDocumentFile } from '../prop-document';
+import { PropBake } from '../bake/bake';
+import { PropBinReader } from '../format/prop-bin-reader';
+import { PropBinWriter } from '../format/prop-bin-writer';
+import { TextureComposer } from './compose';
 
 /** An image whose top half is one colour and bottom half another. */
 function halves(size: number, top: number[], bottom: number[]): TexturePixels {
@@ -26,18 +27,18 @@ const generated = (doc: PropDocument) => () => PropGenerators.get(doc.generator)
 
 describe('prop textures from images', () => {
   it('keeps the generated texture where no image is given', () => {
-    const doc = newProp('tree');
+    const doc = PropDefaults.create('tree');
     const base = generated(doc)();
-    const made = composeTextures(() => base, part(doc), doc.material, new Map());
+    const made = TextureComposer.compose(() => base, part(doc), doc.material, new Map());
     expect(made.albedo).toBe(base);
     expect(made.normal).toBeNull();
     expect(made.cutout).toBeFalse();
   });
 
   it('puts the bark image on the bark only, upright and repeated up the branch', () => {
-    const doc = newProp('tree');
+    const doc = PropDefaults.create('tree');
     doc.material.parts = { bark: { albedo: 'asset://b', strength: 1, flipGreen: false, repeat: 2 } };
-    const made = composeTextures(generated(doc), part(doc), doc.material, new Map([['asset://b', halves(64, RED, BLUE)]]));
+    const made = TextureComposer.compose(generated(doc), part(doc), doc.material, new Map([['asset://b', halves(64, RED, BLUE)]]));
     // v = 0 is the foot: the image's bottom (blue), then its top (red), then again.
     expect(at(made.albedo, 0.2, 0.1)).toEqual(BLUE);
     expect(at(made.albedo, 0.2, 0.4)).toEqual(RED);
@@ -48,44 +49,44 @@ describe('prop textures from images', () => {
   });
 
   it('makes a normal atlas, flat outside the part, green turned over with the image', () => {
-    const doc = newProp('tree');
+    const doc = PropDefaults.create('tree');
     const up = halves(16, [128, 220, 200, 255], [128, 220, 200, 255]);
     const images = new Map([['asset://n', up]]);
     const bark = { normal: 'asset://n', strength: 1, flipGreen: false };
-    const made = composeTextures(generated(doc), part(doc), { ...doc.material, parts: { bark } }, images);
+    const made = TextureComposer.compose(generated(doc), part(doc), { ...doc.material, parts: { bark } }, images);
     expect(made.normal!.width).toBe(made.albedo.width);
     expect(at(made.normal!, 0.2, 0.5)[1]).toBeLessThan(100);
     expect(at(made.normal!, 0.75, 0.5)).toEqual([128, 128, 255, 255]);
-    const flipped = composeTextures(generated(doc), part(doc), { ...doc.material, parts: { bark: { ...bark, flipGreen: true } } }, images);
+    const flipped = TextureComposer.compose(generated(doc), part(doc), { ...doc.material, parts: { bark: { ...bark, flipGreen: true } } }, images);
     expect(at(flipped.normal!, 0.2, 0.5)[1]).toBeGreaterThan(150);
-    const none = composeTextures(generated(doc), part(doc), { ...doc.material, parts: { bark: { ...bark, strength: 0 } } }, images);
+    const none = TextureComposer.compose(generated(doc), part(doc), { ...doc.material, parts: { bark: { ...bark, strength: 0 } } }, images);
     expect(at(none.normal!, 0.2, 0.5)[2]).toBeGreaterThan(250);
   });
 
   it('cuts holes in leaf cards, and shows the generated leaves through them on clumps', () => {
-    const doc = newProp('tree');
+    const doc = PropDefaults.create('tree');
     doc.material.parts = { leaves: { albedo: 'asset://l', strength: 1, flipGreen: false } };
     const images = new Map([['asset://l', halves(32, CLEAR, RED)]]);
-    const clumps = composeTextures(generated(doc), part(doc), doc.material, images);
+    const clumps = TextureComposer.compose(generated(doc), part(doc), doc.material, images);
     expect(clumps.cutout).toBeFalse();
     expect(at(clumps.albedo, 0.75, 0.2)[3]).toBe(255);
     const recipe = { ...(doc.recipe as any), leafShape: 'cards' };
-    const cards = composeTextures(generated({ ...doc, recipe }), part({ ...doc, recipe }), doc.material, images);
+    const cards = TextureComposer.compose(generated({ ...doc, recipe }), part({ ...doc, recipe }), doc.material, images);
     expect(cards.cutout).toBeTrue();
     expect(at(cards.albedo, 0.75, 0.2)[3]).toBe(0);
     expect(at(cards.albedo, 0.75, 0.8)).toEqual(RED);
   });
 
   it('enlarges the atlas for detailed images, up to the chosen size', () => {
-    const doc = newProp('grass');
+    const doc = PropDefaults.create('grass');
     doc.material.parts = { blade: { albedo: 'asset://g', strength: 1, flipGreen: false } };
     const images = new Map([['asset://g', halves(1024, RED, BLUE)]]);
-    expect(composeTextures(generated(doc), part(doc), { ...doc.material, size: 256 }, images).albedo.height).toBe(256);
-    expect(composeTextures(generated(doc), part(doc), { ...doc.material, size: 1024 }, images).albedo.height).toBe(1024);
+    expect(TextureComposer.compose(generated(doc), part(doc), { ...doc.material, size: 256 }, images).albedo.height).toBe(256);
+    expect(TextureComposer.compose(generated(doc), part(doc), { ...doc.material, size: 1024 }, images).albedo.height).toBe(1024);
   });
 
   it('gives the moss its own images only when there is moss', () => {
-    const doc = newProp('rock');
+    const doc = PropDefaults.create('rock');
     expect(part(doc).map((p) => p.id)).toEqual(['stone', 'moss']);
     expect(part({ ...doc, recipe: { ...(doc.recipe as any), moss: 0 } }).map((p) => p.id)).toEqual(['stone']);
   });
@@ -97,43 +98,43 @@ describe('prop textures from images', () => {
       parts: [{ material: 0, mesh: triangle }, { material: 1, mesh: triangle }],
       materials: [{ name: 'Bark', color: [1, 1, 1, 1] }, { color: [0, 1, 0, 1] }],
     };
-    const doc = { ...newProp('tree'), generator: 'model' as const, recipe: { ...DEFAULT_MODEL_RECIPE, models: ['asset://m'] } } as PropDocument;
+    const doc = { ...PropDefaults.create('tree'), generator: 'model' as const, recipe: { ...DEFAULT_MODEL_RECIPE, models: ['asset://m'] } } as PropDocument;
     doc.material.parts = { 'asset://m#1': { albedo: 'asset://i', strength: 1, flipGreen: false } };
     const images = new Map([['asset://i', halves(128, RED, BLUE)]]);
-    const sources = withGivenImages(new Map([['asset://m', model]]), doc, images);
+    const sources = TextureParts.withGivenImages(new Map([['asset://m', model]]), doc, images);
     const parts = PropGenerators.get('model').parts(doc.recipe as never, sources);
     expect(parts.map((p) => p.label)).toEqual(['Bark', '#2']);
-    const made = composeTextures(() => PropGenerators.get('model').texture(doc.recipe as never, 1, sources), parts, doc.material, images);
+    const made = TextureComposer.compose(() => PropGenerators.get('model').texture(doc.recipe as never, 1, sources), parts, doc.material, images);
     const [x0, y0, x1, y1] = parts[1].rect;
     expect(at(made.albedo, (x0 + x1) / 2, y0 + (y1 - y0) * 0.2)).toEqual(RED);
-    expect(withGivenImages(new Map([['asset://m', model]]), newProp('tree'), images).get('asset://m')).toBe(model);
+    expect(TextureParts.withGivenImages(new Map([['asset://m', model]]), PropDefaults.create('tree'), images).get('asset://m')).toBe(model);
   });
 });
 
 describe('prop documents with images', () => {
   it('round-trip the parts and turn the old single image into the whole part', () => {
-    const doc = newProp('tree');
+    const doc = PropDefaults.create('tree');
     doc.material.parts = { bark: { albedo: 'asset://a', normal: 'asset://b', strength: 0.5, flipGreen: true, repeat: 3 } };
-    expect(readProp(writeProp(doc))).toEqual(doc);
-    expect(imagesOf(doc)).toEqual(['asset://a', 'asset://b']);
-    const old = propFrom({ category: 'stone', material: { albedo: { source: 'png', asset: 'asset://x' } } });
+    expect(PropDocumentFile.read(PropDocumentFile.write(doc))).toEqual(doc);
+    expect(TextureParts.images(doc)).toEqual(['asset://a', 'asset://b']);
+    const old = PropDocumentFile.from({ category: 'stone', material: { albedo: { source: 'png', asset: 'asset://x' } } });
     expect(old.material.parts).toEqual({ all: { albedo: 'asset://x', strength: 1, flipGreen: false } });
-    expect(propFrom({ category: 'stone', material: { parts: { stone: { strength: 9 } }, size: 7 } }).material).toEqual({ parts: {}, size: 512 });
+    expect(PropDocumentFile.from({ category: 'stone', material: { parts: { stone: { strength: 9 } }, size: 7 } }).material).toEqual({ parts: {}, size: 512 });
   });
 
   it('bake the normal map beside the albedo', () => {
-    const doc = newProp('stone');
-    const bin = readPropBin(writePropBin(propBinInput(doc, bakeGeometry(doc), {
+    const doc = PropDefaults.create('stone');
+    const bin = PropBinReader.read(PropBinWriter.write(PropBake.binInput(doc, PropBake.geometry(doc), {
       albedo: { bytes: new Uint8Array([1, 2, 3]), width: 1, height: 1 }, normal: { bytes: new Uint8Array([4, 5]), width: 1, height: 1 }, cutout: true,
     })));
     expect([...bin.texture('albedo')!]).toEqual([1, 2, 3]);
     expect([...bin.texture('normal')!]).toEqual([4, 5]);
     expect(bin.header.alphaCutoff).toBe(0.5);
-    expect(readPropBin(writePropBin(propBinInput(doc, bakeGeometry(doc)))).texture('normal')).toBeNull();
+    expect(PropBinReader.read(PropBinWriter.write(PropBake.binInput(doc, PropBake.geometry(doc)))).texture('normal')).toBeNull();
   });
 
   it('keeps the bark inside its half of the atlas', () => {
-    const m = bakeGeometry(newProp('tree')).meshes[0].mesh;
+    const m = PropBake.geometry(PropDefaults.create('tree')).meshes[0].mesh;
     const us: number[] = [];
     for (let o = 0; o < m.vertices.length; o += VERTEX_FLOATS) us.push(m.vertices[o + VERTEX_LAYOUT.uv.offset]);
     expect(Math.min(...us)).toBeGreaterThan(0);

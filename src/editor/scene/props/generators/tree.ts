@@ -7,12 +7,12 @@
 import { RawMesh, ExtraFn } from '../bake/mesh-bake';
 import { VERTEX_FLOATS, BakedMesh } from '../format/prop-vertex';
 import { TreeRecipe, PropCategory } from '../prop-types';
-import { treeTexture } from '../textures/tree-texture';
 import { PropGenerator, GeometryRequest } from './generator';
-import { TREE_DETAIL, treeMesh } from './tree/tree-mesh';
-import { growTree } from './tree/tree-skeleton';
+import { TREE_DETAIL, TreeMeshBuilder } from './tree/tree-mesh';
 import { TexturePixels } from '../textures/texture-noise';
 import { TexturePart } from '../textures/texture-parts';
+import { TreeGrower } from './tree/tree-skeleton';
+import { TreeTexture } from '../textures/tree-texture';
 
 /** Seeds of variants are this far apart. */
 const VARIANT_STEP = 101;
@@ -37,9 +37,9 @@ export class TreeGenerator implements PropGenerator<'tree'> {
   }
 
   geometry(recipe: TreeRecipe, request: GeometryRequest): RawMesh {
-    const skeleton = growTree(recipe, request.seed + request.variant * VARIANT_STEP);
+    const skeleton = TreeGrower.grow(recipe, request.seed + request.variant * VARIANT_STEP);
     const detail = TREE_DETAIL[Math.min(request.lod, TREE_DETAIL.length - 1)];
-    const { mesh, extra } = treeMesh(skeleton, recipe.leafShape, detail);
+    const { mesh, extra } = TreeMeshBuilder.build(skeleton, recipe.leafShape, detail);
     EXTRAS.set(mesh, extra);
     return mesh;
   }
@@ -55,7 +55,7 @@ export class TreeGenerator implements PropGenerator<'tree'> {
   }
 
   texture(recipe: TreeRecipe, seed: number): TexturePixels {
-    return treeTexture(recipe, seed);
+    return TreeTexture.draw(recipe, seed);
   }
 
   parts(recipe: TreeRecipe): TexturePart[] {

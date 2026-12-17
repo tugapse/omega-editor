@@ -3,11 +3,11 @@ import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/in
 import { RangeFillDirective } from '@editor/directives/range-fill.directive';
 import { MAX_VARIANTS } from '@editor/scene/props/bake/bake';
 import { ModelGenerator } from '@editor/scene/props/generators/model';
-import { atlasLayout, clampsUvs } from '@editor/scene/props/models/model-atlas';
 import { ModelSources } from '@editor/scene/props/models/model-source';
 import { ModelRecipe } from '@editor/scene/props/prop-types';
 import { ModelFile } from '../../prop-files.service';
 import { tr } from '../../prop-creator.utils';
+import { ModelAtlas } from '@editor/scene/props/models/model-atlas';
 
 /** One model of the list, with what the panel says about it. */
 interface ModelRow {
@@ -40,7 +40,7 @@ export class ModelPanel {
   protected readonly rows = computed<ModelRow[]>(() => {
     const recipe = this.recipe();
     const models = ModelGenerator.models(recipe, this.sources());
-    const layout = atlasLayout(models);
+    const layout = ModelAtlas.layout(models);
     return recipe.models.map((ref, i) => {
       const source = this.sources().get(ref);
       const error = this.errors().get(ref);
@@ -50,7 +50,7 @@ export class ModelPanel {
         error,
         triangles: source ? source.parts.reduce((n, p) => n + p.mesh.indices.length / 3, 0) : 0,
         missingImages: source?.missingImages ?? [],
-        clamped: source ? clampsUvs(layout, models[i]) : false,
+        clamped: source ? ModelAtlas.clampsUvs(layout, models[i]) : false,
       };
     });
   });

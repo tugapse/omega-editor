@@ -1,11 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { isCollada, isFbx, ModelData, parseCollada, parseFbx } from 'omega-game-engine';
 import { ModelImportService } from '@editor/components/asset-explorer/model-import.service';
-import { modelMaterials, modelParts, ModelSource } from '@editor/scene/props/models/model-source';
+import { ModelSource, ModelReader } from '@editor/scene/props/models/model-source';
 import { TexturePixels } from '@editor/scene/props/textures/texture-noise';
-import { decodeImage, imagePixels } from './png-codec';
 import { PropFilesService } from './prop-files.service';
 import { tr } from './prop-creator.utils';
+import { ImageCodec } from './png-codec';
 
 /** Albedos larger than this are scaled down when read: the atlas cells are smaller anyway. */
 const IMAGE_MAX = 1024;
@@ -30,8 +30,8 @@ export class ModelLoaderService {
    */
   async load(projectId: string, ref: string): Promise<ModelSource> {
     const bytes = await this.files.assetBytes(projectId, ref);
-    const data = await parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
-    const { parts, materialCount } = modelParts(data);
+    const data = await ModelLoaderService.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+    const { parts, materialCount } = ModelReader.parts(data);
     const images = new Map<number, TexturePixels>();
     const missingImages: string[] = [];
     for (let i = 0; i < data.materials.length; i++) {
@@ -46,7 +46,7 @@ export class ModelLoaderService {
         missingImages.push(image.path ?? image.name);
       }
     }
-    return { ref, parts, materials: modelMaterials(data, images, materialCount), missingImages };
+    return { ref, parts, materials: ModelReader.materials(data, images, materialCount), missingImages };
   }
 
   /** An image's pixels: embedded bytes, or a project image found by its path. */
@@ -57,13 +57,14 @@ export class ModelLoaderService {
       if (!found) return null;
       bytes = await this.files.assetBytes(projectId, found);
     }
-    return bytes ? imagePixels(await decodeImage(bytes), IMAGE_MAX) : null;
+    return bytes ? ImageCodec.pixels(await ImageCodec.decode(bytes), IMAGE_MAX) : null;
+  }
+
+  /** Parses FBX or COLLADA bytes. */
+  private static async parse(buffer: ArrayBuffer): Promise<ModelData> {
+    if (isFbx(buffer)) return parseFbx(buffer);
+    if (isCollada(buffer)) return parseCollada(new TextDecoder().decode(buffer));
+    throw new Error(tr('error.not_a_model'));
   }
 }
 
-/** Parses FBX or COLLADA bytes. */
-async function parseModel(buffer: ArrayBuffer): Promise<ModelData> {
-  if (isFbx(buffer)) return parseFbx(buffer);
-  if (isCollada(buffer)) return parseCollada(new TextDecoder().decode(buffer));
-  throw new Error(tr('error.not_a_model'));
-}

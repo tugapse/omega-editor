@@ -6,8 +6,9 @@ import { kindOfType } from '@editor/components/asset-explorer/asset-kinds';
 import { isImportableModel } from '@editor/components/asset-explorer/model-import.service';
 import { joinPath, parentPath } from '@editor/components/asset-explorer/asset-paths';
 import { ASSET_URI_PREFIX } from '@editor/scene/texture-refs';
-import { bakedNameFor, readProp, writeProp } from '@editor/scene/props/prop-document';
-import { PropCategory, PropDocument, newProp } from '@editor/scene/props/prop-types';
+import { PropCategory, PropDocument } from '@editor/scene/props/prop-types';
+import { PropDefaults } from '@editor/scene/props/prop-defaults';
+import { PropDocumentFile } from '@editor/scene/props/prop-document';
 
 /** A prop file of the project. */
 export interface PropFile {
@@ -40,7 +41,7 @@ export class PropFilesService {
    * @throws DocumentError when the file is not a prop this editor can read.
    */
   async load(projectId: string, file: PropFile): Promise<PropDocument> {
-    return readProp(await firstValueFrom(this.api.getTextAssetContent(projectId, file.id)));
+    return PropDocumentFile.read(await firstValueFrom(this.api.getTextAssetContent(projectId, file.id)));
   }
 
   /**
@@ -53,7 +54,7 @@ export class PropFilesService {
   async create(projectId: string, category: PropCategory, name: string): Promise<PropFile> {
     const folder = kindOfType('prop').folder ?? '';
     const created = await firstValueFrom(this.api.uploadAsset(
-      projectId, new File([writeProp(newProp(category))], `${name}.prop`, { type: 'application/json' }), folder ? `${folder}/` : '', 'prop', 'rename',
+      projectId, new File([PropDocumentFile.write(PropDefaults.create(category))], `${name}.prop`, { type: 'application/json' }), folder ? `${folder}/` : '', 'prop', 'rename',
     ));
     void this.explorer.refresh();
     return { id: created.id, path: created.virtualPath };
@@ -67,9 +68,9 @@ export class PropFilesService {
    * @param baked The .prop.bin bytes.
    */
   async save(projectId: string, file: PropFile, prop: PropDocument, baked: Uint8Array): Promise<void> {
-    await firstValueFrom(this.api.updateRawAssetContent(projectId, file.id, { text: writeProp(prop) }));
+    await firstValueFrom(this.api.updateRawAssetContent(projectId, file.id, { text: PropDocumentFile.write(prop) }));
     const folder = parentPath(file.path);
-    const name = bakedNameFor(file.path.split('/').pop()!);
+    const name = PropDocumentFile.bakedName(file.path.split('/').pop()!);
     await firstValueFrom(this.api.uploadAsset(
       projectId, new File([baked as Uint8Array<ArrayBuffer>], name, { type: 'application/octet-stream' }),
       folder ? `${folder}/` : '', undefined, 'replace',
@@ -104,6 +105,6 @@ export class PropFilesService {
    * @param file The .prop file.
    */
   bakedPath(file: PropFile): string {
-    return joinPath(parentPath(file.path), bakedNameFor(file.path.split('/').pop()!));
+    return joinPath(parentPath(file.path), PropDocumentFile.bakedName(file.path.split('/').pop()!));
   }
 }

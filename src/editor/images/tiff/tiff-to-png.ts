@@ -1,6 +1,6 @@
-import { encodePng } from '@editor/prop-creator/png-codec';
 import { decodeTiff } from './tiff-decoder';
 import { toRgba8 } from './tiff-samples';
+import { ImageCodec } from '@editor/prop-creator/png-codec';
 
 /** The conversion under way: one at a time, as a large image takes a lot of memory. */
 let queue: Promise<unknown> = Promise.resolve();
@@ -32,6 +32,6 @@ export function tiffToPng(file: File): Promise<File> {
  * @returns The PNG.
  */
 async function convert(file: File): Promise<File> {
-  const png = await encodePng(toRgba8(await decodeTiff(await file.arrayBuffer())));
+  const png = await ImageCodec.encodePng(toRgba8(await decodeTiff(await file.arrayBuffer())));
   return new File([png as Uint8Array<ArrayBuffer>], pngName(file.name), { type: 'image/png' });
 }

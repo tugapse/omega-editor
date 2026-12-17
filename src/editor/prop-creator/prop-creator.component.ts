@@ -34,8 +34,8 @@ export class PropCreatorComponent implements OnInit, OnDestroy {
 
   protected readonly aoOnly = signal(false);
   protected readonly name = computed(() => this.state.file()?.path.split('/').pop()?.replace(/\.prop$/, '') ?? '');
-  protected readonly variants = computed(() => range(this.state.variantCount()));
-  protected readonly levels = computed(() => range(this.state.doc()?.lod.levels ?? 0));
+  protected readonly variants = computed(() => PropCreatorComponent.range(this.state.variantCount()));
+  protected readonly levels = computed(() => PropCreatorComponent.range(this.state.doc()?.lod.levels ?? 0));
   protected readonly rock = computed(() => (this.state.doc()?.generator === 'rock' ? (this.state.doc()!.recipe as RockRecipe) : null));
   protected readonly grass = computed(() => (this.state.doc()?.generator === 'grass' ? (this.state.doc()!.recipe as GrassRecipe) : null));
   protected readonly tree = computed(() => (this.state.doc()?.generator === 'tree' ? (this.state.doc()!.recipe as TreeRecipe) : null));
@@ -89,8 +89,9 @@ export class PropCreatorComponent implements OnInit, OnDestroy {
       void this.state.save();
     }
   };
+
+  private static range(n: number): number[] {
+    return Array.from({ length: n }, (_, i) => i);
+  }
 }
 
-function range(n: number): number[] {
-  return Array.from({ length: n }, (_, i) => i);
-}

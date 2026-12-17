@@ -7,10 +7,10 @@
 import { grassTuft } from 'omega-game-engine';
 import { RawMesh, ExtraFn } from '../bake/mesh-bake';
 import { GrassRecipe, PropCategory } from '../prop-types';
-import { grassTexture } from '../textures/grass-texture';
-import { hash2, TexturePixels } from '../textures/texture-noise';
+import { TexturePixels, TextureNoise } from '../textures/texture-noise';
 import { GeometryRequest, PropGenerator } from './generator';
 import { TexturePart } from '../textures/texture-parts';
+import { GrassTexture } from '../textures/grass-texture';
 
 const VARIANT_STEP = 13;
 
@@ -34,12 +34,12 @@ export class GrassGenerator implements PropGenerator<'grass'> {
     return (p, _n, uv, index) => {
       const blade = Math.floor(index / perBlade);
       const v = uv[1];
-      return { tint: 0.5, windLevel: v * v, windPhase: hash2(blade, 7, seed), ao: 0.72 + 0.28 * Math.min(p[1], 1) };
+      return { tint: 0.5, windLevel: v * v, windPhase: TextureNoise.hash(blade, 7, seed), ao: 0.72 + 0.28 * Math.min(p[1], 1) };
     };
   }
 
   texture(recipe: GrassRecipe, seed: number): TexturePixels {
-    return grassTexture(recipe, seed);
+    return GrassTexture.draw(recipe, seed);
   }
 
   parts(): TexturePart[] {

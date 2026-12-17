@@ -1,23 +1,18 @@
 import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
 import { EditorStateService } from '@editor/services/editor-state.service';
-import { alphaCutoffOf, bakeGeometry, bakeStats, propBinInput, variantCount } from '@editor/scene/props/bake/bake';
-import { writePropBin } from '@editor/scene/props/format/prop-bin-writer';
 import { PropGenerators } from '@editor/scene/props/generators/registry';
 import { ModelSource, ModelSources } from '@editor/scene/props/models/model-source';
-import { GeneratorId, GrassRecipe, ModelRecipe, PropDocument, RockRecipe, TreeRecipe, defaultRecipe } from '@editor/scene/props/prop-types';
-import { composeTextures, PropTextures, TEXTURE_MAX } from '@editor/scene/props/textures/compose';
-import { ImagePixels, imagesOf, withGivenImages } from '@editor/scene/props/textures/texture-parts';
+import { GeneratorId, GrassRecipe, ModelRecipe, PropDocument, RockRecipe, TreeRecipe } from '@editor/scene/props/prop-types';
+import { PropTextures, TEXTURE_MAX, TextureComposer } from '@editor/scene/props/textures/compose';
+import { ImagePixels, TextureParts } from '@editor/scene/props/textures/texture-parts';
 import { TexturePixels } from '@editor/scene/props/textures/texture-noise';
 import { ModelLoaderService } from './model-loader.service';
-import { decodeImage, encodePng, imagePixels, toImageData } from './png-codec';
 import { ModelFile, PropFile, PropFilesService } from './prop-files.service';
 import { tr } from './prop-creator.utils';
-
-/** The recipe's colour fields, as a key: a change to one of them redraws the texture. */
-function colourKey(recipe: object): string {
-  const r = recipe as Record<string, unknown>;
-  return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount', 'barkColor', 'barkDark', 'leafColor', 'leafColor2', 'leafShape'].map((k) => String(r[k] ?? '')).join(':') + JSON.stringify(r['foliage'] ?? '');
-}
+import { PropDefaults } from '@editor/scene/props/prop-defaults';
+import { PropBake } from '@editor/scene/props/bake/bake';
+import { PropBinWriter } from '@editor/scene/props/format/prop-bin-writer';
+import { ImageCodec } from './png-codec';
 
 /** How long the generated texture waits after the last change before it is redrawn. */
 const TEXTURE_DELAY_MS = 180;
@@ -58,7 +53,7 @@ export class PropCreatorState implements OnDestroy {
   /** The models with the images given to their materials. */
   private readonly givenSources = computed<ModelSources>(() => {
     const doc = this.doc();
-    return doc?.generator === 'model' ? withGivenImages(this.sources(), doc, this.images()) : this.sources();
+    return doc?.generator === 'model' ? TextureParts.withGivenImages(this.sources(), doc, this.images()) : this.sources();
   });
   /** The parts images can be given to. */
   readonly parts = computed(() => {
@@ -69,16 +64,16 @@ export class PropCreatorState implements OnDestroy {
   /** Every variant at every level, baked. */
   readonly geometry = computed(() => {
     const doc = this.doc();
-    return doc ? bakeGeometry(doc, undefined, this.givenSources()) : null;
+    return doc ? PropBake.geometry(doc, undefined, this.givenSources()) : null;
   });
   /** How many variants the prop bakes. */
   readonly variantCount = computed(() => {
     const doc = this.doc();
-    return doc ? variantCount(doc) : 0;
+    return doc ? PropBake.variantCount(doc) : 0;
   });
   readonly stats = computed(() => {
     const g = this.geometry();
-    return g ? bakeStats(g) : null;
+    return g ? PropBake.stats(g) : null;
   });
   readonly mesh = computed(() => {
     const g = this.geometry();
@@ -95,7 +90,7 @@ export class PropCreatorState implements OnDestroy {
   /** Alpha below which the albedo is cut out (leaf cards). */
   readonly alphaCutoff = computed(() => {
     const doc = this.doc();
-    return doc ? alphaCutoffOf(doc, this.cutout()) : 0;
+    return doc ? PropBake.alphaCutoff(doc, this.cutout()) : 0;
   });
 
   /** The albedo the preview draws with. */
@@ -170,7 +165,7 @@ export class PropCreatorState implements OnDestroy {
     const doc = this.doc();
     if (!doc || doc.generator === generator) return;
     // Its parts are others: the images go too.
-    this.update({ generator, recipe: defaultRecipe(generator, doc.category), material: { ...doc.material, parts: {} } });
+    this.update({ generator, recipe: PropDefaults.recipe(generator, doc.category), material: { ...doc.material, parts: {} } });
   }
 
   /**
@@ -235,13 +230,13 @@ export class PropCreatorState implements OnDestroy {
         const missing = (doc.recipe as ModelRecipe).models.filter((m) => !this.sources().has(m));
         if (missing.length) throw new Error(tr('error.models_not_loaded', { count: missing.length }));
       }
-      const loaded = await Promise.all(imagesOf(doc).map((ref) => this.loadImage(ref)));
+      const loaded = await Promise.all(TextureParts.images(doc).map((ref) => this.loadImage(ref)));
       const lost = loaded.filter((i) => !i).length;
       if (lost) throw new Error(tr('error.images_not_loaded', { count: lost }));
       const made = this.compose(doc);
-      const [albedo, normal] = await Promise.all([encoded(made.albedo), made.normal ? encoded(made.normal) : undefined]);
+      const [albedo, normal] = await Promise.all([PropCreatorState.encoded(made.albedo), made.normal ? PropCreatorState.encoded(made.normal) : undefined]);
       // Read again: the models may have finished loading while this waited.
-      const bytes = writePropBin(propBinInput(doc, this.geometry() ?? geometry, { albedo, normal, cutout: made.cutout }));
+      const bytes = PropBinWriter.write(PropBake.binInput(doc, this.geometry() ?? geometry, { albedo, normal, cutout: made.cutout }));
       await this.files.save(projectId, file, doc, bytes);
       this.saved.set(JSON.stringify(doc));
       this.message.set({ text: tr('status.saved', { path: file.path, size: (bytes.length / 1024).toFixed(1) }) });
@@ -266,7 +261,7 @@ export class PropCreatorState implements OnDestroy {
   /** The prop's textures from what is loaded. */
   private compose(doc: PropDocument): PropTextures {
     const sources = this.givenSources();
-    return composeTextures(
+    return TextureComposer.compose(
       () => PropGenerators.get(doc.generator).texture(doc.recipe as never, doc.seed, sources), this.parts(), doc.material, this.images(),
     );
   }
@@ -274,7 +269,7 @@ export class PropCreatorState implements OnDestroy {
   /** Starts loading the images given to the parts that are not loaded yet. */
   private syncImages(): void {
     const doc = this.doc();
-    if (doc) for (const ref of imagesOf(doc)) void this.loadImage(ref);
+    if (doc) for (const ref of TextureParts.images(doc)) void this.loadImage(ref);
   }
 
   /** Loads a project image once; a failure is told and kept until the prop is opened again. */
@@ -284,9 +279,9 @@ export class PropCreatorState implements OnDestroy {
     if (load || !projectId) return load ?? Promise.resolve(null);
     const loads = this.imageLoads;
     load = this.files.assetBytes(projectId, ref)
-      .then((bytes) => decodeImage(bytes))
+      .then((bytes) => ImageCodec.decode(bytes))
       .then((image) => {
-        const pixels = imagePixels(image, TEXTURE_MAX);
+        const pixels = ImageCodec.pixels(image, TEXTURE_MAX);
         this.images.update((m) => new Map(m).set(ref, pixels));
         this.refreshTexture(true);
         return pixels;
@@ -342,7 +337,7 @@ export class PropCreatorState implements OnDestroy {
   private clampView(): void {
     const doc = this.doc();
     if (!doc) return;
-    const variants = variantCount(doc);
+    const variants = PropBake.variantCount(doc);
     if (this.variant() >= variants) this.variant.set(variants - 1);
     if (this.lod() >= doc.lod.levels) this.lod.set(doc.lod.levels - 1);
   }
@@ -358,8 +353,8 @@ export class PropCreatorState implements OnDestroy {
     // a model's on which of its models are loaded; then the images given to the parts.
     const base = doc.generator === 'model'
       ? `model:${(doc.recipe as ModelRecipe).models.filter((m) => this.sources().has(m)).join(',')}`
-      : `gen:${doc.generator}:${doc.seed}:${colourKey(doc.recipe)}`;
-    const key = `${base}|${JSON.stringify(doc.material)}|${imagesOf(doc).filter((ref) => this.images().has(ref)).join(',')}`;
+      : `gen:${doc.generator}:${doc.seed}:${PropCreatorState.colourKey(doc.recipe)}`;
+    const key = `${base}|${JSON.stringify(doc.material)}|${TextureParts.images(doc).filter((ref) => this.images().has(ref)).join(',')}`;
     if (key === this.textureKey) return;
     this.textureKey = key;
     if (this.textureTimer) clearTimeout(this.textureTimer);
@@ -368,8 +363,8 @@ export class PropCreatorState implements OnDestroy {
       if (!current) return;
       try {
         const made = this.compose(current);
-        this.texture.set(toImageData(made.albedo));
-        this.normal.set(made.normal ? toImageData(made.normal) : null);
+        this.texture.set(ImageCodec.toImageData(made.albedo));
+        this.normal.set(made.normal ? ImageCodec.toImageData(made.normal) : null);
         this.cutout.set(made.cutout);
       } catch (err) {
         this.message.set({ text: tr('error.texture_failed', { reason: (err as Error).message }), error: true });
@@ -378,9 +373,16 @@ export class PropCreatorState implements OnDestroy {
     if (now) run();
     else this.textureTimer = setTimeout(run, TEXTURE_DELAY_MS);
   }
+
+  /** The recipe's colour fields, as a key: a change to one of them redraws the texture. */
+  private static colourKey(recipe: object): string {
+    const r = recipe as Record<string, unknown>;
+    return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount', 'barkColor', 'barkDark', 'leafColor', 'leafColor2', 'leafShape'].map((k) => String(r[k] ?? '')).join(':') + JSON.stringify(r['foliage'] ?? '');
+  }
+
+  /** Pixels as the bake stores them. */
+  private static async encoded(pixels: TexturePixels) {
+    return { bytes: await ImageCodec.encodePng(pixels), width: pixels.width, height: pixels.height };
+  }
 }
 
-/** Pixels as the bake stores them. */
-async function encoded(pixels: TexturePixels) {
-  return { bytes: await encodePng(pixels), width: pixels.width, height: pixels.height };
-}

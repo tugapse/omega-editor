@@ -1,17 +1,18 @@
 import { quat, vec2, vec3 } from 'gl-matrix';
 import type { ModelData } from 'omega-game-engine';
-import { bakeGeometry, bakeStats, propBinInput, variantCount } from '../bake/bake';
 import { RawMesh } from '../bake/mesh-bake';
 import { VERTEX_FLOATS } from '../format/prop-vertex';
 import { ModelGenerator } from '../generators/model';
 import { PropGenerators } from '../generators/registry';
-import { propFrom } from '../prop-document';
-import { ModelRecipe, newProp } from '../prop-types';
+import { ModelRecipe } from '../prop-types';
 import { TexturePixels } from '../textures/texture-noise';
-import { atlasLayout, atlasPixels, atlasUv, cellKey, clampsUvs } from './model-atlas';
-import { fitPixels } from '../textures/resize';
-import { modelMaterials, modelParts, ModelSource } from './model-source';
-import { simplify } from './simplify';
+import { ModelSource, ModelReader } from './model-source';
+import { PropDefaults } from '../prop-defaults';
+import { PropDocumentFile } from '../prop-document';
+import { PropBake } from '../bake/bake';
+import { ModelAtlas } from './model-atlas';
+import { MeshSimplifier } from './simplify';
+import { PixelResizer } from '../textures/resize';
 
 /** A unit quad facing +z, as a parser gives it. */
 function quadMesh(): any {
@@ -70,7 +71,7 @@ describe('props from models', () => {
     it('places meshes by their nodes, in metres', () => {
       const data = modelData([{ name: 'root', translation: vec3.fromValues(10, 0, 0) }, { parent: 0, mesh: 0, material: 0, scale: vec3.fromValues(2, 2, 2) }]);
       data.unitScale = 0.01;
-      const { parts, materialCount } = modelParts(data);
+      const { parts, materialCount } = ModelReader.parts(data);
       expect(materialCount).toBe(1);
       expect(parts.length).toBe(1);
       // Vertex (1, 1, 0) scaled by 2, moved 10 along x, in centimetres.
@@ -80,45 +81,45 @@ describe('props from models', () => {
 
     it('merges meshes of one material and keeps mirrored ones facing out', () => {
       const data = modelData([{ mesh: 0, material: 0 }, { mesh: 0, material: 0, scale: vec3.fromValues(-1, 1, 1) }]);
-      const [part] = modelParts(data).parts;
+      const [part] = ModelReader.parts(data).parts;
       expect(part.mesh.positions.length / 3).toBe(8);
       expect(part.mesh.indices.slice(6)).toEqual([4, 6, 5, 4, 7, 6]);
     });
 
     it('gives meshes without a material one of their own', () => {
       const data = modelData([{ mesh: 0 }], 1);
-      const { parts, materialCount } = modelParts(data);
+      const { parts, materialCount } = ModelReader.parts(data);
       expect(parts[0].material).toBe(1);
       expect(materialCount).toBe(2);
-      expect(modelMaterials(data, new Map(), materialCount).length).toBe(2);
+      expect(ModelReader.materials(data, new Map(), materialCount).length).toBe(2);
     });
   });
 
   describe('atlas', () => {
     it('keeps a single textured material as it is', () => {
       const image = pixels(64, 32);
-      const layout = atlasLayout([source('a', grid(1, 1), [image])]);
+      const layout = ModelAtlas.layout([source('a', grid(1, 1), [image])]);
       expect(layout.single).toBeTrue();
-      expect(atlasUv(layout, undefined, 3, -1)).toEqual([3, -1]);
-      expect(atlasPixels(layout, [source('a', grid(1, 1), [image])])).toBe(image);
+      expect(ModelAtlas.uv(layout, undefined, 3, -1)).toEqual([3, -1]);
+      expect(ModelAtlas.pixels(layout, [source('a', grid(1, 1), [image])])).toBe(image);
     });
 
     it('packs materials of every model into cells and moves uvs inside them', () => {
       const models = [source('a', grid(1, 1), [pixels(64, 64), undefined]), source('b', grid(1, 1), [pixels(128, 128)])];
-      const layout = atlasLayout(models);
+      const layout = ModelAtlas.layout(models);
       expect(layout.single).toBeFalse();
       expect(layout.cells.size).toBe(3);
       expect(layout.width).toBe(256);
-      const cell = layout.cells.get(cellKey(1, 0))!;
-      const [u0, v0] = atlasUv(layout, cell, 0, 0);
-      const [u1, v1] = atlasUv(layout, cell, 2, 1);
+      const cell = layout.cells.get(ModelAtlas.cellKey(1, 0))!;
+      const [u0, v0] = ModelAtlas.uv(layout, cell, 0, 0);
+      const [u1, v1] = ModelAtlas.uv(layout, cell, 2, 1);
       expect(u0).toBeGreaterThan(cell.x / layout.width);
       expect(u1).toBeLessThan((cell.x + cell.size) / layout.width);
       expect(v1).toBeGreaterThan(v0);
-      const atlas = atlasPixels(layout, models);
+      const atlas = ModelAtlas.pixels(layout, models);
       expect(atlas.pixels.length).toBe(layout.width * layout.height * 4);
       // The plain-colour cell is green.
-      const c = layout.cells.get(cellKey(0, 1))!;
+      const c = layout.cells.get(ModelAtlas.cellKey(0, 1))!;
       const o = ((c.y + 4) * layout.width + c.x + 4) * 4;
       expect(Array.from(atlas.pixels.subarray(o, o + 4))).toEqual([0, 255, 0, 255]);
     });
@@ -127,12 +128,12 @@ describe('props from models', () => {
       const tiled = grid(1, 1);
       tiled.uvs = tiled.uvs.map((u) => u * 4);
       const models = [source('a', tiled, [pixels(8, 8), pixels(8, 8)])];
-      expect(clampsUvs(atlasLayout(models), models[0])).toBeTrue();
-      expect(clampsUvs(atlasLayout([source('a', tiled, [pixels(8, 8)])]), models[0])).toBeFalse();
+      expect(ModelAtlas.clampsUvs(ModelAtlas.layout(models), models[0])).toBeTrue();
+      expect(ModelAtlas.clampsUvs(ModelAtlas.layout([source('a', tiled, [pixels(8, 8)])]), models[0])).toBeFalse();
     });
 
     it('resizes pixels', () => {
-      const out = fitPixels(pixels(4, 4, 100), 2, 8);
+      const out = PixelResizer.fit(pixels(4, 4, 100), 2, 8);
       expect([out.width, out.height]).toEqual([2, 8]);
       expect(out.pixels[0]).toBe(100);
     });
@@ -141,7 +142,7 @@ describe('props from models', () => {
   describe('simplify', () => {
     it('meets the triangle budget and keeps the shape', () => {
       const m = grid(40, 40);
-      const out = simplify(m, 400);
+      const out = MeshSimplifier.simplify(m, 400);
       expect(out.indices.length / 3).toBeLessThanOrEqual(400);
       expect(out.indices.length / 3).toBeGreaterThan(50);
       const xs = out.positions.filter((_, i) => i % 3 === 0);
@@ -150,7 +151,7 @@ describe('props from models', () => {
 
     it('leaves a mesh within the budget alone', () => {
       const m = grid(2, 2);
-      expect(simplify(m, 100)).toBe(m);
+      expect(MeshSimplifier.simplify(m, 100)).toBe(m);
     });
   });
 
@@ -158,7 +159,7 @@ describe('props from models', () => {
     const recipe = (models: string[]): ModelRecipe => ({ models, reduction: 0.3, doubleSided: true });
 
     function treeDoc(models: string[]) {
-      const doc = newProp('tree');
+      const doc = PropDefaults.create('tree');
       return { ...doc, generator: 'model' as const, recipe: recipe(models), lod: { levels: 2, distances: [50] } };
     }
 
@@ -176,31 +177,31 @@ describe('props from models', () => {
       for (let i = 0; i < small.positions.length; i++) small.positions[i] *= 0.5;
       const sources = new Map([['asset://a', source('asset://a', tall)], ['asset://b', source('asset://b', small)]]);
       const doc = treeDoc(['asset://a', 'asset://b']);
-      expect(variantCount(doc)).toBe(2);
-      const g = bakeGeometry(doc, true, sources);
+      expect(PropBake.variantCount(doc)).toBe(2);
+      const g = PropBake.geometry(doc, true, sources);
       expect(g.meshes.length).toBe(4);
       expect(g.footprint.height).toBeCloseTo(3, 2);
       const lod0 = g.meshes.find((m) => m.variant === 0 && m.lod === 0)!.mesh;
       let minY = Infinity;
       for (let o = 0; o < lod0.vertices.length; o += VERTEX_FLOATS) minY = Math.min(minY, lod0.vertices[o + 1]);
       expect(minY).toBeCloseTo(0, 4);
-      const levels = bakeStats(g).levels;
+      const levels = PropBake.stats(g).levels;
       expect(levels[1].triangles).toBeLessThan(levels[0].triangles);
-      expect(propBinInput(doc, g).doubleSided).toBeTrue();
+      expect(PropBake.binInput(doc, g).doubleSided).toBeTrue();
     });
 
     it('bakes nothing for models not loaded yet', () => {
-      const g = bakeGeometry(treeDoc(['asset://missing']), true, new Map());
+      const g = PropBake.geometry(treeDoc(['asset://missing']), true, new Map());
       expect(g.meshes.every((m) => m.mesh.indices.length === 0)).toBeTrue();
       expect(new ModelGenerator().texture(recipe(['asset://missing']), 1, new Map()).width).toBeGreaterThan(0);
     });
 
     it('reads model recipes from documents', () => {
-      const p = propFrom({ category: 'tree', generator: 'model', recipe: { models: ['asset://a', 3, ''], reduction: 5, doubleSided: true } });
+      const p = PropDocumentFile.from({ category: 'tree', generator: 'model', recipe: { models: ['asset://a', 3, ''], reduction: 5, doubleSided: true } });
       expect(p.generator).toBe('model');
       expect(p.recipe).toEqual({ models: ['asset://a'], reduction: 0.8, doubleSided: true });
       // A generator the category cannot use falls back to its own.
-      expect(propFrom({ category: 'tree', generator: 'grass' }).generator).toBe('tree');
+      expect(PropDocumentFile.from({ category: 'tree', generator: 'grass' }).generator).toBe('tree');
     });
   });
 });

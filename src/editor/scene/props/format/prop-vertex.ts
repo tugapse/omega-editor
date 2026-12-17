@@ -26,11 +26,15 @@ export interface BakedMesh {
   indices: Uint32Array;
 }
 
-/**
- * The number of vertices of a mesh.
- * @param mesh The mesh.
- * @returns vertices.length / VERTEX_FLOATS.
- */
-export function vertexCount(mesh: BakedMesh): number {
-  return mesh.vertices.length / VERTEX_FLOATS;
+/** Counts of baked meshes. */
+export class PropVertices {
+  /**
+   * The number of vertices of a mesh.
+   * @param mesh The mesh.
+   * @returns vertices.length / VERTEX_FLOATS.
+   */
+  static count(mesh: BakedMesh): number {
+    return mesh.vertices.length / VERTEX_FLOATS;
+  }
 }
+

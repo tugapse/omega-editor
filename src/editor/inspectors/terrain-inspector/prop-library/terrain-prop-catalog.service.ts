@@ -2,10 +2,10 @@ import { computed, effect, inject, Injectable, Signal, signal } from '@angular/c
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
-import { bakedNameFor, readProp } from '@editor/scene/props/prop-document';
 import { PropCategory } from '@editor/scene/props/prop-types';
 import { ASSET_URI_PREFIX } from '@editor/scene/texture-refs';
 import { PropChoice } from './prop-library.utils';
+import { PropDocumentFile } from '@editor/scene/props/prop-document';
 
 /** A project prop the terrain can use: its baked file and its category. */
 interface CatalogProp extends PropChoice {
@@ -34,7 +34,7 @@ export class TerrainPropCatalogService {
     const out: CatalogProp[] = [];
     for (const f of files) {
       if (!f.path.endsWith('.prop') || f.deletedAt) continue;
-      const baked = byPath.get(`${f.folder ? `${f.folder}/` : ''}${bakedNameFor(f.name)}`);
+      const baked = byPath.get(`${f.folder ? `${f.folder}/` : ''}${PropDocumentFile.bakedName(f.name)}`);
       const category = this.categories.get(`${f.id}:${f.sha256}`);
       if (!baked || !category) continue;
       out.push({ asset: `${ASSET_URI_PREFIX}${baked.id}`, label: f.path.replace(/\.prop$/, ''), category });
@@ -73,7 +73,7 @@ export class TerrainPropCatalogService {
     for (const f of todo) this.categories.set(`${f.id}:${f.sha}`, null);
     await Promise.all(todo.map(async (f) => {
       try {
-        const doc = readProp(await firstValueFrom(this.api.getTextAssetContent(projectId, f.id)));
+        const doc = PropDocumentFile.read(await firstValueFrom(this.api.getTextAssetContent(projectId, f.id)));
         this.categories.set(`${f.id}:${f.sha}`, doc.category);
       } catch {
         // Not a prop this editor reads: left out.

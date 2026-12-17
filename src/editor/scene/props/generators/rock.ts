@@ -4,12 +4,12 @@
  * onto the generated texture. Upward faces go to the moss tile.
  */
 import { rockMesh } from 'omega-game-engine';
-import { RawMesh, boxUnwrap, ExtraFn } from '../bake/mesh-bake';
+import { RawMesh, ExtraFn, MeshBake } from '../bake/mesh-bake';
 import { RockRecipe, PropCategory } from '../prop-types';
-import { rockTexture } from '../textures/rock-texture';
 import { TexturePart } from '../textures/texture-parts';
 import { GeometryRequest, PropGenerator } from './generator';
 import { TexturePixels } from '../textures/texture-noise';
+import { RockTexture } from '../textures/rock-texture';
 
 /** Seeds of variants are this far apart, as in the engine's rockVariants. */
 const VARIANT_STEP = 13;
@@ -27,7 +27,7 @@ export class RockGenerator implements PropGenerator<'rock'> {
     const atlas = request.generatedAtlas && recipe.moss > 0;
     const mossFrom = 1 - recipe.moss * 0.9;
     // Unwrapped before it is stretched, so the texture stretches with it instead of running off its edge.
-    return this.stretchX(boxUnwrap(this.raw(recipe, request), (n) => (atlas && n[1] > mossFrom ? 1 : 0), atlas ? 2 : 1), recipe.stretch);
+    return this.stretchX(MeshBake.boxUnwrap(this.raw(recipe, request), (n) => (atlas && n[1] > mossFrom ? 1 : 0), atlas ? 2 : 1), recipe.stretch);
   }
 
   extra(recipe: RockRecipe): ExtraFn {
@@ -41,7 +41,7 @@ export class RockGenerator implements PropGenerator<'rock'> {
   }
 
   texture(recipe: RockRecipe, seed: number): TexturePixels {
-    return rockTexture(recipe, seed);
+    return RockTexture.draw(recipe, seed);
   }
 
   parts(recipe: RockRecipe): TexturePart[] {

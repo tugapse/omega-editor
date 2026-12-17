@@ -31,11 +31,12 @@ import {
   toFileEntry,
 } from './asset-paths';
 import { appUrl } from 'src/app/app-url';
-import { writeProp } from '@editor/scene/props/prop-document';
-import { newProp, PropCategory } from '@editor/scene/props/prop-types';
+import { PropCategory } from '@editor/scene/props/prop-types';
 import { kindOfType } from './asset-kinds';
 import { scoped } from '../../../i18n/i18n';
 import { FileDownloadService } from 'src/shared/file-download.service';
+import { PropDefaults } from '@editor/scene/props/prop-defaults';
+import { PropDocumentFile } from '@editor/scene/props/prop-document';
 
 const tr = scoped('editor.asset_explorer.assets_explorer');
 
@@ -697,7 +698,7 @@ export class AssetsExplorerService {
     if (!id) return;
     const folder = this.currentFolder() || kindOfType('prop').folder || '';
     const name = freeName(`${tr(`list.new_prop_${category}`)}.prop`, this.namesIn(folder));
-    const file = new File([writeProp(newProp(category))], name, { type: 'application/json' });
+    const file = new File([PropDocumentFile.write(PropDefaults.create(category))], name, { type: 'application/json' });
     try {
       const created = await firstValueFrom(this.api.uploadAsset(id, file, folder ? `${folder}/` : '', 'prop', 'rename'));
       if (this.currentFolder() !== folder) this.navigate(folder);

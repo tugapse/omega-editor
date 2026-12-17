@@ -7,13 +7,13 @@
  */
 import { RawMesh, ExtraFn } from '../bake/mesh-bake';
 import { VERTEX_FLOATS, BakedMesh } from '../format/prop-vertex';
-import { AtlasLayout, atlasLayout, atlasPixels, atlasUv, cellKey } from '../models/model-atlas';
+import { AtlasLayout, ModelAtlas } from '../models/model-atlas';
 import { ModelSource, ModelSources } from '../models/model-source';
-import { simplify } from '../models/simplify';
 import { ModelRecipe, PropCategory } from '../prop-types';
-import { modelPartId, TexturePart } from '../textures/texture-parts';
-import { hash2, TexturePixels } from '../textures/texture-noise';
+import { TexturePart, TextureParts } from '../textures/texture-parts';
+import { TexturePixels, TextureNoise } from '../textures/texture-noise';
 import { GeometryRequest, PropGenerator } from './generator';
+import { MeshSimplifier } from '../models/simplify';
 
 /** A simplified level keeps at least this many triangles per material. */
 const MIN_TRIANGLES = 12;
@@ -45,27 +45,27 @@ export class ModelGenerator implements PropGenerator<'model'> {
     return (p) => {
       const up = p[1] / height;
       const ao = 0.6 + 0.4 * this.smooth(up / 0.6);
-      return { tint: 0.5, windLevel: up * up, windPhase: hash2(Math.floor(p[0] * 4), Math.floor(p[2] * 4), seed), ao };
+      return { tint: 0.5, windLevel: up * up, windPhase: TextureNoise.hash(Math.floor(p[0] * 4), Math.floor(p[2] * 4), seed), ao };
     };
   }
 
   texture(recipe: ModelRecipe, _seed: number, sources: ModelSources): TexturePixels {
     const models = ModelGenerator.models(recipe, sources);
-    const layout = atlasLayout(models);
-    return layout.cells.size ? atlasPixels(layout, models) : this.blank();
+    const layout = ModelAtlas.layout(models);
+    return layout.cells.size ? ModelAtlas.pixels(layout, models) : this.blank();
   }
 
   parts(recipe: ModelRecipe, sources: ModelSources): TexturePart[] {
     const models = ModelGenerator.models(recipe, sources);
-    const layout = atlasLayout(models);
+    const layout = ModelAtlas.layout(models);
     const out: TexturePart[] = [];
     models.forEach((m, i) => {
       for (const k of [...new Set(m.parts.map((p) => p.material))].sort((a, b) => a - b)) {
-        const cell = layout.cells.get(cellKey(i, k));
+        const cell = layout.cells.get(ModelAtlas.cellKey(i, k));
         if (!cell) continue;
         const { width: w, height: h } = layout;
         out.push({
-          id: modelPartId(m.ref, k), label: `${models.length > 1 ? `${i + 1} · ` : ''}${m.materials[k]?.name || `#${k + 1}`}`,
+          id: TextureParts.modelPartId(m.ref, k), label: `${models.length > 1 ? `${i + 1} · ` : ''}${m.materials[k]?.name || `#${k + 1}`}`,
           rect: layout.single ? [0, 0, 1, 1] : [cell.x / w, cell.y / h, (cell.x + cell.size) / w, (cell.y + cell.size) / h],
           upright: false, repeat: 'none', defaultRepeat: 1, holes: true,
         });
@@ -95,12 +95,12 @@ export class ModelGenerator implements PropGenerator<'model'> {
     const out: RawMesh = { positions: [], normals: [], uvs: [], indices: [] };
     if (!model?.parts.length) return out;
     const { offset, scale } = this.placements(models)[request.variant];
-    const layout: AtlasLayout | null = request.generatedAtlas ? atlasLayout(models) : null;
+    const layout: AtlasLayout | null = request.generatedAtlas ? ModelAtlas.layout(models) : null;
     const keep = Math.pow(Math.min(Math.max(recipe.reduction, 0.05), 1), request.lod);
     for (const part of model.parts) {
       const triangles = part.mesh.indices.length / 3;
-      const mesh = request.lod === 0 ? part.mesh : simplify(part.mesh, Math.max(MIN_TRIANGLES, Math.round(triangles * keep)));
-      const cell = layout?.cells.get(cellKey(request.variant, part.material));
+      const mesh = request.lod === 0 ? part.mesh : MeshSimplifier.simplify(part.mesh, Math.max(MIN_TRIANGLES, Math.round(triangles * keep)));
+      const cell = layout?.cells.get(ModelAtlas.cellKey(request.variant, part.material));
       const first = out.positions.length / 3;
       for (let i = 0; i < mesh.positions.length; i += 3) {
         out.positions.push(
@@ -112,7 +112,7 @@ export class ModelGenerator implements PropGenerator<'model'> {
       }
       for (let i = 0; i < mesh.uvs.length; i += 2) {
         // A provided image covers the model with its own uvs.
-        const uv = layout ? atlasUv(layout, cell, mesh.uvs[i], mesh.uvs[i + 1]) : [mesh.uvs[i], mesh.uvs[i + 1]];
+        const uv = layout ? ModelAtlas.uv(layout, cell, mesh.uvs[i], mesh.uvs[i + 1]) : [mesh.uvs[i], mesh.uvs[i + 1]];
         out.uvs.push(uv[0], uv[1]);
       }
       for (const i of mesh.indices) out.indices.push(first + i);
