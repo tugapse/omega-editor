@@ -12,6 +12,13 @@
 - `src/editor` is organised by area: `core`, `shell`, `scene`, `viewport`, `terrain`, `props`, `assets`, `audio`, `inspectors`, `quality` and `shared`. Files are named after their class.
 - Needs omega-game-engine 7.0.0, whose functions are now static methods of classes. Project scripts that call the engine's old functions need the new names (the table is in the engine's changelog).
 
+### Fixed
+
+- Gizmos answer to what is dragged on the screen, not to the camera's distance:
+  - Moving keeps the entity under the mouse, at any distance and whatever the entity's scale. In local space, the scale used to change how far it went: a small entity hardly moved and a big one shot away.
+  - Scaling: half the viewport's height doubles the size outwards and halves it inwards. Turning: half the viewport's height along the ring is half a turn.
+  - A slow drag starts too, and the first pixels are no longer lost. Turning works around the right axis for entities that are turned already or are inside one that is.
+
 ## 0.16.1 (2026-12-17)
 
 ### Changed

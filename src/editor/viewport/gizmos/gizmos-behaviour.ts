@@ -1,7 +1,6 @@
 import {
   BoundingBox,
   Camera,
-  CameraType,
   CanvasViewport,
   Color,
   ColorMaterial,
@@ -21,20 +20,25 @@ import {
   Transform,
   Vector3,
 } from "omega-game-engine";
-import { mat4, quat, vec3 } from "gl-matrix";
+import { mat4, vec3 } from "gl-matrix";
 import { ConeHelper } from "./cone.helper";
 import { CubeHelper } from "./cube.helper";
 import { GizmoMode } from "./gizmo-mode.enum";
 import { EditorService } from "@editor/core/editor.service";
 import { AsyncPixelReader } from "../scene-editor/async-pixel-reader";
 import { PlaneHelper } from "../scene-editor/plane.helper";
-import { Raycast } from "../scene-editor/raycast";
 import { ScaleBoxHelper } from "../scene-editor/scale-box.helper";
 import { TorusHelper } from "../scene-editor/torus.helper";
 import { TransformSpace } from "../scene-editor/transform-space.enum";
 import { TerrainStitcher } from "@editor/terrain/creation/terrain-stitcher";
 import { TerrainPlacement } from "@editor/terrain/creation/terrain-placement";
 import { GizmoScale } from "./gizmo-scale";
+import { GizmoAxes } from "./drag/gizmo-axes";
+import { GizmoDrag } from "./drag/gizmo-drag";
+import { GizmoView, ScreenPoint } from "./drag/gizmo-view";
+import { ROTATE_RING_RADIUS, RotateDrag } from "./drag/rotate-drag";
+import { ScaleDrag } from "./drag/scale-drag";
+import { TranslateDrag } from "./drag/translate-drag";
 
 /**
  * @class GizmosBoxBehaviour
@@ -54,18 +58,17 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   private activeHandle: string | null = null;
   private hoveredHandle: string | null = null;
 
-  private dragStartPoint = vec3.create();
   private dragStartEntityPosition = vec3.create();
-  private dragStartEntityScale = vec3.create();
-  private dragStartEntityRotation = quat.create();
 
-  private lastMousePosition = { x: 0, y: 0 };
+  /** The pixel where the active handle was pressed. */
+  private pressedAt: ScreenPoint = { x: 0, y: 0 };
   /** Reads the picking pixel without stalling on the GPU. */
   private pixelReader?: AsyncPixelReader;
   private lastHoverMouseX = -1;
   private lastHoverMouseY = -1;
 
-  private isDragging = false;
+  /** The drag in progress, once the mouse moved enough. */
+  private drag: GizmoDrag | null = null;
   private dragThreshold = 3;
 
   private gizmoSize = 1.0;
@@ -122,20 +125,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
   private readonly _pickingPixel = new Uint8Array(4);
 
-  private readonly _moveAxis = vec3.create();
-  private readonly _scaleAxis = vec3.create();
-  private readonly _planeNormal = vec3.create();
-  private readonly _rotationAxis = vec3.create();
-  private readonly _crossProduct = vec3.create();
 
-  private readonly _moveVector = vec3.create();
-  private readonly _lastVector = vec3.create();
-  private readonly _currentVector = vec3.create();
 
-  private readonly _newPosition = vec3.create();
-  private readonly _newScale = vec3.create();
-  private readonly _deltaRotation = quat.create();
-  private readonly _newRotation = quat.create();
 
   private readonly _bbTopLeftFar = new Vector3(0, 0, 0);
   private readonly _bbTopLeftNear = new Vector3(0, 0, 0);
@@ -678,7 +669,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
    * @param {mat4} gizmoTransform The transformation matrix for the gizmo.
    */
   private drawRotateGizmo(gizmoTransform: mat4) {
-    const gizmoSize = this.gizmoSize * 1.2;
+    const gizmoSize = this.gizmoSize * ROTATE_RING_RADIUS;
 
     const xColor =
       this.activeHandle === "rotateX" || this.hoveredHandle === "rotateX"
@@ -745,11 +736,12 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
    * @description Manages the state machine for gizmo interaction: picking, hovering, and dragging.
    */
   private handleGizmoInteraction() {
-    this.mouseClaimed = !!this.activeHandle || this.isDragging;
+    this.mouseClaimed = !!this.activeHandle;
 
     if (!this.selectedEntity) {
       this.activeHandle = null;
       this.hoveredHandle = null;
+      this.drag = null;
       return;
     }
 
@@ -785,53 +777,20 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     if (Mouse.mouseButtonDown[0] && !this.activeHandle && this.hoveredHandle) {
       this.activeHandle = this.hoveredHandle;
       this.mouseClaimed = true;
-      this.lastMousePosition.x = Mouse.mousePosition.x;
-      this.lastMousePosition.y = Mouse.mousePosition.y;
+      this.pressedAt = { ...Mouse.mousePosition };
     } else if (Mouse.mouseButtonDown[0] && this.activeHandle) {
-      const dx = Mouse.mousePosition.x - this.lastMousePosition.x;
-      const dy = Mouse.mousePosition.y - this.lastMousePosition.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      if (!this.isDragging && dist > this.dragThreshold) {
-        this.isDragging = true;
-        if (this.activeHandle.startsWith(GizmoMode.Translate)) {
-          vec3.copy(
-            this.dragStartEntityPosition,
-            this.selectedEntity.transform.worldPosition,
-          );
-        } else if (this.activeHandle.startsWith("scale")) {
-          vec3.copy(
-            this.dragStartEntityScale,
-            this.selectedEntity.transform.localScale,
-          );
-        } else if (this.activeHandle.startsWith("rotate")) {
-          quat.copy(
-            this.dragStartEntityRotation,
-            this.selectedEntity.transform.localRotationQuat,
-          );
-        }
-        this.setDragStartPoint();
-      }
-
-      if (this.isDragging) {
-        if (this.activeHandle.startsWith(GizmoMode.Translate)) {
-          this.dragTranslateEntity();
-        } else if (this.activeHandle.startsWith(GizmoMode.Scale)) {
-          this.dragScaleEntity();
-        } else if (this.activeHandle.startsWith(GizmoMode.Rotate)) {
-          this.dragRotateEntity();
-        }
-        this.mouseClaimed = true;
-      }
-
-      this.lastMousePosition.x = Mouse.mousePosition.x;
-      this.lastMousePosition.y = Mouse.mousePosition.y;
+      const mouse = Mouse.mousePosition;
+      const view = new GizmoView(Camera.mainCamera);
+      // Measured from the press, so a slow drag starts too.
+      const moved = Math.hypot(mouse.x - this.pressedAt.x, mouse.y - this.pressedAt.y);
+      if (!this.drag && moved > this.dragThreshold) this.drag = this.startDrag(view);
+      this.drag?.moveTo(view, mouse);
     } else if (!Mouse.mouseButtonDown[0]) {
-      if (this.isDragging && this.activeHandle?.startsWith(GizmoMode.Translate))
+      if (this.drag && this.activeHandle?.startsWith(GizmoMode.Translate))
         this.stitchDroppedTerrain();
-      if (this.isDragging) this.editorService.sceneEdited.emit();
+      if (this.drag) this.editorService.sceneEdited.emit();
       this.activeHandle = null;
-      this.isDragging = false;
+      this.drag = null;
     }
   }
 
@@ -883,46 +842,22 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   }
 
   /**
-   * @method setDragStartPoint
-   * @description Calculates the intersection point of the mouse ray with the plane defined by the active gizmo handle.
+   * Starts dragging the active handle, from where it was pressed.
+   * @param view The view now.
    */
-  private setDragStartPoint() {
-    const camera = Camera.mainCamera;
-    const ray = Raycast.screenPointToRay(camera, { webgl: this._gl });
-
-    if (this.activeHandle === "translateXY") {
-      vec3.set(this._planeNormal, 0, 0, 1);
-      if (this.transformSpace === TransformSpace.Local)
-        vec3.copy(this._planeNormal, this.selectedEntity.transform.forward);
-    } else if (this.activeHandle === "translateXZ") {
-      vec3.set(this._planeNormal, 0, 1, 0);
-      if (this.transformSpace === TransformSpace.Local)
-        vec3.copy(this._planeNormal, this.selectedEntity.transform.up);
-    } else if (this.activeHandle === "translateYZ") {
-      vec3.set(this._planeNormal, 1, 0, 0);
-      if (this.transformSpace === TransformSpace.Local)
-        vec3.copy(this._planeNormal, this.selectedEntity.transform.right);
-    } else if (camera.cameraType === CameraType.ORTHOGRAPHIC) {
-      // Parallel rays: the screen plane faces straight back along the view.
-      vec3.negate(this._planeNormal, Raycast.viewDirection(camera));
-    } else {
-      vec3.sub(
-        this._planeNormal,
-        camera.transform.worldPosition,
-        this.selectedEntity.transform.worldPosition,
-      );
-      vec3.normalize(this._planeNormal, this._planeNormal);
-    }
-
-    const intersection = Raycast.intersectRayWithPlane(
-      Raycast.screenPointToRayOrigin(camera),
-      ray,
-      this.selectedEntity.transform.worldPosition,
-      this._planeNormal,
+  private startDrag(view: GizmoView): GizmoDrag {
+    const handle = this.activeHandle!;
+    const { transform } = this.selectedEntity;
+    const { pressedAt, transformSpace } = this;
+    const axes = GizmoAxes.of(handle);
+    if (handle.startsWith(GizmoMode.Scale))
+      return new ScaleDrag(transform, pressedAt, view, transformSpace, axes[0]);
+    if (handle.startsWith(GizmoMode.Rotate))
+      return new RotateDrag(transform, pressedAt, view, transformSpace, axes[0]);
+    vec3.copy(this.dragStartEntityPosition, transform.worldPosition);
+    return new TranslateDrag(transform, pressedAt, view, transformSpace, axes, (position) =>
+      this.snapTerrain(position),
     );
-    if (intersection) {
-      vec3.copy(this.dragStartPoint, intersection);
-    }
   }
 
   /**
@@ -1167,7 +1102,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
         break;
 
       case GizmoMode.Rotate:
-        const gizmoSize = this.gizmoSize * 1.2;
+        const gizmoSize = this.gizmoSize * ROTATE_RING_RADIUS;
 
         mat4.copy(this._tempMatrix1, gizmoTransform);
         mat4.rotateY(this._tempMatrix1, this._tempMatrix1, Math.PI / 2);
@@ -1246,100 +1181,6 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   }
 
   /**
-   * @method dragTranslateEntity
-   * @description Handles the movement of the selected entity based on the active translation handle.
-   */
-  private dragTranslateEntity() {
-    if (!this.activeHandle || !this.selectedEntity) return;
-
-    const camera = Camera.mainCamera;
-    const ray = Raycast.screenPointToRay(camera, { webgl: this._gl });
-
-    let isPlanar = false;
-
-    if (this.activeHandle === "translateXY") {
-      isPlanar = true;
-      vec3.set(this._planeNormal, 0, 0, 1);
-      if (this.transformSpace === TransformSpace.Local)
-        vec3.copy(this._planeNormal, this.selectedEntity.transform.forward);
-    } else if (this.activeHandle === "translateXZ") {
-      isPlanar = true;
-      vec3.set(this._planeNormal, 0, 1, 0);
-      if (this.transformSpace === TransformSpace.Local)
-        vec3.copy(this._planeNormal, this.selectedEntity.transform.up);
-    } else if (this.activeHandle === "translateYZ") {
-      isPlanar = true;
-      vec3.set(this._planeNormal, 1, 0, 0);
-      if (this.transformSpace === TransformSpace.Local)
-        vec3.copy(this._planeNormal, this.selectedEntity.transform.right);
-    }
-
-    if (isPlanar) {
-      const intersection = Raycast.intersectRayWithPlane(
-        Raycast.screenPointToRayOrigin(camera),
-        ray,
-        this.dragStartPoint,
-        this._planeNormal,
-      );
-      if (intersection) {
-        vec3.sub(this._moveVector, intersection, this.dragStartPoint);
-        vec3.add(
-          this._newPosition,
-          this.dragStartEntityPosition,
-          this._moveVector,
-        );
-        this.snapTerrain(this._newPosition);
-        this.selectedEntity.transform.setWorldPosition(
-          this._newPosition[0],
-          this._newPosition[1],
-          this._newPosition[2],
-        );
-        this.selectedEntity.transform.updateMatrices();
-      }
-      return;
-    }
-
-    if (this.transformSpace === TransformSpace.World) {
-      if (this.activeHandle === "translateX") vec3.set(this._moveAxis, 1, 0, 0);
-      if (this.activeHandle === "translateY") vec3.set(this._moveAxis, 0, 1, 0);
-      if (this.activeHandle === "translateZ") vec3.set(this._moveAxis, 0, 0, 1);
-    } else {
-      if (this.activeHandle === "translateX")
-        vec3.copy(this._moveAxis, this.selectedEntity.transform.right);
-      if (this.activeHandle === "translateY")
-        vec3.copy(this._moveAxis, this.selectedEntity.transform.up);
-      if (this.activeHandle === "translateZ")
-        vec3.copy(this._moveAxis, this.selectedEntity.transform.forward);
-    }
-
-    vec3.copy(this._planeNormal, camera.transform.forward);
-    const intersection = Raycast.intersectRayWithPlane(
-      Raycast.screenPointToRayOrigin(camera),
-      ray,
-      this.dragStartPoint,
-      this._planeNormal,
-    );
-
-    if (intersection) {
-      vec3.sub(this._moveVector, intersection, this.dragStartPoint);
-      const projectedLength = vec3.dot(this._moveVector, this._moveAxis);
-      vec3.scaleAndAdd(
-        this._newPosition,
-        this.dragStartEntityPosition,
-        this._moveAxis,
-        projectedLength,
-      );
-      this.snapTerrain(this._newPosition);
-      this.selectedEntity.transform.setWorldPosition(
-        this._newPosition[0],
-        this._newPosition[1],
-        this._newPosition[2],
-      );
-      this.selectedEntity.transform.updateMatrices();
-    }
-  }
-
-  /**
    * @method snapTerrain
    * @description Adjusts the entity's position to snap to adjacent terrain footprints if Alt key is held.
    * @param {vec3} position The current position vector to potentially snap.
@@ -1391,154 +1232,6 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     }
   }
 
-  /**
-   * @method dragScaleEntity
-   * @description Handles the scaling of the selected entity based on the active scale handle.
-   */
-  private dragScaleEntity() {
-    if (!this.activeHandle || !this.selectedEntity) return;
-
-    const camera = Camera.mainCamera;
-    const ray = Raycast.screenPointToRay(camera, { webgl: this._gl });
-
-    vec3.set(this._scaleAxis, 0, 0, 0);
-    if (this.activeHandle === "scaleX") vec3.set(this._scaleAxis, 1, 0, 0);
-    if (this.activeHandle === "scaleY") vec3.set(this._scaleAxis, 0, 1, 0);
-    if (this.activeHandle === "scaleZ") vec3.set(this._scaleAxis, 0, 0, 1);
-
-    vec3.copy(this._planeNormal, camera.transform.forward);
-    const intersection = Raycast.intersectRayWithPlane(
-      Raycast.screenPointToRayOrigin(camera),
-      ray,
-      this.dragStartPoint,
-      this._planeNormal,
-    );
-
-    if (intersection) {
-      vec3.sub(this._moveVector, intersection, this.dragStartPoint);
-      const dragAmount = vec3.dot(this._moveVector, this._scaleAxis);
-
-      // Prevent negative scaling or instant collapse to zero
-      const scaleFactor = Math.max(1.0 + dragAmount * 0.25, 0.001);
-
-      vec3.copy(this._newScale, this.dragStartEntityScale);
-
-      if (this.activeHandle === "scaleX")
-        this._newScale[0] = this.dragStartEntityScale[0] * scaleFactor;
-      if (this.activeHandle === "scaleY")
-        this._newScale[1] = this.dragStartEntityScale[1] * scaleFactor;
-      if (this.activeHandle === "scaleZ")
-        this._newScale[2] = this.dragStartEntityScale[2] * scaleFactor;
-
-      this.selectedEntity.transform.setLocalScale(
-        this._newScale[0],
-        this._newScale[1],
-        this._newScale[2],
-      );
-    }
-  }
-
-  /**
-   * @method dragRotateEntity
-   * @description Handles the rotation of the selected entity based on the active rotation handle.
-   */
-  private dragRotateEntity() {
-    if (!this.activeHandle || !this.selectedEntity) return;
-
-    const camera = Camera.mainCamera;
-    const ray = Raycast.screenPointToRay(camera, { webgl: this._gl });
-    const entityPosition = this.selectedEntity.transform.worldPosition;
-
-    // Unskewed local base unit vectors
-    const localX = vec3.fromValues(1, 0, 0);
-    const localY = vec3.fromValues(0, 1, 0);
-    const localZ = vec3.fromValues(0, 0, 1);
-
-    // 1. Determine rotation axis based on immutable unit vectors mapped to orientation space
-    if (this.transformSpace === TransformSpace.World) {
-      if (this.activeHandle === "rotateX") {
-        vec3.set(this._planeNormal, 1, 0, 0);
-        vec3.set(this._rotationAxis, 1, 0, 0);
-      } else if (this.activeHandle === "rotateY") {
-        vec3.set(this._planeNormal, 0, 1, 0);
-        vec3.set(this._rotationAxis, 0, 1, 0);
-      } else if (this.activeHandle === "rotateZ") {
-        vec3.set(this._planeNormal, 0, 0, 1);
-        vec3.set(this._rotationAxis, 0, 0, 1);
-      }
-    } else {
-      // Local space uses absolute unskewed base vectors rotated by absolute entity orientation
-      const rot = this.selectedEntity.transform.worldRotationQuat;
-      if (this.activeHandle === "rotateX") {
-        vec3.transformQuat(this._planeNormal, localX, rot);
-        vec3.transformQuat(this._rotationAxis, localX, rot);
-      } else if (this.activeHandle === "rotateY") {
-        vec3.transformQuat(this._planeNormal, localY, rot);
-        vec3.transformQuat(this._rotationAxis, localY, rot);
-      } else if (this.activeHandle === "rotateZ") {
-        vec3.transformQuat(this._planeNormal, localZ, rot);
-        vec3.transformQuat(this._rotationAxis, localZ, rot);
-      }
-    }
-
-    vec3.normalize(this._planeNormal, this._planeNormal);
-    vec3.normalize(this._rotationAxis, this._rotationAxis);
-
-    const lastRay = Raycast.screenPointToRay(
-      camera,
-      { webgl: this._gl },
-      this.lastMousePosition,
-    );
-
-    const lastIntersection = Raycast.intersectRayWithPlane(
-      Raycast.screenPointToRayOrigin(camera, this.lastMousePosition),
-      lastRay,
-      entityPosition,
-      this._planeNormal,
-    );
-    const currentIntersection = Raycast.intersectRayWithPlane(
-      Raycast.screenPointToRayOrigin(camera),
-      ray,
-      entityPosition,
-      this._planeNormal,
-    );
-
-    if (currentIntersection && lastIntersection) {
-      vec3.sub(this._lastVector, lastIntersection, entityPosition);
-      vec3.sub(this._currentVector, currentIntersection, entityPosition);
-
-      if (
-        vec3.length(this._lastVector) < 0.001 ||
-        vec3.length(this._currentVector) < 0.001
-      )
-        return;
-
-      vec3.normalize(this._lastVector, this._lastVector);
-      vec3.normalize(this._currentVector, this._currentVector);
-
-      let angle = vec3.angle(this._lastVector, this._currentVector);
-
-      vec3.cross(this._crossProduct, this._lastVector, this._currentVector);
-      if (vec3.dot(this._planeNormal, this._crossProduct) < 0) {
-        angle = -angle;
-      }
-
-      quat.setAxisAngle(this._deltaRotation, this._rotationAxis, angle);
-      const currentRotation = this.selectedEntity.transform.localRotationQuat;
-
-      // Concatenate local rotation cleanly
-      if (this.transformSpace === TransformSpace.World) {
-        quat.multiply(this._newRotation, this._deltaRotation, currentRotation);
-      } else {
-        quat.multiply(this._newRotation, currentRotation, this._deltaRotation);
-      }
-
-      quat.normalize(this._newRotation, this._newRotation);
-
-      this.selectedEntity.transform.setLocalRotationQuat(this._newRotation);
-      this.selectedEntity.transform.updateMatrices();
-    }
-  }
   protected override setCameraMatrices(): void {}
 
   /**
