@@ -252,7 +252,7 @@ export class EditorService {
     this._camera.transform.translate(2, 3, 10);
     this._camera.transform.rotate(0, 180, 0);
     this._camera.initialize();
-    this._camera.addBehaviour(new EditorCameraBehaviour());
+    this._camera.addBehaviour(new EditorCameraBehaviour(() => this.scene));
     Camera.setMainCamera(this._camera);
     this._camera.updateInEditor = true;
   }

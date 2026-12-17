@@ -17,7 +17,7 @@ import { EditorService } from "@editor/core/editor.service";
 import { EditorSettingsService } from "@editor/core/editor.settings";
 import { Camera, CanvasViewport, Colors, Engine, Scene, InputFrame } from "omega-game-engine";
 import { fromEvent, Subject } from "rxjs";
-import { debounceTime, takeUntil } from "rxjs/operators";
+import { debounceTime, filter, takeUntil } from "rxjs/operators";
 import { GpuTimer } from "./gpu-timer";
 import { FrameStatsService } from "@editor/viewport/engine-stats/frame-stats.service";
 import { SceneStats, SceneStatistics } from "@editor/scene/scene-statistics";
@@ -411,6 +411,14 @@ export class Canvas implements OnDestroy, AfterViewInit {
       fromEvent(this.glCanvas.nativeElement, "contextmenu")
         .pipe(takeUntil(this.destroy$))
         .subscribe((e) => e.preventDefault());
+
+      // The middle button pans: without this, some browsers start their own scrolling.
+      fromEvent<MouseEvent>(this.glCanvas.nativeElement, "mousedown")
+        .pipe(filter((e) => e.button === 1), takeUntil(this.destroy$))
+        .subscribe((e) => {
+          e.preventDefault();
+          this.glCanvas.nativeElement.focus({ preventScroll: true });
+        });
     });
   }
 
