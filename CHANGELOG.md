@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Panning the viewport is smooth: what was grabbed stays under the mouse, at any distance and frame rate. It used to build up speed, ignore slow movements and slide on after the mouse stopped.
 - Gizmos answer to what is dragged on the screen, not to the camera's distance:
   - Moving keeps the entity under the mouse, at any distance and whatever the entity's scale. In local space, the scale used to change how far it went: a small entity hardly moved and a big one shot away.
   - Scaling: half the viewport's height doubles the size outwards and halves it inwards. Turning: half the viewport's height along the ring is half a turn.
