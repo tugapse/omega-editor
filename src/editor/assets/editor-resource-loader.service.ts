@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { builtinTextureUrl, isRenderTextureUri, LoadedImage, ResourceLoader, Resources } from 'omega-game-engine';
+import { LoadedImage, ResourceLoader, Resources, BuiltinTextureUrls, RenderTexture } from 'omega-game-engine';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { scoped } from '../../i18n/i18n';
@@ -74,8 +74,8 @@ export class EditorResourceLoader implements ResourceLoader {
     if (!uri) return null;
     if (TextureRefs.assetId(uri)) return this.previews.get(uri) ?? null;
     // A camera's render texture has no image file to show.
-    if (isRenderTextureUri(uri)) return null;
-    return builtinTextureUrl(uri) ?? uri;
+    if (RenderTexture.isUri(uri)) return null;
+    return BuiltinTextureUrls.of(uri) ?? uri;
   }
 
   /**

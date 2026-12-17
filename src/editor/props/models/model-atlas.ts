@@ -23,7 +23,7 @@ export interface AtlasLayout {
   height: number;
   /** True when the atlas is one material's image as it is: uvs are kept. */
   single: boolean;
-  /** By `cellKey(model, material)`. */
+  /** By `ModelAtlas.cellKey(model, material)`. */
   cells: Map<string, AtlasCell>;
 }
 

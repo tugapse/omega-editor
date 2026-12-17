@@ -1,4 +1,4 @@
-import { gridArea, SceneEntity, TerrainBehaviour } from 'omega-game-engine';
+import { SceneEntity, TerrainBehaviour, Heightmaps } from 'omega-game-engine';
 import { TerrainStitcher } from './terrain-stitcher';
 
 /** A box on the ground (world x, z). */
@@ -19,7 +19,7 @@ export class TerrainPlacement {
    * @returns The Footprint defining the terrain's area on the ground.
    */
   static footprint(terrain: TerrainBehaviour, at?: { x: number; z: number }): Footprint {
-    const a = gridArea(terrain.grid);
+    const a = Heightmaps.areaOf(terrain.grid);
     const t = terrain.transform;
     const p = at ?? { x: t.worldPosition[0], z: t.worldPosition[2] };
     const sx = t.localScale[0] || 1, sz = t.localScale[2] || 1;
@@ -67,7 +67,7 @@ export class TerrainPlacement {
    * @returns An object containing the centered x and z coordinates.
    */
   static centred(terrain: TerrainBehaviour): { x: number; z: number } {
-    const a = gridArea(terrain.grid);
+    const a = Heightmaps.areaOf(terrain.grid);
     const size = terrain.grid.settings.size;
     const middle = (lo: number, hi: number) => {
       const c = Math.min(Math.floor((lo + hi) / 2 / size), Math.ceil(hi / size) - 1);

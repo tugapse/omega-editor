@@ -15,11 +15,7 @@ import { EditorService } from "@editor/core/editor.service";
 import {
   BiomeOptions,
   BrushSettings,
-  cloneBiomeOptions,
-  emptyCaveDraft,
-  gridArea,
   GroundKind,
-  heightField,
   PlantChannel,
   PlantPaintMode,
   ReliefFieldOptions,
@@ -32,6 +28,10 @@ import {
   TerrainOutcropsBehaviour,
   TerrainPebblesBehaviour,
   TerrainVegetationBehaviour,
+  Biomes,
+  CaveDrafts,
+  Heightmaps,
+  TerrainRelief,
 } from "omega-game-engine";
 import { Subject, Subscription } from "rxjs";
 import { TerrainTab, TerrainLabels } from "./terrain-labels";
@@ -178,7 +178,7 @@ export class TerrainInspectorStateService {
     this.onChanged = onChanged;
     this.cave = {
       mode: "create",
-      draft: emptyCaveDraft(0.7, Math.floor(Math.random() * 1e6)),
+      draft: CaveDrafts.empty(0.7, Math.floor(Math.random() * 1e6)),
       pitDepth: 12,
       changed: () => this.onChanged(),
     };
@@ -205,7 +205,7 @@ export class TerrainInspectorStateService {
       this.step = m.step;
       this.stampShape = m.stampShape;
       this.relief = { ...m.relief };
-      this.biomes = m.biomes ? cloneBiomeOptions(m.biomes) : null;
+      this.biomes = m.biomes ? Biomes.clone(m.biomes) : null;
       this.growRelief = m.growRelief;
       this.plantMode = m.plantMode;
       this.folded = new Set(m.folded);
@@ -219,7 +219,7 @@ export class TerrainInspectorStateService {
     } else if (this.terrain.relief) {
       this.relief = ReliefOptions.from(this.terrain.relief);
       this.biomes = this.terrain.relief.biomes
-        ? cloneBiomeOptions(this.terrain.relief.biomes)
+        ? Biomes.clone(this.terrain.relief.biomes)
         : null;
     }
 
@@ -246,7 +246,7 @@ export class TerrainInspectorStateService {
         step: this.step,
         stampShape: this.stampShape,
         relief: { ...this.relief },
-        biomes: this.biomes ? cloneBiomeOptions(this.biomes) : null,
+        biomes: this.biomes ? Biomes.clone(this.biomes) : null,
         growRelief: this.growRelief,
         plantMode: this.plantMode,
         folded: [...this.folded],
@@ -622,7 +622,7 @@ export class TerrainInspectorStateService {
   reliefOptions(): ReliefFieldOptions {
     return {
       ...this.relief,
-      ...(this.biomes ? { biomes: cloneBiomeOptions(this.biomes) } : {}),
+      ...(this.biomes ? { biomes: Biomes.clone(this.biomes) } : {}),
     };
   }
 
@@ -672,9 +672,9 @@ export class TerrainInspectorStateService {
       const grown = this.terrain.growChunk(
         cx,
         cz,
-        heightField(
+        TerrainRelief.heightField(
           this.terrain.relief ?? this.reliefOptions(),
-          gridArea(this.terrain.grid),
+          Heightmaps.areaOf(this.terrain.grid),
           null,
           this.terrain.grid.biomeOverrides(),
         ),

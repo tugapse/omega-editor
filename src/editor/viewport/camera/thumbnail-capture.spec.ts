@@ -7,7 +7,7 @@ import { ThumbnailCapture } from './thumbnail-capture';
  */
 describe('thumbnail-capture', () => {
   /**
-   * @description Tests the core logic of coverRect for various aspect ratios.
+   * @description Tests the core logic of ThumbnailCapture.coverRect for various aspect ratios.
    * It verifies that a square-like input (1920x1080) returns itself, and checks
    * calculations for wide and tall inputs to ensure correct centering and scaling.
    */

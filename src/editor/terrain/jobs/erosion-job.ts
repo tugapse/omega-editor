@@ -1,4 +1,4 @@
-// The erosion by rules as a frame job: the engine's erodeByRules (over every
+// The erosion by rules as a frame job: the engine's RuledErosion.erode (over every
 // chunk) split into small steps, with the relief mask as one more weight.
 // 1. the heights of every chunk read once into a box;
 // 2. the rules' weight at every vertex (times the mask), and the old heights;
@@ -6,7 +6,12 @@
 // 4. earth sliding over the box, a few rows at a time;
 // 5. the box blended into the chunks with some weight, by the weights.
 import {
-  DEFAULT_EROSION_RULES, ErosionGround, ErosionRules, MAX_TERRAIN_LAYERS, seededRandom, TerrainChunkData,
+  DEFAULT_EROSION_RULES,
+  ErosionGround,
+  ErosionRules,
+  MAX_TERRAIN_LAYERS,
+  TerrainChunkData,
+  SeededRandom,
 } from 'omega-game-engine';
 import { ReliefMask } from '../relief/relief-mask';
 import { FrameJob, JobSteps } from './frame-job';
@@ -79,12 +84,12 @@ export class ErosionJob {
     const reach = 1.5 * 0.72 * n;
     let base = SHARE.weights;
 
-    // 3. Water drops, over the chunks with some weight (as the engine's erodeByRules: a brush covering each chunk).
+    // 3. Water drops, over the chunks with some weight (as the engine's RuledErosion.erode: a brush covering each chunk).
     if (r.drops > 0) {
       const perChunk = Math.round(r.drops * size * size);
       for (let q = 0; q < active.length; q++) {
         const c = active[q];
-        const random = seededRandom((r.seed * 2654435761) ^ (c.cx * 374761393) ^ (c.cz * 668265263));
+        const random = SeededRandom.create((r.seed * 2654435761) ^ (c.cx * 374761393) ^ (c.cz * 668265263));
         const area = { cx: c.cx * n + n / 2, cz: c.cz * n + n / 2, radius: 0.72 * n, reach, hardness: 1, strength: r.strength };
         for (let done = 0; done < perChunk; done += DROPS_A_STEP) {
           WaterDrops.run(box, area, Math.min(DROPS_A_STEP, perChunk - done), random, spacing);

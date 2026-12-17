@@ -11,7 +11,7 @@ describe('drop-raycast', () => {
   const down = vec3.fromValues(0, -1, 0);
 
   /**
-   * @description Tests rayTriangle function for various intersection scenarios.
+   * @description Tests SceneRaycast.triangle function for various intersection scenarios.
    * Checks hits from both above and below the triangle, and a miss case.
    */
   it('hits a triangle from either side', () => {
@@ -21,7 +21,7 @@ describe('drop-raycast', () => {
   });
 
   /**
-   * @description Tests raycastMesh function when the mesh is transformed (moved and scaled).
+   * @description Tests SceneRaycast.mesh function when the mesh is transformed (moved and scaled).
    * Verifies correct distance calculation after applying a transformation matrix.
    */
   it('measures world distance through a moved, scaled mesh', () => {
@@ -31,7 +31,7 @@ describe('drop-raycast', () => {
   });
 
   /**
-   * @description Tests the dropPoint function's behavior when no objects are present in the scene.
+   * @description Tests the SceneRaycast.dropPoint function's behavior when no objects are present in the scene.
    * Checks for correct ground plane detection and ray direction handling.
    */
   it('falls back to the ground in front, or along the ray', () => {

@@ -87,7 +87,7 @@ export class ModelReader {
    * The materials of a model with their decoded albedos.
    * @param data The parsed model.
    * @param images The decoded albedo of each material index, when there is one.
-   * @param count How many materials the parts use (see modelParts).
+   * @param count How many materials the parts use (see ModelReader.parts).
    */
   static materials(data: ModelData, images: Map<number, TexturePixels>, count: number): ModelSourceMaterial[] {
     const out: ModelSourceMaterial[] = [];

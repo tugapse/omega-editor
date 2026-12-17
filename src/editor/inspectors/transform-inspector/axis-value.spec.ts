@@ -1,11 +1,11 @@
 import { AxisValue } from './axis-value';
 
 /**
- * @description Tests the formatAxisValue utility function to ensure correct rounding,
+ * @description Tests the AxisValue.format utility function to ensure correct rounding,
  * trailing zero removal, handling of negative zero, and adherence to custom precision.
  * @file transform-inspector.utils.spec.ts
  */
-describe('formatAxisValue', () => {
+describe('AxisValue.format', () => {
   /**
    * @description Tests that long floating-point numbers are correctly rounded to three decimal places.
    */

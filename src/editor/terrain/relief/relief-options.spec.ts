@@ -11,7 +11,7 @@ import { BrushSize } from '@editor/terrain/tools/brush-size';
  */
 describe('ReliefOptions', () => {
   /**
-   * @description Tests that reliefFrom correctly handles null inputs and correctly parses partial
+   * @description Tests that ReliefOptions.from correctly handles null inputs and correctly parses partial
    * relief configuration objects, defaulting missing values to RELIEF_DEFAULT.
    */
   it('fills what a terrain saved with the defaults, ignoring junk', () => {
@@ -91,7 +91,7 @@ describe('ReliefOptions', () => {
   });
 
   /**
-   * @description Tests the toggleBiomeLayer function, ensuring that toggling a layer off,
+   * @description Tests the BiomeEditor.toggleLayer function, ensuring that toggling a layer off,
    * and then toggling it back on, correctly restores the state to 'all' (undefined).
    */
   it('toggles a biome\'s layers, back to "all" when every one is on', () => {
@@ -105,7 +105,7 @@ describe('ReliefOptions', () => {
   });
 
   /**
-   * @description Tests that reliefPreview correctly tints the resulting preview image based on
+   * @description Tests that ReliefPreviewRenderer.relief correctly tints the resulting preview image based on
    * the biome colors assigned to the biomes structure.
    */
   it('tints the preview by biome', () => {
@@ -117,7 +117,7 @@ describe('ReliefOptions', () => {
   });
 
   /**
-   * @description Tests that reliefPreview generates an opaque preview image whose height range
+   * @description Tests that ReliefPreviewRenderer.relief generates an opaque preview image whose height range
    * correctly spans the amplitude defined in the relief settings.
    */
   it('draws an opaque preview spanning the relief\'s heights', () => {
@@ -128,7 +128,7 @@ describe('ReliefOptions', () => {
   });
 
   /**
-   * @description Tests the wheelBrushSize function, ensuring it correctly calculates the brush size
+   * @description Tests the BrushSize.afterWheel function, ensuring it correctly calculates the brush size
    * based on the input values and adheres to defined constraints (minimum/maximum).
    */
   it('resizes the brush with the wheel, at least a metre a notch, within its range', () => {
@@ -141,8 +141,8 @@ describe('ReliefOptions', () => {
   });
 
   /**
-   * @description Tests the freeCells function to identify valid, adjacent cells in the terrain grid.
-   * It also tests freeCellOnRay to verify raycasting correctly finds the first intersecting cell
+   * @description Tests the FreeCells.of function to identify valid, adjacent cells in the terrain grid.
+   * It also tests FreeCells.onRay to verify raycasting correctly finds the first intersecting cell
    * at the correct height, and correctly misses when the ray is obstructed.
    */
   it('finds the free cells beside the chunks at the height of the rim, and the one a ray meets', () => {

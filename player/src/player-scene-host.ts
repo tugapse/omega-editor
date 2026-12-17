@@ -1,4 +1,4 @@
-import { Engine, isPrefabData, PrefabData, refreshPrefabInstances, Scene, SceneHost, SceneManager } from 'omega-game-engine';
+import { Engine, PrefabData, Scene, SceneHost, SceneManager, Prefabs, PrefabInstances } from 'omega-game-engine';
 import { GameScene } from '../../src/game-build/game-format';
 import { SceneHold } from '../../src/runtime/scene-hold';
 import { SoundSettings } from '../../src/runtime/sound-settings-reader';
@@ -31,7 +31,7 @@ export class PlayerSceneHost implements SceneHost {
     // Loading replaces the render pipeline with the saved one, which has no context yet.
     scene.setGlRenderingContext(this.gl);
     // A prefab edited after the scene was saved: the editor brings its instances up to date on opening.
-    await refreshPrefabInstances(this.gl, scene, (uri) => this.loadPrefab(uri));
+    await PrefabInstances.refreshAll(this.gl, scene, (uri) => this.loadPrefab(uri));
     await ScenePhysics.start(scene);
     GameSound.start(scene, this.sound);
     return scene;
@@ -54,6 +54,6 @@ export class PlayerSceneHost implements SceneHost {
 
   private async loadPrefab(uri: string): Promise<PrefabData | null> {
     const data: unknown = JSON.parse(await this.loader.loadText(uri));
-    return isPrefabData(data) ? data : null;
+    return Prefabs.isData(data) ? data : null;
   }
 }

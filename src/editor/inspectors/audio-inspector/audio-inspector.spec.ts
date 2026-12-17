@@ -119,7 +119,7 @@ describe('FilterList', () => {
   });
 });
 
-describe('curvePoints', () => {
+describe('DistanceCurve.curve', () => {
   it('starts at the top and ends at the bottom', () => {
     const points = DistanceCurve.curve(1, 20, 'linear').split(' ');
     expect(points[0]).toBe('0.0,0.0');

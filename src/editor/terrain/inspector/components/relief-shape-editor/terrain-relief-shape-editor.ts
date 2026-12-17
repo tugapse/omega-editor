@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
-import { gridArea } from "omega-game-engine";
+import { Heightmaps } from "omega-game-engine";
 import { RangeFillDirective } from "@editor/shared/directives/range-fill.directive";
 import { MAX_MASK_RADIUS } from "@editor/terrain/tools/terrain-edit.behaviour";
 import { AreaFrame } from "@editor/terrain/relief/layers/area-frame";
@@ -45,7 +45,7 @@ export class TerrainReliefShapeEditor {
 
   /** Metres of the terrain's larger side, width and depth. */
   private get size(): { len: number; x: number; z: number } {
-    const area = gridArea(this.state.terrain.grid);
+    const area = Heightmaps.areaOf(this.state.terrain.grid);
     return {
       len: new AreaFrame(area).unit,
       x: area.x1 - area.x0,

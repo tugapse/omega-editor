@@ -59,7 +59,7 @@ describe('script-workspace', () => {
  * within the defined file structure.
  * @type {import('@jest/globals').Test}
  */
-describe('resolveScript', () => {
+describe('ScriptBundling.resolve', () => {
   const files = new Map([
     ['main.ts', ''],
     ['behaviours/player.ts', ''],

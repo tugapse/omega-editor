@@ -2,7 +2,7 @@ import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild,
 } from '@angular/core';
 import { RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, ReliefOptions } from '@editor/terrain/relief/relief-options';
-import { cloneBiomeOptions, gridArea } from 'omega-game-engine';
+import { Biomes, Heightmaps } from 'omega-game-engine';
 import { FrameJob } from '@editor/terrain/jobs/frame-job';
 import { TerrainReliefMaskSection } from '../relief-mask-section/terrain-relief-mask-section';
 import { Subscription } from 'rxjs';
@@ -124,7 +124,7 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
    */
   revertRelief(): void {
     this.state.relief = ReliefOptions.from(this.state.terrain.relief);
-    this.state.biomes = this.state.terrain.relief?.biomes ? cloneBiomeOptions(this.state.terrain.relief.biomes) : null;
+    this.state.biomes = this.state.terrain.relief?.biomes ? Biomes.clone(this.state.terrain.relief.biomes) : null;
     this.state.requestPreview();
   }
 
@@ -135,7 +135,7 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
     const r = this.state.terrain.relief ?? { ...this.state.relief };
     this.state.terrain.relief = {
       ...r,
-      ...(this.state.biomes ? { biomes: cloneBiomeOptions(this.state.biomes) } : { biomes: undefined }),
+      ...(this.state.biomes ? { biomes: Biomes.clone(this.state.biomes) } : { biomes: undefined }),
     };
     if (!this.state.biomes) delete this.state.terrain.relief.biomes;
   }
@@ -189,7 +189,7 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
    */
   private drawPreview(): void {
     if (!this.state.terrain.grid.count || !this.previewEl) return;
-    const area = gridArea(this.state.terrain.grid);
+    const area = Heightmaps.areaOf(this.state.terrain.grid);
     const grid = this.state.terrain.grid;
     const overrides = grid.biomeOverrides();
     const mask = this.state.activeMask();

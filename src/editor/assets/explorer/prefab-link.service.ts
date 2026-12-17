@@ -1,18 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import {
-  instanceOverrides,
-  isPrefabData,
-  isPrefabInstance,
-  overrideCount,
-  PrefabData,
-  prefabFromInstance,
-  refreshPrefabInstance,
-  refreshPrefabInstances,
-  Scene,
-  SceneEntity,
-  updateInstanceOverrides,
-} from 'omega-game-engine';
+import { PrefabData, Scene, SceneEntity, PrefabInstances, Prefabs, PrefabOverrides } from 'omega-game-engine';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { EditorService } from '@editor/core/editor.service';
 import { EditorStateService } from '@editor/core/editor-state.service';
@@ -43,7 +31,7 @@ export class PrefabLinkService {
     if (!id || !projectId) return null;
     try {
       const data = JSON.parse(await firstValueFrom(this.api.getTextAssetContent(projectId, id)));
-      return isPrefabData(data) ? data : null;
+      return Prefabs.isData(data) ? data : null;
     } catch {
       return null;
     }
@@ -56,8 +44,8 @@ export class PrefabLinkService {
    */
   async refreshScene(scene: Scene): Promise<number> {
     const gl = this.editor.gl;
-    if (!gl || !scene.objects.some((e) => isPrefabInstance(e))) return 0;
-    const rebuilt = await refreshPrefabInstances(gl, scene, (uri) => this.read(uri));
+    if (!gl || !scene.objects.some((e) => PrefabInstances.is(e))) return 0;
+    const rebuilt = await PrefabInstances.refreshAll(gl, scene, (uri) => this.read(uri));
     if (rebuilt.length) this.editor.onSceneUpdated.emit(scene);
     return rebuilt.length;
   }
@@ -68,12 +56,12 @@ export class PrefabLinkService {
    * @returns A Promise that resolves when all overrides have been stored.
    */
   async storeOverrides(scene: Scene): Promise<void> {
-    const roots = scene.objects.filter((e) => isPrefabInstance(e));
+    const roots = scene.objects.filter((e) => PrefabInstances.is(e));
     const cache = new Map<string, Promise<PrefabData | null>>();
     for (const root of roots) {
       if (!cache.has(root.prefabUri)) cache.set(root.prefabUri, this.read(root.prefabUri));
       const data = await cache.get(root.prefabUri)!;
-      if (data) updateInstanceOverrides(root, data);
+      if (data) PrefabInstances.updateOverrides(root, data);
     }
   }
 
@@ -85,9 +73,9 @@ export class PrefabLinkService {
   async overrideCount(root: SceneEntity): Promise<number | null> {
     const data = await this.read(root.prefabUri);
     if (!data) return null;
-    const o = instanceOverrides(root, data);
+    const o = PrefabInstances.overrides(root, data);
     const placement = o.changes.filter((c) => c.target === data.root && c.path[0] === 'transform').length;
-    return overrideCount(o) - placement;
+    return PrefabOverrides.count(o) - placement;
   }
 
   /**
@@ -100,7 +88,7 @@ export class PrefabLinkService {
     const scene = this.editor.scene;
     const gl = this.editor.gl;
     if (!data || !scene || !gl) return null;
-    const { root: fresh } = await refreshPrefabInstance(gl, scene, root, data, { previous: data, keep: 'rootTransform' });
+    const { root: fresh } = await PrefabInstances.refresh(gl, scene, root, data, { previous: data, keep: 'rootTransform' });
     this.afterChange(scene, fresh);
     return fresh;
   }
@@ -118,13 +106,13 @@ export class PrefabLinkService {
     const scene = this.editor.scene;
     const gl = this.editor.gl;
     if (!id || !projectId || !previous || !scene || !gl) return null;
-    const next = prefabFromInstance(root, previous);
+    const next = Prefabs.fromInstance(root, previous);
     await firstValueFrom(this.api.updateRawAssetContent(projectId, id, { text: JSON.stringify(next) }));
     let selected: SceneEntity = root;
-    for (const other of scene.objects.filter((e) => isPrefabInstance(e) && e.prefabUri === root.prefabUri)) {
+    for (const other of scene.objects.filter((e) => PrefabInstances.is(e) && e.prefabUri === root.prefabUri)) {
       // This instance now matches the prefab: rebuilt with no overrides but its place.
       const keep = other === root ? 'rootTransform' : 'all';
-      const { root: fresh } = await refreshPrefabInstance(gl, scene, other, next, { previous, keep });
+      const { root: fresh } = await PrefabInstances.refresh(gl, scene, other, next, { previous, keep });
       if (other === root) selected = fresh;
     }
     this.afterChange(scene, selected);

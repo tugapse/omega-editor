@@ -1,6 +1,6 @@
 import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
 import { PrefabLinkService } from '@editor/assets/explorer/prefab-link.service';
-import { prefabInstanceRoot } from 'omega-game-engine';
+import { PrefabInstances } from 'omega-game-engine';
 import { FileEntry } from '@editor/assets/explorer/asset-paths';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
@@ -123,7 +123,7 @@ export class EntityInspector extends ObjectInspector {
    * @returns {SceneEntity | null} The instance root, or null if not linked.
    */
   get instanceRoot(): SceneEntity | null {
-    return this.entity ? prefabInstanceRoot(this.entity) : null;
+    return this.entity ? PrefabInstances.rootOf(this.entity) : null;
   }
 
   /**

@@ -1,9 +1,9 @@
-import { DEFAULT_EROSION_RULES, generateRelief, ruleWeight, TerrainGrid } from 'omega-game-engine';
+import { DEFAULT_EROSION_RULES, TerrainGrid, TerrainRelief, RuledErosion, Heightmaps } from 'omega-game-engine';
 import { ReliefMask } from '../relief/relief-mask';
 import { HeightBox } from './height-box';
 import { FrameJob, JobSteps } from './frame-job';
 import { LayerComposition } from '../relief/layers/layer-composition';
-import { gridArea } from 'omega-game-engine';
+import { } from 'omega-game-engine';
 import { StaleNeighbours } from './stale-neighbours';
 import { ValleyRecipe } from '../relief/layers/valley-recipe';
 import { ReliefJob } from './relief-job';
@@ -70,7 +70,7 @@ describe('terrain-jobs', () => {
     const recipe = ValleyRecipe.create();
     const progress = drain(new LayersJob(g, recipe).steps());
     expect(progress[progress.length - 1]).toBeCloseTo(1, 2);
-    const layers = new LayerComposition(recipe, gridArea(g));
+    const layers = new LayerComposition(recipe, Heightmaps.areaOf(g));
     const [a, b] = g.all();
     const n1 = g.settings.resolution + 1;
     for (const k of [0, 37, n1 * n1 - 1]) {
@@ -83,7 +83,7 @@ describe('terrain-jobs', () => {
 
   it('writes the same relief as the engine without a mask', () => {
     const a = grid(), b = grid();
-    generateRelief(a, relief);
+    TerrainRelief.generate(a, relief);
     drain(new ReliefJob(b, relief, null).steps());
     a.all().forEach((c, q) => expect(Array.from(b.all()[q].heights)).toEqual(Array.from(c.heights)));
   });
@@ -103,7 +103,7 @@ describe('terrain-jobs', () => {
 
   it('erodes nothing outside the mask', () => {
     const g = grid();
-    generateRelief(g, { ...relief, amplitude: 80 });
+    TerrainRelief.generate(g, { ...relief, amplitude: 80 });
     const before = g.all().map((c) => c.heights.slice());
     const m = new ReliefMask(16);
     for (let k = 0; k < 20; k++) m.paint(g, 8, 16, { radius: 6, strength: 1, hardness: 0.9 }, 0.1);
@@ -115,7 +115,7 @@ describe('terrain-jobs', () => {
 
   it('reads a box of heights straight from the chunks', () => {
     const g = grid();
-    generateRelief(g, relief);
+    TerrainRelief.generate(g, relief);
     const box = HeightBox.read(g, -2, -2, 34, 18);
     expect(box.has[0]).toBe(0);
     expect(box.heights[(2 + 8) * box.W + (2 + 16)]).toBe(g.all()[0].heights[8 * 17 + 16]);
@@ -124,13 +124,13 @@ describe('terrain-jobs', () => {
 
   it('weighs a vertex as the engine rules do', () => {
     const g = grid();
-    generateRelief(g, { ...relief, amplitude: 80 });
+    TerrainRelief.generate(g, { ...relief, amplitude: 80 });
     const rules = { ...DEFAULT_EROSION_RULES, slope: [20, 50] as [number, number], heights: [-5, 30] as [number, number], fade: 4 };
     const box = HeightBox.read(g, 0, 0, 32, 16);
     const scratch = { layers: new Float32Array(8), biomes: new Float32Array(4) };
     for (const [gi, gj] of [[3, 4], [10, 10], [16, 8], [25, 2], [31, 15]]) {
       const ours = RuleWeights.at(box, { grid: g }, rules, gi, gj, 2, scratch);
-      expect(ours).toBeCloseTo(ruleWeight({ grid: g }, rules, gi * 2, gj * 2), 4);
+      expect(ours).toBeCloseTo(RuledErosion.weight({ grid: g }, rules, gi * 2, gj * 2), 4);
     }
   });
 

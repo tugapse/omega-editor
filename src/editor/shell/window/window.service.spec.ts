@@ -14,13 +14,11 @@ class DummyComponent {}
 describe('WindowService layers', () => {
   let service: WindowService;
   /**
-   * @function open
    * @description Helper function to open a new window instance for testing.
    * @returns {void}
    */
   const open = () => service.open({ title: 't', iconName: 'i', footer: '', component: DummyComponent });
   /**
-   * @function windows
    * @description Retrieves the current list of windows managed by the service.
    * @returns {Array<{id: string; zIndex: number}>} The list of windows.
    */

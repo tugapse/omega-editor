@@ -1,4 +1,4 @@
-import { BuiltinTextures, builtinTextureUrl } from 'omega-game-engine';
+import { BuiltinTextures, BuiltinTextureUrls } from 'omega-game-engine';
 import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('editor.scene.texture_refs');
@@ -113,5 +113,5 @@ export const BUILTIN_TEXTURES: TextureChoice[] = [
   BuiltinTextures.white,
   BuiltinTextures.black,
   BuiltinTextures.normal,
-].map((uri) => ({ uri, name: TextureRefs.displayName(uri), previewUrl: builtinTextureUrl(uri) ?? uri }));
+].map((uri) => ({ uri, name: TextureRefs.displayName(uri), previewUrl: BuiltinTextureUrls.of(uri) ?? uri }));
 

@@ -1,4 +1,4 @@
-import { heightField, ReliefArea } from 'omega-game-engine';
+import { ReliefArea, TerrainRelief } from 'omega-game-engine';
 import { AreaFrame } from './area-frame';
 import { LayerBlend, ReliefLayer, ReliefRecipe } from './layer-types';
 import { ShapeBlobs, Weight, ShapeWeights } from './shape-weights';
@@ -70,7 +70,7 @@ export class LayerComposition {
     const w: Weight = ShapeWeights.strongest(l.shapes, this.blobs, frame.proportions);
     const strength = Math.min(Math.max(l.strength, 0), 1);
     return {
-      height: heightField({ ...l.relief, biomes: undefined }, this.area, null, []),
+      height: TerrainRelief.heightField({ ...l.relief, biomes: undefined }, this.area, null, []),
       weight: (x, z) => w(frame.toU(x), frame.toV(z)) * strength,
       blend: l.blend,
     };

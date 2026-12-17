@@ -7,7 +7,6 @@ const tr = scoped('editor.sound_mixer.sound_mixer_state');
 /** The presets and tracks a new mix starts with. */
 export class MixerDefaults {
   /**
-   * @function createDefaultPresets
    * @description Creates and returns a predefined array of standard sound presets for the mixer.
    * @returns {SynthPreset[]} An array of default SynthPreset objects.
    */
@@ -39,7 +38,6 @@ export class MixerDefaults {
   }
 
   /**
-   * @function createDefaultTracks
    * @description Creates a specified number of default mixer tracks.
    * @param {number} [count=5] The number of tracks to create.
    * @returns {MixerTrack[]} An array of default MixerTrack objects.

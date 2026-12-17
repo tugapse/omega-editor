@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
-import { Camera, isPrefabInstance, prefabInstanceRoot, Scene, SceneEntity } from 'omega-game-engine';
+import { Camera, Scene, SceneEntity, PrefabInstances } from 'omega-game-engine';
 import { ContextMenuRegistry, MenuNode } from '@editor/shell/context-menu/context-menu.model';
 import { EditorService } from '@editor/core/editor.service';
 import { EntityClipboardService } from '@editor/scene/entities/entity-clipboard.service';
@@ -360,7 +360,7 @@ export class SceneTreeMenuService {
     });
 
     r.setGroupIcon(tr('label.prefab'), 'fa-cubes');
-    const instance = ({ entity, entities }: SceneTreeMenuContext) => (entities.length === 1 ? prefabInstanceRoot(entity) : null);
+    const instance = ({ entity, entities }: SceneTreeMenuContext) => (entities.length === 1 ? PrefabInstances.rootOf(entity) : null);
     r.register({
       id: 'prefab-open',
       path: `${tr('label.prefab')}/${tr('label.prefab_open')}`,
@@ -400,7 +400,7 @@ export class SceneTreeMenuService {
       icon: 'fa-link-slash',
       order: 44,
       separatorBefore: true,
-      visible: (c) => !!instance(c) && isPrefabInstance(instance(c)),
+      visible: (c) => !!instance(c) && PrefabInstances.is(instance(c)),
       run: (c) => this.prefabAction(async () => this.links.unlink(instance(c)!), tr('status.prefab_unlinked')),
     });
 

@@ -1,10 +1,10 @@
 /**
- * The grass generator: one tuft of blades from the engine's grassTuft, about
+ * The grass generator: one tuft of blades from the engine's GrassTiles.tuft, about
  * `width` across and 1 tall. Levels of detail keep fewer blades with fewer
  * pieces. The wind data is baked per vertex: the level grows with the height
  * squared (as the engine's grass bends today), the phase is one per blade.
  */
-import { grassTuft } from 'omega-game-engine';
+import { GrassTiles } from 'omega-game-engine';
 import { RawMesh, ExtraFn } from '../bake/mesh-bake';
 import { GrassRecipe, PropCategory } from '../prop-types';
 import { TexturePixels, TextureNoise } from '../textures/texture-noise';
@@ -28,7 +28,7 @@ export class GrassGenerator implements PropGenerator<'grass'> {
   }
 
   extra(recipe: GrassRecipe, request: GeometryRequest): ExtraFn {
-    // grassTuft writes each blade's corners together: two a piece and one at the tip.
+    // GrassTiles.tuft writes each blade's corners together: two a piece and one at the tip.
     const perBlade = GrassGenerator.tuftAt(recipe, request.lod).segments * 2 + 1;
     const seed = request.seed + request.variant * VARIANT_STEP;
     return (p, _n, uv, index) => {
@@ -60,7 +60,7 @@ export class GrassGenerator implements PropGenerator<'grass'> {
 
   private rawTuft(recipe: GrassRecipe, r: GeometryRequest): RawMesh {
     const { blades, segments } = GrassGenerator.tuftAt(recipe, r.lod);
-    const m = grassTuft({
+    const m = GrassTiles.tuft({
       blades, segments, seed: r.seed + r.variant * VARIANT_STEP,
       spread: recipe.spread, lean: recipe.lean, droop: recipe.droop, bladeWidth: recipe.bladeWidth, heightVariation: recipe.heightVariation,
     });

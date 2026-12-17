@@ -6,7 +6,7 @@ const SLIDE_A_STEP = 60000;
 /** Earth sliding down slopes steeper than it can stay on. */
 export class EarthSliding {
   /**
-   * Earth sliding (the engine's thermalErosion) on a height box, a few rows at
+   * Earth sliding (the engine's RuledErosion.thermal) on a height box, a few rows at
    * a time: in each round a vertex steeper than the talus to its lowest
    * neighbour gives it half the excess.
    * @param box The heights (changed in place).

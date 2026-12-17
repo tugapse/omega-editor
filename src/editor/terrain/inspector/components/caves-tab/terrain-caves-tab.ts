@@ -1,18 +1,6 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
-import {
-  CaveMode,
-  MAX_CAVE_RADIUS,
-  TerrainEditBehaviour,
-} from "@editor/terrain/tools/terrain-edit.behaviour";
-import {
-  CaveDraftNode,
-  CaveNodeKind,
-  caveRoofOpens,
-  draftToCave,
-  emptyCaveDraft,
-  removeCaveNode,
-  setCaveNodeKind,
-} from "omega-game-engine";
+import { CaveMode, MAX_CAVE_RADIUS, TerrainEditBehaviour } from "@editor/terrain/tools/terrain-edit.behaviour";
+import { CaveDraftNode, CaveNodeKind, CaveDrafts } from "omega-game-engine";
 import { TerrainInspectorStateService } from "../../terrain-inspector.state";
 import { tr } from "../../terrain-labels";
 import { TerrainUndoBar } from "../shared/terrain-undo-bar/terrain-undo-bar";
@@ -85,7 +73,7 @@ export class TerrainCavesTab {
    */
   get caveRoofOpens(): boolean {
     const n = this.caveNode;
-    return !!n && caveRoofOpens(n);
+    return !!n && CaveDrafts.roofOpens(n);
   }
   /**
    * @returns {number} The count of links pointing to the currently selected cave node.
@@ -113,7 +101,7 @@ export class TerrainCavesTab {
    * @param {CaveNodeKind} kind - The new cave node kind.
    */
   setCaveKind(kind: CaveNodeKind): void {
-    setCaveNodeKind(this.cave.draft, this.cave.draft.selected, kind);
+    CaveDrafts.setNodeKind(this.cave.draft, this.cave.draft.selected, kind);
   }
 
   /**
@@ -157,7 +145,7 @@ export class TerrainCavesTab {
    * Removes the currently selected cave node from the draft.
    */
   deleteCaveNode(): void {
-    removeCaveNode(this.cave.draft, this.cave.draft.selected);
+    CaveDrafts.removeNode(this.cave.draft, this.cave.draft.selected);
   }
 
   /**
@@ -165,7 +153,7 @@ export class TerrainCavesTab {
    */
   applyCave(): void {
     if (!this.cave.draft.nodes.length) return;
-    const { cave, replaces } = draftToCave(
+    const { cave, replaces } = CaveDrafts.toCave(
       this.cave.draft,
       TerrainEditBehaviour.caveSpace(this.state.terrain),
     );
@@ -177,7 +165,7 @@ export class TerrainCavesTab {
    * Resets the current cave draft to a new, empty state, preserving roughness.
    */
   resetDraft(): void {
-    this.cave.draft = emptyCaveDraft(
+    this.cave.draft = CaveDrafts.empty(
       this.cave.draft.rough,
       Math.floor(Math.random() * 1e6),
     );

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { isCollada, isFbx, ModelData, parseCollada, parseFbx } from 'omega-game-engine';
+import { ModelData, ColladaParser, FbxReader, FbxParser } from 'omega-game-engine';
 import { ModelImportService } from '@editor/assets/explorer/model-import.service';
 import { ModelSource, ModelReader } from '@editor/props/models/model-reader';
 import { TexturePixels } from '@editor/props/textures/texture-noise';
@@ -62,8 +62,8 @@ export class ModelLoaderService {
 
   /** Parses FBX or COLLADA bytes. */
   private static async parse(buffer: ArrayBuffer): Promise<ModelData> {
-    if (isFbx(buffer)) return parseFbx(buffer);
-    if (isCollada(buffer)) return parseCollada(new TextDecoder().decode(buffer));
+    if (FbxReader.isFbx(buffer)) return FbxParser.parse(buffer);
+    if (ColladaParser.isCollada(buffer)) return ColladaParser.parse(new TextDecoder().decode(buffer));
     throw new Error(tr('error.not_a_model'));
   }
 }

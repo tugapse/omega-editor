@@ -15,14 +15,7 @@ import {
 } from "@angular/core";
 import { EditorService } from "@editor/core/editor.service";
 import { EditorSettingsService } from "@editor/core/editor.settings";
-import {
-  Camera,
-  CanvasViewport,
-  cleanLastFrame,
-  Colors,
-  Engine,
-  Scene,
-} from "omega-game-engine";
+import { Camera, CanvasViewport, Colors, Engine, Scene, InputFrame } from "omega-game-engine";
 import { fromEvent, Subject } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
 import { GpuTimer } from "./gpu-timer";
@@ -399,7 +392,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
    * @description Schedules the next frame using requestAnimationFrame after cleaning up the previous frame's state.
    */
   private loopNextFrame(): void {
-    cleanLastFrame();
+    InputFrame.clear();
     this.animationFrameId = requestAnimationFrame(this.render.bind(this));
     this.lastRafEndTime = performance.now();
   }

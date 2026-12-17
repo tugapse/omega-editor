@@ -1,4 +1,4 @@
-import { BiomeOptions, cloneBiomeOptions, defaultBiomes, makeBiome, MAX_BIOMES, TerrainBiome } from 'omega-game-engine';
+import { BiomeOptions, MAX_BIOMES, TerrainBiome, Biomes } from 'omega-game-engine';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.scene.terrain_generator');
@@ -45,7 +45,7 @@ export class BiomeEditor {
    * @returns {BiomeOptions} The initial biome options.
    */
   static starting(): BiomeOptions {
-    return defaultBiomes();
+    return Biomes.defaults();
   }
 
   /**
@@ -56,14 +56,14 @@ export class BiomeEditor {
    */
   static add(o: BiomeOptions): BiomeOptions {
     if (o.biomes.length >= MAX_BIOMES) return o;
-    const out = cloneBiomeOptions(o);
+    const out = Biomes.clone(o);
     const k = out.biomes.length;
     // Room for it: the last one so far ends halfway between its start and the top.
     if (k > 0) {
       const start = k > 1 ? out.biomes[k - 2].upTo : 0;
       out.biomes[k - 1].upTo = start + (1 - start) / 2;
     }
-    out.biomes.push(makeBiome(tr('biome.name_placeholder', { k: k + 1 }), 1, { color: BIOME_COLORS[k % BIOME_COLORS.length] }));
+    out.biomes.push(Biomes.make(tr('biome.name_placeholder', { k: k + 1 }), 1, { color: BIOME_COLORS[k % BIOME_COLORS.length] }));
     return out;
   }
 
@@ -75,7 +75,7 @@ export class BiomeEditor {
    */
   static remove(o: BiomeOptions, k: number): BiomeOptions {
     if (o.biomes.length <= 1) return o;
-    const out = cloneBiomeOptions(o);
+    const out = Biomes.clone(o);
     out.biomes.splice(k, 1);
     out.biomes[out.biomes.length - 1].upTo = 1;
     return out;
@@ -89,7 +89,7 @@ export class BiomeEditor {
    * @returns {BiomeOptions} The biome options with the updated biome.
    */
   static update(o: BiomeOptions, k: number, change: Partial<TerrainBiome>): BiomeOptions {
-    const out = cloneBiomeOptions(o);
+    const out = Biomes.clone(o);
     out.biomes[k] = { ...out.biomes[k], ...change };
     const n = out.biomes.length;
     for (let i = 0; i < n; i++) {
@@ -126,7 +126,7 @@ export class BiomeEditor {
     if (at >= 0) list.splice(at, 1); else list.push(layer);
     list.sort((a, c) => a - c);
     const all = Array.from({ length: layerCount }, (_, i) => i).every((i) => list.includes(i));
-    const out = cloneBiomeOptions(o);
+    const out = Biomes.clone(o);
     out.biomes[k].layers = all ? undefined : list;
     return out;
   }

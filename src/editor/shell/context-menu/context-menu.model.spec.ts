@@ -10,7 +10,6 @@ interface Ctx {
 }
 
 /**
- * @function option
  * @description Creates a standardized context menu option object.
  * @param {string} id - A unique identifier for the option.
  * @param {string} path - The path used for nesting in the menu structure.
@@ -31,7 +30,7 @@ const option = (id: string, path: string, extra: Partial<ContextMenuOption<Ctx>>
 describe('context menu model', () => {
   /**
    * @test
-   * @description Verifies that the splitMenuPath function correctly splits paths by "/" and discards empty segments.
+   * @description Verifies that the ContextMenuBuilder.splitPath function correctly splits paths by "/" and discards empty segments.
    */
   it('splits paths on "/" and drops empty parts', () => {
     expect(ContextMenuBuilder.splitPath(' A // B / ')).toEqual(['A', 'B']);
@@ -39,7 +38,7 @@ describe('context menu model', () => {
 
   /**
    * @test
-   * @description Tests the construction of a menu using buildMenu, ensuring correct nesting and icon assignment based on paths.
+   * @description Tests the construction of a menu using ContextMenuBuilder.build, ensuring correct nesting and icon assignment based on paths.
    */
   it('nests options under submenus by path, with group icons', () => {
     const menu = ContextMenuBuilder.build(
@@ -54,7 +53,7 @@ describe('context menu model', () => {
 
   /**
    * @test
-   * @description Checks that buildMenu correctly filters options based on visibility and enabled status, and sorts them by order.
+   * @description Checks that ContextMenuBuilder.build correctly filters options based on visibility and enabled status, and sorts them by order.
    */
   it('shows only visible options, sorted by order, and marks disabled ones', () => {
     const menu = ContextMenuBuilder.build(

@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 import { Subject } from "rxjs";
-import { TerrainBehaviour } from "omega-game-engine";
+import { TerrainBehaviour, Heightmaps } from "omega-game-engine";
 import { EditorStateService } from "@editor/core/editor-state.service";
 import { DocumentError, BlobArrays } from "@editor/assets/documents/editor-document";
 import {
@@ -11,7 +11,7 @@ import {
 } from "@editor/terrain/relief/layers/layer-types";
 import { NO_SHAPE_TOOL, TerrainInspectorStateService } from "../terrain-inspector.state";
 import { ShapeToolState } from "@editor/terrain/tools/terrain-edit.behaviour";
-import { gridArea } from "omega-game-engine";
+import { } from "omega-game-engine";
 import { tr } from "../terrain-labels";
 import { RecipeFile, ReliefRecipeFilesService } from "./relief-recipe-files.service";
 import { PaintedMap } from "@editor/terrain/relief/layers/painted-map";
@@ -117,7 +117,7 @@ export class ReliefRecipeState {
       map = new Uint8Array(s.size * s.size);
       this.arrays = { ...this.arrays, [s.blob]: map };
     }
-    const area = gridArea(this.state.terrain.grid);
+    const area = Heightmaps.areaOf(this.state.terrain.grid);
     const b = this.state.maskBrush;
     const changed = PaintedMap.paint(map, s.size, {
       u,

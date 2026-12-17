@@ -1,5 +1,5 @@
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { AudioFilter, filtersFromJson, JsonSerializedData, Sound } from 'omega-game-engine';
+import { AudioFilter, JsonSerializedData, Sound, AudioFilters } from 'omega-game-engine';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { PROJECT_SOUND_DIR, PROJECT_SOUND_FILE, PROJECT_SOUND_PATH } from 'src/game-build/project-sound-file';
@@ -86,7 +86,7 @@ export class ProjectSoundService {
 
   /** New filters as a preset has them. */
   filtersOf(name: string): AudioFilter[] {
-    return filtersFromJson(structuredClone(this.presets().find((p) => p.name === name)?.filters ?? []));
+    return AudioFilters.listFromJson(structuredClone(this.presets().find((p) => p.name === name)?.filters ?? []));
   }
 
   /** Writes the file; saves asked for together are written in order. */

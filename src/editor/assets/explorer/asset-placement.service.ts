@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { vec3 } from 'gl-matrix';
-import { instantiatePrefab, SceneEntity, Transform } from 'omega-game-engine';
+import { SceneEntity, Transform, Prefabs } from 'omega-game-engine';
 import { LoadingService } from 'src/app/services/loading.service';
 import { EditorService } from '@editor/core/editor.service';
 import { SceneTreeService } from '@editor/scene/tree/scene-tree.service';
@@ -67,7 +67,7 @@ export class AssetPlacementService {
     this.loading.show(tr('status.placing', { name: prefab.name }));
     try {
       const data = await this.imports.readPrefab(prefab);
-      const { root } = await instantiatePrefab(gl, scene, data, { prefabUri: `asset://${prefab.id}`, parent: parent ?? null });
+      const { root } = await Prefabs.instantiate(gl, scene, data, { prefabUri: `asset://${prefab.id}`, parent: parent ?? null });
       this.settle(root, parent, at);
       return root;
     } finally {

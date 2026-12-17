@@ -1,14 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import {
-  instanceOverrides,
-  instantiatePrefab,
-  isPrefabInstance,
-  PrefabData,
-  prefabFromEntity,
-  PrefabOverrideSet,
-  SceneEntity,
-  Transform,
-} from 'omega-game-engine';
+import { PrefabData, PrefabOverrideSet, SceneEntity, Transform, PrefabInstances, Prefabs } from 'omega-game-engine';
 import { PrefabLinkService } from '@editor/assets/explorer/prefab-link.service';
 import { EditorService } from '@editor/core/editor.service';
 
@@ -43,15 +34,15 @@ export class EntitySnapshotService {
    * @returns A promise that resolves to the EntitySnapshot.
    */
   async take(entity: SceneEntity): Promise<EntitySnapshot> {
-    const data = prefabFromEntity(entity);
+    const data = Prefabs.fromEntity(entity);
     let link: SnapshotLink | null = null;
-    if (isPrefabInstance(entity)) {
+    if (PrefabInstances.is(entity)) {
       const prefab = await this.links.read(entity.prefabUri);
       if (prefab) {
         link = {
           uri: entity.prefabUri,
           prefab,
-          overrides: instanceOverrides(entity, prefab),
+          overrides: PrefabInstances.overrides(entity, prefab),
           ids: { ...entity.prefabIds },
         };
       }
@@ -74,13 +65,13 @@ export class EntitySnapshotService {
     if (!scene || !gl) return null;
     const link = snapshot.link;
     const { root } = link
-      ? await instantiatePrefab(gl, scene, link.prefab, {
+      ? await Prefabs.instantiate(gl, scene, link.prefab, {
           parent,
           prefabUri: link.uri,
           overrides: link.overrides,
           ids: keepIds ? link.ids : undefined,
         })
-      : await instantiatePrefab(gl, scene, snapshot.data, { parent, keepIds });
+      : await Prefabs.instantiate(gl, scene, snapshot.data, { parent, keepIds });
     root.name = snapshot.name;
     return root;
   }

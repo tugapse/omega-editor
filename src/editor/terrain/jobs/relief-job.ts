@@ -1,7 +1,7 @@
 // The relief generator as a frame job: it writes the relief into the chunks a
 // few rows at a time, blended into the heights there by the mask
-// (h + m × (relief − h)). Without a mask it is the engine's generateRelief.
-import { gridArea, heightField, ReliefFieldOptions, TerrainGrid } from 'omega-game-engine';
+// (h + m × (relief − h)). Without a mask it is the engine's TerrainRelief.generate.
+import { ReliefFieldOptions, TerrainGrid, Heightmaps, TerrainRelief } from 'omega-game-engine';
 import { ReliefMask } from '../relief/relief-mask';
 import { FrameJob, JobSteps } from './frame-job';
 import { StaleNeighbours } from './stale-neighbours';
@@ -23,7 +23,7 @@ export class ReliefJob {
    */
   *steps(): JobSteps {
     const { grid, options, mask } = this;
-    const height = heightField(options, gridArea(grid), null, grid.biomeOverrides());
+    const height = TerrainRelief.heightField(options, Heightmaps.areaOf(grid), null, grid.biomeOverrides());
     const n = grid.settings.resolution, n1 = n + 1;
     // Unpainted chunks of a mask read straight are left alone.
     const chunks = grid.all().filter((c) => !mask || mask.inverted || mask.chunks.has(ReliefMask.key(c.cx, c.cz)));

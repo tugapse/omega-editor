@@ -3,10 +3,10 @@ import { GIZMO_SCREEN_PIXELS } from './gizmos-behaviour';
 import { GizmoScale } from './gizmo-scale';
 
 /**
- * @description Tests the gizmoScreenScale function to ensure it correctly scales
+ * @description Tests the GizmoScale.onScreen function to ensure it correctly scales
  * gizmo sizes based on camera distance and field of view.
  */
-describe('gizmoScreenScale', () => {
+describe('GizmoScale.onScreen', () => {
   /**
    * @description Creates a default Camera instance with a specific field of view and position.
    * @returns {Camera} A configured Camera object.

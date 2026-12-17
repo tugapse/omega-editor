@@ -23,7 +23,7 @@ export class TextureNoise {
   }
 
   /**
-   * Fractal tiling noise: octaves of tileNoise, each twice the cells.
+   * Fractal tiling noise: octaves of TextureNoise.tile, each twice the cells.
    * @returns 0…1.
    */
   static fbm(u: number, v: number, period: number, octaves: number, seed: number): number {

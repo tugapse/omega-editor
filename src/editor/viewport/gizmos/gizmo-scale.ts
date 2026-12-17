@@ -4,7 +4,6 @@ import { GIZMO_SCREEN_PIXELS } from './gizmos-behaviour';
 /** The size of the gizmos. */
 export class GizmoScale {
   /**
-   * @function gizmoScreenScale
    * @description Calculates the necessary scaling factor to ensure a 1-unit gizmo appears at a fixed screen size
    * regardless of the entity's distance from the camera.
    * @param {Camera | null | undefined} camera The active camera.

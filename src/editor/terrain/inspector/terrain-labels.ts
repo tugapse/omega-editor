@@ -1,4 +1,4 @@
-import { cachedGroundTexture, GROUND_KINDS, GroundKind, PlantChannel } from 'omega-game-engine';
+import { GROUND_KINDS, GroundKind, PlantChannel, TerrainMaterial } from 'omega-game-engine';
 import { scoped } from '../../../i18n/i18n';
 
 /**
@@ -64,7 +64,7 @@ export class TerrainLabels {
    * @returns {string} A data URL string pointing to the rendered texture swatch.
    */
   static groundSwatch(kind: GroundKind): string {
-    const t = cachedGroundTexture(kind, 64);
+    const t = TerrainMaterial.groundTexture(kind, 64);
     const c = document.createElement('canvas');
     c.width = c.height = 64;
     c.getContext('2d')!.putImageData(

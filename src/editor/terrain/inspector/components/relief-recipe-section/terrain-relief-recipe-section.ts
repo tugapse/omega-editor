@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import { firstValueFrom, Subscription } from 'rxjs';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
-import { gridArea } from 'omega-game-engine';
+import { Heightmaps } from 'omega-game-engine';
 import { LayerComposition } from '@editor/terrain/relief/layers/layer-composition';
 import { LayerBlend } from '@editor/terrain/relief/layers/layer-types';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
@@ -136,7 +136,7 @@ export class TerrainReliefRecipeSection implements OnInit, OnDestroy {
       ctx.clearRect(0, 0, this.previewEl.width, this.previewEl.height);
       this.previewRange = '';
     } else {
-      const area = gridArea(grid);
+      const area = Heightmaps.areaOf(grid);
       const layers = new LayerComposition(this.recipe.recipe, area, this.recipe.arrays);
       const p = ReliefPreviewRenderer.heights((x, z) => layers.heightAt(x, z), area, this.previewEl.width);
       ctx.putImageData(new ImageData(p.rgba as Uint8ClampedArray<ArrayBuffer>, p.size, p.size), 0, 0);

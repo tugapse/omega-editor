@@ -1,4 +1,4 @@
-import { BiomeOptions, BiomeOverride, biomeWeightsFromBase, MAX_BIOMES, ReliefArea, reliefField, sampleField } from 'omega-game-engine';
+import { BiomeOptions, BiomeOverride, MAX_BIOMES, ReliefArea, Biomes, TerrainRelief, Heightmaps } from 'omega-game-engine';
 import { BIOME_COLORS } from './biome-editor';
 import { ReliefSettings } from './relief-options';
 
@@ -36,7 +36,7 @@ export class ReliefPreviewRenderer {
    * @returns {ReliefPreview} The generated preview data.
    */
   static relief(settings: ReliefSettings, area: ReliefArea, size = 112, biomes: BiomeOptions | null = null, overrides: BiomeOverride[] = [], flat = false, blend: ReliefBlend | null = null): ReliefPreview {
-    const f = reliefField({ ...settings, biomes }, area, null, overrides);
+    const f = TerrainRelief.field({ ...settings, biomes }, area, null, overrides);
     const height = blend
       ? (x: number, z: number): number => {
           const w = blend.weight(x, z), now = blend.current(x, z);
@@ -44,7 +44,7 @@ export class ReliefPreviewRenderer {
           return w <= 0 ? now : now + (f.height(x, z) - now) * w;
         }
       : f.height;
-    const field = sampleField(height, area, size);
+    const field = Heightmaps.sample(height, area, size);
     // With biomes each point is tinted by theirs.
     const w = new Float32Array(MAX_BIOMES);
     const colors = biomes?.biomes.map((b, k) => (b.color ?? BIOME_COLORS[k % BIOME_COLORS.length]).map((v) => v * 255)) ?? [];
@@ -67,7 +67,7 @@ export class ReliefPreviewRenderer {
    * @returns The picture and the height range.
    */
   static heights(height: (x: number, z: number) => number, area: ReliefArea, size = 112): ReliefPreview {
-    return ReliefPreviewRenderer.shade(sampleField(height, area, size), area, size, null, false);
+    return ReliefPreviewRenderer.shade(Heightmaps.sample(height, area, size), area, size, null, false);
   }
 
   /**
@@ -82,7 +82,7 @@ export class ReliefPreviewRenderer {
     const w = new Float32Array(MAX_BIOMES);
     const out = new Uint8ClampedArray(width * 4);
     for (let i = 0; i < width; i++) {
-      biomeWeightsFromBase(biomes, (i + 0.5) / width, w);
+      Biomes.weightsFromBase(biomes, (i + 0.5) / width, w);
       const c = [0, 0, 0];
       colors.forEach((col, k) => { for (let q = 0; q < 3; q++) c[q] += col[q] * w[k]; });
       out.set([c[0], c[1], c[2], 255], i * 4);

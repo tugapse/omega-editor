@@ -1,11 +1,11 @@
 import { CameraPreview } from './camera-preview';
 
 /**
- * @description Tests the functionality of the previewRect function, ensuring it calculates
+ * @description Tests the functionality of the CameraPreview.rect function, ensuring it calculates
  * the correct position and dimensions for a camera preview rectangle based on viewport
  * size and aspect ratio under various constraints.
  */
-describe('previewRect', () => {
+describe('CameraPreview.rect', () => {
   /**
    * @description Verifies that the preview rectangle is positioned correctly in the bottom-right corner
    * and occupies a specific fraction of the viewport width.

@@ -24,7 +24,7 @@ describe('terrain-inspector.utils', () => {
    * @description Tests the function that parses a hexadecimal color string back into
    * a normalized RGB tuple (0..1).
    * @example
-   * fromHex('#ff0080') should yield [1, 0, 128/255].
+   * HexColor.toRgb('#ff0080') should yield [1, 0, 128/255].
    */
   it('parses hex strings back into RGB 0..1 tuples', () => {
     const rgb = HexColor.toRgb('#ff0080');

@@ -43,7 +43,7 @@ describe('game view', () => {
     expect(GameView.camera([a], gone, editor, true)).toBe(a);
   });
 
-  it('makeMainCamera leaves one main camera', () => {
+  it('GameView.makeMainCamera leaves one main camera', () => {
     const a = cam('A', true);
     const b = cam('B');
     GameView.makeMainCamera([a, b, new SceneEntity('Box')], b);
@@ -55,7 +55,7 @@ describe('game view', () => {
 /**
  * @description Tests the aspect fitting utility function.
  */
-describe('fitAspect', () => {
+describe('GameView.fitAspect', () => {
   it('fills the area for Free', () => {
     expect(GameView.fitAspect(800, 600, 0)).toEqual({ width: 800, height: 600 });
   });

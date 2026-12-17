@@ -1,6 +1,6 @@
 import { MenuPlacement } from './menu-placement';
 
-describe('placeMenu', () => {
+describe('MenuPlacement.place', () => {
   const screen = { width: 1000, height: 600 };
   const size = { width: 200, height: 300 };
 

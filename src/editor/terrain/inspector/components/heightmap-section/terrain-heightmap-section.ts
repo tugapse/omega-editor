@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
-import { exportHeightmap, heightmapToRaw, heightmapToRgba, importHeightmap, smoothHeightmap } from 'omega-game-engine';
+import { Heightmaps } from 'omega-game-engine';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-labels';
@@ -113,7 +113,7 @@ export class TerrainHeightmapSection {
     const terrain = this.state.terrain;
     terrain.beginStroke('heights');
     for (const c of terrain.grid.all()) terrain.history.save(c);
-    importHeightmap(terrain.grid, this.state.hmOptions.smooth ? smoothHeightmap(loaded.map) : loaded.map);
+    Heightmaps.toTerrain(terrain.grid, this.state.hmOptions.smooth ? Heightmaps.smooth(loaded.map) : loaded.map);
     terrain.endStroke();
   }
 
@@ -122,13 +122,13 @@ export class TerrainHeightmapSection {
    * @returns {void}
    */
   exportPng(): void {
-    const map = exportHeightmap(this.state.terrain.grid);
+    const map = Heightmaps.fromTerrain(this.state.terrain.grid);
     if (!map) return;
     const c = document.createElement('canvas');
     c.width = map.width;
     c.height = map.height;
     c.getContext('2d')!.putImageData(
-      new ImageData(heightmapToRgba(map) as Uint8ClampedArray<ArrayBuffer>, map.width, map.height),
+      new ImageData(Heightmaps.toRgba(map) as Uint8ClampedArray<ArrayBuffer>, map.width, map.height),
       0,
       0,
     );
@@ -140,9 +140,9 @@ export class TerrainHeightmapSection {
    * @returns {void}
    */
   exportRaw(): void {
-    const map = exportHeightmap(this.state.terrain.grid);
+    const map = Heightmaps.fromTerrain(this.state.terrain.grid);
     if (map) {
-      this.downloads.save(new Blob([heightmapToRaw(map) as BlobPart]), `terrain-${map.width}x${map.height}.r16`);
+      this.downloads.save(new Blob([Heightmaps.toRaw(map) as BlobPart]), `terrain-${map.width}x${map.height}.r16`);
     }
   }
 }

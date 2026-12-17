@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ChipToggleItem, ChipToggleList } from '@editor/inspectors/controls/chip-toggle-list/chip-toggle-list';
-import { stonyLayers, TerrainPebblesBehaviour } from 'omega-game-engine';
+import { TerrainPebblesBehaviour, PebbleTiles } from 'omega-game-engine';
 import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
 import { tr } from '../../../terrain-labels';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
@@ -52,7 +52,7 @@ export class TerrainPebblesSection {
     if (had) entity.removeBehaviour(had);
     else {
       const p = new TerrainPebblesBehaviour(this.state.terrain.gl);
-      p.layers = stonyLayers(this.state.terrain);
+      p.layers = PebbleTiles.stonyLayers(this.state.terrain);
       if (!p.layers.length) p.layers = [0];
       entity.addBehaviour(p);
     }

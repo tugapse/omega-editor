@@ -1,5 +1,5 @@
 import { vec3 } from 'gl-matrix';
-import { gridArea, ReliefArea, TerrainBehaviour } from 'omega-game-engine';
+import { ReliefArea, TerrainBehaviour, Heightmaps } from 'omega-game-engine';
 import { ShapeFrame } from '@editor/terrain/relief/layers/shape-weights';
 
 /** A terrain's area and proportions, to go from relative coordinates to the world. */
@@ -8,7 +8,7 @@ export class TerrainGizmoSpace {
   readonly frame: ShapeFrame;
 
   constructor(private readonly terrain: TerrainBehaviour) {
-    this.area = gridArea(terrain.grid);
+    this.area = Heightmaps.areaOf(terrain.grid);
     const w = this.area.x1 - this.area.x0, d = this.area.z1 - this.area.z0, unit = Math.max(w, d, 1e-6);
     this.frame = { sx: w / unit, sz: d / unit };
   }

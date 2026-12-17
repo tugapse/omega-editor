@@ -487,7 +487,6 @@ export class HomeService {
   }
 
   /**
-   * @function readPrefs
    * @description Reads the stored user preferences from localStorage.
    * @returns {HomePrefs} The parsed preferences, or an empty object if reading fails.
    */
@@ -500,7 +499,6 @@ export class HomeService {
   }
 
   /**
-   * @function folderOf
    * @description Extracts the directory path from a given file path.
    * @param {string} path The full path of the file or directory.
    * @returns {string} The parent directory path, or an empty string if no directory is found.

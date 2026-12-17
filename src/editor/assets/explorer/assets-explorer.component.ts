@@ -27,7 +27,7 @@ import { AudioPreviewService } from '@editor/audio/audio-preview.service';
 import { DroppedFiles, DroppedFilesReader } from './dropped-files-reader';
 import { ModelImportReport, ModelImportService } from './model-import.service';
 import { ModelImportDialogComponent } from './components/import-dialog/model-import-dialog';
-import { PrefabImportSettings, prefabFromEntity } from 'omega-game-engine';
+import { PrefabImportSettings, Prefabs } from 'omega-game-engine';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetEntry, FileEntry, AssetPaths } from './asset-paths';
@@ -368,7 +368,7 @@ export class AssetsExplorerComponent implements OnDestroy {
     const entity = this.editor.scene?.objects.find((e) => e.uuid === entityId);
     if (!projectId || !entity) return;
     try {
-      const data = prefabFromEntity(entity);
+      const data = Prefabs.fromEntity(entity);
       const name = `${entity.name || 'Entity'}.prefab`.replace(/[<>:"|?*\\/]/g, '_');
       const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
       const created = await firstValueFrom(this.api.uploadAsset(projectId, file, `${folder}/`, 'prefab', 'rename'));

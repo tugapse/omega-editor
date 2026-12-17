@@ -19,14 +19,14 @@ import { TreeView } from './tree-view';
 const node = (id: string, children?: TreeNode<string>[]): TreeNode<string> => ({ id, name: id, icon: '', object: id, children });
 
 /**
- * @description Tests the functionality of the tree view utilities (listedNodes, filterTree, idsBetween).
+ * @description Tests the functionality of the tree view utilities (TreeView.listed, TreeView.filter, TreeView.between).
  * @type {void}
  */
 describe('tree view', () => {
   const tree = [node('a', [node('a1'), node('a2', [node('deep')])]), node('b')];
 
   /**
-   * @description Tests that listedNodes correctly lists nodes top to bottom along with their parent IDs.
+   * @description Tests that TreeView.listed correctly lists nodes top to bottom along with their parent IDs.
    * @type {void}
    */
   it('lists the open nodes top to bottom with their parents', () => {
@@ -37,7 +37,7 @@ describe('tree view', () => {
   });
 
   /**
-   * @description Tests that filterTree correctly keeps matching nodes and all their ancestors.
+   * @description Tests that TreeView.filter correctly keeps matching nodes and all their ancestors.
    * @type {void}
    */
   it('keeps the matches and the nodes above them', () => {
@@ -49,7 +49,7 @@ describe('tree view', () => {
   });
 
   /**
-   * @description Tests that idsBetween correctly finds all node IDs between two specified nodes in the traversal order.
+   * @description Tests that TreeView.between correctly finds all node IDs between two specified nodes in the traversal order.
    * @type {void}
    */
   it('gives the ids between two listed nodes in either direction', () => {

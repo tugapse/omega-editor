@@ -4,9 +4,9 @@ import { EntityTree } from './entity-tree';
  * @description Tests the utility functions for managing entity names, ordering, and hierarchy within the entity tree structure.
  * This suite verifies the logic for generating unique names, reordering elements, and filtering out child entities.
  */
-describe('uniqueEntityName', () => {
+describe('EntityTree.uniqueName', () => {
   /**
-   * @description Tests that uniqueEntityName correctly selects a free name when available.
+   * @description Tests that EntityTree.uniqueName correctly selects a free name when available.
    * @param {string[]} existingNames - An array of names already in use.
    * @param {string} candidateName - The name to check for uniqueness.
    * @returns {string} The unique name.
@@ -16,7 +16,7 @@ describe('uniqueEntityName', () => {
   });
 
   /**
-   * @description Tests that uniqueEntityName correctly appends numerical suffixes when a name is taken.
+   * @description Tests that EntityTree.uniqueName correctly appends numerical suffixes when a name is taken.
    * @param {string[]} existingNames - An array of names already in use.
    * @param {string} candidateName - The name to check for uniqueness.
    * @returns {string} The unique name.
@@ -27,7 +27,7 @@ describe('uniqueEntityName', () => {
   });
 
   /**
-   * @description Tests that uniqueEntityName correctly increments the count when attempting to reuse a numbered name.
+   * @description Tests that EntityTree.uniqueName correctly increments the count when attempting to reuse a numbered name.
    * @param {string[]} existingNames - An array of names already in use.
    * @param {string} candidateName - The name to check for uniqueness.
    * @returns {string} The unique name.
@@ -37,13 +37,13 @@ describe('uniqueEntityName', () => {
   });
 });
 
-describe('placeAfter', () => {
+describe('EntityTree.placeAfter', () => {
   const a = { name: 'a' } as never;
   const b = { name: 'b' } as never;
   const c = { name: 'c' } as never;
 
   /**
-   * @description Tests the core functionality of placeAfter: moving a specified entity immediately after an anchor entity in an array.
+   * @description Tests the core functionality of EntityTree.placeAfter: moving a specified entity immediately after an anchor entity in an array.
    * @param {never[]} objects - The array of entities to modify.
    * @param {never} entityToMove - The entity that needs to be moved.
    * @param {never} anchor - The entity after which the move should occur.
@@ -55,7 +55,7 @@ describe('placeAfter', () => {
   });
 
   /**
-   * @description Tests that placeAfter maintains the original order if either the entity to move or the anchor is not found in the list.
+   * @description Tests that EntityTree.placeAfter maintains the original order if either the entity to move or the anchor is not found in the list.
    * @param {never[]} objects - The array of entities to modify.
    * @param {never} entityToMove - The entity that needs to be moved.
    * @param {never} anchor - The entity after which the move should occur.
@@ -67,9 +67,9 @@ describe('placeAfter', () => {
   });
 });
 
-describe('topLevel', () => {
+describe('EntityTree.topLevel', () => {
   /**
-   * @description Tests that topLevel correctly filters an array of entities, retaining only those that do not have a parent within the provided set.
+   * @description Tests that EntityTree.topLevel correctly filters an array of entities, retaining only those that do not have a parent within the provided set.
    * @param {never[]} entities - An array of SceneEntity objects.
    * @returns {never[]} An array containing only the top-level entities.
    */

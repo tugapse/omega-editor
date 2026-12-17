@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { AudioRolloff, distanceGain } from 'omega-game-engine';
+import { AudioRolloff, SpatialAudio } from 'omega-game-engine';
 import { scoped } from '../../../../i18n/i18n';
 
 const tr = scoped('editor.inspectors.audio_inspector');
@@ -37,7 +37,7 @@ export class DistanceCurve {
     const end = Math.max(min, max, 1e-3) * 1.05;
     const points: string[] = [];
     for (let i = 0; i <= STEPS; i++) {
-      const gain = distanceGain((i / STEPS) * end, min, max, rolloff);
+      const gain = SpatialAudio.distanceGain((i / STEPS) * end, min, max, rolloff);
       points.push(`${((i / STEPS) * CURVE_WIDTH).toFixed(1)},${((1 - gain) * CURVE_HEIGHT).toFixed(1)}`);
     }
     return points.join(' ');

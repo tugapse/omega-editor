@@ -3,10 +3,10 @@ import {
   AUDIO_FILTER_PRESETS,
   AudioFilter,
   AudioFilterPreset,
-  audioFilterPreset,
   ClassType,
   ObjectInstanciator,
   UnknownAudioFilter,
+  AudioFilterPresets,
 } from 'omega-game-engine';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { ProjectSoundService } from '@editor/audio/project-sound.service';
@@ -66,7 +66,7 @@ export class FilterList {
     const value = select.value;
     select.value = '';
     if (value.startsWith(OWN)) this.owner.filters = this.project.filtersOf(value.slice(OWN.length));
-    else if (value) this.owner.filters = audioFilterPreset(value as AudioFilterPreset);
+    else if (value) this.owner.filters = AudioFilterPresets.create(value as AudioFilterPreset);
   }
 
   /** The name being given to a new preset; null when none is being made. */

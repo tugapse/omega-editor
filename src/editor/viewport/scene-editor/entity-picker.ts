@@ -13,7 +13,7 @@ import {
   CanvasViewport,
   Transform,
   SceneEntity,
-  prefabInstanceRoot,
+  PrefabInstances,
 } from "omega-game-engine";
 import { Subscription } from "rxjs";
 import { AsyncPixelReader } from "./async-pixel-reader";
@@ -156,8 +156,8 @@ export class EntityPicker extends RendererBehaviour {
         selectedEntity.transform.parent?.parentEntity ?? undefined;
     // A part of a prefab instance selects the instance first; once something
     // of that instance is selected, clicks pick its parts (like Unity).
-    const instance = prefabInstanceRoot(selectedEntity);
-    if (instance && prefabInstanceRoot(this.current) !== instance)
+    const instance = PrefabInstances.rootOf(selectedEntity);
+    if (instance && PrefabInstances.rootOf(this.current) !== instance)
       selectedEntity = instance;
     if (selectedEntity === this.current) return;
     this.sceneTreeService.onEntitySelected.emit(selectedEntity);

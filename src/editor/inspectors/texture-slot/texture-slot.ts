@@ -1,5 +1,5 @@
 import { Component, EventEmitter, HostListener, inject, Input, Output, signal, ChangeDetectionStrategy } from '@angular/core';
-import { Camera, renderTextureUri, Texture } from 'omega-game-engine';
+import { Camera, Texture, RenderTexture } from 'omega-game-engine';
 import { EditorService } from '@editor/core/editor.service';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { EditorStateService } from '@editor/core/editor-state.service';
@@ -235,7 +235,7 @@ export class TextureSlot {
     const names = new Set(
       objects.filter((o): o is Camera => o instanceof Camera && !!o.targetTexture).map((c) => c.targetTexture),
     );
-    this.cameraTextures.set([...names].sort().map((name) => ({ uri: renderTextureUri(name), name })));
+    this.cameraTextures.set([...names].sort().map((name) => ({ uri: RenderTexture.uriOf(name), name })));
   }
 
   /**

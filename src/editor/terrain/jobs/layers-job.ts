@@ -1,6 +1,6 @@
 // A relief recipe as a frame job: every chunk is rebuilt from flat ground,
 // layer by layer, a few rows at a time.
-import { gridArea, TerrainGrid } from 'omega-game-engine';
+import { TerrainGrid, Heightmaps } from 'omega-game-engine';
 import { LayerComposition } from '../relief/layers/layer-composition';
 import { ReliefRecipe } from '../relief/layers/layer-types';
 import { ShapeBlobs } from '../relief/layers/shape-weights';
@@ -24,7 +24,7 @@ export class LayersJob {
    */
   *steps(): JobSteps {
     const { grid, recipe, blobs } = this;
-    const layers = new LayerComposition(recipe, gridArea(grid), blobs);
+    const layers = new LayerComposition(recipe, Heightmaps.areaOf(grid), blobs);
     const n = grid.settings.resolution, n1 = n + 1;
     const chunks = grid.all();
     if (!chunks.length) return;

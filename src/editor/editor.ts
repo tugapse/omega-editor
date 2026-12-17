@@ -49,9 +49,6 @@ import {
   SceneEntity,
   JsonSerializedData,
   SceneManager,
-  isPrefabData,
-  instantiatePrefab,
-  prefabFromEntity,
   PrefabData,
   Resources,
   Colors,
@@ -60,7 +57,8 @@ import {
   Scenes,
   Sound,
   TerrainBehaviour,
-  prefabInstanceRoot,
+  Prefabs,
+  PrefabInstances,
 } from "omega-game-engine";
 import { LoadingService } from "src/app/services/loading.service";
 import { EngineLogger } from "src/engine/engine-logger";
@@ -340,7 +338,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       next: (textContent) => {
         try {
           const sceneData = JSON.parse(textContent) as JsonSerializedData;
-          if (isPrefabData(sceneData)) {
+          if (Prefabs.isData(sceneData)) {
             this.openPrefabMode(projectId, sceneId, sceneData).catch(
               (error) => {
                 EngineLogger.error(tr("error.opening_prefab"), error);
@@ -503,7 +501,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     const scene = await SceneManager.loadScene(this.gl, neutral);
     // The environment is not saved with the prefab, nor listed in the tree.
     for (const entity of scene.objects) entity.transient = true;
-    await instantiatePrefab(this.gl, scene, data, { keepIds: true });
+    await Prefabs.instantiate(this.gl, scene, data, { keepIds: true });
     const name =
       this.explorer.findFile(prefabId)?.name ?? `${data.name}.prefab`;
     this.editingPrefab = { id: prefabId, name, data };
@@ -656,7 +654,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.editorService.focusPoint(hit.point);
     else
       this.editorService.focusEntity(
-        prefabInstanceRoot(hit.entity) ?? hit.entity,
+        PrefabInstances.rootOf(hit.entity) ?? hit.entity,
       );
   }
 
@@ -814,7 +812,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       );
     return root
       ? this.visibility.withSavedVisibility(() =>
-          prefabFromEntity(root, { name: saved.name, source: saved.source }),
+          Prefabs.fromEntity(root, { name: saved.name, source: saved.source }),
         )
       : null;
   }

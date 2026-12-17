@@ -1,7 +1,7 @@
 // Water drops on a height box: the engine's droplet erosion (`erode`, with
 // its EROSION constants) run on a box read once, so a job can run its drops a
 // batch at a time without copying the heights around each batch.
-import { brushFalloff, EROSION } from 'omega-game-engine';
+import { EROSION, TerrainBrush } from 'omega-game-engine';
 import { HeightBox } from './height-box';
 
 /**
@@ -76,7 +76,7 @@ export class WaterDrops {
         const a = random() * Math.PI * 2, m = Math.sqrt(random()) * rv;
         px = cx + Math.cos(a) * m;
         pz = cz + Math.sin(a) * m;
-        ok = random() < brushFalloff(m / rv, area.hardness);
+        ok = random() < TerrainBrush.falloff(m / rv, area.hardness);
       }
       if (!ok) continue;
       let dx = 0, dz = 0, speed = 1, water = 1, sediment = 0;

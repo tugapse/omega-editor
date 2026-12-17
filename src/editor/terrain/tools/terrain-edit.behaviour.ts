@@ -1,14 +1,10 @@
 import { vec3 } from "gl-matrix";
 import {
-  addCaveNode,
   BrushSettings,
   Camera,
   CaveDraft,
   CaveDraftSpace,
-  caveNodeWorld,
-  caveToDraft,
   Keybord,
-  linkCaveDraft,
   Mouse,
   PlantChannel,
   PlantPaintMode,
@@ -18,6 +14,7 @@ import {
   TerrainCave,
   TerrainGrassBehaviour,
   TerrainVegetationBehaviour,
+  CaveDrafts,
 } from "omega-game-engine";
 import { TerrainOutcropsBehaviour, TerrainPebblesBehaviour } from "omega-game-engine";
 import { EditorService } from "@editor/core/editor.service";
@@ -623,7 +620,7 @@ export class TerrainEditBehaviour {
       if (c.draft.nodes.length) {
         const other = this.otherNodeAt(terrain, c.draft, space, mouse);
         if (other) {
-          linkCaveDraft(c.draft, other.cave, other.node);
+          CaveDrafts.link(c.draft, other.cave, other.node);
           c.changed();
           return;
         }
@@ -647,8 +644,8 @@ export class TerrainEditBehaviour {
       }
     } else if (c.mode === "edit" && !c.draft.editing) {
       const cave = terrain.caveAt(p[0], p[2]);
-      if (cave) c.draft = caveToDraft(cave, space);
-    } else addCaveNode(c.draft, p[0], p[2]);
+      if (cave) c.draft = CaveDrafts.fromCave(cave, space);
+    } else CaveDrafts.addNode(c.draft, p[0], p[2]);
     c.changed();
   }
 
@@ -668,7 +665,7 @@ export class TerrainEditBehaviour {
     let best = -1,
       bestD = PICK;
     d.nodes.forEach((n, i) => {
-      const s = this.overlay.project(caveNodeWorld(n, space));
+      const s = this.overlay.project(CaveDrafts.nodeWorld(n, space));
       const dist = s ? Math.hypot(s[0] - m.x, s[1] - m.y) : Infinity;
       if (dist < bestD) {
         best = i;
@@ -916,7 +913,7 @@ export class TerrainEditBehaviour {
         }
       }
     }
-    const pts = d.nodes.map((n) => at(caveNodeWorld(n, space), n.r));
+    const pts = d.nodes.map((n) => at(CaveDrafts.nodeWorld(n, space), n.r));
     ctx.lineWidth = 2 * px;
     ctx.strokeStyle = "rgba(255, 170, 60, 0.9)";
     for (const [a, b] of d.edges) {

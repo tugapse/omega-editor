@@ -28,7 +28,7 @@ describe('camera-focus', () => {
   });
 
   /**
-   * @description Tests the focusPointDistance function under various input conditions.
+   * @description Tests the CameraFocus.pointDistance function under various input conditions.
    */
   it('keeps about the distance when focusing a point', () => {
     expect(CameraFocus.pointDistance(30)).toBe(30);

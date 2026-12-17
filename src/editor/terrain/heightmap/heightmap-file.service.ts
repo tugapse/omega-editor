@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { rawToHeightmap, rgbaToHeightmap, Heightmap } from 'omega-game-engine';
+import { Heightmap, Heightmaps } from 'omega-game-engine';
 import { scoped } from '../../../i18n/i18n';
 import { TiffFiles } from '@editor/assets/tiff/tiff-files';
 import { TiffDecoder } from '@editor/assets/tiff/tiff-decoder';
@@ -28,7 +28,7 @@ export class HeightmapFileService {
    */
   async load(file: File): Promise<LoadedHeightmap> {
     if (/\.(r16|raw)$/i.test(file.name)) {
-      const map = rawToHeightmap(new Uint8Array(await file.arrayBuffer()));
+      const map = Heightmaps.fromRaw(new Uint8Array(await file.arrayBuffer()));
       if (map.width < 2) throw new Error(tr('error.file_too_small'));
       return { map, bits: 16, fileName: file.name };
     }
@@ -44,7 +44,7 @@ export class HeightmapFileService {
     const ctx = c.getContext('2d', { willReadFrequently: true })!;
     ctx.drawImage(bitmap, 0, 0);
     bitmap.close();
-    const map = rgbaToHeightmap(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+    const map = Heightmaps.fromRgba(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
     return { map, bits: 8, fileName: file.name };
   }
 

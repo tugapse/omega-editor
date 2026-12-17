@@ -4,7 +4,7 @@ import { HeightBox } from './height-box';
 /** How much the erosion rules act at each vertex. */
 export class RuleWeights {
   /**
-   * The rules' weight at a vertex (the engine's ruleWeight), its height and
+   * The rules' weight at a vertex (the engine's RuledErosion.weight), its height and
    * slope read from a height box; the terrain is asked only for its layers and
    * biomes, and only when the rules name some.
    * @param box The heights.

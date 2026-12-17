@@ -1,4 +1,4 @@
-import { DEFAULT_TERRAIN_SETTINGS, Heightmap, importHeightmap, smoothHeightmap, TerrainGrid, TerrainBehaviour, TerrainSettings } from 'omega-game-engine';
+import { DEFAULT_TERRAIN_SETTINGS, Heightmap, TerrainGrid, TerrainBehaviour, TerrainSettings, Heightmaps } from 'omega-game-engine';
 import { LoadedHeightmap } from './heightmap-file.service';
 
 /** How a heightmap becomes a terrain. */
@@ -92,7 +92,7 @@ export class HeightmapTerrain {
     for (let cz = 0; cz < plan.chunksZ; cz++) {
       for (let cx = 0; cx < plan.chunksX; cx++) grid.add(cx, cz);
     }
-    importHeightmap(grid, options.smooth ? smoothHeightmap(loaded.map) : loaded.map);
+    Heightmaps.toTerrain(grid, options.smooth ? Heightmaps.smooth(loaded.map) : loaded.map);
     const [lo, hi] = plan.settings.heightRange;
     const pad = Math.max(32, (hi - lo) * 0.25);
     grid.settings.heightRange = [lo - pad, hi + pad];

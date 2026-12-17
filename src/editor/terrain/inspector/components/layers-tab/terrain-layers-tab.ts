@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TextureChoice } from '@editor/assets/texture-refs';
-import { GroundKind, makeLayer, MAX_TERRAIN_LAYERS, TerrainLayer } from 'omega-game-engine';
+import { GroundKind, MAX_TERRAIN_LAYERS, TerrainLayer, TerrainLayers } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
 import { TextureSlot } from '@editor/inspectors/texture-slot/texture-slot';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
@@ -161,7 +161,7 @@ export class TerrainLayersTab {
    */
   addLayer(): void {
     if (this.layers.length >= MAX_TERRAIN_LAYERS) return;
-    this.layers.push(makeLayer(tr('layer.add_name', { length: this.layers.length + 1 }), 'sand', { auto: false }));
+    this.layers.push(TerrainLayers.make(tr('layer.add_name', { length: this.layers.length + 1 }), 'sand', { auto: false }));
     this.openLayer = this.layers.length - 1;
     this.layerChanged(true);
   }

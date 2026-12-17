@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { isPrefabData, ModelColliderKind, modelToPrefab, PrefabData, PrefabImportSettings } from 'omega-game-engine';
+import { ModelColliderKind, PrefabData, PrefabImportSettings, Prefabs } from 'omega-game-engine';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { EditorService } from '@editor/core/editor.service';
 import { AssetsExplorerService } from './assets-explorer.service';
@@ -40,7 +40,7 @@ const AUTO_IMPORT_KEY = 'omega.assetExplorer.autoImportModels';
 
 /**
  * Imports 3D models as prefabs: reads the model with the engine
- * (`modelToPrefab`) and saves `<name>.prefab` next to it. A model that
+ * (`Prefabs.fromModel`) and saves `<name>.prefab` next to it. A model that
  * already has a prefab updates it in place (same id), with the settings it
  * was imported with unless new ones are given.
  * @injectable
@@ -102,7 +102,7 @@ export class ModelImportService {
     if (!projectId) throw new Error(tr('error.no_project_open'));
     const text = await firstValueFrom(this.api.getTextAssetContent(projectId, prefab.id));
     const data = JSON.parse(text);
-    if (!isPrefabData(data)) throw new Error(tr('error.not_a_prefab', { name: prefab.name }));
+    if (!Prefabs.isData(data)) throw new Error(tr('error.not_a_prefab', { name: prefab.name }));
     return data;
   }
 
@@ -140,7 +140,7 @@ export class ModelImportService {
         }
       }
       const s = report.settings;
-      const result = await modelToPrefab(gl, `asset://${model.id}`, {
+      const result = await Prefabs.fromModel(gl, `asset://${model.id}`, {
         name: AssetPaths.split(model.name).base,
         scale: s.scale,
         collider: s.collider as ModelColliderKind | undefined,

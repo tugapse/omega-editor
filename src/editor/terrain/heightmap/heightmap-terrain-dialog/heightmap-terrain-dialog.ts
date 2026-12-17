@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
-import { heightmapToRgba } from 'omega-game-engine';
+import { Heightmaps } from 'omega-game-engine';
 import { TerrainDialogService } from '@editor/terrain/creation/terrain-dialog.service';
 import { scoped } from '../../../../i18n/i18n';
 import { HeightmapTerrainOptions, MAX_HEIGHTMAP_CHUNKS, HeightmapTerrain } from '@editor/terrain/heightmap/heightmap-terrain';
@@ -158,7 +158,7 @@ export class HeightmapTerrainDialog {
     const c = document.createElement('canvas');
     c.width = map.width;
     c.height = map.height;
-    c.getContext('2d')!.putImageData(new ImageData(heightmapToRgba(map) as Uint8ClampedArray<ArrayBuffer>, map.width, map.height), 0, 0);
+    c.getContext('2d')!.putImageData(new ImageData(Heightmaps.toRgba(map) as Uint8ClampedArray<ArrayBuffer>, map.width, map.height), 0, 0);
     this.picture = c;
     this.loaded.set(loaded);
   }

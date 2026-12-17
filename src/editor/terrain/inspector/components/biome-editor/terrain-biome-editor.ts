@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import { ChipToggleItem, ChipToggleList } from '@editor/inspectors/controls/chip-toggle-list/chip-toggle-list';
 import { ReliefField, ReliefOptions } from '@editor/terrain/relief/relief-options';
-import { cloneBiomeOptions, gridArea, MAX_BIOMES, TerrainBiome } from 'omega-game-engine';
+import { MAX_BIOMES, TerrainBiome, Biomes, Heightmaps } from 'omega-game-engine';
 import { Subscription } from 'rxjs';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { tr } from '../../terrain-labels';
@@ -99,7 +99,7 @@ export class TerrainBiomeEditor implements OnInit, OnDestroy {
   setBiomeField(f: BiomeField, e: Event): void {
     const v = Number((e.target as HTMLInputElement).value);
     if (!this.state.biomes || !Number.isFinite(v)) return;
-    this.state.biomes = { ...cloneBiomeOptions(this.state.biomes), [f.key]: v };
+    this.state.biomes = { ...Biomes.clone(this.state.biomes), [f.key]: v };
     this.state.requestPreview();
   }
 
@@ -259,7 +259,7 @@ export class TerrainBiomeEditor implements OnInit, OnDestroy {
    */
   private drawPreview(): void {
     if (!this.state.biomes || !this.state.terrain.grid.count) return;
-    const area = gridArea(this.state.terrain.grid);
+    const area = Heightmaps.areaOf(this.state.terrain.grid);
     const overrides = this.state.terrain.grid.biomeOverrides();
     if (this.biomeMapEl) {
       const m = ReliefPreviewRenderer.relief(this.state.relief, area, this.biomeMapEl.width, this.state.biomes, overrides, true);

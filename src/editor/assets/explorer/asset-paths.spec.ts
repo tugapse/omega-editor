@@ -19,7 +19,7 @@ function file(path: string, extra: Partial<AssetLike> = {}): FileEntry {
  */
 describe('asset-paths', () => {
   /**
-   * @description Tests the assetTypeOf function to ensure correct type derivation from file extensions.
+   * @description Tests the AssetTypes.ofName function to ensure correct type derivation from file extensions.
    */
   it('derives types from extensions like the API', () => {
     expect(AssetTypes.ofName('wood.PNG')).toBe('image');

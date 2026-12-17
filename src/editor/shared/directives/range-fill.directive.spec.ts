@@ -19,16 +19,16 @@ class Host {
 }
 
 /**
- * @description Tests the rangeFillPercent utility function.
+ * @description Tests the RangeFillDirective.percent utility function.
  * This function calculates the percentage fill based on a given value and range boundaries.
  * @param {string} value - The current value (as a string).
  * @param {string} min - The minimum value of the range (as a string).
  * @param {string} max - The maximum value of the range (as a string).
  */
-describe('rangeFillPercent', () => {
+describe('RangeFillDirective.percent', () => {
   /**
    * @test
-   * @description Verifies that rangeFillPercent correctly maps a value within the specified min and max range.
+   * @description Verifies that RangeFillDirective.percent correctly maps a value within the specified min and max range.
    */
   it('maps the value between min and max', () => {
     expect(RangeFillDirective.percent('15', '10', '30')).toBe(25);

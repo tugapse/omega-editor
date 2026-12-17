@@ -19,7 +19,7 @@ describe('scene icons', () => {
   });
 
   /**
-   * @description Tests the iconAt function to ensure that a click point correctly identifies
+   * @description Tests the SceneIcons.at function to ensure that a click point correctly identifies
    * the nearest icon based on proximity within the provided list of icons.
    * @param {Array<{entity: SceneEntity, x: number, y: number}>} icons - The list of icons to check against.
    * @param {number} x - The X coordinate of the click.
@@ -36,7 +36,7 @@ describe('scene icons', () => {
   });
 
   /**
-   * @description Tests the frustumCorners function to ensure that the calculated corners
+   * @description Tests the SceneIcons.frustumCorners function to ensure that the calculated corners
    * are correctly positioned relative to the camera's view and field of view.
    * @param {Camera} camera - The camera object used to calculate the frustum.
    * @param {number} aspect - The aspect ratio of the viewport.
@@ -58,9 +58,9 @@ describe('scene icons', () => {
   });
 });
 
-describe('lightColor', () => {
+describe('SceneIcons.lightColor', () => {
   /**
-   * @description Tests the lightColor function to verify that the color conversion
+   * @description Tests the SceneIcons.lightColor function to verify that the color conversion
    * correctly maintains hue while adjusting brightness based on the input color components.
    * @param {Light} light - The light object whose color is to be converted.
    * @returns {string} The resulting color string in 'rgb(r, g, b)' format.

@@ -1,9 +1,9 @@
 /**
- * The rock generator (stones and rocks): the engine's rockMesh, squashed, its
+ * The rock generator (stones and rocks): the engine's RockMesh.create, squashed, its
  * levels of detail from fewer subdivisions of the same noise, box-unwrapped
  * onto the generated texture. Upward faces go to the moss tile.
  */
-import { rockMesh } from 'omega-game-engine';
+import { RockMesh } from 'omega-game-engine';
 import { RawMesh, ExtraFn, MeshBake } from '../bake/mesh-bake';
 import { RockRecipe, PropCategory } from '../prop-types';
 import { TexturePart } from '../textures/texture-parts';
@@ -11,7 +11,7 @@ import { GeometryRequest, PropGenerator } from './generator';
 import { TexturePixels } from '../textures/texture-noise';
 import { RockTexture } from '../textures/rock-texture';
 
-/** Seeds of variants are this far apart, as in the engine's rockVariants. */
+/** Seeds of variants are this far apart, as in the engine's RockMesh.variants. */
 const VARIANT_STEP = 13;
 
 /** Makes stones and rocks. */
@@ -64,7 +64,7 @@ export class RockGenerator implements PropGenerator<'rock'> {
   }
 
   private raw(recipe: RockRecipe, r: GeometryRequest): RawMesh {
-    const m = rockMesh({
+    const m = RockMesh.create({
       seed: r.seed + r.variant * VARIANT_STEP,
       detail: RockGenerator.detail(recipe, r.lod),
       lumps: recipe.lumps,

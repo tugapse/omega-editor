@@ -1,4 +1,4 @@
-import { Camera, cleanLastFrame, Engine } from 'omega-game-engine';
+import { Camera, Engine, InputFrame } from 'omega-game-engine';
 import { PlayerViewport } from './player-viewport';
 import { GameCamera } from '../../src/runtime/game-camera';
 
@@ -32,7 +32,7 @@ export class GameLoop {
     const ready = this.pickCamera();
     this.guard(() => this.engine.update(step));
     if (ready) this.guard(() => this.draw());
-    cleanLastFrame();
+    InputFrame.clear();
     requestAnimationFrame(this.frame);
   };
 

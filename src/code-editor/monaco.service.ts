@@ -705,7 +705,6 @@ export class MonacoService {
   }
 
   /**
-   * @function flattenMessage
    * @description Recursively flattens a complex diagnostic message object into a single, readable string.
    * @param {any} message - The message object from the TypeScript worker.
    * @returns {string} The flattened message string.

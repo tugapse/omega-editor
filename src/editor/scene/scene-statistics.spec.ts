@@ -2,22 +2,22 @@ import { InstancedMeshRendererBehaviour, MeshRendererBehaviour, Scene, SceneEnti
 import { SceneStatistics } from './scene-statistics';
 
 /**
- * @description Tests the sceneStats utility function and related helpers.
- * This suite verifies that sceneStats correctly aggregates statistics
+ * @description Tests the SceneStatistics.of utility function and related helpers.
+ * This suite verifies that SceneStatistics.of correctly aggregates statistics
  * from a given Scene object, accounting for entity states (active/inactive)
- * and mesh types (instanced/standard). It also tests the compactCount
+ * and mesh types (instanced/standard). It also tests the SceneStatistics.compact
  * utility for formatting large numerical values.
  */
 describe('scene-stats', () => {
   /**
-   * @description Tests that sceneStats returns zero counts when provided with a null scene.
+   * @description Tests that SceneStatistics.of returns zero counts when provided with a null scene.
    */
   it('counts nothing without a scene', () => {
     expect(SceneStatistics.of(null).triangles).toBe(0);
   });
 
   /**
-   * @description Tests the core logic of sceneStats by setting up a mock scene
+   * @description Tests the core logic of SceneStatistics.of by setting up a mock scene
    * with various entities and meshes, and asserting the calculated statistics.
    * It verifies that inactive entities and meshes are correctly excluded from counts.
    */
@@ -61,7 +61,7 @@ describe('scene-stats', () => {
   });
 
   /**
-   * @description Tests the compactCount function's ability to format large numbers
+   * @description Tests the SceneStatistics.compact function's ability to format large numbers
    * into human-readable strings (e.g., '12.3k', '2.5M').
    */
   it('writes large counts short', () => {

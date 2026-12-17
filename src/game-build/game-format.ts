@@ -37,7 +37,7 @@ export interface GameManifest {
   /** The scene the game starts with (an asset id). */
   startScene: string;
   scenes: GameScene[];
-  /** The volumes and limits it starts with (read with readSoundSettings). Absent: the defaults. */
+  /** The volumes and limits it starts with (read with SoundSettingsReader.read). Absent: the defaults. */
   sound?: SoundSettings;
   /** The compiled scripts' file, or null. */
   scripts: string | null;
