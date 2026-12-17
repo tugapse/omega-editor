@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The code's loose functions are classes: services where they touch the page, files or the API, domain classes where they share data, and static ones where they only calculate. Nothing changes for who uses the editor, and saved files are the same.
+- `src/editor` is organised by area: `core`, `shell`, `scene`, `viewport`, `terrain`, `props`, `assets`, `audio`, `inspectors`, `quality` and `shared`. Files are named after their class.
+- Needs omega-game-engine 7.0.0, whose functions are now static methods of classes. Project scripts that call the engine's old functions need the new names (the table is in the engine's changelog).
+
 ## 0.16.1 (2026-12-17)
 
 ### Changed
