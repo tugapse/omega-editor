@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { BooleanInspector } from '@editor/components/inspector-components/boolean-inspector/boolean-inspector';
-import { TextInputInspector } from '@editor/components/inspector-components/text-input-inspector/text-input-inspector';
-import { VectorInspector } from '@editor/components/inspector-components/vector-inspector/vector-inspector';
+import { BooleanInspector } from '@editor/inspectors/controls/boolean-inspector/boolean-inspector';
+import { TextInputInspector } from '@editor/inspectors/controls/text-input-inspector/text-input-inspector';
+import { VectorInspector } from '@editor/inspectors/controls/vector-inspector/vector-inspector';
 import {
   Color,
   NumberRange,
@@ -12,7 +12,7 @@ import {
 import { DropdownItem } from 'src/app/components/dropdown/dropdown';
 import { ColorInspector } from '../color-inspector/color-inspector';
 import { EnumInspector } from '../enum-inspector/enum-inspector';
-import { NumberRangeInspector } from '../../components/inspector-components/number-range-inspector/number-range-inspector';
+import { NumberRangeInspector } from '../controls/number-range-inspector/number-range-inspector';
 import {
   ITargetObject,
   ITargetProperty,

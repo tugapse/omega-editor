@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, inject, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 
-import { EditorService } from "@editor/services/editor.service";
+import { EditorService } from "@editor/core/editor.service";
 
 import { RouterModule } from "@angular/router";
 import {

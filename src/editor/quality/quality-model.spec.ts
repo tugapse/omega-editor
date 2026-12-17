@@ -4,13 +4,13 @@ import {
   EngineQuality, QUALITY_PRESETS, RenderQuality, Scene, SceneEntity, ShadowMapSize, TerrainBehaviour,
   TerrainGrassBehaviour, TerrainVegetationBehaviour,
 } from 'omega-game-engine';
-import { EditorSettings } from '@editor/interfaces/editor-settings';
-import { EditorService } from '@editor/services/editor.service';
-import { EditorSettingsService } from '@editor/services/editor.settings';
-import { EngineQualityService } from '@editor/services/engine-quality.service';
-import { WindowService } from '@editor/services/window.service';
+import { EditorSettings } from '@editor/core/editor-settings';
+import { EditorService } from '@editor/core/editor.service';
+import { EditorSettingsService } from '@editor/core/editor.settings';
+import { EngineQualityService } from '@editor/quality/engine-quality.service';
+import { WindowService } from '@editor/shell/window/window.service';
 import { PreviewQuality, SceneQualityEditor } from './quality-model';
-import { EngineQualityWindow } from '@editor/components/engine-quality-window/engine-quality-window';
+import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engine-quality-window';
 
 const gl = {} as WebGL2RenderingContext;
 

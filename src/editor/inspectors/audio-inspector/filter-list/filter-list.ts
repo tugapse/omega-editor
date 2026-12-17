@@ -8,8 +8,8 @@ import {
   ObjectInstanciator,
   UnknownAudioFilter,
 } from 'omega-game-engine';
-import { RangeFillDirective } from '@editor/directives/range-fill.directive';
-import { ProjectSoundService } from '@editor/services/project-sound.service';
+import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
+import { ProjectSoundService } from '@editor/audio/project-sound.service';
 import { scoped } from '../../../../i18n/i18n';
 import { FilterField, FilterFields } from './filter-fields';
 

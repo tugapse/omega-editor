@@ -1,5 +1,5 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
+import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { DefaultInspector } from '../default-inspector/default-inspector';
 import {
   ITargetProperty,
@@ -7,7 +7,7 @@ import {
 } from '../object-inspector/object-inspector';
 import { Color, ColorMaterial, NumberRange, ResourceHandle, Resources, Texture } from 'omega-game-engine';
 import { TextureSlot } from '../texture-slot/texture-slot';
-import { MISSING_TEXTURE_URI, TextureChoice } from '@editor/scene/texture-refs';
+import { MISSING_TEXTURE_URI, TextureChoice } from '@editor/assets/texture-refs';
 import { TextureInspector } from '../texture-inspector/texture-inspector';
 import { scoped } from '../../../i18n/i18n';
 

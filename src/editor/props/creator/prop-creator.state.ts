@@ -1,0 +1,388 @@
+import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
+import { EditorStateService } from '@editor/core/editor-state.service';
+import { PropGenerators } from '@editor/props/generators/registry';
+import { ModelSource, ModelSources } from '@editor/props/models/model-source';
+import { GeneratorId, GrassRecipe, ModelRecipe, PropDocument, RockRecipe, TreeRecipe } from '@editor/props/prop-types';
+import { PropTextures, TEXTURE_MAX, TextureComposer } from '@editor/props/textures/compose';
+import { ImagePixels, TextureParts } from '@editor/props/textures/texture-parts';
+import { TexturePixels } from '@editor/props/textures/texture-noise';
+import { ModelLoaderService } from './model-loader.service';
+import { ModelFile, PropFile, PropFilesService } from './prop-files.service';
+import { tr } from './prop-creator.utils';
+import { PropDefaults } from '@editor/props/prop-defaults';
+import { PropBake } from '@editor/props/bake/bake';
+import { PropBinWriter } from '@editor/props/format/prop-bin-writer';
+import { ImageCodec } from './png-codec';
+
+/** How long the generated texture waits after the last change before it is redrawn. */
+const TEXTURE_DELAY_MS = 180;
+
+/**
+ * The prop being edited in the Prop Creator: its recipe, the bake the preview
+ * shows (redone on every change, it is fast for the generators there are) and
+ * saving both files. One per Prop Creator.
+ */
+@Injectable()
+export class PropCreatorState implements OnDestroy {
+  private readonly files = inject(PropFilesService);
+  private readonly editorState = inject(EditorStateService);
+  private readonly loader = inject(ModelLoaderService);
+
+  readonly file = signal<PropFile | null>(null);
+  readonly doc = signal<PropDocument | null>(null);
+  private readonly saved = signal('');
+  readonly dirty = computed(() => !!this.doc() && JSON.stringify(this.doc()) !== this.saved());
+  readonly busy = signal(false);
+  readonly message = signal<{ text: string; error?: boolean } | null>(null);
+
+  /** What the preview shows. */
+  readonly variant = signal(0);
+  readonly lod = signal(0);
+
+  /** Model files the recipe uses, as they finish loading. */
+  readonly sources = signal<ModelSources>(new Map());
+  /** Models that could not be read, by reference: the reason. */
+  readonly modelErrors = signal<ReadonlyMap<string, string>>(new Map());
+  /** Models still loading. */
+  readonly loadingModels = signal<ReadonlySet<string>>(new Set());
+  /** Model files of the project, for the model generator. */
+  readonly modelFiles = signal<ModelFile[]>([]);
+
+  /** Project images given to the prop's parts, decoded, as they finish loading. */
+  private readonly images = signal<ImagePixels>(new Map());
+  /** The models with the images given to their materials. */
+  private readonly givenSources = computed<ModelSources>(() => {
+    const doc = this.doc();
+    return doc?.generator === 'model' ? TextureParts.withGivenImages(this.sources(), doc, this.images()) : this.sources();
+  });
+  /** The parts images can be given to. */
+  readonly parts = computed(() => {
+    const doc = this.doc();
+    return doc ? PropGenerators.get(doc.generator).parts(doc.recipe as never, this.givenSources()) : [];
+  });
+
+  /** Every variant at every level, baked. */
+  readonly geometry = computed(() => {
+    const doc = this.doc();
+    return doc ? PropBake.geometry(doc, undefined, this.givenSources()) : null;
+  });
+  /** How many variants the prop bakes. */
+  readonly variantCount = computed(() => {
+    const doc = this.doc();
+    return doc ? PropBake.variantCount(doc) : 0;
+  });
+  readonly stats = computed(() => {
+    const g = this.geometry();
+    return g ? PropBake.stats(g) : null;
+  });
+  readonly mesh = computed(() => {
+    const g = this.geometry();
+    if (!g) return null;
+    return (g.meshes.find((m) => m.variant === this.variant() && m.lod === this.lod()) ?? g.meshes[0])?.mesh ?? null;
+  });
+
+  /** Whether the prop's triangles are seen from both sides. */
+  readonly doubleSided = computed(() => {
+    const doc = this.doc();
+    return doc ? PropGenerators.get(doc.generator).doubleSided(doc.recipe as never) : false;
+  });
+
+  /** Alpha below which the albedo is cut out (leaf cards). */
+  readonly alphaCutoff = computed(() => {
+    const doc = this.doc();
+    return doc ? PropBake.alphaCutoff(doc, this.cutout()) : 0;
+  });
+
+  /** The albedo the preview draws with. */
+  readonly texture = signal<ImageData | null>(null);
+  /** The normal map the preview draws with, or null for none. */
+  readonly normal = signal<ImageData | null>(null);
+  private readonly cutout = signal(false);
+
+  private textureTimer: ReturnType<typeof setTimeout> | null = null;
+  private textureKey = '';
+  private imageLoads = new Map<string, Promise<TexturePixels | null>>();
+  private modelLoads = new Map<string, Promise<ModelSource | null>>();
+
+  private get projectId(): string | null {
+    return this.editorState.activeProject()?.id ?? null;
+  }
+
+  /**
+   * Opens a prop file.
+   * @param file The file.
+   */
+  async open(file: PropFile): Promise<void> {
+    const projectId = this.projectId;
+    if (!projectId) return;
+    this.busy.set(true);
+    this.message.set(null);
+    try {
+      const doc = await this.files.load(projectId, file);
+      // Models that failed are tried again.
+      for (const ref of this.modelErrors().keys()) this.modelLoads.delete(ref);
+      this.modelErrors.set(new Map());
+      this.file.set(file);
+      this.saved.set(JSON.stringify(doc));
+      this.variant.set(0);
+      this.lod.set(0);
+      this.doc.set(doc);
+      // The images may have changed in the project since.
+      this.imageLoads.clear();
+      this.images.set(new Map());
+      this.textureKey = '';
+      this.refreshTexture(true);
+      this.syncModels();
+      this.syncImages();
+      void this.files.models(projectId).then((list) => this.modelFiles.set(list)).catch(() => undefined);
+    } catch (err) {
+      this.doc.set(null);
+      this.message.set({ text: tr('error.open_failed', { path: file.path, reason: (err as Error).message }), error: true });
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /**
+   * Changes fields of the prop.
+   * @param patch The fields.
+   */
+  update(patch: Partial<PropDocument>): void {
+    const doc = this.doc();
+    if (!doc) return;
+    this.doc.set({ ...doc, ...patch } as PropDocument);
+    this.clampView();
+    this.refreshTexture();
+    this.syncModels();
+    this.syncImages();
+  }
+
+  /**
+   * Switches the prop to another generator, with that generator's defaults.
+   * @param generator The generator.
+   */
+  setGenerator(generator: GeneratorId): void {
+    const doc = this.doc();
+    if (!doc || doc.generator === generator) return;
+    // Its parts are others: the images go too.
+    this.update({ generator, recipe: PropDefaults.recipe(generator, doc.category), material: { ...doc.material, parts: {} } });
+  }
+
+  /**
+   * Changes fields of the tree recipe.
+   * @param patch The fields.
+   */
+  updateTree(patch: Partial<TreeRecipe>): void {
+    const doc = this.doc();
+    if (!doc) return;
+    this.update({ recipe: { ...(doc.recipe as TreeRecipe), ...patch } });
+  }
+
+  /**
+   * Changes fields of the model recipe.
+   * @param patch The fields.
+   */
+  updateModel(patch: Partial<ModelRecipe>): void {
+    const doc = this.doc();
+    if (!doc) return;
+    this.update({ recipe: { ...(doc.recipe as ModelRecipe), ...patch } });
+  }
+
+  /**
+   * Changes fields of the rock recipe.
+   * @param patch The fields.
+   */
+  updateRock(patch: Partial<RockRecipe>): void {
+    const doc = this.doc();
+    if (!doc) return;
+    this.update({ recipe: { ...(doc.recipe as RockRecipe), ...patch } });
+  }
+
+  /**
+   * Changes fields of the grass recipe.
+   * @param patch The fields.
+   */
+  updateGrass(patch: Partial<GrassRecipe>): void {
+    const doc = this.doc();
+    if (!doc) return;
+    this.update({ recipe: { ...(doc.recipe as GrassRecipe), ...patch } });
+  }
+
+  /** A new random seed. */
+  randomize(): void {
+    this.update({ seed: Math.floor(Math.random() * 100000) });
+  }
+
+  /**
+   * Bakes and writes both files.
+   * @returns Whether it was saved.
+   */
+  async save(): Promise<boolean> {
+    const projectId = this.projectId;
+    const file = this.file();
+    const doc = this.doc();
+    const geometry = this.geometry();
+    if (!projectId || !file || !doc || !geometry) return false;
+    this.busy.set(true);
+    try {
+      if (doc.generator === 'model') {
+        await this.modelsLoaded(doc.recipe as ModelRecipe);
+        const missing = (doc.recipe as ModelRecipe).models.filter((m) => !this.sources().has(m));
+        if (missing.length) throw new Error(tr('error.models_not_loaded', { count: missing.length }));
+      }
+      const loaded = await Promise.all(TextureParts.images(doc).map((ref) => this.loadImage(ref)));
+      const lost = loaded.filter((i) => !i).length;
+      if (lost) throw new Error(tr('error.images_not_loaded', { count: lost }));
+      const made = this.compose(doc);
+      const [albedo, normal] = await Promise.all([PropCreatorState.encoded(made.albedo), made.normal ? PropCreatorState.encoded(made.normal) : undefined]);
+      // Read again: the models may have finished loading while this waited.
+      const bytes = PropBinWriter.write(PropBake.binInput(doc, this.geometry() ?? geometry, { albedo, normal, cutout: made.cutout }));
+      await this.files.save(projectId, file, doc, bytes);
+      this.saved.set(JSON.stringify(doc));
+      this.message.set({ text: tr('status.saved', { path: file.path, size: (bytes.length / 1024).toFixed(1) }) });
+      return true;
+    } catch (err) {
+      this.message.set({ text: tr('error.save_failed', { reason: (err as Error).message }), error: true });
+      return false;
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** Back to the scene. */
+  close(): void {
+    this.editorState.setCentralView('canvas');
+  }
+
+  ngOnDestroy(): void {
+    if (this.textureTimer) clearTimeout(this.textureTimer);
+  }
+
+  /** The prop's textures from what is loaded. */
+  private compose(doc: PropDocument): PropTextures {
+    const sources = this.givenSources();
+    return TextureComposer.compose(
+      () => PropGenerators.get(doc.generator).texture(doc.recipe as never, doc.seed, sources), this.parts(), doc.material, this.images(),
+    );
+  }
+
+  /** Starts loading the images given to the parts that are not loaded yet. */
+  private syncImages(): void {
+    const doc = this.doc();
+    if (doc) for (const ref of TextureParts.images(doc)) void this.loadImage(ref);
+  }
+
+  /** Loads a project image once; a failure is told and kept until the prop is opened again. */
+  private loadImage(ref: string): Promise<TexturePixels | null> {
+    const projectId = this.projectId;
+    let load = this.imageLoads.get(ref);
+    if (load || !projectId) return load ?? Promise.resolve(null);
+    const loads = this.imageLoads;
+    load = this.files.assetBytes(projectId, ref)
+      .then((bytes) => ImageCodec.decode(bytes))
+      .then((image) => {
+        const pixels = ImageCodec.pixels(image, TEXTURE_MAX);
+        this.images.update((m) => new Map(m).set(ref, pixels));
+        this.refreshTexture(true);
+        return pixels;
+      })
+      .catch((err: Error) => {
+        this.message.set({ text: tr('error.texture_failed', { reason: err?.message || String(err) }), error: true });
+        return null;
+      });
+    loads.set(ref, load);
+    return load;
+  }
+
+  /** Starts loading the recipe's models that are not loaded yet. */
+  private syncModels(): void {
+    const doc = this.doc();
+    if (doc?.generator !== 'model') return;
+    for (const ref of (doc.recipe as ModelRecipe).models) void this.loadModel(ref);
+  }
+
+  /** Waits for every model of a recipe (loaded or failed). */
+  private async modelsLoaded(recipe: ModelRecipe): Promise<void> {
+    await Promise.all(recipe.models.map((ref) => this.loadModel(ref)));
+  }
+
+  /** Loads a model once; a failure is kept (and shown) until the prop is opened again. */
+  private loadModel(ref: string): Promise<ModelSource | null> {
+    const projectId = this.projectId;
+    let load = this.modelLoads.get(ref);
+    if (load || !projectId) return load ?? Promise.resolve(null);
+    this.loadingModels.update((s) => new Set(s).add(ref));
+    load = this.loader.load(projectId, ref).then(
+      (model) => {
+        this.sources.update((m) => new Map(m).set(ref, model));
+        return model;
+      },
+      (err: Error) => {
+        this.modelErrors.update((m) => new Map(m).set(ref, err?.message || String(err)));
+        return null;
+      },
+    ).finally(() => {
+      this.loadingModels.update((s) => {
+        const next = new Set(s);
+        next.delete(ref);
+        return next;
+      });
+      this.refreshTexture(true);
+    });
+    this.modelLoads.set(ref, load);
+    return load;
+  }
+
+  /** Keeps the shown variant and level inside the prop's. */
+  private clampView(): void {
+    const doc = this.doc();
+    if (!doc) return;
+    const variants = PropBake.variantCount(doc);
+    if (this.variant() >= variants) this.variant.set(variants - 1);
+    if (this.lod() >= doc.lod.levels) this.lod.set(doc.lod.levels - 1);
+  }
+
+  /**
+   * Redraws the albedo when what it depends on changed: at once, or after the
+   * edits settle (sliders send many).
+   */
+  private refreshTexture(now = false): void {
+    const doc = this.doc();
+    if (!doc) return;
+    // The generated texture depends on the seed and the colours only (not on the shape),
+    // a model's on which of its models are loaded; then the images given to the parts.
+    const base = doc.generator === 'model'
+      ? `model:${(doc.recipe as ModelRecipe).models.filter((m) => this.sources().has(m)).join(',')}`
+      : `gen:${doc.generator}:${doc.seed}:${PropCreatorState.colourKey(doc.recipe)}`;
+    const key = `${base}|${JSON.stringify(doc.material)}|${TextureParts.images(doc).filter((ref) => this.images().has(ref)).join(',')}`;
+    if (key === this.textureKey) return;
+    this.textureKey = key;
+    if (this.textureTimer) clearTimeout(this.textureTimer);
+    const run = () => {
+      const current = this.doc();
+      if (!current) return;
+      try {
+        const made = this.compose(current);
+        this.texture.set(ImageCodec.toImageData(made.albedo));
+        this.normal.set(made.normal ? ImageCodec.toImageData(made.normal) : null);
+        this.cutout.set(made.cutout);
+      } catch (err) {
+        this.message.set({ text: tr('error.texture_failed', { reason: (err as Error).message }), error: true });
+      }
+    };
+    if (now) run();
+    else this.textureTimer = setTimeout(run, TEXTURE_DELAY_MS);
+  }
+
+  /** The recipe's colour fields, as a key: a change to one of them redraws the texture. */
+  private static colourKey(recipe: object): string {
+    const r = recipe as Record<string, unknown>;
+    return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount', 'barkColor', 'barkDark', 'leafColor', 'leafColor2', 'leafShape'].map((k) => String(r[k] ?? '')).join(':') + JSON.stringify(r['foliage'] ?? '');
+  }
+
+  /** Pixels as the bake stores them. */
+  private static async encoded(pixels: TexturePixels) {
+    return { bytes: await ImageCodec.encodePng(pixels), width: pixels.width, height: pixels.height };
+  }
+}
+

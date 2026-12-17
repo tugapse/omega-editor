@@ -16,7 +16,7 @@ import { ProjectNames } from '../project-names';
 import { ProjectCard } from '../project-card';
 import { ProjectList } from '../home-utils';
 import { ErrorText } from 'src/shared/error-text';
-import { AssetFormat } from '@editor/components/asset-explorer/asset-format';
+import { AssetFormat } from '@editor/assets/explorer/asset-format';
 
 const tr = scoped('app.home.project_page');
 

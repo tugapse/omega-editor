@@ -1,6 +1,6 @@
 import { Component, inject, Input, ChangeDetectionStrategy } from "@angular/core";
-import { DragEventData, DragHandleDirective } from "@editor/directives/mouse-drag.directive";
-import { InpectorTogglePanel } from "../../components/inpector-toggle-panel/inpector-toggle-panel";
+import { DragEventData, DragHandleDirective } from "@editor/shared/directives/mouse-drag.directive";
+import { InpectorTogglePanel } from "../inpector-toggle-panel/inpector-toggle-panel";
 import { SceneEntity, Transform } from "omega-game-engine";
 import { EngineLogger } from "src/engine/logger";
 import { Icon } from "src/app/components/icon/icon";

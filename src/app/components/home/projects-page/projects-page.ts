@@ -9,7 +9,7 @@ import { TemplateCard } from '../template-card';
 import { scoped } from '../../../../i18n/i18n';
 import { ProjectNames } from '../project-names';
 import { ProjectCard } from '../project-card';
-import { AssetFormat } from '@editor/components/asset-explorer/asset-format';
+import { AssetFormat } from '@editor/assets/explorer/asset-format';
 
 const tr = scoped('app.home.projects_page');
 

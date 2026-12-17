@@ -20,12 +20,12 @@ import { AssetCodeService, ScriptFile } from "../asset-code.service";
 import { WorkspaceNode, FileContentResult } from "../asset-code.models";
 import { BrowserCompilerService } from "../browser-compiler.service";
 import { ENTRY_SCRIPT, SCRIPTS_DIR, ScriptPaths } from "../script-workspace";
-import { EditorStateService } from "@editor/services/editor-state.service";
+import { EditorStateService } from "@editor/core/editor-state.service";
 import { Subscription } from "rxjs";
 import { LoadingService } from "src/app/services/loading.service";
 import { ActivatedRoute, Router } from "@angular/router";
 import { MonacoService } from "../monaco.service";
-import { WorkspaceComponent } from "@editor/components/workspace/workspace";
+import { WorkspaceComponent } from "@editor/shell/workspace/workspace";
 import { scoped } from '../../i18n/i18n';
 import { ScriptTemplates } from "../script-templates";
 

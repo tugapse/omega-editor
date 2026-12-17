@@ -1,7 +1,7 @@
 import { Component, EventEmitter, inject, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
-import { EditorService } from '@editor/services/editor.service';
-import { SceneTreeService } from '@editor/services/scene-tree.service';
+import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
+import { EditorService } from '@editor/core/editor.service';
+import { SceneTreeService } from '@editor/scene/tree/scene-tree.service';
 import {
   CameraType,
   Color,
@@ -22,12 +22,12 @@ import {
   Vector4,
 } from 'omega-game-engine';
 import { DropdownItem } from 'src/app/components/dropdown/dropdown';
-import { BooleanInspector } from '../../components/inspector-components/boolean-inspector/boolean-inspector';
-import { TextInputInspector } from '../../components/inspector-components/text-input-inspector/text-input-inspector';
-import { VectorInspector } from '../../components/inspector-components/vector-inspector/vector-inspector';
+import { BooleanInspector } from '../controls/boolean-inspector/boolean-inspector';
+import { TextInputInspector } from '../controls/text-input-inspector/text-input-inspector';
+import { VectorInspector } from '../controls/vector-inspector/vector-inspector';
 import { ColorInspector } from '../color-inspector/color-inspector';
 import { EnumInspector } from '../enum-inspector/enum-inspector';
-import { NumberRangeInspector } from '../../components/inspector-components/number-range-inspector/number-range-inspector';
+import { NumberRangeInspector } from '../controls/number-range-inspector/number-range-inspector';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.inspectors.object_inspector');

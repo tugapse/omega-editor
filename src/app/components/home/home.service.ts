@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { AssetService } from '../../api/services/asset.service';
 import { ProjectService } from '../../api/services/project.service';
 import { AssetResponse, ProjectResponse, ProjectTemplate } from '../../api/models/omega-api.models';
-import { EngineAssetType } from '@editor/models/asset-types';
+import { EngineAssetType } from '@editor/assets/asset-type';
 import { LoadingService } from '../../services/loading.service';
 import { UpdateProjectRequest } from '../../api/models/omega-api.models';
 import { ProjectSort, ProjectView, ProjectList } from './home-utils';

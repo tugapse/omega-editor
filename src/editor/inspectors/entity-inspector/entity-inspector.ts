@@ -1,10 +1,10 @@
-import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
-import { PrefabLinkService } from '@editor/components/asset-explorer/prefab-link.service';
+import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
+import { PrefabLinkService } from '@editor/assets/explorer/prefab-link.service';
 import { prefabInstanceRoot } from 'omega-game-engine';
-import { FileEntry } from '@editor/components/asset-explorer/asset-paths';
-import { EditorStateService } from '@editor/services/editor-state.service';
+import { FileEntry } from '@editor/assets/explorer/asset-paths';
+import { EditorStateService } from '@editor/core/editor-state.service';
 import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
-import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
+import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 
 import { CommonModule } from '@angular/common';
 import {
@@ -32,18 +32,18 @@ import {
 import { DropdownItem } from 'src/app/components/dropdown/dropdown';
 import { Icon } from 'src/app/components/icon/icon';
 import { Toggle } from 'src/app/components/toggle/toggle';
-import { AddBehaviourMenuComponent } from '../../components/add-behaviour-menu/add-behaviour-menu';
+import { AddBehaviourMenuComponent } from '../add-behaviour-menu/add-behaviour-menu';
 import { BehaviourInspector } from '../behaviour-inspector/behaviour-inspector';
 import { ColorInspector } from '../color-inspector/color-inspector';
 import { DefaultInspector } from '../default-inspector/default-inspector';
 import { ITargetObject, ITargetProperty, ObjectInspector } from '../object-inspector/object-inspector';
 import { TransformInspector } from '../transform-inspector/transform-inspector';
-import { TextInputInspector } from '@editor/components/inspector-components/text-input-inspector/text-input-inspector';
-import { TerrainInspector } from '../terrain-inspector/terrain-inspector';
+import { TextInputInspector } from '@editor/inspectors/controls/text-input-inspector/text-input-inspector';
+import { TerrainInspector } from '@editor/terrain/inspector/terrain-inspector';
 import { PhysicsInspector } from '../physics-inspector/physics-inspector';
 import { AudioInspector } from '../audio-inspector/audio-inspector';
 import { scoped } from '../../../i18n/i18n';
-import { GameView } from '@editor/scene/game-view';
+import { GameView } from '@editor/viewport/camera/game-view';
 
 const tr = scoped('editor.inspectors.entity_inspector');
 

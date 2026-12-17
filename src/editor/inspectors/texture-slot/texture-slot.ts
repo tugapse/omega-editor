@@ -1,9 +1,9 @@
 import { Component, EventEmitter, HostListener, inject, Input, Output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Camera, renderTextureUri, Texture } from 'omega-game-engine';
-import { EditorService } from '@editor/services/editor.service';
+import { EditorService } from '@editor/core/editor.service';
 import { AssetService } from 'src/app/api/services/asset.service';
-import { EditorStateService } from '@editor/services/editor-state.service';
-import { EditorResourceLoader } from '@editor/services/editor-resource-loader.service';
+import { EditorStateService } from '@editor/core/editor-state.service';
+import { EditorResourceLoader } from '@editor/assets/editor-resource-loader.service';
 import {
   BUILTIN_TEXTURES,
   DraggedAsset,
@@ -11,7 +11,7 @@ import {
   OMEGA_ASSET_DRAG_TYPE,
   TextureChoice,
   TextureRefs,
-} from '@editor/scene/texture-refs';
+} from '@editor/assets/texture-refs';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.inspectors.texture_slot');

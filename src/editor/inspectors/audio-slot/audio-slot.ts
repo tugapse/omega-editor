@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, HostListener, inject, input, output, signal } from '@angular/core';
-import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
-import { OMEGA_ASSET_DRAG_TYPE, TextureRefs } from '@editor/scene/texture-refs';
+import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
+import { OMEGA_ASSET_DRAG_TYPE, TextureRefs } from '@editor/assets/texture-refs';
 import { scoped } from '../../../i18n/i18n';
-import { AssetDrag } from '@editor/components/asset-explorer/asset-drag';
-import { AudioEntities } from '@editor/scene/audio-entity';
+import { AssetDrag } from '@editor/assets/explorer/asset-drag';
+import { AudioEntities } from '@editor/scene/entities/audio-entity';
 
 const tr = scoped('editor.inspectors.audio_slot');
 

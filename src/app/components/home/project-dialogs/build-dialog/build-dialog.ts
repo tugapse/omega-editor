@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { ProjectResponse } from '../../../../api/models/omega-api.models';
-import { EditorSettingsService } from '@editor/services/editor.settings';
+import { EditorSettingsService } from '@editor/core/editor.settings';
 import { BuildCancelled, BuildError, BuildProgress, GameBuildResult, GameBuildService } from 'src/game-build/game-build.service';
 import { HomeService } from '../../home.service';
 import { scoped } from '../../../../../i18n/i18n';
