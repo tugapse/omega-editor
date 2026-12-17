@@ -1,5 +1,24 @@
 @switch (shape.kind) {
-  @case ('whole') { <p class="hint small">{{ tr('info.shape_whole') }}</p> }
+  @case ('whole') {
+    <p class="hint small">{{ tr('info.shape_whole') }}</p>
+    <label class="row limit" [title]="tr('title.shape_height_from')">{{ tr('label.height_from') }}
+      <input type="number" step="5" [placeholder]="tr('placeholder.no_limit')" [value]="heights?.from ?? ''" (change)="setHeight('from', $event)">
+      <span>m</span>
+    </label>
+    <label class="row limit" [title]="tr('title.shape_height_to')">{{ tr('label.height_to') }}
+      <input type="number" step="5" [placeholder]="tr('placeholder.no_limit')" [value]="heights?.to ?? ''" (change)="setHeight('to', $event)">
+      <span>m</span>
+    </label>
+    @if (heights; as band) {
+      <label class="row" [title]="tr('title.shape_height_fade')">{{ tr('label.shape_fade') }}
+        <input type="range" min="0" [max]="maxFade" step="1" [value]="band.fade" (input)="setHeightFade($event)">
+        <span>{{ band.fade }} m</span>
+      </label>
+      @if (onFlatGround) {
+        <p class="hint small warn">{{ tr('warn.shape_heights_flat') }}</p>
+      }
+    }
+  }
   @case ('band') {
     <label class="row">{{ tr('label.shape_edge_side') }}
       <select (change)="setEdge($event)">

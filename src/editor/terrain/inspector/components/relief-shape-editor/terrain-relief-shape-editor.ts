@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { Heightmaps } from "omega-game-engine";
 import { RangeFillDirective } from "@editor/shared/directives/range-fill.directive";
 import { MAX_MASK_RADIUS } from "@editor/terrain/tools/terrain-edit.behaviour";
+import { HeightBand, HeightBands, MAX_HEIGHT_FADE } from "@editor/terrain/relief/layers/height-band";
 import { AreaFrame } from "@editor/terrain/relief/layers/area-frame";
 import { LayerShape, TerrainEdge } from "@editor/terrain/relief/layers/layer-types";
 import { ReliefRecipeState } from "../../relief-recipe/relief-recipe.state";
@@ -25,6 +26,7 @@ export class TerrainReliefShapeEditor {
   protected readonly tr = tr;
   protected readonly edges: TerrainEdge[] = ["near", "far", "left", "right"];
   protected readonly maxRadius = MAX_MASK_RADIUS;
+  protected readonly maxFade = MAX_HEIGHT_FADE;
 
   constructor(
     protected readonly recipe: ReliefRecipeState,
@@ -61,6 +63,32 @@ export class TerrainReliefShapeEditor {
     const v = Number((e.target as HTMLInputElement).value);
     if (Number.isFinite(v))
       this.recipe.updateShape({ [f.key]: v } as Partial<LayerShape>);
+  }
+
+  /** Whole terrain: the heights it is limited to, if any. */
+  protected get heights(): HeightBand | undefined {
+    return this.shape.kind === "whole" ? this.shape.heights : undefined;
+  }
+
+  /** The first layer stands on flat ground, where a height limit picks nothing. */
+  protected get onFlatGround(): boolean {
+    return this.recipe.layer === 0;
+  }
+
+  /** Whole terrain: one of its height limits (an empty box: no limit). */
+  protected setHeight(end: "from" | "to", e: Event): void {
+    const text = (e.target as HTMLInputElement).value.trim();
+    this.changeHeights({ [end]: text === "" ? null : Number(text) });
+  }
+
+  protected setHeightFade(e: Event): void {
+    this.changeHeights({ fade: Number((e.target as HTMLInputElement).value) });
+  }
+
+  private changeHeights(change: Partial<HeightBand>): void {
+    this.recipe.updateShape({
+      heights: HeightBands.with(this.heights, change),
+    } as Partial<LayerShape>);
   }
 
   protected setEdge(e: Event): void {

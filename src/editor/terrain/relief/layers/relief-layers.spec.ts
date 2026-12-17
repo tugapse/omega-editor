@@ -1,6 +1,7 @@
 import { RELIEF_DEFAULT } from '../relief-options';
 import { LayerComposition } from './layer-composition';
 import { ReliefLayer, ReliefRecipe } from './layer-types';
+import { HeightBands } from './height-band';
 import { LayerParts } from './layer-parts';
 import { ShapeWeights } from './shape-weights';
 import { RecipeDocument } from './recipe-document';
@@ -106,6 +107,28 @@ describe('relief layer composition', () => {
     expect(new LayerComposition({ layers: [] }, area).heightAt(0, 0)).toBe(0);
   });
 
+  it('limits a whole terrain layer to heights of the ground below it', () => {
+    const at = (base: number, heights: any) => new LayerComposition({
+      layers: [layer({ relief: flatRelief(base) }), layer({ relief: flatRelief(5), blend: 'add', shapes: [{ kind: 'whole', heights }] })],
+    }, area).heightAt(0, 0);
+    const band = { from: 20, to: 40, fade: 10 };
+    expect([at(5, band), at(20, band), at(30, band), at(40, band), at(55, band)].map((h) => +h.toFixed(3))).toEqual([5, 25, 35, 45, 55]);
+    expect(at(15, band)).toBeCloseTo(17.5, 3);
+    expect(at(500, { from: 20, to: null, fade: 0 })).toBeCloseTo(505, 3);
+    expect(at(19, { from: 20, to: null, fade: 0 })).toBeCloseTo(19, 3);
+    expect(at(30, { from: 40, to: 20, fade: 0 })).toBeCloseTo(35, 3);
+  });
+
+  it('a height limit does not hold back the other shapes of the layer', () => {
+    const w = ShapeWeights.strongest([
+      { kind: 'whole', heights: { from: 50, to: null, fade: 0 } },
+      { kind: 'blob', x: 0.5, z: 0.5, radius: 0.1, edge: 0.01, aspect: 1, rotation: 0, roughness: 0, seed: 1 },
+    ]);
+    expect(w(0.5, 0.5, 0)).toBe(1);
+    expect(w(0.9, 0.9, 0)).toBe(0);
+    expect(w(0.9, 0.9, 60)).toBe(1);
+  });
+
   it('the valley recipe has mountains at the far edge, a river below the floor and a flat mesa', () => {
     const big = { x0: 0, z0: 0, x1: 1024, z1: 1024 };
     const layers = new LayerComposition(ValleyRecipe.create(), big);
@@ -137,6 +160,15 @@ describe('relief recipe documents', () => {
     expect(back.blobs!.file).toBe('V.relief.bin');
     expect(Object.keys(back.blobs!.entries)).toEqual(['a']);
     expect(Array.from(BlobPack.unpack(bytes!, back.blobs!)['a'])).toEqual([1, 2, 3, 4]);
+  });
+
+  it('keeps height limits, and drops those that limit nothing', () => {
+    const heights = { from: null, to: 80, fade: 15 };
+    const recipe: ReliefRecipe = { layers: [layer({ shapes: [{ kind: 'whole', heights }, { kind: 'whole' }] })] };
+    expect(RecipeDocument.read(RecipeDocument.write(recipe, {}, 'x.bin').text).recipe.layers[0].shapes).toEqual(recipe.layers[0].shapes);
+    expect(HeightBands.read({ from: 'x', fade: 3 })).toBeUndefined();
+    expect(HeightBands.read({ from: 1, fade: -4 })).toEqual({ from: 1, to: null, fade: 0 });
+    expect(HeightBands.with(heights, { to: null })).toBeUndefined();
   });
 
   it('repairs damaged fields and drops unknown shapes', () => {

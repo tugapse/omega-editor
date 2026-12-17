@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Relief recipes: a layer's "Whole terrain" shape can be limited to a range of heights (from, to and a fade), measured on the ground the layers below made. For example, rough rock only on the peaks, or dunes only on the low ground.
+
 ### Changed
 
 - The code's loose functions are classes: services where they touch the page, files or the API, domain classes where they share data, and static ones where they only calculate. Nothing changes for who uses the editor, and saved files are the same.
