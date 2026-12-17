@@ -1,13 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, ChangeDetectionStrategy, OnDestroy, OnInit, ElementRef, inject } from '@angular/core';
-import { SceneDirtyService } from '@editor/services/scene-dirty.service';
-import { MovableDirective } from '@editor/directives/moveable.directive';
-import { EditorService } from '@editor/services/editor.service';
-import { EditorSettingsService } from '@editor/services/editor.settings';
-import { WindowService } from '@editor/services/window.service';
+import { SceneDirtyService } from '@editor/scene/history/scene-dirty.service';
+import { MovableDirective } from '@editor/shared/directives/moveable.directive';
+import { EditorService } from '@editor/core/editor.service';
+import { EditorSettingsService } from '@editor/core/editor.settings';
+import { WindowService } from '@editor/shell/window/window.service';
 import { SceneEntity } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
-import { InspectorHeader } from '../../components/inspector-components/inspector-header/inspector-header';
+import { InspectorHeader } from '../controls/inspector-header/inspector-header';
 import { EntityInspector } from '../entity-inspector/entity-inspector';
 import { scoped } from '../../../i18n/i18n';
 

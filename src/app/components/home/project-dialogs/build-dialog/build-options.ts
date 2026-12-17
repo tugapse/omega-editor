@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ColorFieldDirective } from '@editor/directives/color-field.directive';
+import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';
 import { scoped } from '../../../../../i18n/i18n';
 import { BuildForm } from './build-form';
 

@@ -3,15 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetResponse } from 'src/app/api/models/omega-api.models';
-import {
-  BUNDLE_PATH,
-  ENTRY_SCRIPT,
-  SCRIPTS_DIR,
-  isScriptAsset,
-  toScriptPath,
-} from './script-workspace';
-import { scriptTemplate } from './script-templates';
-import { appUrl } from 'src/app/app-url';
+import { BUNDLE_PATH, ENTRY_SCRIPT, SCRIPTS_DIR, ScriptPaths } from './script-paths';
+import { AppUrl } from 'src/app/app-url';
+import { ScriptTemplates } from './script-templates';
 
 /** A user script: a code asset under Scripts/, with its path relative to that folder. */
 export interface ScriptFile {
@@ -42,7 +36,7 @@ export class AssetCodeService {
   async loadWorkspace(projectId: string): Promise<ScriptFile[]> {
     const files = await this.readScripts(projectId);
     if (!files.some((f) => f.path === ENTRY_SCRIPT)) {
-      files.push(await this.createScript(projectId, ENTRY_SCRIPT, scriptTemplate('game', 'Game')));
+      files.push(await this.createScript(projectId, ENTRY_SCRIPT, ScriptTemplates.create('game', 'Game')));
     }
     return files;
   }
@@ -54,10 +48,10 @@ export class AssetCodeService {
    */
   async readScripts(projectId: string): Promise<ScriptFile[]> {
     const index = await firstValueFrom(this.assets.listAssets(projectId));
-    const scriptAssets = index.assets.filter(isScriptAsset);
+    const scriptAssets = index.assets.filter(ScriptPaths.isScript);
     return Promise.all(
       scriptAssets.map(async (asset) => ({
-        path: toScriptPath(asset.virtualPath),
+        path: ScriptPaths.fromVirtual(asset.virtualPath),
         assetId: asset.id,
         content: await firstValueFrom(this.assets.getTextAssetContent(projectId, asset.id)),
       })),
@@ -103,7 +97,7 @@ export class AssetCodeService {
    * @returns A Promise that resolves to the text content of the engine typings file.
    */
   engineTypings(): Promise<string> {
-    return firstValueFrom(this.http.get(appUrl('assets/engine/omega-game-engine.d.ts'), { responseType: 'text' }));
+    return firstValueFrom(this.http.get(AppUrl.to('assets/engine/omega-game-engine.d.ts'), { responseType: 'text' }));
   }
 
   /**

@@ -5,8 +5,8 @@ import { AuthService } from '../../api/services/auth.service';
 import { UserService } from '../../api/services/user.service';
 import { UserResponse } from '../../api/models/omega-api.models';
 import { Icon } from '../icon/icon';
-import { ThemeSelector } from "@editor/components/theme-selector/theme-selector";
-import { LanguageSelector } from "@editor/components/language-selector/language-selector";
+import { ThemeSelector } from "@editor/shell/theme-selector/theme-selector";
+import { LanguageSelector } from "@editor/shell/language-selector/language-selector";
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('app.user_bar');

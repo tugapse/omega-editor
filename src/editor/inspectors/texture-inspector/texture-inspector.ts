@@ -1,5 +1,5 @@
 import { Component, Input, inject, ChangeDetectionStrategy } from "@angular/core";
-import { EditorResourceLoader } from "@editor/services/editor-resource-loader.service";
+import { EditorResourceLoader } from "@editor/assets/editor-resource-loader.service";
 import {
   Color,
   NumberRange,
@@ -7,7 +7,7 @@ import {
   TextureFilterMode,
   TextureWrapMode,
 } from "omega-game-engine";
-import { InpectorTogglePanel } from "../../components/inpector-toggle-panel/inpector-toggle-panel";
+import { InpectorTogglePanel } from "../inpector-toggle-panel/inpector-toggle-panel";
 import {
   ITargetProperty,
   ObjectInspector,

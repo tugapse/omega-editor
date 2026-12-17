@@ -1,11 +1,11 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, OnInit, output, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProjectResponse } from '../../../api/models/omega-api.models';
-import { errorMessage } from '@editor/components/asset-explorer/assets-explorer.service';
 import { HomeService } from '../home.service';
-import { projectNameError } from '../home-utils';
 import { TemplateCard } from '../template-card';
 import { scoped } from '../../../../i18n/i18n';
+import { ProjectNames } from '../project-names';
+import { ErrorText } from 'src/shared/error-text';
 
 const tr = scoped('app.home.project_dialogs.new_project_dialog');
 
@@ -54,7 +54,7 @@ export class NewProjectDialog implements OnInit, AfterViewInit {
   readonly touched = signal(false);
 
   /** Computed signal that checks for validation errors on the project name. */
-  readonly nameError = computed(() => projectNameError(this.name(), this.home.projects()));
+  readonly nameError = computed(() => ProjectNames.projectError(this.name(), this.home.projects()));
 
   constructor() {
     this.home.loadTemplates();
@@ -91,7 +91,7 @@ export class NewProjectDialog implements OnInit, AfterViewInit {
       const project = await this.home.create(this.name(), this.template(), this.description());
       this.created.emit({ project, openEditor: this.openEditor() });
     } catch (err) {
-      this.apiError.set(errorMessage(err, tr('error.project_creation_failed')));
+      this.apiError.set(ErrorText.of(err, tr('error.project_creation_failed')));
     } finally {
       this.busy.set(false);
     }

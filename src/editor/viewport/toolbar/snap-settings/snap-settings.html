@@ -1,0 +1,14 @@
+<button #button type="button" class="open" popovertarget="snap-settings-panel" [class.on]="open()" [title]="tr('title.snap')" [attr.aria-label]="tr('title.snap')">
+  <i class="fa-solid fa-magnet"></i> {{ steps().move }} m
+</button>
+
+<div #panel id="snap-settings-panel" popover="auto" class="panel" (toggle)="onToggle($event)">
+  <p>{{ tr('info.snap') }}</p>
+  @for (f of fields; track f.key) {
+    <label>
+      <span>{{ f.label }}</span>
+      <input #input type="number" step="any" [min]="f.min" [max]="f.max" [value]="steps()[f.key]" (change)="set(f.key, input)" />
+      <span class="unit">{{ f.unit }}</span>
+    </label>
+  }
+</div>

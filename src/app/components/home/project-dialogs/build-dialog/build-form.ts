@@ -1,7 +1,7 @@
 import { computed, signal } from '@angular/core';
 import { ProjectResponse } from '../../../../api/models/omega-api.models';
-import { BuildSettings } from 'src/game-build/build-settings';
-import { BuildAsset, gameScenes, isEditorOnly, isScene, pathOf } from 'src/game-build/game-assets';
+import { BuildSettings } from 'src/game-build/build-settings-file';
+import { BuildAsset, GameAssets } from 'src/game-build/game-assets';
 import { GameScene } from 'src/game-build/game-format';
 import { GameBuildOptions } from 'src/game-build/game-build.service';
 
@@ -12,12 +12,6 @@ export interface BuildFile {
   id: string;
   path: string;
 }
-
-const toggled = (set: ReadonlySet<string>, id: string) => {
-  const next = new Set(set);
-  if (!next.delete(id)) next.add(id);
-  return next;
-};
 
 /** What the build dialog asks for, and whether it can be built. */
 export class BuildForm {
@@ -47,10 +41,10 @@ export class BuildForm {
     settings: BuildSettings,
     defaultBackground: string,
   ) {
-    this.scenes = gameScenes(files.filter(isScene)).sort((a, b) => a.name.localeCompare(b.name));
+    this.scenes = GameAssets.scenes(files.filter(GameAssets.isScene)).sort((a, b) => a.name.localeCompare(b.name));
     this.files = files
-      .filter((f) => !isScene(f) && !isEditorOnly(f))
-      .map((f) => ({ id: f.id, path: pathOf(f) }))
+      .filter((f) => !GameAssets.isScene(f) && !GameAssets.isEditorOnly(f))
+      .map((f) => ({ id: f.id, path: GameAssets.path(f) }))
       .sort((a, b) => a.path.localeCompare(b.path));
     // Files deleted since the last build are forgotten.
     const exists = (id: string) => files.some((f) => f.id === id);
@@ -62,11 +56,11 @@ export class BuildForm {
   }
 
   toggleScene(id: string): void {
-    this.excluded.update((set) => toggled(set, id));
+    this.excluded.update((set) => BuildForm.toggled(set, id));
   }
 
   toggleFile(id: string): void {
-    this.included.update((set) => toggled(set, id));
+    this.included.update((set) => BuildForm.toggled(set, id));
   }
 
   setStart(id: string): void {
@@ -87,5 +81,11 @@ export class BuildForm {
 
   settings(): BuildSettings {
     return { excludedScenes: [...this.excluded()], include: [...this.included()], background: this.background() };
+  }
+
+  private static toggled(set: ReadonlySet<string>, id: string) {
+    const next = new Set(set);
+    if (!next.delete(id)) next.add(id);
+    return next;
   }
 }

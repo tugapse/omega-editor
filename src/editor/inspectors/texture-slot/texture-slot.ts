@@ -1,19 +1,17 @@
 import { Component, EventEmitter, HostListener, inject, Input, Output, signal, ChangeDetectionStrategy } from '@angular/core';
-import { Camera, renderTextureUri, Texture } from 'omega-game-engine';
-import { EditorService } from '@editor/services/editor.service';
+import { Camera, Texture, RenderTexture } from 'omega-game-engine';
+import { EditorService } from '@editor/core/editor.service';
 import { AssetService } from 'src/app/api/services/asset.service';
-import { EditorStateService } from '@editor/services/editor-state.service';
-import { EditorResourceLoader } from '@editor/services/editor-resource-loader.service';
+import { EditorStateService } from '@editor/core/editor-state.service';
+import { EditorResourceLoader } from '@editor/assets/editor-resource-loader.service';
 import {
   BUILTIN_TEXTURES,
   DraggedAsset,
-  isTextureAsset,
   MISSING_TEXTURE_URI,
   OMEGA_ASSET_DRAG_TYPE,
   TextureChoice,
-  textureDisplayName,
-  toAssetUri,
-} from '@editor/scene/texture-refs';
+  TextureRefs,
+} from '@editor/assets/texture-refs';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.inspectors.texture_slot');
@@ -97,7 +95,7 @@ export class TextureSlot {
    */
   get isEmpty(): boolean {
     const uri = this.activeUri;
-    return !uri || textureDisplayName(uri) === 'None';
+    return !uri || TextureRefs.displayName(uri) === 'None';
   }
 
   /**
@@ -117,9 +115,9 @@ export class TextureSlot {
    */
   get displayName(): string {
     const uri = this.activeUri;
-    if (!uri) return this.noneLabel ?? textureDisplayName(uri);
+    if (!uri) return this.noneLabel ?? TextureRefs.displayName(uri);
     const id = uri.startsWith('asset://') ? uri.slice(8) : null;
-    return (id && TextureSlot.assetNames().get(id)) || textureDisplayName(uri);
+    return (id && TextureSlot.assetNames().get(id)) || TextureRefs.displayName(uri);
   }
 
   /**
@@ -200,12 +198,12 @@ export class TextureSlot {
     if (!raw) return;
     event.preventDefault();
     const asset = JSON.parse(raw) as DraggedAsset;
-    if (!isTextureAsset(asset)) {
+    if (!TextureRefs.isTexture(asset)) {
       console.warn(`[TextureSlot] "${asset.name}" is not an image and cannot be used as a texture.`);
       return;
     }
     TextureSlot.rememberNames([[asset.id, asset.name]]);
-    this.choose({ uri: toAssetUri(asset.id), name: asset.name });
+    this.choose({ uri: TextureRefs.uri(asset.id), name: asset.name });
   }
 
   /**
@@ -218,9 +216,9 @@ export class TextureSlot {
     this.isLoading.set(true);
     this.assetService.listAssets(projectId).subscribe({
       next: (index) => {
-        const images = index.assets.filter((a) => isTextureAsset(a));
+        const images = index.assets.filter((a) => TextureRefs.isTexture(a));
         TextureSlot.rememberNames(images.map((a) => [a.id, a.filename]));
-        const textures = images.map((a) => ({ uri: toAssetUri(a.id), name: a.filename }));
+        const textures = images.map((a) => ({ uri: TextureRefs.uri(a.id), name: a.filename }));
         this.projectTextures.set(textures);
         this.isLoading.set(false);
       },
@@ -237,7 +235,7 @@ export class TextureSlot {
     const names = new Set(
       objects.filter((o): o is Camera => o instanceof Camera && !!o.targetTexture).map((c) => c.targetTexture),
     );
-    this.cameraTextures.set([...names].sort().map((name) => ({ uri: renderTextureUri(name), name })));
+    this.cameraTextures.set([...names].sort().map((name) => ({ uri: RenderTexture.uriOf(name), name })));
   }
 
   /**

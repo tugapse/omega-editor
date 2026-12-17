@@ -5,9 +5,9 @@ import {
 } from 'omega-game-engine';
 import { testProviders } from '../../../testing/test-providers';
 import { AudioInspector } from './audio-inspector';
-import { curvePoints } from './distance-curve/distance-curve';
-import { filterFields, filterLabel, fromSlider, toSlider } from './filter-list/filter-fields';
 import { FilterList } from './filter-list/filter-list';
+import { FilterFields } from './filter-list/filter-fields';
+import { DistanceCurve } from './distance-curve/distance-curve';
 
 class TremoloFilter extends AudioFilter {
   protected override _className = 'SlowTremoloFilter';
@@ -83,7 +83,7 @@ describe('FilterList', () => {
 
   it('keeps a typed value within the field, and leaves it alone when it is not a number', () => {
     const filter = new LowPassFilter();
-    const [frequency] = filterFields(filter);
+    const [frequency] = FilterFields.of(filter);
     const list = listOf(filter);
     const input = document.createElement('input');
     input.value = '999999';
@@ -100,8 +100,8 @@ describe('FilterList', () => {
       name: 'SlowTremoloFilter', type: ClassType.AudioFilter, path: '', description: '',
     });
     expect(listOf().available.map((f) => f.label)).toContain('Slow Tremolo');
-    expect(filterLabel('SlowTremoloFilter')).toBe('Slow Tremolo');
-    expect(filterFields(new TremoloFilter()).map((f) => [f.key, f.kind, f.label])).toEqual([
+    expect(FilterFields.label('SlowTremoloFilter')).toBe('Slow Tremolo');
+    expect(FilterFields.of(new TremoloFilter()).map((f) => [f.key, f.kind, f.label])).toEqual([
       ['speed', 'number', 'speed'], ['waveShape', 'text', 'wave shape'], ['stereo', 'toggle', 'stereo'],
     ]);
   });
@@ -112,16 +112,16 @@ describe('FilterList', () => {
   });
 
   it('a frequency slider goes in equal ratios', () => {
-    const [field] = filterFields(new LowPassFilter());
-    const middle = (toSlider(field, 20) + toSlider(field, 20000)) / 2;
-    expect(fromSlider(field, middle)).toBe(632);
-    expect(fromSlider(field, toSlider(field, 440))).toBe(440);
+    const [field] = FilterFields.of(new LowPassFilter());
+    const middle = (FilterFields.toSlider(field, 20) + FilterFields.toSlider(field, 20000)) / 2;
+    expect(FilterFields.fromSlider(field, middle)).toBe(632);
+    expect(FilterFields.fromSlider(field, FilterFields.toSlider(field, 440))).toBe(440);
   });
 });
 
-describe('curvePoints', () => {
+describe('DistanceCurve.curve', () => {
   it('starts at the top and ends at the bottom', () => {
-    const points = curvePoints(1, 20, 'linear').split(' ');
+    const points = DistanceCurve.curve(1, 20, 'linear').split(' ');
     expect(points[0]).toBe('0.0,0.0');
     expect(points.at(-1)).toBe('200.0,48.0');
   });

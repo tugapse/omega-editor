@@ -1,5 +1,5 @@
 import { AsyncZipDeflate, strToU8, Zip, ZipPassThrough } from 'fflate';
-import { BuildAsset, extensionOf } from './game-assets';
+import { BuildAsset, GameAssets } from './game-assets';
 import { ASSETS_DIR, GAME_DIR, GAME_FORMAT, GAME_FORMAT_VERSION, GameManifest, MANIFEST_FILE } from './game-format';
 
 /** Already compressed: packing them again only takes time. */
@@ -8,51 +8,55 @@ const PACKED = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'mp3', 'ogg', 'm4a'
 /** The project's own JSON files: as .json, web servers know their type and compress them. */
 const JSON_FILES = new Set(['scene', 'prefab', 'mat']);
 
-/**
- * Where an asset goes in the game: named by its content, so browsers never show
- * an old copy, equal files are packed once, and the project's file names stay private.
- * @param asset The file.
- */
-export function assetFile(asset: BuildAsset): string {
-  const own = extensionOf(asset.filename);
-  const ext = JSON_FILES.has(own) ? 'json' : own;
-  return `${ASSETS_DIR}${asset.sha256?.slice(0, 16) || asset.id}${ext ? `.${ext}` : ''}`;
-}
+/** Makes an exported game's manifest and page. */
+export class GamePackager {
+  /**
+   * Where an asset goes in the game: named by its content, so browsers never show
+   * an old copy, equal files are packed once, and the project's file names stay private.
+   * @param asset The file.
+   */
+  static assetFile(asset: BuildAsset): string {
+    const own = GameAssets.extension(asset.filename);
+    const ext = JSON_FILES.has(own) ? 'json' : own;
+    return `${ASSETS_DIR}${asset.sha256?.slice(0, 16) || asset.id}${ext ? `.${ext}` : ''}`;
+  }
 
-/**
- * game.json for a set of files.
- * @param info What the build decided.
- * @param assets The files in the game.
- */
-export function makeManifest(
-  info: Omit<GameManifest, 'format' | 'version' | 'assets'>,
-  assets: readonly BuildAsset[],
-): GameManifest {
-  return {
-    format: GAME_FORMAT,
-    version: GAME_FORMAT_VERSION,
-    ...info,
-    startScene: info.startScene.toLowerCase(),
-    scenes: info.scenes.map((s) => ({ ...s, id: s.id.toLowerCase() })),
-    assets: Object.fromEntries(assets.map((a) => [a.id.toLowerCase(), assetFile(a)])),
-  };
-}
+  /**
+   * game.json for a set of files.
+   * @param info What the build decided.
+   * @param assets The files in the game.
+   */
+  static manifest(
+    info: Omit<GameManifest, 'format' | 'version' | 'assets'>,
+    assets: readonly BuildAsset[],
+  ): GameManifest {
+    return {
+      format: GAME_FORMAT,
+      version: GAME_FORMAT_VERSION,
+      ...info,
+      startScene: info.startScene.toLowerCase(),
+      scenes: info.scenes.map((s) => ({ ...s, id: s.id.toLowerCase() })),
+      assets: Object.fromEntries(assets.map((a) => [a.id.toLowerCase(), GamePackager.assetFile(a)])),
+    };
+  }
 
-const escapeHtml = (text: string) =>
-  text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  /**
+   * The game's page, from the player's.
+   * @param template player/index.html.
+   * @param manifest The game.
+   */
+  static page(template: string, manifest: GameManifest): string {
+    const values: Record<string, string> = {
+      TITLE: GamePackager.escapeHtml(manifest.name),
+      BACKGROUND: GamePackager.escapeHtml(manifest.background),
+      BUILD: encodeURIComponent(manifest.build),
+    };
+    return template.replace(/%(TITLE|BACKGROUND|BUILD)%/g, (_, key: string) => values[key]);
+  }
 
-/**
- * The game's page, from the player's.
- * @param template player/index.html.
- * @param manifest The game.
- */
-export function makePage(template: string, manifest: GameManifest): string {
-  const values: Record<string, string> = {
-    TITLE: escapeHtml(manifest.name),
-    BACKGROUND: escapeHtml(manifest.background),
-    BUILD: encodeURIComponent(manifest.build),
-  };
-  return template.replace(/%(TITLE|BACKGROUND|BUILD)%/g, (_, key: string) => values[key]);
+  private static escapeHtml(text: string) {
+    return text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  }
 }
 
 /** The zip of a game, made as its files come. */
@@ -94,7 +98,7 @@ export class GameZip {
   add(name: string, content: string | Uint8Array): void {
     if (this.names.has(name)) return;
     this.names.add(name);
-    const file = PACKED.has(extensionOf(name)) ? new ZipPassThrough(name) : new AsyncZipDeflate(name, { level: 6 });
+    const file = PACKED.has(GameAssets.extension(name)) ? new ZipPassThrough(name) : new AsyncZipDeflate(name, { level: 6 });
     this.zip.add(file);
     file.push(typeof content === 'string' ? strToU8(content) : content, true);
   }

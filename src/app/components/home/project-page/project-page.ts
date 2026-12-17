@@ -5,16 +5,18 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AssetResponse, ProjectResponse } from '../../../api/models/omega-api.models';
 import { ConfirmationService } from '../../../services/confirmation.service';
-import { errorMessage } from '@editor/components/asset-explorer/assets-explorer.service';
 import { HomeService } from '../home.service';
-import { formatBytes } from '@editor/components/asset-explorer/asset-paths';
-import { isArchived, projectNameError, relativeTime, sceneDisplayName, sceneNameError } from '../home-utils';
 import { HomeMenu, HomeMenuItem } from '../project-dialogs/home-menu';
 import { ProjectThumb } from '../project-thumb';
 import { Picture } from '../picture';
 import { AssetService } from '../../../api/services/asset.service';
 import { Observable } from 'rxjs';
 import { scoped } from '../../../../i18n/i18n';
+import { ProjectNames } from '../project-names';
+import { ProjectCard } from '../project-card';
+import { ProjectList } from '../project-list';
+import { ErrorText } from 'src/shared/error-text';
+import { AssetFormat } from '@editor/assets/explorer/asset-format';
 
 const tr = scoped('app.home.project_page');
 
@@ -50,7 +52,7 @@ export class ProjectPage {
   /** The current text input value for the project name. */
   readonly nameText = signal('');
   /** Computed validation error for the project name. */
-  readonly nameError = computed(() => projectNameError(this.nameText(), this.home.projects(), this.project().id));
+  readonly nameError = computed(() => ProjectNames.projectError(this.nameText(), this.home.projects(), this.project().id));
   /** State for editing the project description. */
   readonly editingDescription = signal(false);
   /** The current text input value for the project description. */
@@ -65,7 +67,7 @@ export class ProjectPage {
     const edit = this.sceneEdit();
     if (!edit) return null;
     const others = this.scenes().filter((s) => s.id !== edit).map((s) => s.filename);
-    return sceneNameError(this.sceneText(), others);
+    return ProjectNames.sceneError(this.sceneText(), others);
   });
   /** Signal tracking which scene is currently undergoing a busy operation (e.g., renaming). */
   readonly busyScene = signal<string | null>(null);
@@ -78,7 +80,7 @@ export class ProjectPage {
   /** Computed value for the ID of the starting scene in the project settings. */
   readonly startSceneId = computed(() => this.project().settings?.startScene ?? null);
   /** Computed value indicating if the project is archived. */
-  readonly archived = computed(() => isArchived(this.project()));
+  readonly archived = computed(() => ProjectList.isArchived(this.project()));
   /** Computed list of scenes, sorted by last scene status, then by updated date, then by filename. */
   readonly sortedScenes = computed(() => {
     const last = this.lastSceneId();
@@ -126,10 +128,10 @@ export class ProjectPage {
     ];
   }
 
-  readonly formatBytes = formatBytes;
+  readonly formatBytes = AssetFormat.bytes;
 
-  readonly relativeTime = relativeTime;
-  readonly sceneDisplayName = sceneDisplayName;
+  readonly relativeTime = ProjectCard.relativeTime;
+  readonly sceneDisplayName = ProjectNames.sceneDisplay;
 
   private loadedFor: string | null = null;
 
@@ -174,7 +176,7 @@ export class ProjectPage {
       this.scenes.set(await this.home.listScenes(this.project()));
     } catch (err) {
       console.error('Failed to load scenes', err);
-      this.scenesError.set(errorMessage(err, tr('status.scenes_load_failed')));
+      this.scenesError.set(ErrorText.of(err, tr('status.scenes_load_failed')));
     } finally {
       this.scenesLoading.set(false);
     }
@@ -311,7 +313,7 @@ export class ProjectPage {
    */
   sceneAction(id: string, scene: AssetResponse): void {
     if (id === 'open') this.home.openScene(this.project(), scene.id);
-    else if (id === 'start') this.home.setStartScene(this.project(), scene.id, sceneDisplayName(scene.filename));
+    else if (id === 'start') this.home.setStartScene(this.project(), scene.id, ProjectNames.sceneDisplay(scene.filename));
     else if (id === 'clear-start') this.home.setStartScene(this.project(), null);
     else if (id === 'rename') this.startRenameScene(scene);
     else if (id === 'duplicate') this.duplicateScene(scene);
@@ -348,7 +350,7 @@ export class ProjectPage {
    * @param {AssetResponse} scene The scene to be renamed.
    */
   startRenameScene(scene: AssetResponse): void {
-    this.sceneText.set(sceneDisplayName(scene.filename));
+    this.sceneText.set(ProjectNames.sceneDisplay(scene.filename));
     this.sceneEdit.set(scene.id);
     this.focusSceneInput();
   }
@@ -379,7 +381,7 @@ export class ProjectPage {
     const edit = this.sceneEdit();
     if (!edit || this.busyScene()) return;
     const scene = this.scenes().find((s) => s.id === edit);
-    if (scene && this.sceneText().trim() === sceneDisplayName(scene.filename)) {
+    if (scene && this.sceneText().trim() === ProjectNames.sceneDisplay(scene.filename)) {
       this.sceneEdit.set(null);
       return;
     }
@@ -392,7 +394,7 @@ export class ProjectPage {
       if (edit === 'new') {
         const created = await this.home.createScene(this.project(), this.sceneText(), this.scenes());
         this.scenes.update((list) => [...list, created]);
-        this.home.notify(tr('status.scene_created', { created: sceneDisplayName(created.filename) }));
+        this.home.notify(tr('status.scene_created', { created: ProjectNames.sceneDisplay(created.filename) }));
         this.home.refresh(this.project());
       } else if (scene) {
         const renamed = await this.home.renameScene(this.project(), scene, this.sceneText());
@@ -417,10 +419,10 @@ export class ProjectPage {
     try {
       const copy = await this.home.duplicateScene(this.project(), scene, this.scenes());
       this.scenes.update((list) => [...list, copy]);
-      this.home.notify(tr('status.scene_duplicated', { copy: sceneDisplayName(copy.filename) }));
+      this.home.notify(tr('status.scene_duplicated', { copy: ProjectNames.sceneDisplay(copy.filename) }));
       this.home.refresh(this.project());
     } catch (err) {
-      this.home.fail(err, tr('error.scene_duplicate_failed', { scene: sceneDisplayName(scene.filename) }));
+      this.home.fail(err, tr('error.scene_duplicate_failed', { scene: ProjectNames.sceneDisplay(scene.filename) }));
     } finally {
       this.busyScene.set(null);
     }
@@ -432,7 +434,7 @@ export class ProjectPage {
    * @returns {Promise<void>} A promise that resolves after the scene is trashed and the UI is refreshed.
    */
   async trashScene(scene: AssetResponse): Promise<void> {
-    const name = sceneDisplayName(scene.filename);
+    const name = ProjectNames.sceneDisplay(scene.filename);
     const ok = await firstValueFrom(
       this.confirmation.confirm({
         title: tr('question.move_to_trash', { name: name }),

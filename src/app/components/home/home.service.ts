@@ -4,24 +4,15 @@ import { firstValueFrom } from 'rxjs';
 import { AssetService } from '../../api/services/asset.service';
 import { ProjectService } from '../../api/services/project.service';
 import { AssetResponse, ProjectResponse, ProjectTemplate } from '../../api/models/omega-api.models';
-import { createDefaultScene } from '@editor/scene/default-scene';
-import { EngineAssetType } from '@editor/models/asset-types';
-import { errorMessage } from '@editor/components/asset-explorer/assets-explorer.service';
+import { EngineAssetType } from '@editor/assets/asset-type';
 import { LoadingService } from '../../services/loading.service';
 import { UpdateProjectRequest } from '../../api/models/omega-api.models';
-import {
-  continueProjects,
-  filterProjects,
-  freeCopyName,
-  isArchived,
-  ProjectSort,
-  ProjectView,
-  sceneDisplayName,
-  sceneFileName,
-  sceneToOpen,
-  sortProjects,
-} from './home-utils';
+import { ProjectSort, ProjectView, ProjectList } from './project-list';
 import { scoped } from '../../../i18n/i18n';
+import { FileDownloadService } from 'src/shared/file-download.service';
+import { ProjectNames } from './project-names';
+import { ErrorText } from 'src/shared/error-text';
+import { DefaultScene } from '@editor/scene/default-scene';
 
 const tr = scoped('app.home');
 
@@ -58,30 +49,6 @@ interface HomePrefs {
 }
 
 /**
- * @function readPrefs
- * @description Reads the stored user preferences from localStorage.
- * @returns {HomePrefs} The parsed preferences, or an empty object if reading fails.
- */
-function readPrefs(): HomePrefs {
-  try {
-    return JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}');
-  } catch {
-    return {};
-  }
-}
-
-/**
- * @function folderOf
- * @description Extracts the directory path from a given file path.
- * @param {string} path The full path of the file or directory.
- * @returns {string} The parent directory path, or an empty string if no directory is found.
- */
-function folderOf(path: string): string {
-  const i = path.lastIndexOf('/');
-  return i > 0 ? path.slice(0, i) : '';
-}
-
-/**
  * @class HomeService
  * @description State and actions of the projects hub. This service manages the list of projects,
  * how they are displayed, and handles all interactions with projects and their scenes.
@@ -95,6 +62,7 @@ export class HomeService {
   private assets = inject(AssetService);
   private router = inject(Router);
   private loadingOverlay = inject(LoadingService);
+  private downloads = inject(FileDownloadService);
 
   /** The observable signal holding the list of all projects. */
   readonly projects = signal<ProjectResponse[]>([]);
@@ -112,9 +80,9 @@ export class HomeService {
   /** Signal for the current search query string. */
   readonly query = signal('');
   /** Signal for the current project sorting method. */
-  readonly sort = signal<ProjectSort>(readPrefs().sort ?? 'recent');
+  readonly sort = signal<ProjectSort>(HomeService.readPrefs().sort ?? 'recent');
   /** Signal for the current project view mode. */
-  readonly view = signal<ProjectView>(readPrefs().view ?? 'grid');
+  readonly view = signal<ProjectView>(HomeService.readPrefs().view ?? 'grid');
   /** Signal indicating whether archived projects should be visible. */
   readonly showArchived = signal(false);
 
@@ -122,12 +90,12 @@ export class HomeService {
    * Computed property that returns the filtered, sorted, and viewed list of projects.
    * @returns {ProjectResponse[]} The list of projects ready for display.
    */
-  readonly visible = computed(() => sortProjects(filterProjects(this.projects(), this.query(), this.showArchived()), this.sort()));
+  readonly visible = computed(() => ProjectList.sort(ProjectList.filter(this.projects(), this.query(), this.showArchived()), this.sort()));
   /**
    * Computed property that returns the total count of archived projects.
    * @returns {number} The count of archived projects.
    */
-  readonly archivedCount = computed(() => this.projects().filter(isArchived).length);
+  readonly archivedCount = computed(() => this.projects().filter(ProjectList.isArchived).length);
   /**
    * Computed property that returns the total count of active projects.
    * @returns {number} The count of active projects.
@@ -137,7 +105,7 @@ export class HomeService {
    * Computed property that returns a list indicating projects that can be continued from.
    * @returns {ProjectResponse[]} A list of projects that have scenes.
    */
-  readonly continueList = computed(() => continueProjects(this.projects()));
+  readonly continueList = computed(() => ProjectList.toContinue(this.projects()));
 
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -155,7 +123,7 @@ export class HomeService {
       this.projects.set(await firstValueFrom(this.projectsApi.listProjects()));
     } catch (err) {
       console.error('Failed to load projects', err);
-      this.loadError.set(errorMessage(err, tr('status.load_failed')));
+      this.loadError.set(ErrorText.of(err, tr('status.load_failed')));
     } finally {
       this.loading.set(false);
     }
@@ -309,7 +277,7 @@ export class HomeService {
    * @returns {Promise<ProjectResponse | null>} A promise that resolves with the new copy, or null if duplication fails.
    */
   async duplicate(project: ProjectResponse): Promise<ProjectResponse | null> {
-    const name = freeCopyName(`${project.name} copy`, this.projects().map((p) => p.name)).slice(0, 100);
+    const name = ProjectNames.freeCopy(`${project.name} copy`, this.projects().map((p) => p.name)).slice(0, 100);
     this.loadingOverlay.show(tr('status.duplicating', { name: project.name }));
     try {
       const copy = await firstValueFrom(this.projectsApi.duplicateProject(project.id, name));
@@ -333,12 +301,7 @@ export class HomeService {
     this.loadingOverlay.show(tr('status.packing', { name: project.name }));
     try {
       const blob = await firstValueFrom(this.projectsApi.exportProject(project.id));
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${project.slug || 'project'}.omega.zip`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      this.downloads.save(blob, `${project.slug || 'project'}.omega.zip`);
       this.notify(tr('status.project_exported', { name: project.name }));
     } catch (err) {
       this.fail(err, tr('error.export_failed', { name: project.name }));
@@ -360,7 +323,7 @@ export class HomeService {
     this.loadingOverlay.show(tr('status.importing', { name: file.name }));
     try {
       const imported = await firstValueFrom(this.projectsApi.importProject(file));
-      const name = freeCopyName(imported.name, this.projects().map((p) => p.name));
+      const name = ProjectNames.freeCopy(imported.name, this.projects().map((p) => p.name));
       let project = imported;
       if (name !== imported.name) {
         project = await firstValueFrom(this.projectsApi.updateProject(imported.id, { name })).catch(() => imported);
@@ -411,7 +374,7 @@ export class HomeService {
   async openInEditor(project: ProjectResponse): Promise<void> {
     try {
       const scenes = await this.listScenes(project);
-      const scene = sceneToOpen(project, scenes) ?? (await this.createScene(project, tr('status.default_scene_name'), []));
+      const scene = ProjectList.sceneToOpen(project, scenes) ?? (await this.createScene(project, tr('status.default_scene_name'), []));
       this.openScene(project, scene.id);
     } catch (err) {
       this.fail(err, tr('error.open_failed', { name: project.name }));
@@ -438,10 +401,10 @@ export class HomeService {
    * @returns {Promise<AssetResponse>} A promise resolving to the newly created scene asset.
    */
   async createScene(project: ProjectResponse, name: string, existing: AssetResponse[]): Promise<AssetResponse> {
-    const base = sceneDisplayName(sceneFileName(name));
-    const free = freeCopyName(base, existing.filter((s) => folderOf(s.virtualPath) === SCENES_FOLDER).map((s) => sceneDisplayName(s.filename)));
-    const file = sceneFileName(free);
-    const scene = createDefaultScene(free);
+    const base = ProjectNames.sceneDisplay(ProjectNames.sceneFile(name));
+    const free = ProjectNames.freeCopy(base, existing.filter((s) => HomeService.folderOf(s.virtualPath) === SCENES_FOLDER).map((s) => ProjectNames.sceneDisplay(s.filename)));
+    const file = ProjectNames.sceneFile(free);
+    const scene = DefaultScene.create(free);
     const blob = new File([JSON.stringify(scene.toJsonObject())], file, { type: 'application/json' });
     return firstValueFrom(this.assets.uploadAsset(project.id, blob, `${SCENES_FOLDER}/${file}`, EngineAssetType.Scene, 'rename'));
   }
@@ -455,9 +418,9 @@ export class HomeService {
    * @throws {Error} Throws with the API's message if renaming fails.
    */
   async renameScene(project: ProjectResponse, scene: AssetResponse, name: string): Promise<AssetResponse> {
-    const folder = folderOf(scene.virtualPath);
+    const folder = HomeService.folderOf(scene.virtualPath);
     return firstValueFrom(
-      this.assets.updateAsset(project.id, scene.id, { virtualPath: `${folder}/${sceneFileName(name)}`, onConflict: 'fail' }),
+      this.assets.updateAsset(project.id, scene.id, { virtualPath: `${folder}/${ProjectNames.sceneFile(name)}`, onConflict: 'fail' }),
     );
   }
 
@@ -469,9 +432,9 @@ export class HomeService {
    * @returns {Promise<AssetResponse>} A promise resolving to the newly created duplicate scene.
    */
   async duplicateScene(project: ProjectResponse, scene: AssetResponse, all: AssetResponse[]): Promise<AssetResponse> {
-    const folder = folderOf(scene.virtualPath);
-    const taken = all.filter((s) => folderOf(s.virtualPath) === folder).map((s) => sceneDisplayName(s.filename));
-    const name = sceneFileName(freeCopyName(sceneDisplayName(scene.filename), taken));
+    const folder = HomeService.folderOf(scene.virtualPath);
+    const taken = all.filter((s) => HomeService.folderOf(s.virtualPath) === folder).map((s) => ProjectNames.sceneDisplay(s.filename));
+    const name = ProjectNames.sceneFile(ProjectNames.freeCopy(ProjectNames.sceneDisplay(scene.filename), taken));
     const blob = await firstValueFrom(this.assets.getRawAssetContent(project.id, scene.id));
     return firstValueFrom(
       this.assets.uploadAsset(project.id, new File([blob], name, { type: 'application/json' }), `${folder}/${name}`, EngineAssetType.Scene, 'rename'),
@@ -508,7 +471,7 @@ export class HomeService {
    */
   fail(err: unknown, fallback: string): void {
     console.error(fallback, err);
-    this.notify(errorMessage(err, fallback), 'error');
+    this.notify(ErrorText.of(err, fallback), 'error');
   }
 
   /**
@@ -521,5 +484,27 @@ export class HomeService {
     } catch {
       /* not remembered */
     }
+  }
+
+  /**
+   * @description Reads the stored user preferences from localStorage.
+   * @returns {HomePrefs} The parsed preferences, or an empty object if reading fails.
+   */
+  private static readPrefs(): HomePrefs {
+    try {
+      return JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  /**
+   * @description Extracts the directory path from a given file path.
+   * @param {string} path The full path of the file or directory.
+   * @returns {string} The parent directory path, or an empty string if no directory is found.
+   */
+  private static folderOf(path: string): string {
+    const i = path.lastIndexOf('/');
+    return i > 0 ? path.slice(0, i) : '';
   }
 }

@@ -1,11 +1,11 @@
-import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
-import { PrefabLinkService } from '@editor/components/asset-explorer/prefab-link.service';
-import { prefabInstanceRoot } from 'omega-game-engine';
-import { makeMainCamera } from '@editor/scene/game-view';
-import { FileEntry } from '@editor/components/asset-explorer/asset-paths';
-import { EditorStateService } from '@editor/services/editor-state.service';
+import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
+import { PrefabLinkService } from '@editor/assets/explorer/prefab-link.service';
+import { PrefabInstances } from 'omega-game-engine';
+import { FileEntry } from '@editor/assets/explorer/asset-paths';
+import { EditorStateService } from '@editor/core/editor-state.service';
+import { BehaviourCreatorService } from '@editor/scene/entities/behaviour-creator.service';
 import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
-import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
+import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 
 import { CommonModule } from '@angular/common';
 import {
@@ -15,9 +15,7 @@ import {
   EntityBehaviour,
   SceneEntity,
   NumberRange,
-  ObjectInstanciator,
   ClassMetadata,
-  ClassType,
   TerrainBehaviour,
   TerrainVegetationBehaviour,
   TerrainGrassBehaviour,
@@ -33,28 +31,23 @@ import {
 import { DropdownItem } from 'src/app/components/dropdown/dropdown';
 import { Icon } from 'src/app/components/icon/icon';
 import { Toggle } from 'src/app/components/toggle/toggle';
-import { AddBehaviourMenuComponent } from '../../components/add-behaviour-menu/add-behaviour-menu';
+import { AddBehaviourMenuComponent } from '../add-behaviour-menu/add-behaviour-menu';
 import { BehaviourInspector } from '../behaviour-inspector/behaviour-inspector';
 import { ColorInspector } from '../color-inspector/color-inspector';
 import { DefaultInspector } from '../default-inspector/default-inspector';
-import {
-  ITargetObject,
-  ITargetProperty,
-  ObjectInspector,
-} from '../object-inspector/object-inspector';
+import { ITargetObject, ITargetProperty, ObjectInspector } from '../object-inspector/object-inspector';
 import { TransformInspector } from '../transform-inspector/transform-inspector';
-import { TextInputInspector } from '@editor/components/inspector-components/text-input-inspector/text-input-inspector';
-import { TerrainInspector } from '../terrain-inspector/terrain-inspector';
+import { TextInputInspector } from '@editor/inspectors/controls/text-input-inspector/text-input-inspector';
+import { TerrainInspector } from '@editor/terrain/inspector/terrain-inspector';
 import { PhysicsInspector } from '../physics-inspector/physics-inspector';
 import { AudioInspector } from '../audio-inspector/audio-inspector';
 import { scoped } from '../../../i18n/i18n';
+import { GameView } from '@editor/viewport/camera/game-view';
 
 const tr = scoped('editor.inspectors.entity_inspector');
 
 /** Behaviours that belong to a terrain and are handled by its inspector. */
 const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, TerrainPebblesBehaviour, TerrainOutcropsBehaviour, TerrainErosionBehaviour];
-/** Their registered names (class names are minified in production builds). */
-const TERRAIN_PART_NAMES = new Set(['TerrainVegetationBehaviour', 'TerrainGrassBehaviour', 'TerrainPebblesBehaviour', 'TerrainOutcropsBehaviour', 'TerrainErosionBehaviour']);
 
 /**
  * @description Inspector component responsible for displaying and allowing modification of properties
@@ -127,7 +120,7 @@ export class EntityInspector extends ObjectInspector {
    * @returns {SceneEntity | null} The instance root, or null if not linked.
    */
   get instanceRoot(): SceneEntity | null {
-    return this.entity ? prefabInstanceRoot(this.entity) : null;
+    return this.entity ? PrefabInstances.rootOf(this.entity) : null;
   }
 
   /**
@@ -266,6 +259,8 @@ export class EntityInspector extends ObjectInspector {
     this.entity = entity;
   }
 
+  private readonly behaviourCreator = inject(BehaviourCreatorService);
+
   entity?: SceneEntity | null;
   isAddBehaviourMenuOpen = false;
   availableBehaviours: ClassMetadata[] = [];
@@ -375,12 +370,7 @@ export class EntityInspector extends ObjectInspector {
     this.menuX = rect.right - 320;
     this.menuY = rect.bottom + 4;
 
-    this.availableBehaviours = ObjectInstanciator.getMetadata([
-      ClassType.EntityBehaviour,
-      ClassType.RenderBehaviour,
-    ]).filter(
-      (b) => b.name !== 'EntityBehaviour' && b.name !== 'RenderBehaviour' && !TERRAIN_PART_NAMES.has(b.name),
-    ) as ClassMetadata[];
+    this.availableBehaviours = this.behaviourCreator.kinds();
     this.isAddBehaviourMenuOpen = true;
   }
 
@@ -421,15 +411,7 @@ export class EntityInspector extends ObjectInspector {
    * @param {ClassMetadata} behaviour The metadata of the behaviour to add.
    */
   onBehaviourSelected(behaviour: ClassMetadata) {
-    if (!this.entity) return;
-    const instance = ObjectInstanciator.instanciateObjectFromJsonData(
-      behaviour.name,
-      [this.editorService.gl],
-    );
-    if (instance) {
-      this.entity.addBehaviour(instance as EntityBehaviour);
-      this.editorService.onSceneUpdated.emit(this.editorService.scene);
-    }
+    if (this.entity) this.behaviourCreator.add([this.entity], behaviour);
   }
 
   /**
@@ -455,7 +437,7 @@ export class EntityInspector extends ObjectInspector {
     this.entity![item.key] = value;
     // One main camera per scene: marking this one unmarks the others.
     if (item.key === 'isMain' && value === true && this.entity instanceof Camera && this.entity.scene) {
-      makeMainCamera(this.entity.scene.objects, this.entity);
+      GameView.makeMainCamera(this.entity.scene.objects, this.entity);
     }
     this.editorService.requestCanvasResize();
   }

@@ -1,7 +1,8 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
-import { EditorService } from '@editor/services/editor.service';
+import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
+import { EditorService } from '@editor/core/editor.service';
 import { ColliderBehaviour, ColliderShape, MeshData, MeshRendererBehaviour, RigidBodyBehaviour, RigidBodyType } from 'omega-game-engine';
+import { AxisChecks } from './axis-checks/axis-checks';
 import { Icon } from 'src/app/components/icon/icon';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { scoped } from '../../../i18n/i18n';
@@ -19,7 +20,7 @@ type EditableShape = 'box' | 'sphere' | 'capsule' | 'cylinder';
  */
 @Component({
   selector: 'editor-physics-inspector',
-  imports: [InpectorTogglePanel, Icon],
+  imports: [InpectorTogglePanel, Icon, AxisChecks],
   templateUrl: './physics-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './physics-inspector.scss',
@@ -223,6 +224,9 @@ export class PhysicsInspector {
   }
 
   // ---- Body ----
+
+  /** Only forces and contacts respect the frozen axes, so only a dynamic body has them. */
+  protected readonly dynamic = RigidBodyType.Dynamic;
 
   /**
    * Sets the rigid body type of the current behaviour.

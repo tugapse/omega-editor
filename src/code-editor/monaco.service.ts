@@ -1,6 +1,6 @@
 import { Injectable, inject, NgZone } from '@angular/core';
-import { appUrl } from 'src/app/app-url';
 import { scoped } from '../i18n/i18n';
+import { AppUrl } from 'src/app/app-url';
 
 const tr = scoped('code_editor.monaco');
 
@@ -228,9 +228,9 @@ export class MonacoService {
 
     const loaderScript = document.createElement('script');
     loaderScript.type = 'text/javascript';
-    loaderScript.src = appUrl('assets/monaco/vs/loader.js');
+    loaderScript.src = AppUrl.to('assets/monaco/vs/loader.js');
     loaderScript.onload = () => {
-      (window as any).require.config({ paths: { vs: appUrl('assets/monaco/vs') } });
+      (window as any).require.config({ paths: { vs: AppUrl.to('assets/monaco/vs') } });
       this.ngZone.run(() => {
         (window as any).require(['vs/editor/editor.main'], () => {
           onReady();
@@ -676,7 +676,7 @@ export class MonacoService {
       for (const d of diagnostics) {
         if (d.category !== 1) continue; // ts.DiagnosticCategory.Error
         const pos = model.getPositionAt(d.start ?? 0);
-        errors.push({ path: uri.path.slice(1), line: pos.lineNumber, column: pos.column, text: flattenMessage(d.messageText) });
+        errors.push({ path: uri.path.slice(1), line: pos.lineNumber, column: pos.column, text: MonacoService.flattenMessage(d.messageText) });
       }
     }
     return errors;
@@ -703,16 +703,16 @@ export class MonacoService {
       this.editorInstance = null;
     }
   }
+
+  /**
+   * @description Recursively flattens a complex diagnostic message object into a single, readable string.
+   * @param {any} message - The message object from the TypeScript worker.
+   * @returns {string} The flattened message string.
+   */
+  private static flattenMessage(message: any): string {
+    if (typeof message === 'string') return message;
+    const next = (message?.next ?? []).map(MonacoService.flattenMessage).join(' ');
+    return [message?.messageText, next].filter(Boolean).join(' ');
+  }
 }
 
-/**
- * @function flattenMessage
- * @description Recursively flattens a complex diagnostic message object into a single, readable string.
- * @param {any} message - The message object from the TypeScript worker.
- * @returns {string} The flattened message string.
- */
-function flattenMessage(message: any): string {
-  if (typeof message === 'string') return message;
-  const next = (message?.next ?? []).map(flattenMessage).join(' ');
-  return [message?.messageText, next].filter(Boolean).join(' ');
-}

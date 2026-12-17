@@ -1,4 +1,4 @@
-import { SceneLoadWatchdog } from "./scene-load-watchdog";
+import { SceneLoadWatchdog } from "@editor/core/scene-load-watchdog";
 import { CommonModule } from "@angular/common";
 import {
   AfterViewInit,
@@ -18,40 +18,37 @@ import { firstValueFrom, Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { AssetService } from "src/app/api/services/asset.service";
 import { ProjectService } from "src/app/api/services/project.service";
-import { EntityPicker as EditorEntityPicker } from "./behaviours/scene-editor/entitypick.behaviour";
-import { SceneIcons } from "./behaviours/scene-editor/scene-icons";
-import { TerrainOverlay } from "./behaviours/terrain/terrain-overlay";
-import { EditorGridBehaviour } from "./behaviours/scene-editor/grid-behaviour";
-import { ToastService } from "./services/toast.service";
-import { TerrainEditBehaviour } from "./behaviours/terrain/terrain-edit.behaviour";
-import { ColliderGizmo } from "./behaviours/scene-editor/collider-gizmo";
-import { EngineQualityService } from "./services/engine-quality.service";
-import { AssetsExplorerComponent } from "./components/asset-explorer/assets-explorer.component";
-import { Canvas, EngineStats } from "./components/canvas/canvas";
-import { EngineStatsComponent } from "./components/engine-stats/engine-stats";
-import { SceneTree } from "./components/scene-tree/scene-tree";
-import { TopBar } from "./components/top-bar/top-bar";
-import { AssetExplorerWindow } from "./components/window/window";
-import { WorkspaceComponent } from "./components/workspace/workspace";
+import { EntityPicker as EditorEntityPicker } from "@editor/viewport/scene-editor/entity-picker";
+import { SceneIcons } from "@editor/viewport/scene-editor/scene-icons";
+import { TerrainOverlay } from "@editor/terrain/tools/terrain-overlay";
+import { EditorGridBehaviour } from "@editor/viewport/scene-editor/grid-behaviour";
+import { ToastService } from "@editor/shell/toast/toast.service";
+import { TerrainEditBehaviour } from "@editor/terrain/tools/terrain-edit.behaviour";
+import { ColliderGizmo } from "@editor/viewport/scene-editor/collider-gizmo";
+import { EngineQualityService } from "@editor/quality/engine-quality.service";
+import { AssetsExplorerComponent } from "@editor/assets/explorer/assets-explorer.component";
+import { Canvas, EngineStats } from "@editor/viewport/canvas/canvas";
+import { EngineStatsComponent } from "@editor/viewport/engine-stats/engine-stats";
+import { SceneTree } from "@editor/scene/tree/scene-tree";
+import { TopBar } from "@editor/shell/top-bar/top-bar";
+import { AssetExplorerWindow } from "@editor/shell/window/window";
+import { WorkspaceComponent } from "@editor/shell/workspace/workspace";
 import { EditorInpector } from "./inspectors/inpector-window/inpector";
-import { EditorStateService } from "./services/editor-state.service";
-import { EditorService } from "./services/editor.service";
-import { EditorSettingsService } from "./services/editor.settings";
-import { SceneTreeService } from "./services/scene-tree.service";
-import { WindowService } from "./services/window.service";
-import { EditorMainMenu } from "./components/editor-main-menu/editor-main-menu";
-import { NewTerrainDialog } from "./components/new-terrain-dialog/new-terrain-dialog";
-import { HeightmapTerrainDialog } from "./components/heightmap-terrain-dialog/heightmap-terrain-dialog";
+import { EditorStateService } from "@editor/core/editor-state.service";
+import { EditorService } from "@editor/core/editor.service";
+import { EditorSettingsService } from "@editor/core/editor.settings";
+import { SceneTreeService } from "@editor/scene/tree/scene-tree.service";
+import { WindowService } from "@editor/shell/window/window.service";
+import { EditorMainMenu } from "@editor/shell/editor-main-menu/editor-main-menu";
+import { NewTerrainDialog } from "@editor/terrain/creation/new-terrain-dialog/new-terrain-dialog";
+import { HeightmapTerrainDialog } from "@editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog";
 import { CodeWorkspaceComponent } from "../code-editor/editor/code-editor.component";
-import { PropCreatorComponent } from "./prop-creator/prop-creator.component";
+import { PropCreatorComponent } from "@editor/props/creator/prop-creator.component";
 import {
   Scene,
   SceneEntity,
   JsonSerializedData,
   SceneManager,
-  isPrefabData,
-  instantiatePrefab,
-  prefabFromEntity,
   PrefabData,
   Resources,
   Colors,
@@ -60,46 +57,41 @@ import {
   Scenes,
   Sound,
   TerrainBehaviour,
-  prefabInstanceRoot,
+  Prefabs,
+  PrefabInstances,
 } from "omega-game-engine";
 import { LoadingService } from "src/app/services/loading.service";
-import { EngineLogger } from "src/engine/logger";
-import { EditorFooterPanelComponent } from "./components/footer-panel/footer-panel";
+import { EngineLogger } from "src/engine/engine-logger";
+import { EditorFooterPanelComponent } from "@editor/shell/footer-panel/footer-panel";
 import { vec2, vec3 } from "gl-matrix";
-import {
-  dropPoint,
-  raycastScene,
-} from "./components/asset-explorer/drop-raycast";
-import { captureCanvas } from "./scene/thumbnail-capture";
 import { PlaySceneHost } from "./scene/play-scene-host";
-import { applySoundSettings, hearScene, silenceWhenHidden, startSceneAudio } from "src/runtime/scene-audio";
-import { startScenePhysics } from "src/runtime/scene-physics";
 import { GameScene } from "src/game-build/game-format";
-import { gameScenes, isScene } from "src/game-build/game-assets";
-import { GAME_ASPECTS, type ViewMode } from "./scene/game-view";
-import { CameraPreview } from "./behaviours/scene-editor/camera-preview";
-import { newerView, readStoredView, storeView } from "./scene/editor-view";
-import {
-  AssetPlacementService,
-  isPlaceable,
-} from "./components/asset-explorer/asset-placement.service";
-import { AssetsExplorerService } from "./components/asset-explorer/assets-explorer.service";
-import { draggedAsset } from "./components/asset-explorer/asset-drag";
-import { OMEGA_ASSET_DRAG_TYPE } from "./scene/texture-refs";
-import { PrefabLinkService } from "./components/asset-explorer/prefab-link.service";
-import { ProjectSoundService } from "@editor/services/project-sound.service";
-import { AudioPreviewService } from "@editor/services/audio-preview.service";
-import { EditorVisibilityService } from "@editor/services/editor-visibility.service";
-import { SceneHistoryService } from "@editor/services/scene-history.service";
-import { SceneDirtyService } from "@editor/services/scene-dirty.service";
-import { EditorHost, EditorHostService } from "@editor/services/editor-host.service";
+import { GAME_ASPECTS, type ViewMode } from "@editor/viewport/camera/game-view";
+import { CameraPreview } from "@editor/viewport/scene-editor/camera-preview";
+import { AssetPlacementService } from "@editor/assets/explorer/asset-placement.service";
+import { AssetsExplorerService } from "@editor/assets/explorer/assets-explorer.service";
+import { OMEGA_ASSET_DRAG_TYPE } from "@editor/assets/texture-refs";
+import { PrefabLinkService } from "@editor/assets/explorer/prefab-link.service";
+import { ProjectSoundService } from "@editor/audio/project-sound.service";
+import { AudioPreviewService } from "@editor/audio/audio-preview.service";
+import { EditorVisibilityService } from "@editor/core/editor-visibility.service";
+import { SceneHistoryService } from "@editor/scene/history/scene-history.service";
+import { SceneDirtyService } from "@editor/scene/history/scene-dirty.service";
+import { EditorHost, EditorHostService } from "@editor/core/editor-host.service";
 import { BuildDialog } from "src/app/components/home/project-dialogs/build-dialog/build-dialog";
-import { createDefaultScene } from "./scene/default-scene";
 import { ConfirmationService } from "src/app/services/confirmation.service";
-import { EditorSettings } from "./interfaces/editor-settings";
-import { appUrl } from "src/app/app-url";
+import { EditorSettings } from "@editor/core/editor-settings";
 import { scoped } from "../i18n/i18n";
-import { GizmosBoxBehaviour } from "./behaviours/gizmos/gizmos-behaviour";
+import { GizmosBoxBehaviour } from "@editor/viewport/gizmos/gizmos-behaviour";
+import { AppUrl } from "src/app/app-url";
+import { AssetDrag } from "@editor/assets/explorer/asset-drag";
+import { SceneRaycast } from "@editor/assets/explorer/scene-raycast";
+import { DefaultScene } from "./scene/default-scene";
+import { EditorViews } from "@editor/viewport/camera/editor-views";
+import { ThumbnailCapture } from "@editor/viewport/camera/thumbnail-capture";
+import { GameAssets } from "src/game-build/game-assets";
+import { GameSound } from "src/runtime/game-sound";
+import { ScenePhysics } from "src/runtime/scene-physics";
 
 const tr = scoped("editor");
 
@@ -181,7 +173,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private physics: PhysicsWorld | null = null;
 
   /** Stops following whether the tab is hidden. */
-  private readonly stopSilencing = silenceWhenHidden();
+  private readonly stopSilencing = GameSound.silenceWhenHidden();
   /** From Play to Stop, paused or not: the scene in the viewport is the game's, not the file's. */
   public playing = false;
 
@@ -346,7 +338,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       next: (textContent) => {
         try {
           const sceneData = JSON.parse(textContent) as JsonSerializedData;
-          if (isPrefabData(sceneData)) {
+          if (Prefabs.isData(sceneData)) {
             this.openPrefabMode(projectId, sceneId, sceneData).catch(
               (error) => {
                 EngineLogger.error(tr("error.opening_prefab"), error);
@@ -417,7 +409,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       // Back where you were: the newer of the view saved with the scene and this browser's.
       this.restoreView(
         sceneId,
-        newerView(readStoredView(sceneId), sceneData["editorView"]),
+        EditorViews.newer(EditorViews.read(sceneId), sceneData["editorView"]),
       );
     } catch (error) {
       console.warn("Could not restore the editor view", error);
@@ -503,13 +495,13 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     prefabId: string,
     data: PrefabData,
   ): Promise<void> {
-    const neutral = createDefaultScene(
+    const neutral = DefaultScene.create(
       tr("title.prefab_mode", { name: data.name }),
     ).toJsonObject();
     const scene = await SceneManager.loadScene(this.gl, neutral);
     // The environment is not saved with the prefab, nor listed in the tree.
     for (const entity of scene.objects) entity.transient = true;
-    await instantiatePrefab(this.gl, scene, data, { keepIds: true });
+    await Prefabs.instantiate(this.gl, scene, data, { keepIds: true });
     const name =
       this.explorer.findFile(prefabId)?.name ?? `${data.name}.prefab`;
     this.editingPrefab = { id: prefabId, name, data };
@@ -518,7 +510,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.sceneHistory.clear();
     this.sceneDirty.markClean();
     this.editorService.requestCanvasResize();
-    this.restoreView(prefabId, readStoredView(prefabId));
+    this.restoreView(prefabId, EditorViews.read(prefabId));
     this.cdr.markForCheck();
   }
 
@@ -539,7 +531,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
         if (!ok) return;
         const last = Editor.lastScene(project.id);
         if (last && last !== project.scene)
-          window.location.assign(appUrl(`editor/${project.id}/${last}`));
+          window.location.assign(AppUrl.to(`editor/${project.id}/${last}`));
         else this.router.navigate(["/home", project.id]);
       });
   }
@@ -614,7 +606,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * @returns {Promise<void>} A promise that resolves after placement attempt.
    */
   async onViewportDrop(event: DragEvent): Promise<void> {
-    const asset = draggedAsset(event);
+    const asset = AssetDrag.asset(event);
     if (!asset) return;
     if (this.inGameView) {
       event.preventDefault();
@@ -623,7 +615,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     }
     event.preventDefault();
     const file = this.explorer.findFile(asset.id);
-    if (!file || !isPlaceable(file)) {
+    if (!file || !AssetPlacementService.isPlaceable(file)) {
       this.explorer.notify(tr("error.invalid_drop_asset"), "error");
       return;
     }
@@ -656,13 +648,13 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       return;
     const ray = this.mouseRay(event);
     if (!ray) return;
-    const hit = raycastScene(this.scene, ray.origin, ray.direction);
+    const hit = SceneRaycast.scene(this.scene, ray.origin, ray.direction);
     if (!hit?.entity) return;
     if (hit.entity.getBehaviour(TerrainBehaviour))
       this.editorService.focusPoint(hit.point);
     else
       this.editorService.focusEntity(
-        prefabInstanceRoot(hit.entity) ?? hit.entity,
+        PrefabInstances.rootOf(hit.entity) ?? hit.entity,
       );
   }
 
@@ -697,18 +689,18 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private dropPointAt(event: DragEvent): vec3 | undefined {
     const ray = this.mouseRay(event);
     if (!ray || !this.scene) return undefined;
-    return dropPoint(this.scene, ray.origin, ray.direction).point;
+    return SceneRaycast.dropPoint(this.scene, ray.origin, ray.direction).point;
   }
 
   /**
    * @method restoreView
    * @description Restores the camera view to a saved state or attempts to frame the entire scene if no view is available.
    * @param {string} assetId - The ID of the asset (scene/prefab) whose view is being restored.
-   * @param {ReturnType<typeof newerView>} view - The view configuration to apply.
+   * @param {ReturnType<typeof EditorViews.newer>} view - The view configuration to apply.
    */
   private restoreView(
     assetId: string,
-    view: ReturnType<typeof newerView>,
+    view: ReturnType<typeof EditorViews.newer>,
   ): void {
     this.viewAssetId = assetId;
     if (view) {
@@ -731,7 +723,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private rememberView(): void {
     const view = this.editorService.currentView();
     if (this.viewAssetId && view && !this.loadError)
-      storeView(this.viewAssetId, view);
+      EditorViews.store(this.viewAssetId, view);
   }
 
   /**
@@ -820,7 +812,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       );
     return root
       ? this.visibility.withSavedVisibility(() =>
-          prefabFromEntity(root, { name: saved.name, source: saved.source }),
+          Prefabs.fromEntity(root, { name: saved.name, source: saved.source }),
         )
       : null;
   }
@@ -882,7 +874,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.sceneState = SceneManager.creatSceneSnapshot(scene);
     this.playing = true;
     // The world first: bodies and colliders join it when the scene initialises.
-    this.physics = await startScenePhysics(scene);
+    this.physics = await ScenePhysics.start(scene);
     await Promise.all([this.hostGameScenes(), this.projectSound.whenReady()]);
     // Stopped, or left the editor, while it was getting ready.
     if (!this.playing || this.scene !== scene) return;
@@ -890,9 +882,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.audioPreview.stop();
     Sound.clips.clear();
     // Also undoes what scripts did to the volumes in the last Play.
-    applySoundSettings(this.projectSound.settings());
-    startSceneAudio(scene, this.projectSound.settings());
-    hearScene(scene);
+    GameSound.apply(this.projectSound.settings());
+    GameSound.start(scene, this.projectSound.settings());
+    GameSound.hear(scene);
     this.scene.initialize();
     this.scene.isRunning = true;
     this.isPaused = false;
@@ -907,7 +899,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     let scenes: GameScene[] = [];
     try {
       const index = await firstValueFrom(this.assetService.listAssets(projectId));
-      scenes = gameScenes(index.assets.filter(isScene));
+      scenes = GameAssets.scenes(index.assets.filter(GameAssets.isScene));
     } catch (error) {
       console.error("Could not list the project's scenes; scripts cannot change scene.", error);
     }
@@ -934,7 +926,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * @param physics Its physics world, if it has one.
    */
   private showGameScene(scene: Scene, physics: PhysicsWorld | null): void {
-    hearScene(scene);
+    GameSound.hear(scene);
     this.editorService.loadScene(scene);
     this.physics = physics;
     scene.isRunning = true;
@@ -1073,7 +1065,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.gl &&
       !this.editorService.gameCameraMissing()
     ) {
-      const picture = captureCanvas(this.gl.canvas);
+      const picture = ThumbnailCapture.capture(this.gl.canvas);
       for (const resolve of this.thumbnailWaiters.splice(0))
         picture.then(resolve, () => resolve(null));
     }
@@ -1203,6 +1195,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.editorGridBehaviour.gridColor = this.settings.gridColor;
     }
     if (this.gizmosBehaviour) {
+      this.gizmosBehaviour.snapSteps = this.settings.snap;
       this.gizmosBehaviour.selectedBoundingBoxColor =
         this.settings.selectedBoundingBoxColor;
       this.gizmosBehaviour.hoveredBoundingBoxColor =
@@ -1238,6 +1231,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.editorState.centralView() === "prop"
     )
       return;
+    // The game has the keys while it plays: running (Shift) and jumping (Space).
+    if (this.playing && !this.isPaused && el?.tagName === "CANVAS") return;
     event.preventDefault();
     this.toggleFullscreen();
   }
@@ -1328,7 +1323,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     const view = this.editorService.currentView();
     if (view) {
       sceneData["editorView"] = view;
-      storeView(project.scene, view);
+      EditorViews.store(project.scene, view);
     }
 
     this.assetService

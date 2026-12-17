@@ -8,7 +8,7 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import { ColorPickerComponent } from 'src/app/components/color-picker/color-picker';
-import { InpectorTogglePanel } from '../../components/inpector-toggle-panel/inpector-toggle-panel';
+import { InpectorTogglePanel } from '../inpector-toggle-panel/inpector-toggle-panel';
 import { Color } from 'omega-game-engine';
 import { scoped } from '../../../i18n/i18n';
 

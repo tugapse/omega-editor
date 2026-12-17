@@ -1,0 +1,68 @@
+@switch (shape.kind) {
+  @case ('whole') {
+    <p class="hint small">{{ tr('info.shape_whole') }}</p>
+    <label class="row limit" [title]="tr('title.shape_height_from')">{{ tr('label.height_from') }}
+      <input type="number" step="5" [placeholder]="tr('placeholder.no_limit')" [value]="heights?.from ?? ''" (change)="setHeight('from', $event)">
+      <span>m</span>
+    </label>
+    <label class="row limit" [title]="tr('title.shape_height_to')">{{ tr('label.height_to') }}
+      <input type="number" step="5" [placeholder]="tr('placeholder.no_limit')" [value]="heights?.to ?? ''" (change)="setHeight('to', $event)">
+      <span>m</span>
+    </label>
+    @if (heights; as band) {
+      <label class="row" [title]="tr('title.shape_height_fade')">{{ tr('label.shape_fade') }}
+        <input type="range" min="0" [max]="maxFade" step="1" [value]="band.fade" (input)="setHeightFade($event)">
+        <span>{{ band.fade }} m</span>
+      </label>
+      @if (onFlatGround) {
+        <p class="hint small warn">{{ tr('warn.shape_heights_flat') }}</p>
+      }
+    }
+  }
+  @case ('band') {
+    <label class="row">{{ tr('label.shape_edge_side') }}
+      <select (change)="setEdge($event)">
+        @for (e of edges; track e) {
+          <option [value]="e" [selected]="shape.kind === 'band' && shape.edge === e">{{ tr('recipe.edge_' + e) }}</option>
+        }
+      </select>
+    </label>
+    <p class="hint small">{{ tr('info.shape_band') }}</p>
+  }
+  @case ('blob') { <p class="hint small">{{ tr('info.shape_blob') }}</p> }
+  @case ('path') {
+    <p class="hint small">{{ tr('info.shape_path') }}</p>
+    <div class="actions">
+      <button type="button" (click)="removeLastPoint()" [disabled]="shape.kind === 'path' && shape.points.length <= 2">{{ tr('button.path_remove_point') }}</button>
+    </div>
+  }
+  @case ('painted') {
+    <p class="hint small">{{ tr('info.shape_painted') }}</p>
+    <label class="row" [title]="tr('title.mask_radius')">{{ tr('label.mask_radius') }}
+      <input type="range" min="5" [max]="maxRadius" step="1" [value]="state.maskBrush.radius" (input)="setBrush('radius', $event)">
+      <span>{{ state.maskBrush.radius }} m</span>
+    </label>
+    <label class="row" [title]="tr('title.mask_edge')">{{ tr('label.mask_edge') }}
+      <input type="range" min="5" max="100" [value]="100 - state.maskBrush.hardness * 100" (input)="setBrushEdge($event)">
+      <span>{{ (100 - state.maskBrush.hardness * 100).toFixed(0) }}%</span>
+    </label>
+    <label class="row">{{ tr('label.strength') }}
+      <input type="range" min="2" max="100" [value]="state.maskBrush.strength * 100" (input)="setBrush('strength', $event)">
+      <span>{{ (state.maskBrush.strength * 100).toFixed(0) }}</span>
+    </label>
+    <div class="actions">
+      <button type="button" (click)="clearPainted()">{{ tr('button.mask_clear') }}</button>
+    </div>
+  }
+}
+@for (f of fields; track f.key) {
+  <label class="row">{{ tr(f.labelKey) }}
+    <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="value(f)" (input)="set(f, $event)">
+    <span>{{ format(f) }}</span>
+  </label>
+}
+@if (hasSeed) {
+  <label class="row">{{ tr('label.seed') }}
+    <input type="number" [value]="$any(shape).seed" (change)="setSeed($event)">
+  </label>
+}

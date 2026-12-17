@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, Input, OnDestroy } from '@angular/core';
-import { InpectorTogglePanel } from '@editor/components/inpector-toggle-panel/inpector-toggle-panel';
-import { RangeFillDirective } from '@editor/directives/range-fill.directive';
-import { AudioPreviewService } from '@editor/services/audio-preview.service';
-import { EditorService } from '@editor/services/editor.service';
+import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
+import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
+import { AudioPreviewService } from '@editor/audio/audio-preview.service';
+import { EditorService } from '@editor/core/editor.service';
 import { AudioBus, AudioEmitterBehaviour, AudioListenerBehaviour, AudioRolloff, ListenerOrientation } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
