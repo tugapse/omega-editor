@@ -1,13 +1,13 @@
 import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild,
 } from '@angular/core';
-import { RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, ReliefOptions } from '@editor/terrain/relief/terrain-generator';
+import { RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, ReliefOptions } from '@editor/terrain/relief/relief-options';
 import { cloneBiomeOptions, gridArea } from 'omega-game-engine';
 import { FrameJob } from '@editor/terrain/jobs/frame-job';
 import { TerrainReliefMaskSection } from '../relief-mask-section/terrain-relief-mask-section';
 import { Subscription } from 'rxjs';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
-import { tr } from '../../terrain-inspector.utils';
+import { tr } from '../../terrain-labels';
 import { TerrainBiomeEditor } from '../biome-editor/terrain-biome-editor';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { ReliefPreviewRenderer } from '@editor/terrain/relief/relief-preview-renderer';

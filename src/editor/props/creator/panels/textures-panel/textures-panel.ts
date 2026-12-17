@@ -6,7 +6,7 @@ import { TextureChoice } from '@editor/assets/texture-refs';
 import { PartTextures, PropMaterial, TEXTURE_SIZES, WHOLE_PART } from '@editor/props/prop-types';
 import { TexturePart } from '@editor/props/textures/texture-parts';
 import { tr } from '../../prop-creator.utils';
-import { TextureComposer } from '@editor/props/textures/compose';
+import { TextureComposer } from '@editor/props/textures/texture-composer';
 
 /** One image over the whole prop, offered for models (and for props that already had one). */
 const WHOLE: TexturePart = { id: WHOLE_PART, rect: [0, 0, 1, 1], upright: false, repeat: 'none', defaultRepeat: 1, holes: true };

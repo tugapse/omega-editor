@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
-import { PropGenerators } from '@editor/props/generators/registry';
+import { PropGenerators } from '@editor/props/generators/prop-generators';
 import { GeneratorId, PropCategory } from '@editor/props/prop-types';
 import { tr } from '../../prop-creator.utils';
 

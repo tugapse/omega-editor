@@ -1,5 +1,5 @@
 import { AudioEmitterBehaviour, Scene, SceneAudio, SceneEntity, Sound } from 'omega-game-engine';
-import { GameSound } from './scene-audio';
+import { GameSound } from './game-sound';
 
 describe('scene audio', () => {
   afterEach(() => Sound.setScene(null));

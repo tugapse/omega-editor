@@ -1,18 +1,18 @@
 import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
 import { EditorStateService } from '@editor/core/editor-state.service';
-import { PropGenerators } from '@editor/props/generators/registry';
-import { ModelSource, ModelSources } from '@editor/props/models/model-source';
+import { PropGenerators } from '@editor/props/generators/prop-generators';
+import { ModelSource, ModelSources } from '@editor/props/models/model-reader';
 import { GeneratorId, GrassRecipe, ModelRecipe, PropDocument, RockRecipe, TreeRecipe } from '@editor/props/prop-types';
-import { PropTextures, TEXTURE_MAX, TextureComposer } from '@editor/props/textures/compose';
+import { PropTextures, TEXTURE_MAX, TextureComposer } from '@editor/props/textures/texture-composer';
 import { ImagePixels, TextureParts } from '@editor/props/textures/texture-parts';
 import { TexturePixels } from '@editor/props/textures/texture-noise';
 import { ModelLoaderService } from './model-loader.service';
 import { ModelFile, PropFile, PropFilesService } from './prop-files.service';
 import { tr } from './prop-creator.utils';
 import { PropDefaults } from '@editor/props/prop-defaults';
-import { PropBake } from '@editor/props/bake/bake';
+import { PropBake } from '@editor/props/bake/prop-bake';
 import { PropBinWriter } from '@editor/props/format/prop-bin-writer';
-import { ImageCodec } from './png-codec';
+import { ImageCodec } from './image-codec';
 
 /** How long the generated texture waits after the last change before it is redrawn. */
 const TEXTURE_DELAY_MS = 180;

@@ -8,7 +8,7 @@ import { LayerComposition } from '@editor/terrain/relief/layers/layer-compositio
 import { LayerBlend } from '@editor/terrain/relief/layers/layer-types';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { ReliefRecipeState } from '../../relief-recipe/relief-recipe.state';
-import { tr } from '../../terrain-inspector.utils';
+import { tr } from '../../terrain-labels';
 import { TerrainReliefLayerEditor } from '../relief-layer-editor/terrain-relief-layer-editor';
 import { ReliefPreviewRenderer } from '@editor/terrain/relief/relief-preview-renderer';
 

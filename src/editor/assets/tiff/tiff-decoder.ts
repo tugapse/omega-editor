@@ -3,7 +3,7 @@
  * chunk of its own, loaded with the first TIFF.
  */
 import type { GeoTIFF, GeoTIFFImage } from 'geotiff';
-import { TiffImage } from './tiff-image';
+import { TiffImage } from './tiff-files';
 import { TiffPredictor } from './tiff-predictor';
 
 /** Largest image decoded, in pixels: a 32-bit one this big takes 512 MB for each channel. */

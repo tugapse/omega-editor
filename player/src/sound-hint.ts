@@ -1,5 +1,5 @@
 import { Scene, Sound } from 'omega-game-engine';
-import { GameSound } from '../../src/runtime/scene-audio';
+import { GameSound } from '../../src/runtime/game-sound';
 
 /**
  * The note that asks for a click: browsers keep a page silent until the

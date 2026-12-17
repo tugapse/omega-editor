@@ -6,7 +6,7 @@
  */
 import { RawMesh } from '../../bake/mesh-bake';
 import { TreeLeafShape } from '../../prop-types';
-import { TreeBranch, TreeLeaf, TreeSkeleton } from './tree-skeleton';
+import { TreeBranch, TreeLeaf, TreeSkeleton } from './tree-grower';
 import { V3 } from './tree-math';
 import { Vec } from './vec';
 

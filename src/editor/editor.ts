@@ -18,7 +18,7 @@ import { firstValueFrom, Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { AssetService } from "src/app/api/services/asset.service";
 import { ProjectService } from "src/app/api/services/project.service";
-import { EntityPicker as EditorEntityPicker } from "@editor/viewport/scene-editor/entitypick.behaviour";
+import { EntityPicker as EditorEntityPicker } from "@editor/viewport/scene-editor/entity-picker";
 import { SceneIcons } from "@editor/viewport/scene-editor/scene-icons";
 import { TerrainOverlay } from "@editor/terrain/tools/terrain-overlay";
 import { EditorGridBehaviour } from "@editor/viewport/scene-editor/grid-behaviour";
@@ -63,7 +63,7 @@ import {
   prefabInstanceRoot,
 } from "omega-game-engine";
 import { LoadingService } from "src/app/services/loading.service";
-import { EngineLogger } from "src/engine/logger";
+import { EngineLogger } from "src/engine/engine-logger";
 import { EditorFooterPanelComponent } from "@editor/shell/footer-panel/footer-panel";
 import { vec2, vec3 } from "gl-matrix";
 import { PlaySceneHost } from "./scene/play-scene-host";
@@ -87,12 +87,12 @@ import { scoped } from "../i18n/i18n";
 import { GizmosBoxBehaviour } from "@editor/viewport/gizmos/gizmos-behaviour";
 import { AppUrl } from "src/app/app-url";
 import { AssetDrag } from "@editor/assets/explorer/asset-drag";
-import { SceneRaycast } from "@editor/assets/explorer/drop-raycast";
+import { SceneRaycast } from "@editor/assets/explorer/scene-raycast";
 import { DefaultScene } from "./scene/default-scene";
-import { EditorViews } from "@editor/viewport/camera/editor-view";
+import { EditorViews } from "@editor/viewport/camera/editor-views";
 import { ThumbnailCapture } from "@editor/viewport/camera/thumbnail-capture";
 import { GameAssets } from "src/game-build/game-assets";
-import { GameSound } from "src/runtime/scene-audio";
+import { GameSound } from "src/runtime/game-sound";
 import { ScenePhysics } from "src/runtime/scene-physics";
 
 const tr = scoped("editor");

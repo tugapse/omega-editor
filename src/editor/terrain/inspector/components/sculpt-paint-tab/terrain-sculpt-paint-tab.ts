@@ -3,7 +3,7 @@ import { TerrainTool } from "@editor/terrain/tools/terrain-edit.behaviour";
 import { InspectorSubsection } from "@editor/inspectors/controls/inspector-subsection/inspector-subsection";
 import { StampShape } from "omega-game-engine";
 import { TerrainInspectorStateService } from "../../terrain-inspector.state";
-import { tr } from "../../terrain-inspector.utils";
+import { tr } from "../../terrain-labels";
 import { TerrainErosionSection } from "../erosion-section/terrain-erosion-section";
 import { TerrainHeightmapSection } from "../heightmap-section/terrain-heightmap-section";
 import { TerrainReliefRecipeSection } from "../relief-recipe-section/terrain-relief-recipe-section";

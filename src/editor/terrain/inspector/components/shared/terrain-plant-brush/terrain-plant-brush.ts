@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { PlantChannel, PlantPaintMode } from 'omega-game-engine';
-import { tr, TerrainLabels } from '../../../terrain-inspector.utils';
+import { tr, TerrainLabels } from '../../../terrain-labels';
 import { BrushChangeEvent, TerrainBrushControls } from '../terrain-brush-controls/terrain-brush-controls';
 import { TerrainUndoBar } from '../terrain-undo-bar/terrain-undo-bar';
 

@@ -1,5 +1,5 @@
 import { AudioEmitterBehaviour, Scene, SceneAudio, Sound } from 'omega-game-engine';
-import { DEFAULT_SOUND_SETTINGS, SOUND_VOLUMES, SoundSettings } from './sound-settings';
+import { DEFAULT_SOUND_SETTINGS, SOUND_VOLUMES, SoundSettings } from './sound-settings-reader';
 
 /** A game's sound: each scene's and the page's. */
 export class GameSound {

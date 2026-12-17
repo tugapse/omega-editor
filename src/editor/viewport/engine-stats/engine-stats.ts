@@ -8,7 +8,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { MovableDirective } from '@editor/shared/directives/moveable.directive';
 import { Icon } from 'src/app/components/icon/icon';
-import { SceneStats, SceneStatistics } from '@editor/scene/scene-stats';
+import { SceneStats, SceneStatistics } from '@editor/scene/scene-statistics';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.engine_stats');

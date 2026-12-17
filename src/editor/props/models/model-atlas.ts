@@ -1,6 +1,6 @@
 import { TexturePixels } from '../textures/texture-noise';
-import { ModelSource } from './model-source';
-import { PixelResizer } from '../textures/resize';
+import { ModelSource } from './model-reader';
+import { PixelResizer } from '../textures/pixel-resizer';
 
 /** Largest atlas side, and largest cell side. */
 export const ATLAS_MAX = 2048;

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
-import { MAX_TREE_NODES } from '@editor/props/prop-document';
+import { MAX_TREE_NODES } from '@editor/props/prop-document-file';
 import { TREE_PRESETS } from '@editor/props/generators/tree/tree-presets';
 import { DEFAULT_LEAVES, DEFAULT_TWIGS, TreeLeafShape, TreeNode, TreeRecipe } from '@editor/props/prop-types';
 import { tr } from '../../prop-creator.utils';

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TerrainVegetationBehaviour } from 'omega-game-engine';
 import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
-import { tr } from '../../../terrain-inspector.utils';
+import { tr } from '../../../terrain-labels';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';

@@ -1,4 +1,4 @@
-import { DroppedFiles, DroppedFilesReader } from './dropped-files';
+import { DroppedFiles, DroppedFilesReader } from './dropped-files-reader';
 
 /** A fake dropped file. */
 function fileEntry(name: string, content = 'x'): FileSystemEntry {

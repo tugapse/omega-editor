@@ -1,6 +1,6 @@
 import { vec3 } from 'gl-matrix';
 import { gridArea, ReliefArea, TerrainBehaviour } from 'omega-game-engine';
-import { ShapeFrame } from '@editor/terrain/relief/layers/layer-shapes';
+import { ShapeFrame } from '@editor/terrain/relief/layers/shape-weights';
 
 /** A terrain's area and proportions, to go from relative coordinates to the world. */
 export class TerrainGizmoSpace {

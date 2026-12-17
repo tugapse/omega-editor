@@ -14,7 +14,7 @@ import {
   setCaveNodeKind,
 } from "omega-game-engine";
 import { TerrainInspectorStateService } from "../../terrain-inspector.state";
-import { tr } from "../../terrain-inspector.utils";
+import { tr } from "../../terrain-labels";
 import { TerrainUndoBar } from "../shared/terrain-undo-bar/terrain-undo-bar";
 import { InpectorTogglePanel } from "@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel";
 import { RangeFillDirective } from "@editor/shared/directives/range-fill.directive";

@@ -1,8 +1,8 @@
 /**
- * Turns generated geometry into the baked vertex format (prop-vertex.ts).
+ * Turns generated geometry into the baked vertex format (prop-vertices.ts).
  * Pure: plain arrays in, typed arrays out.
  */
-import { BakedMesh, EXTRA, VERTEX_FLOATS, VERTEX_LAYOUT } from '../format/prop-vertex';
+import { BakedMesh, EXTRA, VERTEX_FLOATS, VERTEX_LAYOUT } from '../format/prop-vertices';
 
 /** Geometry as generators give it: flat arrays (xyz, xyz, uv) and triangle indices. */
 export interface RawMesh {

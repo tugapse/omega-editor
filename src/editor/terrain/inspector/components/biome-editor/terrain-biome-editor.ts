@@ -2,11 +2,11 @@ import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild,
 } from '@angular/core';
 import { ChipToggleItem, ChipToggleList } from '@editor/inspectors/controls/chip-toggle-list/chip-toggle-list';
-import { ReliefField, ReliefOptions } from '@editor/terrain/relief/terrain-generator';
+import { ReliefField, ReliefOptions } from '@editor/terrain/relief/relief-options';
 import { cloneBiomeOptions, gridArea, MAX_BIOMES, TerrainBiome } from 'omega-game-engine';
 import { Subscription } from 'rxjs';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
-import { tr } from '../../terrain-inspector.utils';
+import { tr } from '../../terrain-labels';
 import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { BiomeField, BIOME_FIELDS, BiomeEditor } from '@editor/terrain/relief/biome-editor';

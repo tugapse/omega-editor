@@ -27,7 +27,7 @@ import { fromEvent, Subject } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
 import { GpuTimer } from "./gpu-timer";
 import { FrameStatsService } from "@editor/viewport/engine-stats/frame-stats.service";
-import { SceneStats, SceneStatistics } from "@editor/scene/scene-stats";
+import { SceneStats, SceneStatistics } from "@editor/scene/scene-statistics";
 import { GAME_ASPECTS, GameView } from "@editor/viewport/camera/game-view";
 import { scoped } from '../../../i18n/i18n';
 

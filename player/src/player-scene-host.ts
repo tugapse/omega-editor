@@ -1,10 +1,10 @@
 import { Engine, isPrefabData, PrefabData, refreshPrefabInstances, Scene, SceneHost, SceneManager } from 'omega-game-engine';
 import { GameScene } from '../../src/game-build/game-format';
 import { SceneHold } from '../../src/runtime/scene-hold';
-import { SoundSettings } from '../../src/runtime/sound-settings';
+import { SoundSettings } from '../../src/runtime/sound-settings-reader';
 import { GameLoader } from './game-loader';
 import { SoundHint } from './sound-hint';
-import { GameSound } from '../../src/runtime/scene-audio';
+import { GameSound } from '../../src/runtime/game-sound';
 import { ScenePhysics } from '../../src/runtime/scene-physics';
 
 /** Loads the game's scenes and runs them in the engine (`Scenes.load` in scripts). */

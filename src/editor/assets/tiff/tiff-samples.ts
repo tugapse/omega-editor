@@ -3,7 +3,7 @@
  */
 import { Heightmap } from 'omega-game-engine';
 import { TexturePixels } from '@editor/props/textures/texture-noise';
-import { TiffImage } from './tiff-image';
+import { TiffImage } from './tiff-files';
 
 /** A span of sample values. */
 interface Range {

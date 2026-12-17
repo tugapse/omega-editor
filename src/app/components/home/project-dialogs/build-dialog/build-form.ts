@@ -1,6 +1,6 @@
 import { computed, signal } from '@angular/core';
 import { ProjectResponse } from '../../../../api/models/omega-api.models';
-import { BuildSettings } from 'src/game-build/build-settings';
+import { BuildSettings } from 'src/game-build/build-settings-file';
 import { BuildAsset, GameAssets } from 'src/game-build/game-assets';
 import { GameScene } from 'src/game-build/game-format';
 import { GameBuildOptions } from 'src/game-build/game-build.service';

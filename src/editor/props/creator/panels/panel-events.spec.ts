@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { API_URL } from 'src/app/api/api-url.token';
 import { DEFAULT_TREE_RECIPE, GeneratorId, PropMaterial, TreeRecipe } from '@editor/props/prop-types';
-import { TreeGenerator } from '@editor/props/generators/tree';
+import { TreeGenerator } from '@editor/props/generators/tree-generator';
 import { SourcePanel } from './source-panel/source-panel';
 import { TexturesPanel } from './textures-panel/textures-panel';
 import { TreePanel } from './tree-panel/tree-panel';

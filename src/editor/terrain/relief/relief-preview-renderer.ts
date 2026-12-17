@@ -1,6 +1,6 @@
 import { BiomeOptions, BiomeOverride, biomeWeightsFromBase, MAX_BIOMES, ReliefArea, reliefField, sampleField } from 'omega-game-engine';
 import { BIOME_COLORS } from './biome-editor';
-import { ReliefSettings } from './terrain-generator';
+import { ReliefSettings } from './relief-options';
 
 /**
  * Represents the output data structure for a relief preview image.

@@ -7,7 +7,7 @@ import { AssetResponse, ProjectResponse, ProjectTemplate } from '../../api/model
 import { EngineAssetType } from '@editor/assets/asset-type';
 import { LoadingService } from '../../services/loading.service';
 import { UpdateProjectRequest } from '../../api/models/omega-api.models';
-import { ProjectSort, ProjectView, ProjectList } from './home-utils';
+import { ProjectSort, ProjectView, ProjectList } from './project-list';
 import { scoped } from '../../../i18n/i18n';
 import { FileDownloadService } from 'src/shared/file-download.service';
 import { ProjectNames } from './project-names';

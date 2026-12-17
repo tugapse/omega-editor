@@ -5,7 +5,7 @@
  * second engine. Sun light, sky ambient, the baked AO and tint, a ground disc.
  */
 import { mat4 } from 'gl-matrix';
-import { BakedMesh, VERTEX_BYTES, VERTEX_LAYOUT } from '@editor/props/format/prop-vertex';
+import { BakedMesh, VERTEX_BYTES, VERTEX_LAYOUT } from '@editor/props/format/prop-vertices';
 
 const VS = `#version 300 es
 layout(location = 0) in vec3 aPos;

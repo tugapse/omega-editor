@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { ProjectResponse } from '../../../api/models/omega-api.models';
 import { HomeService } from '../home.service';
-import { ProjectSort, ProjectList } from '../home-utils';
+import { ProjectSort, ProjectList } from '../project-list';
 import { HomeMenu, HomeMenuItem } from '../project-dialogs/home-menu';
 import { ProjectThumb } from '../project-thumb';
 import { TemplateCard } from '../template-card';

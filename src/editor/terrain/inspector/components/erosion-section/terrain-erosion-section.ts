@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ChipToggleItem, ChipToggleList } from '@editor/inspectors/controls/chip-toggle-list/chip-toggle-list';
 import { ErosionRules, TerrainErosionBehaviour } from 'omega-game-engine';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
-import { tr } from '../../terrain-inspector.utils';
+import { tr } from '../../terrain-labels';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { ErosionJob } from '@editor/terrain/jobs/erosion-job';
 

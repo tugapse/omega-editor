@@ -4,7 +4,7 @@
  * Pure: the editor projects these onto the ground and draws them.
  */
 import { BandShape, BlobShape, LayerShape } from './layer-types';
-import { ShapeFrame, ShapeWeights } from './layer-shapes';
+import { ShapeFrame, ShapeWeights } from './shape-weights';
 import { ShapeNoise } from './shape-noise';
 
 /** What a handle changes. */

@@ -1,5 +1,5 @@
-import { MAX_LEVELS, MAX_VARIANTS } from './bake/bake';
-import { PropGenerators } from './generators/registry';
+import { MAX_LEVELS, MAX_VARIANTS } from './bake/prop-bake';
+import { PropGenerators } from './generators/prop-generators';
 import {
   DEFAULT_BRANCH,
   DEFAULT_GRASS_RECIPE,

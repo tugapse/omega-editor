@@ -1,6 +1,6 @@
 import { TiffDecoder } from './tiff-decoder';
 import { TiffSamples } from './tiff-samples';
-import { TiffConverter } from './tiff-to-png';
+import { TiffConverter } from './tiff-converter';
 
 /** 8 × 4, RGB of 16 bits, big-endian, LZW with a horizontal predictor: red is 3x, green 6y and blue 2(x + y), in 8 bits. */
 const MAC_LZW =

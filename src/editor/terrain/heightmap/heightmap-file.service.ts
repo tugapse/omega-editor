@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { rawToHeightmap, rgbaToHeightmap, Heightmap } from 'omega-game-engine';
 import { scoped } from '../../../i18n/i18n';
-import { TiffFiles } from '@editor/assets/tiff/tiff-image';
+import { TiffFiles } from '@editor/assets/tiff/tiff-files';
 import { TiffDecoder } from '@editor/assets/tiff/tiff-decoder';
 import { TiffSamples } from '@editor/assets/tiff/tiff-samples';
 

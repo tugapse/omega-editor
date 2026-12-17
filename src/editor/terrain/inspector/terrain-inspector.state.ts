@@ -9,7 +9,7 @@ import {
 import { ReliefMask } from "@editor/terrain/relief/relief-mask";
 import { FrameJob, JobSteps } from "@editor/terrain/jobs/frame-job";
 import { TerrainLock } from "@editor/terrain/jobs/terrain-lock";
-import { ReliefSettings, ReliefOptions } from "@editor/terrain/relief/terrain-generator";
+import { ReliefSettings, ReliefOptions } from "@editor/terrain/relief/relief-options";
 import { EditorResourceLoader } from "@editor/assets/editor-resource-loader.service";
 import { EditorService } from "@editor/core/editor.service";
 import {
@@ -34,7 +34,7 @@ import {
   TerrainVegetationBehaviour,
 } from "omega-game-engine";
 import { Subject, Subscription } from "rxjs";
-import { TerrainTab, TerrainLabels } from "./terrain-inspector.utils";
+import { TerrainTab, TerrainLabels } from "./terrain-labels";
 import { BIOME_COLORS, BiomeEditor } from "@editor/terrain/relief/biome-editor";
 import { HeightmapTerrainOptions, heightmapSources } from "@editor/terrain/heightmap/heightmap-terrain";
 import { LoadedHeightmap } from "@editor/terrain/heightmap/heightmap-file.service";

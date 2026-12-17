@@ -1,15 +1,15 @@
-import { VERTEX_FLOATS, VERTEX_LAYOUT } from '../format/prop-vertex';
-import { PropGenerators } from '../generators/registry';
-import { ModelSource } from '../models/model-source';
+import { VERTEX_FLOATS, VERTEX_LAYOUT } from '../format/prop-vertices';
+import { PropGenerators } from '../generators/prop-generators';
+import { ModelSource } from '../models/model-reader';
 import { DEFAULT_MODEL_RECIPE, PropDocument } from '../prop-types';
 import { TexturePart, TextureParts } from './texture-parts';
 import { TexturePixels } from './texture-noise';
 import { PropDefaults } from '../prop-defaults';
-import { PropDocumentFile } from '../prop-document';
-import { PropBake } from '../bake/bake';
+import { PropDocumentFile } from '../prop-document-file';
+import { PropBake } from '../bake/prop-bake';
 import { PropBinReader } from '../format/prop-bin-reader';
 import { PropBinWriter } from '../format/prop-bin-writer';
-import { TextureComposer } from './compose';
+import { TextureComposer } from './texture-composer';
 
 /** An image whose top half is one colour and bottom half another. */
 function halves(size: number, top: number[], bottom: number[]): TexturePixels {

@@ -3,10 +3,10 @@
  */
 import { GeneratorId, PropCategory } from '../prop-types';
 import { PropGenerator } from './generator';
-import { GrassGenerator } from './grass';
-import { ModelGenerator } from './model';
-import { TreeGenerator } from './tree';
-import { RockGenerator } from './rock';
+import { GrassGenerator } from './grass-generator';
+import { ModelGenerator } from './model-generator';
+import { TreeGenerator } from './tree-generator';
+import { RockGenerator } from './rock-generator';
 
 /** The prop generators. */
 export class PropGenerators {

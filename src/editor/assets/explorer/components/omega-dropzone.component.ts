@@ -1,5 +1,5 @@
 import { Component, output, signal, HostListener, viewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
-import { DroppedFiles, DroppedFilesReader } from '../dropped-files';
+import { DroppedFiles, DroppedFilesReader } from '../dropped-files-reader';
 import { scoped } from '../../../../i18n/i18n';
 import { AssetDrag } from '../asset-drag';
 

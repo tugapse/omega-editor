@@ -1,6 +1,6 @@
 import { ApplicationRef, ComponentRef, createComponent, EnvironmentInjector, inject, Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
-import { DroppedFiles } from './dropped-files';
+import { DroppedFiles } from './dropped-files-reader';
 import { AssetUploadDialogComponent, UploadSummary } from './components/upload-dialog/asset-upload-dialog';
 
 /**

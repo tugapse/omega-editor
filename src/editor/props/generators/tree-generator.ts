@@ -5,13 +5,13 @@
  * branches and leaves from the same skeleton.
  */
 import { RawMesh, ExtraFn } from '../bake/mesh-bake';
-import { VERTEX_FLOATS, BakedMesh } from '../format/prop-vertex';
+import { VERTEX_FLOATS, BakedMesh } from '../format/prop-vertices';
 import { TreeRecipe, PropCategory } from '../prop-types';
 import { PropGenerator, GeometryRequest } from './generator';
-import { TREE_DETAIL, TreeMeshBuilder } from './tree/tree-mesh';
+import { TREE_DETAIL, TreeMeshBuilder } from './tree/tree-mesh-builder';
 import { TexturePixels } from '../textures/texture-noise';
 import { TexturePart } from '../textures/texture-parts';
-import { TreeGrower } from './tree/tree-skeleton';
+import { TreeGrower } from './tree/tree-grower';
 import { TreeTexture } from '../textures/tree-texture';
 
 /** Seeds of variants are this far apart. */

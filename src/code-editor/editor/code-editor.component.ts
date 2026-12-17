@@ -19,7 +19,7 @@ import { Icon } from "src/app/components/icon/icon";
 import { AssetCodeService, ScriptFile } from "../asset-code.service";
 import { WorkspaceNode, FileContentResult } from "../asset-code.models";
 import { BrowserCompilerService } from "../browser-compiler.service";
-import { ENTRY_SCRIPT, SCRIPTS_DIR, ScriptPaths } from "../script-workspace";
+import { ENTRY_SCRIPT, SCRIPTS_DIR, ScriptPaths } from "../script-paths";
 import { EditorStateService } from "@editor/core/editor-state.service";
 import { Subscription } from "rxjs";
 import { LoadingService } from "src/app/services/loading.service";

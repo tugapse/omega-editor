@@ -8,7 +8,7 @@
  *   game/scripts.js       the project's compiled scripts (absent without scripts)
  *   game/assets/          scenes, prefabs, images, models…, named by their content
  */
-import type { SoundSettings } from '../runtime/sound-settings';
+import type { SoundSettings } from '../runtime/sound-settings-reader';
 
 export const GAME_FORMAT = 'omega-game';
 export const GAME_FORMAT_VERSION = 1;

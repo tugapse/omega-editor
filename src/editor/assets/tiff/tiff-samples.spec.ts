@@ -1,4 +1,4 @@
-import { TiffImage, TiffFiles } from './tiff-image';
+import { TiffImage, TiffFiles } from './tiff-files';
 import { TiffSamples } from './tiff-samples';
 
 /** A one-row image, 8-bit grey unless told otherwise. */

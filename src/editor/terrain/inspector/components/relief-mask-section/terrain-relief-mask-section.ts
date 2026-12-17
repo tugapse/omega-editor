@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { MAX_MASK_RADIUS } from "@editor/terrain/tools/terrain-edit.behaviour";
 import { RangeFillDirective } from "@editor/shared/directives/range-fill.directive";
 import { TerrainInspectorStateService } from "../../terrain-inspector.state";
-import { tr } from "../../terrain-inspector.utils";
+import { tr } from "../../terrain-labels";
 
 /**
  * The relief generator's mask: "only where painted", the mask brush (paint,

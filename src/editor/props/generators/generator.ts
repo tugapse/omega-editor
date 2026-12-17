@@ -3,8 +3,8 @@
  * the engine reads their baked output, never a recipe.
  */
 import { ExtraFn, RawMesh } from '../bake/mesh-bake';
-import { BakedMesh } from '../format/prop-vertex';
-import { ModelSources } from '../models/model-source';
+import { BakedMesh } from '../format/prop-vertices';
+import { ModelSources } from '../models/model-reader';
 import { GeneratorId, GeneratorRecipes, PropCategory } from '../prop-types';
 import { TexturePart } from '../textures/texture-parts';
 import { TexturePixels } from '../textures/texture-noise';

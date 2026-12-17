@@ -3,12 +3,12 @@ import { AudioFilter, filtersFromJson, JsonSerializedData, Sound } from 'omega-g
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { PROJECT_SOUND_DIR, PROJECT_SOUND_FILE, PROJECT_SOUND_PATH } from 'src/game-build/project-sound-file';
-import { DEFAULT_SOUND_SETTINGS, SoundSettings, SoundSettingsReader } from 'src/runtime/sound-settings';
+import { DEFAULT_SOUND_SETTINGS, SoundSettings, SoundSettingsReader } from 'src/runtime/sound-settings-reader';
 import { scoped } from '../../i18n/i18n';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { ToastService } from '@editor/shell/toast/toastr.service';
 import { GameAssets } from 'src/game-build/game-assets';
-import { GameSound } from 'src/runtime/scene-audio';
+import { GameSound } from 'src/runtime/game-sound';
 
 const tr = scoped('editor.project_sound');
 

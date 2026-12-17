@@ -1,5 +1,5 @@
 import { ScriptBundling } from './script-bundling';
-import { ScriptPaths } from './script-workspace';
+import { ScriptPaths } from './script-paths';
 
 /**
  * @description Tests the functionality of the script workspace utilities, including asset identification,

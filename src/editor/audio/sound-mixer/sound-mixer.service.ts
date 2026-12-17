@@ -3,7 +3,7 @@ import { SoundPatternPreset, SynthNote, SynthPreset } from '@editor/audio/sound-
 import { AudioService } from '@editor/audio/audio.service';
 import { AudioEngine } from 'omega-game-engine';
 import { SoundMixerStateService } from './sound-mixer-state.service';
-import { ActiveVoice, MixerVoices } from './mixer-voice-engine';
+import { ActiveVoice, MixerVoices } from './mixer-voices';
 import { FileDownloadService } from 'src/shared/file-download.service';
 import { GameDemoSongs } from './game-demo-songs';
 

@@ -1,5 +1,5 @@
 import { mat4, vec3 } from 'gl-matrix';
-import { SceneRaycast } from './drop-raycast';
+import { SceneRaycast } from './scene-raycast';
 
 /**
  * @description Tests the raycasting and drop point functionality for the asset explorer.

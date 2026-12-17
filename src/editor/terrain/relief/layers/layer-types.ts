@@ -7,7 +7,7 @@
  * (x = 0 west edge, z = 0 near edge at the area's lowest z), and lengths
  * (radius, edge, width…) are fractions of the area's larger side.
  */
-import { ReliefSettings } from '../terrain-generator';
+import { ReliefSettings } from '../relief-options';
 
 /** How a layer meets the ground the layers below made. */
 export type LayerBlend =

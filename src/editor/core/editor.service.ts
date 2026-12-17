@@ -23,7 +23,7 @@ import { AuthService } from "src/app/api/services/auth.service";
 import { AssetCodeService } from "src/code-editor/asset-code.service";
 import { quat, vec3 } from "gl-matrix";
 import { GameAspectId, ViewMode, GameView } from "@editor/viewport/camera/game-view";
-import { EditorView, FRAME_DIRECTION, MAX_FRAME_RADIUS, EditorViews } from "@editor/viewport/camera/editor-view";
+import { EditorView, FRAME_DIRECTION, MAX_FRAME_RADIUS, EditorViews } from "@editor/viewport/camera/editor-views";
 import { Viewport2DController } from "@editor/viewport/camera/viewport-2d-controller";
 import { EditorCameraBehaviour } from "@editor/viewport/scene-editor/editor-camera-behaviour";
 import { scoped } from "../../i18n/i18n";

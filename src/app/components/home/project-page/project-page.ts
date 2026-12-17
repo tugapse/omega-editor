@@ -14,7 +14,7 @@ import { Observable } from 'rxjs';
 import { scoped } from '../../../../i18n/i18n';
 import { ProjectNames } from '../project-names';
 import { ProjectCard } from '../project-card';
-import { ProjectList } from '../home-utils';
+import { ProjectList } from '../project-list';
 import { ErrorText } from 'src/shared/error-text';
 import { AssetFormat } from '@editor/assets/explorer/asset-format';
 

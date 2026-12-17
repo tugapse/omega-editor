@@ -6,14 +6,14 @@
  * materials' images are packed into one albedo atlas.
  */
 import { RawMesh, ExtraFn } from '../bake/mesh-bake';
-import { VERTEX_FLOATS, BakedMesh } from '../format/prop-vertex';
+import { VERTEX_FLOATS, BakedMesh } from '../format/prop-vertices';
 import { AtlasLayout, ModelAtlas } from '../models/model-atlas';
-import { ModelSource, ModelSources } from '../models/model-source';
+import { ModelSource, ModelSources } from '../models/model-reader';
 import { ModelRecipe, PropCategory } from '../prop-types';
 import { TexturePart, TextureParts } from '../textures/texture-parts';
 import { TexturePixels, TextureNoise } from '../textures/texture-noise';
 import { GeometryRequest, PropGenerator } from './generator';
-import { MeshSimplifier } from '../models/simplify';
+import { MeshSimplifier } from '../models/mesh-simplifier';
 
 /** A simplified level keeps at least this many triangles per material. */
 const MIN_TRIANGLES = 12;

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
-import { tr } from '../../terrain-inspector.utils';
+import { tr } from '../../terrain-labels';
 
 /**
  * @interface ChunkGridCell

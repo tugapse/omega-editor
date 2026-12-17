@@ -12,7 +12,7 @@ import { ReliefMask } from '../relief/relief-mask';
 import { FrameJob, JobSteps } from './frame-job';
 import { HeightBox } from './height-box';
 import { StaleNeighbours } from './stale-neighbours';
-import { WaterDrops } from './hydraulic';
+import { WaterDrops } from './water-drops';
 import { RuleWeights } from './rule-weights';
 import { EarthSliding } from './earth-sliding';
 

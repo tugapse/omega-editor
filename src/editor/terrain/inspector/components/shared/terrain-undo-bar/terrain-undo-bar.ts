@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { tr } from '../../../terrain-inspector.utils';
+import { tr } from '../../../terrain-labels';
 
 /**
  * Shared Undo/Redo action bar component.

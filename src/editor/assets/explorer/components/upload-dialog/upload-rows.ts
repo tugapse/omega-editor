@@ -1,9 +1,9 @@
 /**
  * The upload dialog's rows: where each file goes and which names collide.
  */
-import { UploadItem } from '../../dropped-files';
-import { TiffFiles } from '@editor/assets/tiff/tiff-image';
-import { TiffConverter } from '@editor/assets/tiff/tiff-to-png';
+import { UploadItem } from '../../dropped-files-reader';
+import { TiffFiles } from '@editor/assets/tiff/tiff-files';
+import { TiffConverter } from '@editor/assets/tiff/tiff-converter';
 import { AssetPaths } from '../../asset-paths';
 
 /** What to do with a file whose name is already in use. */

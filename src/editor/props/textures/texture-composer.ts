@@ -6,7 +6,7 @@
 import { PartTextures, PropMaterial, WHOLE_PART } from '../prop-types';
 import { ImagePixels, TexturePart } from './texture-parts';
 import { TexturePixels } from './texture-noise';
-import { PixelResizer } from './resize';
+import { PixelResizer } from './pixel-resizer';
 
 /** Largest side of a baked texture. */
 export const TEXTURE_MAX = 2048;

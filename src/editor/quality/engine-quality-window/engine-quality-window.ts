@@ -5,13 +5,9 @@ import { QualityOverrides, RenderQuality, ShadowFilter, ShadowMapSize } from 'om
 import { FrameStatsService } from '@editor/viewport/engine-stats/frame-stats.service';
 import { EngineQualityService } from '@editor/quality/engine-quality.service';
 import { WindowService } from '@editor/shell/window/window.service';
-import {
-  QUALITIES,
-  SceneQuality,
-  SceneQualityKey,
-  PreviewQuality,
-  SceneQualityEditor,
-} from '@editor/quality/quality-model';
+import { QUALITIES, SceneQuality, SceneQualityKey } from '@editor/quality/quality-model';
+import { PreviewQuality } from '@editor/quality/preview-quality';
+import { SceneQualityEditor } from '@editor/quality/scene-quality-editor';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.engine_quality_window');

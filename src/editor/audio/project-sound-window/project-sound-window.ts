@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { ProjectSoundService } from '@editor/audio/project-sound.service';
 import { WindowService } from '@editor/shell/window/window.service';
-import { SOUND_LIMITS, SoundSettings } from 'src/runtime/sound-settings';
+import { SOUND_LIMITS, SoundSettings } from 'src/runtime/sound-settings-reader';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.project_sound');

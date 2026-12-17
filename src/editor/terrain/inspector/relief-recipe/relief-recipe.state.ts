@@ -12,7 +12,7 @@ import {
 import { NO_SHAPE_TOOL, TerrainInspectorStateService } from "../terrain-inspector.state";
 import { ShapeToolState } from "@editor/terrain/tools/terrain-edit.behaviour";
 import { gridArea } from "omega-game-engine";
-import { tr } from "../terrain-inspector.utils";
+import { tr } from "../terrain-labels";
 import { RecipeFile, ReliefRecipeFilesService } from "./relief-recipe-files.service";
 import { PaintedMap } from "@editor/terrain/relief/layers/painted-map";
 import { RecipeEditor } from "@editor/terrain/relief/layers/recipe-editor";

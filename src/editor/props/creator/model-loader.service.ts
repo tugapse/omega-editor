@@ -1,11 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { isCollada, isFbx, ModelData, parseCollada, parseFbx } from 'omega-game-engine';
 import { ModelImportService } from '@editor/assets/explorer/model-import.service';
-import { ModelSource, ModelReader } from '@editor/props/models/model-source';
+import { ModelSource, ModelReader } from '@editor/props/models/model-reader';
 import { TexturePixels } from '@editor/props/textures/texture-noise';
 import { PropFilesService } from './prop-files.service';
 import { tr } from './prop-creator.utils';
-import { ImageCodec } from './png-codec';
+import { ImageCodec } from './image-codec';
 
 /** Albedos larger than this are scaled down when read: the atlas cells are smaller anyway. */
 const IMAGE_MAX = 1024;

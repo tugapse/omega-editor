@@ -1,5 +1,5 @@
 import { ReliefArea } from 'omega-game-engine';
-import { ShapeFrame } from './layer-shapes';
+import { ShapeFrame } from './shape-weights';
 
 /** Relative coordinates (0 to 1 across and deep) over a terrain's area, and back to metres. */
 export class AreaFrame {

@@ -1,4 +1,4 @@
-import { AxisValue } from './transform-inspector.utils';
+import { AxisValue } from './axis-value';
 
 /**
  * @description Tests the formatAxisValue utility function to ensure correct rounding,

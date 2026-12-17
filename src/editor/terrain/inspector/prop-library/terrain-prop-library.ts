@@ -4,7 +4,7 @@ import { Icon } from 'src/app/components/icon/icon';
 import { ChipToggleItem, ChipToggleList } from '@editor/inspectors/controls/chip-toggle-list/chip-toggle-list';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { PropCategory } from '@editor/props/prop-types';
-import { tr } from '../terrain-inspector.utils';
+import { tr } from '../terrain-labels';
 import { MAX_ENTRIES, PropChoice, PropLibrary } from './prop-library.utils';
 import { TerrainPropCatalogService } from './terrain-prop-catalog.service';
 

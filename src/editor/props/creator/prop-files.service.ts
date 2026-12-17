@@ -5,7 +5,7 @@ import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.s
 import { ASSET_URI_PREFIX } from '@editor/assets/texture-refs';
 import { PropCategory, PropDocument } from '@editor/props/prop-types';
 import { PropDefaults } from '@editor/props/prop-defaults';
-import { PropDocumentFile } from '@editor/props/prop-document';
+import { PropDocumentFile } from '@editor/props/prop-document-file';
 import { AssetKinds } from '@editor/assets/explorer/asset-kinds';
 import { ModelImportService } from '@editor/assets/explorer/model-import.service';
 import { AssetPaths } from '@editor/assets/explorer/asset-paths';

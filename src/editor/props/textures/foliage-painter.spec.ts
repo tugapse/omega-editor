@@ -1,9 +1,9 @@
 import { FOLIAGE_PRESETS } from '../generators/tree/foliage-presets';
 import { DEFAULT_FOLIAGE, DEFAULT_TREE_RECIPE, Foliage, LEAF_FORMS, LEAF_LAYOUTS, TreeLeafShape } from '../prop-types';
 import { PropDefaults } from '../prop-defaults';
-import { PropDocumentFile } from '../prop-document';
+import { PropDocumentFile } from '../prop-document-file';
 import { TreeTexture } from './tree-texture';
-import { LeafOutline } from './leaf-forms';
+import { LeafOutline } from './leaf-outline';
 
 /** Part of the leaf tile that is not cut out. */
 function cover(foliage: Partial<Foliage>, leafShape: TreeLeafShape = 'cards'): number {

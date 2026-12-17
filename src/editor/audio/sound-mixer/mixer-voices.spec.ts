@@ -1,4 +1,4 @@
-import { MixerVoices } from './mixer-voice-engine';
+import { MixerVoices } from './mixer-voices';
 
 /**
  * @description Tests the functionality of the mixer-voice-engine by verifying

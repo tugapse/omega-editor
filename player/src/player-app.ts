@@ -1,12 +1,12 @@
 import { Scenes } from 'omega-game-engine';
 import { GameLoader } from './game-loader';
-import { GameLoop, Rgba } from './loop';
-import { PlayerSceneHost } from './scene-host';
-import { PlayerScreen } from './screen';
-import { PlayerViewport } from './viewport';
-import { PlayerEngine } from './game-engine';
-import { GameSound } from '../../src/runtime/scene-audio';
-import { SoundSettingsReader } from '../../src/runtime/sound-settings';
+import { GameLoop, Rgba } from './game-loop';
+import { PlayerSceneHost } from './player-scene-host';
+import { PlayerScreen } from './player-screen';
+import { PlayerViewport } from './player-viewport';
+import { PlayerEngine } from './player-engine';
+import { GameSound } from '../../src/runtime/game-sound';
+import { SoundSettingsReader } from '../../src/runtime/sound-settings-reader';
 
 /** Starts the game: reads it, makes its engine and runs its first scene. */
 export class PlayerApp {

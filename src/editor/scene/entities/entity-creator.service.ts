@@ -9,7 +9,7 @@ import { heightmapSources, HeightmapTerrain } from '@editor/terrain/heightmap/he
 import { HeightmapFileService } from '@editor/terrain/heightmap/heightmap-file.service';
 import { TerrainFactory } from '@editor/terrain/creation/terrain-factory';
 import { TerrainPlacement } from '@editor/terrain/creation/terrain-placement';
-import { AudioEntities } from '@editor/scene/entities/audio-entity';
+import { AudioEntities } from '@editor/scene/entities/audio-entities';
 import { EntityTree } from '@editor/scene/entities/entity-tree';
 
 const tr = scoped('editor.scene_tree');

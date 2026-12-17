@@ -1,4 +1,4 @@
-import { ImageCodec } from '@editor/props/creator/png-codec';
+import { ImageCodec } from '@editor/props/creator/image-codec';
 import { TiffDecoder } from './tiff-decoder';
 import { TiffSamples } from './tiff-samples';
 

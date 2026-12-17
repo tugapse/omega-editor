@@ -1,12 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { QualityOverrides, RenderPipelineSettings, RenderQuality, Scene } from 'omega-game-engine';
-import {
-  SceneQuality,
-  SceneQualityKey,
-  SceneQualitySnapshot,
-  PreviewQuality,
-  SceneQualityEditor,
-} from '@editor/quality/quality-model';
+import { SceneQuality, SceneQualityKey } from '@editor/quality/quality-model';
+import { SceneQualitySnapshot } from '@editor/quality/scene-quality-snapshot';
+import { PreviewQuality } from '@editor/quality/preview-quality';
+import { SceneQualityEditor } from '@editor/quality/scene-quality-editor';
 import { EditorService } from '@editor/core/editor.service';
 import { EditorSettingsService } from '@editor/core/editor.settings';
 

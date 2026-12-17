@@ -3,7 +3,7 @@
  * twig, in pairs, as a fan, or all over for clumps) and its texels. Pure.
  */
 import { Foliage, TreeRecipe } from '../prop-types';
-import { FORM_WIDTH, LeafOutline } from './leaf-forms';
+import { FORM_WIDTH, LeafOutline } from './leaf-outline';
 import { TexturePixels, TextureNoise } from './texture-noise';
 import { TextureColor } from './texture-color';
 

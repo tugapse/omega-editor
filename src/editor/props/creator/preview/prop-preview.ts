@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, input, signal, viewChild } from '@angular/core';
-import { BakedMesh } from '@editor/props/format/prop-vertex';
+import { BakedMesh } from '@editor/props/format/prop-vertices';
 import { OrbitView, PropPreviewRenderer } from './prop-preview-renderer';
 import { tr } from '../prop-creator.utils';
 

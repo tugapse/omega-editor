@@ -1,5 +1,5 @@
 import { InstancedMeshRendererBehaviour, MeshRendererBehaviour, Scene, SceneEntity } from 'omega-game-engine';
-import { SceneStatistics } from './scene-stats';
+import { SceneStatistics } from './scene-statistics';
 
 /**
  * @description Tests the sceneStats utility function and related helpers.

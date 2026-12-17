@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { BrushSettings } from 'omega-game-engine';
-import { tr } from '../../../terrain-inspector.utils';
+import { tr } from '../../../terrain-labels';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 
 /**

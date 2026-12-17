@@ -4,7 +4,7 @@ import { GroundKind, makeLayer, MAX_TERRAIN_LAYERS, TerrainLayer } from 'omega-g
 import { Icon } from 'src/app/components/icon/icon';
 import { TextureSlot } from '@editor/inspectors/texture-slot/texture-slot';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
-import { tr, TerrainLabels } from '../../terrain-inspector.utils';
+import { tr, TerrainLabels } from '../../terrain-labels';
 import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { HexColor } from '../../../../../shared/hex-color';

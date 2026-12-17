@@ -1,8 +1,8 @@
-import { RELIEF_DEFAULT } from '../terrain-generator';
+import { RELIEF_DEFAULT } from '../relief-options';
 import { LayerComposition } from './layer-composition';
 import { ReliefLayer, ReliefRecipe } from './layer-types';
 import { LayerParts } from './layer-parts';
-import { ShapeWeights } from './layer-shapes';
+import { ShapeWeights } from './shape-weights';
 import { RecipeDocument } from './recipe-document';
 import { RecipeEditor } from './recipe-editor';
 import { ValleyRecipe } from './valley-recipe';

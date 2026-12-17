@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ChipToggleItem, ChipToggleList } from '@editor/inspectors/controls/chip-toggle-list/chip-toggle-list';
 import { stonyLayers, TerrainPebblesBehaviour } from 'omega-game-engine';
 import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
-import { tr } from '../../../terrain-inspector.utils';
+import { tr } from '../../../terrain-labels';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
 import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
-import { MAX_VARIANTS } from '@editor/props/bake/bake';
-import { ModelGenerator } from '@editor/props/generators/model';
-import { ModelSources } from '@editor/props/models/model-source';
+import { MAX_VARIANTS } from '@editor/props/bake/prop-bake';
+import { ModelGenerator } from '@editor/props/generators/model-generator';
+import { ModelSources } from '@editor/props/models/model-reader';
 import { ModelRecipe } from '@editor/props/prop-types';
 import { ModelFile } from '../../prop-files.service';
 import { tr } from '../../prop-creator.utils';

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
-import { RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, ReliefOptions } from '@editor/terrain/relief/terrain-generator';
+import { RELIEF_GROUPS, RELIEF_PRESETS, ReliefField, ReliefOptions } from '@editor/terrain/relief/relief-options';
 import { LayerBlend, LayerShape, ShapeKind } from '@editor/terrain/relief/layers/layer-types';
 import { ReliefRecipeState } from '../../relief-recipe/relief-recipe.state';
-import { tr } from '../../terrain-inspector.utils';
+import { tr } from '../../terrain-labels';
 import { TerrainReliefShapeEditor } from '../relief-shape-editor/terrain-relief-shape-editor';
 
 /**

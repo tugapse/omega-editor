@@ -2,11 +2,11 @@ import { Component, inject, Input, ChangeDetectionStrategy } from "@angular/core
 import { DragEventData, DragHandleDirective } from "@editor/shared/directives/mouse-drag.directive";
 import { InpectorTogglePanel } from "../inpector-toggle-panel/inpector-toggle-panel";
 import { SceneEntity, Transform } from "omega-game-engine";
-import { EngineLogger } from "src/engine/logger";
+import { EngineLogger } from "src/engine/engine-logger";
 import { Icon } from "src/app/components/icon/icon";
 import { ConfirmationService } from "src/app/services/confirmation.service";
 import { scoped } from '../../../i18n/i18n';
-import { AXES, TRANSFORM_ROWS, TransformRow, AxisValue } from './transform-inspector.utils';
+import { AXES, TRANSFORM_ROWS, TransformRow, AxisValue } from './axis-value';
 
 const tr = scoped('editor.inspectors.transform_inspector');
 

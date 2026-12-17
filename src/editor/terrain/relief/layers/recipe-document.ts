@@ -1,7 +1,7 @@
 import { BlobArrays, BlobTable, EditorDocuments } from '@editor/assets/documents/editor-document';
 import { LayerBlend, LayerShape, ReliefLayer, ReliefRecipe, TerrainEdge } from './layer-types';
 import { LayerParts } from './layer-parts';
-import { ReliefOptions } from '../terrain-generator';
+import { ReliefOptions } from '../relief-options';
 import { BlobPack } from '@editor/assets/documents/blob-pack';
 import { AssetKinds } from '@editor/assets/explorer/asset-kinds';
 

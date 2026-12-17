@@ -1,18 +1,18 @@
 import { quat, vec2, vec3 } from 'gl-matrix';
 import type { ModelData } from 'omega-game-engine';
 import { RawMesh } from '../bake/mesh-bake';
-import { VERTEX_FLOATS } from '../format/prop-vertex';
-import { ModelGenerator } from '../generators/model';
-import { PropGenerators } from '../generators/registry';
+import { VERTEX_FLOATS } from '../format/prop-vertices';
+import { ModelGenerator } from '../generators/model-generator';
+import { PropGenerators } from '../generators/prop-generators';
 import { ModelRecipe } from '../prop-types';
 import { TexturePixels } from '../textures/texture-noise';
-import { ModelSource, ModelReader } from './model-source';
+import { ModelSource, ModelReader } from './model-reader';
 import { PropDefaults } from '../prop-defaults';
-import { PropDocumentFile } from '../prop-document';
-import { PropBake } from '../bake/bake';
+import { PropDocumentFile } from '../prop-document-file';
+import { PropBake } from '../bake/prop-bake';
 import { ModelAtlas } from './model-atlas';
-import { MeshSimplifier } from './simplify';
-import { PixelResizer } from '../textures/resize';
+import { MeshSimplifier } from './mesh-simplifier';
+import { PixelResizer } from '../textures/pixel-resizer';
 
 /** A unit quad facing +z, as a parser gives it. */
 function quadMesh(): any {

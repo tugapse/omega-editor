@@ -3,7 +3,7 @@
  */
 import { PropCategory, PropCollision, PropFootprint, PropWind } from '../prop-types';
 import { PROP_BIN_MAGIC, PROP_BIN_VERSION, PropBinHeader, PropBinMesh, PropBinTexture } from './prop-bin-reader';
-import { BakedMesh, VERTEX_FLOATS, PropVertices } from './prop-vertex';
+import { BakedMesh, VERTEX_FLOATS, PropVertices } from './prop-vertices';
 
 /** A texture to store: PNG bytes and their size in pixels. */
 export interface TextureInput {

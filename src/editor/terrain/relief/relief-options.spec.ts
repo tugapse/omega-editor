@@ -1,5 +1,5 @@
 import { TerrainBehaviour } from 'omega-game-engine';
-import { RELIEF_DEFAULT, RELIEF_GROUPS, RELIEF_PRESETS, ReliefOptions } from './terrain-generator';
+import { RELIEF_DEFAULT, RELIEF_GROUPS, RELIEF_PRESETS, ReliefOptions } from './relief-options';
 import { ReliefPreviewRenderer } from './relief-preview-renderer';
 import { BiomeEditor } from './biome-editor';
 import { FreeCells } from '@editor/terrain/tools/free-cells';
@@ -9,7 +9,7 @@ import { BrushSize } from '@editor/terrain/tools/brush-size';
  * @description Tests the functionality of the terrain generator module, covering relief calculation,
  * biome manipulation, and terrain preview rendering.
  */
-describe('terrain-generator', () => {
+describe('ReliefOptions', () => {
   /**
    * @description Tests that reliefFrom correctly handles null inputs and correctly parses partial
    * relief configuration objects, defaulting missing values to RELIEF_DEFAULT.

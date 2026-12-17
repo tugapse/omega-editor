@@ -5,7 +5,7 @@ import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.s
 import { PropCategory } from '@editor/props/prop-types';
 import { ASSET_URI_PREFIX } from '@editor/assets/texture-refs';
 import { PropChoice } from './prop-library.utils';
-import { PropDocumentFile } from '@editor/props/prop-document';
+import { PropDocumentFile } from '@editor/props/prop-document-file';
 
 /** A project prop the terrain can use: its baked file and its category. */
 interface CatalogProp extends PropChoice {

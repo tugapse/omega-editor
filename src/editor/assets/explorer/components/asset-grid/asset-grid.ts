@@ -13,7 +13,7 @@ import { AssetEntry, FileEntry, SortKey, AssetPaths } from '../../asset-paths';
 import { ViewMode } from '../../assets-explorer.service';
 import { scoped } from '../../../../../i18n/i18n';
 import { AssetDrag } from '../../asset-drag';
-import { AudioEntities } from '@editor/scene/entities/audio-entity';
+import { AudioEntities } from '@editor/scene/entities/audio-entities';
 import { TextureRefs } from '@editor/assets/texture-refs';
 import { AssetTypes } from '../../asset-types';
 import { AssetTree } from '../../asset-tree';

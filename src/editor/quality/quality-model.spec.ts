@@ -9,7 +9,8 @@ import { EditorService } from '@editor/core/editor.service';
 import { EditorSettingsService } from '@editor/core/editor.settings';
 import { EngineQualityService } from '@editor/quality/engine-quality.service';
 import { WindowService } from '@editor/shell/window/window.service';
-import { PreviewQuality, SceneQualityEditor } from './quality-model';
+import { PreviewQuality } from './preview-quality';
+import { SceneQualityEditor } from './scene-quality-editor';
 import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engine-quality-window';
 
 const gl = {} as WebGL2RenderingContext;

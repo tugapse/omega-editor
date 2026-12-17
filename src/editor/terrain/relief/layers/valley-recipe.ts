@@ -3,7 +3,7 @@
  * far edge and up the sides, a broad ridge, a mesa, a cliffed bluff, a knoll,
  * rocks at the near corners and a river into a lake.
  */
-import { ReliefSettings } from '../terrain-generator';
+import { ReliefSettings } from '../relief-options';
 import { BlobShape, LayerBlend, LayerShape, ReliefLayer, ReliefRecipe } from './layer-types';
 
 /** The "River valley" starter recipe. */

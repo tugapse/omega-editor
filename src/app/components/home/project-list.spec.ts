@@ -1,7 +1,7 @@
 import { ProjectResponse } from '../../api/models/omega-api.models';
 import { ProjectNames } from './project-names';
 import { ProjectCard } from './project-card';
-import { ProjectList } from './home-utils';
+import { ProjectList } from './project-list';
 
 /**
  * Creates a mock ProjectResponse object for testing purposes.
@@ -17,9 +17,9 @@ function project(id: string, name: string, updatedAt: string, createdAt = update
 }
 
 /**
- * @description Test suite for home-utils functions.
+ * @description Test suite for ProjectList.
  */
-describe('home-utils', () => {
+describe('ProjectList', () => {
   const a = project('a', 'Alpha', '2026-11-01T10:00:00Z', '2026-10-01T00:00:00Z', 'space shooter');
   const b = project('b', 'beta', '2026-11-20T10:00:00Z', '2026-09-01T00:00:00Z');
   const c = project('c', 'Gamma', '2026-11-10T10:00:00Z', '2026-11-05T00:00:00Z');

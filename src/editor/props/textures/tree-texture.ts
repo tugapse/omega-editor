@@ -6,7 +6,7 @@
 import { TreeRecipe } from '../prop-types';
 import { TexturePixels, TextureNoise } from './texture-noise';
 import { TextureColor } from './texture-color';
-import { FoliagePainter } from './foliage';
+import { FoliagePainter } from './foliage-painter';
 
 export const TREE_TILE = 256;
 

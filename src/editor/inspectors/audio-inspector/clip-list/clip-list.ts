@@ -4,7 +4,7 @@ import { AudioChoice, AudioSlot } from '@editor/inspectors/audio-slot/audio-slot
 import { AudioPreviewService } from '@editor/audio/audio-preview.service';
 import { AudioClip, AudioEmitterBehaviour } from 'omega-game-engine';
 import { scoped } from '../../../../i18n/i18n';
-import { AudioEntities } from '@editor/scene/entities/audio-entity';
+import { AudioEntities } from '@editor/scene/entities/audio-entities';
 import { TextureRefs } from '@editor/assets/texture-refs';
 
 const tr = scoped('editor.inspectors.audio_inspector');

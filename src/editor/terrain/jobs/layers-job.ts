@@ -3,7 +3,7 @@
 import { gridArea, TerrainGrid } from 'omega-game-engine';
 import { LayerComposition } from '../relief/layers/layer-composition';
 import { ReliefRecipe } from '../relief/layers/layer-types';
-import { ShapeBlobs } from '../relief/layers/layer-shapes';
+import { ShapeBlobs } from '../relief/layers/shape-weights';
 import { FrameJob, JobSteps } from './frame-job';
 import { StaleNeighbours } from './stale-neighbours';
 

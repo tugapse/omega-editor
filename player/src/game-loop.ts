@@ -1,5 +1,5 @@
 import { Camera, cleanLastFrame, Engine } from 'omega-game-engine';
-import { PlayerViewport } from './viewport';
+import { PlayerViewport } from './player-viewport';
 import { GameCamera } from '../../src/runtime/game-camera';
 
 /** The longest step a frame takes, in seconds: coming back from another tab is not one huge step. */

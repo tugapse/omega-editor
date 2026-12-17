@@ -1,7 +1,7 @@
 import { heightField, ReliefArea } from 'omega-game-engine';
 import { AreaFrame } from './area-frame';
 import { LayerBlend, ReliefLayer, ReliefRecipe } from './layer-types';
-import { ShapeBlobs, Weight, ShapeWeights } from './layer-shapes';
+import { ShapeBlobs, Weight, ShapeWeights } from './shape-weights';
 
 /** A layer made ready to sample: its height field and weight in world metres. */
 interface ComposedLayer {

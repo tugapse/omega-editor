@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/
 import { exportHeightmap, heightmapToRaw, heightmapToRgba, importHeightmap, smoothHeightmap } from 'omega-game-engine';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
-import { tr } from '../../terrain-inspector.utils';
+import { tr } from '../../terrain-labels';
 import { heightmapSources, HeightmapTerrain } from '@editor/terrain/heightmap/heightmap-terrain';
 import { HeightmapFileService } from '@editor/terrain/heightmap/heightmap-file.service';
 import { TerrainFactory } from '@editor/terrain/creation/terrain-factory';

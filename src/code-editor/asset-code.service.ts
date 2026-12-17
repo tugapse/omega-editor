@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetResponse } from 'src/app/api/models/omega-api.models';
-import { BUNDLE_PATH, ENTRY_SCRIPT, SCRIPTS_DIR, ScriptPaths } from './script-workspace';
+import { BUNDLE_PATH, ENTRY_SCRIPT, SCRIPTS_DIR, ScriptPaths } from './script-paths';
 import { AppUrl } from 'src/app/app-url';
 import { ScriptTemplates } from './script-templates';
 

@@ -3,7 +3,7 @@ import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.s
 import { OMEGA_ASSET_DRAG_TYPE, TextureRefs } from '@editor/assets/texture-refs';
 import { scoped } from '../../../i18n/i18n';
 import { AssetDrag } from '@editor/assets/explorer/asset-drag';
-import { AudioEntities } from '@editor/scene/entities/audio-entity';
+import { AudioEntities } from '@editor/scene/entities/audio-entities';
 
 const tr = scoped('editor.inspectors.audio_slot');
 

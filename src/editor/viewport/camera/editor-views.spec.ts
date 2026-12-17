@@ -1,4 +1,4 @@
-import { EditorViews } from './editor-view';
+import { EditorViews } from './editor-views';
 
 /**
  * @description Tests the functionality of the editor-view module, ensuring views are correctly created,

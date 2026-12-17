@@ -1,5 +1,5 @@
 import { unzipSync, strFromU8 } from 'fflate';
-import { DEFAULT_BUILD_SETTINGS, BuildSettingsFile } from './build-settings';
+import { DEFAULT_BUILD_SETTINGS, BuildSettingsFile } from './build-settings-file';
 import { BuildAsset, GameAssets } from './game-assets';
 import { GameZip, GamePackager } from './game-packager';
 import { AssetClosure } from './asset-closure';

@@ -9,8 +9,8 @@ import {
 } from 'omega-game-engine';
 import type { GameScene } from 'src/game-build/game-format';
 import { SceneHold } from 'src/runtime/scene-hold';
-import type { SoundSettings } from 'src/runtime/sound-settings';
-import { GameSound } from 'src/runtime/scene-audio';
+import type { SoundSettings } from 'src/runtime/sound-settings-reader';
+import { GameSound } from 'src/runtime/game-sound';
 import { ScenePhysics } from 'src/runtime/scene-physics';
 
 /** What the editor gives the host: the project's files and the viewport. */

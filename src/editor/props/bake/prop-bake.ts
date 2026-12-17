@@ -4,10 +4,10 @@
  * caller (it needs a canvas).
  */
 import { PropBinInput, TextureInput } from '../format/prop-bin-writer';
-import { BakedMesh, PropVertices } from '../format/prop-vertex';
-import { PropGenerators } from '../generators/registry';
+import { BakedMesh, PropVertices } from '../format/prop-vertices';
+import { PropGenerators } from '../generators/prop-generators';
 import { GeometryRequest } from '../generators/generator';
-import { ModelSources } from '../models/model-source';
+import { ModelSources } from '../models/model-reader';
 import { PropCollision, PropDocument, PropFootprint, WHOLE_PART } from '../prop-types';
 import { PropDefaults } from '../prop-defaults';
 import { MeshBake } from './mesh-bake';

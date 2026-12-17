@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetCodeService } from 'src/code-editor/asset-code.service';
 import { BrowserCompilerService } from 'src/code-editor/browser-compiler.service';
-import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-workspace';
+import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-paths';
 import { scoped } from '../i18n/i18n';
 import { AssetClosure } from './asset-closure';
 import {
@@ -13,10 +13,10 @@ import {
   BuildSettings,
   DEFAULT_BUILD_SETTINGS,
   BuildSettingsFile,
-} from './build-settings';
+} from './build-settings-file';
 import { BuildAsset, GameAssets } from './game-assets';
 import { PROJECT_SOUND_PATH } from './project-sound-file';
-import { SoundSettings, SoundSettingsReader } from '../runtime/sound-settings';
+import { SoundSettings, SoundSettingsReader } from '../runtime/sound-settings-reader';
 import { GAME_DIR, SCRIPTS_FILE } from './game-format';
 import { GameZip, GamePackager } from './game-packager';
 import { AppUrl } from 'src/app/app-url';

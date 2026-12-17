@@ -6,7 +6,7 @@ import { AreaFrame } from "@editor/terrain/relief/layers/area-frame";
 import { LayerShape, TerrainEdge } from "@editor/terrain/relief/layers/layer-types";
 import { ReliefRecipeState } from "../../relief-recipe/relief-recipe.state";
 import { TerrainInspectorStateService } from "../../terrain-inspector.state";
-import { tr } from "../../terrain-inspector.utils";
+import { tr } from "../../terrain-labels";
 import { SHAPE_FIELDS, ShapeField, ShapeFields } from "./shape-fields";
 
 /**

@@ -2,7 +2,7 @@
  * The parts of a prop that images can be given to (bark, leaves, a model's
  * material…): where each is in the texture, and how images fill it. Pure.
  */
-import { ModelSource, ModelSources } from '../models/model-source';
+import { ModelSource, ModelSources } from '../models/model-reader';
 import { PropDocument, WHOLE_PART } from '../prop-types';
 import { TexturePixels } from './texture-noise';
 

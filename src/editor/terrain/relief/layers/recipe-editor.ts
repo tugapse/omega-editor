@@ -1,4 +1,4 @@
-import { RELIEF_DEFAULT } from '../terrain-generator';
+import { RELIEF_DEFAULT } from '../relief-options';
 import { LayerShape, ReliefLayer, ReliefRecipe, ShapeKind } from './layer-types';
 import { LayerParts } from './layer-parts';
 

@@ -1,13 +1,13 @@
-import { VERTEX_FLOATS, VERTEX_LAYOUT, EXTRA } from '../../format/prop-vertex';
+import { VERTEX_FLOATS, VERTEX_LAYOUT, EXTRA } from '../../format/prop-vertices';
 import { DEFAULT_TREE_RECIPE, PropDocument, TreeRecipe } from '../../prop-types';
 import { TREE_PRESETS } from './tree-presets';
-import { TreeSkeleton, TreeGrower } from './tree-skeleton';
+import { TreeSkeleton, TreeGrower } from './tree-grower';
 import { PropDefaults } from '../../prop-defaults';
-import { PropDocumentFile } from '../../prop-document';
-import { PropBake } from '../../bake/bake';
+import { PropDocumentFile } from '../../prop-document-file';
+import { PropBake } from '../../bake/prop-bake';
 import { TreeRandom } from './tree-random';
 import { TreeCurves } from './tree-curves';
-import { TreeMeshBuilder } from './tree-mesh';
+import { TreeMeshBuilder } from './tree-mesh-builder';
 import { TreeTexture } from '../../textures/tree-texture';
 
 function treeDoc(recipe: TreeRecipe = structuredClone(DEFAULT_TREE_RECIPE)): PropDocument {

@@ -1,6 +1,6 @@
 import { Scene, Sound } from 'omega-game-engine';
-import { DEFAULT_SOUND_SETTINGS, SoundSettingsReader } from './sound-settings';
-import { GameSound } from './scene-audio';
+import { DEFAULT_SOUND_SETTINGS, SoundSettingsReader } from './sound-settings-reader';
+import { GameSound } from './game-sound';
 
 describe('sound settings', () => {
   afterEach(() => GameSound.apply(DEFAULT_SOUND_SETTINGS));

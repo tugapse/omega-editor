@@ -5,7 +5,7 @@ import {
   JsonSerializedData,
   QualityOverrides,
 } from "omega-game-engine";
-import { PreviewQuality } from "@editor/quality/quality-model";
+import { PreviewQuality } from "@editor/quality/preview-quality";
 
 /**
  * Defines the camera and movement parameters for the editor's viewport.

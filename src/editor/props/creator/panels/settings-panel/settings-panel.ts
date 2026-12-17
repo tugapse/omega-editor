@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
-import { MAX_LEVELS, MAX_VARIANTS } from '@editor/props/bake/bake';
+import { MAX_LEVELS, MAX_VARIANTS } from '@editor/props/bake/prop-bake';
 import { PropCollisionKind, PropDocument } from '@editor/props/prop-types';
 import { tr } from '../../prop-creator.utils';
 

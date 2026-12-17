@@ -7,7 +7,7 @@ import { SceneTreeService } from '@editor/scene/tree/scene-tree.service';
 import { FileEntry } from './asset-paths';
 import { ModelImportService } from './model-import.service';
 import { scoped } from '../../../i18n/i18n';
-import { AudioEntities } from '@editor/scene/entities/audio-entity';
+import { AudioEntities } from '@editor/scene/entities/audio-entities';
 
 const tr = scoped('editor.asset_explorer.asset_placement');
 
