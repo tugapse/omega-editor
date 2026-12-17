@@ -2,7 +2,7 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, computed, ElementRef
 import { FormsModule } from '@angular/forms';
 import { ProjectResponse } from '../../../api/models/omega-api.models';
 import { HomeService } from '../home.service';
-import { TemplateCard } from '../template-card';
+import { TemplatePicker } from '../template-picker';
 import { scoped } from '../../../../i18n/i18n';
 import { ProjectNames } from '../project-names';
 import { ErrorText } from 'src/shared/error-text';
@@ -17,7 +17,7 @@ const tr = scoped('app.home.project_dialogs.new_project_dialog');
  */
 @Component({
   selector: 'app-new-project-dialog',
-  imports: [FormsModule, TemplateCard],
+  imports: [FormsModule, TemplatePicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './new-project-dialog.html',
   styleUrl: './home-dialogs.scss',

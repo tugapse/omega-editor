@@ -87,6 +87,7 @@ export interface CreateProjectRequest {
  * @property {string} name - Display name of the template.
  * @property {string} [description] - Optional description of the template.
  * @property {number} order - The display order of the template.
+ * @property {'template' | 'example'} [category] - A starting point, or a finished game to take apart.
  * @property {boolean} [preview] - Indicates if a preview image is available (GET /api/project-templates/{id}/preview).
  */
 export interface ProjectTemplate {
@@ -94,6 +95,7 @@ export interface ProjectTemplate {
   name: string;
   description?: string;
   order: number;
+  category?: 'template' | 'example';
   /** It has a picture (GET /api/project-templates/{id}/preview). */
   preview?: boolean;
 }
