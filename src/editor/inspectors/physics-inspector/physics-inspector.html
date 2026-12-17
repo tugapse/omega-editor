@@ -58,6 +58,11 @@
     <label class="row">{{ tr('label.gravity_multiplier') }} <input type="number" step="0.1" [value]="b.gravityScale" (change)="setBodyNumber('gravityScale', $event)"></label>
     <label class="row check">{{ tr('label.ccd_description') }} <input type="checkbox" [checked]="b.ccd" (change)="toggleBody('ccd')"></label>
     <label class="row check">{{ tr('label.can_sleep') }} <input type="checkbox" [checked]="b.canSleep" (change)="toggleBody('canSleep')"></label>
+    @if (b.bodyType === dynamic) {
+      <editor-axis-checks [label]="tr('label.freeze_position')" [value]="b.freezePosition" (valueChange)="b.freeze($event, b.freezeRotation)" />
+      <editor-axis-checks [label]="tr('label.freeze_rotation')" [value]="b.freezeRotation" (valueChange)="b.freeze(b.freezePosition, $event)" />
+      <p class="hint">{{ tr('info.freeze_hint') }}</p>
+    }
     @if (!hasCollider) {
       <p class="hint warn">{{ tr('warn.no_collider') }}</p>
       <div class="actions"><button (click)="addCollider()">{{ tr('button.add_collider') }}</button></div>
