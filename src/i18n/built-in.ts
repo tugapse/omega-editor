@@ -1841,7 +1841,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.settings_window.label.look_sensitivity": "Look sensitivity",
   "editor.settings_window.hint.look_sensitivity": "How far the camera turns as the mouse moves.",
   "editor.settings_window.label.wheel_speed": "Wheel speed",
-  "editor.settings_window.hint.wheel_speed": "Forward and back with the mouse wheel.",
+  "editor.settings_window.hint.wheel_speed": "How much each turn of the mouse wheel zooms, to what is under the mouse.",
   "editor.settings_window.label.move_smoothing": "Move smoothing",
   "editor.settings_window.hint.move_smoothing": "How soon movement stops (higher stops sooner).",
   "editor.settings_window.label.look_smoothing": "Look smoothing",

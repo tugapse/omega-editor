@@ -412,6 +412,11 @@ export class Canvas implements OnDestroy, AfterViewInit {
         .pipe(takeUntil(this.destroy$))
         .subscribe((e) => e.preventDefault());
 
+      // Its own listener: the engine only hears the wheel once the canvas has the focus.
+      fromEvent<WheelEvent>(this.glCanvas.nativeElement, "wheel")
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((e) => this.editorService.zoomViewport(e));
+
       // The middle button pans: without this, some browsers start their own scrolling.
       fromEvent<MouseEvent>(this.glCanvas.nativeElement, "mousedown")
         .pipe(filter((e) => e.button === 1), takeUntil(this.destroy$))
