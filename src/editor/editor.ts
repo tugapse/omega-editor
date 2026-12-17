@@ -1231,6 +1231,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.editorState.centralView() === "prop"
     )
       return;
+    // The game has the keys while it plays: running (Shift) and jumping (Space).
+    if (this.playing && !this.isPaused && el?.tagName === "CANVAS") return;
     event.preventDefault();
     this.toggleFullscreen();
   }
