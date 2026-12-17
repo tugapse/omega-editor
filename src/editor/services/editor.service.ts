@@ -9,6 +9,7 @@ import {
   QualityOverrides,
   Scene,
   SceneEntity,
+  Sound,
 } from "omega-game-engine";
 import { BehaviorSubject, Subject } from "rxjs";
 import type { TerrainToolState } from "@editor/behaviours/terrain/terrain-edit.behaviour";
@@ -313,6 +314,15 @@ export class EditorService {
    * Signal holding the current aspect ratio ID for the Game view, persisted in the browser.
    */
   public readonly gameAspect = signal<GameAspectId>(readGameAspect());
+
+  /** The game is silent in the editor; this is not saved with the project. */
+  public readonly gameMuted = signal(Sound.muted);
+
+  /** Silences the game, or lets it be heard again. */
+  public setGameMuted(muted: boolean): void {
+    Sound.muted = muted;
+    this.gameMuted.set(muted);
+  }
 
   /**
    * Sets the active game aspect ID and persists it.

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.16.0 (2026-12-17)
+
+### Added
+
+- **Main menu**: File, Edit, Entity, View, Game, Window and Help, in place of Edit and View.
+  - File saves, makes new files, opens another scene, uploads, builds the game and leaves the editor. Edit acts on the selected entities. Entity adds what the Scene Tree's add menu does, and acts on the selection. View has the viewport's modes and the panels, ticked when on.
+  - Help ▸ Keyboard Shortcuts lists the shortcuts.
+- The Edit menu's shortcuts (undo, redo, cut, copy, paste, duplicate, rename, delete) work with the focus on the viewport too, not only in the Scene Tree.
+
+### Changed
+
+- Menus open with a press instead of under the pointer. With one open, the pointer changes to the next; press, drag and release picks in one go. Arrows, Enter, Escape and the first letter work in every menu, the context menus included, and F10 opens the bar.
+- Leaving the editor from the menu or the back button asks first when the scene has changes that are not saved. So does building the game.
+
+### Fixed
+
+- A new scene made at the project's root goes to `Scenes` in every language; in Portuguese it made a `Cenas` folder.
+
 ## 0.15.0 (2026-12-15)
 
 Needs `omega-game-engine` 6.12.0.

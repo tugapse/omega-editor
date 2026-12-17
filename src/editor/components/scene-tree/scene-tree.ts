@@ -7,10 +7,7 @@ import {
   SceneEntity,
   EntityType,
   Scene,
-  ObjectInstanciator,
   ClassMetadata,
-  ClassType,
-  TerrainBehaviour,
   Transform,
 } from 'omega-game-engine';
 import { EditorService } from '@editor/services/editor.service';
@@ -21,26 +18,13 @@ import { sceneTreeCollapse } from './tree-collapse';
 import { filterTree, idsBetween, ListedNode, listedNodes } from './tree-view';
 import { TreeSelection } from './tree-selection';
 import { EditorVisibilityService } from '@editor/services/editor-visibility.service';
-import { EntityOpsService } from '@editor/services/entity-ops.service';
+import { EntityCreatorService, EntityKind } from '@editor/services/entity-creator.service';
 import { SceneDirtyService } from '@editor/services/scene-dirty.service';
-import { uniqueEntityName } from '@editor/scene/entity-tree';
 import { AssetPlacementService, isPlaceable } from '@editor/components/asset-explorer/asset-placement.service';
 import { AssetsExplorerService } from '@editor/components/asset-explorer/assets-explorer.service';
 import { OMEGA_ASSET_DRAG_TYPE } from '@editor/scene/texture-refs';
 import { draggedAsset } from '@editor/components/asset-explorer/asset-drag';
 import { AddBehaviourMenuComponent } from '../../components/add-behaviour-menu/add-behaviour-menu';
-import { PRIMITIVES, createPrimitiveEntity } from '@editor/scene/primitive-factory';
-import { createEmitterEntity } from '@editor/scene/audio-entity';
-import {
-  createTerrainEntity,
-  newTerrainGrid,
-  heightmapGrid,
-  heightmapSources,
-  loadHeightmapFile,
-  pickHeightmapFile,
-} from '@editor/scene/terrain-factory';
-import { placeNewTerrain } from '@editor/scene/terrain-snap';
-import { TerrainDialogService } from '@editor/services/terrain-dialog.service';
 import { MenuNode } from '@editor/context-menu/context-menu.model';
 import { PopupMenu } from '@editor/components/popup-menu/popup-menu';
 import { SceneTreeMenuService, SceneTreeRequest } from './scene-tree-menu.service';
@@ -80,7 +64,7 @@ export class SceneTree implements TreeNodeHost {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly visibility = inject(EditorVisibilityService);
-  private readonly ops = inject(EntityOpsService);
+  private readonly creator = inject(EntityCreatorService);
   /** The scene has changes that are not saved yet (Ctrl+S). */
   protected readonly dirty = inject(SceneDirtyService).dirty;
 
@@ -89,7 +73,6 @@ export class SceneTree implements TreeNodeHost {
    * @description Initializes services and sets up subscriptions to scene updates, selection changes, and menu requests.
    * @param sceneTreeService Service managing scene tree operations.
    * @param editorService Service managing overall editor state.
-   * @param terrainDialog Service for terrain-related dialogs.
    * @param placement Service for placing assets.
    * @param explorer Service for asset browsing.
    * @param menus Service for context menu operations.
@@ -97,7 +80,6 @@ export class SceneTree implements TreeNodeHost {
   constructor(
     public sceneTreeService: SceneTreeService,
     private editorService: EditorService,
-    private terrainDialog: TerrainDialogService,
     private placement: AssetPlacementService,
     private explorer: AssetsExplorerService,
     private menus: SceneTreeMenuService,
@@ -118,6 +100,10 @@ export class SceneTree implements TreeNodeHost {
       if (uuid && this.selection.has(uuid)) this.selection.primary = uuid;
       else this.selection.only(uuid);
       if (uuid) this.reveal(entity);
+    });
+    this.menus.tree = this;
+    destroyRef.onDestroy(() => {
+      if (this.menus.tree === this) this.menus.tree = null;
     });
     this.menus.requests.pipe(takeUntilDestroyed(destroyRef)).subscribe((request) => this.onRequest(request));
   }
@@ -149,6 +135,11 @@ export class SceneTree implements TreeNodeHost {
       .map((id) => this.treeNodeMap[id])
       .filter((e): e is SceneEntity => !!e)
       .sort((a, b) => (order.get(a.uuid) ?? 1e9) - (order.get(b.uuid) ?? 1e9));
+  }
+
+  /** The selected entity shown in the inspector. */
+  primaryEntity(): SceneEntity | null {
+    return this.treeNodeMap[this.selectedUuid] ?? null;
   }
 
   objectsToDraw: SceneEntity[] = [];
@@ -490,7 +481,7 @@ export class SceneTree implements TreeNodeHost {
     if (!mod || event.altKey) return;
     const key = event.key.toLowerCase();
     const selected = this.selectedEntities();
-    const primary = this.treeNodeMap[this.selectedUuid] ?? null;
+    const primary = this.primaryEntity();
     let handled = true;
     if (key === 'z' && event.shiftKey) void this.menus.redo();
     else if (key === 'z') void this.menus.undo();
@@ -732,6 +723,7 @@ export class SceneTree implements TreeNodeHost {
 
   isAddEntityMenuOpen = false;
   availableEntities: ClassMetadata[] = [];
+  private addKinds: EntityKind[] = [];
   menuX = 0;
   menuY = 0;
 
@@ -764,132 +756,9 @@ export class SceneTree implements TreeNodeHost {
     this.addParent = parent;
     this.menuY = y;
     this.menuX = x;
-    const hiddenentities = ['SceneEntity', tr('title.scene')];
-    const registered = ObjectInstanciator.getMetadata([
-      ClassType.Entity,
-      ClassType.Light,
-    ]).filter((meta) => !hiddenentities.includes(meta.name));
-    this.availableEntities = [
-      ...this.builtInEntities.map((b) => b.metadata),
-      ...registered,
-    ];
+    this.addKinds = this.creator.kinds();
+    this.availableEntities = this.addKinds.map((k) => k.metadata);
     this.isAddEntityMenuOpen = true;
-  }
-
-  /**
-   * @property builtInEntities
-   * @description A predefined list of entities that the editor always offers, including primitives and terrain types.
-   */
-  private readonly builtInEntities: {
-    metadata: ClassMetadata;
-    /** Null when the user gives up (e.g. cancels a file picker). */
-    create: () => SceneEntity | null | Promise<SceneEntity | null>;
-  }[] = [
-    {
-      metadata: {
-        name: tr('label.empty_object'),
-        type: ClassType.Entity,
-        path: 'Built-in',
-        description: tr('label.empty_object_description'),
-      },
-      create: () => SceneEntity.instanciate(this.uniqueEntityName(tr('label.empty_object'))),
-    },
-    ...PRIMITIVES.map((primitive) => ({
-      metadata: {
-        name: primitive.name,
-        type: ClassType.Entity,
-        path: tr('label.primitives'),
-        description: primitive.description,
-      },
-      create: () =>
-        createPrimitiveEntity(
-          this.editorService.gl,
-          primitive,
-          this.uniqueEntityName(primitive.name),
-        ),
-    })),
-    {
-      metadata: {
-        name: tr('label.sound_emitter'),
-        type: ClassType.Entity,
-        path: tr('label.sound'),
-        description: tr('label.sound_emitter_description'),
-      },
-      create: () => createEmitterEntity(this.uniqueEntityName(tr('label.sound_emitter'))),
-    },
-    {
-      metadata: {
-        name: tr('label.terrain'),
-        type: ClassType.Entity,
-        path: tr('label.terrain'),
-        description: tr('label.terrain_description'),
-      },
-      create: () => this.createFlatTerrain(),
-    },
-    {
-      metadata: {
-        name: tr('label.terrain_heightmap'),
-        type: ClassType.Entity,
-        path: tr('label.terrain'),
-        description: tr('label.terrain_heightmap_description'),
-      },
-      create: () => this.createTerrainFromHeightmap(),
-    },
-  ];
-
-  /**
-   * @method besideOtherTerrains
-   * @description Places a new terrain entity adjacent to existing terrains rather than overlapping them.
-   * @param entity The newly created terrain entity.
-   * @returns {SceneEntity} The entity after placement adjustment.
-   */
-  private besideOtherTerrains(entity: SceneEntity): SceneEntity {
-    placeNewTerrain(entity, this.scene.objects);
-    return entity;
-  }
-
-  /**
-   * @method createFlatTerrain
-   * @description Prompts the user for terrain options and creates a flat terrain entity.
-   * @returns {Promise<SceneEntity | null>} The created terrain entity, or null if cancelled.
-   */
-  private async createFlatTerrain(): Promise<SceneEntity | null> {
-    const options = await this.terrainDialog.ask();
-    if (!options) return null;
-    const entity = createTerrainEntity(this.editorService.gl, this.uniqueEntityName(tr('label.terrain')), newTerrainGrid(options));
-    return this.besideOtherTerrains(entity);
-  }
-
-  /**
-   * @method createTerrainFromHeightmap
-   * @description Prompts the user to select a heightmap file, loads it, and creates a terrain entity from the data.
-   * @returns {Promise<SceneEntity | null>} The created terrain entity, or null if cancelled or an error occurs.
-   */
-  private async createTerrainFromHeightmap(): Promise<SceneEntity | null> {
-    const file = await pickHeightmapFile();
-    if (!file) return null;
-    try {
-      const answer = await this.terrainDialog.askHeightmap(await loadHeightmapFile(file));
-      if (!answer) return null;
-      const { loaded, options } = answer;
-      const entity = createTerrainEntity(this.editorService.gl, this.uniqueEntityName(tr('label.terrain')), heightmapGrid(loaded, options));
-      const terrain = entity.getBehaviour(TerrainBehaviour);
-      if (terrain) heightmapSources.set(terrain, { loaded, options });
-      return this.besideOtherTerrains(entity);
-    } catch (err) {
-      console.error('[terrain] The heightmap could not be read.', err);
-      return null;
-    }
-  }
-
-  /**
-   * @method uniqueEntityName
-   * @description Generates a unique name for an entity based on a base name, ensuring it doesn't conflict with existing names in the scene.
-   * @param base The base name for the entity.
-   * @returns {string} A guaranteed unique entity name.
-   */
-  private uniqueEntityName(base: string): string {
-    return uniqueEntityName(this.scene.objects.map((e) => e.name), base);
   }
 
   /**
@@ -898,25 +767,12 @@ export class SceneTree implements TreeNodeHost {
    * @param entityMetadata The metadata describing the entity type to create.
    */
   async onEntitySelected(entityMetadata: ClassMetadata) {
-    if (!this.scene) return;
-    const builtIn = this.builtInEntities.find(
-      (b) => b.metadata === entityMetadata,
-    );
-    // The menu closes first: a built-in may wait for a file picker.
-    this.isAddEntityMenuOpen = false;
-    const instance = builtIn
-      ? await builtIn.create()
-      : ObjectInstanciator.instanciateObjectFromJsonData<SceneEntity>(
-          entityMetadata.name,
-          ['New ' + entityMetadata.name],
-        );
+    const kind = this.addKinds.find((k) => k.metadata === entityMetadata);
     const parent = this.addParent;
     this.addParent = null;
-    if (instance) {
-      this.scene.addEntity(instance);
-      if (parent && this.scene.objects.includes(parent)) instance.transform.setParent(parent.transform);
-      await this.ops.added(instance, tr('label.history_create', { name: instance.name }));
-    }
+    // The menu closes first: some kinds wait for a dialog.
+    this.isAddEntityMenuOpen = false;
+    if (kind) await this.creator.add(kind, parent);
     // The menu's search box had the focus: the tree takes it back for its shortcuts.
     this.host.nativeElement.focus({ preventScroll: true });
   }
