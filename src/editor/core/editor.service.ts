@@ -326,6 +326,17 @@ export class EditorService {
   }
 
   /**
+   * Zooms the Scene view to what is under the mouse.
+   * @param event The wheel event on the viewport's canvas.
+   */
+  public zoomViewport(event: WheelEvent): void {
+    if (this.viewMode() !== "scene") return;
+    this._camera
+      .getBehaviour(EditorCameraBehaviour)
+      ?.zoom.wheel(event, { x: event.offsetX, y: event.offsetY });
+  }
+
+  /**
    * Before each frame: ensures the correct camera is set as the main camera
    * and updates the camera's aspect ratio based on the canvas dimensions.
    * This logic adapts based on whether the view is "scene" or "game".

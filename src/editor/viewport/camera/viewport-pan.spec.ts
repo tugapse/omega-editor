@@ -1,5 +1,6 @@
 import { vec3, vec4 } from 'gl-matrix';
 import { Camera, CameraType, CanvasViewport } from 'omega-game-engine';
+import { ViewDepth } from './view-depth';
 import { ViewportPan } from './viewport-pan';
 
 describe('ViewportPan', () => {
@@ -36,7 +37,7 @@ describe('ViewportPan', () => {
   it('keeps what was grabbed under the mouse, near and far', () => {
     for (const k of [1, 10, 60]) {
       const camera = cameraAt(3 * k, 4 * k);
-      const pan = new ViewportPan(() => null);
+      const pan = new ViewportPan(new ViewDepth(() => null));
       const at = toScreen(camera, vec3.create());
       for (const [x, y] of [[0, 0], [1, 0], [40, -25], [200, 90]])
         pan.update(camera, { x: at.x + x, y: at.y + y });
@@ -48,7 +49,7 @@ describe('ViewportPan', () => {
 
   it('does not move while the mouse is still, nor after letting go', () => {
     const camera = cameraAt(3, 4);
-    const pan = new ViewportPan(() => null);
+    const pan = new ViewportPan(new ViewDepth(() => null));
     pan.update(camera, { x: 600, y: 400 });
     pan.update(camera, { x: 700, y: 400 });
     const there = [...camera.transform.worldPosition];
@@ -63,7 +64,7 @@ describe('ViewportPan', () => {
     camera.cameraType = CameraType.ORTHOGRAPHIC;
     camera.orthoSize = 7;
     const from = toScreen(camera, vec3.create());
-    const pan = new ViewportPan(() => null);
+    const pan = new ViewportPan(new ViewDepth(() => null));
     pan.update(camera, { x: 300, y: 300 });
     pan.update(camera, { x: 420, y: 250 });
     const now = toScreen(camera, vec3.create());
@@ -73,7 +74,7 @@ describe('ViewportPan', () => {
 
   it('does not shoot away when it grabs the horizon', () => {
     const camera = cameraAt(2, 400);
-    const pan = new ViewportPan(() => null);
+    const pan = new ViewportPan(new ViewDepth(() => null));
     pan.update(camera, { x: 600, y: 400 });
     pan.update(camera, { x: 700, y: 400 });
     expect(Math.abs(camera.transform.worldPosition[0])).toBeLessThan(10);
