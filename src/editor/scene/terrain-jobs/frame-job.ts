@@ -4,8 +4,6 @@
 // few milliseconds each frame. A step that leaves work for the frame itself
 // (a chunk whose mesh is to be made again) yields a pause, which ends the
 // frame's slice there.
-import { TerrainBehaviour } from 'omega-game-engine';
-
 /** A step that ends the frame's slice: what it left (meshes to make again) is the frame's work. */
 export interface JobPause { progress: number; pause: true }
 
@@ -15,25 +13,16 @@ export type JobStep = number | JobPause;
 /** A job's steps. */
 export type JobSteps = Iterator<JobStep, void, void>;
 
-/**
- * A pause at a point of the job.
- * @param progress How far the job got (0 to 1).
- * @returns The pause.
- */
-export const pauseAt = (progress: number): JobPause => ({ progress, pause: true });
+/** Long work over a terrain, done in steps. */
+export interface TerrainJob {
+  steps(): JobSteps;
+}
 
-/**
- * @param step What a step yielded.
- * @returns How far the job got.
- */
-export const progressOf = (step: JobStep): number => (typeof step === 'number' ? step : step.progress);
-
-/** A job running. */
-export interface FrameJob {
-  /** Resolves when the job ends: true if it ran to the end, false if it was cancelled. */
-  done: Promise<boolean>;
-  /** Stops it after the step it is on. */
-  cancel(): void;
+/** One of the jobs of a chain, with its share of the progress. */
+export interface JobPart {
+  weight: number;
+  /** Made when its turn comes. */
+  steps: () => JobSteps;
 }
 
 /** How the runner paces a job. */
@@ -48,88 +37,97 @@ export interface FrameJobOptions {
   now?: () => number;
 }
 
-const defaultSchedule = (next: () => void): void => {
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => next());
-  else setTimeout(next, 0);
-};
+/** A job running, a slice a frame. A step that throws ends it with the error. */
+export class FrameJob {
+  /** Resolves when the job ends: true if it ran to the end, false if it was cancelled. */
+  readonly done: Promise<boolean>;
 
-/**
- * Runs a job a slice a frame. A step that throws ends the job with the error.
- * @param steps The job's steps.
- * @param options Pacing, progress and the clock.
- * @returns The running job.
- */
-export function runFrameJob(steps: JobSteps, options: FrameJobOptions = {}): FrameJob {
-  const budget = options.budget ?? 14;
-  const schedule = options.schedule ?? defaultSchedule;
-  const now = options.now ?? (() => performance.now());
-  let cancelled = false;
-  let resolve!: (ok: boolean) => void, reject!: (e: unknown) => void;
-  const done = new Promise<boolean>((res, rej) => { resolve = res; reject = rej; });
-  const slice = (): void => {
-    if (cancelled) { resolve(false); return; }
-    const start = now();
+  private readonly budget: number;
+  private readonly schedule: (next: () => void) => void;
+  private readonly now: () => number;
+  private cancelled = false;
+  private resolve!: (ok: boolean) => void;
+  private reject!: (error: unknown) => void;
+
+  /**
+   * Starts a job.
+   * @param steps The job's steps.
+   * @param options Pacing, progress and the clock.
+   */
+  constructor(private readonly steps: JobSteps, private readonly options: FrameJobOptions = {}) {
+    this.budget = options.budget ?? 14;
+    this.schedule = options.schedule ?? FrameJob.nextFrame;
+    this.now = options.now ?? (() => performance.now());
+    this.done = new Promise<boolean>((resolve, reject) => {
+      this.resolve = resolve;
+      this.reject = reject;
+    });
+    this.schedule(this.slice);
+  }
+
+  /** Stops it after the step it is on. */
+  cancel(): void {
+    this.cancelled = true;
+  }
+
+  /**
+   * A pause at a point of a job.
+   * @param progress How far the job got (0 to 1).
+   */
+  static pauseAt(progress: number): JobPause {
+    return { progress, pause: true };
+  }
+
+  /**
+   * How far a job got.
+   * @param step What its step yielded.
+   */
+  static progressOf(step: JobStep): number {
+    return typeof step === 'number' ? step : step.progress;
+  }
+
+  /**
+   * Several jobs one after the other, as one, the progress shared out by weight.
+   * @param parts The jobs.
+   * @returns The steps of the whole.
+   */
+  static *chain(parts: JobPart[]): JobSteps {
+    const total = parts.reduce((s, p) => s + p.weight, 0) || 1;
+    let before = 0;
+    for (const p of parts) {
+      const it = p.steps();
+      for (let r = it.next(); !r.done; r = it.next()) {
+        const f = (before + FrameJob.progressOf(r.value) * p.weight) / total;
+        yield typeof r.value === 'number' ? f : FrameJob.pauseAt(f);
+      }
+      before += p.weight;
+    }
+  }
+
+  private static nextFrame(next: () => void): void {
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => next());
+    else setTimeout(next, 0);
+  }
+
+  /** One frame's work: at least one step, then as many as fit the budget, up to a pause. */
+  private readonly slice = (): void => {
+    if (this.cancelled) return this.resolve(false);
+    const start = this.now();
     let last = 0;
     try {
-      // At least one step a frame, then as many as fit the budget, up to a pause.
       for (;;) {
-        const r = steps.next();
-        if (r.done) { options.progress?.(1); resolve(true); return; }
-        last = progressOf(r.value);
-        if (typeof r.value !== 'number' || now() - start >= budget || cancelled) break;
+        const r = this.steps.next();
+        if (r.done) {
+          this.options.progress?.(1);
+          return this.resolve(true);
+        }
+        last = FrameJob.progressOf(r.value);
+        if (typeof r.value !== 'number' || this.now() - start >= this.budget || this.cancelled) break;
       }
-    } catch (e) {
-      reject(e);
-      return;
+    } catch (error) {
+      return this.reject(error);
     }
-    options.progress?.(last);
-    schedule(slice);
+    this.options.progress?.(last);
+    this.schedule(this.slice);
   };
-  schedule(slice);
-  return { done, cancel: () => { cancelled = true; } };
-}
-
-/**
- * Runs several jobs one after the other, as one, the progress shared out by weight.
- * @param parts The jobs' steps, made when their turn comes, each with its share of the progress.
- * @returns The steps of the whole.
- */
-export function* chainSteps(parts: { weight: number; steps: () => JobSteps }[]): JobSteps {
-  const total = parts.reduce((s, p) => s + p.weight, 0) || 1;
-  let before = 0;
-  for (const p of parts) {
-    const it = p.steps();
-    for (let r = it.next(); !r.done; r = it.next()) {
-      const f = (before + progressOf(r.value) * p.weight) / total;
-      yield typeof r.value === 'number' ? f : pauseAt(f);
-    }
-    before += p.weight;
-  }
-}
-
-/** The terrains a job is changing: their tools and undo wait for it. */
-const busy = new WeakSet<TerrainBehaviour>();
-
-/**
- * Whether a job is changing a terrain.
- * @param terrain The terrain.
- * @returns True while a job runs on it.
- */
-export function terrainBusy(terrain: TerrainBehaviour | null | undefined): boolean {
-  return !!terrain && busy.has(terrain);
-}
-
-/**
- * Marks a terrain busy while a job runs on it.
- * @param terrain The terrain.
- * @param job The job.
- * @returns The job's own promise, after the terrain is free again.
- */
-export async function holdTerrain(terrain: TerrainBehaviour, job: FrameJob): Promise<boolean> {
-  busy.add(terrain);
-  try {
-    return await job.done;
-  } finally {
-    busy.delete(terrain);
-  }
 }

@@ -1,10 +1,10 @@
 // A relief recipe as a frame job: every chunk is rebuilt from flat ground,
 // layer by layer, a few rows at a time.
 import { gridArea, TerrainGrid } from 'omega-game-engine';
-import { composeLayers, heightAt } from '../relief-layers/compose';
+import { LayerComposition } from '../relief-layers/layer-composition';
 import { ReliefRecipe } from '../relief-layers/layer-types';
 import { ShapeBlobs } from '../relief-layers/layer-shapes';
-import { JobSteps, pauseAt } from './frame-job';
+import { FrameJob, JobSteps } from './frame-job';
 import { StaleNeighbours } from './stale-neighbours';
 
 /** Rows of a chunk written between two yields. */
@@ -18,7 +18,7 @@ const ROWS_A_STEP = 4;
  * @returns The job's steps.
  */
 export function* layersSteps(grid: TerrainGrid, recipe: ReliefRecipe, blobs: ShapeBlobs = {}): JobSteps {
-  const layers = composeLayers(recipe, gridArea(grid), blobs);
+  const layers = new LayerComposition(recipe, gridArea(grid), blobs);
   const n = grid.settings.resolution, n1 = n + 1;
   const chunks = grid.all();
   if (!chunks.length) return;
@@ -29,12 +29,12 @@ export function* layersSteps(grid: TerrainGrid, recipe: ReliefRecipe, blobs: Sha
     const sp = c.spacing;
     for (let j = 0; j <= n; j++) {
       const z = c.originZ + j * sp;
-      for (let i = 0; i <= n; i++) c.heights[j * n1 + i] = heightAt(layers, c.originX + i * sp, z);
+      for (let i = 0; i <= n; i++) c.heights[j * n1 + i] = layers.heightAt(c.originX + i * sp, z);
       rows++;
       if (j % ROWS_A_STEP === ROWS_A_STEP - 1 && j < n) yield rows / total;
     }
     rebuild.done(c);
-    yield pauseAt(rows / total);
+    yield FrameJob.pauseAt(rows / total);
   }
-  for (const f of rebuild.flush()) yield pauseAt(1 - 1e-3 * (1 - f));
+  for (const f of rebuild.flush()) yield FrameJob.pauseAt(1 - 1e-3 * (1 - f));
 }

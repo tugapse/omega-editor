@@ -3,7 +3,7 @@
 // (h + m × (relief − h)). Without a mask it is the engine's generateRelief.
 import { gridArea, heightField, ReliefFieldOptions, TerrainGrid } from 'omega-game-engine';
 import { maskAtVertex, maskKey, ReliefMask } from '../relief-mask';
-import { JobSteps, pauseAt } from './frame-job';
+import { FrameJob, JobSteps } from './frame-job';
 import { StaleNeighbours } from './stale-neighbours';
 
 /** Rows of a chunk written between two yields. */
@@ -39,8 +39,8 @@ export function* reliefSteps(grid: TerrainGrid, options: ReliefFieldOptions, mas
       if (j % ROWS_A_STEP === ROWS_A_STEP - 1 && j < n) yield rows / total;
     }
     rebuild.done(c);
-    yield pauseAt(rows / total);
+    yield FrameJob.pauseAt(rows / total);
   }
   // The neighbours' normals along the borders read these heights (one a frame, at the end).
-  for (const f of rebuild.flush()) yield pauseAt(1 - 1e-3 * (1 - f));
+  for (const f of rebuild.flush()) yield FrameJob.pauseAt(1 - 1e-3 * (1 - f));
 }

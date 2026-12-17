@@ -1,5 +1,5 @@
 import { TerrainGrid } from 'omega-game-engine';
-import { clearMask, emptyMask, fitMask, invertMask, maskAt, maskAtVertex, maskFalloff, maskPainted, paintMask } from './relief-mask';
+import { clearMask, fitMask, invertMask, maskAt, maskAtVertex, maskFalloff, maskPainted, paintMask, ReliefMask } from './relief-mask';
 
 /** A 2 × 1 grid of 32 m chunks, 16 cells a side. */
 function grid(): TerrainGrid {
@@ -13,7 +13,7 @@ const brush = { radius: 10, strength: 1, hardness: 0.5 };
 
 describe('relief-mask', () => {
   it('starts empty and reads 0 everywhere', () => {
-    const g = grid(), m = emptyMask(16);
+    const g = grid(), m = new ReliefMask(16);
     expect(maskPainted(m)).toBeFalse();
     expect(maskAt(m, g, 10, 10)).toBe(0);
     expect(maskAtVertex(m, 0, 0, 0)).toBe(0);
@@ -27,7 +27,7 @@ describe('relief-mask', () => {
   });
 
   it('paints towards 1 under the brush, nothing outside it', () => {
-    const g = grid(), m = emptyMask(16);
+    const g = grid(), m = new ReliefMask(16);
     for (let k = 0; k < 20; k++) paintMask(m, g, 16, 16, brush, 0.1);
     expect(maskAt(m, g, 16, 16)).toBeGreaterThan(0.99);
     expect(maskAt(m, g, 16, 16 + 12)).toBe(0);
@@ -37,7 +37,7 @@ describe('relief-mask', () => {
   });
 
   it('gives a shared border vertex the same weight in both chunks', () => {
-    const g = grid(), m = emptyMask(16);
+    const g = grid(), m = new ReliefMask(16);
     paintMask(m, g, 32, 16, brush, 0.05);
     const side = m.side, j = 8;
     const right = maskAtVertex(m, 0, 0, j * side + (side - 1));
@@ -47,7 +47,7 @@ describe('relief-mask', () => {
   });
 
   it('erases, inverts and clears', () => {
-    const g = grid(), m = emptyMask(16);
+    const g = grid(), m = new ReliefMask(16);
     for (let k = 0; k < 20; k++) paintMask(m, g, 16, 16, brush, 0.1);
     for (let k = 0; k < 20; k++) paintMask(m, g, 16, 16, brush, 0.1, true);
     expect(maskAt(m, g, 16, 16)).toBeLessThan(0.01);
@@ -62,7 +62,7 @@ describe('relief-mask', () => {
   });
 
   it('drops the paint when the grid resolution changes', () => {
-    const g = grid(), m = emptyMask(16);
+    const g = grid(), m = new ReliefMask(16);
     paintMask(m, g, 16, 16, brush, 0.1);
     fitMask(m, 16);
     expect(maskPainted(m)).toBeTrue();

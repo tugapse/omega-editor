@@ -27,8 +27,6 @@ import { EditorService } from "@editor/services/editor.service";
 import { Raycast } from "../scene-editor/raycast";
 import {
   drawShapeGizmo,
-  gizmoSpace,
-  groundPoint,
   handleAt,
 } from "./terrain-shape-gizmo";
 import { LayerShape } from "@editor/scene/relief-layers/layer-types";
@@ -38,8 +36,9 @@ import {
   shapeHandles,
 } from "@editor/scene/relief-layers/shape-handles";
 import { ReliefMask } from "@editor/scene/relief-mask";
-import { terrainBusy } from "@editor/scene/terrain-jobs/frame-job";
+import { TerrainLock } from "@editor/scene/terrain-jobs/terrain-lock";
 import { scoped } from "../../../i18n/i18n";
+import { TerrainGizmoSpace } from "./terrain-gizmo-space";
 import { drawMaskOverlay } from "./terrain-mask-overlay";
 import { TerrainOverlay } from "./terrain-overlay";
 
@@ -395,7 +394,7 @@ export class TerrainEditBehaviour {
     }
     this.mouseClaimed = true;
     // A long job (Generate, Erode now) is changing the ground: the tools wait for it.
-    if (terrainBusy(s.terrain)) {
+    if (TerrainLock.isBusy(s.terrain)) {
       s.terrain.showBrush(null);
       this.stop(s.terrain);
       this.wasDown = !!Mouse.mouseButtonDown[0];
@@ -844,7 +843,7 @@ export class TerrainEditBehaviour {
       terrain.showBrush(null);
       return;
     }
-    const space = gizmoSpace(terrain);
+    const space = new TerrainGizmoSpace(terrain);
     const rel = (q: vec3): [number, number] => {
       const local = terrain.toLocal(q);
       const { area } = space;
@@ -883,7 +882,7 @@ export class TerrainEditBehaviour {
     const point = vec3.create();
     const hit = handleAt(
       shapeHandles(shape, space.frame),
-      (h) => this.overlay.project(groundPoint(terrain, space, h.u, h.v, point)),
+      (h) => this.overlay.project(space.groundPoint(h.u, h.v, point)),
       mouse,
       PICK,
     );

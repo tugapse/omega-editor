@@ -9,8 +9,8 @@ import {
   DEFAULT_EROSION_RULES, ErosionGround, ErosionRules, MAX_TERRAIN_LAYERS, seededRandom, TerrainChunkData,
 } from 'omega-game-engine';
 import { maskAtVertex, ReliefMask } from '../relief-mask';
-import { JobSteps, pauseAt } from './frame-job';
-import { HeightBox, readBox } from './height-box';
+import { FrameJob, JobSteps } from './frame-job';
+import { HeightBox } from './height-box';
 import { runDrops } from './hydraulic';
 import { StaleNeighbours } from './stale-neighbours';
 
@@ -39,7 +39,7 @@ export function* erosionSteps(ground: ErosionGround, rules: Partial<ErosionRules
   const n = grid.settings.resolution, n1 = n + 1, size = grid.settings.size, spacing = size / n;
 
   // 1. Every chunk's heights, once.
-  const box: HeightBox = readBox(
+  const box = HeightBox.read(
     grid,
     Math.min(...chunks.map((c) => c.cx * n)), Math.min(...chunks.map((c) => c.cz * n)),
     Math.max(...chunks.map((c) => (c.cx + 1) * n)), Math.max(...chunks.map((c) => (c.cz + 1) * n)),
@@ -117,10 +117,10 @@ export function* erosionSteps(ground: ErosionGround, rules: Partial<ErosionRules
       }
     }
     rebuild.done(c);
-    yield pauseAt(base + SHARE.blend * (q + 1) / active.length);
+    yield FrameJob.pauseAt(base + SHARE.blend * (q + 1) / active.length);
   }
   // The neighbours' normals along the borders read these heights (one a frame).
-  for (const f of rebuild.flush()) yield pauseAt(1 - 1e-3 * (1 - f));
+  for (const f of rebuild.flush()) yield FrameJob.pauseAt(1 - 1e-3 * (1 - f));
 }
 
 const smoothstep = (a: number, b: number, x: number): number => {

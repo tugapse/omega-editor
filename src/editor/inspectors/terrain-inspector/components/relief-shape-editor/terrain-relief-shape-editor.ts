@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { gridArea } from "omega-game-engine";
 import { RangeFillDirective } from "@editor/directives/range-fill.directive";
 import { MAX_MASK_RADIUS } from "@editor/behaviours/terrain/terrain-edit.behaviour";
-import { areaFrame } from "@editor/scene/relief-layers/compose";
+import { AreaFrame } from "@editor/scene/relief-layers/area-frame";
 import {
   LayerShape,
   TerrainEdge,
@@ -50,7 +50,7 @@ export class TerrainReliefShapeEditor {
   private get size(): { len: number; x: number; z: number } {
     const area = gridArea(this.state.terrain.grid);
     return {
-      len: areaFrame(area).unit,
+      len: new AreaFrame(area).unit,
       x: area.x1 - area.x0,
       z: area.z1 - area.z0,
     };

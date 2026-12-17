@@ -8,20 +8,14 @@ import {
 } from "@editor/behaviours/terrain/terrain-edit.behaviour";
 import {
   clearMask,
-  emptyMask,
   fitMask,
   invertMask,
   maskPainted,
   paintMask,
   ReliefMask,
 } from "@editor/scene/relief-mask";
-import {
-  FrameJob,
-  holdTerrain,
-  JobSteps,
-  runFrameJob,
-  terrainBusy,
-} from "@editor/scene/terrain-jobs/frame-job";
+import { FrameJob, JobSteps } from "@editor/scene/terrain-jobs/frame-job";
+import { TerrainLock } from "@editor/scene/terrain-jobs/terrain-lock";
 import {
   HeightmapTerrainOptions,
   heightmapSources,
@@ -206,7 +200,7 @@ export class TerrainInspectorStateService {
 
     let mask = masks.get(this.terrain);
     if (!mask) {
-      mask = emptyMask(this.terrain.settings.resolution);
+      mask = new ReliefMask(this.terrain.settings.resolution);
       masks.set(this.terrain, mask);
     }
     fitMask(mask, this.terrain.settings.resolution);
@@ -523,7 +517,7 @@ export class TerrainInspectorStateService {
    * @returns True while a job is changing this terrain (its tools and undo wait).
    */
   get busy(): boolean {
-    return terrainBusy(this.terrain);
+    return TerrainLock.isBusy(this.terrain);
   }
 
   /**
@@ -537,7 +531,7 @@ export class TerrainInspectorStateService {
     steps: JobSteps,
   ): Promise<boolean> {
     let shownAt = 0;
-    const handle = runFrameJob(steps, {
+    const handle = new FrameJob(steps, {
       progress: (f) => {
         if (!this.job) return;
         this.job.progress = f;
@@ -552,7 +546,7 @@ export class TerrainInspectorStateService {
     this.job = { kind, progress: 0, handle };
     this.onChanged();
     try {
-      return await holdTerrain(this.terrain, handle);
+      return await TerrainLock.hold(this.terrain, handle);
     } finally {
       this.job = null;
       this.onChanged();

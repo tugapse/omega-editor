@@ -1,11 +1,11 @@
 import { DEFAULT_EROSION_RULES, generateRelief, ruleWeight, TerrainGrid } from 'omega-game-engine';
-import { emptyMask, paintMask } from '../relief-mask';
+import { ReliefMask, paintMask } from '../relief-mask';
 import { boxRuleWeight, erosionSteps } from './erosion-job';
-import { readBox } from './height-box';
-import { chainSteps, JobSteps, pauseAt, progressOf, runFrameJob } from './frame-job';
+import { HeightBox } from './height-box';
+import { FrameJob, JobSteps } from './frame-job';
 import { reliefSteps } from './relief-job';
 import { layersSteps } from './layers-job';
-import { composeLayers, heightAt } from '../relief-layers/compose';
+import { LayerComposition } from '../relief-layers/layer-composition';
 import { valleyRecipe } from '../relief-layers/valley-recipe';
 import { gridArea } from 'omega-game-engine';
 import { StaleNeighbours } from './stale-neighbours';
@@ -20,7 +20,7 @@ function grid(): TerrainGrid {
 /** Runs steps to the end at once. */
 function drain(steps: JobSteps | Generator<number, void, void>): number[] {
   const out: number[] = [];
-  for (let r = steps.next(); !r.done; r = steps.next()) out.push(progressOf(r.value));
+  for (let r = steps.next(); !r.done; r = steps.next()) out.push(FrameJob.progressOf(r.value));
   return out;
 }
 
@@ -32,7 +32,7 @@ describe('terrain-jobs', () => {
     let clock = 0;
     const seen: number[] = [];
     function* steps(): JobSteps { for (let k = 1; k <= 4; k++) { clock += 6; yield k / 4; } }
-    const job = runFrameJob(steps(), { budget: 10, schedule: (f) => queue.push(f), now: () => clock, progress: (f) => seen.push(f) });
+    const job = new FrameJob(steps(), { budget: 10, schedule: (f) => queue.push(f), now: () => clock, progress: (f) => seen.push(f) });
     while (queue.length) queue.shift()!();
     expect(await job.done).toBeTrue();
     // Two steps fit each 10 ms slice.
@@ -42,7 +42,7 @@ describe('terrain-jobs', () => {
   it('stops a cancelled job', async () => {
     const queue: (() => void)[] = [];
     function* steps(): JobSteps { for (;;) yield 0; }
-    const job = runFrameJob(steps(), { budget: 0, schedule: (f) => queue.push(f) });
+    const job = new FrameJob(steps(), { budget: 0, schedule: (f) => queue.push(f) });
     queue.shift()!();
     job.cancel();
     while (queue.length) queue.shift()!();
@@ -52,8 +52,8 @@ describe('terrain-jobs', () => {
   it('ends a slice at a pause', async () => {
     const queue: (() => void)[] = [];
     const seen: number[] = [];
-    function* steps(): JobSteps { yield 0.25; yield pauseAt(0.5); yield 0.75; }
-    const job = runFrameJob(steps(), { budget: 1000, schedule: (f) => queue.push(f), now: () => 0, progress: (f) => seen.push(f) });
+    function* steps(): JobSteps { yield 0.25; yield FrameJob.pauseAt(0.5); yield 0.75; }
+    const job = new FrameJob(steps(), { budget: 1000, schedule: (f) => queue.push(f), now: () => 0, progress: (f) => seen.push(f) });
     while (queue.length) queue.shift()!();
     expect(await job.done).toBeTrue();
     expect(seen).toEqual([0.5, 1]);
@@ -61,7 +61,7 @@ describe('terrain-jobs', () => {
 
   it('chains jobs into one progress', () => {
     function* half(): JobSteps { yield 0.5; yield 1; }
-    expect(drain(chainSteps([{ weight: 1, steps: half }, { weight: 3, steps: half }]))).toEqual([0.125, 0.25, 0.625, 1]);
+    expect(drain(FrameJob.chain([{ weight: 1, steps: half }, { weight: 3, steps: half }]))).toEqual([0.125, 0.25, 0.625, 1]);
   });
 
   it('writes a relief recipe into every vertex, borders equal', () => {
@@ -69,12 +69,12 @@ describe('terrain-jobs', () => {
     const recipe = valleyRecipe();
     const progress = drain(layersSteps(g, recipe));
     expect(progress[progress.length - 1]).toBeCloseTo(1, 2);
-    const layers = composeLayers(recipe, gridArea(g));
+    const layers = new LayerComposition(recipe, gridArea(g));
     const [a, b] = g.all();
     const n1 = g.settings.resolution + 1;
     for (const k of [0, 37, n1 * n1 - 1]) {
       const i = k % n1, j = Math.floor(k / n1);
-      expect(a.heights[k]).toBeCloseTo(heightAt(layers, a.originX + i * a.spacing, a.originZ + j * a.spacing), 4);
+      expect(a.heights[k]).toBeCloseTo(layers.heightAt(a.originX + i * a.spacing, a.originZ + j * a.spacing), 4);
     }
     // The shared column is written by both chunks with the same heights.
     for (let j = 0; j < n1; j++) expect(a.heights[j * n1 + n1 - 1]).toBeCloseTo(b.heights[j * n1], 4);
@@ -88,7 +88,7 @@ describe('terrain-jobs', () => {
   });
 
   it('acts only where the mask is painted', () => {
-    const g = grid(), m = emptyMask(16);
+    const g = grid(), m = new ReliefMask(16);
     for (let k = 0; k < 20; k++) paintMask(m, g, 8, 16, { radius: 6, strength: 1, hardness: 0.9 }, 0.1);
     drain(reliefSteps(g, relief, m));
     const side = 17, s = 2;
@@ -104,7 +104,7 @@ describe('terrain-jobs', () => {
     const g = grid();
     generateRelief(g, { ...relief, amplitude: 80 });
     const before = g.all().map((c) => c.heights.slice());
-    const m = emptyMask(16);
+    const m = new ReliefMask(16);
     for (let k = 0; k < 20; k++) paintMask(m, g, 8, 16, { radius: 6, strength: 1, hardness: 0.9 }, 0.1);
     drain(erosionSteps({ grid: g }, { drops: 1, thermal: 4, talus: 20 }, m));
     // The second chunk is unchanged, the painted spot is not.
@@ -115,7 +115,7 @@ describe('terrain-jobs', () => {
   it('reads a box of heights straight from the chunks', () => {
     const g = grid();
     generateRelief(g, relief);
-    const box = readBox(g, -2, -2, 34, 18);
+    const box = HeightBox.read(g, -2, -2, 34, 18);
     expect(box.has[0]).toBe(0);
     expect(box.heights[(2 + 8) * box.W + (2 + 16)]).toBe(g.all()[0].heights[8 * 17 + 16]);
     expect(box.heights[(2 + 3) * box.W + (2 + 20)]).toBe(g.all()[1].heights[3 * 17 + 4]);
@@ -125,7 +125,7 @@ describe('terrain-jobs', () => {
     const g = grid();
     generateRelief(g, { ...relief, amplitude: 80 });
     const rules = { ...DEFAULT_EROSION_RULES, slope: [20, 50] as [number, number], heights: [-5, 30] as [number, number], fade: 4 };
-    const box = readBox(g, 0, 0, 32, 16);
+    const box = HeightBox.read(g, 0, 0, 32, 16);
     const scratch = { layers: new Float32Array(8), biomes: new Float32Array(4) };
     for (const [gi, gj] of [[3, 4], [10, 10], [16, 8], [25, 2], [31, 15]]) {
       const ours = boxRuleWeight(box, { grid: g }, rules, gi, gj, 2, scratch);

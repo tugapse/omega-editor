@@ -4,7 +4,7 @@ import {
 import { firstValueFrom, Subscription } from 'rxjs';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { gridArea } from 'omega-game-engine';
-import { composeLayers, heightAt } from '@editor/scene/relief-layers/compose';
+import { LayerComposition } from '@editor/scene/relief-layers/layer-composition';
 import { heightPreview } from '@editor/scene/terrain-generator';
 import { LayerBlend } from '@editor/scene/relief-layers/layer-types';
 import { TerrainInspectorStateService } from '../../terrain-inspector.state';
@@ -137,8 +137,8 @@ export class TerrainReliefRecipeSection implements OnInit, OnDestroy {
       this.previewRange = '';
     } else {
       const area = gridArea(grid);
-      const layers = composeLayers(this.recipe.recipe, area, this.recipe.arrays);
-      const p = heightPreview((x, z) => heightAt(layers, x, z), area, this.previewEl.width);
+      const layers = new LayerComposition(this.recipe.recipe, area, this.recipe.arrays);
+      const p = heightPreview((x, z) => layers.heightAt(x, z), area, this.previewEl.width);
       ctx.putImageData(new ImageData(p.rgba as Uint8ClampedArray<ArrayBuffer>, p.size, p.size), 0, 0);
       this.previewRange = tr('preview.range', { p: p.min.toFixed(0), p1: p.max.toFixed(0) });
     }

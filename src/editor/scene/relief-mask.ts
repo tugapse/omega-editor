@@ -5,22 +5,18 @@
 import { BrushSettings, TerrainGrid } from 'omega-game-engine';
 
 /** A painted mask over a terrain's chunks. */
-export interface ReliefMask {
+export class ReliefMask {
+  /** The chunks' weights, by `cx,cz`, row by row along z (like the heights). */
+  readonly chunks = new Map<string, Float32Array>();
+  /** Whether the weights are read as 1 − weight. */
+  inverted = false;
   /** Vertices a chunk side (the grid's resolution + 1) the weights were made for. */
   side: number;
-  /** The chunks' weights, by `cx,cz`, row by row along z (like the heights). */
-  chunks: Map<string, Float32Array>;
-  /** Whether the weights are read as 1 − weight. */
-  inverted: boolean;
-}
 
-/**
- * Makes an empty mask for a terrain.
- * @param resolution The terrain's cells a chunk side.
- * @returns The new mask (nothing painted).
- */
-export function emptyMask(resolution: number): ReliefMask {
-  return { side: resolution + 1, chunks: new Map(), inverted: false };
+  /** @param resolution The terrain's cells a chunk side. */
+  constructor(resolution: number) {
+    this.side = resolution + 1;
+  }
 }
 
 /**

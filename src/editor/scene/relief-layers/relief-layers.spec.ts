@@ -1,6 +1,6 @@
 import { unpackBlobs } from '@editor/assets/editor-document';
 import { RELIEF_DEFAULT } from '../terrain-generator';
-import { blendHeight, composeLayers, heightAt } from './compose';
+import { LayerComposition } from './layer-composition';
 import { newShape, ReliefLayer, ReliefRecipe } from './layer-types';
 import { shapesWeight, shapeWeight } from './layer-shapes';
 import { binNameFor, readRecipe, writeRecipe } from './recipe-document';
@@ -81,13 +81,13 @@ describe('relief layer shapes', () => {
 
 describe('relief layer composition', () => {
   it('blends each way', () => {
-    expect(blendHeight(10, 20, 0.5, 'replace')).toBe(15);
-    expect(blendHeight(10, 20, 0.5, 'add')).toBe(20);
-    expect(blendHeight(10, 20, 1, 'raise')).toBe(20);
-    expect(blendHeight(30, 20, 1, 'raise')).toBe(30);
-    expect(blendHeight(10, -5, 1, 'carve')).toBe(-5);
-    expect(blendHeight(-10, -5, 1, 'carve')).toBe(-10);
-    expect(blendHeight(10, 99, 0, 'replace')).toBe(10);
+    expect(LayerComposition.blend(10, 20, 0.5, 'replace')).toBe(15);
+    expect(LayerComposition.blend(10, 20, 0.5, 'add')).toBe(20);
+    expect(LayerComposition.blend(10, 20, 1, 'raise')).toBe(20);
+    expect(LayerComposition.blend(30, 20, 1, 'raise')).toBe(30);
+    expect(LayerComposition.blend(10, -5, 1, 'carve')).toBe(-5);
+    expect(LayerComposition.blend(-10, -5, 1, 'carve')).toBe(-10);
+    expect(LayerComposition.blend(10, 99, 0, 'replace')).toBe(10);
   });
 
   it('builds from flat ground, bottom first, skipping hidden and empty layers', () => {
@@ -99,20 +99,20 @@ describe('relief layer composition', () => {
         layer({ relief: flatRelief(4), blend: 'add', strength: 0.5 }),
       ],
     };
-    const layers = composeLayers(recipe, area);
-    expect(layers.length).toBe(2);
-    expect(heightAt(layers, 0, 0)).toBeCloseTo(12, 4);
-    expect(heightAt([], 0, 0)).toBe(0);
+    const layers = new LayerComposition(recipe, area);
+    expect(layers.count).toBe(2);
+    expect(layers.heightAt(0, 0)).toBeCloseTo(12, 4);
+    expect(new LayerComposition({ layers: [] }, area).heightAt(0, 0)).toBe(0);
   });
 
   it('the valley recipe has mountains at the far edge, a river below the floor and a flat mesa', () => {
     const big = { x0: 0, z0: 0, x1: 1024, z1: 1024 };
-    const layers = composeLayers(valleyRecipe(), big);
-    const far = heightAt(layers, 512, 1000), floor = heightAt(layers, 300, 200);
+    const layers = new LayerComposition(valleyRecipe(), big);
+    const far = layers.heightAt(512, 1000), floor = layers.heightAt(300, 200);
     expect(far).toBeGreaterThan(60);
     expect(Math.abs(floor)).toBeLessThan(20);
-    expect(heightAt(layers, 0.596 * 1024, 0.469 * 1024)).toBeLessThan(0);
-    const mesa = [heightAt(layers, 230, 500), heightAt(layers, 240, 505)];
+    expect(layers.heightAt(0.596 * 1024, 0.469 * 1024)).toBeLessThan(0);
+    const mesa = [layers.heightAt(230, 500), layers.heightAt(240, 505)];
     expect(mesa[0]).toBeGreaterThan(45);
     expect(Math.abs(mesa[0] - mesa[1])).toBeLessThan(3);
   });

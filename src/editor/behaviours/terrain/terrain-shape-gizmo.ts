@@ -2,47 +2,14 @@
 // the ground (solid where it ends, dashed where it is full), its handles, and
 // a painted shape's map as dots.
 import { vec3 } from 'gl-matrix';
-import { gridArea, ReliefArea, TerrainBehaviour } from 'omega-game-engine';
+import { TerrainBehaviour } from 'omega-game-engine';
 import { LayerShape } from '@editor/scene/relief-layers/layer-types';
-import { ShapeFrame } from '@editor/scene/relief-layers/layer-shapes';
 import { ShapeHandle, shapeHandles, shapeOutline } from '@editor/scene/relief-layers/shape-handles';
+import { TerrainGizmoSpace } from './terrain-gizmo-space';
 import { TerrainOverlay } from './terrain-overlay';
 
 /** About as many dots as a painted map is drawn with. */
 const MAX_DOTS = 6000;
-
-/** The terrain's area and proportions, for relative coordinates. */
-export interface GizmoSpace {
-  area: ReliefArea;
-  frame: ShapeFrame;
-}
-
-/**
- * The area and proportions of a terrain.
- * @param terrain The terrain.
- * @returns Its gizmo space.
- */
-export function gizmoSpace(terrain: TerrainBehaviour): GizmoSpace {
-  const area = gridArea(terrain.grid);
-  const w = area.x1 - area.x0, d = area.z1 - area.z0, unit = Math.max(w, d, 1e-6);
-  return { area, frame: { sx: w / unit, sz: d / unit } };
-}
-
-/**
- * A relative point on the ground, in world space.
- * @param terrain The terrain.
- * @param space Its gizmo space.
- * @param u Relative x.
- * @param v Relative z.
- * @param out Where to write it.
- * @returns `out`.
- */
-export function groundPoint(terrain: TerrainBehaviour, space: GizmoSpace, u: number, v: number, out = vec3.create()): vec3 {
-  const { area } = space;
-  const x = area.x0 + u * (area.x1 - area.x0), z = area.z0 + v * (area.z1 - area.z0);
-  vec3.set(out, x, (terrain.grid.heightAt(x, z) ?? 0) + 0.5, z);
-  return vec3.transformMat4(out, out, terrain.transform.modelMatrix);
-}
 
 /**
  * The handle under the mouse.
@@ -76,9 +43,9 @@ export function drawShapeGizmo(
   ctx: CanvasRenderingContext2D, overlay: TerrainOverlay, terrain: TerrainBehaviour, shape: LayerShape,
   map: Uint8Array | Float32Array | null, hover: string | null, px: number,
 ): void {
-  const space = gizmoSpace(terrain);
+  const space = new TerrainGizmoSpace(terrain);
   const p = vec3.create();
-  const project = (u: number, v: number) => overlay.project(groundPoint(terrain, space, u, v, p));
+  const project = (u: number, v: number) => overlay.project(space.groundPoint(u, v, p));
 
   if (shape.kind === 'painted' && map) drawMap(ctx, shape.size, map, project, px);
 

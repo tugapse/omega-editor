@@ -7,7 +7,7 @@ import {
 } from '@editor/scene/terrain-generator';
 import { cloneBiomeOptions, gridArea } from 'omega-game-engine';
 import { maskAt } from '@editor/scene/relief-mask';
-import { chainSteps } from '@editor/scene/terrain-jobs/frame-job';
+import { FrameJob } from '@editor/scene/terrain-jobs/frame-job';
 import { reliefSteps } from '@editor/scene/terrain-jobs/relief-job';
 import { erosionSteps } from '@editor/scene/terrain-jobs/erosion-job';
 import { TerrainReliefMaskSection } from '../relief-mask-section/terrain-relief-mask-section';
@@ -160,7 +160,7 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
     for (const c of terrain.grid.all()) terrain.history.save(c);
     let ok = false;
     try {
-      ok = await this.state.runJob('generate', chainSteps([
+      ok = await this.state.runJob('generate', FrameJob.chain([
         { weight: 1, steps: () => reliefSteps(terrain.grid, options, mask) },
         ...(rules ? [{ weight: 2, steps: () => erosionSteps(terrain, rules, mask) }] : []),
       ]));
