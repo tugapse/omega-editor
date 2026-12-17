@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { QualityOverrides, RenderPipelineSettings, RenderQuality, Scene } from 'omega-game-engine';
 import {
-  applyScenePreset, clean, copyPreviewToScene, extendSnapshot, previewPreset, readSceneQuality, restoreSceneQuality, SceneQuality,
-  SceneQualityKey, SceneQualitySnapshot, snapshotSceneQuality, writeSceneQuality,
+  applyScenePreset, clean, copyPreviewToScene, previewPreset, readSceneQuality, SceneQuality,
+  SceneQualityKey, SceneQualitySnapshot, writeSceneQuality,
 } from '@editor/quality/quality-model';
 import { EditorService } from './editor.service';
 import { EditorSettingsService } from './editor.settings';
@@ -136,7 +136,7 @@ export class EngineQualityService {
    */
   resetScene(): void {
     const scene = this.scene, snap = scene && this.snapshots.get(scene);
-    if (scene && snap) restoreSceneQuality(scene, snap);
+    snap?.restore();
   }
 
   /**
@@ -146,7 +146,7 @@ export class EngineQualityService {
    */
   private snapshot(scene: Scene): void {
     const snap = this.snapshots.get(scene);
-    if (snap) extendSnapshot(snap, scene);
-    else this.snapshots.set(scene, snapshotSceneQuality(scene));
+    if (snap) snap.extend();
+    else this.snapshots.set(scene, new SceneQualitySnapshot(scene));
   }
 }

@@ -308,60 +308,42 @@ export function copyPreviewToScene(scene: Scene, o: QualityOverrides): void {
   }
 }
 
-/**
- * @interface SceneQualitySnapshot
- * @description A snapshot of the scene's quality settings at a specific point in time, used for undo/redo or restoration.
- */
-export interface SceneQualitySnapshot {
-  pipeline: Record<string, unknown>;
-  terrains: [TerrainBehaviour, number, boolean][];
-  grass: [TerrainGrassBehaviour, number, number][];
-  trees: [TerrainVegetationBehaviour, number, boolean][];
-}
+/** A scene's quality settings at one moment, to put them back later. */
+export class SceneQualitySnapshot {
+  private readonly pipeline: Record<string, unknown>;
+  private readonly terrains: [TerrainBehaviour, number, boolean][];
+  private readonly grass: [TerrainGrassBehaviour, number, number][];
+  private readonly trees: [TerrainVegetationBehaviour, number, boolean][];
 
-/**
- * Captures the current quality state of a scene into a snapshot.
- * @param scene The scene object to snapshot.
- * @returns {SceneQualitySnapshot} The resulting snapshot object.
- */
-export function snapshotSceneQuality(scene: Scene): SceneQualitySnapshot {
-  const { terrains, grass, trees } = terrainParts(scene);
-  return {
-    pipeline: { ...scene.renderPipeline.settings.pipelineQuality(), targetFrameRate: scene.renderPipeline.settings.targetFrameRate.value },
-    terrains: terrains.map((t) => [t, t.lodBias, t.material.triplanar]),
-    grass: grass.map((g) => [g, g.radius, g.density]),
-    trees: trees.map((t) => [t, t.density, t.castShadows]),
-  };
-}
+  /** @param scene The scene to remember. */
+  constructor(private readonly scene: Scene) {
+    const { terrains, grass, trees } = terrainParts(scene);
+    const { settings } = scene.renderPipeline;
+    this.pipeline = { ...settings.pipelineQuality(), targetFrameRate: settings.targetFrameRate.value };
+    this.terrains = terrains.map((t) => [t, t.lodBias, t.material.triplanar]);
+    this.grass = grass.map((g) => [g, g.radius, g.density]);
+    this.trees = trees.map((t) => [t, t.density, t.castShadows]);
+  }
 
-/**
- * Extends an existing snapshot by adding any terrain, grass, or tree behaviours that have been added to the scene since the snapshot was taken.
- * @param snap The existing SceneQualitySnapshot to extend.
- * @param scene The current scene object.
- * @void
- */
-export function extendSnapshot(snap: SceneQualitySnapshot, scene: Scene): void {
-  const now = snapshotSceneQuality(scene);
-  const add = <T extends [object, ...unknown[]]>(into: T[], from: T[]) => {
-    const known = new Set(into.map((e) => e[0]));
-    for (const e of from) if (!known.has(e[0])) into.push(e);
-  };
-  add(snap.terrains, now.terrains);
-  add(snap.grass, now.grass);
-  add(snap.trees, now.trees);
-}
+  /** Adds the terrains, grass and trees that came into the scene since. */
+  extend(): void {
+    const now = new SceneQualitySnapshot(this.scene);
+    const add = <T extends [object, ...unknown[]]>(into: T[], from: T[]) => {
+      const known = new Set(into.map((e) => e[0]));
+      for (const e of from) if (!known.has(e[0])) into.push(e);
+    };
+    add(this.terrains, now.terrains);
+    add(this.grass, now.grass);
+    add(this.trees, now.trees);
+  }
 
-/**
- * Restores the scene's quality settings using a provided snapshot.
- * @param scene The scene object to restore quality on.
- * @param snap The SceneQualitySnapshot containing the desired state.
- * @void
- */
-export function restoreSceneQuality(scene: Scene, snap: SceneQualitySnapshot): void {
-  for (const [k, v] of Object.entries(snap.pipeline)) writeSceneQuality(scene, k as SceneQualityKey, v as number | boolean);
-  for (const [t, lod, tri] of snap.terrains) { t.lodBias = lod; t.material.triplanar = tri; t.applyLod(); }
-  for (const [g, radius, density] of snap.grass) { g.radius = radius; g.density = density; }
-  for (const [t, density, shadows] of snap.trees) { t.density = density; t.castShadows = shadows; }
+  /** Puts the scene back as it was. */
+  restore(): void {
+    for (const [k, v] of Object.entries(this.pipeline)) writeSceneQuality(this.scene, k as SceneQualityKey, v as number | boolean);
+    for (const [t, lod, tri] of this.terrains) { t.lodBias = lod; t.material.triplanar = tri; t.applyLod(); }
+    for (const [g, radius, density] of this.grass) { g.radius = radius; g.density = density; }
+    for (const [t, density, shadows] of this.trees) { t.density = density; t.castShadows = shadows; }
+  }
 }
 
 /**
