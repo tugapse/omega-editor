@@ -16,6 +16,7 @@
 - Inspector: moving the slider of a behaviour's own `NumberRange` field turned the field into a plain number, and the slider and its limits were lost.
 - Asset Explorer: renaming a new script after opening it in the code editor no longer replaces its code with the template.
 - Code editor: the script tree scrolls when it is longer than the window, and its folders close and open with a click.
+- Code editor: `flatMap`, `Object.fromEntries`, `at` and the rest of modern JavaScript were marked as errors: the type checker ran as ES5.
 
 ## 0.17.0 (2026-12-17)
 
