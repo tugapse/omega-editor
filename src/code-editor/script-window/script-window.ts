@@ -1,0 +1,146 @@
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Input,
+  OnDestroy,
+  ViewChild,
+  inject,
+  signal,
+} from '@angular/core';
+import { WindowService } from '@editor/shell/window/window.service';
+import { scoped } from '../../i18n/i18n';
+import { AssetCodeService, ScriptFile } from '../asset-code.service';
+import { MonacoService } from '../monaco.service';
+import { ScriptBuildService } from '../script-build.service';
+import { SCRIPTS_DIR } from '../script-paths';
+
+const tr = scoped('code_editor.script_window.script_window');
+
+/** Where the window is in saving and compiling. */
+type ScriptWindowStatus = 'loading' | 'ready' | 'saving' | 'saved' | 'error';
+
+/**
+ * One script in a window over the scene: the code and Save, without the
+ * workspace's tree and tabs. The project's other scripts are loaded too, so
+ * imports and types check as in the code workspace.
+ */
+@Component({
+  selector: 'app-script-window',
+  templateUrl: './script-window.html',
+  styleUrl: './script-window.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ScriptWindow implements AfterViewInit, OnDestroy {
+  protected readonly tr = tr;
+
+  /** The project the script belongs to. */
+  @Input({ required: true }) projectId!: string;
+  /** The script's path under Scripts/ (e.g. "cars/Car.ts"). */
+  @Input({ required: true }) path!: string;
+
+  @ViewChild('host', { static: true }) private host!: ElementRef<HTMLElement>;
+
+  private readonly monaco = inject(MonacoService);
+  private readonly code = inject(AssetCodeService);
+  private readonly builds = inject(ScriptBuildService);
+
+  protected readonly status = signal<ScriptWindowStatus>('loading');
+  protected readonly message = signal('');
+  protected readonly dirty = signal(false);
+  protected readonly errors = signal(0);
+
+  private editor: any;
+  private script?: ScriptFile;
+  private held: string[] = [];
+  private changes?: { dispose(): void };
+  private closed = false;
+
+  /**
+   * Opens a script in a window, or brings its window to the front.
+   * @param windows The editor's windows.
+   * @param projectId The project.
+   * @param path The script's path under Scripts/.
+   */
+  static open(windows: WindowService, projectId: string, path: string): void {
+    windows.openOnceWhere(
+      { component: ScriptWindow, title: path.split('/').pop() ?? path, iconName: 'fa-code', footer: SCRIPTS_DIR + path, inputs: { projectId, path } },
+      (w) => w.component === ScriptWindow && w.inputs?.['projectId'] === projectId && w.inputs?.['path'] === path,
+    );
+  }
+
+  ngAfterViewInit(): void {
+    this.monaco.loadDependencies(() => void this.load());
+  }
+
+  /** Whether the window may close; asks first when there are unsaved changes. */
+  canClose(): boolean {
+    return !this.dirty() || confirm(tr('question.discard_changes', { path: this.path }));
+  }
+
+  /** Saves the script, checks the project's types and compiles it. */
+  async save(): Promise<void> {
+    if (!this.script || !this.editor || this.status() === 'saving') return;
+    this.status.set('saving');
+    const text = this.editor.getModel().getValue();
+    try {
+      await this.code.saveScript(this.projectId, this.script, text);
+    } catch (err) {
+      console.error(err);
+      return this.show('error', tr('error.could_not_save', { path: this.path }));
+    }
+    this.dirty.set(false);
+    const typeErrors = await this.monaco.typeErrors(this.held);
+    if (typeErrors.length) {
+      const first = typeErrors[0];
+      return this.show('error', tr('error.type_errors', { count: typeErrors.length, path: first.path, line: first.line, text: first.text }));
+    }
+    const problem = await this.builds.build(this.projectId);
+    if (problem) return this.show('error', tr('error.build_failed', { path: problem.path ?? '', line: problem.line, text: problem.text }));
+    this.show('saved', tr('status.saved_and_compiled'));
+  }
+
+  private async load(): Promise<void> {
+    try {
+      const [scripts, typings] = await Promise.all([this.code.readScripts(this.projectId), this.code.engineTypings()]);
+      if (this.closed) return;
+      this.monaco.updateIntelliSenseDefinitions(
+        'file:///node_modules/@types/omega-game-engine/index.d.ts',
+        `declare module 'omega-game-engine' {\n${typings}\n}`,
+      );
+      this.script = scripts.find((s) => s.path === this.path);
+      if (!this.script) return this.show('error', tr('error.script_missing', { path: this.path }));
+      for (const s of scripts) {
+        this.monaco.retainModel(SCRIPTS_DIR + s.path, s.content);
+        this.held.push(SCRIPTS_DIR + s.path);
+      }
+      this.editor = this.monaco.createScriptEditor(
+        this.host.nativeElement,
+        () => void this.save(),
+        (errors) => this.errors.set(errors),
+      );
+      const model = this.monaco.createOrGetModel(SCRIPTS_DIR + this.path, this.script.content, 'typescript');
+      this.editor.setModel(model);
+      this.changes = model.onDidChangeContent(() => this.dirty.set(true));
+      this.show('ready', '');
+    } catch (err) {
+      console.error(err);
+      this.show('error', tr('error.could_not_load', { path: this.path }));
+    }
+  }
+
+  private show(status: ScriptWindowStatus, message: string): void {
+    this.status.set(status);
+    this.message.set(message);
+  }
+
+  ngOnDestroy(): void {
+    this.closed = true;
+    this.changes?.dispose();
+    // Unsaved edits are dropped: another holder of the model sees the saved text.
+    if (this.dirty() && this.script) this.editor?.getModel()?.setValue(this.script.content);
+    if (this.editor) this.monaco.disposeScriptEditor(this.editor);
+    for (const path of this.held) this.monaco.releaseModel(path);
+  }
+}

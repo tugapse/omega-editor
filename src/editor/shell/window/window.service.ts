@@ -75,6 +75,17 @@ export class WindowService {
   }
 
   /** How many windows are open. */
+  /**
+   * Opens a window unless one that `same` matches is open: that one comes to the front.
+   * @param config The window to open.
+   * @param same Tells an open window that shows the same thing.
+   */
+  openOnceWhere(config: Omit<WindowConfig, 'id' | 'zIndex'>, same: (open: WindowConfig) => boolean) {
+    const open = this.windowsSubject.value.find(same);
+    if (open) this.focus(open.id);
+    else this.open(config);
+  }
+
   get count(): number {
     return this.windowsSubject.value.length;
   }

@@ -11,6 +11,8 @@
 - A project whose scripts were never compiled, such as one made from an example, compiles them when it opens.
 - New scripts start with a `NumberRange` field, which the inspector shows as a slider with its limits, and save their fields with the scene.
 
+- Asset Explorer: opening a script (double-click or Enter) shows it in a window over the scene, with only its code and Save (Ctrl+S), which checks the types and compiles. The code editor with every script still opens from the top bar and from "Script settings".
+
 ### Fixed
 
 - Inspector: moving the slider of a behaviour's own `NumberRange` field turned the field into a plain number, and the slider and its limits were lost.

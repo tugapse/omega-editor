@@ -1,0 +1,32 @@
+<div class="script-window">
+  <div class="toolbar">
+    <button
+      type="button"
+      class="save"
+      [disabled]="status() === 'loading' || status() === 'saving'"
+      [title]="tr('title.save')"
+      (click)="save()"
+    >
+      <i class="fa-solid fa-floppy-disk"></i>
+      @if (status() === 'saving') {
+        {{ tr('status.saving') }}
+      } @else {
+        {{ tr('button.save') }}
+      }
+    </button>
+    @if (dirty()) {
+      <span class="dirty" [title]="tr('title.unsaved_changes')">●</span>
+    }
+    <span class="message" [class.error]="status() === 'error'" [class.saved]="status() === 'saved'">
+      @if (status() === 'loading') {
+        {{ tr('status.loading') }}
+      } @else {
+        {{ message() }}
+      }
+    </span>
+    @if (errors() > 0) {
+      <span class="errors">✗ {{ errors() }}</span>
+    }
+  </div>
+  <div #host class="monaco-host"></div>
+</div>
