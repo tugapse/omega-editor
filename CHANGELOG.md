@@ -9,6 +9,7 @@
 ### Fixed
 
 - Login: the loading overlay stayed over the projects page after signing in, until a reload.
+- Windows: the maximize button's tooltip said "Close window"; it now says what the button does.
 
 ## 0.18.0 (2026-12-18)
 

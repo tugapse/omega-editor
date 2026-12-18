@@ -2149,6 +2149,8 @@ export const BUILT_IN: Record<string, string> = {
   "editor.viewport_toolbar.title.mute_game": "Silence the game",
   "editor.viewport_toolbar.title.unmute_game": "Let the game be heard",
   "editor.window.title.close_window": "Close window",
+  "editor.window.title.maximize_window": "Maximize window",
+  "editor.window.title.restore_window": "Restore window",
   "editor.title.save_shortcut": "Ctrl+S",
   "editor.button.save": "Save",
   "editor.button.back_to_scene": "Back to scene",
