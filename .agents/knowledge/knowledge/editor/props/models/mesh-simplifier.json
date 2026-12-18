@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "MeshSimplifier",
+    "source_path": "/editor/props/models/mesh-simplifier.ts",
+    "doc_path": "/editor/props/models/mesh-simplifier.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides static utility methods for reducing the triangle count of a RawMesh to meet a specified target budget. It achieves simplification through a binary search over grid sizes, iteratively calling the clustering function. The clustering process maps vertices onto a grid, averages properties within each cell, and reconstructs the mesh, followed by a final compaction step to remove unused vertices."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/props/models/mesh-simplifier.ts",
+      "target": "/editor/props/models/mesh-simplifier.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "RawMesh"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,30 +1,30 @@
 # HealthService (`app/api/services/health.service.ts`)
 
-This service provides the functionality to check the operational status of the backend system via a dedicated health endpoint.
+This service provides methods to query and retrieve the operational status of the backend API endpoint.
 
 ## Look here to
-- How do I call the health check endpoint without authentication?
-- Where is the base URL for the health check API located?
-- How is the response structure for a health check defined?
+- How do I check the current health status of the backend API?
+- Where is the base URL for the API defined for health checks?
+- How can I modify the endpoint path used for the health check?
 
 ## Not here
-- The definition of the `HealthStatusResponse` model is in [../models/omega-api.models.md](/app/api/models/omega-api.models.md).
-- The base API URL configuration is managed by `API_URL` in [../api-url.token.md](/app/api/services/api-url.token.md).
+- The structure of the expected API response: defined in `../models/omega-api.models`.
+- The HTTP client implementation details: handled by `@angular/common/http`.
 
 ## How it works
-### Checking System Health
+### Checking API Health
 1. `checkHealth()` is called, which uses the injected `HttpClient` to perform a GET request.
-2. The request targets the URL formed by concatenating the injected `apiUrl` and the `/health` path.
+2. The request is directed to the endpoint constructed by concatenating the injected `apiUrl` with `/health`.
 3. The result is returned as an `Observable<HealthStatusResponse>`.
 
 ## Changing it
-### Changing the Health Endpoint Path
-1. Modify the string literal `/health` within the `checkHealth()` method in `app/api/services/health.service.ts`.
-2. Ensure the `HealthStatusResponse` model in [../models/omega-api.models.md](/app/api/models/omega-api.models.md) is updated to match any new response fields.
+### Changing the Health Check Endpoint Path
+1. Modify the string literal `/health` within the `checkHealth()` method implementation.
+2. If the API URL itself needs to change, update the value provided to `API_URL` in `../api-url.token`.
 
 ## Contracts & pitfalls
-- The `checkHealth()` method assumes the endpoint at `${this.apiUrl}/health` is publicly accessible and requires no authentication token.
-- The service relies on the `API_URL` injection providing a valid, reachable base URL.
+- The `checkHealth()` method relies on the `HttpClient` successfully completing the request; failure throws an `Error`.
+- The returned response must conform to the structure defined in `HealthStatusResponse` from `../models/omega-api.models`.
 
 ## Configuration
 No configuration.

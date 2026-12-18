@@ -1,0 +1,50 @@
+{
+  "component": {
+    "name": "AudioInspector",
+    "source_path": "/editor/inspectors/audio-inspector/audio-inspector.ts",
+    "doc_path": "/editor/inspectors/audio-inspector/audio-inspector.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a UI inspector for configuring either an AudioEmitterBehaviour or an AudioListenerBehaviour attached to an entity within the editor scene. It manages the display and modification of audio properties, such as volume, pitch, and bus assignments, based on the provided behaviour input. It handles lifecycle events, including stopping audio previews upon destruction and coordinating scene updates when behaviours are removed."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/audio-inspector/audio-inspector.ts",
+      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/audio-inspector/audio-inspector.ts",
+      "target": "/editor/shared/directives/range-fill.directive.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/audio-inspector/audio-inspector.ts",
+      "target": "/editor/audio/audio-preview.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/audio-inspector/audio-inspector.ts",
+      "target": "/editor/core/editor.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/audio-inspector/audio-inspector.ts",
+      "target": "/app/services/confirmation.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/audio-inspector/audio-inspector.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

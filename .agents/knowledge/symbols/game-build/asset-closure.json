@@ -1,0 +1,104 @@
+{
+  "source_path": "/game-build/asset-closure.ts",
+  "symbols": [
+    {
+      "id": "/src/game-build/asset-closure.ts#TEXT_EXTENSIONS",
+      "label": "Constant",
+      "name": "TEXT_EXTENSIONS",
+      "parent": "",
+      "signature": "const TEXT_EXTENSIONS = new Set(['scene', 'prefab', 'mat', 'json']);",
+      "description": "A set containing file extensions that are considered text assets and can be processed for asset references.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/game-build/asset-closure.ts#MissingAsset",
+      "label": "Interface",
+      "name": "MissingAsset",
+      "parent": "",
+      "signature": "export interface MissingAsset { id: string; usedBy: string; }",
+      "description": "Represents a reference to a file that is missing from the project.",
+      "params": {
+        "id": "The unique identifier of the missing file.",
+        "usedBy": "The file that referenced this missing asset."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/game-build/asset-closure.ts#AssetClosure",
+      "label": "Interface",
+      "name": "AssetClosure",
+      "parent": "",
+      "signature": "export interface AssetClosure { assets: BuildAsset[]; texts: Map<string, string>; missing: MissingAsset[]; }",
+      "description": "A container object holding the results of an asset collection process, including found assets, their text content, and any missing references.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/game-build/asset-closure.ts#AssetClosure",
+      "label": "Class",
+      "name": "AssetClosure",
+      "parent": "",
+      "signature": "export class AssetClosure { ... }",
+      "description": "Service that recursively finds all necessary game assets starting from specified roots, resolves their text content, and tracks any assets that are referenced but not found during the build process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/game-build/asset-closure.ts#AssetClosure.collect",
+      "label": "Method",
+      "name": "AssetClosure.collect",
+      "parent": "AssetClosure",
+      "signature": "static async collect(roots: readonly string[], scripts: string | null, assets: readonly BuildAsset[], read: (asset: BuildAsset) => Promise<string>, onFile?: (path: string) => void): Promise<AssetClosure>",
+      "description": "Collects all required assets by starting from provided roots and recursively following references found within text content. It processes assets only if their extension is in TEXT_EXTENSIONS, reads their content using the provided 'read' function, and queues any newly referenced assets. It returns an AssetClosure containing the found assets, the map of their text content, and a list of missing assets.",
+      "params": {
+        "roots": "The files to start the collection from (e.g., scenes or always-included files).",
+        "scripts": "The compiled scripts, which can be used to find initial references, or null.",
+        "assets": "The complete list of assets available in the project.",
+        "read": "A function that takes a BuildAsset and returns a Promise resolving to its text content.",
+        "onFile": "An optional callback function executed before each text file is read, receiving its virtual path."
+      },
+      "returns": "A Promise resolving to an AssetClosure object.",
+      "raises": [],
+      "side_effects": "Mutates internal maps and queues; calls the provided 'read' function and 'onFile' callback.",
+      "calls": [
+        "GameAssets.isEditorOnly",
+        "AssetRefs.of",
+        "AssetRefs.stripEditorData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/game-build/asset-closure.ts#AssetClosure.hasCamera",
+      "label": "Method",
+      "name": "AssetClosure.hasCamera",
+      "parent": "AssetClosure",
+      "signature": "static hasCamera(text: string): boolean",
+      "description": "Determines if a scene, provided as text, contains an entity whose class name is 'Camera' and whose 'active' property is not explicitly set to false. It parses the input text as JSON and checks the 'objects' array.",
+      "params": {
+        "text": "The scene's text content, expected to be valid JSON."
+      },
+      "returns": "A boolean indicating whether a Camera entity is present and active.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

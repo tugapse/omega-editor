@@ -7,7 +7,7 @@
       "name": "AuthService",
       "parent": "",
       "signature": "export class AuthService {",
-      "description": "Service that manages all user authentication flows, including registration, login, and logout, by interacting with the backend API and managing the local session token.",
+      "description": "Service that manages all HTTP interactions for user authentication, including registration, login, and logout. It handles the local storage of the authentication token.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,15 +21,15 @@
       "name": "AuthService.register",
       "parent": "AuthService",
       "signature": "register(payload: AuthRegisterRequest): Observable<UserResponse>",
-      "description": "Registers a new user by sending the provided registration data as a POST request to the /register endpoint of the authentication service.",
+      "description": "Registers a new user by executing an HTTP POST request to the registration endpoint. It returns an Observable that emits the resulting UserResponse upon successful completion.",
       "params": {
         "payload": "The user registration data."
       },
-      "returns": "an Observable emitting the UserResponse upon successful registration.",
+      "returns": "An Observable that emits the newly created UserResponse upon success.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.http.post"
+        "HttpClient.post"
       ],
       "docstring_drift": ""
     },
@@ -39,15 +39,16 @@
       "name": "AuthService.login",
       "parent": "AuthService",
       "signature": "login(payload: AuthLoginRequest): Observable<LoginResponse>",
-      "description": "Logs in an existing user by sending credentials to the /login endpoint. Upon success, it checks for an access token and stores it in localStorage if available.",
+      "description": "Logs in an existing user by executing an HTTP POST request to the login endpoint. Upon success, it extracts the access token from the response and stores it in local storage under the key 'omega-auth-token'.",
       "params": {
         "payload": "The user login credentials."
       },
-      "returns": "an Observable emitting the LoginResponse.",
+      "returns": "An Observable that emits the LoginResponse.",
       "raises": [],
-      "side_effects": "mutates global state by setting the token in localStorage if the response contains an accessToken.",
+      "side_effects": "Mutates global state by writing the token to localStorage.",
       "calls": [
-        "this.http.post"
+        "HttpClient.post",
+        "tap"
       ],
       "docstring_drift": ""
     },
@@ -57,16 +58,17 @@
       "name": "AuthService.logout",
       "parent": "AuthService",
       "signature": "logout(payload: AuthLogoutRequest = {}): Observable<MessageResponse>",
-      "description": "Logs out the current user by sending a POST request to the /logout endpoint. If the API call succeeds, it subsequently clears the local session token.",
+      "description": "Logs out the current user by executing an HTTP POST request to the logout endpoint. Upon a successful API response, it calls clearLocalSession() to remove the token from local storage.",
       "params": {
         "payload": "Optional payload to send with the logout request."
       },
-      "returns": "an Observable emitting the MessageResponse.",
+      "returns": "An Observable that emits the MessageResponse after successfully logging out and clearing the local session.",
       "raises": [],
-      "side_effects": "mutates global state by calling clearLocalSession() upon successful API response.",
+      "side_effects": "Mutates global state by calling clearLocalSession() which removes the token from localStorage.",
       "calls": [
-        "this.http.post",
-        "this.clearLocalSession"
+        "HttpClient.post",
+        "tap",
+        "AuthService.clearLocalSession"
       ],
       "docstring_drift": ""
     },
@@ -76,9 +78,9 @@
       "name": "AuthService.getToken",
       "parent": "AuthService",
       "signature": "getToken(): string | null",
-      "description": "Retrieves the stored authentication token from localStorage using the predefined token key. Returns null if localStorage is not available or the token is absent.",
+      "description": "Retrieves the stored authentication token from local storage. It checks if localStorage is available before attempting to read the item associated with the configured token key.",
       "params": {},
-      "returns": "the token string, or null if not found or if localStorage is undefined.",
+      "returns": "The token string, or null if it is not found or if localStorage is unavailable.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -90,13 +92,13 @@
       "name": "AuthService.isLoggedIn",
       "parent": "AuthService",
       "signature": "isLoggedIn(): boolean",
-      "description": "Checks the current authentication status by calling getToken() and returns true if a token is present, otherwise false.",
+      "description": "Checks the current authentication state by calling getToken() and returning true if a truthy token is present, indicating the user is logged in.",
       "params": {},
-      "returns": "a boolean indicating if a token is present.",
+      "returns": "A boolean indicating whether a token exists.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.getToken"
+        "AuthService.getToken"
       ],
       "docstring_drift": ""
     },
@@ -106,11 +108,11 @@
       "name": "AuthService.clearLocalSession",
       "parent": "AuthService",
       "signature": "clearLocalSession(): void",
-      "description": "Removes the authentication token from localStorage if the environment supports it. This is typically called after a successful logout.",
+      "description": "Removes the authentication token from local storage. This method is invoked both explicitly during logout and implicitly by the AuthInterceptor upon receiving a 401 error.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates global state by removing the token from localStorage.",
+      "side_effects": "Mutates global state by removing the token from localStorage.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -120,7 +122,7 @@
       "name": "TOKEN_KEY",
       "parent": "",
       "signature": "private readonly TOKEN_KEY = 'omega-auth-token';",
-      "description": "Stores the key used to identify and retrieve the authentication token within localStorage.",
+      "description": "Stores the specific key used to identify and retrieve the authentication token within the browser's local storage.",
       "params": {},
       "returns": "",
       "raises": [],

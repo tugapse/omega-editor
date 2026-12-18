@@ -1,0 +1,61 @@
+{
+  "source_path": "/editor/terrain/relief/layers/painted-map.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/layers/painted-map.ts#MapStroke",
+      "label": "Type",
+      "name": "MapStroke",
+      "parent": "",
+      "signature": "export interface MapStroke { u: number; v: number; ru: number; rv: number; hardness: number; rate: number; erase: boolean; }",
+      "description": "Represents a brush stroke using relative coordinates and parameters that define its shape and intensity.",
+      "params": {
+        "u": "The relative x-coordinate of the stroke center.",
+        "v": "The relative y-coordinate of the stroke center.",
+        "ru": "Brush radius over the terrain's width.",
+        "rv": "Brush radius over the terrain's depth.",
+        "hardness": "A value between 0 (soft) and 1 (hard) controlling the stroke's falloff.",
+        "rate": "A factor (0-1 per stroke) determining how far each sample moves towards full or empty.",
+        "erase": "A boolean indicating whether the stroke should decay towards zero or increase towards maximum."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/painted-map.ts#PaintedMap",
+      "label": "Class",
+      "name": "PaintedMap",
+      "parent": "",
+      "signature": "export class PaintedMap {",
+      "description": "Service that manages the application of brush strokes onto a weight map represented by a Uint8Array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/painted-map.ts#PaintedMap.paint",
+      "label": "Method",
+      "name": "PaintedMap.paint",
+      "parent": "PaintedMap",
+      "signature": "static paint(map: Uint8Array, size: number, s: MapStroke): boolean",
+      "description": "Applies a brush stroke onto the provided weight map in place. It calculates the bounding box, iterates over pixels, determines the influence weight using shape noise, and updates the map based on the stroke's rate and erase setting. It returns true if any pixel value was modified.",
+      "params": {
+        "map": "The weight map (Uint8Array) to be modified in place.",
+        "size": "The side length of the square map.",
+        "s": "The MapStroke object defining the stroke parameters."
+      },
+      "returns": "A boolean indicating whether any sample in the map was changed.",
+      "raises": [],
+      "side_effects": "Mutates the input Uint8Array map in place.",
+      "calls": [
+        "ShapeNoise.smoothstep"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

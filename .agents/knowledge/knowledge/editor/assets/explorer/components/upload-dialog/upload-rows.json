@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "upload-rows",
+    "source_path": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts",
+    "doc_path": "/editor/assets/explorer/components/upload-dialog/upload-rows.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the state, destination calculation, and conflict detection for files within an upload dialog interface. It provides static methods to create new upload rows, determine the final storage folder based on upload targets, and identify name collisions among uploaded files. It handles specific logic for TIFF files, converting their names to PNG names during row creation."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts",
+      "target": "/editor/assets/tiff/tiff-files.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts",
+      "target": "/editor/assets/tiff/tiff-converter.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts",
+      "target": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "File"
+    ],
+    "has_side_effects": false
+  }
+}

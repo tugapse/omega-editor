@@ -1,0 +1,76 @@
+{
+  "source_path": "/editor/audio/sound-mixer/game-demo-songs/neon-cyber-chase.song.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/neon-cyber-chase.song.ts#NeonCyberChaseSong",
+      "label": "Class",
+      "name": "NeonCyberChaseSong",
+      "parent": "",
+      "signature": "export class NeonCyberChaseSong {",
+      "description": "Class that encapsulates the definition and construction logic for the \"Neon Cyber Chase\" demo song. It provides a static method to build the complete musical data structure based on provided synth presets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/neon-cyber-chase.song.ts#NeonCyberChaseSong.build",
+      "label": "Method",
+      "name": "NeonCyberChaseSong.build",
+      "parent": "NeonCyberChaseSong",
+      "signature": "static build(kit: { kick: SynthPreset; snare: SynthPreset; closedHat: SynthPreset; openHat: SynthPreset; tom: SynthPreset; subBass: SynthPreset; lead8: SynthPreset; organ: SynthPreset; boom: SynthPreset; }): GameDemoResult",
+      "description": "Constructs the complete musical data structure for the \"Neon Cyber Chase\" demo song. It initializes constants like BPM and iterates through predefined note arrays to populate the notes array, returning the final GameDemoResult.",
+      "params": {
+        "kit": "A collection of required synth presets containing presets for kick, snare, closedHat, openHat, tom, subBass, lead8, organ, and boom."
+      },
+      "returns": "The song data structure, GameDemoResult, containing the bpm and the notes array.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SongPitch.hz"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/neon-cyber-chase.song.ts#pushPitch",
+      "label": "Method",
+      "name": "NeonCyberChaseSong.pushPitch",
+      "parent": "NeonCyberChaseSong",
+      "signature": "const pushPitch = (beat: number, len: number, pitch: string, trackIndex: number, src: SynthPreset) => {",
+      "description": "Pushes a pitch-based note event into the main notes array. It calculates the start time and duration based on the provided beat and length, ensuring a minimum duration of 0.05 seconds.",
+      "params": {
+        "beat": "The starting beat time.",
+        "len": "The duration of the note in beats.",
+        "pitch": "The pitch in scientific notation.",
+        "trackIndex": "The track index for the note.",
+        "src": "The source synth preset used for the note."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the notes array by pushing a new SynthNote object.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/neon-cyber-chase.song.ts#pushHit",
+      "label": "Method",
+      "name": "NeonCyberChaseSong.pushHit",
+      "parent": "NeonCyberChaseSong",
+      "signature": "const pushHit = (beat: number, duration: number, trackIndex: number, src: SynthPreset) => {",
+      "description": "Pushes a transient hit event, such as a drum hit, into the main notes array. It records the start time based on the beat and uses the provided duration directly.",
+      "params": {
+        "beat": "The starting beat time.",
+        "duration": "The duration of the hit.",
+        "trackIndex": "The track index for the hit.",
+        "src": "The source synth preset used for the hit."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the notes array by pushing a new SynthNote object.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

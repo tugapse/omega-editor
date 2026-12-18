@@ -6,7 +6,7 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements an Angular route guard, `authGuard`, responsible for enforcing authentication checks on protected application routes. It utilizes dependency injection to access `AuthService` and `Router`. If the `AuthService.isLoggedIn()` method returns true, navigation is permitted; otherwise, it programmatically redirects the user to the '/login' URL tree. Its primary role is to gate access based on the current authentication state."
+    "semantic_summary": "This component implements an Angular route guard, `authGuard`, responsible for intercepting navigation requests. Its primary role is to enforce authentication by calling `authService.isLoggedIn()`. If the user is authenticated, navigation proceeds; otherwise, it redirects the user to the '/login' route using the injected Router service."
   },
   "graph_edges": [
     {

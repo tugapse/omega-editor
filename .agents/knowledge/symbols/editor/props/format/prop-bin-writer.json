@@ -1,0 +1,111 @@
+{
+  "source_path": "/editor/props/format/prop-bin-writer.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/props/format/prop-bin-writer.ts#TextureInput",
+      "label": "Type",
+      "name": "TextureInput",
+      "parent": "",
+      "signature": "interface TextureInput { bytes: Uint8Array; width: number; height: number; }",
+      "description": "Represents a texture to be stored in the binary format, containing its raw byte data and pixel dimensions.",
+      "params": {
+        "bytes": "The raw byte data of the texture (Uint8Array)",
+        "width": "The width of the texture in pixels",
+        "height": "The height of the texture in pixels"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/format/prop-bin-writer.ts#PropBinInput",
+      "label": "Type",
+      "name": "PropBinInput",
+      "parent": "",
+      "signature": "interface PropBinInput { category: PropCategory; footprint: PropFootprint; collision: PropCollision; wind: PropWind; shadows: boolean; doubleSided: boolean; alphaCutoff?: number; lod: number[]; meshes: { variant: number; lod: number; mesh: BakedMesh }[]; textures: { albedo?: TextureInput; normal?: TextureInput }; }",
+      "description": "Aggregates all necessary data for a baked prop, including its physical properties, mesh data, and texture references.",
+      "params": {
+        "category": "The category of the prop",
+        "footprint": "The footprint data of the prop",
+        "collision": "The collision data of the prop",
+        "wind": "The wind data of the prop",
+        "shadows": "Boolean indicating if the prop casts shadows",
+        "doubleSided": "Boolean indicating if the prop is double-sided",
+        "alphaCutoff": "Alpha threshold below which texels are discarded (default: 0)",
+        "lod": "Array of Level of Detail values",
+        "meshes": "Array of mesh definitions, each containing variant, lod, and the BakedMesh",
+        "textures": "Object containing optional albedo and normal texture inputs"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/format/prop-bin-writer.ts#TEXTURES",
+      "label": "Constant",
+      "name": "TEXTURES",
+      "parent": "",
+      "signature": "const TEXTURES = ['albedo', 'normal'] as const;",
+      "description": "A constant array defining the names of textures that are stored in the binary format, in the order they appear.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/format/prop-bin-writer.ts#PropBinWriter",
+      "label": "Class",
+      "name": "PropBinWriter",
+      "parent": "",
+      "signature": "export class PropBinWriter {",
+      "description": "A class responsible for serializing a complete set of prop data into a binary format (.prop.bin).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/format/prop-bin-writer.ts#PropBinWriter.write",
+      "label": "Method",
+      "name": "PropBinWriter.write",
+      "parent": "PropBinWriter",
+      "signature": "static write(input: PropBinInput): Uint8Array",
+      "description": "Writes the provided prop input data into a complete binary format (.prop.bin). It first determines if indices require 32-bit or 16-bit based on the maximum vertex count. It then iteratively calculates header offsets to ensure correct binary alignment before writing the magic number, version, JSON header, vertex data, index data, and texture byte data into the final buffer.",
+      "params": {
+        "input": "The complete set of prop data to be serialized"
+      },
+      "returns": "The resulting binary data as a Uint8Array",
+      "raises": [],
+      "side_effects": "Creates and returns a new Uint8Array containing the serialized binary data.",
+      "calls": [
+        "PropVertices.count",
+        "PropBinWriter.align4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/format/prop-bin-writer.ts#PropBinWriter.align4",
+      "label": "Method",
+      "name": "PropBinWriter.align4",
+      "parent": "PropBinWriter",
+      "signature": "private static align4(n: number): number",
+      "description": "Calculates the next multiple of 4 for a given number 'n', ensuring proper binary alignment.",
+      "params": {
+        "n": "The number to align"
+      },
+      "returns": "The smallest multiple of 4 greater than or equal to n",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

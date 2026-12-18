@@ -1,0 +1,153 @@
+{
+  "source_path": "/editor/assets/explorer/asset-placement.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/asset-placement.service.ts#AssetPlacementService",
+      "label": "Class",
+      "name": "AssetPlacementService",
+      "parent": "",
+      "signature": "export class AssetPlacementService {",
+      "description": "Service that handles the logic for placing assets—prefabs, models, and audio files—into the active scene from the Asset Explorer via double-click or drag-and-drop. It manages the workflow for placing different asset types based on their properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-placement.service.ts#AssetPlacementService.place",
+      "label": "Method",
+      "name": "AssetPlacementService.place",
+      "parent": "AssetPlacementService",
+      "signature": "async place(file: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null>",
+      "description": "Places an asset by checking its type. If it is an audio file, it delegates to placeSound. If it is an importable model, it attempts to retrieve or import a prefab before calling placePrefab. Otherwise, it calls placePrefab directly.",
+      "params": {
+        "file": "The file entry to place.",
+        "parent": "Optional Transform entity under which the copy will be placed.",
+        "at": "Optional world position where the entity should be placed."
+      },
+      "returns": "A Promise resolving to the newly created SceneEntity, or null if placement fails.",
+      "raises": [
+        "Error when model import fails (if report.error is present or if the error message translation fails)"
+      ],
+      "side_effects": "",
+      "calls": [
+        "AudioEntities.isAudioFile",
+        "ModelImportService.isImportable",
+        "ModelImportService.prefabFor",
+        "LoadingService.show",
+        "ModelImportService.importModel",
+        "LoadingService.hide",
+        "AssetPlacementService.placePrefab"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-placement.service.ts#AssetPlacementService.placePrefab",
+      "label": "Method",
+      "name": "AssetPlacementService.placePrefab",
+      "parent": "AssetPlacementService",
+      "signature": "async placePrefab(prefab: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null>",
+      "description": "Places a prefab asset into the scene by reading its data, instantiating it using the game engine's Prefabs utility, and then settling its position and selection state.",
+      "params": {
+        "prefab": "The file entry representing the prefab to place.",
+        "parent": "Optional Transform entity to parent the new entity under.",
+        "at": "Optional world position to place the entity at."
+      },
+      "returns": "A Promise resolving to the newly created SceneEntity, or null if placement fails due to missing scene or GL context.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LoadingService.show",
+        "ModelImportService.readPrefab",
+        "Prefabs.instantiate",
+        "AssetPlacementService.settle",
+        "LoadingService.hide"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-placement.service.ts#AssetPlacementService.placeSound",
+      "label": "Method",
+      "name": "AssetPlacementService.placeSound",
+      "parent": "AssetPlacementService",
+      "signature": "private placeSound(file: FileEntry, parent?: Transform | null, at?: vec3): SceneEntity | null",
+      "description": "Creates and places a new entity specifically designed to play a sound. It checks for an active scene, creates the emitter entity using AudioEntities, sets its parent if provided, adds it to the scene, and then settles its placement.",
+      "params": {
+        "file": "The audio file.",
+        "parent": "Optional Transform to put it under.",
+        "at": "Optional world position."
+      },
+      "returns": "The created SceneEntity, or null if no active scene is available.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioEntities.isAudioFile",
+        "AudioEntities.createEmitter",
+        "AssetPlacementService.settle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-placement.service.ts#AssetPlacementService.settle",
+      "label": "Method",
+      "name": "AssetPlacementService.settle",
+      "parent": "AssetPlacementService",
+      "signature": "private settle(root: SceneEntity, parent?: Transform | null, at?: vec3): void",
+      "description": "Finalizes the placement of an entity. If no parent is provided and a world position 'at' is given, it sets the entity's world position. Otherwise, it defaults to placing the entity in front of the camera. It then emits scene update and entity selection events.",
+      "params": {
+        "root": "The SceneEntity being placed.",
+        "parent": "Optional Transform entity.",
+        "at": "Optional world position."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits scene update and entity selection events via EditorService and SceneTreeService.",
+      "calls": [
+        "root.transform.setWorldPosition",
+        "FrontPlacement.place",
+        "EditorService.onSceneUpdated.emit",
+        "SceneTreeService.onEntitySelected.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-placement.service.ts#AssetPlacementService.isPlaceable",
+      "label": "Method",
+      "name": "AssetPlacementService.isPlaceable",
+      "parent": "AssetPlacementService",
+      "signature": "static isPlaceable(file: Pick<FileEntry, 'name' | 'type'>): boolean",
+      "description": "Determines if a given file entry is valid for placement in the scene. It checks if the file is explicitly a prefab, matches a prefab extension, is importable by the model service, or is an audio file.",
+      "params": {
+        "file": "The file entry containing name and type."
+      },
+      "returns": "True if the file can be placed, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelImportService.isImportable",
+        "AudioEntities.isAudioFile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-placement.service.ts#AssetPlacementService.isPlaceableModel",
+      "label": "Method",
+      "name": "AssetPlacementService.isPlaceableModel",
+      "parent": "AssetPlacementService",
+      "signature": "static isPlaceableModel(name: string): boolean",
+      "description": "Checks if a given model name corresponds to a file that is recognized as importable by the ModelImportService.",
+      "params": {
+        "name": "The name of the model file."
+      },
+      "returns": "True if the model name is importable, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelImportService.isImportable"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

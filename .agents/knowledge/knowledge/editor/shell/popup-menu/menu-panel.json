@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "MenuPanel",
+    "source_path": "/editor/shell/popup-menu/menu-panel.ts",
+    "doc_path": "/editor/shell/popup-menu/menu-panel.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component renders a single panel within a menu structure, managing display positioning and user interaction logic for menu items. It calculates its size upon initialization and uses an effect to scroll the currently 'lit' menu row into view based on navigation state. Interaction is handled via drag-and-drop picking, triggering submenu navigation or emitting a selection event for terminal actions."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/popup-menu/menu-panel.ts",
+      "target": "/editor/shell/context-menu/context-menu.model.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/popup-menu/menu-panel.ts",
+      "target": "/editor/shell/popup-menu/menu-navigator.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/popup-menu/menu-panel.ts",
+      "target": "/editor/shell/popup-menu/menu-placement.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

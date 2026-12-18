@@ -1,0 +1,58 @@
+{
+  "component": {
+    "name": "ProjectSoundService",
+    "source_path": "/editor/audio/project-sound.service.ts",
+    "doc_path": "/editor/audio/project-sound.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the sound configuration, including volume settings and filter presets, for the active project. It handles the lifecycle of loading and saving these settings to a dedicated project sound file. It integrates with asset services to read and write configuration data, ensuring settings are applied immediately to the running game instance upon successful loading."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/audio/project-sound.service.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/project-sound.service.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/project-sound.service.ts",
+      "target": "/editor/shell/toast/toastr.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/project-sound.service.ts",
+      "target": "/game-build/game-assets.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/project-sound.service.ts",
+      "target": "/game-build/project-sound-file.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/project-sound.service.ts",
+      "target": "/runtime/sound-settings-reader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/project-sound.service.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/project-sound.service.ts",
+      "target": "/runtime/game-sound.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "source_path": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor",
+      "label": "Class",
+      "name": "TerrainReliefLayerEditor",
+      "parent": "",
+      "signature": "export class TerrainReliefLayerEditor {",
+      "description": "Component that manages the inspector view for a single selected layer within a terrain relief recipe, allowing modification of its name, blend mode, strength, relief parameters, and associated shapes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.tr",
+      "label": "Property",
+      "name": "TerrainReliefLayerEditor.tr",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the translation function used for displaying labels within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.reliefGroups",
+      "label": "Property",
+      "name": "TerrainReliefLayerEditor.reliefGroups",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected readonly reliefGroups = RELIEF_GROUPS;",
+      "description": "A read-only reference to the predefined groups of relief options.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.reliefPresets",
+      "label": "Property",
+      "name": "TerrainReliefLayerEditor.reliefPresets",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected readonly reliefPresets = RELIEF_PRESETS;",
+      "description": "A read-only reference to the available relief presets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.formatRelief",
+      "label": "Property",
+      "name": "TerrainReliefLayerEditor.formatRelief",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected readonly formatRelief = ReliefOptions.format;",
+      "description": "A reference to the formatting utility provided by ReliefOptions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.blends",
+      "label": "Property",
+      "name": "TerrainReliefLayerEditor.blends",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected readonly blends: LayerBlend[] = ['replace', 'add', 'raise', 'carve'];",
+      "description": "A read-only array listing the supported blend modes for terrain layers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.shapeKinds",
+      "label": "Property",
+      "name": "TerrainReliefLayerEditor.shapeKinds",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected readonly shapeKinds: ShapeKind[] = ['whole', 'band', 'blob', 'path', 'painted'];",
+      "description": "A read-only array listing the supported kinds of shapes that can be associated with a layer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor",
+      "label": "Constructor",
+      "name": "TerrainReliefLayerEditor",
+      "parent": "",
+      "signature": "constructor(protected readonly recipe: ReliefRecipeState) {}",
+      "description": "Initializes the component by accepting the state object for the terrain relief recipe, which provides access to the recipe state.",
+      "params": {
+        "recipe": "The state object for the terrain relief recipe"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.layer",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.layer",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected get layer() {",
+      "description": "Retrieves the currently selected layer from the recipe state, assuming it is always present.",
+      "params": {},
+      "returns": "The selected layer object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.preset",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.preset",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected get preset(): string | null {",
+      "description": "Determines the matching preset string by passing the current layer's relief data to ReliefOptions.matchingPreset.",
+      "params": {},
+      "returns": "The matching preset string, or null if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefOptions.matchingPreset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.shapeLabel",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.shapeLabel",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected shapeLabel(s: LayerShape | ShapeKind): string {",
+      "description": "Generates a localized string label for a given shape, using the translation service based on whether the input is a LayerShape or a ShapeKind.",
+      "params": {
+        "s": "The shape object or kind identifier"
+      },
+      "returns": "The localized string label",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.setName",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.setName",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected setName(e: Event): void {",
+      "description": "Reads the trimmed value from the input event target and updates the layer's name in the recipe state if the name is not empty.",
+      "params": {
+        "e": "The DOM event triggered by the input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the recipe state by updating the layer name",
+      "calls": [
+        "this.recipe.updateLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.setBlend",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.setBlend",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected setBlend(e: Event): void {",
+      "description": "Reads the selected blend mode from the HTML select element and updates the layer's blend property in the recipe state.",
+      "params": {
+        "e": "The DOM event triggered by the select change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the recipe state by updating the layer blend mode",
+      "calls": [
+        "this.recipe.updateLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.setStrength",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.setStrength",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected setStrength(e: Event): void {",
+      "description": "Parses the input value from the event target, validates that it is a finite number, and updates the layer's strength in the recipe state after dividing the input by 100.",
+      "params": {
+        "e": "The DOM event triggered by the input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the recipe state by updating the layer strength",
+      "calls": [
+        "this.recipe.updateLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.setRelief",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.setRelief",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected setRelief(f: ReliefField, e: Event): void {",
+      "description": "Parses the input value from the event target, validates it as a finite number, and updates the layer's relief data by merging the new value into a copy of the existing relief, applying rounding if the field step is greater than or equal to 1.",
+      "params": {
+        "f": "The relief field defining which parameter to update",
+        "e": "The DOM event triggered by the input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the recipe state by updating the layer's relief data",
+      "calls": [
+        "this.recipe.updateLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.setSeed",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.setSeed",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected setSeed(e: Event): void {",
+      "description": "Parses the input value from the event target, rounds it to the nearest integer, and updates the layer's relief data by setting the seed in the recipe state.",
+      "params": {
+        "e": "The DOM event triggered by the input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the recipe state by updating the layer seed",
+      "calls": [
+        "this.recipe.updateLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.randomSeed",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.randomSeed",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected randomSeed(): void {",
+      "description": "Generates a random seed value between 0 and 99999 and updates the layer's relief data with this new seed in the recipe state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the recipe state by updating the layer seed",
+      "calls": [
+        "this.recipe.updateLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.applyPreset",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.applyPreset",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected applyPreset(id: string): void {",
+      "description": "Applies a predefined relief preset by calling ReliefOptions.withPreset to generate new relief data, and then updates the layer's relief in the recipe state.",
+      "params": {
+        "id": "The identifier of the preset to apply"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the recipe state by updating the layer relief data",
+      "calls": [
+        "ReliefOptions.withPreset",
+        "this.recipe.updateLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.addShape",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.addShape",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected addShape(e: Event): void {",
+      "description": "Reads the selected shape kind from the event target, clears the selection, and adds the corresponding shape kind to the recipe state.",
+      "params": {
+        "e": "The DOM event triggered by the shape selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the recipe state by adding a shape to the layer",
+      "calls": [
+        "this.recipe.addShape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts#TerrainReliefLayerEditor.removeShape",
+      "label": "Method",
+      "name": "TerrainReliefLayerEditor.removeShape",
+      "parent": "TerrainReliefLayerEditor",
+      "signature": "protected removeShape(e: Event, k: number): void {",
+      "description": "Stops event propagation and removes a specific shape identified by its index from the recipe state.",
+      "params": {
+        "e": "The DOM event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the recipe state by removing a shape",
+      "calls": [
+        "this.recipe.removeShape"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

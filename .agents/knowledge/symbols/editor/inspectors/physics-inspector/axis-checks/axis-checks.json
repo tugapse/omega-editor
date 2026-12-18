@@ -1,0 +1,91 @@
+{
+  "source_path": "/editor/inspectors/physics-inspector/axis-checks/axis-checks.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/physics-inspector/axis-checks/axis-checks.ts#AxisChecks",
+      "label": "Class",
+      "name": "AxisChecks",
+      "parent": "",
+      "signature": "export class AxisChecks {",
+      "description": "Component that renders a UI row containing a label and checkboxes for the X, Y, and Z axes. It manages the state of these axes based on provided input flags and emits changes when a checkbox is toggled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/physics-inspector/axis-checks/axis-checks.ts#AxisChecks.label",
+      "label": "Property",
+      "name": "AxisChecks.label",
+      "parent": "AxisChecks",
+      "signature": "readonly label = input.required<string>()",
+      "description": "Provides the display label for the axis checks row, which is required upon component initialization.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/physics-inspector/axis-checks/axis-checks.ts#AxisChecks.value",
+      "label": "Property",
+      "name": "AxisChecks.value",
+      "parent": "AxisChecks",
+      "signature": "readonly value = input.required<AxisFlags>()",
+      "description": "Receives the current state of the axis flags (X, Y, Z) as an input, which dictates the checked state of the checkboxes.",
+      "params": {},
+      "returns": "AxisFlags",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/physics-inspector/axis-checks/axis-checks.ts#AxisChecks.valueChange",
+      "label": "Property",
+      "name": "AxisChecks.valueChange",
+      "parent": "AxisChecks",
+      "signature": "readonly valueChange = output<AxisFlags>()",
+      "description": "Emits the new state of the axis flags whenever a user toggles a checkbox, allowing parent components to react to state changes.",
+      "params": {},
+      "returns": "AxisFlags",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/physics-inspector/axis-checks/axis-checks.ts#AxisChecks.axes",
+      "label": "Property",
+      "name": "AxisChecks.axes",
+      "parent": "AxisChecks",
+      "signature": "protected readonly axes = ['X', 'Y', 'Z']",
+      "description": "Holds a protected, read-only array defining the sequence and names of the axes displayed in the component ('X', 'Y', 'Z').",
+      "params": {},
+      "returns": "Array<string>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/physics-inspector/axis-checks/axis-checks.ts#AxisChecks.toggle",
+      "label": "Method",
+      "name": "AxisChecks.toggle",
+      "parent": "AxisChecks",
+      "signature": "protected toggle(axis: number): void",
+      "description": "Toggles the boolean state of a specific axis flag. It creates a mutable copy of the current value, inverts the boolean at the given index, and then emits the resulting new state via valueChange.",
+      "params": {
+        "axis": "The zero-based index corresponding to the axis to toggle (0 for X, 1 for Y, 2 for Z)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by creating a new AxisFlags object and emitting it.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

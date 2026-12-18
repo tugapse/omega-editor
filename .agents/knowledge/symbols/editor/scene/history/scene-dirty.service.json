@@ -1,0 +1,102 @@
+{
+  "source_path": "/editor/scene/history/scene-dirty.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/history/scene-dirty.service.ts#SceneDirtyService",
+      "label": "Class",
+      "name": "SceneDirtyService",
+      "parent": "",
+      "signature": "export class SceneDirtyService {",
+      "description": "Service that manages the state of whether the currently open scene contains unsaved changes. It synchronizes this state across scene updates, history changes, and inspector field edits.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.onSceneUpdated",
+        "EditorService.sceneEdited",
+        "SceneHistoryService.version"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/scene-dirty.service.ts#SceneDirtyService.dirty",
+      "label": "Property",
+      "name": "SceneDirtyService.dirty",
+      "parent": "SceneDirtyService",
+      "signature": "readonly dirty = signal(false);",
+      "description": "A signal that indicates whether the current scene has unsaved changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/scene-dirty.service.ts#SceneDirtyService.constructor",
+      "label": "Constructor",
+      "name": "SceneDirtyService.constructor",
+      "parent": "SceneDirtyService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by subscribing to scene update and scene edit events, and sets up effects to monitor history version and update the browser tab title.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to EditorService events; sets up two effects that monitor state and modify document.title.",
+      "calls": [
+        "EditorService.onSceneUpdated.subscribe",
+        "EditorService.sceneEdited.subscribe",
+        "SceneHistoryService.version",
+        "document.title.replace"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/scene-dirty.service.ts#SceneDirtyService.markDirty",
+      "label": "Method",
+      "name": "SceneDirtyService.markDirty",
+      "parent": "SceneDirtyService",
+      "signature": "markDirty(): void {",
+      "description": "Marks the scene as having unsaved changes by setting the internal dirty signal to true.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'dirty' signal.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/scene-dirty.service.ts#SceneDirtyService.markClean",
+      "label": "Method",
+      "name": "SceneDirtyService.markClean",
+      "parent": "SceneDirtyService",
+      "signature": "markClean(): void {",
+      "description": "Marks the scene as clean by setting the internal dirty signal to false, typically after a successful save or load operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'dirty' signal.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/scene-dirty.service.ts#SceneDirtyService.watchInspector",
+      "label": "Method",
+      "name": "SceneDirtyService.watchInspector",
+      "parent": "SceneDirtyService",
+      "signature": "watchInspector(root: HTMLElement): () => void {",
+      "description": "Attaches 'change' and 'input' event listeners to a provided root element to monitor for changes within inspector fields. It returns a cleanup function to remove these listeners.",
+      "params": {
+        "root": "The HTMLElement element to monitor for changes"
+      },
+      "returns": "A function that, when called, removes the attached event listeners.",
+      "raises": [],
+      "side_effects": "Attaches event listeners to the provided HTMLElement.",
+      "calls": [
+        "SceneDirtyService.markDirty"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "source_path": "/editor/viewport/camera/view-depth.ts",
+  "symbols": [
+    {
+      "id": "src/editor/viewport/camera/view-depth.ts#ViewPixel",
+      "label": "Type",
+      "name": "ViewPixel",
+      "parent": "",
+      "signature": "export interface ViewPixel { x: number; y: number; }",
+      "description": "Represents a pixel coordinate within the viewport, defined by its top-left corner.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/view-depth.ts#AIR_DISTANCE",
+      "label": "Constant",
+      "name": "AIR_DISTANCE",
+      "parent": "",
+      "signature": "const AIR_DISTANCE = 20;",
+      "description": "Defines the default distance held when no scene geometry is present under the mouse.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/view-depth.ts#NEAREST_DEPTH",
+      "label": "Constant",
+      "name": "NEAREST_DEPTH",
+      "parent": "",
+      "signature": "const NEAREST_DEPTH = 0.1;",
+      "description": "Sets the minimum returned depth value for the viewport.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/view-depth.ts#FARTHEST_DEPTH",
+      "label": "Constant",
+      "name": "FARTHEST_DEPTH",
+      "parent": "",
+      "signature": "const FARTHEST_DEPTH = 50;",
+      "description": "Determines the maximum depth held, which is either this value or a scaled camera height.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/view-depth.ts#FARTHEST_HEIGHTS",
+      "label": "Constant",
+      "name": "FARTHEST_HEIGHTS",
+      "parent": "",
+      "signature": "const FARTHEST_HEIGHTS = 4;",
+      "description": "A multiplier used to calculate the maximum depth based on the camera's height.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/view-depth.ts#ViewDepth",
+      "label": "Class",
+      "name": "ViewDepth",
+      "parent": "",
+      "signature": "export class ViewDepth { constructor(private readonly scene: () => Scene | null | undefined) {}}",
+      "description": "Service that calculates the depth value for a specific pixel within the viewport by raycasting against the scene.",
+      "params": {
+        "scene": "A function that provides the scene object in the viewport, potentially returning null or undefined."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/view-depth.ts#ViewDepth.constructor",
+      "label": "Constructor",
+      "name": "ViewDepth.constructor",
+      "parent": "ViewDepth",
+      "signature": "constructor(private readonly scene: () => Scene | null | undefined)",
+      "description": "Initializes the ViewDepth instance by accepting a function that provides access to the scene.",
+      "params": {
+        "scene": "A function that provides the scene object in the viewport, potentially returning null or undefined."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/view-depth.ts#ViewDepth.at",
+      "label": "Method",
+      "name": "ViewDepth.at",
+      "parent": "ViewDepth",
+      "signature": "at(camera: Camera, pixel: Readonly<ViewPixel>): number",
+      "description": "Calculates the depth of what a pixel shows along the view by generating a ray from the camera through the pixel and checking for scene intersections. It returns the calculated depth, clamped between NEAREST_DEPTH and the maximum allowed depth.",
+      "params": {
+        "camera": "A perspective camera whose transformation matrices are up to date.",
+        "pixel": "The specific pixel coordinate in the viewport."
+      },
+      "returns": "The calculated depth value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Raycast.screenPointToRay",
+        "SceneRaycast.scene",
+        "vec3.distance",
+        "vec3.dot",
+        "Raycast.viewDirection"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

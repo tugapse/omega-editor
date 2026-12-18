@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "SceneRaycast",
+    "source_path": "/editor/assets/explorer/scene-raycast.ts",
+    "doc_path": "/editor/assets/explorer/scene-raycast.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides core raycasting functionality for determining asset drop locations within a 3D scene. It handles intersections against both terrain geometry and complex mesh geometry using the Möller–Trumbore algorithm. The logic prioritizes terrain hits, then checks meshes by transforming world-space rays into local mesh space. It falls back to ground plane intersection or a fixed air distance if no scene object is hit."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/explorer/scene-raycast.ts",
+      "target": "/editor/assets/explorer/scene-raycast.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

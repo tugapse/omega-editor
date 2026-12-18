@@ -1,0 +1,189 @@
+{
+  "source_path": "/editor/props/creator/panels/grass-panel/grass-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassNumber",
+      "label": "Type",
+      "name": "GrassNumber",
+      "parent": "",
+      "signature": "type GrassNumber = 'blades' | 'segments' | 'spread' | 'lean' | 'droop' | 'bladeWidth' | 'heightVariation' | 'width' | 'tipShade' | 'tipAmount';",
+      "description": "Defines a union type representing all possible numerical properties that can be configured for grass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassColor",
+      "label": "Type",
+      "name": "GrassColor",
+      "parent": "",
+      "signature": "type GrassColor = 'color' | 'tipColor';",
+      "description": "Defines a union type representing all possible color properties that can be configured for grass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassPanel",
+      "label": "Class",
+      "name": "GrassPanel",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-prop-grass-panel', imports: [ColorFieldDirective, InpectorTogglePanel, RangeFillDirective], templateUrl: './grass-panel.html', styleUrl: '../panels.scss', changeDetection: ChangeDetectionStrategy.OnPush }) export class GrassPanel {",
+      "description": "Component that renders the user interface panel for configuring grass properties. It accepts a required GrassRecipe input and emits partial updates via a 'changed' output event.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassPanel.tr",
+      "label": "Property",
+      "name": "GrassPanel.tr",
+      "parent": "GrassPanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the translation utility function imported from '../../prop-creator.utils'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassPanel.presets",
+      "label": "Property",
+      "name": "GrassPanel.presets",
+      "parent": "GrassPanel",
+      "signature": "protected readonly presets = GRASS_PRESETS.map((k) => k.name);",
+      "description": "An array containing the names of all grass presets defined in GRASS_PRESETS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassPanel.recipe",
+      "label": "Property",
+      "name": "GrassPanel.recipe",
+      "parent": "GrassPanel",
+      "signature": "readonly recipe = input.required<GrassRecipe>();",
+      "description": "The required input property holding the current GrassRecipe structure for the panel to configure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassPanel.changed",
+      "label": "Property",
+      "name": "GrassPanel.changed",
+      "parent": "GrassPanel",
+      "signature": "readonly changed = output<Partial<GrassRecipe>>();",
+      "description": "An output event emitter that emits partial updates to the GrassRecipe when a user modifies a property in the panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassPanel.setNumber",
+      "label": "Method",
+      "name": "GrassPanel.setNumber",
+      "parent": "GrassPanel",
+      "signature": "protected setNumber(key: GrassNumber, e: Event): void",
+      "description": "Handles changes from a numerical input field. It parses the event target's value into a finite number and emits an update to the 'changed' output if the value is valid.",
+      "params": {
+        "key": "The specific numerical property key (e.g., 'blades').",
+        "e": "The DOM event triggered by the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by emitting an event to 'changed'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassPanel.setColor",
+      "label": "Method",
+      "name": "GrassPanel.setColor",
+      "parent": "GrassPanel",
+      "signature": "protected setColor(key: GrassColor, e: Event): void",
+      "description": "Handles changes from a color input field. It emits an update to the 'changed' output containing the specific color key and the string value from the input element.",
+      "params": {
+        "key": "The specific color property key (e.g., 'color').",
+        "e": "The DOM event triggered by the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by emitting an event to 'changed'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassPanel.applyPreset",
+      "label": "Method",
+      "name": "GrassPanel.applyPreset",
+      "parent": "GrassPanel",
+      "signature": "protected applyPreset(e: Event): void",
+      "description": "Applies a predefined grass preset based on the selection made in an HTML select element. It retrieves the corresponding kind from GRASS_PRESETS, generates a new recipe using GrassPresets.fromKind, emits this as an update, and resets the selection element's value.",
+      "params": {
+        "e": "The DOM event triggered by the preset selection change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by emitting an event to 'changed' and resetting the selection element's value",
+      "calls": [
+        "GrassPresets.fromKind"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassPanel.presetLabel",
+      "label": "Method",
+      "name": "GrassPanel.presetLabel",
+      "parent": "GrassPanel",
+      "signature": "protected presetLabel(name: string): string",
+      "description": "Generates a localized label string for a given preset name using the translation utility.",
+      "params": {
+        "name": "The name of the preset."
+      },
+      "returns": "the translated label string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/grass-panel/grass-panel.ts#GrassPanel.percent",
+      "label": "Method",
+      "name": "GrassPanel.percent",
+      "parent": "GrassPanel",
+      "signature": "protected percent(v: number): string",
+      "description": "Converts a decimal value into a percentage string by rounding to the nearest whole number.",
+      "params": {
+        "v": "The decimal value to convert."
+      },
+      "returns": "the formatted percentage string (e.g., '50%')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

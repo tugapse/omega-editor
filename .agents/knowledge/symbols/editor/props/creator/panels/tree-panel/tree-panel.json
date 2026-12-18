@@ -1,0 +1,309 @@
+{
+  "source_path": "/editor/props/creator/panels/tree-panel/tree-panel.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#TreePanel",
+      "label": "Class",
+      "name": "TreePanel",
+      "parent": "",
+      "signature": "export class TreePanel {",
+      "description": "Component that manages the visual and interactive representation of a tree structure defined by a TreeRecipe. It allows users to select, add, modify, and apply presets to the tree nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#tr",
+      "label": "Property",
+      "name": "tr",
+      "parent": "TreePanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "A utility function imported from prop-creator.utils used for translating labels based on node kind.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#presets",
+      "label": "Property",
+      "name": "presets",
+      "parent": "TreePanel",
+      "signature": "protected readonly presets = TREE_PRESETS;",
+      "description": "A collection of predefined tree structures available for application to the panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#recipe",
+      "label": "Property",
+      "name": "recipe",
+      "parent": "TreePanel",
+      "signature": "readonly recipe = input.required<TreeRecipe>();",
+      "description": "The required input containing the entire tree structure definition (TreeRecipe) that the panel manages.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#texture",
+      "label": "Property",
+      "name": "texture",
+      "parent": "TreePanel",
+      "signature": "readonly texture = input<ImageData | null>(null);",
+      "description": "An optional input providing the prop's texture data, which is used to display the leaves.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#leavesGiven",
+      "label": "Property",
+      "name": "leavesGiven",
+      "parent": "TreePanel",
+      "signature": "readonly leavesGiven = input(false);",
+      "description": "A boolean input indicating whether the leaves are provided from a project image rather than being generated from the recipe.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#changed",
+      "label": "Property",
+      "name": "changed",
+      "parent": "TreePanel",
+      "signature": "readonly changed = output<Partial<TreeRecipe>>();",
+      "description": "An output event emitter that signals changes to the TreeRecipe, allowing external systems to react to modifications.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#picked",
+      "label": "Property",
+      "name": "picked",
+      "parent": "TreePanel",
+      "signature": "private readonly picked = signal(0);",
+      "description": "Internal signal tracking the index of the currently selected node within the tree structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#selected",
+      "label": "Property",
+      "name": "selected",
+      "parent": "TreePanel",
+      "signature": "protected readonly selected = computed(() => Math.min(this.picked(), this.recipe().nodes.length - 1));",
+      "description": "Computes the index of the selected node, ensuring it does not exceed the bounds of the available nodes in the recipe.",
+      "params": {},
+      "returns": "the index of the selected node",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#node",
+      "label": "Property",
+      "name": "node",
+      "parent": "TreePanel",
+      "signature": "protected readonly node = computed(() => this.recipe().nodes[this.selected()] ?? null);",
+      "description": "Computes and returns the actual TreeNode object corresponding to the currently selected index.",
+      "params": {},
+      "returns": "the TreeNode object, or null if no node is selected",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#full",
+      "label": "Property",
+      "name": "full",
+      "parent": "TreePanel",
+      "signature": "protected readonly full = computed(() => this.recipe().nodes.length >= MAX_TREE_NODES);",
+      "description": "Computes a boolean indicating whether the tree structure has reached the maximum allowed number of nodes defined by MAX_TREE_NODES.",
+      "params": {},
+      "returns": "true if the node count equals or exceeds the maximum limit, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#select",
+      "label": "Method",
+      "name": "TreePanel.select",
+      "parent": "TreePanel",
+      "signature": "protected select(i: number): void",
+      "description": "Sets the internal selection index (`picked`) to the provided index `i`.",
+      "params": {
+        "i": "The index to select"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#nodeLabel",
+      "label": "Method",
+      "name": "TreePanel.nodeLabel",
+      "parent": "TreePanel",
+      "signature": "protected nodeLabel(node: TreeNode): string",
+      "description": "Generates a localized label string for a given TreeNode based on its 'kind' property.",
+      "params": {
+        "node": "The TreeNode object to label"
+      },
+      "returns": "the localized label string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#add",
+      "label": "Method",
+      "name": "TreePanel.add",
+      "parent": "TreePanel",
+      "signature": "protected add(kind: 'branch' | 'leaf'): void",
+      "description": "Adds a new node ('branch' or 'leaf') immediately after the currently selected node. It checks against MAX_TREE_NODES before proceeding, creates a default node (DEFAULT_TWIGS or DEFAULT_LEAVES), inserts it into a copy of the nodes array, emits the change, and updates the selection index to the new node's position.",
+      "params": {
+        "kind": "The type of node to add ('branch' or 'leaf')"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the node array state via emission",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#remove",
+      "label": "Method",
+      "name": "TreePanel.remove",
+      "parent": "TreePanel",
+      "signature": "protected remove(i: number, e: Event): void",
+      "description": "Removes a node at the specified index `i` from the tree structure. It stops event propagation, skips removal if the index is 0, emits the filtered node array, and adjusts the internal selection index if the removed node was at or before the current selection.",
+      "params": {
+        "i": "The index of the node to remove",
+        "e": "The event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the node array state via emission",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#setNode",
+      "label": "Method",
+      "name": "TreePanel.setNode",
+      "parent": "TreePanel",
+      "signature": "protected setNode(node: TreeNode): void",
+      "description": "Replaces the node currently selected by the panel with the provided TreeNode object. It creates a copy of the nodes array, performs the replacement at the selected index, and emits the resulting change.",
+      "params": {
+        "node": "The TreeNode object to set at the current selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the node array state via emission",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#applyPreset",
+      "label": "Method",
+      "name": "TreePanel.applyPreset",
+      "parent": "TreePanel",
+      "signature": "protected applyPreset(e: Event): void",
+      "description": "Applies a predefined tree structure based on the selection in the HTML select element. It retrieves the preset using the selected ID, emits a clone of the preset's recipe, and resets the selection index to 0 if a valid preset is found.",
+      "params": {
+        "e": "The event object from the HTML select element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the node array state via emission",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#presetLabel",
+      "label": "Method",
+      "name": "TreePanel.presetLabel",
+      "parent": "TreePanel",
+      "signature": "protected presetLabel(id: string): string",
+      "description": "Generates a localized label string for a tree preset using the provided ID.",
+      "params": {
+        "id": "The ID of the preset"
+      },
+      "returns": "the localized label string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#setShape",
+      "label": "Method",
+      "name": "TreePanel.setShape",
+      "parent": "TreePanel",
+      "signature": "protected setShape(e: Event): void",
+      "description": "Emits a change event to update the leaf shape property of the tree, extracting the shape value from the target HTML select element.",
+      "params": {
+        "e": "The event object from the HTML select element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the node array state via emission",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-panel.ts#setColour",
+      "label": "Method",
+      "name": "TreePanel.setColour",
+      "parent": "TreePanel",
+      "signature": "protected setColour(key: TreeColour, e: Event): void",
+      "description": "Emits a change event to update a specific color property of the tree, using the provided key and extracting the value from the target HTML input element.",
+      "params": {
+        "key": "The specific color field key (e.g., 'barkColor')",
+        "e": "The event object from the HTML input element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the node array state via emission",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

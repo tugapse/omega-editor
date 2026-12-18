@@ -1,0 +1,85 @@
+{
+  "source_path": "/editor/viewport/camera/thumbnail-capture.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/camera/thumbnail-capture.ts#THUMBNAIL_WIDTH",
+      "label": "Constant",
+      "name": "THUMBNAIL_WIDTH",
+      "parent": "",
+      "signature": "export const THUMBNAIL_WIDTH = 480;",
+      "description": "Defines the fixed width for captured thumbnails, set to 480 pixels, corresponding to a 16:9 aspect ratio.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/thumbnail-capture.ts#THUMBNAIL_HEIGHT",
+      "label": "Constant",
+      "name": "THUMBNAIL_HEIGHT",
+      "parent": "",
+      "signature": "export const THUMBNAIL_HEIGHT = 270;",
+      "description": "Defines the fixed height for captured thumbnails, set to 270 pixels, corresponding to a 16:9 aspect ratio.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/thumbnail-capture.ts#ThumbnailCapture",
+      "label": "Class",
+      "name": "ThumbnailCapture",
+      "parent": "",
+      "signature": "export class ThumbnailCapture {",
+      "description": "Class responsible for programmatically capturing and cropping visual representations (thumbnails) from a canvas element using a 'cover' cropping logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/thumbnail-capture.ts#ThumbnailCapture.coverRect",
+      "label": "Method",
+      "name": "ThumbnailCapture.coverRect",
+      "parent": "ThumbnailCapture",
+      "signature": "static coverRect(sourceWidth: number, sourceHeight: number, width = THUMBNAIL_WIDTH, height = THUMBNAIL_HEIGHT): { x: number; y: number; w: number; h: number }",
+      "description": "Calculates the rectangular region within a source image that, when scaled to fit a target size, completely covers the target area without stretching. It determines the necessary crop area to ensure full coverage.",
+      "params": {
+        "sourceWidth": "The width of the source image.",
+        "sourceHeight": "The height of the source image.",
+        "width": "The target width (defaults to THUMBNAIL_WIDTH).",
+        "height": "The target height (defaults to THUMBNAIL_HEIGHT)."
+      },
+      "returns": "An object containing the coordinates (x, y) and dimensions (w, h) of the region to sample from the source.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/thumbnail-capture.ts#ThumbnailCapture.capture",
+      "label": "Method",
+      "name": "ThumbnailCapture.capture",
+      "parent": "ThumbnailCapture",
+      "signature": "static capture(source: HTMLCanvasElement | OffscreenCanvas): Promise<Blob | null>",
+      "description": "Captures the current visual state of a canvas element as a JPEG Blob. It first determines the necessary crop rectangle using coverRect, creates a new canvas of fixed thumbnail dimensions, draws the cropped region onto it, and then converts the result to a JPEG Blob.",
+      "params": {
+        "source": "The HTMLCanvasElement or OffscreenCanvas to capture."
+      },
+      "returns": "A Promise that resolves with a Blob containing the JPEG data, or null if the canvas lacks size or the environment is not ready.",
+      "raises": [],
+      "side_effects": "Creates and manipulates in-memory canvas elements and resolves a Promise.",
+      "calls": [
+        "ThumbnailCapture.coverRect",
+        "canvas.toBlob"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

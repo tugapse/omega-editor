@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "MenuBar",
+    "source_path": "/editor/shell/menu-bar/menu-bar.ts",
+    "doc_path": "/editor/shell/menu-bar/menu-bar.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for rendering and managing the primary application menu bar interface. It handles user interactions, including mouse clicks and keyboard navigation, to display context-specific menus. It coordinates menu display, navigation state management via MenuNavigator, and execution of selected actions through MenuStack. The component listens for global events to control the visibility and state of the menu bar."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/menu-bar/menu-bar.ts",
+      "target": "/editor/shell/context-menu/context-menu.model.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/menu-bar/menu-bar.ts",
+      "target": "/editor/shell/menu-bar/menu-bar.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

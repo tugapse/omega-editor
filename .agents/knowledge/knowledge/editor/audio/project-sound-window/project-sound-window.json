@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "ProjectSoundWindow",
+    "source_path": "/editor/audio/project-sound-window/project-sound-window.ts",
+    "doc_path": "/editor/audio/project-sound-window/project-sound-window.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the user interface for configuring a project's sound settings, including individual volume levels (master, sfx, music, synth) and overall voice limits. It initializes by asynchronously ensuring the underlying sound service is ready before allowing user interaction. The component exposes methods to set and persist sound value changes, relying on injected services for state management and window presentation."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/audio/project-sound-window/project-sound-window.ts",
+      "target": "/editor/audio/project-sound.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/audio/project-sound-window/project-sound-window.ts",
+      "target": "/editor/shell/window/window.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/audio/project-sound-window/project-sound-window.ts",
+      "target": "/runtime/sound-settings-reader.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/audio/project-sound-window/project-sound-window.ts",
+      "target": "/editor/shared/directives/range-fill.directive.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/project-sound-window/project-sound-window.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

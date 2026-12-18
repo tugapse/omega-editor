@@ -1,0 +1,349 @@
+{
+  "source_path": "/editor/scene/tree/tree-node/tree-node.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#AssetDrop",
+      "label": "Type",
+      "name": "AssetDrop",
+      "parent": "",
+      "signature": "export type AssetDrop from './tree-node-host';",
+      "description": "Type definition imported from './tree-node-host' used to describe asset drop interactions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent",
+      "label": "Class",
+      "name": "TreeNodeComponent",
+      "parent": "",
+      "signature": "export class TreeNodeComponent {",
+      "description": "Component that renders a single, interactive node within the scene tree, managing user interactions like selection, renaming, collapsing, and asset/node dropping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.renameInput",
+      "label": "Property",
+      "name": "TreeNodeComponent.renameInput",
+      "parent": "TreeNodeComponent",
+      "signature": "set renameInput(input: ElementRef<HTMLInputElement> | undefined):",
+      "description": "Sets the reference to the input element used for renaming the node. It focuses and selects the input after a short delay once the element is available.",
+      "params": {
+        "input": "Reference to the input element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the component's internal state (focusedInput) and manipulates the DOM by calling focus() and select() on the input element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.focusedInput",
+      "label": "Property",
+      "name": "TreeNodeComponent.focusedInput",
+      "parent": "TreeNodeComponent",
+      "signature": "private focusedInput?: ElementRef<HTMLInputElement>;",
+      "description": "Stores the reference to the input element currently being used for renaming.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.dropPosition",
+      "label": "Property",
+      "name": "TreeNodeComponent.dropPosition",
+      "parent": "TreeNodeComponent",
+      "signature": "dropPosition: DropPosition | null = null;",
+      "description": "Stores the calculated position where a drop event occurred, which can be 'above', 'below', or 'inside'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.hasChildren",
+      "label": "Method",
+      "name": "TreeNodeComponent.hasChildren",
+      "parent": "TreeNodeComponent",
+      "signature": "get hasChildren(): boolean",
+      "description": "Checks if the current node possesses any children by inspecting the length of its children array.",
+      "params": {},
+      "returns": "True if the node has children, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.collapsed",
+      "label": "Method",
+      "name": "TreeNodeComponent.collapsed",
+      "parent": "TreeNodeComponent",
+      "signature": "get collapsed(): boolean",
+      "description": "Determines if the node is collapsed by checking if the host does not force expansion and if the host's state indicates the node should be collapsed.",
+      "params": {},
+      "returns": "True if the node is collapsed.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TREE_NODE_HOST.isCollapsed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.renaming",
+      "label": "Method",
+      "name": "TreeNodeComponent.renaming",
+      "parent": "TreeNodeComponent",
+      "signature": "get renaming(): boolean",
+      "description": "Checks if the current node is currently in renaming mode by comparing its ID with the host's active renaming ID.",
+      "params": {},
+      "returns": "True if the node is in renaming mode.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.toggleCollapsed",
+      "label": "Method",
+      "name": "TreeNodeComponent.toggleCollapsed",
+      "parent": "TreeNodeComponent",
+      "signature": "toggleCollapsed(event: MouseEvent): void",
+      "description": "Toggles the collapsed state of the node by calling the host's toggleCollapsed method after stopping event propagation.",
+      "params": {
+        "event": "The mouse event triggering the toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops event propagation; calls TREE_NODE_HOST.toggleCollapsed.",
+      "calls": [
+        "TREE_NODE_HOST.toggleCollapsed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onClick",
+      "label": "Method",
+      "name": "TreeNodeComponent.onClick",
+      "parent": "TreeNodeComponent",
+      "signature": "onClick(event: MouseEvent): void",
+      "description": "Handles a single click event on the node. It prevents default and stop propagation, and only calls the host's nodeClicked method if the node is not currently renaming.",
+      "params": {
+        "event": "The mouse event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops event propagation; calls TREE_NODE_HOST.nodeClicked.",
+      "calls": [
+        "TREE_NODE_HOST.nodeClicked"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onDoubleClick",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDoubleClick",
+      "parent": "TreeNodeComponent",
+      "signature": "onDoubleClick(event: MouseEvent): void",
+      "description": "Handles a double-click event on the node. It prevents default and stop propagation, and only calls the host's nodeDoubleClicked method if the node is not currently renaming.",
+      "params": {
+        "event": "The mouse event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops event propagation; calls TREE_NODE_HOST.nodeDoubleClicked.",
+      "calls": [
+        "TREE_NODE_HOST.nodeDoubleClicked"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onContextMenu",
+      "label": "Method",
+      "name": "TreeNodeComponent.onContextMenu",
+      "parent": "TreeNodeComponent",
+      "signature": "onContextMenu(event: MouseEvent): void",
+      "description": "Handles the context menu event for the node by preventing default and stop propagation, then calls the host's nodeContextMenu method.",
+      "params": {
+        "event": "The mouse event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops event propagation; calls TREE_NODE_HOST.nodeContextMenu.",
+      "calls": [
+        "TREE_NODE_HOST.nodeContextMenu"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onDeleteClick",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDeleteClick",
+      "parent": "TreeNodeComponent",
+      "signature": "onDeleteClick(event: MouseEvent): void",
+      "description": "Handles the click event designated for deleting the node by stopping propagation and calling the host's nodeDeleted method.",
+      "params": {
+        "event": "The mouse event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops event propagation; calls TREE_NODE_HOST.nodeDeleted.",
+      "calls": [
+        "TREE_NODE_HOST.nodeDeleted"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onToggleHidden",
+      "label": "Method",
+      "name": "TreeNodeComponent.onToggleHidden",
+      "parent": "TreeNodeComponent",
+      "signature": "onToggleHidden(event: MouseEvent): void",
+      "description": "Handles the click event to toggle the node's hidden state by stopping propagation and invoking the host's toggleHidden method.",
+      "params": {
+        "event": "The mouse event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops event propagation; calls TREE_NODE_HOST.toggleHidden.",
+      "calls": [
+        "TREE_NODE_HOST.toggleHidden"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onToggleLocked",
+      "label": "Method",
+      "name": "TreeNodeComponent.onToggleLocked",
+      "parent": "TreeNodeComponent",
+      "signature": "onToggleLocked(event: MouseEvent): void",
+      "description": "Handles the click event to toggle the node's locked state by stopping propagation and invoking the host's toggleLocked method.",
+      "params": {
+        "event": "The mouse event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops event propagation; calls TREE_NODE_HOST.toggleLocked.",
+      "calls": [
+        "TREE_NODE_HOST.toggleLocked"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onRenameKey",
+      "label": "Method",
+      "name": "TreeNodeComponent.onRenameKey",
+      "parent": "TreeNodeComponent",
+      "signature": "onRenameKey(event: KeyboardEvent, value: string): void",
+      "description": "Intercepts keyboard events during renaming. If 'Enter' is pressed, it signals the host to finalize renaming with the current value; if 'Escape' is pressed, it signals the host to cancel renaming by passing null.",
+      "params": {
+        "event": "The keyboard event",
+        "value": "The current value being edited"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops event propagation; calls TREE_NODE_HOST.renameDone.",
+      "calls": [
+        "TREE_NODE_HOST.renameDone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onRenameBlur",
+      "label": "Method",
+      "name": "TreeNodeComponent.onRenameBlur",
+      "parent": "TreeNodeComponent",
+      "signature": "onRenameBlur(value: string): void",
+      "description": "Handles the blur event when renaming is active. If the node is still in renaming mode, it calls the host's renameDone method with the provided final value.",
+      "params": {
+        "value": "The final value of the node name"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls TREE_NODE_HOST.renameDone.",
+      "calls": [
+        "TREE_NODE_HOST.renameDone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onDragStart",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDragStart",
+      "parent": "TreeNodeComponent",
+      "signature": "onDragStart(event: DragEvent): void",
+      "description": "Initiates the drag operation for the node. It sets the data transfer payload containing the node's ID and name as JSON, and sets the entity drag type, provided the node is not renaming and dataTransfer exists.",
+      "params": {
+        "event": "The drag event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the dataTransfer object by setting data for application/json and OMEGA_ENTITY_DRAG_TYPE; sets event.dataTransfer.effectAllowed to 'copyMove'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onDragOver",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDragOver",
+      "parent": "TreeNodeComponent",
+      "signature": "onDragOver(event: DragEvent): void",
+      "description": "Calculates the drop position relative to the node row. It prevents default and stop propagation, measures the node's bounding rectangle, and determines if the mouse Y position falls into the 'above', 'below', or 'inside' thirds of the node's height, updating the component's dropPosition state.",
+      "params": {
+        "event": "The drag event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates the component's dropPosition state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onDragLeave",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDragLeave",
+      "parent": "TreeNodeComponent",
+      "signature": "onDragLeave(): void",
+      "description": "Clears the drop position state when the mouse pointer leaves the node area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the component's dropPosition state to null.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node.ts#TreeNodeComponent.onDrop",
+      "label": "Method",
+      "name": "TreeNodeComponent.onDrop",
+      "parent": "TreeNodeComponent",
+      "signature": "onDrop(event: DragEvent): void",
+      "description": "Handles the drop event by preventing default and stopping propagation. It first checks for an asset drag type; if found, it attempts to parse the asset ID and calls host.assetDropped. If not found, it checks for generic JSON data, attempts to parse it as a node, and calls host.nodeDropped if the dragged node is valid and different from the target node.",
+      "params": {
+        "event": "The drag event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls TREE_NODE_HOST.assetDropped or TREE_NODE_HOST.nodeDropped; mutates the component's dropPosition state to null.",
+      "calls": [
+        "TREE_NODE_HOST.assetDropped",
+        "TREE_NODE_HOST.nodeDropped"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

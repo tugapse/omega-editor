@@ -1,58 +1,58 @@
 # TransformInspector (`src/editor/inspectors/transform-inspector/transform-inspector.ts`)
 
-This component is responsible for providing a UI inspector panel that allows users to view and manipulate the position, rotation, and scale of a `SceneEntity`'s transform component via drag interactions and direct input fields.
+This component displays and allows user manipulation of a `SceneEntity`'s transform properties (Position, Rotation, Scale) via drag events or direct field editing.
 
 ## Look here to
-- How to bind this inspector to a specific `SceneEntity` to modify its transform.
-- Where to implement logic for dragging transform values (Position, Rotation, Scale).
-- How to trigger the reset of an entity's transform to default values.
-- Where the display values for transform axes are formatted.
+- How to modify the transform properties of a `SceneEntity` when it is bound to this inspector.
+- Where to implement logic for changing the transform values when a user types into an input field.
+- How to trigger a reset of the entity's transform to default values (0, 0, 0 or 1, 1, 1).
+- Where to hook into the drag event handling to change transform values based on mouse movement.
 
 ## Not here
-- The definition of `SceneEntity` or `Transform`: these are imported from `omega-game-engine`.
-- The implementation details of the drag handling: managed by `DragHandleDirective` ([editor/directives/mouse-drag.directive.md]).
-- The translation keys used for UI elements: managed by `scoped` from `i18n/i18n.ts`.
+- The definition of `SceneEntity` or its `transform` property: defined in `omega-game-engine`.
+- The implementation of drag handling logic: handled by `editor/shared/directives/mouse-drag.directive.ts`.
+- The logic for displaying icons: handled by `app/components/icon/icon.ts`.
+- The service responsible for showing confirmation dialogs: `app/services/confirmation.service.ts`.
 
 ## How it works
-### Initializing Transform State
-1. The component receives a `SceneEntity` via the `entity` `@Input()`.
-2. The setter for `entity` extracts the `value.transform` and assigns it to `this.transform`.
-3. `this.transform.setDirty(true)` and `this.transform.updateMatrices()` are called immediately to reflect the entity's current state in the inspector.
+### Setting the Entity Transform
+1. The component receives a `SceneEntity` via the `entity` input setter.
+2. Inside the setter, `this.transform` is assigned `value.transform`.
+3. `this.transform.setDirty(true)` and `this.transform.updateMatrices()` are called to mark and update the transform immediately.
 
 ### Handling Drag Input
-1. When a drag event occurs, `onSpanDrag` is called with the side (0=X, 1=Y, 2=Z) and index.
-2. `onSpanDrag` calculates the change amount using `this.valueScale` and calls `performAction`.
-3. `performAction` uses the `index` to determine if the change affects translation (case 0), rotation (case 1), or scale (case 2) on `this.transform`.
-4. After modification, `this.transform.updateMatrices()` is called to apply the changes to the engine state.
+1. The `onSpanDrag` method is called when a drag handle is used.
+2. It calculates a scaled `amount` based on the drag event delta (`$event.deltaX * this.valueScale`).
+3. A `switch` statement determines the axis (`side`: 0=X, 1=Y, 2=Z).
+4. `performAction` is called, passing the index, and the appropriate delta values (e.g., for side 0, it calls `performAction(index, amount, 0, 0)`).
+5. `performAction` executes the specific transform method (`translate`, `rotate`, or `setLocalScale`) on `this.transform` and calls `this.transform.updateMatrices()`.
 
-### Handling Manual Value Input
-1. When a user changes an input field, `onValueChanged` is triggered.
-2. The input value is parsed to a finite number; if not, the display value is restored.
-3. Based on the `TransformRow` (Position, Rotation, or Scale), the corresponding setter (`setLocalPosition`, `setLocalRotation`, or `setLocalScale`) on `this.transform` is called.
-4. `this.transform.updateMatrices()` is called to commit the change.
+### Handling Value Changes from Input Fields
+1. The `onValueChanged` method is triggered by input field changes.
+2. It attempts to parse the input value as a finite number; if not, it reverts the input to the formatted display value.
+3. If valid, it retrieves the current vector components using `vectorOf(row)`.
+4. The specific component (`axis`) in the vector is updated with the typed value.
+5. A `switch` statement calls the appropriate setter on `this.transform` (`setLocalPosition`, `setLocalRotation`, or `setLocalScale`).
+6. `this.transform.updateMatrices()` is called to finalize the change.
 
 ### Resetting Transform
-1. `onReset` calls `this.confirmService.confirm` ([app/services/confirmation.service.md]) to prompt the user.
-2. If confirmed, `this.transform` is explicitly set to local position (0,0,0), local rotation (0,0,0), and local scale (1,1,1).
+1. `onReset` calls `this.confirmService.confirm(...)` to prompt the user.
+2. If the user confirms, `this.transform` is explicitly set to local position (0, 0, 0), local rotation (0, 0, 0), and local scale (1, 1, 1).
 
 ## Changing it
-### Modifying Drag Sensitivity
-1. Change the `this.valueScale` private property in `TransformInspector`.
-2. If the scale needs to be dynamic, consider moving it to an `@Input()` property.
+### Modifying the Drag Sensitivity
+1. Change the `valueScale` private field in `TransformInspector`.
+2. This affects how much the transform changes per unit of drag movement in `onSpanDrag`.
 
-### Changing Transform Update Logic
-1. Modify the `performAction` method to call different setters on `this.transform` based on the `index` (0, 1, or 2).
-2. Ensure `this.transform.updateMatrices()` is called after any modification in `performAction`.
-
-### Changing Default Reset Values
-1. Modify the hardcoded values in `onReset` (e.g., changing `(0, 0, 0)` to something else).
-2. If the reset values should be configurable per entity, this component must be updated to accept a configuration object via an `@Input()`.
+### Changing the Transform Reset Defaults
+1. Modify the hardcoded values within the `onReset` method: `this.transform.setLocalPosition(0, 0, 0);`, etc.
+2. No other files need modification unless the desired default values are externalized.
 
 ## Contracts & pitfalls
-- The `entity` input must provide an object with a valid `transform` property of type `Transform`.
-- Changes made via `onSpanDrag` or `onValueChanged` must result in `this.transform.updateMatrices()` being called to persist the state.
-- The `transform` object relies on `omega-game-engine` methods (`setLocalPosition`, `updateMatrices`, etc.) behaving as expected.
-- Input values in `onValueChanged` must be finite numbers; non-finite inputs are rejected and reverted to the displayed string value.
+- The `transform` property must be initialized via the `entity` input setter before any interaction methods (`onSpanDrag`, `onValueChanged`, `onReset`) are called.
+- Input values in `onValueChanged` must be finite numbers; otherwise, the input field reverts to the formatted string, preventing NaN/Infinity from being set.
+- Changes made via `onSpanDrag` and `onValueChanged` must be followed by `this.transform.updateMatrices()` to ensure the engine reflects the change.
+- The `TransformRow` enum dictates which setter method (`setLocalPosition`, `setLocalRotation`, `setLocalScale`) is called in `onValueChanged`.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,71 @@
+{
+  "source_path": "/editor/shell/editor-main-menu/menus/view-menu.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/editor-main-menu/menus/view-menu.ts#ViewMenu",
+      "label": "Class",
+      "name": "ViewMenu",
+      "parent": "",
+      "signature": "export class ViewMenu {",
+      "description": "Service that constructs the list of menu items displayed in the main editor view menu, controlling aspects like viewport mode, gizmo selection, and aspect ratio.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.viewMode",
+        "EditorService.setViewMode",
+        "EditorService.viewport2D",
+        "EditorService.setViewport2D",
+        "EditorService.gameAspect",
+        "EditorService.setGameAspect",
+        "EditorService.gizmoMode.value",
+        "EditorService.transformSpace.value",
+        "EditorService.setGizmoMode",
+        "EditorService.setTransformSpace"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/menus/view-menu.ts#ViewMenu.items",
+      "label": "Method",
+      "name": "ViewMenu.items",
+      "parent": "ViewMenu",
+      "signature": "items(): MenuNode[]",
+      "description": "Generates the array of top-level menu nodes for the view menu. It checks the current view mode to determine which radio buttons are checked and conditionally includes the 'tool' menu and aspect ratio options.",
+      "params": {},
+      "returns": "An array of MenuNode objects representing the menu structure",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.viewMode",
+        "EditorService.viewport2D",
+        "EditorService.gameAspect",
+        "EditorService.setGameAspect",
+        "PanelsService.toggles",
+        "EditorHostService.host.isFullScreen",
+        "EditorHostService.host.toggleFullscreen"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/menus/view-menu.ts#ViewMenu.tools",
+      "label": "Method",
+      "name": "ViewMenu.tools",
+      "parent": "ViewMenu",
+      "signature": "tools(): MenuNode[]",
+      "description": "Constructs the nested tool menu structure. It reads the current GizmoMode and TransformSpace from the editor service and creates specific menu nodes for Translate, Rotate, and Scale gizmo modes, along with axis options.",
+      "params": {},
+      "returns": "An array of MenuNode objects representing the tool submenu",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.gizmoMode.value",
+        "EditorService.transformSpace.value",
+        "EditorService.setGizmoMode",
+        "EditorService.setTransformSpace"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

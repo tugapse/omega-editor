@@ -1,0 +1,137 @@
+{
+  "source_path": "/editor/viewport/engine-stats/frame-stats.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/engine-stats/frame-stats.service.ts#FrameStatsService",
+      "label": "Class",
+      "name": "FrameStatsService",
+      "parent": "",
+      "signature": "export class FrameStatsService {",
+      "description": "Service that manages and exposes frame timing data for the viewport. It stores frame durations and timestamps in a circular buffer, allowing external systems to graph frame durations and retrieve recent performance metrics.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/engine-stats/frame-stats.service.ts#FrameStatsService.capacity",
+      "label": "Property",
+      "name": "FrameStatsService.capacity",
+      "parent": "FrameStatsService",
+      "signature": "readonly capacity = 600;",
+      "description": "A constant defining the maximum number of frame entries the service can store in its ring buffer, which corresponds to approximately 10 seconds at 60 FPS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/engine-stats/frame-stats.service.ts#FrameStatsService.ring",
+      "label": "Property",
+      "name": "FrameStatsService.ring",
+      "parent": "FrameStatsService",
+      "signature": "private readonly ring = new Float32Array(this.capacity);",
+      "description": "A private array used to store the frame durations (in milliseconds) in a circular buffer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/engine-stats/frame-stats.service.ts#FrameStatsService.stamps",
+      "label": "Property",
+      "name": "FrameStatsService.stamps",
+      "parent": "FrameStatsService",
+      "signature": "private readonly stamps = new Float64Array(this.capacity);",
+      "description": "A private array used to store the high-resolution timestamps corresponding to each frame duration in the circular buffer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/engine-stats/frame-stats.service.ts#FrameStatsService.head",
+      "label": "Property",
+      "name": "FrameStatsService.head",
+      "parent": "FrameStatsService",
+      "signature": "private head = 0;",
+      "description": "A private integer tracking the current insertion point (head) in the circular buffer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/engine-stats/frame-stats.service.ts#FrameStatsService.count",
+      "label": "Property",
+      "name": "FrameStatsService.count",
+      "parent": "FrameStatsService",
+      "signature": "private count = 0;",
+      "description": "A private integer tracking the total number of frames recorded so far, capped by the capacity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/engine-stats/frame-stats.service.ts#FrameStatsService.latest",
+      "label": "Property",
+      "name": "FrameStatsService.latest",
+      "parent": "FrameStatsService",
+      "signature": "readonly latest = signal<EngineStats | null>(null);",
+      "description": "A signal that holds the canvas's latest averaged engine statistics, which is updated once per second.",
+      "params": {},
+      "returns": "EngineStats | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/engine-stats/frame-stats.service.ts#FrameStatsService.push",
+      "label": "Method",
+      "name": "FrameStatsService.push",
+      "parent": "FrameStatsService",
+      "signature": "push(ms: number, now = performance.now()): void",
+      "description": "Records a single drawn frame's duration and timestamp into the circular buffer. It stores the duration in `this.ring` and the timestamp in `this.stamps` at the current head index, then advances the head pointer circularly and increments the count.",
+      "params": {
+        "ms": "The time elapsed since the previous frame in milliseconds.",
+        "now": "The current high-resolution timestamp (defaults to performance.now())."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (ring, stamps, head, count)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/engine-stats/frame-stats.service.ts#FrameStatsService.recent",
+      "label": "Method",
+      "name": "FrameStatsService.recent",
+      "parent": "FrameStatsService",
+      "signature": "recent(seconds: number, now = performance.now()): [number, number][]",
+      "description": "Retrieves the frame times for the last specified duration by iterating backward through the circular buffer. It calculates the age of each frame and includes it in the result only if its age is less than or equal to the requested duration, returning the results ordered oldest first within the time window.",
+      "params": {
+        "seconds": "The duration in seconds to look back.",
+        "now": "The current high-resolution timestamp (defaults to performance.now())."
+      },
+      "returns": "An array of [age in s, ms] pairs for frames within the time window.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,31 +1,31 @@
-# Environment Configuration (`src/environment.ts`)
+# Environment Settings (`environment.ts`)
 
-This file defines the global runtime configuration object, `environment`, which dictates operational modes and API endpoint locations for the application.
+This file defines the static configuration object containing runtime settings for the application, such as the environment mode and API endpoint URL.
 
 ## Look here to
-- Set the application to production mode
-- Configure the `apiUrl` for external service communication
-- Determine the current operational environment state
+- Change the application's operational mode from development to production.
+- Update the base URL for API calls when the API is not on the same origin.
+- Determine the current environment status within the application logic.
 
 ## Not here
-No relevant external dependencies are referenced in this file.
+No relevant external dependencies or complex logic are defined in this file.
 
 ## How it works
-Definitions only: no runtime flow. The file exports a constant object, `environment`, which holds static configuration values.
+Definitions only: no runtime flow. The file exports a constant object, `environment`, which holds the static configuration values.
 
 ## Changing it
-### Setting Production Mode
-1. Modify the `production` boolean within the `environment` object to `true`.
-2. Ensure any dependent services are configured to handle production endpoints.
+### Switching to Production Mode
+1. Set `environment.production` to `true` in `environment.ts`.
+2. Ensure any downstream services relying on this flag are configured to handle production behavior.
 
-### Updating API Endpoint
-1. Change the empty string value of `apiUrl` in the `environment` object to the correct base URL.
-2. Verify that all calling components correctly utilize this updated `apiUrl`.
+### Setting a Custom API URL
+1. Update the `apiUrl` property within the `environment` object in `environment.ts`.
+2. Verify that all components consuming this configuration correctly handle the new URL.
 
 ## Contracts & pitfalls
-- The `apiUrl` is expected to be an empty string if the API resides on the same origin as the editor.
-- The `production` flag dictates the application's operational context.
+- The `apiUrl` is currently an empty string (`''`) and assumes the API is on the same origin unless explicitly changed.
+- The `production` flag defaults to `false`.
 
 ## Configuration
-- `production`: Boolean, controls whether the application runs in production mode. Default is `false`.
-- `apiUrl`: String, controls the base URL for the API endpoint. Default is `''`.
+environment.production: Controls whether the application runs in production mode (default: false).
+environment.apiUrl: Controls the base URL for API requests (default: '').

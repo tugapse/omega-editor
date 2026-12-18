@@ -1,0 +1,664 @@
+{
+  "source_path": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#SidebarDragPayload",
+      "label": "Type",
+      "name": "SidebarDragPayload",
+      "parent": "",
+      "signature": "export type SidebarDragPayload = | { type: 'preset'; preset: SynthPreset } | { type: 'pattern'; pattern: SoundPatternPreset };",
+      "description": "Defines the structure for data payloads dragged from the sidebar, specifying whether the payload is a preset or a pattern.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MarqueeBox",
+      "label": "Interface",
+      "name": "MarqueeBox",
+      "parent": "",
+      "signature": "interface MarqueeBox { x0: number; y0: number; x1: number; y1: number; additive: boolean; }",
+      "description": "Defines the bounding box coordinates (x0, y0, x1, y1) and an additive flag for marquee selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MoveSession",
+      "label": "Interface",
+      "name": "MoveSession",
+      "parent": "",
+      "signature": "interface MoveSession { startX: number; startY: number; baseNotes: Map<string, { startTime: number; trackIndex: number }>; moved: boolean; }",
+      "description": "Tracks the state necessary for a note movement operation, including starting coordinates and the map of notes being moved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#ResizeSession",
+      "label": "Interface",
+      "name": "ResizeSession",
+      "parent": "",
+      "signature": "interface ResizeSession { noteId: string; startX: number; baseDuration: number; resized: boolean; }",
+      "description": "Tracks the state necessary for a note resizing operation, storing the note ID, starting X coordinate, and initial duration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent",
+      "label": "Class",
+      "name": "MixerTimelineComponent",
+      "parent": "",
+      "signature": "export class MixerTimelineComponent { ... }",
+      "description": "Renders the main timeline view, managing note display, user interactions like dragging and resizing, marquee selection, and handling external drag-and-drop inputs from the sidebar.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.tr",
+      "label": "Property",
+      "name": "MixerTimelineComponent.tr",
+      "parent": "MixerTimelineComponent",
+      "signature": "protected readonly tr = tr;",
+      "description": "A localized translation object used for internationalization within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.Math",
+      "label": "Property",
+      "name": "MixerTimelineComponent.Math",
+      "parent": "MixerTimelineComponent",
+      "signature": "protected readonly Math = Math;",
+      "description": "A reference to the global Math object for mathematical operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.state",
+      "label": "Property",
+      "name": "MixerTimelineComponent.state",
+      "parent": "MixerTimelineComponent",
+      "signature": "protected readonly state = inject(SoundMixerStateService);",
+      "description": "Injected instance of SoundMixerStateService, responsible for maintaining the canonical state of notes and tracks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.playback",
+      "label": "Property",
+      "name": "MixerTimelineComponent.playback",
+      "parent": "MixerTimelineComponent",
+      "signature": "protected readonly playback = inject(SoundMixerPlaybackService);",
+      "description": "Injected instance of SoundMixerPlaybackService, which manages playback control logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.timelineRef",
+      "label": "Property",
+      "name": "MixerTimelineComponent.timelineRef",
+      "parent": "MixerTimelineComponent",
+      "signature": "@ViewChild('timelineContainer') timelineRef!: ElementRef<HTMLDivElement>;",
+      "description": "A reference to the HTMLDivElement element with the local template reference 'timelineContainer', used for scroll calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.externalDrag",
+      "label": "Property",
+      "name": "MixerTimelineComponent.externalDrag",
+      "parent": "MixerTimelineComponent",
+      "signature": "@Input() externalDrag: SidebarDragPayload | null = null;",
+      "description": "Receives the payload data from the sidebar, indicating an item being dragged for drop operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.editNote",
+      "label": "Property",
+      "name": "MixerTimelineComponent.editNote",
+      "parent": "MixerTimelineComponent",
+      "signature": "@Output() editNote = new EventEmitter<SynthNote>();",
+      "description": "An event emitter that fires when a note within the timeline is edited.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.seek",
+      "label": "Property",
+      "name": "MixerTimelineComponent.seek",
+      "parent": "MixerTimelineComponent",
+      "signature": "@Output() seek = new EventEmitter<number>();",
+      "description": "An event emitter that fires when the timeline is commanded to seek to a specific time point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.externalDropHandled",
+      "label": "Property",
+      "name": "MixerTimelineComponent.externalDropHandled",
+      "parent": "MixerTimelineComponent",
+      "signature": "@Output() externalDropHandled = new EventEmitter<void>();",
+      "description": "An event emitter that fires after an external drag-and-drop operation has been successfully completed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.trackHeight",
+      "label": "Property",
+      "name": "MixerTimelineComponent.trackHeight",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly trackHeight = 68;",
+      "description": "A constant defining the fixed pixel height allocated for a single audio track.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.rulerHeight",
+      "label": "Property",
+      "name": "MixerTimelineComponent.rulerHeight",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly rulerHeight = 30;",
+      "description": "A constant defining the fixed pixel height allocated for the timeline ruler area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.trackHeaderWidth",
+      "label": "Property",
+      "name": "MixerTimelineComponent.trackHeaderWidth",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly trackHeaderWidth = 148;",
+      "description": "A constant defining the fixed pixel width allocated for the track header area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.dragPreview",
+      "label": "Property",
+      "name": "MixerTimelineComponent.dragPreview",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly dragPreview = signal<{ left: number; top: number; width: number; height: number } | null>(null);",
+      "description": "A signal holding the visual representation (position and size) of an item being dragged from the sidebar.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.marquee",
+      "label": "Property",
+      "name": "MixerTimelineComponent.marquee",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly marquee = signal<MarqueeBox | null>(null);",
+      "description": "A signal holding the current bounding box coordinates defining the active marquee selection area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.moveSession",
+      "label": "Property",
+      "name": "MixerTimelineComponent.moveSession",
+      "parent": "MixerTimelineComponent",
+      "signature": "private moveSession: MoveSession | null = null;",
+      "description": "Internal state tracking the parameters of an active note movement operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.resizeSession",
+      "label": "Property",
+      "name": "MixerTimelineComponent.resizeSession",
+      "parent": "MixerTimelineComponent",
+      "signature": "private resizeSession: ResizeSession | null = null;",
+      "description": "Internal state tracking the parameters of an active note resizing operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.timelineWidth",
+      "label": "Method",
+      "name": "MixerTimelineComponent.timelineWidth",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly timelineWidth = computed(() => { ... });",
+      "description": "Calculates the total required width of the timeline container by taking the maximum of 12 or the total duration plus 4, multiplying by pixels per second, and adding fixed header widths.",
+      "params": {},
+      "returns": "the calculated width (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.totalDuration",
+        "SoundMixerStateService.pixelsPerSecond"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.timelineHeight",
+      "label": "Method",
+      "name": "MixerTimelineComponent.timelineHeight",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly timelineHeight = computed(() => { ... });",
+      "description": "Calculates the total required height of the timeline container by summing the ruler height, the number of tracks multiplied by track height, and a fixed offset.",
+      "params": {},
+      "returns": "the calculated height (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.tracks"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.rulerTicks",
+      "label": "Method",
+      "name": "MixerTimelineComponent.rulerTicks",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly rulerTicks = computed(() => { ... });",
+      "description": "Generates an array of time values (in seconds) representing tick marks across the timeline, based on the calculated width and pixels per second.",
+      "params": {},
+      "returns": "an array of time values (number[])",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MixerTimelineComponent.timelineWidth",
+        "SoundMixerStateService.pixelsPerSecond"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.gridStepPx",
+      "label": "Method",
+      "name": "MixerTimelineComponent.gridStepPx",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly gridStepPx = computed(() => { ... });",
+      "description": "Calculates the pixel width of the smallest grid step by determining the step size from either the snapped seconds or one-fourth of the beat duration, ensuring a minimum width of 8 pixels.",
+      "params": {},
+      "returns": "the pixel width of the grid step (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.snapTime",
+        "SoundMixerStateService.beatDuration",
+        "SoundMixerStateService.pixelsPerSecond"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.beatStepPx",
+      "label": "Method",
+      "name": "MixerTimelineComponent.beatStepPx",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly beatStepPx = computed(() => this.state.beatDuration() * this.state.pixelsPerSecond());",
+      "description": "Calculates the pixel width corresponding to a single beat duration by multiplying the beat duration by the pixels per second rate.",
+      "params": {},
+      "returns": "the pixel width of a beat (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.beatDuration",
+        "SoundMixerStateService.pixelsPerSecond"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.playheadX",
+      "label": "Method",
+      "name": "MixerTimelineComponent.playheadX",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly playheadX = computed(() => this.playback.playbackTime() * this.state.pixelsPerSecond());",
+      "description": "Calculates the current horizontal position (in pixels) of the playhead by multiplying the current playback time by the pixels per second rate.",
+      "params": {},
+      "returns": "the playhead's X coordinate (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerPlaybackService.playbackTime",
+        "SoundMixerStateService.pixelsPerSecond"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.marqueeStyle",
+      "label": "Method",
+      "name": "MixerTimelineComponent.marqueeStyle",
+      "parent": "MixerTimelineComponent",
+      "signature": "readonly marqueeStyle = computed(() => { ... });",
+      "description": "Determines the CSS style object required for the marquee selection box by finding the minimum and maximum coordinates from the current marquee state.",
+      "params": {},
+      "returns": "the style object {left, top, width, height} or null if no marquee is active",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MixerTimelineComponent.marquee"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.ensurePlayheadVisible",
+      "label": "Method",
+      "name": "MixerTimelineComponent.ensurePlayheadVisible",
+      "parent": "MixerTimelineComponent",
+      "signature": "ensurePlayheadVisible(time: number): void",
+      "description": "Auto-scrolls the timeline container horizontally if the playhead is approaching the right edge, ensuring it remains visible during playback. It also resets scroll to 0 if the time is 0.",
+      "params": {
+        "time": "the current time in seconds"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the scrollLeft property of the timeline container element",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.onRulerClick",
+      "label": "Method",
+      "name": "MixerTimelineComponent.onRulerClick",
+      "parent": "MixerTimelineComponent",
+      "signature": "onRulerClick(event: MouseEvent): void",
+      "description": "Captures a click event on the ruler area, converts the pixel X coordinate to a raw time value, and emits the snapped time via the seek event.",
+      "params": {
+        "event": "the mouse event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.snapTime"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.onCanvasPointerDown",
+      "label": "Method",
+      "name": "MixerTimelineComponent.onCanvasPointerDown",
+      "parent": "MixerTimelineComponent",
+      "signature": "onCanvasPointerDown(event: PointerEvent): void",
+      "description": "Initiates marquee selection if the pointer click is not on a note, track header, or ruler. It sets the initial marquee state, respecting modifier keys to determine if selection should be additive.",
+      "params": {
+        "event": "the pointer event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.onNotePointerDown",
+      "label": "Method",
+      "name": "MixerTimelineComponent.onNotePointerDown",
+      "parent": "MixerTimelineComponent",
+      "signature": "onNotePointerDown(event: PointerEvent, note: SynthNote): void",
+      "description": "Initiates a move session if a note is clicked. It first checks for modifier keys to toggle or select the note, then captures the starting positions of all currently selected notes to establish the base for movement.",
+      "params": {
+        "event": "the pointer event object",
+        "note": "the note object clicked"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.toggleSelect",
+        "SoundMixerStateService.selectSingle",
+        "SoundMixerStateService.selectedNotes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.onResizePointerDown",
+      "label": "Method",
+      "name": "MixerTimelineComponent.onResizePointerDown",
+      "parent": "MixerTimelineComponent",
+      "signature": "onResizePointerDown(event: PointerEvent, note: SynthNote): void",
+      "description": "Initiates a resize session when a note's edge is clicked. It captures the note's ID, the starting X coordinate, and the note's initial duration.",
+      "params": {
+        "event": "the pointer event object",
+        "note": "the note object being resized"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.onWindowPointerMove",
+      "label": "Method",
+      "name": "MixerTimelineComponent.onWindowPointerMove",
+      "parent": "MixerTimelineComponent",
+      "signature": "@HostListener('window:pointermove') onWindowPointerMove(event: PointerEvent): void",
+      "description": "Handles global pointer movement. If a resize session is active, it calculates the time delta and calls state.resizeNoteDuration. If a move session is active, it calculates time and track deltas and calls state.moveNotes. Otherwise, it updates the marquee state and calls updateMarqueeSelection.",
+      "params": {
+        "event": "the pointer event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via state.resizeNoteDuration or state.moveNotes",
+      "calls": [
+        "MixerTimelineComponent.updateMarqueeSelection",
+        "SoundMixerStateService.resizeNoteDuration",
+        "SoundMixerStateService.moveNotes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.onWindowPointerUp",
+      "label": "Method",
+      "name": "MixerTimelineComponent.onWindowPointerUp",
+      "parent": "MixerTimelineComponent",
+      "signature": "@HostListener('window:pointerup') onWindowPointerUp(): void",
+      "description": "Clears both the active move session and resize session states when the pointer is released, and also clears the marquee state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.updateMarqueeSelection",
+      "label": "Method",
+      "name": "MixerTimelineComponent.updateMarqueeSelection",
+      "parent": "MixerTimelineComponent",
+      "signature": "private updateMarqueeSelection(m: MarqueeBox): void",
+      "description": "Converts the current marquee box coordinates (x0, y0, x1, y1) into corresponding time and track ranges, then calls state.selectInRange with the appropriate additive flag.",
+      "params": {
+        "m": "the current marquee box"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the selection state via state.selectInRange",
+      "calls": [
+        "SoundMixerStateService.selectInRange"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.onDragOver",
+      "label": "Method",
+      "name": "MixerTimelineComponent.onDragOver",
+      "parent": "MixerTimelineComponent",
+      "signature": "onDragOver(event: DragEvent): void",
+      "description": "Handles the dragover event by preventing default behavior and calculating the snapped time and track index from the mouse position. It then sets the dragPreview based on whether the payload is a preset or a pattern, using a fallback duration of 0.5 if necessary.",
+      "params": {
+        "event": "the drag event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the dragPreview signal",
+      "calls": [
+        "SoundMixerStateService.snapTime",
+        "SoundMixerStateService.pixelsPerSecond"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.onDragLeave",
+      "label": "Method",
+      "name": "MixerTimelineComponent.onDragLeave",
+      "parent": "MixerTimelineComponent",
+      "signature": "onDragLeave(): void",
+      "description": "Clears the visual drag preview by setting the dragPreview signal to null when the mouse leaves the timeline area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the dragPreview signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.onDrop",
+      "label": "Method",
+      "name": "MixerTimelineComponent.onDrop",
+      "parent": "MixerTimelineComponent",
+      "signature": "onDrop(event: DragEvent): void",
+      "description": "Handles the drop event by preventing default behavior and clearing the drag preview. It calculates the snapped time and track index, then calls state.addNoteFromPreset or state.placePattern based on the externalDrag type, finally emitting externalDropHandled.",
+      "params": {
+        "event": "the drag event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via state.addNoteFromPreset or state.placePattern, emits externalDropHandled",
+      "calls": [
+        "SoundMixerStateService.snapTime",
+        "SoundMixerStateService.addNoteFromPreset",
+        "SoundMixerStateService.placePattern"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.onTrackNameChange",
+      "label": "Method",
+      "name": "MixerTimelineComponent.onTrackNameChange",
+      "parent": "MixerTimelineComponent",
+      "signature": "onTrackNameChange(index: number, e: Event): void",
+      "description": "Renames a specific track by calling the state service with the provided index and the value from the input element.",
+      "params": {
+        "index": "the index of the track to rename",
+        "e": "the change event from the input field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via state.renameTrack",
+      "calls": [
+        "SoundMixerStateService.renameTrack"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.onTrackVolumeInput",
+      "label": "Method",
+      "name": "MixerTimelineComponent.onTrackVolumeInput",
+      "parent": "MixerTimelineComponent",
+      "signature": "onTrackVolumeInput(index: number, e: Event): void",
+      "description": "Sets the volume for a specific track by calling the state service with the track index and the numeric value from the input element.",
+      "params": {
+        "index": "the index of the track whose volume is being set",
+        "e": "the change event from the input field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via state.setTrackVolume",
+      "calls": [
+        "SoundMixerStateService.setTrackVolume"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/mixer-timeline/mixer-timeline.ts#MixerTimelineComponent.localPoint",
+      "label": "Method",
+      "name": "MixerTimelineComponent.localPoint",
+      "parent": "MixerTimelineComponent",
+      "signature": "private localPoint(event: { clientX: number; clientY: number }): { x: number; y: number }",
+      "description": "Converts raw client coordinates (clientX, clientY) into coordinates relative to the timeline's content area, accounting for the element's scroll position.",
+      "params": {
+        "event": "the raw client event containing clientX and clientY"
+      },
+      "returns": "the coordinates relative to the timeline content area {x, y}",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

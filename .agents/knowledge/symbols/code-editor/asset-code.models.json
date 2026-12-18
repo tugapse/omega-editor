@@ -2,15 +2,15 @@
   "source_path": "/code-editor/asset-code.models.ts",
   "symbols": [
     {
-      "id": "src/code-editor/asset-code.models.ts#CreateFileRequest",
+      "id": "/code-editor/asset-code.models.ts#CreateFileRequest",
       "label": "Interface",
       "name": "CreateFileRequest",
       "parent": "",
       "signature": "export interface CreateFileRequest { path: string; template: string; }",
-      "description": "Defines the structure for requesting the creation of a new code file. It requires both a path and a template string to be present.",
+      "description": "Defines the structure for a payload used to request the creation of a new code file. It requires specifying both the target path and the template content to use.",
       "params": {
-        "path": "The path of the file to be created",
-        "template": "The template string to use for the file content"
+        "path": "The desired path for the new file.",
+        "template": "The template content to use for the new file."
       },
       "returns": "",
       "raises": [],
@@ -19,15 +19,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/code-editor/asset-code.models.ts#UpdateFileContentRequest",
+      "id": "/code-editor/asset-code.models.ts#UpdateFileContentRequest",
       "label": "Interface",
       "name": "UpdateFileContentRequest",
       "parent": "",
       "signature": "export interface UpdateFileContentRequest { path:string; content: string; }",
-      "description": "Defines the payload structure used for updating the content of an existing code file. It requires both the file's path and the new content string.",
+      "description": "Defines the payload structure for updating the content of an existing code file. It mandates providing the file's path and the new content string.",
       "params": {
-        "path": "The path of the file to update",
-        "content": "The new content string for the file"
+        "path": "The path of the file to update.",
+        "content": "The new content to set for the file."
       },
       "returns": "",
       "raises": [],
@@ -36,12 +36,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/code-editor/asset-code.models.ts#WorkspaceNode",
+      "id": "/code-editor/asset-code.models.ts#WorkspaceNode",
       "label": "Interface",
       "name": "WorkspaceNode",
       "parent": "",
       "signature": "export interface WorkspaceNode { name: string; relativePath: string; isDirectory: boolean; children?: WorkspaceNode[]; }",
-      "description": "Models the hierarchical structure of the entire workspace. Each node contains its name, relative path, and whether it represents a directory, optionally including child nodes.",
+      "description": "Represents a single node within the overall workspace structure, which can be either a file or a directory. It contains metadata like its name, relative path, and type.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -50,12 +50,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/code-editor/asset-code.models.ts#FileContentResult",
+      "id": "/code-editor/asset-code.models.ts#FileContentResult",
       "label": "Interface",
       "name": "FileContentResult",
       "parent": "",
       "signature": "export interface FileContentResult { path: string; content: string; language: string; }",
-      "description": "Specifies the data format returned when retrieving file content and its associated language. It bundles the file path, its content, and the language identifier.",
+      "description": "Models the outcome when reading the content of a file. It returns the file's path, its retrieved content, and the detected language of that content.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -64,12 +64,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/code-editor/asset-code.models.ts#CompileError",
+      "id": "/code-editor/asset-code.models.ts#CompileError",
       "label": "Interface",
       "name": "CompileError",
       "parent": "",
       "signature": "export interface CompileError { text: string; }",
-      "description": "Models a single error encountered during the code compilation process, containing a descriptive text message.",
+      "description": "Represents a single, specific error encountered during a compilation process. It holds a descriptive message detailing the nature of the error.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -78,12 +78,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/code-editor/asset-code.models.ts#CompileResult",
+      "id": "/code-editor/asset-code.models.ts#CompileResult",
       "label": "Interface",
       "name": "CompileResult",
       "parent": "",
       "signature": "export interface CompileResult { success: boolean; message: string; code: string | null; errors: CompileError[] | null; }",
-      "description": "Represents the outcome of a code compilation attempt. It indicates success or failure, provides a general message, and optionally contains specific compilation errors.",
+      "description": "Models the overall outcome of a compilation process. It indicates success or failure, provides a summary message, and may contain the compiled code or a list of specific errors.",
       "params": {},
       "returns": "",
       "raises": [],

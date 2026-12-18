@@ -1,0 +1,59 @@
+{
+  "source_path": "/editor/audio/sound-mixer/game-demo-songs/crystal-cavern.song.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/crystal-cavern.song.ts#CrystalCavernSong",
+      "label": "Class",
+      "name": "CrystalCavernSong",
+      "parent": "",
+      "signature": "export class CrystalCavernSong {",
+      "description": "Service that builds the complete musical data structure for the \"Crystal Cavern\" atmospheric RPG exploration theme. It utilizes predefined musical patterns for various tracks like Bell Chime, Pad Chord, Organ, and Bass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/crystal-cavern.song.ts#CrystalCavernSong.build",
+      "label": "Method",
+      "name": "CrystalCavernSong.build",
+      "parent": "CrystalCavernSong",
+      "signature": "static build(kit: { kick: SynthPreset; closedHat: SynthPreset; tom: SynthPreset; subBass: SynthPreset; bell: SynthPreset; pad: SynthPreset; organ: SynthPreset; coin: SynthPreset; }): GameDemoResult",
+      "description": "Builds the song data by calculating timing based on a fixed BPM of 112 and iterating through predefined arrays of musical events. It generates notes for four distinct tracks (0-3) and a pulse track (4), returning the complete song structure.",
+      "params": {
+        "kit": "A collection of required synth presets containing presets for kick, closedHat, tom, subBass, bell, pad, organ, and coin."
+      },
+      "returns": "The song data object conforming to GameDemoResult, containing bpm and an array of SynthNote objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "pushPitch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/crystal-cavern.song.ts#pushPitch",
+      "label": "Method",
+      "name": "pushPitch",
+      "parent": "CrystalCavernSong",
+      "signature": "const pushPitch = (beat: number, len: number, pitch: string, trackIndex: number, src: SynthPreset) => {",
+      "description": "Pushes a pitch-based note event into the main notes array. It calculates the start time and duration in seconds based on the provided beat, length, and the song's BPM, ensuring a minimum duration of 0.06 seconds.",
+      "params": {
+        "beat": "The starting beat time.",
+        "len": "The duration of the note in beats.",
+        "pitch": "The pitch in scientific notation.",
+        "trackIndex": "The index of the track the note belongs to.",
+        "src": "The source SynthPreset used for the note."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the notes array within the scope of CrystalCavernSong.build",
+      "calls": [
+        "SongPitch.hz"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

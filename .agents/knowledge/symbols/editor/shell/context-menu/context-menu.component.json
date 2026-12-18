@@ -1,0 +1,100 @@
+{
+  "source_path": "/editor/shell/context-menu/context-menu.component.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/context-menu/context-menu.component.ts#ContextMenuState",
+      "label": "Type",
+      "name": "ContextMenuState",
+      "parent": "",
+      "signature": "interface ContextMenuState { isVisible: boolean; x: number; y: number; node: FileNode | null; actions: ContextMenuAction[]; }",
+      "description": "Defines the complete state required for the context menu component to operate. It encapsulates visibility, position, the associated file node, and the list of available actions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/context-menu/context-menu.component.ts#ContextMenuComponent",
+      "label": "Class",
+      "name": "ContextMenuComponent",
+      "parent": "",
+      "signature": "export class ContextMenuComponent { readonly state = model.required<ContextMenuState>(); @Output() actionExecuted = new EventEmitter<{ action: ContextMenuAction; node: FileNode }>(); constructor(private elementRef: ElementRef) {}",
+      "description": "A component responsible for displaying and handling interactions within a context menu. It listens for clicks outside the menu to close it and emits events when an action is selected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/context-menu/context-menu.component.ts#ContextMenuComponent.constructor",
+      "label": "Constructor",
+      "name": "ContextMenuComponent.constructor",
+      "parent": "ContextMenuComponent",
+      "signature": "constructor(private elementRef: ElementRef)",
+      "description": "Initializes the component by receiving a reference to its host element.",
+      "params": {
+        "elementRef": "A reference to the host element of this component."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/context-menu/context-menu.component.ts#ContextMenuComponent.onDocumentClick",
+      "label": "Method",
+      "name": "ContextMenuComponent.onDocumentClick",
+      "parent": "ContextMenuComponent",
+      "signature": "onDocumentClick(event: MouseEvent): void",
+      "description": "Handles clicks anywhere on the document. If the menu is visible and the click occurs outside the component's element, the menu is closed by calling this.close().",
+      "params": {
+        "event": "The mouse event object."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the component state by calling this.close() if the click is outside the element.",
+      "calls": [
+        "ContextMenuComponent.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/context-menu/context-menu.component.ts#ContextMenuComponent.onActionClick",
+      "label": "Method",
+      "name": "ContextMenuComponent.onActionClick",
+      "parent": "ContextMenuComponent",
+      "signature": "onActionClick(event: MouseEvent, action: ContextMenuAction): void",
+      "description": "Handles the click event when a specific action item within the context menu is selected. It prevents propagation, emits the action and node via actionExecuted, and then closes the menu.",
+      "params": {
+        "event": "The mouse event object.",
+        "action": "The action object that was clicked."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Emits an event via actionExecuted, which signals an action execution. Mutates the component state by calling this.close().",
+      "calls": [
+        "ContextMenuComponent.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/context-menu/context-menu.component.ts#ContextMenuComponent.close",
+      "label": "Method",
+      "name": "ContextMenuComponent.close",
+      "parent": "ContextMenuComponent",
+      "signature": "private close(): void",
+      "description": "Updates the component state to set isVisible to false, effectively closing the context menu.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the component state by updating the 'isVisible' property to false.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

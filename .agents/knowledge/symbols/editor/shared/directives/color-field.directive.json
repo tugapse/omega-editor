@@ -1,0 +1,149 @@
+{
+  "source_path": "/editor/shared/directives/color-field.directive.ts",
+  "symbols": [
+    {
+      "id": "/editor/shared/directives/color-field.directive.ts#ColorFieldDirective",
+      "label": "Class",
+      "name": "ColorFieldDirective",
+      "parent": "",
+      "signature": "export class ColorFieldDirective implements OnDestroy",
+      "description": "Directive that attaches to color input elements to override default browser behavior, managing and displaying a custom color picker popover.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/color-field.directive.ts#ColorFieldDirective.toggle",
+      "label": "Method",
+      "name": "ColorFieldDirective.toggle",
+      "parent": "ColorFieldDirective",
+      "signature": "protected toggle(e: Event): void",
+      "description": "Prevents the default event behavior and toggles the visibility of the color popover. If a popover exists, it closes it; otherwise, it opens it.",
+      "params": {
+        "e": "The event triggered by a click on the input element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/color-field.directive.ts#ColorFieldDirective.ngOnDestroy",
+      "label": "Method",
+      "name": "ColorFieldDirective.ngOnDestroy",
+      "parent": "ColorFieldDirective",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up the directive by calling the close method to remove all event listeners and destroy the popover instance when the component is destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/color-field.directive.ts#ColorFieldDirective.open",
+      "label": "Method",
+      "name": "ColorFieldDirective.open",
+      "parent": "ColorFieldDirective",
+      "signature": "private open(): void",
+      "description": "Initializes and displays the custom color picker popover. It creates a new ColorPopover instance, sets its input value and anchor position, subscribes to picked and settled events to update the input value and dispatch events, appends the popover to the body, attaches it to the view, and sets up global event listeners for interaction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates a ColorPopover instance, appends it to document.body, attaches it to the view, and adds global event listeners to document and window.",
+      "calls": [
+        "createComponent",
+        "ColorPopover.setInput",
+        "ColorPopover.instance.picked.subscribe",
+        "ColorPopover.instance.settled.subscribe",
+        "this.app.attachView",
+        "popover.changeDetectorRef.detectChanges",
+        "popover.instance.open"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/color-field.directive.ts#ColorFieldDirective.close",
+      "label": "Method",
+      "name": "ColorFieldDirective.close",
+      "parent": "ColorFieldDirective",
+      "signature": "private readonly close = (): void =>",
+      "description": "Removes all global event listeners (pointerdown, scroll, keydown, resize) and destroys the active color popover instance. It clears the internal popover reference.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes global event listeners from document and window, and destroys the popover instance.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/color-field.directive.ts#ColorFieldDirective.onOutside",
+      "label": "Method",
+      "name": "ColorFieldDirective.onOutside",
+      "parent": "ColorFieldDirective",
+      "signature": "private readonly onOutside = (e: Event): void =>",
+      "description": "Determines if a click event occurred outside the popover and the input element. If the target is outside the popover and the press is not considered an 'ownsPress', it calls close().",
+      "params": {
+        "e": "The event object, typically from pointerdown or scroll"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/color-field.directive.ts#ColorFieldDirective.ownsPress",
+      "label": "Method",
+      "name": "ColorFieldDirective.ownsPress",
+      "parent": "ColorFieldDirective",
+      "signature": "private ownsPress(at: Node): boolean",
+      "description": "Checks if a given node is the input element itself or if it is contained within the input element or its associated label.",
+      "params": {
+        "at": "The node element being checked"
+      },
+      "returns": "true if the node is the input or within its label, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/color-field.directive.ts#ColorFieldDirective.onKey",
+      "label": "Method",
+      "name": "ColorFieldDirective.onKey",
+      "parent": "ColorFieldDirective",
+      "signature": "private readonly onKey = (e: KeyboardEvent): void =>",
+      "description": "Handles keyboard events, specifically closing the color picker if the 'Escape' key is pressed. It stops propagation and refocuses the input element.",
+      "params": {
+        "e": "The keyboard event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Stops event propagation and focuses the input element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/color-field.directive.ts#ColorFieldDirective.send",
+      "label": "Method",
+      "name": "ColorFieldDirective.send",
+      "parent": "ColorFieldDirective",
+      "signature": "private send(type: 'input' | 'change'): void",
+      "description": "Dispatches a native 'input' or 'change' event on the bound HTML input element to notify the framework of the color selection.",
+      "params": {
+        "type": "The type of event to dispatch ('input' or 'change')"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Dispatches a DOM event on the input element.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

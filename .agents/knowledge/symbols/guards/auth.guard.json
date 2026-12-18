@@ -7,14 +7,14 @@
       "name": "authGuard",
       "parent": "",
       "signature": "export const authGuard: CanActivateFn = (route, state): boolean | UrlTree => {",
-      "description": "Determines if a user is authenticated before allowing navigation to a protected route. It injects AuthService and Router, checks the authentication status via AuthService.isLoggedIn(), and either returns true to allow navigation or returns a UrlTree redirecting to '/login' if the user is not logged in.",
+      "description": "Acts as a route guard that intercepts navigation attempts to verify user authentication. It injects AuthService and Router to check the login status; if the user is logged in, it allows navigation by returning true, otherwise, it redirects the user to the '/login' page.",
       "params": {
         "route": "The activated route snapshot.",
         "state": "The router state snapshot."
       },
-      "returns": "true if authenticated, or a UrlTree redirecting to the login page.",
+      "returns": "true if the user is authenticated, or a UrlTree object representing a redirect to '/login' if not authenticated.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Redirects the user to '/login' if authentication fails.",
       "calls": [
         "AuthService.isLoggedIn",
         "Router.parseUrl"

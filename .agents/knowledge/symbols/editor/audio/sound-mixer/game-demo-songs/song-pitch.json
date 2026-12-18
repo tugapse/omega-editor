@@ -1,0 +1,49 @@
+{
+  "source_path": "/editor/audio/sound-mixer/game-demo-songs/song-pitch.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/song-pitch.ts#NOTE_OFFSETS",
+      "label": "Constant",
+      "name": "NOTE_OFFSETS",
+      "parent": "",
+      "signature": "export const NOTE_OFFSETS: Record<string, number> = { ... }",
+      "description": "Maps musical note names (like 'C', 'C#', 'Db') to their corresponding MIDI offset values, which are used in pitch calculation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/song-pitch.ts#SongPitch",
+      "label": "Class",
+      "name": "SongPitch",
+      "parent": "",
+      "signature": "export class SongPitch { ... }",
+      "description": "A utility class responsible for calculating the precise frequency in Hertz (Hz) corresponding to a given musical pitch string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/song-pitch.ts#SongPitch.hz",
+      "label": "Method",
+      "name": "SongPitch.hz",
+      "parent": "SongPitch",
+      "signature": "static hz(pitch: string): number",
+      "description": "Converts a scientific pitch notation string (e.g., \"C5\") into its equivalent frequency in Hertz. It uses a regex to parse the note and octave, calculates the MIDI number using NOTE_OFFSETS, and then applies the standard frequency formula. If the input string does not match the expected format, it returns a default frequency of 440 Hz.",
+      "params": {
+        "pitch": "The pitch in scientific notation (e.g., \"C5\")."
+      },
+      "returns": "The calculated frequency in Hz, or 440 if the pitch string format is invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

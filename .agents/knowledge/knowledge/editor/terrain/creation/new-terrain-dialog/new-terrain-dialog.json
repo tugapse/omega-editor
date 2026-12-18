@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "NewTerrainDialog",
+    "source_path": "/editor/terrain/creation/new-terrain-dialog/new-terrain-dialog.ts",
+    "doc_path": "/editor/terrain/creation/new-terrain-dialog/new-terrain-dialog.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary UI controller for configuring the creation of a new terrain within the editor. It manages user input through signals, validates options by interacting with TerrainFactory, and communicates the final configuration or cancellation back via TerrainDialogService. It handles lifecycle events, including initialization based on service requests and global keyboard shortcuts for user interaction."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/creation/new-terrain-dialog/new-terrain-dialog.ts",
+      "target": "/editor/terrain/creation/terrain-factory.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/creation/new-terrain-dialog/new-terrain-dialog.ts",
+      "target": "/editor/terrain/creation/terrain-dialog.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/creation/new-terrain-dialog/new-terrain-dialog.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

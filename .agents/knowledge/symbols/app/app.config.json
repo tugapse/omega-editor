@@ -2,22 +2,24 @@
   "source_path": "/app/app.config.ts",
   "symbols": [
     {
-      "id": "src/app/app.config.ts#appConfig",
+      "id": "/app/app.config.ts#appConfig",
       "label": "Variable",
       "name": "appConfig",
       "parent": "",
-      "signature": "export const appConfig: ApplicationConfig = { providers: [...] };",
-      "description": "Configures the application providers for Angular, setting up routing, HTTP client capabilities, and defining the base API URL. It registers zone change detection, the router, HTTP client features, and the authentication interceptor.",
+      "signature": "export const appConfig: ApplicationConfig = { ... }",
+      "description": "Configuration object that sets up the Angular application by providing necessary services. It configures zone change detection, registers the router, sets up the HTTP client with XHR and interceptor support, registers the AuthInterceptor, and defines the API_URL provider.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures global application services and providers",
+      "side_effects": "Configures global application services and providers.",
       "calls": [
         "provideZoneChangeDetection",
         "provideRouter",
         "provideHttpClient",
         "withXhr",
-        "withInterceptorsFromDi"
+        "withInterceptorsFromDi",
+        "AuthInterceptor",
+        "AppUrl.to"
       ],
       "docstring_drift": ""
     }

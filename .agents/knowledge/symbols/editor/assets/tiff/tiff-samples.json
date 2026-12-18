@@ -1,0 +1,126 @@
+{
+  "source_path": "/editor/assets/tiff/tiff-samples.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/tiff/tiff-samples.ts#Range",
+      "label": "Type",
+      "name": "Range",
+      "parent": "",
+      "signature": "interface Range { min: number; max: number; }",
+      "description": "Defines a span of sample values by storing the minimum and maximum observed values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-samples.ts#TiffSamples",
+      "label": "Class",
+      "name": "TiffSamples",
+      "parent": "",
+      "signature": "export class TiffSamples {",
+      "description": "Provides static utility methods for converting raw TIFF image samples into usable formats such as 8-bit RGBA textures or 16-bit heightmaps.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-samples.ts#TiffSamples.toRgba8",
+      "label": "Method",
+      "name": "TiffSamples.toRgba8",
+      "parent": "TiffSamples",
+      "signature": "static toRgba8(image: TiffImage): TexturePixels",
+      "description": "Converts a TiffImage into an 8-bit RGBA texture. It calculates the color range, determines alpha values, and iterates over pixels, scaling and clamping sample values before storing them in a Uint8ClampedArray.",
+      "params": {
+        "image": "The input TiffImage object containing sample data and metadata"
+      },
+      "returns": "A TexturePixels object containing the width, height, and the pixel data array.",
+      "raises": [],
+      "side_effects": "Creates and returns a new Uint8ClampedArray for pixel data.",
+      "calls": [
+        "TiffSamples.colorRange",
+        "TiffSamples.isValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-samples.ts#TiffSamples.toHeightmap",
+      "label": "Method",
+      "name": "TiffSamples.toHeightmap",
+      "parent": "TiffSamples",
+      "signature": "static toHeightmap(image: TiffImage): Heightmap",
+      "description": "Converts a TiffImage's first channel into a 16-bit heightmap. It checks if the image is a plain 8/16-bit uint map; otherwise, it stretches the data from the determined minimum to maximum range, mapping missing values to the lowest point.",
+      "params": {
+        "image": "The input TiffImage object containing sample data and metadata"
+      },
+      "returns": "A Heightmap object containing the width, height, and the 16-bit data array.",
+      "raises": [],
+      "side_effects": "Creates and returns a new Uint16Array for heightmap data.",
+      "calls": [
+        "TiffSamples.valueRange",
+        "TiffSamples.isValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-samples.ts#TiffSamples.isValue",
+      "label": "Method",
+      "name": "TiffSamples.isValue",
+      "parent": "TiffSamples",
+      "signature": "private static isValue(v: number, noData: number | null): boolean",
+      "description": "Checks if a given sample value is considered valid for processing. It returns true only if the value is finite and does not match the image's specified noData marker.",
+      "params": {
+        "v": "The sample value to check",
+        "noData": "The image's noData value"
+      },
+      "returns": "A boolean indicating if the sample is valid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-samples.ts#TiffSamples.valueRange",
+      "label": "Method",
+      "name": "TiffSamples.valueRange",
+      "parent": "TiffSamples",
+      "signature": "private static valueRange(image: TiffImage, channels: number): Range",
+      "description": "Calculates the minimum and maximum values present across the specified number of channels in the TIFF samples. It iterates through all samples, skipping invalid ones, and returns {min: 0, max: 1} if no valid samples are found.",
+      "params": {
+        "image": "The TiffImage object",
+        "channels": "The number of channels to consider for range calculation"
+      },
+      "returns": "A Range object containing the minimum and maximum values found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TiffSamples.isValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-samples.ts#TiffSamples.colorRange",
+      "label": "Method",
+      "name": "TiffSamples.colorRange",
+      "parent": "TiffSamples",
+      "signature": "private static colorRange(image: TiffImage, channels: number): Range",
+      "description": "Determines the appropriate range for color conversion. It returns a fixed range {0, 2^bits-1} if the format is uint and bits <= 16; otherwise, it calls valueRange to find the actual data range, unless the format is float and the range is already [0, 1], in which case it returns {0, 1}.",
+      "params": {
+        "image": "The TiffImage object",
+        "channels": "The number of color channels"
+      },
+      "returns": "A Range object representing the color range.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TiffSamples.valueRange"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

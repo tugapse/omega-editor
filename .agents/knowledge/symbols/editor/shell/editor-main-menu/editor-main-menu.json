@@ -1,0 +1,72 @@
+{
+  "source_path": "/editor/shell/editor-main-menu/editor-main-menu.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.ts#EditorMainMenu",
+      "label": "Class",
+      "name": "EditorMainMenu",
+      "parent": "",
+      "signature": "export class EditorMainMenu implements OnInit, OnDestroy {",
+      "description": "Component that assembles and manages the primary menu bar structure for the editor shell. It coordinates various specialized menus like File, Edit, and View, and activates/deactivates editor shortcuts upon lifecycle events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Activates editor shortcuts in ngOnInit and deactivates them in ngOnDestroy.",
+      "calls": [
+        "EditorShortcutsService.start",
+        "EditorShortcutsService.stop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.ts#EditorMainMenu.ngOnInit",
+      "label": "Method",
+      "name": "EditorMainMenu.ngOnInit",
+      "parent": "EditorMainMenu",
+      "signature": "ngOnInit(): void",
+      "description": "Initializes the component by calling the start method on the injected EditorShortcutsService to activate editor shortcuts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers the start of editor shortcuts.",
+      "calls": [
+        "EditorShortcutsService.start"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.ts#EditorMainMenu.ngOnDestroy",
+      "label": "Method",
+      "name": "EditorMainMenu.ngOnDestroy",
+      "parent": "EditorMainMenu",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up the component by calling the stop method on the injected EditorShortcutsService to deactivate editor shortcuts when the component is destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers the stopping of editor shortcuts.",
+      "calls": [
+        "EditorShortcutsService.stop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.ts#EditorMainMenu.menu",
+      "label": "Method",
+      "name": "EditorMainMenu.menu",
+      "parent": "EditorMainMenu",
+      "signature": "private static menu(id: string, label: string, source: Pick<BarMenu, 'items'>): BarMenu",
+      "description": "Constructs a BarMenu object from provided parameters. It wraps the source menu's items method to ensure the menu structure is correctly formed for the menu bar.",
+      "params": {
+        "id": "A unique identifier for the menu",
+        "label": "The translated display label for the menu",
+        "source": "An object containing the items method of the specific menu component"
+      },
+      "returns": "A BarMenu object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

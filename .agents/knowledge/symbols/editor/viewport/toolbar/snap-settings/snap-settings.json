@@ -1,0 +1,176 @@
+{
+  "source_path": "/editor/viewport/toolbar/snap-settings/snap-settings.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/toolbar/snap-settings/snap-settings.ts#StepField",
+      "label": "Type",
+      "name": "StepField",
+      "parent": "",
+      "signature": "interface StepField { key: keyof SnapSettings; label: string; unit: string; min: number; max: number; }",
+      "description": "Defines the structure for a single snap setting field used in the UI configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/snap-settings/snap-settings.ts#SnapSettingsButton",
+      "label": "Class",
+      "name": "SnapSettingsButton",
+      "parent": "",
+      "signature": "export class SnapSettingsButton { ... }",
+      "description": "Manages the UI for configuring gizmo snapping limits (move, rotate, scale) via a toolbar button and associated popover panel. It subscribes to settings changes and handles UI interactions like toggling the panel and updating values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the EditorSettingsService when settings are updated; reads window dimensions for popover positioning.",
+      "calls": [
+        "EditorSettingsService.onSettingsChanged",
+        "PopoverPosition.beside",
+        "GizmoSnap.clean",
+        "this.service.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/snap-settings/snap-settings.ts#SnapSettingsButton.tr",
+      "label": "Property",
+      "name": "SnapSettingsButton.tr",
+      "parent": "SnapSettingsButton",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized string translation object used to fetch labels and units for the snap settings fields.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/snap-settings/snap-settings.ts#SnapSettingsButton.fields",
+      "label": "Property",
+      "name": "SnapSettingsButton.fields",
+      "parent": "SnapSettingsButton",
+      "signature": "protected readonly fields: StepField[] = [ ... ];",
+      "description": "Contains an array of StepField objects, which defines the configuration structure for the move, rotate, and scale snap limits displayed in the UI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/snap-settings/snap-settings.ts#SnapSettingsButton.open",
+      "label": "Property",
+      "name": "SnapSettingsButton.open",
+      "parent": "SnapSettingsButton",
+      "signature": "protected readonly open = signal(false);",
+      "description": "A signal that tracks the open/closed state of the snap settings popover panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/snap-settings/snap-settings.ts#SnapSettingsButton.service",
+      "label": "Property",
+      "name": "SnapSettingsButton.service",
+      "parent": "SnapSettingsButton",
+      "signature": "private readonly service = inject(EditorSettingsService);",
+      "description": "Injects the EditorSettingsService, which provides reactive access to the application's global settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/snap-settings/snap-settings.ts#SnapSettingsButton.steps",
+      "label": "Property",
+      "name": "SnapSettingsButton.steps",
+      "parent": "SnapSettingsButton",
+      "signature": "protected readonly steps = toSignal(this.service.onSettingsChanged.pipe(map((settings) => ({ ...settings.snap }))), { requireSync: true });",
+      "description": "Derives a signal containing only the 'snap' portion of the current editor settings by subscribing to the EditorSettingsService's settings change stream.",
+      "params": {},
+      "returns": "an object containing the current snap settings",
+      "raises": [],
+      "side_effects": "Subscribes to EditorSettingsService.onSettingsChanged",
+      "calls": [
+        "EditorSettingsService.onSettingsChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/snap-settings/snap-settings.ts#SnapSettingsButton.button",
+      "label": "Property",
+      "name": "SnapSettingsButton.button",
+      "parent": "SnapSettingsButton",
+      "signature": "private readonly button = viewChild.required<ElementRef<HTMLElement>>('button');",
+      "description": "A reference to the HTML button element associated with the snap settings, acquired via viewChild.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/snap-settings/snap-settings.ts#SnapSettingsButton.panel",
+      "label": "Property",
+      "name": "SnapSettingsButton.panel",
+      "parent": "SnapSettingsButton",
+      "signature": "private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');",
+      "description": "A reference to the HTML panel element that displays the snap settings, acquired via viewChild.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/snap-settings/snap-settings.ts#SnapSettingsButton.onToggle",
+      "label": "Method",
+      "name": "SnapSettingsButton.onToggle",
+      "parent": "SnapSettingsButton",
+      "signature": "protected onToggle(event: Event): void",
+      "description": "Toggles the visibility of the popover panel. If the panel opens, it calculates and applies CSS positioning styles (left/top) relative to the button using PopoverPosition.beside.",
+      "params": {
+        "event": "The event object triggered by the button click"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the `open` signal state; modifies the CSS style of the panel element.",
+      "calls": [
+        "PopoverPosition.beside"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/snap-settings/snap-settings.ts#SnapSettingsButton.set",
+      "label": "Method",
+      "name": "SnapSettingsButton.set",
+      "parent": "SnapSettingsButton",
+      "signature": "protected set(key: keyof SnapSettings, input: HTMLInputElement): void",
+      "description": "Updates a specific snap setting based on user input from an HTML element. It validates that the input is a non-empty, finite number; if valid, it cleans and updates the setting via GizmoSnap.clean, applies the change via the service, and then synchronizes the input element's value with the new setting.",
+      "params": {
+        "key": "The key of the snap setting to update (e.g., 'move')",
+        "input": "The HTML input element containing the user's value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state within EditorSettingsService via GizmoSnap.clean and service.apply(); updates the input element's value.",
+      "calls": [
+        "GizmoSnap.clean",
+        "this.service.apply"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

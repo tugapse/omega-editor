@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "ViewMenu",
+    "source_path": "/editor/shell/editor-main-menu/menus/view-menu.ts",
+    "doc_path": "/editor/shell/editor-main-menu/menus/view-menu.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component constructs the primary menu structure for the editor's view options, managing selections for viewport modes (scene/game), 2D toggles, and aspect ratios. It integrates state from the editor service and host service to conditionally enable or disable menu items. The component generates nested submenus for gizmo modes and transform spaces, providing a centralized control point for view configuration."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/editor-main-menu/menus/view-menu.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/view-menu.ts",
+      "target": "/editor/core/editor-host.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/view-menu.ts",
+      "target": "/editor/shell/context-menu/context-menu.model.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/view-menu.ts",
+      "target": "/editor/viewport/camera/game-view.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/view-menu.ts",
+      "target": "/editor/viewport/gizmos/gizmo-mode.enum.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/view-menu.ts",
+      "target": "/editor/viewport/scene-editor/transform-space.enum.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/view-menu.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "source_path": "/runtime/scene-physics.ts",
+  "symbols": [
+    {
+      "id": "/runtime/scene-physics.ts#rapier",
+      "label": "Variable",
+      "name": "rapier",
+      "parent": "",
+      "signature": "let rapier: Promise<RapierBackend> | null = null;",
+      "description": "Holds the promise for the Rapier backend loading process. It is initialized to null and updated when physics initialization is first required.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/scene-physics.ts#ScenePhysics",
+      "label": "Class",
+      "name": "ScenePhysics",
+      "parent": "",
+      "signature": "export class ScenePhysics {",
+      "description": "Manages the initialization and lifecycle of the physics world for a given scene, integrating the Rapier physics backend when necessary.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/scene-physics.ts#ScenePhysics.needed",
+      "label": "Method",
+      "name": "ScenePhysics.needed",
+      "parent": "ScenePhysics",
+      "signature": "static needed(scene: Scene): boolean",
+      "description": "Determines if a scene requires a physics world by checking if any of its objects possess a RigidBodyBehaviour, ColliderBehaviour, or TerrainBehaviour.",
+      "params": {
+        "scene": "The scene to check."
+      },
+      "returns": "true if physics is needed, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/scene-physics.ts#ScenePhysics.start",
+      "label": "Method",
+      "name": "ScenePhysics.start",
+      "parent": "ScenePhysics",
+      "signature": "static async start(scene: Scene): Promise<PhysicsWorld | null>",
+      "description": "Initiates the physics world for a scene if required. It checks for physics needs, loads the Rapier backend if not already loaded, creates a PhysicsWorld instance, sets it as the main world, adds it to the scene, and returns the world or null upon failure.",
+      "params": {
+        "scene": "The scene for which the physics world is being initialized."
+      },
+      "returns": "The initialized PhysicsWorld instance, or null if physics is not needed or initialization fails.",
+      "raises": [],
+      "side_effects": "Mutates the global 'rapier' promise state; calls console.error on failure; modifies the scene by adding a behaviour.",
+      "calls": [
+        "ScenePhysics.needed",
+        "RapierBackend.load",
+        "new PhysicsWorld"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

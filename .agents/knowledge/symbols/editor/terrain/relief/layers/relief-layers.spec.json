@@ -1,0 +1,328 @@
+{
+  "source_path": "/editor/terrain/relief/layers/relief-layers.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#flatRelief",
+      "label": "Function",
+      "name": "flatRelief",
+      "parent": "",
+      "signature": "const flatRelief = (base: number) => ({ ...RELIEF_DEFAULT, amplitude: 0, base });",
+      "description": "Creates a new configuration object by merging the default relief options with a specified base height, setting amplitude to zero.",
+      "params": {
+        "base": "The base height value for the relief configuration"
+      },
+      "returns": "A new object containing relief configuration settings.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#layer",
+      "label": "Function",
+      "name": "layer",
+      "parent": "",
+      "signature": "const layer = (over: Partial<ReliefLayer>): ReliefLayer => ({ id: 'l', name: 'L', visible: true, relief: flatRelief(10), blend: 'replace', strength: 1, shapes: [{ kind: 'whole' }], ...over });",
+      "description": "Creates a default ReliefLayer instance, allowing optional properties to override the defaults.",
+      "params": {
+        "over": "Partial object containing properties to override the default layer configuration"
+      },
+      "returns": "A fully initialized ReliefLayer object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "flatRelief"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#area",
+      "label": "Variable",
+      "name": "area",
+      "parent": "",
+      "signature": "const area = { x0: -50, z0: -50, x1: 50, z1: 50 };",
+      "description": "Defines a standard rectangular area used for terrain calculations, spanning from (-50, -50) to (50, 50).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('relief layer shapes', () => { ... });",
+      "description": "Groups related unit tests for relief layer shapes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('bands are full near their edge and gone past their reach', () => { ... });",
+      "description": "Tests the behavior of 'band' shapes, asserting that they return 1 near the edge and 0 past the reach.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeWeights.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('relief layer composition', () => { ... });",
+      "description": "Groups related unit tests for relief layer composition logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('blends each way', () => { ... });",
+      "description": "Tests the LayerComposition.blend method across various blend modes ('replace', 'add', 'raise', 'carve') with different input values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LayerComposition.blend"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('builds from flat ground, bottom first, skipping hidden and empty layers', () => { ... });",
+      "description": "Verifies that LayerComposition correctly builds terrain height by processing layers sequentially, skipping invisible or empty layers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LayerComposition"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('limits a whole terrain layer to heights of the ground below it', () => { ... });",
+      "description": "Tests how LayerComposition limits the height of a whole terrain layer based on the ground height provided by the heights property.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LayerComposition"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('a height limit does not hold back the other shapes of the layer', () => { ... });",
+      "description": "Confirms that a height limit applied to a 'whole' shape does not prevent other shapes within the same layer from achieving their full height.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeWeights.strongest"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('the valley recipe has mountains at the far edge, a river below the floor and a flat mesa', () => { ... });",
+      "description": "Tests the specific terrain profile generated by the ValleyRecipe across different coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LayerComposition",
+        "ValleyRecipe.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('relief recipe documents', () => { ... });",
+      "description": "Groups unit tests related to the serialization and deserialization of relief recipe documents.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('reads back what it writes, without a binary when nothing is painted', () => { ... });",
+      "description": "Verifies that a recipe written without painted maps can be read back successfully, resulting in null bytes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeDocument.write",
+        "RecipeDocument.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('keeps the painted maps a shape uses in the binary', () => { ... });",
+      "description": "Tests that painted map data is correctly serialized into binary format and subsequently unpacked upon reading the recipe document.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeDocument.write",
+        "RecipeDocument.read",
+        "BlobPack.unpack"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('keeps height limits, and drops those that limit nothing', () => { ... });",
+      "description": "Checks that height limits are preserved during serialization, and that invalid height limit definitions are dropped during reading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeDocument.read",
+        "RecipeDocument.write",
+        "HeightBands.read",
+        "HeightBands.with"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('repairs damaged fields and drops unknown shapes', () => { ... });",
+      "description": "Tests the data repair mechanism of RecipeDocument.read, ensuring malformed fields are defaulted and unknown shapes are filtered out.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeDocument.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('relief recipe edits', () => { ... });",
+      "description": "Groups unit tests focused on mutation operations performed by the RecipeEditor on a ReliefRecipe.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('moves, duplicates and removes layers without touching the original', () => { ... });",
+      "description": "Verifies that RecipeEditor methods for moving, duplicating, and removing layers modify the recipe instance correctly while leaving the original untouched.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeEditor.moveLayer",
+        "RecipeEditor.duplicateLayer",
+        "RecipeEditor.removeLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('adds, changes and removes shapes, keeping their kind', () => { ... });",
+      "description": "Tests the ability of RecipeEditor to add new shapes, update existing shapes (including changing kind), and remove shapes from a layer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeEditor.addShape",
+        "RecipeEditor.updateShape",
+        "RecipeEditor.removeShape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/relief-layers.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('names painted maps so they do not clash', () => { ... });",
+      "description": "Confirms that RecipeEditor.freePaintedName correctly generates unique names for painted map entries by appending numerical suffixes when necessary.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeEditor.freePaintedName"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

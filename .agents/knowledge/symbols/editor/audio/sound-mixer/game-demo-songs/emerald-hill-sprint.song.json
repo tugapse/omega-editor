@@ -1,0 +1,78 @@
+{
+  "source_path": "/editor/audio/sound-mixer/game-demo-songs/emerald-hill-sprint.song.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/emerald-hill-sprint.song.ts#EmeraldHillSprintSong",
+      "label": "Class",
+      "name": "EmeraldHillSprintSong",
+      "parent": "",
+      "signature": "export class EmeraldHillSprintSong {",
+      "description": "Class that encapsulates the musical data structure for the \"Emerald Hill Sprint\" theme. It builds the complete song data by sequencing notes and hits based on provided synth presets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/emerald-hill-sprint.song.ts#EmeraldHillSprintSong.build",
+      "label": "Method",
+      "name": "EmeraldHillSprintSong.build",
+      "parent": "EmeraldHillSprintSong",
+      "signature": "static build(kit: { kick: SynthPreset; snare: SynthPreset; closedHat: SynthPreset; openHat: SynthPreset; tom: SynthPreset; subBass: SynthPreset; lead8: SynthPreset; bell: SynthPreset; organ: SynthPreset; pluck: SynthPreset; }): GameDemoResult",
+      "description": "Builds the song data structure by calculating timing based on BPM and iterating over predefined musical sequences. It uses helper functions to push pitch notes and transient hits into the notes array, returning the final GameDemoResult.",
+      "params": {
+        "kit": "A collection of required synth presets, including kick, snare, closedHat, openHat, tom, subBass, lead8, bell, organ, and pluck."
+      },
+      "returns": "The song data, which is a GameDemoResult containing the BPM and the compiled notes array.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SongPitch.hz"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/emerald-hill-sprint.song.ts#pushPitch",
+      "label": "Method",
+      "name": "pushPitch",
+      "parent": "EmeraldHillSprintSong",
+      "signature": "const pushPitch = (beat: number, len: number, pitch: string, trackIndex: number, src: SynthPreset) => {",
+      "description": "Pushes a pitch-based note event into the main notes array. It converts the scientific pitch notation to a frequency using SongPitch.hz() and calculates the start time and duration in seconds based on the provided beat and length.",
+      "params": {
+        "beat": "The starting beat time.",
+        "len": "The duration of the note in beats.",
+        "pitch": "The pitch in scientific notation (e.g., 'C5').",
+        "trackIndex": "The track index for the note.",
+        "src": "The source synth preset used for this note."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'notes' array by adding a new SynthNote object.",
+      "calls": [
+        "SongPitch.hz"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/emerald-hill-sprint.song.ts#pushHit",
+      "label": "Method",
+      "name": "pushHit",
+      "parent": "EmeraldHillSprintSong",
+      "signature": "const pushHit = (beat: number, duration: number, trackIndex: number, src: SynthPreset) => {",
+      "description": "Pushes a transient hit event into the main notes array. It calculates the start time based on the beat and uses the provided duration for the hit.",
+      "params": {
+        "beat": "The starting beat time.",
+        "duration": "The duration of the hit.",
+        "trackIndex": "The track index for the hit.",
+        "src": "The source synth preset used for this hit."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'notes' array by adding a new SynthNote object.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

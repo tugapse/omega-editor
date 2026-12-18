@@ -1,0 +1,69 @@
+{
+  "source_path": "/editor/core/cookie.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/core/cookie.service.ts#CookieService",
+      "label": "Class",
+      "name": "CookieService",
+      "parent": "",
+      "signature": "export class CookieService {",
+      "description": "Service that provides methods for managing HTTP cookies in the browser environment. It handles setting, retrieving, and deleting cookies by directly interacting with the browser's document.cookie API.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/cookie.service.ts#CookieService.setCookie",
+      "label": "Method",
+      "name": "CookieService.setCookie",
+      "parent": "CookieService",
+      "signature": "setCookie(name: string, value: string, days?: number): void",
+      "description": "Sets a new cookie in the browser. If the optional 'days' parameter is provided, it calculates an expiration date in UTC and appends it to the cookie string; otherwise, the cookie is set without an explicit expiration.",
+      "params": {
+        "name": "Cookie name",
+        "value": "Cookie value",
+        "days": "Number of days until the cookie expires"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the global document.cookie state in the browser environment.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/cookie.service.ts#CookieService.getCookie",
+      "label": "Method",
+      "name": "CookieService.getCookie",
+      "parent": "CookieService",
+      "signature": "getCookie(name: string): string | null",
+      "description": "Retrieves the value associated with a specific cookie name from the browser's document.cookie string. It iterates through all cookies, trims whitespace, and returns the value if a match is found, or null otherwise.",
+      "params": {
+        "name": "Cookie name"
+      },
+      "returns": "The cookie value as a string, or null if the cookie is not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/cookie.service.ts#CookieService.deleteCookie",
+      "label": "Method",
+      "name": "CookieService.deleteCookie",
+      "parent": "CookieService",
+      "signature": "deleteCookie(name: string): void",
+      "description": "Deletes a specified cookie by setting its expiration to a past date (Max-Age=-99999999). This forces the browser to remove the cookie.",
+      "params": {
+        "name": "Cookie name"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the global document.cookie state in the browser environment.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

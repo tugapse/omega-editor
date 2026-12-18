@@ -1,74 +1,72 @@
 # AssetService (`src/app/api/services/asset.service.ts`)
 
-This service manages all HTTP interactions with the backend API related to project assets, including listing, uploading, updating, deleting, and retrieving asset content and metadata.
+This service manages all HTTP interactions with the backend API endpoints related to project assets, including listing, uploading, updating, deleting, and retrieving asset content.
 
 ## Look here to
-- How do I list all assets in a project, filtering by type or directory?
-- What is the correct method to upload a file while monitoring upload progress?
-- Where do I find the API calls for trash management (listing, restoring, emptying)?
-- How do I update the text content or binary content of an existing asset?
-- Which methods handle folder creation and movement within a project's asset structure?
-- How do I retrieve the raw binary or text content of a specific asset?
+- How do I list all assets in a project, optionally filtering by type or directory?
+- What is the correct way to upload a file while tracking upload progress?
+- Where should I find the API call to delete an asset permanently?
+- How do I update the raw text content or the binary content of an existing asset?
+- Which methods handle asset folder creation and movement?
+- How can I retrieve the raw binary or text content of a specific asset?
 
 ## Not here
-- The definition of asset types: found in [editor/models/asset-types.md](/editor/models/asset-types.md).
-- The structure of the API URL base: defined in `../api-url.token`.
+- The definition of asset types: found in [editor/assets/asset-type.md](/editor/assets/asset-type.md).
+- The structure of API responses (e.g., `AssetResponse`): defined in models referenced by this service.
+- The base API URL configuration: read from `../api-url.token`.
 
 ## How it works
 ### Listing Project Assets
-1. Call `listAssets(projectId, type?, dir?)` to construct parameters for filtering.
-2. Execute `this.http.get` against `${this.baseUrl}/${projectId}/assets` with the constructed `HttpParams`.
-3. Returns `Observable<ProjectAssetIndexResponse>`.
+1. Call `listAssets(projectId, type, dir)` to construct query parameters based on optional `type` or `dir`.
+2. Execute `this.http.get<ProjectAssetIndexResponse>(url, { params })` to fetch the asset index.
 
 ### Uploading Asset (Standard)
-1. Call `uploadAsset(projectId, file, virtualPath?, assetType?, onConflict?)`.
-2. Construct `FormData` using `uploadForm` method, appending file, optional paths, and conflict mode.
-3. Execute `this.http.post` against `${this.baseUrl}/${projectId}/assets` with the `FormData`.
-4. Returns `Observable<AssetResponse>`.
+1. Call `uploadAsset(projectId, file, virtualPath, assetType, onConflict)` to initiate the upload.
+2. The private helper `uploadForm` constructs a `FormData` object containing the `file`, and optionally `virtual_path`, `asset_type`, and `on_conflict`.
+3. Execute `this.http.post<AssetResponse>(url, formData)` to send the request.
 
 ### Uploading Asset (With Progress)
-1. Call `uploadAssetWithProgress(projectId, file, folder, onConflict, fileName?)`.
-2. Prepare the file, potentially renaming it if `fileName` differs from `file.name`.
-3. Execute `this.http.post` against `${this.baseUrl}/${projectId}/assets` with `reportProgress: true` and `observe: 'events'`.
-4. Returns `Observable<HttpEvent<AssetResponse>>`.
+1. Call `uploadAssetWithProgress(projectId, file, folder, onConflict, fileName)`.
+2. If `fileName` is not the file's name, a new `File` object is created.
+3. The private helper `uploadForm` constructs `FormData` using the file and folder path.
+4. Execute `this.http.post<AssetResponse>(url, formData, { reportProgress: true, observe: 'events' })` to stream events.
 
 ### Updating Asset Metadata
 1. Call `updateAsset(projectId, assetId, payload)`.
-2. Execute `this.http.patch` against `${this.baseUrl}/${projectId}/assets/${assetId}` with `Content-Type: application/json`.
-3. Returns `Observable<AssetResponse>`.
+2. Execute `this.http.patch<AssetResponse>(url, payload, { headers: { 'Content-Type': 'application/json' } })` to send the update payload.
 
 ### Deleting Asset
-1. Call `deleteAsset(projectId, assetId, permanent?)`.
-2. Execute `this.http.delete` against `${this.baseUrl}/${projectId}/assets/${assetId}`.
-3. If `permanent` is true, sends `{ params: { permanent: '1' } }`.
-4. Returns `Observable<MessageResponse>`.
+1. Call `deleteAsset(projectId, assetId, permanent)`.
+2. Execute `this.http.delete<MessageResponse>(url, permanent ? { params: { permanent: '1' } } : {})` to delete, optionally setting the `permanent` flag in query parameters.
 
 ### Retrieving Raw Content
-1. For binary content: Call `getRawAssetContent(projectId, assetId)` and execute `this.http.get` with `responseType: 'blob'`.
-2. For text content: Call `getTextAssetContent(projectId, assetId)` and execute `this.http.get` with `responseType: 'text'`.
+1. To get binary content, call `getRawAssetContent(projectId, assetId)` which executes `this.http.get(url, { responseType: 'blob' })`.
+2. To get text content, call `getTextAssetContent(projectId, assetId)` which executes `this.http.get(url, { responseType: 'text' })`.
 
-### Folder Management
-1. To create: Call `createFolder(projectId, path)` and execute `this.http.post` to `/assets/folders`.
-2. To move: Call `moveFolder(projectId, from, to)` and execute `this.http.patch` to `/assets/folders`.
-3. To delete: Call `deleteFolder(projectId, path)` and execute `this.http.delete` to `/assets/folders` with path in params.
+### Saving Scene Data
+1. Call `saveSceneAsset(projectId, assetId, sceneData)`.
+2. The `sceneData` object is stringified into JSON format and wrapped in an `UpdateAssetTextRequest` payload.
+3. Execute `this.http.put<AssetResponse>(url, payload)` to update the text content.
 
 ## Changing it
-### Modifying Asset Upload Parameters
+### Changing Asset Upload Parameters
 1. Modify the signature of `uploadAsset` or `uploadAssetWithProgress` to accept new optional parameters.
-2. Update the `uploadForm` private method to append the new parameter to the `FormData` object.
-3. Verify that the corresponding API endpoint on the backend supports the new field.
+2. Update the corresponding call within `uploadForm` to append the new data to the `FormData` object.
+3. Ensure any consuming component or service is updated to pass the new data.
 
-### Changing how asset content is streamed
-1. If changing binary streaming: Modify `getRawAssetContent` to change `responseType` or the underlying HTTP call.
-2. If changing text streaming: Modify `getTextAssetContent` to change `responseType` or the underlying HTTP call.
-3. Ensure the calling component correctly handles the resulting `Blob` or `string` Observable.
+### Modifying Conflict Resolution Logic
+1. Change the logic inside `uploadForm` to handle a new `UploadConflictMode` value.
+2. Verify that the backend API endpoint expects the new value for `on_conflict`.
+
+### Altering Asset Deletion Behavior
+1. Modify the `deleteAsset` function signature or its internal logic to change how the `permanent` flag is passed to the API.
+2. Update any calling code that relies on the default behavior of `permanent = false`.
 
 ## Contracts & pitfalls
-- `uploadAssetWithProgress` relies on the file extension to determine the response type; this behavior is implicit.
-- `deleteAsset` uses a boolean `permanent` flag which translates to a specific query parameter (`permanent: '1'`) on the DELETE request.
-- `moveFolder` relies on the backend returning a 409 error if the destination path already exists.
-- `getRawAssetContent` expects the response type to be `Blob` for binary assets.
-- `saveThumbnail` assumes the `Content-Type` header can be derived from `image.type` or defaults to `image/jpeg`.
+- The `uploadAssetWithProgress` method requires `onConflict` to be provided, as it is mandatory in its signature.
+- `deleteAsset` uses a query parameter `permanent: '1'` for permanent deletion; ensure this string format is respected by the backend.
+- `getThumbnail` returns a 404 if no thumbnail exists; consumers must handle this observable completion state.
+- `updateRawAssetContent` and `saveSceneAsset` both target the `/text` endpoint; ensure the payload structure (`UpdateAssetTextRequest`) correctly distinguishes between raw text and structured scene data.
 
 ## Configuration
 No configuration.

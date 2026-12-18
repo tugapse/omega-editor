@@ -1,0 +1,145 @@
+{
+  "source_path": "/editor/viewport/scene-editor/collider-gizmo.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/collider-gizmo.ts#ColliderGizmo",
+      "label": "Class",
+      "name": "ColliderGizmo",
+      "parent": "",
+      "signature": "export class ColliderGizmo {",
+      "description": "Service that renders the wireframe representation of colliders belonging to a target scene entity and its descendants within the viewport. It manages the rendering context and state for visualization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/collider-gizmo.ts#ColliderGizmo.overlay",
+      "label": "Property",
+      "name": "ColliderGizmo.overlay",
+      "parent": "ColliderGizmo",
+      "signature": "private readonly overlay: TerrainOverlay;",
+      "description": "Holds the TerrainOverlay instance used for managing the rendering context and projection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/collider-gizmo.ts#ColliderGizmo.target",
+      "label": "Property",
+      "name": "ColliderGizmo.target",
+      "parent": "ColliderGizmo",
+      "signature": "private target: SceneEntity | null = null;",
+      "description": "Stores the SceneEntity whose colliders are currently being displayed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/collider-gizmo.ts#ColliderGizmo.used",
+      "label": "Property",
+      "name": "ColliderGizmo.used",
+      "parent": "ColliderGizmo",
+      "signature": "private used = false;",
+      "description": "Tracks whether the gizmo is currently active and drawing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/collider-gizmo.ts#ColliderGizmo.constructor",
+      "label": "Constructor",
+      "name": "ColliderGizmo.constructor",
+      "parent": "ColliderGizmo",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Creates a new ColliderGizmo instance by initializing the TerrainOverlay using the provided WebGL2 rendering context.",
+      "params": {
+        "gl": "The WebGL2 rendering context."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "initializes TerrainOverlay",
+      "calls": [
+        "TerrainOverlay.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/collider-gizmo.ts#ColliderGizmo.setTarget",
+      "label": "Method",
+      "name": "ColliderGizmo.setTarget",
+      "parent": "ColliderGizmo",
+      "signature": "setTarget(entity: SceneEntity | null): void",
+      "description": "Assigns the specified SceneEntity as the target for collider visualization, or clears the target if null is provided.",
+      "params": {
+        "entity": "The entity to target, or null to clear the target."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (this.target)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/collider-gizmo.ts#ColliderGizmo.update",
+      "label": "Method",
+      "name": "ColliderGizmo.update",
+      "parent": "ColliderGizmo",
+      "signature": "update(): void",
+      "description": "Updates the gizmo by first collecting all relevant ColliderBehaviour instances from the target entity and its descendants. If colliders are found, it begins the drawing context, iterates over each collider, transforms its geometry points into world space, projects them to screen coordinates, and draws the wireframe using appropriate colors based on sensor or active status.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (this.used); performs drawing operations via TerrainOverlay",
+      "calls": [
+        "ColliderGizmo.collect",
+        "TerrainOverlay.begin",
+        "ColliderLines.of",
+        "vec3.transformMat4",
+        "TerrainOverlay.project"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/collider-gizmo.ts#ColliderGizmo.collect",
+      "label": "Method",
+      "name": "ColliderGizmo.collect",
+      "parent": "ColliderGizmo",
+      "signature": "private collect(): ColliderBehaviour[]",
+      "description": "Gathers all ColliderBehaviour instances attached to the target entity and recursively through its descendants, provided the entity is currently part of a valid scene context. It performs a depth-first traversal starting from the target.",
+      "params": {},
+      "returns": "An array of ColliderBehaviour instances found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/collider-gizmo.ts#ColliderGizmo.destroy",
+      "label": "Method",
+      "name": "ColliderGizmo.destroy",
+      "parent": "ColliderGizmo",
+      "signature": "destroy(): void",
+      "description": "Cleans up resources associated with the gizmo, specifically by calling the destroy method on the internal TerrainOverlay.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (calls overlay.destroy)",
+      "calls": [
+        "TerrainOverlay.destroy"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "source_path": "/editor/viewport/gizmos/drag/rotate-drag.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/viewport/gizmos/drag/rotate-drag.ts#ROTATE_RING_RADIUS",
+      "label": "Constant",
+      "name": "ROTATE_RING_RADIUS",
+      "parent": "",
+      "signature": "export const ROTATE_RING_RADIUS = 1.2;",
+      "description": "Defines the radius of the ring gizmo in gizmo units, which dictates the size of the rotation ring.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/viewport/gizmos/drag/rotate-drag.ts#RING_POINTS",
+      "label": "Constant",
+      "name": "RING_POINTS",
+      "parent": "",
+      "signature": "const RING_POINTS = 90;",
+      "description": "Specifies the number of discrete points sampled around the rotation ring used during tangent calculation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/viewport/gizmos/drag/rotate-drag.ts#SHORTEST_TANGENT",
+      "label": "Constant",
+      "name": "SHORTEST_TANGENT",
+      "parent": "",
+      "signature": "const SHORTEST_TANGENT = 20;",
+      "description": "Sets the threshold in pixels; a tangent shorter than this is considered to point towards the camera.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/viewport/gizmos/drag/rotate-drag.ts#FAR_SIDE_PENALTY",
+      "label": "Constant",
+      "name": "FAR_SIDE_PENALTY",
+      "parent": "",
+      "signature": "const FAR_SIDE_PENALTY = 10;",
+      "description": "Applies a penalty distance to points on the ring that are further from the camera than the center point when determining the initial drag direction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/viewport/gizmos/drag/rotate-drag.ts#RotateDrag",
+      "label": "Class",
+      "name": "RotateDrag",
+      "parent": "GizmoDrag",
+      "signature": "export class RotateDrag extends GizmoDrag {",
+      "description": "Service that handles rotating an entity around a specified axis using a ring gizmo interaction in the viewport. It calculates the local rotation axis and determines the initial drag direction based on the ring geometry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/viewport/gizmos/drag/rotate-drag.ts#RotateDrag.constructor",
+      "label": "Constructor",
+      "name": "RotateDrag.constructor",
+      "parent": "RotateDrag",
+      "signature": "constructor(transform: Transform, pressed: ScreenPoint, view: GizmoView, space: TransformSpace, axis: AxisIndex):",
+      "description": "Initializes the rotation drag operation by capturing the starting rotation, calculating the entity's local rotation axis, and determining the initial drag direction tangent.",
+      "params": {
+        "transform": "The Transform object being turned.",
+        "pressed": "The screen point where the ring was pressed.",
+        "view": "The GizmoView context when the drag started.",
+        "space": "The TransformSpace context the gizmo operates in.",
+        "axis": "The index specifying the rotation axis."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "reads the entity's current rotation state and calculates the local axis based on world transformations.",
+      "calls": [
+        "GizmoAxes.world",
+        "quat.invert",
+        "vec3.transformQuat"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/viewport/gizmos/drag/rotate-drag.ts#RotateDrag.moveTo",
+      "label": "Method",
+      "name": "RotateDrag.moveTo",
+      "parent": "RotateDrag",
+      "signature": "override moveTo(view: GizmoView, mouse: ScreenPoint, snap?: GizmoSnap | null): void",
+      "description": "Updates the entity's rotation during a drag event by calculating the free rotation angle based on the current mouse position and initial direction. It applies snapping if a GizmoSnap is provided, computes the new rotation quaternion, and updates the transform's local rotation and matrices.",
+      "params": {
+        "view": "The current GizmoView context.",
+        "mouse": "The current mouse screen point.",
+        "snap": "An optional GizmoSnap instance to apply angular snapping."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the Transform's local rotation and updates its matrices.",
+      "calls": [
+        "this.halfViewports",
+        "quat.setAxisAngle",
+        "quat.multiply",
+        "quat.normalize",
+        "this.transform.setLocalRotationQuat",
+        "this.transform.updateMatrices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/viewport/gizmos/drag/rotate-drag.ts#RotateDrag.tangent",
+      "label": "Method",
+      "name": "RotateDrag.tangent",
+      "parent": "RotateDrag",
+      "signature": "private static tangent(view: GizmoView, center: vec3, axis: vec3, pressed: ScreenPoint): ScreenPoint",
+      "description": "Calculates the initial drag direction by sampling points around the rotation ring. It iterates through predefined ring points, projects them to screen space, and selects the point closest to the pressed screen point, factoring in a depth penalty for points on the far side.",
+      "params": {
+        "view": "The GizmoView context used for projections and depth checks.",
+        "center": "The world position center of the rotation ring.",
+        "axis": "The world-space axis of rotation.",
+        "pressed": "The screen point where the drag interaction began."
+      },
+      "returns": "The ScreenPoint representing the best initial drag direction, or {x: 1, y: 0} if no valid point is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "view.gizmoSize",
+        "view.toScreen",
+        "GizmoDrag.unit",
+        "view.screenDirection",
+        "view.depth"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

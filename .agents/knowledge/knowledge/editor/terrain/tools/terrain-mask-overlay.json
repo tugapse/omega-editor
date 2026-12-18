@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "TerrainMaskOverlay",
+    "source_path": "/editor/terrain/tools/terrain-mask-overlay.ts",
+    "doc_path": "/editor/terrain/tools/terrain-mask-overlay.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, TerrainMaskOverlay, is responsible for visualizing a generator mask by rendering a sparse overlay of opaque dots onto the terrain viewport. It iterates over terrain chunks, filtering them based on the mask's inverted state or explicit inclusion. The core logic calculates a vertex stride based on a maximum dot count to ensure rendering density is controlled, projecting 3D mask vertices onto 2D screen coordinates for drawing."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/tools/terrain-mask-overlay.ts",
+      "target": "/editor/terrain/relief/relief-mask.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/tools/terrain-mask-overlay.ts",
+      "target": "/editor/terrain/tools/terrain-overlay.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

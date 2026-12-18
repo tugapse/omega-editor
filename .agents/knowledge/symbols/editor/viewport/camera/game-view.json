@@ -1,0 +1,161 @@
+{
+  "source_path": "/editor/viewport/camera/game-view.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/camera/game-view.ts#ViewMode",
+      "label": "Type",
+      "name": "ViewMode",
+      "parent": "",
+      "signature": "export type ViewMode = 'scene' | 'game';",
+      "description": "Defines the possible modes for what the viewport displays, either the editor's view or the game's camera view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/game-view.ts#GameView",
+      "label": "Class",
+      "name": "GameView",
+      "parent": "",
+      "signature": "export class GameView {",
+      "description": "Manages the logic for determining the active camera in the editor viewport, handling aspect ratio calculations, and persisting game aspect settings via local storage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/game-view.ts#GameView.camera",
+      "label": "Method",
+      "name": "GameView.camera",
+      "parent": "GameView",
+      "signature": "static camera(objects: readonly SceneEntity[], current: Camera | null | undefined, editorCamera: Camera, running: boolean): Camera | null",
+      "description": "Determines which camera should be used for rendering based on game state and editor context. It delegates the selection process to GameCamera.pick, adjusting the 'current' camera argument if it matches the editor camera.",
+      "params": {
+        "objects": "The array of scene entities to search within.",
+        "current": "The currently active camera instance.",
+        "editorCamera": "The camera used by the editor interface.",
+        "running": "Whether the game simulation is currently running."
+      },
+      "returns": "The camera to use for rendering, or null if none is determined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GameCamera.pick"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/game-view.ts#GameView.makeMainCamera",
+      "label": "Method",
+      "name": "GameView.makeMainCamera",
+      "parent": "GameView",
+      "signature": "static makeMainCamera(objects: readonly SceneEntity[], camera: Camera): void",
+      "description": "Marks a specified camera instance as the scene's main camera and ensures all other camera entities in the provided list are unmarked.",
+      "params": {
+        "objects": "The array of scene entities containing cameras.",
+        "camera": "The specific camera instance to set as main."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/game-view.ts#GameView.fitAspect",
+      "label": "Method",
+      "name": "GameView.fitAspect",
+      "parent": "GameView",
+      "signature": "static fitAspect(width: number, height: number, ratio: number): { width: number; height: number }",
+      "description": "Calculates the largest rectangular area with the desired aspect ratio that fits within the given total width and height. It handles edge cases where the ratio is non-positive or dimensions are zero or less.",
+      "params": {
+        "width": "The total available width.",
+        "height": "The total available height.",
+        "ratio": "The desired aspect ratio (width / height)."
+      },
+      "returns": "An object containing the calculated width and height in pixels.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/game-view.ts#GameView.readAspect",
+      "label": "Method",
+      "name": "GameView.readAspect",
+      "parent": "GameView",
+      "signature": "static readAspect(): GameAspectId",
+      "description": "Reads the currently saved game aspect ratio from the browser's local storage using ASPECT_KEY. It returns the stored GameAspectId if it matches a defined aspect, otherwise it defaults to 'free'.",
+      "params": {},
+      "returns": "The stored GameAspectId, or 'free'.",
+      "raises": [],
+      "side_effects": "reads from localStorage",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/game-view.ts#GameView.storeAspect",
+      "label": "Method",
+      "name": "GameView.storeAspect",
+      "parent": "GameView",
+      "signature": "static storeAspect(id: GameAspectId): void",
+      "description": "Stores the specified game aspect ratio ID into local storage using ASPECT_KEY. It silently ignores errors during storage, which is noted as a potential pitfall in environments lacking localStorage.",
+      "params": {
+        "id": "The GameAspectId to save."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "writes to localStorage",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/game-view.ts#GAME_ASPECTS",
+      "label": "Variable",
+      "name": "GAME_ASPECTS",
+      "parent": "",
+      "signature": "export const GAME_ASPECTS = [",
+      "description": "A constant array defining all predefined aspect ratios available for the game view. Each entry specifies an ID, a ratio, and optionally a label getter.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/game-view.ts#GameAspectId",
+      "label": "Type",
+      "name": "GameAspectId",
+      "parent": "",
+      "signature": "export type GameAspectId = (typeof GAME_ASPECTS)[number]['id'];",
+      "description": "A type alias representing any valid ID string from the GAME_ASPECTS array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/game-view.ts#ASPECT_KEY",
+      "label": "Constant",
+      "name": "ASPECT_KEY",
+      "parent": "",
+      "signature": "const ASPECT_KEY = 'omega.gameAspect';",
+      "description": "The string key used to store and retrieve the game aspect ratio from local storage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

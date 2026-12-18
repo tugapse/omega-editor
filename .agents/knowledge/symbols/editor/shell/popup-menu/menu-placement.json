@@ -1,0 +1,112 @@
+{
+  "source_path": "/editor/shell/popup-menu/menu-placement.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/popup-menu/menu-placement.ts#MenuAnchor",
+      "label": "Interface",
+      "name": "MenuAnchor",
+      "parent": "",
+      "signature": "export interface MenuAnchor { left: number; top: number; right: number; bottom: number; side: 'point' | 'below' | 'beside'; }",
+      "description": "Defines the geometric coordinates and side from which a menu panel originates. It specifies the anchor point using left, top, right, and bottom coordinates, and categorizes the origin using the 'side' property.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-placement.ts#MenuPosition",
+      "label": "Interface",
+      "name": "MenuPosition",
+      "parent": "",
+      "signature": "export interface MenuPosition { left: number; top: number; maxHeight: number; }",
+      "description": "Represents the calculated screen coordinates and maximum height for a menu panel. It holds the final left and top positioning, along with the maximum height the menu can occupy.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-placement.ts#EDGE",
+      "label": "Constant",
+      "name": "EDGE",
+      "parent": "",
+      "signature": "const EDGE = 4;",
+      "description": "Defines the minimum pixel clearance that must be kept free around the edges of the window during menu placement calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-placement.ts#LIFT",
+      "label": "Constant",
+      "name": "LIFT",
+      "parent": "",
+      "signature": "const LIFT = 5;",
+      "description": "Determines the vertical offset applied when calculating the position of a menu panel anchored beside another element, ensuring proper visual leveling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-placement.ts#MenuPlacement",
+      "label": "Class",
+      "name": "MenuPlacement",
+      "parent": "",
+      "signature": "export class MenuPlacement {",
+      "description": "Service that calculates the precise screen placement for a menu panel based on its anchor point, size, and the overall screen dimensions. It provides static methods to derive menu positions from various anchoring scenarios.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-placement.ts#MenuPlacement.atPoint",
+      "label": "Method",
+      "name": "MenuPlacement.atPoint",
+      "parent": "MenuPlacement",
+      "signature": "static atPoint(x: number, y: number): MenuAnchor",
+      "description": "Creates a MenuAnchor object representing a menu origin located exactly at a specific screen coordinate (x, y). It sets all boundary coordinates (left, right, top, bottom) to the input point and sets the side to 'point'.",
+      "params": {
+        "x": "The x-coordinate of the point",
+        "y": "The y-coordinate of the point"
+      },
+      "returns": "A MenuAnchor object representing the point origin",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-placement.ts#MenuPlacement.place",
+      "label": "Method",
+      "name": "MenuPlacement.place",
+      "parent": "MenuPlacement",
+      "signature": "static place(anchor: MenuAnchor, size: { width: number; height: number }, screen: { width: number; height: number }): MenuPosition",
+      "description": "Calculates the final MenuPosition for a menu panel given its anchor, its dimensions, and the screen dimensions. It handles three placement modes ('below', 'point', 'beside'), ensuring the menu respects screen boundaries and defined padding.",
+      "params": {
+        "anchor": "The MenuAnchor defining the menu's origin",
+        "size": "An object containing the panel's width and height",
+        "screen": "An object containing the screen's width and height"
+      },
+      "returns": "A MenuPosition object containing the calculated left, top, and maxHeight",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MenuPlacement.within"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

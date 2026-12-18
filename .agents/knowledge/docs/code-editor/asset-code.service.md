@@ -1,55 +1,50 @@
 # AssetCodeService (`src/code-editor/asset-code.service.ts`)
 
-This service manages user scripts and the compiled code bundle for a project by interacting with the project's asset API.
+This service manages user-defined script assets within a project context, providing methods to load, save, and manage these text assets via the underlying asset management API.
 
 ## Look here to
-- How do I load all user scripts for a specific `projectId`?
-- Where is the logic to ensure `Scripts/main.ts` exists when loading the workspace?
-- How do I save or update the content of an existing user script?
-- What is the process for publishing the final compiled bundle as `Build/scripts.js`?
-- How can I retrieve the asset ID for the compiled bundle (`Build/scripts.js`)?
-- How do I fetch the engine's single-file typings (`omega-game-engine.d.ts`)?
+- Load all project scripts, ensuring the `ENTRY_SCRIPT` exists if missing.
+- Save or update the content of an existing script file in a project.
+- Publish the compiled JavaScript bundle to the designated `BUNDLE_PATH`.
+- Find the asset ID corresponding to the compiled bundle (`Build/scripts.js`).
+- Read the engine typings file content.
 
 ## Not here
-- The structure and definition of a script file: defined by the `ScriptFile` interface.
-- The implementation details of asset listing or content retrieval: handled by `AssetService` ([app/api/services/asset.service.md](/app/api/services/asset.service.md)).
-- The template used for creating new scripts: defined in `./script-templates`.
-- The URL construction for assets: handled by `appUrl` ([app/app-url.ts](/app/app-url.md)).
+- The definition of what constitutes a script asset: handled by `ScriptPaths.isScript` in the asset listing.
+- The actual API calls for asset interaction: handled by `AssetService` ([app/api/services/asset.service.md](/app/api/services/asset.service.md)).
+- The structure of the API response models: defined in `AssetResponse` ([app/api/models/omega-api.models.md](/app/api/models/omega-api.models.md)).
 
 ## How it works
-### Loading the Workspace
-1. `loadWorkspace(projectId)` calls `this.assets.listAssets(projectId)` to get all assets.
-2. Assets are filtered using `isScriptAsset` to select only script assets.
-3. `Promise.all` concurrently maps script assets to fetch their content using `this.assets.getTextAssetContent(projectId, asset.id)`.
-4. After fetching, it checks if any returned file path matches `ENTRY_SCRIPT`.
-5. If `ENTRY_SCRIPT` is missing, `createScript` is called to generate and add the default script.
-6. The resulting array of `ScriptFile` objects is returned.
+### Loading all scripts
+1. `loadWorkspace(projectId)` calls `readScripts(projectId)` to fetch all existing scripts.
+2. `readScripts(projectId)` calls `this.assets.listAssets(projectId)` to get all assets for the project.
+3. It filters these assets using `ScriptPaths.isScript` to isolate script assets.
+4. For each script asset, it calls `this.assets.getTextAssetContent(projectId, asset.id)` to retrieve the content, wrapping the call in `Promise.all`.
+5. After retrieving all scripts, `loadWorkspace` checks if a script exists for `ENTRY_SCRIPT`. If not, it calls `createScript` to generate a default one using `ScriptTemplates.create('game', 'Game')`.
+6. The final array of `ScriptFile` objects is returned.
 
-### Publishing the Bundle
-1. `publishBundle(projectId, code)` calls the private `upload` method.
-2. `upload` constructs a `File` object from the provided `code` content.
-3. It then calls `this.assets.uploadAsset` targeting the `BUNDLE_PATH` (`Build/scripts.js`).
+### Saving a script
+1. `saveScript(projectId, file, content)` calls `this.assets.updateRawAssetContent(projectId, file.assetId, { text: content })`.
+2. Upon successful update, the local `file.content` property is updated to reflect the new content.
 
-### Finding the Bundle Asset ID
-1. `findBundleAssetId(projectId)` calls `this.assets.listAssets(projectId)` to get all assets.
-2. It searches the returned assets for one whose `virtualPath` matches `BUNDLE_PATH`.
-3. The asset ID is returned, or `null` if no matching asset is found.
+### Publishing the bundle
+1. `publishBundle(projectId, code)` calls the internal `upload` helper.
+2. `upload` constructs a `File` object from the `code` content and uses `this.assets.uploadAsset` to place it at `BUNDLE_PATH` with MIME type `application/javascript`.
 
 ## Changing it
-### Modifying Script Loading Logic
-1. Adjust the filtering logic within `loadWorkspace` if script identification needs to change (e.g., changing reliance on `isScriptAsset`).
-2. If the default entry script name changes, update the `ENTRY_SCRIPT` constant in `./script-workspace`.
-3. Ensure `scriptTemplate` in `./script-templates` provides the correct default content structure.
+### Modifying the default entry script content
+1. Update the content string passed to `ScriptTemplates.create('game', 'Game')` within `loadWorkspace`.
+2. If the template logic needs changing, modify `ScriptTemplates` ([./script-templates.md]).
 
-### Changing Bundle Publication Target
-1. Update the `BUNDLE_PATH` constant in `./script-workspace` to point to a new target location.
-2. If the content type changes, update the MIME type passed to `upload` within `publishBundle` or the `upload` helper.
+### Changing the bundle output path or MIME type
+1. Update the constant `BUNDLE_PATH` in `./script-paths.ts`.
+2. Update the MIME type string passed to `upload` in `publishBundle` if the file type changes.
 
 ## Contracts & pitfalls
-- `loadWorkspace` assumes `this.assets.listAssets` returns an object containing an `assets` array.
-- `saveScript` requires the input `ScriptFile` object to have a valid `assetId` corresponding to an existing asset.
-- `publishBundle` overwrites any existing asset at `BUNDLE_PATH` if it exists, as `upload` replaces content for existing paths.
-- The `upload` helper relies on `virtualPath` structure to correctly derive the folder and file name for the underlying asset service call.
+- `loadWorkspace` assumes that if `readScripts` returns no scripts, the default script creation logic will handle the missing `ENTRY_SCRIPT`.
+- The `saveScript` method modifies the input `ScriptFile` object's `content` property locally after a successful API call.
+- `upload` relies on `virtualPath` structure to correctly derive the folder and file name for `this.assets.uploadAsset`.
+- `findBundleAssetId` returns `null` if no asset matches `BUNDLE_PATH`, which must be handled by callers.
 
 ## Configuration
 No configuration.

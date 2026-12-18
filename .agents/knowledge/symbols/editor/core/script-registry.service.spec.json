@@ -1,0 +1,61 @@
+{
+  "source_path": "/editor/core/script-registry.service.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/core/script-registry.service.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('ScriptRegistryService', () => { ... })",
+      "description": "Groups related unit tests for the ScriptRegistryService. It executes a suite of tests within this block.",
+      "params": {
+        "ScriptRegistryService": "The name of the service being tested"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/script-registry.service.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('tells the scripts that are gone, unless something else registers them again', () => { ... })",
+      "description": "Defines a single test case within the current test suite. This specific test verifies that a script is considered 'gone' if it is removed from the loaded list, but not if it is re-registered.",
+      "params": {
+        "tells the scripts that are gone, unless something else registers them again": "The description of the test case"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the ScriptRegistryService instance and calls external assertion functions (expect)",
+      "calls": [
+        "ScriptRegistryService.constructor",
+        "ObjectInstanciator.addDependency",
+        "registry.loaded",
+        "registry.isGone",
+        "registry.loaded",
+        "registry.isGone",
+        "registry.isGone",
+        "ObjectInstanciator.addDependency",
+        "registry.isGone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/script-registry.service.spec.ts#ScriptRegistryService",
+      "label": "Class",
+      "name": "ScriptRegistryService",
+      "parent": "",
+      "signature": "class ScriptRegistryService",
+      "description": "Service responsible for tracking the loaded state of scripts. It manages which scripts are currently considered active or present in the system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

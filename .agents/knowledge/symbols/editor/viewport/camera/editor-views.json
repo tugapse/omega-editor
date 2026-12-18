@@ -1,0 +1,212 @@
+{
+  "source_path": "/editor/viewport/camera/editor-views.ts",
+  "symbols": [
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#EditorView",
+      "label": "Type",
+      "name": "EditorView",
+      "parent": "",
+      "signature": "export interface EditorView { position: [number, number, number]; forward: [number, number, number]; at: string; }",
+      "description": "Defines the state of the editor's camera within a scene, used for persistence. This structure holds the camera's position, viewing direction, and a timestamp to resolve conflicts between saved and current view states.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#STORAGE_PREFIX",
+      "label": "Constant",
+      "name": "STORAGE_PREFIX",
+      "parent": "",
+      "signature": "const STORAGE_PREFIX = 'omega.editorView.';",
+      "description": "A string prefix used when constructing keys for storing editor view data in localStorage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#EditorViews",
+      "label": "Class",
+      "name": "EditorViews",
+      "parent": "",
+      "signature": "export class EditorViews { ... }",
+      "description": "Manages the structure, persistence, and calculation of camera views within the editor environment. It provides static methods to store, read, compare, and calculate bounds or target points for camera views.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#EditorViews.isView",
+      "label": "Method",
+      "name": "EditorViews.isView",
+      "parent": "EditorViews",
+      "signature": "static isView(value: unknown): value is EditorView",
+      "description": "Checks if the provided value conforms to the EditorView interface structure. It verifies the presence of the value, checks if position and forward are finite 3-element arrays, and ensures the 'at' property is a string and the forward vector has a magnitude greater than 1e-6.",
+      "params": {
+        "value": "The value to validate"
+      },
+      "returns": "True if the value is a valid EditorView, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#EditorViews.create",
+      "label": "Method",
+      "name": "EditorViews.create",
+      "parent": "EditorViews",
+      "signature": "static create(position: ArrayLike<number>, forward: ArrayLike<number>, now = new Date()): EditorView",
+      "description": "Constructs a new EditorView instance from raw position and forward vectors. It normalizes the provided forward vector using vec3.normalize and sets the 'at' timestamp using the provided Date object's ISO string.",
+      "params": {
+        "position": "An array-like structure containing [x, y, z] for the camera position",
+        "forward": "An array-like structure containing [x, y, z] for the camera direction",
+        "now": "The current Date object to use for the 'at' timestamp (defaults to new Date())"
+      },
+      "returns": "A fully constructed EditorView object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.normalize",
+        "vec3.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#EditorViews.newer",
+      "label": "Method",
+      "name": "EditorViews.newer",
+      "parent": "EditorViews",
+      "signature": "static newer(a: unknown, b: unknown): EditorView | null",
+      "description": "Determines the newer of two potential EditorView objects by comparing their 'at' timestamps lexicographically. If one or both inputs are invalid according to isView, it returns the single valid view, or null if both are invalid.",
+      "params": {
+        "a": "The first potential view",
+        "b": "The second potential view"
+      },
+      "returns": "The newer EditorView, or null if neither is valid",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorViews.isView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#EditorViews.read",
+      "label": "Method",
+      "name": "EditorViews.read",
+      "parent": "EditorViews",
+      "signature": "static read(sceneId: string): EditorView | null",
+      "description": "Retrieves the stored EditorView for a specific scene ID from localStorage. It attempts to parse the stored JSON and validates the result using isView; returns null if parsing fails or the view is invalid.",
+      "params": {
+        "sceneId": "The unique identifier for the scene"
+      },
+      "returns": "The stored EditorView, or null if not found or invalid",
+      "raises": [],
+      "side_effects": "reads from localStorage",
+      "calls": [
+        "JSON.parse",
+        "localStorage.getItem",
+        "EditorViews.isView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#EditorViews.store",
+      "label": "Method",
+      "name": "EditorViews.store",
+      "parent": "EditorViews",
+      "signature": "static store(sceneId: string, view: EditorView): void",
+      "description": "Saves the given EditorView into localStorage associated with a scene ID. It serializes the view object to JSON and stores it, silently catching any storage errors.",
+      "params": {
+        "sceneId": "The unique identifier for the scene",
+        "view": "The EditorView object to save"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "writes to localStorage",
+      "calls": [
+        "JSON.stringify",
+        "localStorage.setItem"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#EditorViews.sceneBounds",
+      "label": "Method",
+      "name": "EditorViews.sceneBounds",
+      "parent": "EditorViews",
+      "signature": "static sceneBounds(scene: Scene): { center: vec3; radius: number } | null",
+      "description": "Calculates the bounding sphere that encompasses all drawn objects in a scene, explicitly excluding the skybox renderer. It iterates over scene objects, checks for non-skybox renderers, and updates min/max bounds based on the renderer's worldBounds method.",
+      "params": {
+        "scene": "The scene object to analyze"
+      },
+      "returns": "An object containing the center (vec3) and radius (number) of the bounding sphere, or null if no objects have bounds",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RendererBehaviour.worldBounds",
+        "vec3.create",
+        "vec3.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#EditorViews.frameTarget",
+      "label": "Method",
+      "name": "EditorViews.frameTarget",
+      "parent": "EditorViews",
+      "signature": "static frameTarget(scene: Scene, center: vec3): vec3",
+      "description": "Determines the appropriate target point for the initial camera view by iterating over scene objects. It checks for a TerrainBehaviour and calls heightAt to find the ground level beneath the provided center coordinates; otherwise, it returns a clone of the input center.",
+      "params": {
+        "scene": "The scene object containing objects and terrain",
+        "center": "The world coordinates to check for the target"
+      },
+      "returns": "The calculated target position (vec3)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainBehaviour.heightAt",
+        "vec3.clone",
+        "vec3.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#MAX_FRAME_RADIUS",
+      "label": "Constant",
+      "name": "MAX_FRAME_RADIUS",
+      "parent": "",
+      "signature": "export const MAX_FRAME_RADIUS = 150;",
+      "description": "Defines the maximum radius (in meters) that a first view should cover when framing a large world.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/camera/editor-views.ts#FRAME_DIRECTION",
+      "label": "Constant",
+      "name": "FRAME_DIRECTION",
+      "parent": "",
+      "signature": "export const FRAME_DIRECTION: [number, number, number] = [0, -0.5, -0.866];",
+      "description": "Stores the default viewing angle, representing a direction vector pointing from the front and above (approximately 30° down).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

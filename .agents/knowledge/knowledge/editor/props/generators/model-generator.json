@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "ModelGenerator",
+    "source_path": "/editor/props/generators/model-generator.ts",
+    "doc_path": "/editor/props/generators/model-generator.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, ModelGenerator, is responsible for the complete generation pipeline of 3D project models (FBX, COLLADA) based on a provided ModelRecipe. It handles complex tasks including geometric construction, texture atlas generation, and calculating spatial placements for models. It manages Level of Detail (LOD) simplification, UV transformation via texture atlases, and determining ground-level rooting points for placement in the scene."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/props/generators/model-generator.ts",
+      "target": "/editor/props/generators/model-generator.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "../bake/mesh-bake",
+      "../format/prop-vertices",
+      "../models/model-atlas",
+      "../models/model-reader",
+      "../prop-types",
+      "../textures/texture-parts",
+      "../textures/texture-noise",
+      "./generator",
+      "../models/mesh-simplifier"
+    ],
+    "has_side_effects": false
+  }
+}

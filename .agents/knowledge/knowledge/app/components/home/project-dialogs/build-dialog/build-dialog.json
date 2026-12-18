@@ -1,0 +1,48 @@
+{
+  "component": {
+    "name": "BuildDialog",
+    "source_path": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
+    "doc_path": "/app/components/home/project-dialogs/build-dialog/build-dialog.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component orchestrates the entire project build workflow within a dialog interface. It manages the lifecycle from loading initial project files and settings to executing the build process via GameBuildService. It handles state management for progress, errors, and results, ensuring settings are persisted back to the project upon successful completion."
+  },
+  "graph_edges": [
+    {
+      "source": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
+      "target": "/app/components/home/project-dialogs/build-dialog/build-dialog.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
+      "target": "/game-build/game-build.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
+      "target": "/editor/core/editor.settings.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
+      "target": "/shared/file-download.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
+      "target": "/shared/error-text.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

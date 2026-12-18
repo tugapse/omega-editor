@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "rock-texture",
+    "source_path": "/editor/props/textures/rock-texture.ts",
+    "doc_path": "/editor/props/textures/rock-texture.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a texture generator responsible for creating pixel data for rock surfaces, supporting both plain and moss-covered variants based on recipe parameters. It utilizes complex noise functions (FBM and tiling) to determine grain, speckling, and crack patterns, which dictate the base rock color interpolation. If moss is present, a second adjacent tile is generated with a moss overlay calculated via additional noise functions."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/props/textures/rock-texture.ts",
+      "target": "/editor/props/textures/rock-texture.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "RockRecipe",
+      "TexturePixels",
+      "TextureNoise",
+      "TextureColor"
+    ],
+    "has_side_effects": false
+  }
+}

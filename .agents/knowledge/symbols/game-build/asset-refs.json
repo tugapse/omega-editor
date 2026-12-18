@@ -1,0 +1,65 @@
+{
+  "source_path": "/game-build/asset-refs.ts",
+  "symbols": [
+    {
+      "id": "src/game-build/asset-refs.ts#ASSET_REF",
+      "label": "Constant",
+      "name": "ASSET_REF",
+      "parent": "",
+      "signature": "const ASSET_REF = /asset:(?://|\\/\\/)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi;",
+      "description": "A regular expression used to match asset references within text content. It specifically targets strings starting with 'asset:' followed by a UUID format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/asset-refs.ts#AssetRefs",
+      "label": "Class",
+      "name": "AssetRefs",
+      "parent": "",
+      "signature": "export class AssetRefs {",
+      "description": "Utility class providing static methods for parsing and cleaning asset references and editor-specific metadata from text content. It offers methods to extract unique asset IDs and strip editor-related keys from JSON.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/asset-refs.ts#AssetRefs.of",
+      "label": "Method",
+      "name": "AssetRefs.of",
+      "parent": "AssetRefs",
+      "signature": "static of(text: string): string[]",
+      "description": "Extracts all unique asset IDs from a given string of text. It iterates over all matches found using the ASSET_REF regex, adds them to a Set to ensure uniqueness, and returns the collected IDs in lowercase.",
+      "params": {
+        "text": "A scene, prefab, material or script content string"
+      },
+      "returns": "An array of unique, lowercased asset IDs found in the text",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/asset-refs.ts#AssetRefs.stripEditorData",
+      "label": "Method",
+      "name": "AssetRefs.stripEditorData",
+      "parent": "AssetRefs",
+      "signature": "static stripEditorData(text: string): string",
+      "description": "Cleans editor-specific metadata from text content, provided the content is a JSON object. It attempts to parse the text; if parsing fails, the original text is returned. If successful, it deletes 'editorView' and, if the object type is 'Prefab', it also deletes 'source', returning the modified object as a JSON string.",
+      "params": {
+        "text": "The file's text content"
+      },
+      "returns": "The modified JSON string, or the original text if parsing fails or the data is not a JSON object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "source_path": "/editor/props/generators/prop-generators.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/generators/prop-generators.ts#PropGenerators",
+      "label": "Class",
+      "name": "PropGenerators",
+      "parent": "",
+      "signature": "export class PropGenerators {",
+      "description": "Service that acts as a centralized registry for all available prop generators. It provides static methods to retrieve specific generators by ID or list generators belonging to a given category.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/generators/prop-generators.ts#PropGenerators.all",
+      "label": "Variable",
+      "name": "all",
+      "parent": "PropGenerators",
+      "signature": "private static readonly all: { [G in GeneratorId]: PropGenerator<G> } =",
+      "description": "A static, private map that stores every registered prop generator, keyed by its GeneratorId.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/generators/prop-generators.ts#PropGenerators.get",
+      "label": "Method",
+      "name": "PropGenerators.get",
+      "parent": "PropGenerators",
+      "signature": "static get<G extends GeneratorId>(id: G): PropGenerator<G>",
+      "description": "Retrieves a specific prop generator instance based on a provided GeneratorId. It looks up the ID in the static 'all' map and returns the corresponding generator.",
+      "params": {
+        "id": "The GeneratorId used to look up the specific generator instance"
+      },
+      "returns": "The PropGenerator instance corresponding to the provided ID",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/generators/prop-generators.ts#PropGenerators.for",
+      "label": "Method",
+      "name": "PropGenerators.for",
+      "parent": "PropGenerators",
+      "signature": "static for(category: PropCategory): GeneratorId[]",
+      "description": "Filters and returns an array of GeneratorIds whose associated generators belong to the specified category. It iterates over all registered generators and checks if the input category is included in the generator's 'categories' array.",
+      "params": {
+        "category": "The PropCategory to filter generators by"
+      },
+      "returns": "An array of GeneratorId[] matching the specified category",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

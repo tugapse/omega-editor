@@ -1,0 +1,800 @@
+{
+  "source_path": "/editor/scene/tree/scene-tree.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree",
+      "label": "Class",
+      "name": "SceneTree",
+      "parent": "",
+      "signature": "export class SceneTree implements TreeNodeHost {",
+      "description": "Component responsible for displaying and managing the scene hierarchy tree. It handles entity selection, navigation, context menus, and asset placement within the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTreeService.onEntitySelected.emit",
+        "EditorService.requestCanvasResize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.targetScene",
+      "label": "Property",
+      "name": "targetScene",
+      "parent": "SceneTree",
+      "signature": "@Input() public set targetScene(scene: Scene) {",
+      "description": "Sets the scene object that the tree will display. Setting this triggers the tree preparation process.",
+      "params": {
+        "scene": "The Scene object to display in the tree."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.prepareObjects"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.selectedUuid",
+      "label": "Property",
+      "name": "selectedUuid",
+      "parent": "SceneTree",
+      "signature": "get selectedUuid(): string {",
+      "description": "Returns the UUID of the entity currently designated as the primary selection, which is typically shown in the inspector.",
+      "params": {},
+      "returns": "The primary entity UUID, or an empty string if no entity is selected.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.selectedEntities",
+      "label": "Method",
+      "name": "selectedEntities",
+      "parent": "SceneTree",
+      "signature": "selectedEntities(): SceneEntity[] {",
+      "description": "Returns an array of all entities currently selected. The entities are sorted based on their hierarchical order within the scene tree.",
+      "params": {},
+      "returns": "An array of selected SceneEntity objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.primaryEntity",
+      "label": "Method",
+      "name": "primaryEntity",
+      "parent": "SceneTree",
+      "signature": "primaryEntity(): SceneEntity | null {",
+      "description": "Retrieves the SceneEntity corresponding to the primary selection UUID.",
+      "params": {},
+      "returns": "The primary SceneEntity, or null if no primary entity is selected.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.iconNames",
+      "label": "Property",
+      "name": "iconNames",
+      "parent": "SceneTree",
+      "signature": "readonly iconNames: { [key: string]: string } = {",
+      "description": "Provides a mapping from EntityType enums to their corresponding icon names used for display in the tree.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.refreshTree",
+      "label": "Method",
+      "name": "refreshTree",
+      "parent": "SceneTree",
+      "signature": "refreshTree() {",
+      "description": "Forces a complete recalculation and redraw of the scene tree by calling prepareObjects based on the current scene state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.prepareObjects"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.onBodyDragOver",
+      "label": "Method",
+      "name": "onBodyDragOver",
+      "parent": "SceneTree",
+      "signature": "onBodyDragOver(event: DragEvent): void {",
+      "description": "Handles the drag over event on the tree body. It prevents default behavior and sets the drop effect to 'copy' if the dragged item is an asset.",
+      "params": {
+        "event": "The DragEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.onBodyDrop",
+      "label": "Method",
+      "name": "onBodyDrop",
+      "parent": "SceneTree",
+      "signature": "async onBodyDrop(event: DragEvent): Promise<void> {",
+      "description": "Handles dropping an asset onto empty space in the tree. It extracts the asset ID and calls placeAsset to place the asset at the scene root.",
+      "params": {
+        "event": "The DragEvent object."
+      },
+      "returns": "A promise that resolves after asset placement.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetDrag.asset",
+        "SceneTree.placeAsset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.placeAsset",
+      "label": "Method",
+      "name": "placeAsset",
+      "parent": "SceneTree",
+      "signature": "private async placeAsset(assetId: string, parent: Transform | null | undefined): Promise<void> {",
+      "description": "Places a specified asset into the scene. It first finds the asset file and checks if it is placeable. If valid, it executes the placement logic and refreshes the explorer if the asset is not a prefab.",
+      "params": {
+        "assetId": "The ID of the asset to place.",
+        "parent": "The transform of the desired parent entity, or undefined for scene root."
+      },
+      "returns": "A promise that resolves when placement is complete or fails.",
+      "raises": [],
+      "side_effects": "Notifies the explorer of errors upon failure.",
+      "calls": [
+        "AssetsExplorerService.findFile",
+        "AssetPlacementService.isPlaceable",
+        "AssetPlacementService.place",
+        "AssetsExplorerService.notify",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.prepareObjects",
+      "label": "Method",
+      "name": "prepareObjects",
+      "parent": "SceneTree",
+      "signature": "prepareObjects() {",
+      "description": "Scans the current scene to build the entity map and determine the hierarchy. It filters out transient entities, identifies root objects, groups children by parent UUID, and finally constructs the sceneTreeNodes list.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.createNodeListFromObjectArray",
+        "SceneTree.refreshShown"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.createNodeListFromObjectArray",
+      "label": "Method",
+      "name": "createNodeListFromObjectArray",
+      "parent": "SceneTree",
+      "signature": "protected createNodeListFromObjectArray(objs: SceneEntity[], childObjectsMap: { [key: string]: SceneEntity[] }) {",
+      "description": "Recursively converts an array of SceneEntities into a structured array of TreeNode objects. For each entity, it creates a node, checks for children in the provided map, and recursively calls itself if children exist.",
+      "params": {
+        "objs": "Array of SceneEntity objects at the current level.",
+        "childObjectsMap": "Map containing children grouped by their parent's UUID."
+      },
+      "returns": "The resulting list of tree nodes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.forceExpanded",
+      "label": "Property",
+      "name": "forceExpanded",
+      "parent": "SceneTree",
+      "signature": "get forceExpanded(): boolean {",
+      "description": "Returns true if the tree is currently filtered, which indicates that the search query is not empty.",
+      "params": {},
+      "returns": "True if the tree is filtered.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.isSelected",
+      "label": "Method",
+      "name": "isSelected",
+      "parent": "SceneTree",
+      "signature": "isSelected(id: string): boolean {",
+      "description": "Checks if a given entity ID is currently present in the selection set.",
+      "params": {
+        "id": "The UUID of the entity to check."
+      },
+      "returns": "True if the entity is selected.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.isCollapsed",
+      "label": "Method",
+      "name": "isCollapsed",
+      "parent": "SceneTree",
+      "signature": "isCollapsed(node: TreeNode<string>): boolean {",
+      "description": "Checks if a specific node is collapsed by consulting the scene tree collapse state.",
+      "params": {
+        "node": "The TreeNode object to check."
+      },
+      "returns": "True if the node is collapsed.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.toggleCollapsed",
+      "label": "Method",
+      "name": "toggleCollapsed",
+      "parent": "SceneTree",
+      "signature": "toggleCollapsed(node: TreeNode<string>): void {",
+      "description": "Toggles the collapsed state of a given node by interacting with the sceneTreeCollapse logic.",
+      "params": {
+        "node": "The TreeNode object whose state is to be toggled."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.isHidden",
+      "label": "Method",
+      "name": "isHidden",
+      "parent": "SceneTree",
+      "signature": "isHidden(id: string): boolean {",
+      "description": "Checks if an entity is hidden by querying the editor's visibility service.",
+      "params": {
+        "id": "The UUID of the entity."
+      },
+      "returns": "True if the entity is hidden.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorVisibilityService.isHidden"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.isLocked",
+      "label": "Method",
+      "name": "isLocked",
+      "parent": "SceneTree",
+      "signature": "isLocked(id: string): boolean {",
+      "description": "Checks if an entity is locked by querying the editor's visibility service.",
+      "params": {
+        "id": "The UUID of the entity."
+      },
+      "returns": "True if the entity is locked.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorVisibilityService.isLocked"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.toggleHidden",
+      "label": "Method",
+      "name": "toggleHidden",
+      "parent": "SceneTree",
+      "signature": "toggleHidden(node: TreeNode<string>): void {",
+      "description": "Toggles the hidden state of an entity by calling the visibility service on the entity associated with the node.",
+      "params": {
+        "node": "The TreeNode object representing the entity."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorVisibilityService.toggleHidden"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.toggleLocked",
+      "label": "Method",
+      "name": "toggleLocked",
+      "parent": "SceneTree",
+      "signature": "toggleLocked(node: TreeNode<string>): void {",
+      "description": "Toggles the locked state of an entity by calling the visibility service on the entity associated with the node.",
+      "params": {
+        "node": "The TreeNode object representing the entity."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorVisibilityService.toggleLocked"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.nodeClicked",
+      "label": "Method",
+      "name": "nodeClicked",
+      "parent": "SceneTree",
+      "signature": "nodeClicked(node: TreeNode<string>, event: MouseEvent): void {",
+      "description": "Handles a click event on a tree node, managing selection logic to either toggle, select only, or select a range based on modifier keys (Ctrl/Cmd, Shift).",
+      "params": {
+        "node": "The TreeNode object that was clicked.",
+        "event": "The MouseEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.focusTree",
+        "TreeSelection.toggle",
+        "TreeSelection.range",
+        "TreeSelection.only",
+        "SceneTree.emitPrimary"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.nodeDoubleClicked",
+      "label": "Method",
+      "name": "nodeDoubleClicked",
+      "parent": "SceneTree",
+      "signature": "nodeDoubleClicked(node: TreeNode<string>): void {",
+      "description": "Handles a double-click on a tree node by setting it as the sole selection and then focusing the corresponding entity in the viewport.",
+      "params": {
+        "node": "The TreeNode object that was double-clicked."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeSelection.only",
+        "SceneTree.emitPrimary",
+        "EditorService.focusEntity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.nodeContextMenu",
+      "label": "Method",
+      "name": "nodeContextMenu",
+      "parent": "SceneTree",
+      "signature": "nodeContextMenu(node: TreeNode<string>, event: MouseEvent): void {",
+      "description": "Handles the right-click event to display the context menu. It ensures the node is selected and then builds the menu items using the selected entity(ies) and scene state.",
+      "params": {
+        "node": "The TreeNode object under the cursor.",
+        "event": "The MouseEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.focusTree",
+        "TreeSelection.only",
+        "TreeSelection.has",
+        "SceneTree.selectedEntities",
+        "SceneTreeMenuService.build"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.nodeDeleted",
+      "label": "Method",
+      "name": "nodeDeleted",
+      "parent": "SceneTree",
+      "signature": "nodeDeleted(node: TreeNode<string>): void {",
+      "description": "Handles the deletion of a node. If the entity is selected, it removes the entity from the selection set using the menu service.",
+      "params": {
+        "node": "The TreeNode object to delete."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTreeMenuService.remove"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.nodeDropped",
+      "label": "Method",
+      "name": "nodeDropped",
+      "parent": "SceneTree",
+      "signature": "nodeDropped({ draggedNode, targetNode, dropPosition }: NodeDrop<string>): void {",
+      "description": "Handles moving a selected entity or a dragged entity to a new location relative to a target node. It passes the moving entities and target node to the menu service for execution.",
+      "params": {
+        "draggedNode": "Details about the node being dragged.",
+        "targetNode": "Details about the target node.",
+        "dropPosition": "The position where the drop occurred."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.selectedEntities",
+        "SceneTreeMenuService.move"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.assetDropped",
+      "label": "Method",
+      "name": "assetDropped",
+      "parent": "SceneTree",
+      "signature": "async assetDropped(drop: AssetDrop<string>): Promise<void> {",
+      "description": "Handles dropping an asset onto an entity node. It determines the appropriate parent transform (inside or parent of target) and calls placeAsset to place the asset.",
+      "params": {
+        "drop": "The AssetDrop event containing asset and target node information."
+      },
+      "returns": "A promise that resolves after asset placement.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.placeAsset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.renameDone",
+      "label": "Method",
+      "name": "renameDone",
+      "parent": "SceneTree",
+      "signature": "renameDone(node: TreeNode<string>, name: string | null): void {",
+      "description": "Finalizes a renaming operation on a node. If the renaming ID matches and a name is provided, it calls the menu service to apply the new name to the entity.",
+      "params": {
+        "node": "The TreeNode object that was renamed.",
+        "name": "The new name provided by the user, or null if cancelled."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTreeMenuService.rename",
+        "SceneTree.focusTree"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.onKeyDown",
+      "label": "Method",
+      "name": "onKeyDown",
+      "parent": "SceneTree",
+      "signature": "@HostListener('keydown', ['$event']) onKeyDown(event: KeyboardEvent) {",
+      "description": "Listens for global keydown events to handle keyboard shortcuts within the tree component. It processes shortcuts for undo/redo, copy, cut, duplicate, paste, and focusing the search.",
+      "params": {
+        "event": "The KeyboardEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.onPlainKey",
+        "SceneTreeMenuService.redo",
+        "SceneTreeMenuService.undo",
+        "SceneTreeMenuService.copy",
+        "SceneTreeMenuService.cut",
+        "SceneTreeMenuService.duplicate",
+        "SceneTreeMenuService.paste"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.onPlainKey",
+      "label": "Method",
+      "name": "onPlainKey",
+      "parent": "SceneTree",
+      "signature": "private onPlainKey(event: KeyboardEvent): boolean {",
+      "description": "Handles keyboard events that do not require Ctrl or Alt modifiers, such as navigation (ArrowUp/Down, ArrowLeft/Right), initiating rename (F2), deleting selected entities, or clearing the search query (Escape).",
+      "params": {
+        "event": "The KeyboardEvent object."
+      },
+      "returns": "True if the key event was handled by this method.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.step",
+        "SceneTree.openOrClose",
+        "SceneTreeMenuService.remove"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.step",
+      "label": "Method",
+      "name": "step",
+      "parent": "SceneTree",
+      "signature": "private step(delta: number, extend: boolean): void {",
+      "description": "Moves the selection up or down the list of visible nodes. If 'extend' is true, it modifies the selection to include a range between the anchor and the next item.",
+      "params": {
+        "delta": "The direction of the step (-1 for up, 1 for down).",
+        "extend": "Whether to extend the selection range instead of just moving to the next item."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.listed",
+        "TreeSelection.range",
+        "TreeSelection.only",
+        "SceneTree.emitPrimary"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.openOrClose",
+      "label": "Method",
+      "name": "openOrClose",
+      "parent": "SceneTree",
+      "signature": "private openOrClose(open: boolean): void {",
+      "description": "Navigates the tree structure based on arrow keys. If 'open' is true, it attempts to open the node and select the first child; otherwise, it attempts to close the node or move to its parent.",
+      "params": {
+        "open": "True to open the node (move to first child), false to close the node (move to parent)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.listed",
+        "SceneTree.selectOnly"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.selectOnly",
+      "label": "Method",
+      "name": "selectOnly",
+      "parent": "SceneTree",
+      "signature": "private selectOnly(id: string): void {",
+      "description": "Sets the selection to a single specified entity ID and immediately emits the primary selection change notification.",
+      "params": {
+        "id": "The UUID of the entity to select."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeSelection.only",
+        "SceneTree.emitPrimary"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.query",
+      "label": "Property",
+      "name": "query",
+      "parent": "SceneTree",
+      "signature": "query = '';",
+      "description": "The current search string used to filter the visible nodes in the tree.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.shownNodes",
+      "label": "Property",
+      "name": "shownNodes",
+      "parent": "SceneTree",
+      "signature": "shownNodes: TreeNode<string>[] = [];",
+      "description": "The filtered list of TreeNode objects that are currently displayed in the tree view based on the search query.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.setQuery",
+      "label": "Method",
+      "name": "setQuery",
+      "parent": "SceneTree",
+      "signature": "setQuery(value: string): void {",
+      "description": "Updates the internal search query string and immediately triggers a recalculation of the visible nodes.",
+      "params": {
+        "value": "The new search string."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.refreshShown"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.refreshShown",
+      "label": "Method",
+      "name": "refreshShown",
+      "parent": "SceneTree",
+      "signature": "private refreshShown(): void {",
+      "description": "Recalculates the list of visible nodes by filtering the complete sceneTreeNodes against the current search query.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeView.filter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.focusSearch",
+      "label": "Method",
+      "name": "focusSearch",
+      "parent": "SceneTree",
+      "signature": "private focusSearch(): void {",
+      "description": "Locates the search input element within the component's host element and focuses it, selecting any existing text.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.onSearchKey",
+      "label": "Method",
+      "name": "onSearchKey",
+      "parent": "SceneTree",
+      "signature": "onSearchKey(event: KeyboardEvent): void {",
+      "description": "Handles keyboard events while the search input is active. It allows the user to clear the search query on Escape or navigate from the search box into the visible list using ArrowDown or Enter.",
+      "params": {
+        "event": "The KeyboardEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.setQuery",
+        "SceneTree.focusTree",
+        "SceneTree.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.listed",
+      "label": "Method",
+      "name": "listed",
+      "parent": "SceneTree",
+      "signature": "private listed(): ListedNode<string>[] {",
+      "description": "Returns the list of nodes that are currently visible in the tree, respecting the collapse states determined by the current filter status.",
+      "params": {},
+      "returns": "An array of visible and correctly ordered nodes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeView.listed",
+        "sceneTreeCollapse.isCollapsed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.emitPrimary",
+      "label": "Method",
+      "name": "emitPrimary",
+      "parent": "SceneTree",
+      "signature": "private emitPrimary(): void {",
+      "description": "Notifies external systems, such as the Inspector and Viewport, about the current primary selection. It also schedules a canvas resize request if an entity is selected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTreeService.onEntitySelected.emit",
+        "EditorService.requestCanvasResize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.reveal",
+      "label": "Method",
+      "name": "reveal",
+      "parent": "SceneTree",
+      "signature": "private reveal(entity: SceneEntity): void {",
+      "description": "Scrolls the row corresponding to the given entity into view. Before scrolling, it recursively ensures that all ancestor nodes up to the root are expanded.",
+      "params": {
+        "entity": "The SceneEntity to reveal."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "sceneTreeCollapse.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.focusTree",
+      "label": "Method",
+      "name": "focusTree",
+      "parent": "SceneTree",
+      "signature": "private focusTree(): void {",
+      "description": "Ensures the tree component has focus. It focuses the host element if the active element is not within the component or if the active element is an input field.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.startRename",
+      "label": "Method",
+      "name": "startRename",
+      "parent": "SceneTree",
+      "signature": "private startRename(entity: SceneEntity): void {",
+      "description": "Initiates the renaming process for a selected entity. It sets the entity as the primary selection, reveals it in the view, and sets the internal renaming ID.",
+      "params": {
+        "entity": "The entity to rename."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.emitPrimary",
+        "SceneTree.reveal"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.onRequest",
+      "label": "Method",
+      "name": "onRequest",
+      "parent": "SceneTree",
+      "signature": "private onRequest(request: SceneTreeRequest): void {",
+      "description": "Handles incoming requests from context menus or other editor parts. It routes requests to either start a rename operation, open an add menu, or populate the behaviour menu state.",
+      "params": {
+        "request": "The SceneTreeRequest object containing the action details."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneTree.startRename",
+        "SceneTree.openAddMenu",
+        "SceneTree.behaviours.kinds"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/scene-tree.ts#SceneTree.closeContextMenu",
+      "label": "Method",
+      "name": "closeContextMenu",
+      "parent": "SceneTree",
+      "signature": "closeContextMenu(menu: { x: number; y: number; items: MenuNode[] }) {",
+      "description": "Closes the context menu if the provided menu object matches the current state of the open context menu.",
+      "params": {
+        "menu": "The menu object to check against the current state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }]}

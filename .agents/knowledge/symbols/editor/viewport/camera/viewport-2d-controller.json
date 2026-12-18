@@ -1,0 +1,198 @@
+{
+  "source_path": "/editor/viewport/camera/viewport-2d-controller.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/camera/viewport-2d-controller.ts#Pose3D",
+      "label": "Type",
+      "name": "Pose3D",
+      "parent": "",
+      "signature": "interface Pose3D { position: vec3; forward: vec3; }",
+      "description": "Defines the 3D state of the camera, including its position and forward direction, used for saving and restoring camera views.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d-controller.ts#Viewport2DController",
+      "label": "Class",
+      "name": "Viewport2DController",
+      "parent": "",
+      "signature": "export class Viewport2DController {",
+      "description": "Manages the transition and state synchronization between the 3D perspective camera view and the 2D orthographic view within the editor viewport. It controls the camera state without modifying scene cameras.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d-controller.ts#Viewport2DController.constructor",
+      "label": "Constructor",
+      "name": "Viewport2DController.constructor",
+      "parent": "Viewport2DController",
+      "signature": "constructor(private readonly camera: () => Camera, private readonly place: (position: vec3, forward: vec3) => void):",
+      "description": "Initializes the controller by accepting a function that provides the camera instance and a function to set the camera's position and forward direction.",
+      "params": {
+        "camera": "A function that returns the camera instance being controlled.",
+        "place": "A function used to set the camera's position and forward direction."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d-controller.ts#Viewport2DController.active",
+      "label": "Property",
+      "name": "Viewport2DController.active",
+      "parent": "Viewport2DController",
+      "signature": "get active(): boolean {",
+      "description": "Returns a boolean indicating whether the controller is currently active in 2D view mode.",
+      "params": {},
+      "returns": "true if the controller is currently in 2D view mode, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d-controller.ts#Viewport2DController.returnPose",
+      "label": "Property",
+      "name": "Viewport2DController.returnPose",
+      "parent": "Viewport2DController",
+      "signature": "get returnPose(): Pose3D | null {",
+      "description": "Returns the saved 3D pose of the camera, which should be used to restore the view when exiting 2D mode.",
+      "params": {},
+      "returns": "The saved Pose3D object, or null if the controller is not active.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d-controller.ts#Viewport2DController.enter",
+      "label": "Method",
+      "name": "Viewport2DController.enter",
+      "parent": "Viewport2DController",
+      "signature": "enter(): void {",
+      "description": "Enters 2D view mode by capturing the current 3D camera state, storing it, setting the projection to orthographic, and placing the camera at a calculated 2D position.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (`_active`, `pose3D`) and calls `setProjection` and `place` on the camera.",
+      "calls": [
+        "camera.transform.worldPosition",
+        "camera.transform.forward",
+        "Viewport2D.pivot",
+        "Viewport2D.orthoSize",
+        "this.setProjection",
+        "this.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d-controller.ts#Viewport2DController.exit",
+      "label": "Method",
+      "name": "Viewport2DController.exit",
+      "parent": "Viewport2DController",
+      "signature": "exit(): void {",
+      "description": "Exits 2D view mode by setting the projection back to perspective, clearing the saved 3D pose, and restoring the camera to its previous 3D position and forward direction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (`_active`, `pose3D`) and calls `setProjection` and `place` on the camera.",
+      "calls": [
+        "this.setProjection",
+        "this.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d-controller.ts#Viewport2DController.adaptView",
+      "label": "Method",
+      "name": "Viewport2DController.adaptView",
+      "parent": "Viewport2DController",
+      "signature": "adaptView(position: vec3, forward: vec3): Pose3D {",
+      "description": "Adapts a given 3D position and forward direction to a 2D view pose. If the controller is not active, it returns the input pose directly; otherwise, it calculates a new 2D pose based on the input and returns it.",
+      "params": {
+        "position": "The 3D position to frame.",
+        "forward": "The 3D forward direction to frame."
+      },
+      "returns": "The resulting Pose3D representing the 2D view parameters.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Viewport2D.pivot",
+        "this.standOff"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d-controller.ts#Viewport2DController.framePoint",
+      "label": "Method",
+      "name": "Viewport2DController.framePoint",
+      "parent": "Viewport2DController",
+      "signature": "framePoint(target: vec3, radius?: number): vec3 {",
+      "description": "Calculates the required 2D camera world position to center the view on a target point, optionally sizing the view frame based on a provided radius.",
+      "params": {
+        "target": "The world position to center the view on.",
+        "radius": "Optional radius defining the size of the view frame."
+      },
+      "returns": "The calculated world position for the 2D camera.",
+      "raises": [],
+      "side_effects": "Mutates the camera's orthoSize and projection matrix if a radius is provided.",
+      "calls": [
+        "this.camera",
+        "Viewport2D.orthoSizeToFrame",
+        "camera.updateProjectionMatrix",
+        "Viewport2D.position",
+        "this.standOff"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d-controller.ts#Viewport2DController.standOff",
+      "label": "Method",
+      "name": "Viewport2DController.standOff",
+      "parent": "Viewport2DController",
+      "signature": "private standOff(radius?: number): number {",
+      "description": "Calculates the necessary stand-off distance for the 2D camera, using the provided radius or defaulting to a calculation based on the camera's current orthoSize and aspect ratio.",
+      "params": {
+        "radius": "Optional radius to calculate stand-off distance from."
+      },
+      "returns": "The calculated stand-off distance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.camera",
+        "Viewport2D.standOff"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d-controller.ts#Viewport2DController.setProjection",
+      "label": "Method",
+      "name": "Viewport2DController.setProjection",
+      "parent": "Viewport2DController",
+      "signature": "private setProjection(type: CameraType): void {",
+      "description": "Sets the camera's projection type (orthographic or perspective) and updates associated camera behaviors, such as locking the camera to 2D mode if orthographic.",
+      "params": {
+        "type": "The desired CameraType (ORTHOGRAPHIC or PERSPECTIVE)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the camera's cameraType and calls `updateProjectionMatrix` and potentially modifies the behavior of the camera.",
+      "calls": [
+        "this.camera",
+        "camera.updateProjectionMatrix",
+        "camera.getBehaviour"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

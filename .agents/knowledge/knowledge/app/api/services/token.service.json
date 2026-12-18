@@ -1,0 +1,34 @@
+{
+  "component": {
+    "name": "TokenService",
+    "source_path": "/app/api/services/token.service.ts",
+    "doc_path": "/app/api/services/token.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service acts as the primary API client for managing Personal Access Tokens and handling OAuth 2.1 consent flows. It encapsulates HTTP interactions for listing, creating, and revoking user tokens, as well as managing OAuth client information retrieval and authorization approval. It relies on external models and configuration for defining request/response structures and base URLs."
+  },
+  "graph_edges": [
+    {
+      "source": "/app/api/services/token.service.ts",
+      "target": "/app/api/services/token.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/api/services/token.service.ts",
+      "target": "/app/api/services/token.service.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "API_URL"
+    ],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

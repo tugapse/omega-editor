@@ -1,0 +1,91 @@
+{
+  "source_path": "/editor/core/editor-exit.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/core/editor-exit.service.ts#EditorExitService",
+      "label": "Class",
+      "name": "EditorExitService",
+      "parent": "",
+      "signature": "export class EditorExitService {",
+      "description": "Service that manages various exit paths from the editor, primarily by checking for unsaved changes and navigating the user to the appropriate view (project, project list, or login).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-exit.service.ts#EditorExitService.toProject",
+      "label": "Method",
+      "name": "EditorExitService.toProject",
+      "parent": "EditorExitService",
+      "signature": "async toProject(): Promise<void>",
+      "description": "Navigates to the page of the currently active project. It first checks if the user can leave by calling mayLeave(); if true, it navigates to /home/:project.id if a project is active, or to /home if no project is active.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "mutates the application state by navigating the router",
+      "calls": [
+        "EditorStateService.activeProject",
+        "EditorExitService.mayLeave",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-exit.service.ts#EditorExitService.toProjects",
+      "label": "Method",
+      "name": "EditorExitService.toProjects",
+      "parent": "EditorExitService",
+      "signature": "async toProjects(): Promise<void>",
+      "description": "Navigates to the projects list view. It first checks if the user can leave by calling mayLeave(); if true, it navigates to /home.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "mutates the application state by navigating the router",
+      "calls": [
+        "EditorExitService.mayLeave",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-exit.service.ts#EditorExitService.logOut",
+      "label": "Method",
+      "name": "EditorExitService.logOut",
+      "parent": "EditorExitService",
+      "signature": "async logOut(): Promise<void>",
+      "description": "Handles the application logout process. It first checks if the user can leave via mayLeave(); if not, it returns immediately. If allowed, it awaits the logout call from AuthService and then navigates to the /login route.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "calls external authentication service and navigates the router",
+      "calls": [
+        "EditorExitService.mayLeave",
+        "firstValueFrom",
+        "AuthService.logout",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-exit.service.ts#EditorExitService.mayLeave",
+      "label": "Method",
+      "name": "EditorExitService.mayLeave",
+      "parent": "EditorExitService",
+      "signature": "private async mayLeave(): Promise<boolean>",
+      "description": "Determines if the user is permitted to leave the editor. It first checks if there are no dirty changes using SceneDirtyService.dirty(); if so, it returns true. If changes exist, it prompts the user via AssetsExplorerService.ask(); if the user confirms leaving, it marks the scene as clean.",
+      "params": {},
+      "returns": "Promise<boolean>",
+      "raises": [],
+      "side_effects": "mutates the scene state by calling markClean() if the user confirms leaving",
+      "calls": [
+        "SceneDirtyService.dirty",
+        "AssetsExplorerService.ask",
+        "SceneDirtyService.markClean"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

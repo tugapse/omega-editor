@@ -1,0 +1,155 @@
+{
+  "source_path": "/editor/terrain/relief/layers/area-frame.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/layers/area-frame.ts#AreaFrame",
+      "label": "Class",
+      "name": "AreaFrame",
+      "parent": "",
+      "signature": "export class AreaFrame {",
+      "description": "Service that calculates and manages the coordinate transformations between world metres and normalized relative coordinates (0 to 1) for a specific area within a terrain's relief. It stores the area's bounding box and derives scaling factors from its dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/area-frame.ts#AreaFrame.unit",
+      "label": "Property",
+      "name": "AreaFrame.unit",
+      "parent": "AreaFrame",
+      "signature": "readonly unit: number;",
+      "description": "Stores the scaling factor, which is defined as the maximum of the area's calculated width and depth in metres.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/area-frame.ts#AreaFrame.width",
+      "label": "Property",
+      "name": "AreaFrame.width",
+      "parent": "AreaFrame",
+      "signature": "private readonly width: number;",
+      "description": "Stores the calculated width of the area in metres, ensuring it is at least 1e-6 to prevent division by zero.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/area-frame.ts#AreaFrame.depth",
+      "label": "Property",
+      "name": "AreaFrame.depth",
+      "parent": "AreaFrame",
+      "signature": "private readonly depth: number;",
+      "description": "Stores the calculated depth of the area in metres, ensuring it is at least 1e-6 to prevent division by zero.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/area-frame.ts#AreaFrame.constructor",
+      "label": "Constructor",
+      "name": "AreaFrame.constructor",
+      "parent": "AreaFrame",
+      "signature": "constructor(private readonly area: ReliefArea)",
+      "description": "Initializes the AreaFrame by calculating the area's width and depth, and setting the unit to the maximum of these two dimensions. It relies on the provided ReliefArea object having valid bounding box coordinates.",
+      "params": {
+        "area": "The ReliefArea object defining the area's bounding box (x0, x1, z0, z1)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/area-frame.ts#AreaFrame.proportions",
+      "label": "Property",
+      "name": "AreaFrame.proportions",
+      "parent": "AreaFrame",
+      "signature": "get proportions(): ShapeFrame",
+      "description": "Calculates and returns the area's proportions (sx and sz) relative to the frame's unit, which are used to shape the area for processing.",
+      "params": {},
+      "returns": "a ShapeFrame object containing normalized proportions",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/area-frame.ts#AreaFrame.toU",
+      "label": "Method",
+      "name": "AreaFrame.toU",
+      "parent": "AreaFrame",
+      "signature": "toU(x: number): number",
+      "description": "Calculates the normalized U coordinate (0 to 1) corresponding to a given world X coordinate by subtracting the area's starting X (x0) and dividing by the area's calculated width.",
+      "params": {
+        "x": "World X coordinate in metres"
+      },
+      "returns": "the normalized U coordinate",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/area-frame.ts#AreaFrame.toV",
+      "label": "Method",
+      "name": "AreaFrame.toV",
+      "parent": "AreaFrame",
+      "signature": "toV(z: number): number",
+      "description": "Calculates the normalized V coordinate (0 to 1) corresponding to a given world Z coordinate by subtracting the area's starting Z (z0) and dividing by the area's calculated depth.",
+      "params": {
+        "z": "World Z coordinate in metres"
+      },
+      "returns": "the normalized V coordinate",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/area-frame.ts#AreaFrame.toX",
+      "label": "Method",
+      "name": "AreaFrame.toX",
+      "parent": "AreaFrame",
+      "signature": "toX(u: number): number",
+      "description": "Calculates the world X coordinate by starting at the area's initial X (x0) and adding the normalized U coordinate multiplied by the area's width.",
+      "params": {
+        "u": "Normalized U coordinate (0 to 1)"
+      },
+      "returns": "the world X coordinate in metres",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/area-frame.ts#AreaFrame.toZ",
+      "label": "Method",
+      "name": "AreaFrame.toZ",
+      "parent": "AreaFrame",
+      "signature": "toZ(v: number): number",
+      "description": "Calculates the world Z coordinate by starting at the area's initial Z (z0) and adding the normalized V coordinate multiplied by the area's depth.",
+      "params": {
+        "v": "Normalized V coordinate (0 to 1)"
+      },
+      "returns": "the world Z coordinate in metres",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

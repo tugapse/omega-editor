@@ -1,0 +1,139 @@
+{
+  "source_path": "/editor/props/textures/leaf-outline.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/props/textures/leaf-outline.ts#FORM_WIDTH",
+      "label": "Constant",
+      "name": "FORM_WIDTH",
+      "parent": "",
+      "signature": "export const FORM_WIDTH: Record<LeafForm, number> = { oval: 0.42, pointed: 0.3, heart: 0.85, lobed: 0.55, maple: 1, needle: 0.06 };",
+      "description": "A record mapping each defined LeafForm to its natural half width against its half length.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/leaf-outline.ts#MAPLE",
+      "label": "Variable",
+      "name": "MAPLE",
+      "parent": "",
+      "signature": "const MAPLE = [[0, 1.4], [0.85, 1.1], [-0.85, 1.1], [1.75, 0.65], [-1.75, 0.65]].map(([angle, length]) => ({ cos: Math.cos(angle), sin: Math.sin(angle), length }));",
+      "description": "An array defining the lobes of a maple leaf, containing pre-calculated cosine, sine, and length for each lobe.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/leaf-outline.ts#MAPLE_CENTRE",
+      "label": "Variable",
+      "name": "MAPLE_CENTRE",
+      "parent": "",
+      "signature": "const MAPLE_CENTRE = -0.4;",
+      "description": "A constant representing the central point where the lobes of the maple leaf meet.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/leaf-outline.ts#LeafOutline",
+      "label": "Class",
+      "name": "LeafOutline",
+      "parent": "",
+      "signature": "export class LeafOutline {",
+      "description": "Class that calculates the mathematical reach distance of various leaf outline shapes for a given point within the leaf's frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/leaf-outline.ts#LeafOutline.reach",
+      "label": "Method",
+      "name": "LeafOutline.reach",
+      "parent": "LeafOutline",
+      "signature": "static reach(form: LeafForm, k: number, w: number, teeth: number): number",
+      "description": "Calculates the reach distance for a point within a leaf shape. It first checks boundary conditions on k; if k is outside [-1, 1], it returns Infinity. If the form is 'maple', it delegates to mapleReach. Otherwise, it calculates halfWidth and tooth values before returning a/half, unless a specific notch condition for 'heart' is met, in which case it returns Infinity.",
+      "params": {
+        "form": "The leaf outline type (LeafForm)",
+        "k": "Coordinate along the leaf, ranging from -1 (base) to 1 (tip)",
+        "w": "Coordinate across the leaf, in natural half widths",
+        "teeth": "Depth of the edge's teeth, ranging from 0 to 1"
+      },
+      "returns": "The calculated reach distance, or Infinity if boundary conditions or notch conditions are met.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LeafOutline.mapleReach",
+        "LeafOutline.halfWidth",
+        "LeafOutline.tooth"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/leaf-outline.ts#LeafOutline.halfWidth",
+      "label": "Method",
+      "name": "LeafOutline.halfWidth",
+      "parent": "LeafOutline",
+      "signature": "private static halfWidth(form: LeafForm, k: number, s: number): number",
+      "description": "Calculates the natural half width of a leaf form based on its type and normalized coordinates. It uses different mathematical formulas depending on the form: 'pointed' uses a sine function, 'heart' uses a piecewise function, 'lobed' uses a formula involving sqrt(1-k^2) and cosine, and other forms use a formula involving sqrt(1-k^2) and max(k, 0).",
+      "params": {
+        "form": "The leaf outline type (LeafForm)",
+        "k": "Coordinate along the leaf",
+        "s": "Normalized coordinate s = (k + 1) / 2"
+      },
+      "returns": "The calculated half width value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/leaf-outline.ts#LeafOutline.mapleReach",
+      "label": "Method",
+      "name": "LeafOutline.mapleReach",
+      "parent": "LeafOutline",
+      "signature": "private static mapleReach(k: number, w: number, teeth: number): number",
+      "description": "Calculates the minimum reach distance for a maple leaf shape by iterating over all predefined lobes. For each lobe, it calculates the 'along' and 'across' distances, checks if the parameter t is within [0, 1], and updates the best reach by taking the minimum of across/half if half is positive.",
+      "params": {
+        "k": "Coordinate along the leaf",
+        "w": "Coordinate across the leaf",
+        "teeth": "Depth of the edge's teeth"
+      },
+      "returns": "The minimum calculated reach distance, or Infinity if no lobes yield a finite result.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LeafOutline.tooth"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/leaf-outline.ts#LeafOutline.tooth",
+      "label": "Method",
+      "name": "LeafOutline.tooth",
+      "parent": "LeafOutline",
+      "signature": "private static tooth(at: number, depth: number): number",
+      "description": "Calculates a reduction factor for the edge based on the tooth depth and the fractional part of the 'at' parameter. It returns 1 minus the depth scaled by 0.4 times the fractional part of 'at'.",
+      "params": {
+        "at": "The parameter determining tooth position",
+        "depth": "The depth of the edge's teeth"
+      },
+      "returns": "The tooth reduction factor.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

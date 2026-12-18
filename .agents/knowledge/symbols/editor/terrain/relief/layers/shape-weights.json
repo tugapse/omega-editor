@@ -1,0 +1,240 @@
+{
+  "source_path": "/editor/terrain/relief/layers/shape-weights.ts",
+  "symbols": [
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#Weight",
+      "label": "Type",
+      "name": "Weight",
+      "parent": "",
+      "signature": "export type Weight = (u: number, v: number, ground?: number) => number;",
+      "description": "Represents a function that determines the influence weight of a shape at a specific point on the terrain. It is pure and deterministic, meaning the same inputs will always yield the same output.",
+      "params": {
+        "u": "The coordinate across the terrain (0-1)",
+        "v": "The coordinate deep into the terrain (0-1)",
+        "ground": "The height of the ground at the point (optional)"
+      },
+      "returns": "A number representing the weight (0 to 1)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#ShapeFrame",
+      "label": "Interface",
+      "name": "ShapeFrame",
+      "parent": "",
+      "signature": "export interface ShapeFrame { sx: number; sz: number; }",
+      "description": "Defines the dimensions of the terrain frame over its larger side. Shape lengths are calculated as fractions of these dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#SQUARE",
+      "label": "Constant",
+      "name": "SQUARE",
+      "parent": "",
+      "signature": "const SQUARE: ShapeFrame = { sx: 1, sz: 1 };",
+      "description": "A constant ShapeFrame representing a square terrain where both sides are normalized to 1.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#ShapeBlobs",
+      "label": "Type",
+      "name": "ShapeBlobs",
+      "parent": "",
+      "signature": "export type ShapeBlobs = Record<string, Float32Array | Uint8Array>;",
+      "description": "A record type used to hold arrays of data (Float32Array or Uint8Array) associated with painted shapes, keyed by a string identifier.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#ShapeWeights",
+      "label": "Class",
+      "name": "ShapeWeights",
+      "parent": "",
+      "signature": "export class ShapeWeights {",
+      "description": "A utility class containing static methods to calculate the influence weights of various geometric shapes on terrain height. It provides methods to generate individual shape weights and combine multiple shapes into a single composite weight function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#ShapeWeights.edgeFrame",
+      "label": "Method",
+      "name": "ShapeWeights.edgeFrame",
+      "parent": "ShapeWeights",
+      "signature": "static edgeFrame(edge: TerrainEdge, u: number, v: number, frame: ShapeFrame = SQUARE): [number, number]",
+      "description": "Calculates the distance from a given point (u, v) to a specified terrain edge ('near', 'far', 'left', or 'right'). It returns an array containing the distance and the position along that edge, both normalized between 0 and 1.",
+      "params": {
+        "edge": "The specific edge of the terrain to measure distance to (e.g., 'near', 'far').",
+        "u": "The coordinate across the terrain (0-1).",
+        "v": "The coordinate deep into the terrain (0-1).",
+        "frame": "The terrain's proportions (defaults to SQUARE)."
+      },
+      "returns": "A tuple containing [distance from the edge, position along it], both 0-1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#ShapeWeights.segmentDistance",
+      "label": "Method",
+      "name": "ShapeWeights.segmentDistance",
+      "parent": "ShapeWeights",
+      "signature": "static segmentDistance(u: number, v: number, a: [number, number], b: [number, number]): number",
+      "description": "Computes the shortest Euclidean distance between a point (u, v) and the line segment defined by points a and b. It clamps the projection parameter 't' between 0 and 1 to ensure the closest point lies on the segment.",
+      "params": {
+        "u": "The x-coordinate of the point.",
+        "v": "The y-coordinate of the point.",
+        "a": "The starting point of the segment [x, z].",
+        "b": "The ending point of the segment [x, z]."
+      },
+      "returns": "The calculated distance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#ShapeWeights.of",
+      "label": "Method",
+      "name": "ShapeWeights.of",
+      "parent": "ShapeWeights",
+      "signature": "static of(shape: LayerShape, blobs: ShapeBlobs = {}, frame: ShapeFrame = SQUARE): Weight",
+      "description": "Generates a specific Weight function based on the kind of the provided shape. It delegates the calculation to specialized private methods (band, blob, path, painted) depending on the shape's kind, or returns a constant 1 function if the shape is 'whole' and heights are absent.",
+      "params": {
+        "shape": "The LayerShape whose weight function is to be generated.",
+        "blobs": "The shape's data arrays, required for 'painted' shapes (defaults to empty).",
+        "frame": "The terrain's proportions (defaults to SQUARE)."
+      },
+      "returns": "A Weight function.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HeightBands.weight",
+        "ShapeWeights.band",
+        "ShapeWeights.blob",
+        "ShapeWeights.path",
+        "ShapeWeights.painted"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#ShapeWeights.strongest",
+      "label": "Method",
+      "name": "ShapeWeights.strongest",
+      "parent": "ShapeWeights",
+      "signature": "static strongest(shapes: LayerShape[], blobs: ShapeBlobs = {}, frame: ShapeFrame = SQUARE): Weight",
+      "description": "Combines an array of shapes into a single composite Weight function. It iterates through the weight functions generated for each shape, returning the maximum weight found at any point. If no shapes are provided, it returns a function that always yields 0.",
+      "params": {
+        "shapes": "An array of LayerShape objects to combine.",
+        "blobs": "The shape's data arrays (defaults to empty).",
+        "frame": "The terrain's proportions (defaults to SQUARE)."
+      },
+      "returns": "A composite Weight function.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeWeights.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#ShapeWeights.band",
+      "label": "Method",
+      "name": "ShapeWeights.band",
+      "parent": "ShapeWeights",
+      "signature": "private static band(s: BandShape, frame: ShapeFrame): Weight",
+      "description": "Calculates the weight function for a 'band' shape. It determines the distance to the edge using edgeFrame, calculates a wobble factor using FBM noise, and applies a smoothing function based on the distance and the shape's reach and fade parameters.",
+      "params": {
+        "s": "The BandShape instance.",
+        "frame": "The terrain's proportions."
+      },
+      "returns": "A Weight function.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeWeights.edgeFrame",
+        "ShapeNoise.fbm",
+        "ShapeNoise.smoothstep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#ShapeWeights.blob",
+      "label": "Method",
+      "name": "ShapeWeights.blob",
+      "parent": "ShapeWeights",
+      "signature": "private static blob(s: BlobShape, frame: ShapeFrame): Weight",
+      "description": "Generates the weight function for a 'blob' shape. It transforms the input coordinates based on the shape's rotation and aspect ratio, calculates the distance from the rotated center, and modifies the radius using FBM noise for variation before applying a smoothstep function.",
+      "params": {
+        "s": "The BlobShape instance.",
+        "frame": "The terrain's proportions."
+      },
+      "returns": "A Weight function.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeNoise.fbm",
+        "ShapeNoise.smoothstep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#ShapeWeights.path",
+      "label": "Method",
+      "name": "ShapeWeights.path",
+      "parent": "ShapeWeights",
+      "signature": "private static path(s: PathShape, frame: ShapeFrame): Weight",
+      "description": "Creates the weight function for a 'path' shape. It first converts the path points to world coordinates, then calculates the minimum distance from the query point to all segments of the path using segmentDistance. The final weight is derived from this minimum distance, modified by a wobble factor derived from FBM noise.",
+      "params": {
+        "s": "The PathShape instance.",
+        "frame": "The terrain's proportions."
+      },
+      "returns": "A Weight function.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeWeights.segmentDistance",
+        "ShapeNoise.fbm",
+        "ShapeNoise.smoothstep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/shape-weights.ts#ShapeWeights.painted",
+      "label": "Method",
+      "name": "ShapeWeights.painted",
+      "parent": "ShapeWeights",
+      "signature": "private static painted(s: PaintedShape, blobs: ShapeBlobs): Weight",
+      "description": "Generates the weight function for a 'painted' shape by sampling values from the provided blob map. It performs bilinear interpolation across the grid defined by the shape's size to determine the weight at the given coordinates.",
+      "params": {
+        "s": "The PaintedShape instance.",
+        "blobs": "The map data array associated with the painted shape."
+      },
+      "returns": "A Weight function.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

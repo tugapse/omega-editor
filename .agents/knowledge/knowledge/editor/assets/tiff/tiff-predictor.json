@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "TiffPredictor",
+    "source_path": "/editor/assets/tiff/tiff-predictor.ts",
+    "doc_path": "/editor/assets/tiff/tiff-predictor.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component, TiffPredictor, is responsible for correcting specific byte ordering errors present in big-endian TIFF samples. It implements a static 'undo' method that iterates over sample data to reverse incorrect horizontal difference summations that occurred when data was treated as little-endian. The core logic relies on a byte-swapping mechanism to restore the correct 16-bit word representation within the input samples array."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/tiff/tiff-predictor.ts",
+      "target": "/editor/assets/tiff/tiff-predictor.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

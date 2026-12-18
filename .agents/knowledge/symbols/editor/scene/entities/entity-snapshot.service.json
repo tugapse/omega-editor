@@ -1,0 +1,86 @@
+{
+  "source_path": "/editor/scene/entities/entity-snapshot.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/entity-snapshot.service.ts#SnapshotLink",
+      "label": "Interface",
+      "name": "SnapshotLink",
+      "parent": "",
+      "signature": "interface SnapshotLink { uri: string; prefab: PrefabData; overrides: PrefabOverrideSet; ids: { [prefabId: string]: string }; }",
+      "description": "Represents a link to a prefab instance, containing the URI, the base prefab data, calculated overrides, and a map of prefab IDs to scene IDs for reconstruction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-snapshot.service.ts#EntitySnapshot",
+      "label": "Interface",
+      "name": "EntitySnapshot",
+      "parent": "",
+      "signature": "export interface EntitySnapshot { name: string; data: PrefabData; link: SnapshotLink | null; }",
+      "description": "Encapsulates the complete state of an entity and its children at a specific point in time, allowing it to be rebuilt later without modification.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-snapshot.service.ts#EntitySnapshotService",
+      "label": "Class",
+      "name": "EntitySnapshotService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class EntitySnapshotService {",
+      "description": "Service responsible for capturing the current state of a scene entity into an EntitySnapshot and subsequently rebuilding that state back into the scene for operations like copy, paste, and undo.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-snapshot.service.ts#EntitySnapshotService.take",
+      "label": "Method",
+      "name": "EntitySnapshotService.take",
+      "parent": "EntitySnapshotService",
+      "signature": "async take(entity: SceneEntity): Promise<EntitySnapshot>",
+      "description": "Captures the current state of a given scene entity into an EntitySnapshot. If the entity is a linked prefab instance, it fetches the base prefab data using the link service to construct a detailed snapshot.",
+      "params": {
+        "entity": "The SceneEntity whose state is to be captured"
+      },
+      "returns": "A promise that resolves to the EntitySnapshot containing the entity's name, data, and optional link.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Prefabs.fromEntity",
+        "this.links.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-snapshot.service.ts#EntitySnapshotService.restore",
+      "label": "Method",
+      "name": "EntitySnapshotService.restore",
+      "parent": "EntitySnapshotService",
+      "signature": "async restore(snapshot: EntitySnapshot, parent: Transform | null, keepIds: boolean): Promise<SceneEntity | null>",
+      "description": "Rebuilds the state contained within an EntitySnapshot back into the scene under a specified parent transform. It either instantiates a linked prefab or uses standalone data, respecting the `keepIds` flag to determine if original entity IDs should be preserved.",
+      "params": {
+        "snapshot": "The EntitySnapshot containing the state to restore",
+        "parent": "The Transform under which the restored entities should be placed",
+        "keepIds": "A boolean indicating whether to restore original entity IDs or generate fresh ones"
+      },
+      "returns": "A promise that resolves to the root SceneEntity of the restored structure, or null if the scene or GL context is unavailable.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Prefabs.instantiate"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

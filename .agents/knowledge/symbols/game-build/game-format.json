@@ -1,0 +1,180 @@
+{
+  "source_path": "/game-build/game-format.ts",
+  "symbols": [
+    {
+      "id": "src/game-build/game-format.ts#GAME_FORMAT",
+      "label": "Constant",
+      "name": "GAME_FORMAT",
+      "parent": "",
+      "signature": "export const GAME_FORMAT = 'omega-game';",
+      "description": "Defines the string identifier for the exported game format, which is 'omega-game'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/game-format.ts#GAME_FORMAT_VERSION",
+      "label": "Constant",
+      "name": "GAME_FORMAT_VERSION",
+      "parent": "",
+      "signature": "export const GAME_FORMAT_VERSION = 1;",
+      "description": "Specifies the current version number of the game format structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/game-format.ts#GAME_DIR",
+      "label": "Constant",
+      "name": "GAME_DIR",
+      "parent": "",
+      "signature": "export const GAME_DIR = 'game/';",
+      "description": "Defines the directory path where game files are located.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/game-format.ts#MANIFEST_FILE",
+      "label": "Constant",
+      "name": "MANIFEST_FILE",
+      "parent": "",
+      "signature": "export const MANIFEST_FILE = 'game.json';",
+      "description": "Defines the filename for the game manifest.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/game-format.ts#SCRIPTS_FILE",
+      "label": "Constant",
+      "name": "SCRIPTS_FILE",
+      "parent": "",
+      "signature": "export const SCRIPTS_FILE = 'scripts.js';",
+      "description": "Defines the filename for the project's compiled scripts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/game-format.ts#ASSETS_DIR",
+      "label": "Constant",
+      "name": "ASSETS_DIR",
+      "parent": "",
+      "signature": "export const ASSETS_DIR = 'assets/';",
+      "description": "Defines the directory path for game assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/game-format.ts#GameScene",
+      "label": "Interface",
+      "name": "GameScene",
+      "parent": "",
+      "signature": "export interface GameScene { id: string; name: string; }",
+      "description": "Represents a scene within the game, containing its unique asset ID and display name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/game-format.ts#GameManifest",
+      "label": "Interface",
+      "name": "GameManifest",
+      "parent": "",
+      "signature": "export interface GameManifest { format: typeof GAME_FORMAT; version: number; name: string; gameVersion: string; build: string; background: string; startScene: string; scenes: GameScene[]; sound?: SoundSettings; scripts: string | null; assets: Record<string, string>; }",
+      "description": "Defines the structure of the game manifest file (game.json), which describes the game's contents, including scenes, assets, and metadata.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/game-format.ts#ASSET_URI",
+      "label": "Constant",
+      "name": "ASSET_URI",
+      "parent": "",
+      "signature": "const ASSET_URI = /^asset://([0-9a-f-]{36})/i;",
+      "description": "A regular expression used to match asset URIs in the format 'asset://<36-character hex ID>'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/game-format.ts#GameFormat",
+      "label": "Class",
+      "name": "GameFormat",
+      "parent": "",
+      "signature": "export class GameFormat { ... }",
+      "description": "Provides static methods for validating and parsing the structure of an exported game manifest.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/game-format.ts#GameFormat.assetId",
+      "label": "Method",
+      "name": "GameFormat.assetId",
+      "parent": "GameFormat",
+      "signature": "static assetId(uri: string): string | null",
+      "description": "Extracts the 36-character hexadecimal asset ID from a given URI string if it matches the 'asset://<id>' pattern; otherwise, it returns null.",
+      "params": {
+        "uri": "The URI string to parse"
+      },
+      "returns": "the extracted 36-character hex ID in lowercase, or null if no match is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/game-format.ts#GameFormat.parseManifest",
+      "label": "Method",
+      "name": "GameFormat.parseManifest",
+      "parent": "GameFormat",
+      "signature": "static parseManifest(value: unknown): GameManifest",
+      "description": "Validates an unknown value to ensure it conforms to the GameManifest structure, checking for the correct format identifier, the presence of scenes and assets, and ensuring the manifest version is not newer than the player supports.",
+      "params": {
+        "value": "The parsed JSON object to validate"
+      },
+      "returns": "the validated GameManifest object",
+      "raises": [
+        "Error when the format does not match GAME_FORMAT, or scenes/assets are missing",
+        "Error when the manifest version exceeds GAME_FORMAT_VERSION"
+      ],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

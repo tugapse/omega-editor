@@ -1,0 +1,187 @@
+{
+  "source_path": "/editor/props/format/prop-bin-reader.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PROP_BIN_MAGIC",
+      "label": "Constant",
+      "name": "PROP_BIN_MAGIC",
+      "parent": "",
+      "signature": "export const PROP_BIN_MAGIC = 'OPRP';",
+      "description": "A constant string used as a magic number to identify the file format as a baked prop binary.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PROP_BIN_VERSION",
+      "label": "Constant",
+      "name": "PROP_BIN_VERSION",
+      "parent": "",
+      "signature": "export const PROP_BIN_VERSION = 1;",
+      "description": "The current version number for the baked prop binary format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PROP_VERTEX_FLOATS",
+      "label": "Constant",
+      "name": "PROP_VERTEX_FLOATS",
+      "parent": "",
+      "signature": "export const PROP_VERTEX_FLOATS = 12;",
+      "description": "Defines the number of Float32 values per vertex, which is 12 (pos3 normal3 uv2 extra4).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PropBinMesh",
+      "label": "Interface",
+      "name": "PropBinMesh",
+      "parent": "",
+      "signature": "export interface PropBinMesh { variant: number; lod: number; firstVertex: number; vertexCount: number; firstIndex: number; indexCount: number; }",
+      "description": "Represents a single mesh variant at a specific level of detail within the baked prop file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PropBinTexture",
+      "label": "Interface",
+      "name": "PropBinTexture",
+      "parent": "",
+      "signature": "export interface PropBinTexture { offset: number; length: number; mime: string; width: number; height: number; }",
+      "description": "Describes a texture resource stored within the baked prop file, including its location and dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PropBinHeader",
+      "label": "Interface",
+      "name": "PropBinHeader",
+      "parent": "",
+      "signature": "export interface PropBinHeader { category: 'tree' | 'grass' | 'stone' | 'rock'; footprint: { height: number; radius: number; trunk: number; sink: number }; collision: { kind: 'none' | 'trunk' | 'sphere'; radius: number; minSize: number }; wind: 'none' | 'grass' | 'tree'; shadows: boolean; doubleSided: boolean; alphaCutoff?: number; lod: number[]; variants: number; levels: number; vertexFloats: number; vertices: { offset: number; count: number }; indices: { offset: number; count: number; type: 'u16' | 'u32' }; textures: { albedo?: PropBinTexture; normal?: PropBinTexture }; meshes: PropBinMesh[]; }",
+      "description": "Contains all metadata for a baked prop, including structural information, collision data, and references to vertex and texture blocks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PropBin",
+      "label": "Interface",
+      "name": "PropBin",
+      "parent": "",
+      "signature": "export interface PropBin { header: PropBinHeader; vertices: Float32Array; indices: Uint16Array | Uint32Array; mesh(variant: number, lod: number): { vertices: Float32Array; indices: Uint16Array | Uint32Array } | null; texture(name: 'albedo' | 'normal'): Uint8Array | null; }",
+      "description": "Represents a fully loaded baked prop, providing access to its header, vertex/index data, and methods to retrieve specific mesh variants or textures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PropBinError",
+      "label": "Class",
+      "name": "PropBinError",
+      "parent": "",
+      "signature": "export class PropBinError extends Error {}",
+      "description": "Represents an error encountered while reading or parsing a baked prop file, indicating corruption or format mismatch.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PropBinReader",
+      "label": "Class",
+      "name": "PropBinReader",
+      "parent": "",
+      "signature": "export class PropBinReader {}",
+      "description": "Provides static methods to read and parse the binary data of a baked prop (.prop.bin) file into a structured PropBin object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PropBinReader.read",
+      "label": "Method",
+      "name": "PropBinReader.read",
+      "parent": "PropBinReader",
+      "signature": "static read(data: ArrayBuffer | Uint8Array): PropBin",
+      "description": "Reads the raw binary data of a baked prop, performing validation checks on the magic number, version, and header structure. It returns a PropBin object containing all parsed data views.",
+      "params": {
+        "data": "The file's bytes, provided as an ArrayBuffer or Uint8Array."
+      },
+      "returns": "The fully constructed PropBin object.",
+      "raises": [
+        "PropBinError when the input data is too short for a baked prop.",
+        "PropBinError when the magic number does not match PROP_BIN_MAGIC.",
+        "PropBinError when the version is newer than PROP_BIN_VERSION.",
+        "PropBinError when the header length extends past the file boundary.",
+        "PropBinError when the header content is not valid JSON.",
+        "PropBinError when the vertex format is unknown."
+      ],
+      "side_effects": "Mutates the input data by creating a slice if the byte offset is not a multiple of 4 to ensure correct block alignment for views.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PropBin.mesh",
+      "label": "Method",
+      "name": "PropBin.mesh",
+      "parent": "PropBin",
+      "signature": "mesh(variant: number, lod: number): { vertices: Float32Array; indices: Uint16Array | Uint32Array } | null",
+      "description": "Retrieves the vertex and index data for a specific mesh variant and level of detail from the loaded prop. It searches the header's mesh list for a matching variant and LOD.",
+      "params": {
+        "variant": "The variant ID of the mesh to retrieve.",
+        "lod": "The level of detail ID of the mesh to retrieve."
+      },
+      "returns": "An object containing Float32Array vertices and Uint16Array/Uint32Array indices, or null if no matching mesh is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/format/prop-bin-reader.ts#PropBin.texture",
+      "label": "Method",
+      "name": "PropBin.texture",
+      "parent": "PropBin",
+      "signature": "texture(name: 'albedo' | 'normal'): Uint8Array | null",
+      "description": "Extracts the raw byte data for a specified texture (albedo or normal) from the prop's header metadata. It returns null if the texture is not defined or if its offset exceeds the file length.",
+      "params": {
+        "name": "The name of the texture to retrieve ('albedo' or 'normal')."
+      },
+      "returns": "A Uint8Array containing the PNG bytes of the texture, or null if not found or invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

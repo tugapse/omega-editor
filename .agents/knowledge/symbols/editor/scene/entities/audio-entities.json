@@ -1,0 +1,71 @@
+{
+  "source_path": "/editor/scene/entities/audio-entities.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/entities/audio-entities.ts#AudioEntities",
+      "label": "Class",
+      "name": "AudioEntities",
+      "parent": "",
+      "signature": "export class AudioEntities {",
+      "description": "Utility class that provides static methods for creating and configuring SceneEntity objects to play audio sounds. It encapsulates logic for identifying audio assets and generating necessary clip names.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/audio-entities.ts#AudioEntities.isAudioFile",
+      "label": "Method",
+      "name": "AudioEntities.isAudioFile",
+      "parent": "AudioEntities",
+      "signature": "static isAudioFile(file: { name: string; type?: string }): boolean",
+      "description": "Checks if a given file object represents an audio asset. It returns true if the file type is explicitly 'audio' or if the file name matches common audio extensions (wav, mp3, ogg, flac, m4a) case-insensitively.",
+      "params": {
+        "file": "The file object containing name and optional type"
+      },
+      "returns": "boolean indicating if the file is an audio asset",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/audio-entities.ts#AudioEntities.clipName",
+      "label": "Method",
+      "name": "AudioEntities.clipName",
+      "parent": "AudioEntities",
+      "signature": "static clipName(fileName: string): string",
+      "description": "Generates the clip name used by audio emitters by removing the file's extension from the full file name string.",
+      "params": {
+        "fileName": "The name of the file"
+      },
+      "returns": "The file name without its extension",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/audio-entities.ts#AudioEntities.createEmitter",
+      "label": "Method",
+      "name": "AudioEntities.createEmitter",
+      "parent": "AudioEntities",
+      "signature": "static createEmitter(name: string, file?: { id: string; name: string }): SceneEntity",
+      "description": "Instantiates and configures a SceneEntity to function as an audio emitter. It creates a new SceneEntity, initializes an AudioEmitterBehaviour, and populates the emitter's clips array if a file object is provided by resolving its URI and deriving the clip name.",
+      "params": {
+        "name": "The entity's name",
+        "file": "The optional file object containing ID and name"
+      },
+      "returns": "The configured SceneEntity instance",
+      "raises": [],
+      "side_effects": "mutates the emitter's clips array if a file is provided",
+      "calls": [
+        "SceneEntity.instanciate",
+        "TextureRefs.uri"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "source_path": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#FilterField",
+      "label": "Type",
+      "name": "FilterField",
+      "parent": "",
+      "signature": "export interface FilterField { key: string; label: string; kind: 'range' | 'number' | 'toggle' | 'text'; min?: number; max?: number; step?: number; unit?: string; log?: boolean; }",
+      "description": "Defines the structure for an editable field within an audio filter inspector. It holds metadata such as the field's key, display label, input type ('kind'), and range constraints (min, max, step). The 'log' property determines if values should be treated logarithmically for slider representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#frequency",
+      "label": "Function",
+      "name": "frequency",
+      "parent": "",
+      "signature": "const frequency = (): FilterField => ({ key: 'frequency', label: tr('label.frequency'), kind: 'range', min: 20, max: 20000, unit: 'Hz', log: true });",
+      "description": "Creates a predefined FilterField configuration for frequency parameters. This field is configured to use logarithmic scaling for its slider representation.",
+      "params": {},
+      "returns": "a FilterField object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped.tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#resonance",
+      "label": "Function",
+      "name": "resonance",
+      "parent": "",
+      "signature": "const resonance = (): FilterField => ({ key: 'resonance', label: tr('label.resonance'), kind: 'range', min: 0, max: 24, step: 0.5, unit: 'dB' });",
+      "description": "Creates a predefined FilterField configuration for resonance parameters. This field is configured for linear range editing.",
+      "params": {},
+      "returns": "a FilterField object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped.tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#mix",
+      "label": "Function",
+      "name": "mix",
+      "parent": "",
+      "signature": "const mix = (): FilterField => ({ key: 'mix', label: tr('label.mix'), kind: 'range', min: 0, max: 1, step: 0.01 });",
+      "description": "Creates a predefined FilterField configuration for mix parameters. This field is configured for linear range editing, typically representing a blend ratio.",
+      "params": {},
+      "returns": "a FilterField object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped.tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#KnownFilter",
+      "label": "Interface",
+      "name": "KnownFilter",
+      "parent": "",
+      "signature": "interface KnownFilter { label: () => string; fields: () => FilterField[]; }",
+      "description": "Defines the structure for a known engine filter, requiring methods to retrieve its display label and its associated list of editable fields.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#KNOWN",
+      "label": "Constant",
+      "name": "KNOWN",
+      "parent": "",
+      "signature": "const KNOWN: Record<string, KnownFilter> = { ... }",
+      "description": "A record mapping known engine filter class names (e.g., 'LowPassFilter') to their specific configuration objects. Each configuration provides a function to get the display label and a function to generate the list of associated FilterField definitions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#FilterFields",
+      "label": "Class",
+      "name": "FilterFields",
+      "parent": "",
+      "signature": "export class FilterFields { ... }",
+      "description": "Provides static utility methods for inspecting and defining audio filter parameters. It handles retrieving standardized field definitions for known engine filters and dynamically generating fields for custom filters based on their properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#FilterFields.label",
+      "label": "Method",
+      "name": "FilterFields.label",
+      "parent": "FilterFields",
+      "signature": "static label(className: string): string",
+      "description": "Determines the human-readable label for a given filter class name. If the name is in the KNOWN record, it uses the translated label; otherwise, it attempts to convert the camelCase class name into a readable string by removing the 'Filter' suffix and inserting spaces.",
+      "params": {
+        "className": "The class name of the filter"
+      },
+      "returns": "the determined string label",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#FilterFields.of",
+      "label": "Method",
+      "name": "FilterFields.of",
+      "parent": "FilterFields",
+      "signature": "static of(filter: AudioFilter): FilterField[]",
+      "description": "Generates the list of editable fields for a specific AudioFilter instance. If the filter is known, it returns the predefined fields; otherwise, it iterates over the filter's properties, skipping internal or reserved fields, and constructs a FilterField for each property based on its JavaScript type.",
+      "params": {
+        "filter": "The AudioFilter instance to inspect"
+      },
+      "returns": "an array of FilterField objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#FilterFields.toSlider",
+      "label": "Method",
+      "name": "FilterFields.toSlider",
+      "parent": "FilterFields",
+      "signature": "static toSlider(field: FilterField, value: number): number",
+      "description": "Maps a linear value to its corresponding position on a slider, applying a logarithmic transformation if the field is marked as logarithmic ('log' is true). If not logarithmic, it returns the value directly.",
+      "params": {
+        "field": "The field configuration containing scaling information",
+        "value": "The linear value to map"
+      },
+      "returns": "the scaled position on the slider",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#FilterFields.fromSlider",
+      "label": "Method",
+      "name": "FilterFields.fromSlider",
+      "parent": "FilterFields",
+      "signature": "static fromSlider(field: FilterField, position: number): number",
+      "description": "Maps a slider position back to its original value, applying an inverse logarithmic transformation if the field is marked as logarithmic. If not logarithmic, it returns the position directly.",
+      "params": {
+        "field": "The field configuration containing scaling information",
+        "position": "The position read from the slider"
+      },
+      "returns": "the original value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-fields.ts#FilterFields.sliderRange",
+      "label": "Method",
+      "name": "FilterFields.sliderRange",
+      "parent": "FilterFields",
+      "signature": "static sliderRange(field: FilterField): { min: number; max: number; step: number }",
+      "description": "Determines the minimum, maximum, and step size for a slider based on the field configuration. If the field is logarithmic, it calculates the log10 of the min/max values; otherwise, it uses the field's defined min, max, and step.",
+      "params": {
+        "field": "The field configuration"
+      },
+      "returns": "an object containing the slider's min, max, and step",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

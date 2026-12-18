@@ -1,0 +1,213 @@
+{
+  "source_path": "/editor/core/editor-visibility.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService",
+      "label": "Class",
+      "name": "EditorVisibilityService",
+      "parent": "",
+      "signature": "export class EditorVisibilityService {",
+      "description": "Service that manages editor-specific visibility and locking states for entities within a scene, controlling whether entities are drawn or selectable in the editor viewport. It subscribes to scene load/update events to synchronize visibility rules.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to EditorService events and mutates entity visibility states in the scene.",
+      "calls": [
+        "EditorService.onSceneLoaded.subscribe",
+        "EditorService.onSceneUpdated.subscribe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.hidden",
+      "label": "Property",
+      "name": "EditorVisibilityService.hidden",
+      "parent": "EditorVisibilityService",
+      "signature": "readonly hidden = signal<ReadonlySet<string>>(new Set());",
+      "description": "A signal holding a set of UUIDs for entities that are explicitly marked as hidden in the editor.",
+      "params": {},
+      "returns": "ReadonlySet<string>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.locked",
+      "label": "Property",
+      "name": "EditorVisibilityService.locked",
+      "parent": "EditorVisibilityService",
+      "signature": "readonly locked = signal<ReadonlySet<string>>(new Set());",
+      "description": "A signal holding a set of UUIDs for entities that are explicitly marked as locked in the editor.",
+      "params": {},
+      "returns": "ReadonlySet<string>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.realShow",
+      "label": "Property",
+      "name": "EditorVisibilityService.realShow",
+      "parent": "EditorVisibilityService",
+      "signature": "private readonly realShow = new Map<string, boolean>();",
+      "description": "A private map storing the original 'show' state (boolean) for every entity that the editor has hidden, keyed by UUID.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.constructor",
+      "label": "Constructor",
+      "name": "EditorVisibilityService.constructor",
+      "parent": "EditorVisibilityService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by subscribing to scene loaded and scene updated events from the EditorService, triggering the visibility application process upon receiving a scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to EditorService events.",
+      "calls": [
+        "EditorService.onSceneLoaded.subscribe",
+        "EditorService.onSceneUpdated.subscribe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.isHidden",
+      "label": "Method",
+      "name": "EditorVisibilityService.isHidden",
+      "parent": "EditorVisibilityService",
+      "signature": "isHidden(uuid: string): boolean {",
+      "description": "Checks if a specific entity is marked as hidden in the editor by checking the internal hidden set.",
+      "params": {
+        "uuid": "The UUID of the entity to check."
+      },
+      "returns": "True if the entity is hidden, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.isHiddenInEditor",
+      "label": "Method",
+      "name": "EditorVisibilityService.isHiddenInEditor",
+      "parent": "EditorVisibilityService",
+      "signature": "isHiddenInEditor(uuid: string): boolean {",
+      "description": "Checks if an entity or any of its descendants are hidden in the editor by checking the tracking map.",
+      "params": {
+        "uuid": "The UUID of the entity to check."
+      },
+      "returns": "True if the entity or any descendant is hidden, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.isLocked",
+      "label": "Method",
+      "name": "EditorVisibilityService.isLocked",
+      "parent": "EditorVisibilityService",
+      "signature": "isLocked(uuid: string): boolean {",
+      "description": "Checks if a specific entity is marked as locked in the editor by checking the internal locked set.",
+      "params": {
+        "uuid": "The UUID of the entity to check."
+      },
+      "returns": "True if the entity is locked, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.isLockedEntity",
+      "label": "Method",
+      "name": "EditorVisibilityService.isLockedEntity",
+      "parent": "EditorVisibilityService",
+      "signature": "isLockedEntity(entity: SceneEntity | null | undefined): boolean {",
+      "description": "Checks if an entity or any of its ancestors are locked, preventing viewport picking. It traverses up the parent chain until it reaches null or a locked entity.",
+      "params": {
+        "entity": "The entity to check, which can be null or undefined."
+      },
+      "returns": "True if the entity or any ancestor is locked, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.toggleHidden",
+      "label": "Method",
+      "name": "EditorVisibilityService.toggleHidden",
+      "parent": "EditorVisibilityService",
+      "signature": "toggleHidden(entity: SceneEntity): void {",
+      "description": "Toggles the hidden state of a given entity by adding or removing its UUID from the hidden set and then applies the visibility rules to the current scene.",
+      "params": {
+        "entity": "The entity whose visibility state should be toggled."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the hidden set and calls apply() to update the scene state.",
+      "calls": [
+        "EditorVisibilityService.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.toggleLocked",
+      "label": "Method",
+      "name": "EditorVisibilityService.toggleLocked",
+      "parent": "EditorVisibilityService",
+      "signature": "toggleLocked(entity: SceneEntity): void {",
+      "description": "Toggles the locked state of a given entity by adding or removing its UUID from the locked set.",
+      "params": {
+        "entity": "The entity whose lock state should be toggled."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the locked set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.withSavedVisibility",
+      "label": "Method",
+      "name": "EditorVisibilityService.withSavedVisibility",
+      "parent": "EditorVisibilityService",
+      "signature": "withSavedVisibility<T>(fn: () => T): T {",
+      "description": "Executes a provided function while temporarily restoring the original 'show' values for all entities previously hidden by the editor. It ensures the original state is reset afterward.",
+      "params": {
+        "fn": "The function to execute with saved visibility restored."
+      },
+      "returns": "The result of the function execution.",
+      "raises": [],
+      "side_effects": "Temporarily mutates entity 'show' properties on scene objects.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-visibility.service.ts#EditorVisibilityService.apply",
+      "label": "Method",
+      "name": "EditorVisibilityService.apply",
+      "parent": "EditorVisibilityService",
+      "signature": "private apply(scene: Scene): void {",
+      "description": "Synchronizes the editor's hidden and locked states with the scene objects. It identifies all entities affected by the hidden set, saves the original 'show' state for newly hidden entities, and restores the original state for entities being unhidden.",
+      "params": {
+        "scene": "The scene object to apply visibility rules to."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'show' property of scene entities and updates the internal realShow map.",
+      "calls": [
+        "EntityTree.subtree"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

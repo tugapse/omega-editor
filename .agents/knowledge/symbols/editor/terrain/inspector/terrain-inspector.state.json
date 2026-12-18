@@ -1,0 +1,723 @@
+{
+  "source_path": "/editor/terrain/inspector/terrain-inspector.state.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#InspectorMemory",
+      "label": "Type",
+      "name": "InspectorMemory",
+      "parent": "",
+      "signature": "interface InspectorMemory {",
+      "description": "Defines the state that the inspector remembers for a terrain instance when it is closed, including tab, brushes, and generator settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainJobState",
+      "label": "Type",
+      "name": "TerrainJobState",
+      "parent": "",
+      "signature": "interface TerrainJobState {",
+      "description": "Represents the state of a long-running job on the terrain, tracking its kind, current progress, and the job handle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#NO_SHAPE_TOOL",
+      "label": "Constant",
+      "name": "NO_SHAPE_TOOL",
+      "parent": "",
+      "signature": "export const NO_SHAPE_TOOL: ShapeToolState = {",
+      "description": "A default state object for the shape tool when no specific shape is being edited.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#masks",
+      "label": "Variable",
+      "name": "masks",
+      "parent": "",
+      "signature": "const masks = new WeakMap<TerrainBehaviour, ReliefMask>();",
+      "description": "A module-level WeakMap used to store and retrieve ReliefMask instances associated with specific TerrainBehaviour instances.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "maintains state across terrain instances",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService",
+      "label": "Class",
+      "name": "TerrainInspectorStateService",
+      "parent": "",
+      "signature": "@Injectable() export class TerrainInspectorStateService {",
+      "description": "Service that manages the component-scoped state and viewport bridge for the TerrainInspector, persisting UI memory per terrain instance across sessions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.material",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.material",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get material(): TerrainMaterial {",
+      "description": "Returns the material associated with the terrain instance.",
+      "params": {},
+      "returns": "the TerrainMaterial instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.layers",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.layers",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get layers(): TerrainLayer[] {",
+      "description": "Returns an array containing all terrain layers associated with the terrain's material.",
+      "params": {},
+      "returns": "an array of TerrainLayer instances",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.settings",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.settings",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get settings(): TerrainSettings {",
+      "description": "Returns the terrain settings object.",
+      "params": {},
+      "returns": "the TerrainSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.canUndo",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.canUndo",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get canUndo(): boolean {",
+      "description": "Checks if the terrain's history allows for an undo operation.",
+      "params": {},
+      "returns": "true if undo is possible, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.canRedo",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.canRedo",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get canRedo(): boolean {",
+      "description": "Checks if the terrain's history allows for a redo operation.",
+      "params": {},
+      "returns": "true if redo is possible, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.trees",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.trees",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get trees(): TerrainVegetationBehaviour | undefined {",
+      "description": "Retrieves the vegetation behaviour applied to the terrain, or returns undefined if none is present.",
+      "params": {},
+      "returns": "the TerrainVegetationBehaviour instance, or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.grass",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.grass",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get grass(): TerrainGrassBehaviour | undefined {",
+      "description": "Retrieves the grass behaviour applied to the terrain, or returns undefined if none is present.",
+      "params": {},
+      "returns": "the TerrainGrassBehaviour instance, or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.pebbles",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.pebbles",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get pebbles(): TerrainPebblesBehaviour | undefined {",
+      "description": "Retrieves the pebbles behaviour applied to the terrain, or returns undefined if none is present.",
+      "params": {},
+      "returns": "the TerrainPebblesBehaviour instance, or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.outcrops",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.outcrops",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get outcrops(): TerrainOutcropsBehaviour | undefined {",
+      "description": "Retrieves the outcrops behaviour applied to the terrain, or returns undefined if none is present.",
+      "params": {},
+      "returns": "the TerrainOutcropsBehaviour instance, or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.erosion",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.erosion",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get erosion(): TerrainErosionBehaviour | undefined {",
+      "description": "Retrieves the erosion behaviour applied to the terrain, or returns undefined if none is present.",
+      "params": {},
+      "returns": "the TerrainErosionBehaviour instance, or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.terrainBiomes",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.terrainBiomes",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get terrainBiomes(): TerrainBiome[] {",
+      "description": "Returns an array of biomes that the terrain was generated with, which dictates what chunks can be given.",
+      "params": {},
+      "returns": "an array of TerrainBiome instances",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.hasChunkBiomes",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.hasChunkBiomes",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get hasChunkBiomes(): boolean {",
+      "description": "Checks if the terrain grid contains any biome overrides.",
+      "params": {},
+      "returns": "true if biome overrides exist, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.reliefChanged",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.reliefChanged",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get reliefChanged(): boolean {",
+      "description": "Determines if the current relief settings differ from the last generated relief, comparing settings and biomes.",
+      "params": {},
+      "returns": "true if settings or biomes have changed, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.isFolded",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.isFolded",
+      "parent": "TerrainInspectorStateService",
+      "signature": "isFolded(id: string): boolean",
+      "description": "Checks whether a specific ID has been marked as folded within the inspector's state.",
+      "params": {
+        "id": "The identifier to check"
+      },
+      "returns": "true if the ID is in the folded set, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.setFolded",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.setFolded",
+      "parent": "TerrainInspectorStateService",
+      "signature": "setFolded(id: string, folded: boolean): void",
+      "description": "Sets the folded state for a given ID, adding it to the set if 'folded' is true, or removing it if false.",
+      "params": {
+        "id": "The identifier",
+        "folded": "True to fold, false to unfold"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.toggleFold",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.toggleFold",
+      "parent": "TerrainInspectorStateService",
+      "signature": "toggleFold(id: string): void",
+      "description": "Toggles the folded state of a specific ID by checking its current presence in the folded set.",
+      "params": {
+        "id": "The identifier to toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.setTab",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.setTab",
+      "parent": "TerrainInspectorStateService",
+      "signature": "setTab(tab: TerrainTab): void",
+      "description": "Sets the active tab within the inspector. If the new tab is 'chunks', it automatically sets the tool to 'chunks' and publishes the state.",
+      "params": {
+        "tab": "The new TerrainTab"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates internal state and calls publish()",
+      "calls": [
+        "TerrainInspectorStateService.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.setTool",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.setTool",
+      "parent": "TerrainInspectorStateService",
+      "signature": "setTool(tool: TerrainTool | null): void",
+      "description": "Sets the active tool for viewport interaction. If the tool is the same as the current one, it is cleared; otherwise, it is set and the state is published.",
+      "params": {
+        "tool": "The new TerrainTool, or null to clear the tool"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates internal state and calls publish()",
+      "calls": [
+        "TerrainInspectorStateService.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.setBrushValue",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.setBrushValue",
+      "parent": "TerrainInspectorStateService",
+      "signature": "setBrushValue(key: keyof BrushSettings, value: number): void",
+      "description": "Updates a specific numeric value within the brush settings object and publishes the change.",
+      "params": {
+        "key": "The key of the BrushSettings to modify",
+        "value": "The new numeric value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal brush state and calls publish()",
+      "calls": [
+        "TerrainInspectorStateService.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.activeMask",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.activeMask",
+      "parent": "TerrainInspectorStateService",
+      "signature": "activeMask(): ReliefMask | null",
+      "description": "Returns the active mask used by the generator and erosion. It returns the stored mask if maskOn is true, otherwise it returns null.",
+      "params": {},
+      "returns": "the ReliefMask instance, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.maskPainted",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.maskPainted",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get maskPainted(): boolean {",
+      "description": "Checks if the mask has been painted or if the mask is inverted.",
+      "params": {},
+      "returns": "true if the mask is painted or inverted, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.toggleMask",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.toggleMask",
+      "parent": "TerrainInspectorStateService",
+      "signature": "toggleMask(): void",
+      "description": "Toggles the maskOn flag. If maskOn is turned off and the current tool is 'mask', it resets the tool to 'mask' (which seems like a potential logic error in the code's intent, as it sets the tool to 'mask' when turning it off). It also requests a preview redraw.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates maskOn state and calls requestPreview()",
+      "calls": [
+        "TerrainInspectorStateService.requestPreview"
+      ],
+      "docstring_drift": "The code sets the tool to 'mask' when toggling off, which contradicts the description 'turning it off puts the mask brush down'."
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.setMaskBrush",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.setMaskBrush",
+      "parent": "TerrainInspectorStateService",
+      "signature": "setMaskBrush(erase: boolean): void",
+      "description": "Sets the mask brush mode to either paint or erase. It updates the internal maskErase state and the maskTool's erase property, and sets the tool to 'mask' unless the new state matches the current one.",
+      "params": {
+        "erase": "True for the eraser"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state and calls publish()",
+      "calls": [
+        "TerrainInspectorStateService.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.maskBrushOn",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.maskBrushOn",
+      "parent": "TerrainInspectorStateService",
+      "signature": "maskBrushOn(erase: boolean): boolean",
+      "description": "Checks if the current viewport tool is set to 'mask' and if the mask brush is configured for the specified erase mode.",
+      "params": {
+        "erase": "True for the eraser"
+      },
+      "returns": "true if the tool is 'mask' and the erase mode matches, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.setMaskBrushValue",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.setMaskBrushValue",
+      "parent": "TerrainInspectorStateService",
+      "signature": "setMaskBrushValue(key: keyof BrushSettings, value: number): void",
+      "description": "Updates a specific setting within the mask brush configuration by creating a new brush object and publishing the change.",
+      "params": {
+        "key": "The setting key",
+        "value": "Its new value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal maskBrush state and calls publish()",
+      "calls": [
+        "TerrainInspectorStateService.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.invertMask",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.invertMask",
+      "parent": "TerrainInspectorStateService",
+      "signature": "invertMask(): void",
+      "description": "Inverts the current mask, causing the mask to be read in the opposite way, and requests a preview redraw.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the mask state and calls requestPreview()",
+      "calls": [
+        "TerrainInspectorStateService.requestPreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.clearMask",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.clearMask",
+      "parent": "TerrainInspectorStateService",
+      "signature": "clearMask(): void",
+      "description": "Clears all paint from the current mask and requests a preview redraw.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the mask state and calls requestPreview()",
+      "calls": [
+        "TerrainInspectorStateService.requestPreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.busy",
+      "label": "Property",
+      "name": "TerrainInspectorStateService.busy",
+      "parent": "TerrainInspectorStateService",
+      "signature": "get busy(): boolean {",
+      "description": "Checks if any job is currently running on the terrain, indicated by the TerrainLock status.",
+      "params": {},
+      "returns": "true if the terrain is locked by a job, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLock.isBusy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.runJob",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.runJob",
+      "parent": "TerrainInspectorStateService",
+      "signature": "async runJob(kind: TerrainJobState[\"kind\"], steps: JobSteps): Promise<boolean>",
+      "description": "Executes a long job on the terrain in slices across frames, tracking progress. It holds a lock until the job completes or is cancelled, notifying state changes before and after execution.",
+      "params": {
+        "kind": "The type of job to run (e.g., 'generate', 'erode')",
+        "steps": "The steps defining the job"
+      },
+      "returns": "a promise resolving to true if the job completed successfully, false if cancelled",
+      "raises": [],
+      "side_effects": "mutates job state, calls onChanged()",
+      "calls": [
+        "FrameJob",
+        "TerrainLock.hold",
+        "TerrainInspectorStateService.onChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.notifyChanged",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.notifyChanged",
+      "parent": "TerrainInspectorStateService",
+      "signature": "notifyChanged(): void",
+      "description": "Triggers a notification callback to indicate that the inspector state has changed and should be redrawn.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls the internal onChanged callback",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.cancelJob",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.cancelJob",
+      "parent": "TerrainInspectorStateService",
+      "signature": "cancelJob(): void",
+      "description": "Stops any currently running job by calling cancel() on the job handle, preventing resource leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates job state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.publish",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.publish",
+      "parent": "TerrainInspectorStateService",
+      "signature": "publish(): void",
+      "description": "Constructs the current state object containing tool, layer, brush, and other parameters, and emits it to the editorService's terrainTool stream.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the editor's view of the inspector state via editorService.terrainTool.next()",
+      "calls": [
+        "EditorService.terrainTool.next"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.undo",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.undo",
+      "parent": "TerrainInspectorStateService",
+      "signature": "undo(): void",
+      "description": "Triggers an undo operation on the terrain, but only if the terrain is not currently busy with a job.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls terrain.undo() if not busy",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.redo",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.redo",
+      "parent": "TerrainInspectorStateService",
+      "signature": "redo(): void",
+      "description": "Triggers a redo operation on the terrain, but only if the terrain is not currently busy with a job.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls terrain.redo() if not busy",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.notifyHistoryChanged",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.notifyHistoryChanged",
+      "parent": "TerrainInspectorStateService",
+      "signature": "notifyHistoryChanged(): void",
+      "description": "Emits an event through the editor service to notify the system that the terrain history has been modified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits event via editorService.terrainHistoryChanged.emit()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.notifySceneEdited",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.notifySceneEdited",
+      "parent": "TerrainInspectorStateService",
+      "signature": "notifySceneEdited(): void",
+      "description": "Emits an event to inform the editor that the scene has been edited and should be saved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits event via editorService.sceneEdited.emit()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.notifySceneUpdated",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.notifySceneUpdated",
+      "parent": "TerrainInspectorStateService",
+      "signature": "notifySceneUpdated(): void",
+      "description": "Emits an event to notify the editor service that the scene has been updated, passing the current scene object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits event via editorService.onSceneUpdated.emit()",
+      "calls": [
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.requestPreview",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.requestPreview",
+      "parent": "TerrainInspectorStateService",
+      "signature": "requestPreview(): void",
+      "description": "Triggers a request for a redraw of the preview canvases by emitting an event on the previewChanged$ subject.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits event on previewChanged$",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.reliefOptions",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.reliefOptions",
+      "parent": "TerrainInspectorStateService",
+      "signature": "reliefOptions(): ReliefFieldOptions",
+      "description": "Constructs and returns the relief options structure required by the engine, including biomes if they are present in the state.",
+      "params": {},
+      "returns": "the ReliefFieldOptions object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Biomes.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.biomeColor",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.biomeColor",
+      "parent": "TerrainInspectorStateService",
+      "signature": "biomeColor(b: TerrainBiome, k: number): string",
+      "description": "Gets the hexadecimal color string for a specific biome. It uses the biome's color if available, otherwise it falls back to a color from BIOME_COLORS based on the biome index modulo the array length.",
+      "params": {
+        "b": "The TerrainBiome instance",
+        "k": "The biome index"
+      },
+      "returns": "the hex color string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HexColor.from"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.setBiomeBrush",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.setBiomeBrush",
+      "parent": "TerrainInspectorStateService",
+      "signature": "setBiomeBrush(k: number | null): void",
+      "description": "Sets the biome brush value. If the provided index 'k' is the same as the current biomeBrush, it clears the selection (sets it to null); otherwise, it sets the brush to 'k' and updates the chunk tool's paint function accordingly.",
+      "params": {
+        "k": "The biome index to set, or null to clear the selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal biomeBrush state and updates chunkTool.paintBiome",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.state.ts#TerrainInspectorStateService.paintChunkBiome",
+      "label": "Method",
+      "name": "TerrainInspectorStateService.paintChunkBiome",
+      "parent": "TerrainInspectorStateService",
+      "signature": "paintChunkBiome(cx: number, cz: number): void",
+      "description": "Applies a specific biome to a chunk at the given coordinates, provided a biome brush is selected. It then refreshes the terrain biomes and notifies state change.",
+      "params": {
+        "cx": "The chunk X coordinate",
+        "cz": "The chunk Z coordinate"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates terrain grid state and calls onChanged()",
+      "calls": [],
+      "docstring_drift": ""
+    }]}

@@ -1,0 +1,149 @@
+{
+  "source_path": "/editor/props/bake/mesh-bake.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/bake/mesh-bake.ts#RawMesh",
+      "label": "Interface",
+      "name": "RawMesh",
+      "parent": "",
+      "signature": "export interface RawMesh { positions: number[]; normals: number[]; uvs: number[]; indices: number[]; }",
+      "description": "Represents geometry data as provided by generators, consisting of flat arrays for positions, normals, UVs, and triangle indices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/bake/mesh-bake.ts#VertexExtra",
+      "label": "Interface",
+      "name": "VertexExtra",
+      "parent": "",
+      "signature": "export interface VertexExtra { tint: number; windLevel: number; windPhase: number; ao: number; }",
+      "description": "Defines the per-vertex values that can be baked into the mesh, including tint, wind parameters, and ambient occlusion.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/bake/mesh-bake.ts#ExtraFn",
+      "label": "Type",
+      "name": "ExtraFn",
+      "parent": "",
+      "signature": "export type ExtraFn = (p: [number, number, number], n: [number, number, number], uv: [number, number], index: number) => VertexExtra;",
+      "description": "A function type that calculates per-vertex extra data based on the vertex's position, normal, UV coordinates, and index.",
+      "params": {
+        "p": "Vertex position [x, y, z]",
+        "n": "Vertex normal [x, y, z]",
+        "uv": "Vertex UV coordinates [u, v]",
+        "index": "The index of the vertex"
+      },
+      "returns": "A VertexExtra object containing baked properties.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/bake/mesh-bake.ts#NO_EXTRA",
+      "label": "Constant",
+      "name": "NO_EXTRA",
+      "parent": "",
+      "signature": "const NO_EXTRA: VertexExtra = { tint: 0.5, windLevel: 0, windPhase: 0, ao: 1 };",
+      "description": "A default VertexExtra object used when no custom extra function is provided during baking, providing neutral values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/bake/mesh-bake.ts#MeshBake",
+      "label": "Class",
+      "name": "MeshBake",
+      "parent": "",
+      "signature": "export class MeshBake {",
+      "description": "Utility class responsible for converting raw geometric data into a baked vertex format, handling both standard baking and box projection unwrapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/bake/mesh-bake.ts#MeshBake.bake",
+      "label": "Method",
+      "name": "MeshBake.bake",
+      "parent": "MeshBake",
+      "signature": "static bake(raw: RawMesh, extra?: ExtraFn): BakedMesh",
+      "description": "Interleaves raw mesh data into the baked vertex format. It iterates over vertices, extracts position, normal, and UVs, optionally calculates extra vertex data using the provided function, and populates a Float32Array.",
+      "params": {
+        "raw": "The geometry data in RawMesh format",
+        "extra": "Optional function to calculate per-vertex extra values"
+      },
+      "returns": "A BakedMesh object containing the interleaved vertices and indices.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/bake/mesh-bake.ts#MeshBake.boxUnwrap",
+      "label": "Method",
+      "name": "MeshBake.boxUnwrap",
+      "parent": "MeshBake",
+      "signature": "static boxUnwrap(raw: RawMesh, tile: (normal: [number, number, number]) => number = () => 0, tiles = 1): RawMesh",
+      "description": "Performs box-projected texture coordinate unwrapping on the input geometry. It iterates over triangles, calculates the face normal, determines the primary projection axis, and generates new UV coordinates based on the tile index.",
+      "params": {
+        "raw": "The input geometry (UVs are ignored)",
+        "tile": "Function to pick the atlas tile based on the face normal, defaults to returning 0",
+        "tiles": "The total number of tiles across the atlas, defaults to 1"
+      },
+      "returns": "A new RawMesh object containing the geometry with calculated UVs.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshBake.clamp01"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/bake/mesh-bake.ts#MeshBake.bounds",
+      "label": "Method",
+      "name": "MeshBake.bounds",
+      "parent": "MeshBake",
+      "signature": "static bounds(meshes: BakedMesh[]): { height: number; radius: number }",
+      "description": "Calculates the overall height and radius for a collection of baked meshes. It iterates through all provided meshes, updating the maximum height based on the Y component and the maximum radius based on the hypotenuse distance of X and Z components.",
+      "params": {
+        "meshes": "Array of BakedMesh objects"
+      },
+      "returns": "{ height: number; radius: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/bake/mesh-bake.ts#MeshBake.clamp01",
+      "label": "Method",
+      "name": "MeshBake.clamp01",
+      "parent": "MeshBake",
+      "signature": "private static clamp01(x: number): number",
+      "description": "Clamps a given number input to be within the range of 0 to 1.",
+      "params": {
+        "x": "The number to clamp"
+      },
+      "returns": "The clamped number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

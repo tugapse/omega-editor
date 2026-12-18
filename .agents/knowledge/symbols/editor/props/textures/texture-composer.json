@@ -1,0 +1,314 @@
+{
+  "source_path": "/editor/props/textures/texture-composer.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TEXTURE_MAX",
+      "label": "Constant",
+      "name": "TEXTURE_MAX",
+      "parent": "",
+      "signature": "export const TEXTURE_MAX = 2048;",
+      "description": "Defines the largest allowed side dimension for a baked texture atlas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#HOLE_ALPHA",
+      "label": "Constant",
+      "name": "HOLE_ALPHA",
+      "parent": "",
+      "signature": "const HOLE_ALPHA = 128;",
+      "description": "Sets the alpha threshold (texels with less alpha count) used to determine if a texture region contains holes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#PropTextures",
+      "label": "Interface",
+      "name": "PropTextures",
+      "parent": "",
+      "signature": "export interface PropTextures { albedo: TexturePixels; normal: TexturePixels | null; cutout: boolean; }",
+      "description": "Represents the final set of textures for a prop, including the albedo atlas, an optional normal map atlas, and a flag indicating if cutout information is present.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#PixelRect",
+      "label": "Interface",
+      "name": "PixelRect",
+      "parent": "",
+      "signature": "interface PixelRect { x: number; y: number; w: number; h: number }",
+      "description": "Defines a simple structure representing a rectangular region in pixel coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer",
+      "label": "Class",
+      "name": "TextureComposer",
+      "parent": "",
+      "signature": "export class TextureComposer {",
+      "description": "A utility class responsible for combining individual part textures into final texture atlases (albedo and normal maps) for a prop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer.compose",
+      "label": "Method",
+      "name": "TextureComposer.compose",
+      "parent": "TextureComposer",
+      "signature": "static compose(generated: () => TexturePixels, parts: readonly TexturePart[], material: PropMaterial, images: ImagePixels): PropTextures",
+      "description": "Composes the prop's textures by first checking for a single covering image; if found, it uses that whole image. Otherwise, it calculates the necessary atlas size based on all parts with images, resizes the base texture if needed, and then draws all part images onto the final albedo and normal maps.",
+      "params": {
+        "generated": "A function that returns the base generated texture.",
+        "parts": "A read-only array of TexturePart objects defining the prop's parts.",
+        "material": "The PropMaterial object containing part definitions.",
+        "images": "The map containing decoded images keyed by texture reference."
+      },
+      "returns": "The resulting PropTextures object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureComposer.whole",
+        "TextureComposer.image",
+        "TextureComposer.repeat",
+        "PixelResizer.fit",
+        "TextureComposer.flatNormal",
+        "TextureComposer.pixelRect",
+        "TextureComposer.drawAlbedo",
+        "TextureComposer.hasHoles",
+        "TextureComposer.drawNormal"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer.repeat",
+      "label": "Method",
+      "name": "TextureComposer.repeat",
+      "parent": "TextureComposer",
+      "signature": "static repeat(part: TexturePart, set: PartTextures | undefined): number",
+      "description": "Calculates the effective repetition factor for a part's image, defaulting to 1 if 'none' is specified, or clamping the value between 1 and 8 based on the part's default or the set's value.",
+      "params": {
+        "part": "The TexturePart object.",
+        "set": "The PartTextures object associated with the part, if available."
+      },
+      "returns": "The calculated repetition factor (number).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer.image",
+      "label": "Method",
+      "name": "TextureComposer.image",
+      "parent": "TextureComposer",
+      "signature": "private static image(images: ImagePixels, ref: string | undefined): TexturePixels | undefined",
+      "description": "Retrieves a specific TexturePixels object from the provided ImagePixels map using a texture reference string, returning undefined if no reference is provided.",
+      "params": {
+        "images": "The ImagePixels map.",
+        "ref": "The texture reference string."
+      },
+      "returns": "The TexturePixels object, or undefined if the reference is missing.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer.whole",
+      "label": "Method",
+      "name": "TextureComposer.whole",
+      "parent": "TextureComposer",
+      "signature": "private static whole(cover: TexturePixels, set: PartTextures, images: ImagePixels): PropTextures",
+      "description": "Generates the final textures when a single covering image is available. It retrieves the normal map associated with the cover image, creates a flat normal map if necessary, draws it onto the albedo, and returns the resulting textures.",
+      "params": {
+        "cover": "The albedo texture pixels from the whole part.",
+        "set": "The PartTextures object for the whole part.",
+        "images": "The ImagePixels map."
+      },
+      "returns": "The PropTextures object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureComposer.image",
+        "TextureComposer.flatNormal",
+        "TextureComposer.drawNormal",
+        "TextureComposer.hasHoles"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer.hasHoles",
+      "label": "Method",
+      "name": "TextureComposer.hasHoles",
+      "parent": "TextureComposer",
+      "signature": "private static hasHoles(src: TexturePixels): boolean",
+      "description": "Checks if a given texture contains holes by iterating over its pixels and returning true if any pixel's alpha value is below the defined HOLE_ALPHA threshold.",
+      "params": {
+        "src": "The TexturePixels object to check."
+      },
+      "returns": "True if holes are detected, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer.flatNormal",
+      "label": "Method",
+      "name": "TextureComposer.flatNormal",
+      "parent": "TextureComposer",
+      "signature": "private static flatNormal(width: number, height: number): TexturePixels",
+      "description": "Creates a new TexturePixels object representing a flat normal map, initializing all pixels to a default neutral value (0xffff8080).",
+      "params": {
+        "width": "The desired width of the normal map.",
+        "height": "The desired height of the normal map."
+      },
+      "returns": "A newly created TexturePixels object initialized as a flat normal map.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer.pixelRect",
+      "label": "Method",
+      "name": "TextureComposer.pixelRect",
+      "parent": "TextureComposer",
+      "signature": "private static pixelRect(part: TexturePart, width: number, height: number): PixelRect",
+      "description": "Calculates the pixel coordinates and dimensions (x, y, w, h) of a part within the final atlas, based on the part's relative rectangle and the total atlas dimensions.",
+      "params": {
+        "part": "The TexturePart object.",
+        "width": "The total width of the atlas.",
+        "height": "The total height of the atlas."
+      },
+      "returns": "A PixelRect object defining the part's location in the atlas.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer.fitted",
+      "label": "Method",
+      "name": "TextureComposer.fitted",
+      "parent": "TextureComposer",
+      "signature": "private static fitted(src: TexturePixels, width: number, height: number): TexturePixels",
+      "description": "Retrieves a previously resized copy of a source texture from the internal cache (`lastFit`). If a matching size is not found, it resizes the source using PixelResizer.fit and stores the result in the cache before returning it.",
+      "params": {
+        "src": "The source TexturePixels object.",
+        "width": "The target width.",
+        "height": "The target height."
+      },
+      "returns": "The resized or cached TexturePixels object.",
+      "raises": [],
+      "side_effects": "Mutates the global `lastFit` WeakMap cache.",
+      "calls": [
+        "PixelResizer.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer.fill",
+      "label": "Method",
+      "name": "TextureComposer.fill",
+      "parent": "TextureComposer",
+      "signature": "private static fill(out: TexturePixels, rect: PixelRect, src: TexturePixels, part: Pick<TexturePart, 'repeat' | 'upright'>, repeat: number, put: (o: number, s: number, from: Uint8ClampedArray) => void): void",
+      "description": "Fills a specified rectangular region (`rect`) in the output texture (`out`) by sampling and placing texels from the source texture (`src`). It handles texture repetition and orientation based on the part's properties, using a provided callback function (`put`) to write pixel data.",
+      "params": {
+        "out": "The destination TexturePixels object.",
+        "rect": "The pixel rectangle defining the area to fill.",
+        "src": "The source TexturePixels object.",
+        "part": "The part's properties relevant to repetition and orientation.",
+        "repeat": "The repetition factor.",
+        "put": "A callback function to write pixel data into the output texture."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the pixel data of the output texture.",
+      "calls": [
+        "TextureComposer.fitted"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer.drawAlbedo",
+      "label": "Method",
+      "name": "TextureComposer.drawAlbedo",
+      "parent": "TextureComposer",
+      "signature": "private static drawAlbedo(out: TexturePixels, rect: PixelRect, src: TexturePixels, part: TexturePart, repeat: number): void",
+      "description": "Draws the albedo texture of a part onto the output atlas region. It uses the fill method to place the image, applying alpha blending if the part has holes, and updates the output texture's alpha channel accordingly.",
+      "params": {
+        "out": "The destination albedo TexturePixels object.",
+        "rect": "The pixel rectangle for the part in the atlas.",
+        "src": "The source albedo TexturePixels object.",
+        "part": "The TexturePart object.",
+        "repeat": "The repetition factor."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the pixel data of the output texture.",
+      "calls": [
+        "TextureComposer.fill"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#TextureComposer.drawNormal",
+      "label": "Method",
+      "name": "TextureComposer.drawNormal",
+      "parent": "TextureComposer",
+      "signature": "private static drawNormal(out: TexturePixels, rect: PixelRect, src: TexturePixels, part: Pick<TexturePart, 'repeat' | 'upright'>, repeat: number, set: PartTextures): void",
+      "description": "Draws the normal map data from a source texture onto the output normal map atlas region. It transforms the source RGB values into tangent space normal vectors, accounting for part orientation and the set's flipGreen and strength settings.",
+      "params": {
+        "out": "The destination normal TexturePixels object.",
+        "rect": "The pixel rectangle for the part in the atlas.",
+        "src": "The source normal TexturePixels object.",
+        "part": "The part's properties relevant to repetition and orientation.",
+        "repeat": "The repetition factor.",
+        "set": "The PartTextures object containing transformation parameters."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the pixel data of the output texture.",
+      "calls": [
+        "TextureComposer.fill"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.ts#lastFit",
+      "label": "Variable",
+      "name": "lastFit",
+      "parent": "",
+      "signature": "const lastFit = new WeakMap<TexturePixels, TexturePixels>();",
+      "description": "A WeakMap used to cache the results of texture resizing operations, preventing redundant calls to PixelResizer.fit when the same source texture is resized to the same dimensions multiple times.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Maintains state across calls by caching resized textures.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

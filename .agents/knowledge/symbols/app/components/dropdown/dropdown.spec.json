@@ -7,9 +7,9 @@
       "name": "describe",
       "parent": "",
       "signature": "describe('Dropdown', () => { ... })",
-      "description": "Groups related tests for the Dropdown component, executing the provided setup and test logic.",
+      "description": "Groups related unit tests for the DropdownComponent. It executes the provided callback function containing test cases.",
       "params": {
-        "Dropdown": "The string identifier for the test suite."
+        "Dropdown": "The name of the test suite."
       },
       "returns": "",
       "raises": [],
@@ -23,14 +23,13 @@
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Executes setup code before each test case within the 'Dropdown' suite. It configures the testing module, compiles components, creates the component fixture, and triggers change detection.",
+      "description": "Executes setup logic before each test case within the 'Dropdown' suite. It configures the testing module, creates the component fixture, and triggers change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Configures the testing environment, creates a component instance, and triggers change detection.",
+      "side_effects": "configures TestBed, creates ComponentFixture, triggers change detection",
       "calls": [
         "TestBed.configureTestingModule",
-        "TestBed.compileComponents",
         "TestBed.createComponent",
         "fixture.detectChanges"
       ],
@@ -42,9 +41,9 @@
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines a single test case within the 'Dropdown' suite. This specific test asserts that the created component instance is truthy.",
+      "description": "Defines a single, specific test case within the 'Dropdown' suite. This test asserts that the instantiated component instance is truthy.",
       "params": {
-        "should create": "The description of the test case."
+        "should create": "A descriptive name for the test case."
       },
       "returns": "",
       "raises": [],

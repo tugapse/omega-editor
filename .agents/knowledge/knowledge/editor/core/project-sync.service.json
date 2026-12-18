@@ -1,0 +1,57 @@
+{
+  "component": {
+    "name": "ProjectSyncService",
+    "source_path": "/editor/core/project-sync.service.ts",
+    "doc_path": "/editor/core/project-sync.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for managing background synchronization of a project by implementing conditional HTTP polling using ETags to detect external changes. It monitors for project revisions and automatically triggers script recompilation if local source files are newer than the built bundle. It manages lifecycle events like focus and visibility changes to optimize polling frequency."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/core/project-sync.service.ts",
+      "target": "/app/api/services/project.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/project-sync.service.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/project-sync.service.ts",
+      "target": "/code-editor/asset-code.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/project-sync.service.ts",
+      "target": "/code-editor/browser-compiler.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/project-sync.service.ts",
+      "target": "/code-editor/script-paths.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/project-sync.service.ts",
+      "target": "/editor/shell/toast/toast.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/project-sync.service.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

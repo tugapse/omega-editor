@@ -1,0 +1,75 @@
+{
+  "source_path": "/editor/terrain/jobs/relief-job.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/jobs/relief-job.ts#ROWS_A_STEP",
+      "label": "Constant",
+      "name": "ROWS_A_STEP",
+      "parent": "",
+      "signature": "const ROWS_A_STEP = 8;",
+      "description": "Defines the number of rows of a chunk that are processed between yielding a frame update during relief application.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/relief-job.ts#ReliefJob",
+      "label": "Class",
+      "name": "ReliefJob",
+      "parent": "",
+      "signature": "export class ReliefJob {",
+      "description": "A frame job responsible for writing terrain relief into chunks, blending the relief into existing heights based on a provided mask.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/relief-job.ts#ReliefJob.constructor",
+      "label": "Constructor",
+      "name": "ReliefJob.constructor",
+      "parent": "ReliefJob",
+      "signature": "constructor(private readonly grid: TerrainGrid, private readonly options: ReliefFieldOptions, private readonly mask: ReliefMask | null);",
+      "description": "Initializes the ReliefJob with the necessary terrain grid, relief field options, and an optional relief mask.",
+      "params": {
+        "grid": "The TerrainGrid object containing the terrain data.",
+        "options": "The ReliefFieldOptions defining how relief is applied.",
+        "mask": "An optional ReliefMask used to selectively apply relief to chunks."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/relief-job.ts#ReliefJob.steps",
+      "label": "Method",
+      "name": "ReliefJob.steps",
+      "parent": "ReliefJob",
+      "signature": " *steps(): JobSteps",
+      "description": "Generates the sequence of steps for the relief job. It calculates the base height field, filters relevant chunks based on the mask, and iteratively updates chunk heights by blending the relief into existing heights. It yields progress frames during chunk processing and yields a final frame after flushing neighbor calculations.",
+      "params": {},
+      "returns": "The job's steps (JobSteps)",
+      "raises": [],
+      "side_effects": "Mutates the heights array of selected chunks within the TerrainGrid.",
+      "calls": [
+        "TerrainRelief.heightField",
+        "grid.all",
+        "mask.inverted",
+        "mask.chunks.has",
+        "StaleNeighbours",
+        "rebuild.done",
+        "FrameJob.pauseAt",
+        "rebuild.flush",
+        "FrameJob.pauseAt"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

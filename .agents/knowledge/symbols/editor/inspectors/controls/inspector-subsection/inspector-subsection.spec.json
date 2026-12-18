@@ -1,0 +1,84 @@
+{
+  "source_path": "/editor/inspectors/controls/inspector-subsection/inspector-subsection.spec.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/controls/inspector-subsection/inspector-subsection.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('InspectorSubsection', () => { ... })",
+      "description": "Groups related unit tests for the InspectorSubsection component. It sets up the testing environment and defines the test suite.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/controls/inspector-subsection/inspector-subsection.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "parent": "",
+      "signature": "beforeEach(async () => { ... })",
+      "description": "Executes setup logic before each test case. It configures the testing module, creates the component fixture, instantiates the component, sets its title to 'Section', and triggers the initial change detection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "configures the testing module, creates component instance, sets component title",
+      "calls": [
+        "TestBed.configureTestingModule",
+        "TestBed.createComponent",
+        "fixture.detectChanges"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/controls/inspector-subsection/inspector-subsection.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('should create', () => { ... })",
+      "description": "Defines an individual test case to verify that the InspectorSubsection component instance is truthy upon creation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/controls/inspector-subsection/inspector-subsection.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('should emit toggled folded state on header click', () => { ... })",
+      "description": "Tests the component's behavior when the header element is clicked. It spies on the `foldedChange` emitter and asserts that it is called with `true` after simulating a click on the element with class `.sub-head`.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "simulates user interaction on the DOM",
+      "calls": [
+        "spyOn(component.foldedChange, 'emit')"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/controls/inspector-subsection/inspector-subsection.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('should show dirty indicator when dirty is true', () => { ... })",
+      "description": "Verifies that the dirty indicator is displayed when the 'dirty' input property is set to true. It sets the input, triggers change detection, and asserts the presence of the element with class `.dot` in the rendered HTML.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies component input state and triggers view update",
+      "calls": [
+        "fixture.componentRef.setInput('dirty', true)",
+        "fixture.detectChanges"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

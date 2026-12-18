@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "GameBuildLauncher",
+    "source_path": "/editor/shell/editor-main-menu/game-build-launcher.ts",
+    "doc_path": "/editor/shell/editor-main-menu/game-build-launcher.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as the primary controller for initiating the game build sequence within the editor's main menu. Its core responsibility is to orchestrate the build flow by first validating the existence of an active project ID. It rigorously checks for unsaved changes, prompting the user if necessary before attempting to retrieve the project object. Upon successful retrieval, it updates the host service state to indicate the build is in progress, handling potential project loading errors by displaying a notification."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/editor-main-menu/game-build-launcher.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/game-build-launcher.ts",
+      "target": "/editor/scene/history/scene-dirty.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/game-build-launcher.ts",
+      "target": "/editor/assets/explorer/assets-explorer.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/game-build-launcher.ts",
+      "target": "/editor/core/editor-host.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/game-build-launcher.ts",
+      "target": "/editor/shell/toast/toast.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/game-build-launcher.ts",
+      "target": "/app/api/services/project.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/game-build-launcher.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

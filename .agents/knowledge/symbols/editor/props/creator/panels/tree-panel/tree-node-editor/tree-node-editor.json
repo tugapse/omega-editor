@@ -1,0 +1,245 @@
+{
+  "source_path": "/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#NodeSlider",
+      "label": "Type",
+      "name": "NodeSlider",
+      "parent": "",
+      "signature": "interface NodeSlider { key: string; min: number; max: number; step: number; format: 'percent' | 'degrees' | number; }",
+      "description": "Defines the configuration for a single slider property, specifying which field it controls, its numerical range, step size, and how its value should be formatted for display.",
+      "params": {
+        "key": "The string key corresponding to the property in the TreeNode.",
+        "min": "The minimum allowed value for the slider.",
+        "max": "The maximum allowed value for the slider.",
+        "step": "The increment size for the slider.",
+        "format": "The display format: 'percent', 'degrees', or a number of decimal places."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#SLIDERS",
+      "label": "Constant",
+      "name": "SLIDERS",
+      "parent": "",
+      "signature": "const SLIDERS: Record<TreeNode['kind'], NodeSlider[]> = { ... }",
+      "description": "Stores a map where keys are TreeNode kinds (e.g., 'trunk', 'branch') and values are arrays of NodeSlider configurations defining the properties available for that node kind.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor",
+      "label": "Class",
+      "name": "TreeNodeEditor",
+      "parent": "",
+      "signature": "export class TreeNodeEditor { ... }",
+      "description": "Component that renders editable properties (sliders and curves) for a specific TreeNode within the property creator panel. It reads the node's kind to determine which properties to display and handles value changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.tr",
+      "label": "Property",
+      "name": "TreeNodeEditor.tr",
+      "parent": "TreeNodeEditor",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the utility function `tr` used to resolve localized labels and hints for properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.node",
+      "label": "Property",
+      "name": "TreeNodeEditor.node",
+      "parent": "TreeNodeEditor",
+      "signature": "readonly node = input.required<TreeNode>();",
+      "description": "Input binding that provides the specific TreeNode instance whose properties are being edited in this component.",
+      "params": {
+        "node": "The required TreeNode object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.changed",
+      "label": "Property",
+      "name": "TreeNodeEditor.changed",
+      "parent": "TreeNodeEditor",
+      "signature": "readonly changed = output<TreeNode>();",
+      "description": "Output event emitter that signals when the TreeNode's properties have been modified, emitting the updated TreeNode object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.sliders",
+      "label": "Property",
+      "name": "TreeNodeEditor.sliders",
+      "parent": "TreeNodeEditor",
+      "signature": "protected readonly sliders = computed(() => SLIDERS[this.node().kind]);",
+      "description": "Computes and returns the array of NodeSlider configurations relevant to the current node's kind by looking up the node's kind in the global SLIDERS map.",
+      "params": {},
+      "returns": "an array of NodeSlider configurations",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.value",
+      "label": "Method",
+      "name": "TreeNodeEditor.value",
+      "parent": "TreeNodeEditor",
+      "signature": "protected value(key: string): number",
+      "description": "Retrieves the current numerical value for a specified property key from the bound TreeNode. It casts the node to allow property access by string key.",
+      "params": {
+        "key": "The string key of the property whose value is to be retrieved."
+      },
+      "returns": "the numerical value of the property",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.label",
+      "label": "Method",
+      "name": "TreeNodeEditor.label",
+      "parent": "TreeNodeEditor",
+      "signature": "protected label(key: string): string",
+      "description": "Generates a localized label string for a given property key by calling the translation utility `tr` with a formatted key.",
+      "params": {
+        "key": "The string key of the property to label."
+      },
+      "returns": "the localized label string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.hint",
+      "label": "Method",
+      "name": "TreeNodeEditor.hint",
+      "parent": "TreeNodeEditor",
+      "signature": "protected hint(key: string): string",
+      "description": "Generates a localized hint string for a given property key by calling the translation utility `tr` with a formatted key.",
+      "params": {
+        "key": "The string key of the property to hint."
+      },
+      "returns": "the localized hint string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.shown",
+      "label": "Method",
+      "name": "TreeNodeEditor.shown",
+      "parent": "TreeNodeEditor",
+      "signature": "protected shown(s: NodeSlider): string",
+      "description": "Formats the current value of a slider based on its configuration. It returns the value as a percentage string, degrees string, or a fixed-precision decimal string.",
+      "params": {
+        "s": "The NodeSlider configuration object."
+      },
+      "returns": "the formatted string representation of the property value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.set",
+      "label": "Method",
+      "name": "TreeNodeEditor.set",
+      "parent": "TreeNodeEditor",
+      "signature": "protected set(key: string, e: Event): void",
+      "description": "Handles changes from a slider input event. It parses the event target's value as a finite number and emits a new TreeNode containing the updated property value.",
+      "params": {
+        "key": "The property key that was changed.",
+        "e": "The DOM event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by emitting a new TreeNode via the changed output.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.setCurve",
+      "label": "Method",
+      "name": "TreeNodeEditor.setCurve",
+      "parent": "TreeNodeEditor",
+      "signature": "protected setCurve(key: 'radiusCurve' | 'lengthCurve', points: CurvePoint[]): void",
+      "description": "Handles changes from a curve input, emitting a new TreeNode object that includes the updated curve points for the specified key.",
+      "params": {
+        "key": "The key identifying the curve ('radiusCurve' or 'lengthCurve').",
+        "points": "An array of CurvePoint objects representing the new curve data."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by emitting a new TreeNode via the changed output.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.title",
+      "label": "Method",
+      "name": "TreeNodeEditor.title",
+      "parent": "TreeNodeEditor",
+      "signature": "protected title(): string",
+      "description": "Retrieves the localized title string for the current node kind by calling the translation utility `tr`.",
+      "params": {},
+      "returns": "the localized title string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/panels/tree-panel/tree-node-editor/tree-node-editor.ts#TreeNodeEditor.snake",
+      "label": "Method",
+      "name": "TreeNodeEditor.snake",
+      "parent": "TreeNodeEditor",
+      "signature": "private static snake(key: string): string",
+      "description": "Converts a camelCase string key into snake_case format by replacing uppercase letters with an underscore followed by the lowercase version of that letter.",
+      "params": {
+        "key": "The string to convert."
+      },
+      "returns": "the snake_cased string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

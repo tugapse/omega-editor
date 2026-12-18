@@ -1,0 +1,305 @@
+{
+  "source_path": "/editor/props/creator/panels/textures-panel/textures-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#WHOLE",
+      "label": "Variable",
+      "name": "WHOLE",
+      "parent": "",
+      "signature": "const WHOLE: TexturePart = { id: WHOLE_PART, rect: [0, 0, 1, 1], upright: false, repeat: 'none', defaultRepeat: 1, holes: true };",
+      "description": "Represents a texture part covering the entire prop. It is used as a default or whole-prop texture assignment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#NEW_PART",
+      "label": "Variable",
+      "name": "NEW_PART",
+      "parent": "",
+      "signature": "const NEW_PART: PartTextures = { strength: 1, flipGreen: false };",
+      "description": "A default structure for texture part properties when no specific values are provided.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel",
+      "label": "Class",
+      "name": "TexturesPanel",
+      "parent": "",
+      "signature": "export class TexturesPanel {",
+      "description": "Component that manages and displays texture assignments (albedo and normal maps) for different parts of a prop, allowing users to modify these textures via the editor panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.tr",
+      "label": "Property",
+      "name": "TexturesPanel.tr",
+      "parent": "TexturesPanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds a reference to the translation utility function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.sizes",
+      "label": "Property",
+      "name": "TexturesPanel.sizes",
+      "parent": "TexturesPanel",
+      "signature": "protected readonly sizes = TEXTURE_SIZES;",
+      "description": "Holds a reference to the defined texture size constants.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.material",
+      "label": "Property",
+      "name": "TexturesPanel.material",
+      "parent": "TexturesPanel",
+      "signature": "readonly material = input.required<PropMaterial>();",
+      "description": "Input providing the current material configuration of the prop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.parts",
+      "label": "Property",
+      "name": "TexturesPanel.parts",
+      "parent": "TexturesPanel",
+      "signature": "readonly parts = input.required<TexturePart[]>();",
+      "description": "Input providing an array of texture parts associated with the prop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.fromModel",
+      "label": "Property",
+      "name": "TexturesPanel.fromModel",
+      "parent": "TexturesPanel",
+      "signature": "readonly fromModel = input(false);",
+      "description": "Input indicating whether the prop's texture shape originates from the model file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.changed",
+      "label": "Property",
+      "name": "TexturesPanel.changed",
+      "parent": "TexturesPanel",
+      "signature": "readonly changed = output<PropMaterial>();",
+      "description": "Output event that emits the updated PropMaterial whenever a texture property changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.rows",
+      "label": "Property",
+      "name": "TexturesPanel.rows",
+      "parent": "TexturesPanel",
+      "signature": "protected readonly rows = computed<TexturePart[]>(() => {",
+      "description": "Calculates the array of texture parts that should be displayed in the panel. It prioritizes the whole prop texture if present; otherwise, it deduplicates input parts and conditionally appends the whole part if the prop originated from a model and parts exist.",
+      "params": {},
+      "returns": "an array of TexturePart objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.anyImage",
+      "label": "Property",
+      "name": "TexturesPanel.anyImage",
+      "parent": "TexturesPanel",
+      "signature": "protected readonly anyImage = computed(() => Object.keys(this.material().parts).length > 0);",
+      "description": "Determines if the current material configuration contains any defined texture parts.",
+      "params": {},
+      "returns": "a boolean indicating if any texture parts are present",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.set",
+      "label": "Method",
+      "name": "TexturesPanel.set",
+      "parent": "TexturesPanel",
+      "signature": "protected set(part: TexturePart): PartTextures | undefined {",
+      "description": "Retrieves the current texture properties (PartTextures) associated with a specific texture part ID from the material.",
+      "params": {
+        "part": "The TexturePart whose properties are being retrieved"
+      },
+      "returns": "the PartTextures object for the given part, or undefined if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.name",
+      "label": "Method",
+      "name": "TexturesPanel.name",
+      "parent": "TexturesPanel",
+      "signature": "protected name(part: TexturePart): string {",
+      "description": "Generates a display name for a given texture part, falling back to a translated string if the part label is missing.",
+      "params": {
+        "part": "The TexturePart for which the name is being generated"
+      },
+      "returns": "the string representation of the part's label",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.repeat",
+      "label": "Method",
+      "name": "TexturesPanel.repeat",
+      "parent": "TexturesPanel",
+      "signature": "protected repeat(part: TexturePart): number {",
+      "description": "Calculates the texture repeat value for a part by calling the TextureComposer utility with the part and its current properties.",
+      "params": {
+        "part": "The TexturePart whose repeat value is being calculated"
+      },
+      "returns": "the calculated repeat number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureComposer.repeat"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.setImage",
+      "label": "Method",
+      "name": "TexturesPanel.setImage",
+      "parent": "TexturesPanel",
+      "signature": "protected setImage(part: TexturePart, which: 'albedo' | 'normal', choice: TextureChoice | null): void {",
+      "description": "Updates the texture URI for a specific part, either for albedo or normal maps. It retrieves the current part properties, updates the specified texture URI using the provided choice, and then calls the internal put method to persist the change.",
+      "params": {
+        "part": "The TexturePart being modified",
+        "which": "The texture type to update ('albedo' or 'normal')",
+        "choice": "The TextureChoice object containing the URI, or null if no choice is selected"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TexturesPanel.put"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.setNumber",
+      "label": "Method",
+      "name": "TexturesPanel.setNumber",
+      "parent": "TexturesPanel",
+      "signature": "protected setNumber(part: TexturePart, key: 'strength' | 'repeat', e: Event): void {",
+      "description": "Updates a numeric property (strength or repeat) of a texture part based on an input event. It parses the event target's value to a finite number and then calls the internal put method to save the updated properties.",
+      "params": {
+        "part": "The TexturePart whose numeric property is being changed",
+        "key": "The property key to update ('strength' or 'repeat')",
+        "e": "The DOM event from the numeric input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TexturesPanel.put"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.setFlip",
+      "label": "Method",
+      "name": "TexturesPanel.setFlip",
+      "parent": "TexturesPanel",
+      "signature": "protected setFlip(part: TexturePart, e: Event): void {",
+      "description": "Updates the flipGreen property of a texture part based on a checkbox event. It retrieves the current properties, sets the flipGreen value from the event target, and calls the internal put method to persist the change.",
+      "params": {
+        "part": "The TexturePart being modified",
+        "e": "The DOM event from the checkbox"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TexturesPanel.put"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.setSize",
+      "label": "Method",
+      "name": "TexturesPanel.setSize",
+      "parent": "TexturesPanel",
+      "signature": "protected setSize(e: Event): void {",
+      "description": "Emits a change event containing the current material state, but with an updated size property derived from the selected value in the event target.",
+      "params": {
+        "e": "The DOM event from the size selection element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.changed.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/textures-panel/textures-panel.ts#TexturesPanel.put",
+      "label": "Method",
+      "name": "TexturesPanel.put",
+      "parent": "TexturesPanel",
+      "signature": "private put(part: TexturePart, value: PartTextures): void {",
+      "description": "Stores the provided texture properties for a specific part in the material state, or removes the part entirely if it lacks both an albedo and a normal map (unless it is the WHOLE_PART). It then emits the resulting state via the changed output.",
+      "params": {
+        "part": "The TexturePart whose properties are being updated or removed",
+        "value": "The new PartTextures value to associate with the part"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state emitted via this.changed.emit",
+      "calls": [
+        "this.changed.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

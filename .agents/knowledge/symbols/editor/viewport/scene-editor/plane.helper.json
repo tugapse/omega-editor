@@ -1,0 +1,87 @@
+{
+  "source_path": "/editor/viewport/scene-editor/plane.helper.ts",
+  "symbols": [
+    {
+      "id": "src/editor/viewport/scene-editor/plane.helper.ts#PlaneHelper",
+      "label": "Class",
+      "name": "PlaneHelper",
+      "parent": "",
+      "signature": "export class PlaneHelper {",
+      "description": "Service that manages the geometry and rendering logic for a planar surface within the scene editor. It pre-calculates vertices and indices for both a solid representation and a structural wireframe.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/scene-editor/plane.helper.ts#PlaneHelper.constructor",
+      "label": "Constructor",
+      "name": "PlaneHelper.constructor",
+      "parent": "PlaneHelper",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Creates an instance of PlaneHelper, storing the provided WebGL2RenderingContext and immediately initializing the plane geometry.",
+      "params": {
+        "gl": "The WebGL2RenderingContext to use for buffer creation"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes internal buffers using the provided WebGL2RenderingContext.",
+      "calls": [
+        "PlaneHelper.init"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/scene-editor/plane.helper.ts#PlaneHelper.init",
+      "label": "Method",
+      "name": "PlaneHelper.init",
+      "parent": "PlaneHelper",
+      "signature": "private init()",
+      "description": "Initializes the plane geometry by generating vertices and indices for both solid and line representations, based on a hardcoded 3x3 grid. It creates and populates the necessary WebGL buffers for position, solid indices, and line indices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates WebGLBuffers (positionBuffer, indexBuffer, lineIndexBuffer) using the internal WebGL2RenderingContext.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/scene-editor/plane.helper.ts#PlaneHelper.drawSolid",
+      "label": "Method",
+      "name": "PlaneHelper.drawSolid",
+      "parent": "PlaneHelper",
+      "signature": "public drawSolid(shader: Shader)",
+      "description": "Draws the fully highlighted plane using the solid triangle mesh. It first verifies the shader has a valid program, retrieves the position attribute location, binds the position and index buffers, and then issues a drawElements call using TRIANGLES.",
+      "params": {
+        "shader": "The shader program to use for rendering"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Performs WebGL drawing operations, binding buffers and setting vertex attributes.",
+      "calls": [
+        "this.gl.getAttribLocation"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/scene-editor/plane.helper.ts#PlaneHelper.drawLines",
+      "label": "Method",
+      "name": "PlaneHelper.drawLines",
+      "parent": "PlaneHelper",
+      "signature": "public drawLines(shader: Shader)",
+      "description": "Draws the internal structural grid lines of the plane. Similar to drawSolid, it verifies the shader, retrieves the position attribute location, binds the position and line index buffers, and issues a drawElements call using LINES.",
+      "params": {
+        "shader": "The shader program to use for rendering"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Performs WebGL drawing operations, binding buffers and setting vertex attributes.",
+      "calls": [
+        "this.gl.getAttribLocation"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -7,27 +7,28 @@
       "name": "HomeComponent",
       "parent": "",
       "signature": "export class HomeComponent implements OnInit {",
-      "description": "Component that serves as the central hub for the application, managing navigation between the project list view (/home) and individual project views (/home/:project). It initializes by subscribing to route parameter changes and loading initial project data.",
+      "description": "Component that serves as the central hub for project navigation, displaying either a list of projects or the details of a single selected project based on the URL. It initializes by subscribing to route parameter changes to update the current project ID and loads initial project data.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Subscribes to route parameter changes, scrolls the window to the top on route change, and initiates data loading via HomeService.",
+      "side_effects": "Subscribes to route parameter map changes and calls window.scrollTo to reset the viewport.",
       "calls": [
         "HomeService.dialog.set",
         "HomeService.load",
-        "HomeService.find",
-        "HomeService.openInEditor",
-        "HomeService.openProjectPage"
+        "this.home.find",
+        "this.home.dialog.set",
+        "this.home.openInEditor",
+        "this.home.openProjectPage"
       ],
       "docstring_drift": ""
     },
     {
       "id": "/app/components/home/home.component.ts#HomeComponent.tr",
       "label": "Property",
-      "name": "HomeComponent.tr",
+      "name": "tr",
       "parent": "HomeComponent",
       "signature": "protected readonly tr = tr;",
-      "description": "Holds the translated strings for the home component, retrieved from the scoped internationalization service.",
+      "description": "Holds the translation object scoped for the 'app.home' namespace, used for internationalization within the component.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -38,52 +39,10 @@
     {
       "id": "/app/components/home/home.component.ts#HomeComponent.home",
       "label": "Property",
-      "name": "HomeComponent.home",
+      "name": "home",
       "parent": "HomeComponent",
       "signature": "readonly home = inject(HomeService);",
-      "description": "Injects the HomeService, which is responsible for managing project data state, dialogs, and loading logic for the component.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/app/components/home/home.component.ts#HomeComponent.route",
-      "label": "Property",
-      "name": "HomeComponent.route",
-      "parent": "HomeComponent",
-      "signature": "private route = inject(ActivatedRoute);",
-      "description": "Injects the ActivatedRoute service to access route parameters, specifically the 'project' ID from the URL.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/app/components/home/home.component.ts#HomeComponent.router",
-      "label": "Property",
-      "name": "HomeComponent.router",
-      "parent": "HomeComponent",
-      "signature": "private router = inject(Router);",
-      "description": "Injects the Router service to programmatically navigate the user to different routes, such as returning to the project list.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/app/components/home/home.component.ts#HomeComponent.destroyRef",
-      "label": "Property",
-      "name": "HomeComponent.destroyRef",
-      "parent": "HomeComponent",
-      "signature": "private destroyRef = inject(DestroyRef);",
-      "description": "Injects the DestroyRef service to manage the lifecycle of subscriptions, ensuring proper cleanup when the component is destroyed.",
+      "description": "Injects the HomeService instance, which is responsible for managing project data fetching and state.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -94,10 +53,10 @@
     {
       "id": "/app/components/home/home.component.ts#HomeComponent.projectId",
       "label": "Property",
-      "name": "HomeComponent.projectId",
+      "name": "projectId",
       "parent": "HomeComponent",
       "signature": "readonly projectId = signal<string | null>(null);",
-      "description": "A signal that holds the ID of the currently viewed project, derived from the URL parameters.",
+      "description": "A signal that stores the ID of the project currently being viewed, or null if the view is showing the project list.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -108,12 +67,12 @@
     {
       "id": "/app/components/home/home.component.ts#HomeComponent.project",
       "label": "Property",
-      "name": "HomeComponent.project",
+      "name": "project",
       "parent": "HomeComponent",
       "signature": "readonly project = computed(() => this.home.find(this.projectId()));",
-      "description": "A computed signal that returns the ProjectResponse object corresponding to the current projectId, utilizing the HomeService to perform the lookup.",
+      "description": "A computed signal that returns the ProjectResponse object corresponding to the current projectId, utilizing the HomeService to find the project.",
       "params": {},
-      "returns": "the ProjectResponse object found by the HomeService, or undefined if not found",
+      "returns": "The ProjectResponse object for the current projectId, or undefined if not found.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -124,12 +83,12 @@
     {
       "id": "/app/components/home/home.component.ts#HomeComponent.notFound",
       "label": "Property",
-      "name": "HomeComponent.notFound",
+      "name": "notFound",
       "parent": "HomeComponent",
       "signature": "readonly notFound = computed(() => !!this.projectId() && !this.home.loading() && !this.home.loadError() && !this.project());",
-      "description": "A computed signal that determines if a project ID is present in the URL but no corresponding project data is available, indicating a 'not found' state.",
+      "description": "A computed signal that determines if a project ID is present in the URL but no corresponding project data is available or loaded.",
       "params": {},
-      "returns": "boolean indicating if the project is not found",
+      "returns": "A boolean indicating if the project ID exists but the project data is not found.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -142,14 +101,14 @@
     {
       "id": "/app/components/home/home.component.ts#HomeComponent.ngOnInit",
       "label": "Method",
-      "name": "HomeComponent.ngOnInit",
+      "name": "ngOnInit",
       "parent": "HomeComponent",
       "signature": "ngOnInit(): void",
-      "description": "Initializes the component by setting up the route parameter subscription. It listens for changes to the 'project' parameter, updates the projectId signal, clears any active dialogs, scrolls the view to the top, and triggers the initial data load.",
+      "description": "Initializes the component by subscribing to changes in the route's parameter map. When parameters change, it updates the component's projectId, clears any active dialog, and scrolls the viewport to the top. It also triggers an initial data load via HomeService.load().",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Subscribes to route parameter changes, modifies the projectId signal, calls window.scrollTo, and calls HomeService.load.",
+      "side_effects": "Subscribes to ActivatedRoute.paramMap, modifies projectId signal, calls window.scrollTo.",
       "calls": [
         "HomeService.dialog.set",
         "HomeService.load"
@@ -159,16 +118,16 @@
     {
       "id": "/app/components/home/home.component.ts#HomeComponent.onCreated",
       "label": "Method",
-      "name": "HomeComponent.onCreated",
+      "name": "onCreated",
       "parent": "HomeComponent",
       "signature": "onCreated(event: { project: ProjectResponse; openEditor: boolean }): void",
-      "description": "Handles the event when a new project is created. It first closes any active dialogs and then either opens the project in the editor or navigates to the project's dedicated page based on the event's openEditor flag.",
+      "description": "Handles the event triggered after a new project has been successfully created. It first clears any active dialog and then directs the user either to the project editor or the project page based on the event's openEditor flag.",
       "params": {
-        "event": "An object containing the newly created ProjectResponse and a boolean indicating if the editor should be opened."
+        "event": "An object containing the newly created ProjectResponse and a boolean flag indicating if the editor should be opened."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Closes any active dialog managed by HomeService.",
+      "side_effects": "Clears active dialog state.",
       "calls": [
         "HomeService.dialog.set",
         "HomeService.openInEditor",
@@ -179,14 +138,14 @@
     {
       "id": "/app/components/home/home.component.ts#HomeComponent.onDeleted",
       "label": "Method",
-      "name": "HomeComponent.onDeleted",
+      "name": "onDeleted",
       "parent": "HomeComponent",
       "signature": "onDeleted(): void",
-      "description": "Handles the project deletion event. It closes any active dialog and, if a project ID is currently set, it navigates the user back to the main project list view (/home).",
+      "description": "Handles the event when a project is deleted. It clears any active dialog and, if a project ID is currently set, it navigates the router back to the main home/project list view.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Closes any active dialog and triggers navigation via Router.",
+      "side_effects": "Clears active dialog state; navigates the router.",
       "calls": [
         "HomeService.dialog.set",
         "Router.navigate"
@@ -196,16 +155,16 @@
     {
       "id": "/app/components/home/home.component.ts#HomeComponent.onKey",
       "label": "Method",
-      "name": "HomeComponent.onKey",
+      "name": "onKey",
       "parent": "HomeComponent",
       "signature": "@HostListener('document:keydown', ['$event']) onKey(event: KeyboardEvent): void",
-      "description": "Intercepts global keyboard keydown events. It specifically looks for the '/' key press while the component's dialog is active, and if the target element is not an input/textarea/select/contenteditable, it focuses the designated search input element.",
+      "description": "Listens for keydown events across the entire document. If the pressed key is '/' and a dialog is currently active, it attempts to focus the designated search input field, but only if the target element is not already an input, textarea, select, or contenteditable area.",
       "params": {
-        "event": "The KeyboardEvent object triggered by the key press."
+        "event": "The KeyboardEvent object captured from the document."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Prevents the default browser action for the key press and focuses a specific DOM element.",
+      "side_effects": "Prevents the default key event and focuses a specific DOM element.",
       "calls": [],
       "docstring_drift": ""
     }

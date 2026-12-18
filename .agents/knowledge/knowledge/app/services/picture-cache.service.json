@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the in-memory caching of picture URLs, storing them as blob URLs retrieved from an external API. It implements version tracking to ensure that only the most recent image is displayed, while older versions remain accessible until explicitly replaced. The service handles the lifecycle of cached items, including initiating downloads, revoking old URLs upon success, and clearing entries when associated contexts are removed."
+    "semantic_summary": "This service is responsible for managing the in-memory caching of picture data, specifically storing blob URLs for images requiring JWT authentication. It ensures data integrity by tracking versions and preventing redundant downloads using pending and failed state sets. The core logic involves atomically updating the URL map upon successful fetching and correctly revoking old object URLs to prevent memory leaks."
   },
   "graph_edges": [
     {

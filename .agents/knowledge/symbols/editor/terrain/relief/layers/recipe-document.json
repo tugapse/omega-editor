@@ -1,0 +1,197 @@
+{
+  "source_path": "/editor/terrain/relief/layers/recipe-document.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/layers/recipe-document.ts#FORMAT",
+      "label": "Constant",
+      "name": "FORMAT",
+      "parent": "",
+      "signature": "",
+      "description": "A constant representing the document format for relief files, derived from AssetKinds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-document.ts#BLENDS",
+      "label": "Constant",
+      "name": "BLENDS",
+      "parent": "",
+      "signature": "",
+      "description": "A constant array listing all valid blend modes supported for terrain layers: 'replace', 'add', 'raise', and 'carve'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-document.ts#EDGES",
+      "label": "Constant",
+      "name": "EDGES",
+      "parent": "",
+      "signature": "",
+      "description": "A constant array listing all valid terrain edge types: 'near', 'far', 'left', and 'right'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-document.ts#RecipeDocument",
+      "label": "Class",
+      "name": "RecipeDocument",
+      "parent": "",
+      "signature": "export class RecipeDocument {",
+      "description": "Handles the serialization and deserialization of .relief documents, which define terrain modification recipes containing layers and shapes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-document.ts#RecipeDocument.read",
+      "label": "Method",
+      "name": "RecipeDocument.read",
+      "parent": "RecipeDocument",
+      "signature": "static read(text: string): { recipe: ReliefRecipe; blobs: BlobTable | null }",
+      "description": "Reads a .relief document from a JSON string. It uses EditorDocuments.read with the specific relief format, then maps over the layers, calling readLayer for each. It returns the resulting ReliefRecipe and the associated BlobTable, or null if no blobs are present.",
+      "params": {
+        "text": "The JSON string containing the relief document."
+      },
+      "returns": "An object containing the ReliefRecipe and the BlobTable (or null).",
+      "raises": [
+        "DocumentError when the input text is not a relief recipe or is newer than the editor."
+      ],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-document.ts#RecipeDocument.write",
+      "label": "Method",
+      "name": "RecipeDocument.write",
+      "parent": "RecipeDocument",
+      "signature": "static write(recipe: ReliefRecipe, arrays: BlobArrays, binFile: string): { text: string; bytes: Uint8Array | null }",
+      "description": "Writes a .relief document. It first identifies which shapes in the recipe are 'painted' and correspond to provided arrays. If any are found, it packs the necessary blobs using BlobPack.pack. It then calls EditorDocuments.write to generate the final text, returning both the text and the packed binary bytes.",
+      "params": {
+        "recipe": "The ReliefRecipe object to be written.",
+        "arrays": "A collection of painted maps keyed by name.",
+        "binFile": "The file name where the binary data will be stored."
+      },
+      "returns": "An object containing the serialized text string and the binary data as Uint8Array (or null).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BlobPack.pack",
+        "EditorDocuments.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-document.ts#RecipeDocument.binName",
+      "label": "Method",
+      "name": "RecipeDocument.binName",
+      "parent": "RecipeDocument",
+      "signature": "static binName(recipeName: string): string",
+      "description": "Constructs the binary file name associated with a given recipe file name by appending '.bin'.",
+      "params": {
+        "recipeName": "The base name of the recipe file."
+      },
+      "returns": "The full binary file name string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-document.ts#RecipeDocument.readLayer",
+      "label": "Method",
+      "name": "RecipeDocument.readLayer",
+      "parent": "RecipeDocument",
+      "signature": "private static readLayer(raw: any, k: number): ReliefLayer",
+      "description": "Parses a single layer from untrusted JSON input. It extracts fields like ID, name, visibility, relief options, blend mode, strength, and recursively reads its shapes. It defaults blend mode to 'replace' if the input is invalid.",
+      "params": {
+        "raw": "The raw JSON object representing the layer.",
+        "k": "The zero-based index of the layer."
+      },
+      "returns": "A fully constructed ReliefLayer object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeDocument.text",
+        "RecipeDocument.number",
+        "LayerParts.id",
+        "RecipeDocument.readShape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-document.ts#RecipeDocument.readShape",
+      "label": "Method",
+      "name": "RecipeDocument.readShape",
+      "parent": "RecipeDocument",
+      "signature": "private static readShape(raw: any): LayerShape | null",
+      "description": "Parses a single shape from untrusted JSON input. It first checks if the shape kind is one of the supported types ('whole', 'band', 'blob', 'path', 'painted'). Based on the kind, it calls specific parsing logic (e.g., HeightBands.read for 'whole', or RecipeDocument.number for others) to construct the appropriate LayerShape object, returning null if the kind is unrecognized.",
+      "params": {
+        "raw": "The raw JSON object representing the shape."
+      },
+      "returns": "The constructed LayerShape object, or null if the shape kind is not supported.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeDocument.number",
+        "RecipeDocument.text",
+        "HeightBands.read",
+        "LayerParts.shape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-document.ts#RecipeDocument.number",
+      "label": "Method",
+      "name": "RecipeDocument.number",
+      "parent": "RecipeDocument",
+      "signature": "private static number(v: unknown, fallback: number, min = -Infinity, max = Infinity): number",
+      "description": "Safely converts an unknown value to a number, clamping it between specified minimum and maximum bounds if it is a finite number. If the value is not a finite number, it returns the provided fallback value.",
+      "params": {
+        "v": "The input value to convert.",
+        "fallback": "The value to return if conversion fails.",
+        "min": "The minimum allowed numerical value (default: -Infinity).",
+        "max": "The maximum allowed numerical value (default: Infinity)."
+      },
+      "returns": "The validated and clamped number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-document.ts#RecipeDocument.text",
+      "label": "Method",
+      "name": "RecipeDocument.text",
+      "parent": "RecipeDocument",
+      "signature": "private static text(v: unknown, fallback: string): string",
+      "description": "Safely converts an unknown value to a string, returning the provided fallback string if the input value is not a string.",
+      "params": {
+        "v": "The input value to convert.",
+        "fallback": "The string to return if conversion fails."
+      },
+      "returns": "The string representation of the input or the fallback string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

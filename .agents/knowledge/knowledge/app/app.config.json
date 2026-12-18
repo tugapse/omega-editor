@@ -3,20 +3,20 @@
     "name": "app.config.ts",
     "source_path": "/app/app.config.ts",
     "doc_path": "/app/app.config.json",
-    "type": "utility"
+    "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the central configuration hub for an Angular application, defining core services and providers necessary for runtime operation. It configures zone change detection, initializes the application router, and sets up the HTTP client with XHR and interceptor support. Crucially, it establishes the application's base API URL, prioritizing environment-specific settings over a calculated default path."
+    "semantic_summary": "This component serves as the central configuration hub for the Angular application, responsible for bootstrapping core services. It configures zone change detection for performance optimization and sets up the HTTP client with XHR support and interceptor integration. Crucially, it registers the AuthInterceptor globally and establishes the application's API base URL, prioritizing environment variables over derived paths."
   },
   "graph_edges": [
     {
       "source": "/app/app.config.ts",
-      "target": "/app/app.routes.md",
+      "target": "/app/app.config.json",
       "relation": "imports"
     },
     {
       "source": "/app/app.config.ts",
-      "target": "/app/api/auth.interceptor.md",
+      "target": "/app/app.routes.md",
       "relation": "imports"
     },
     {
@@ -26,12 +26,17 @@
     },
     {
       "source": "/app/app.config.ts",
+      "target": "/app/api/auth.interceptor.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.config.ts",
       "target": "/app/api/api-url.token",
       "relation": "imports"
     },
     {
       "source": "/app/app.config.ts",
-      "target": "/app/app-url.ts",
+      "target": "/app/app-url.md",
       "relation": "imports"
     }
   ],

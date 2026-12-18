@@ -1,0 +1,123 @@
+{
+  "source_path": "/editor/shell/editor-main-menu/menus/file-menu.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/editor-main-menu/menus/file-menu.ts#FileMenu",
+      "label": "Class",
+      "name": "FileMenu",
+      "parent": "",
+      "signature": "export class FileMenu {",
+      "description": "Service that constructs the menu structure for the main editor menu, providing actions related to file management, project navigation, and application control. It manages the generation of items, scenes, and file-related actions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.files",
+        "EditorStateService.activeProject",
+        "EditorHostService.host.saveSceneToApi",
+        "PanelsService.showAssets",
+        "AssetsExplorerService.newScene",
+        "AssetsExplorerService.newScript",
+        "AssetsExplorerService.newFolder",
+        "AssetsExplorerService.newProp",
+        "AssetsExplorerService.openScene",
+        "AssetsExplorerService.findFile",
+        "GameBuildLauncher.open",
+        "EditorExitService.toProject",
+        "EditorExitService.toProjects",
+        "EditorExitService.logOut"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/menus/file-menu.ts#FileMenu.items",
+      "label": "Method",
+      "name": "FileMenu.items",
+      "parent": "FileMenu",
+      "signature": "items(): MenuNode[]",
+      "description": "Generates the primary array of menu items for the file menu. It determines the 'save' label based on the active prefab type and populates the 'open-scene' children using the scenes method.",
+      "params": {},
+      "returns": "An array of MenuNode objects representing the main menu structure.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FileMenu.openFile",
+        "FileMenu.scenes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/menus/file-menu.ts#FileMenu.newItems",
+      "label": "Method",
+      "name": "FileMenu.newItems",
+      "parent": "FileMenu",
+      "signature": "private newItems(): MenuNode[]",
+      "description": "Constructs the submenu for 'New' assets. It uses a helper function to create standard asset creation nodes (scene, script, folder) and a nested submenu for terrain property creation.",
+      "params": {},
+      "returns": "An array of MenuNode objects representing the 'New' submenu.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.newScene",
+        "AssetsExplorerService.newScript",
+        "AssetsExplorerService.newFolder",
+        "AssetsExplorerService.newProp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/menus/file-menu.ts#FileMenu.scenes",
+      "label": "Method",
+      "name": "FileMenu.scenes",
+      "parent": "FileMenu",
+      "signature": "private scenes(): MenuNode[]",
+      "description": "Retrieves all files of type 'scene' from the explorer and maps them to human-readable names using GameAssets.scenes. It returns a sorted list of MenuNode objects, where the run action opens the scene unless it is already the active scene.",
+      "params": {},
+      "returns": "A sorted array of MenuNode objects representing available scenes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.files",
+        "GameAssets.scenes",
+        "EditorStateService.activeProject",
+        "AssetsExplorerService.openScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/menus/file-menu.ts#FileMenu.openFile",
+      "label": "Method",
+      "name": "FileMenu.openFile",
+      "parent": "FileMenu",
+      "signature": "private openFile(): FileEntry | undefined",
+      "description": "Retrieves the FileEntry corresponding to the currently active scene ID stored in the editor state. Returns undefined if no active scene ID is found.",
+      "params": {},
+      "returns": "The FileEntry object if an active scene exists, otherwise undefined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorStateService.activeProject",
+        "AssetsExplorerService.findFile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/menus/file-menu.ts#FileMenu.upload",
+      "label": "Method",
+      "name": "FileMenu.upload",
+      "parent": "FileMenu",
+      "signature": "private upload(): void",
+      "description": "Initiates the upload process by first ensuring the asset view is visible via PanelsService.showAssets, and then sets the internal flag in AssetsExplorerService to indicate an upload is requested.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of AssetsExplorerService.uploadAsked.",
+      "calls": [
+        "PanelsService.showAssets",
+        "AssetsExplorerService.uploadAsked.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

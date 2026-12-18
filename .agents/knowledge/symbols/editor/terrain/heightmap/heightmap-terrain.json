@@ -1,0 +1,135 @@
+{
+  "source_path": "/editor/terrain/heightmap/heightmap-terrain.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain.ts#HeightmapTerrainOptions",
+      "label": "Type",
+      "name": "HeightmapTerrainOptions",
+      "parent": "",
+      "signature": "export interface HeightmapTerrainOptions { width: number; minHeight: number; maxHeight: number; smooth: boolean; }",
+      "description": "Defines the configuration parameters used when converting raw heightmap data into a structured terrain grid. It specifies the terrain's dimensions, the height range derived from the map, and whether smoothing should be applied during generation.",
+      "params": {
+        "width": "The terrain's side along x (m); its depth along z keeps the image's proportions.",
+        "minHeight": "Heights the image's black and white become (m).",
+        "maxHeight": "Heights the image's black and white become (m).",
+        "smooth": "Determines if the heightmap should be blurred before terrain generation."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain.ts#HeightmapTerrainPlan",
+      "label": "Type",
+      "name": "HeightmapTerrainPlan",
+      "parent": "",
+      "signature": "export interface HeightmapTerrainPlan { settings: TerrainSettings; chunksX: number; chunksZ: number; }",
+      "description": "Holds the calculated plan necessary to construct a terrain grid from a heightmap. It contains the final terrain settings, along with the calculated number of chunks along the X and Z axes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain.ts#MAX_HEIGHTMAP_CHUNKS",
+      "label": "Constant",
+      "name": "MAX_HEIGHTMAP_CHUNKS",
+      "parent": "",
+      "signature": "export const MAX_HEIGHTMAP_CHUNKS = 64;",
+      "description": "Sets the maximum allowed total number of chunks for a terrain generated from a heightmap. This constant influences the resolution scaling logic within the terrain planning process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain.ts#heightmapSources",
+      "label": "Variable",
+      "name": "heightmapSources",
+      "parent": "",
+      "signature": "export const heightmapSources = new WeakMap<TerrainBehaviour, { loaded: LoadedHeightmap; options: HeightmapTerrainOptions }>();",
+      "description": "Stores session-specific data mapping a TerrainBehaviour instance to its associated loaded heightmap and generation options. This data is not persistent across scene loads.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the WeakMap state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain.ts#HeightmapTerrain",
+      "label": "Class",
+      "name": "HeightmapTerrain",
+      "parent": "",
+      "signature": "export class HeightmapTerrain {",
+      "description": "A class responsible for planning and building a terrain grid from raw heightmap data. It calculates optimal chunk dimensions and applies heightmap data to create a structured TerrainGrid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain.ts#HeightmapTerrain.defaults",
+      "label": "Method",
+      "name": "HeightmapTerrain.defaults",
+      "parent": "HeightmapTerrain",
+      "signature": "static defaults(loaded: LoadedHeightmap): HeightmapTerrainOptions",
+      "description": "Calculates default terrain options based on the properties of a loaded heightmap. It sets the width based on the map's width (or a minimum of 16) and determines if smoothing should be applied based on whether the map is 8-bit.",
+      "params": {
+        "loaded": "The loaded heightmap data."
+      },
+      "returns": "HeightmapTerrainOptions object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain.ts#HeightmapTerrain.plan",
+      "label": "Method",
+      "name": "HeightmapTerrain.plan",
+      "parent": "HeightmapTerrain",
+      "signature": "static plan(map: Heightmap, options: HeightmapTerrainOptions): HeightmapTerrainPlan",
+      "description": "Plans the terrain grid by determining the necessary chunk dimensions and terrain settings from a heightmap and options. It first calculates aspect ratio, attempts to determine chunk counts using resolutions of 128 and 256, and scales down if the chunk count exceeds MAX_HEIGHTMAP_CHUNKS.",
+      "params": {
+        "map": "The heightmap data.",
+        "options": "The configuration options for terrain generation."
+      },
+      "returns": "HeightmapTerrainPlan object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain.ts#HeightmapTerrain.grid",
+      "label": "Method",
+      "name": "HeightmapTerrain.grid",
+      "parent": "HeightmapTerrain",
+      "signature": "static grid(loaded: LoadedHeightmap, options: HeightmapTerrainOptions): TerrainGrid",
+      "description": "Generates the final TerrainGrid by first planning the terrain, instantiating the grid, adding all calculated chunks, applying heightmap data using Heightmaps.toTerrain, and finally widening the height range by a padding factor.",
+      "params": {
+        "loaded": "The loaded heightmap data.",
+        "options": "The configuration options for terrain generation."
+      },
+      "returns": "The generated TerrainGrid",
+      "raises": [],
+      "side_effects": "mutates the TerrainGrid state by adding chunks and setting height range",
+      "calls": [
+        "HeightmapTerrain.plan",
+        "TerrainGrid.add",
+        "Heightmaps.toTerrain",
+        "Heightmaps.smooth"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

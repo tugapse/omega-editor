@@ -1,0 +1,87 @@
+{
+  "source_path": "/editor/props/prop-defaults.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/prop-defaults.ts#PropDefaults",
+      "label": "Class",
+      "name": "PropDefaults",
+      "parent": "",
+      "signature": "export class PropDefaults {",
+      "description": "Utility class that provides static methods for generating default property configurations for various prop categories. It determines the default generator, retrieves the appropriate recipe, and constructs a complete PropDocument based on the input category.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/prop-defaults.ts#PropDefaults.generator",
+      "label": "Method",
+      "name": "PropDefaults.generator",
+      "parent": "PropDefaults",
+      "signature": "static generator(category: PropCategory): GeneratorId",
+      "description": "Determines the default generator ID associated with a given PropCategory. It returns 'grass' if the category is 'grass', 'tree' if it is 'tree', and 'rock' otherwise.",
+      "params": {
+        "category": "The category to check"
+      },
+      "returns": "The corresponding GeneratorId ('grass', 'tree', or 'rock')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/prop-defaults.ts#PropDefaults.recipe",
+      "label": "Method",
+      "name": "PropDefaults.recipe",
+      "parent": "PropDefaults",
+      "signature": "static recipe(generator: GeneratorId, category: PropCategory): GeneratorRecipes[GeneratorId]",
+      "description": "Retrieves a generator's default recipe for a specific category. It returns a clone of DEFAULT_GRASS_RECIPE for 'grass' generators, a deep clone of DEFAULT_TREE_RECIPE for 'tree' generators, a modified DEFAULT_MODEL_RECIPE for 'model' generators, or a derived DEFAULT_ROCK_RECIPE for others.",
+      "params": {
+        "generator": "The generator ID",
+        "category": "The category"
+      },
+      "returns": "The specific GeneratorRecipes object for the given generator and category",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/prop-defaults.ts#PropDefaults.create",
+      "label": "Method",
+      "name": "PropDefaults.create",
+      "parent": "PropDefaults",
+      "signature": "static create(category: PropCategory): PropDocument",
+      "description": "Constructs and returns a complete PropDocument for a specified category. It calculates the generator using PropDefaults.generator, retrieves the recipe using PropDefaults.recipe, and sets hardcoded defaults for seed (1), variants (4 for grass, 2 for tree, 3 otherwise), material, collision, LOD, and shadows.",
+      "params": {
+        "category": "The category for which to create the document"
+      },
+      "returns": "A fully configured PropDocument object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDefaults.generator",
+        "PropDefaults.recipe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/prop-defaults.ts#PropDefaults.wind",
+      "label": "Method",
+      "name": "PropDefaults.wind",
+      "parent": "PropDefaults",
+      "signature": "static wind(category: PropCategory): PropWind",
+      "description": "Determines and returns the default wind type for a given PropCategory. It sets the wind to 'grass' if the category is 'grass', 'tree' if it is 'tree', or 'none' otherwise.",
+      "params": {
+        "category": "The category"
+      },
+      "returns": "The corresponding PropWind object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

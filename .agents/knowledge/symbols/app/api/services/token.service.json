@@ -1,0 +1,107 @@
+{
+  "source_path": "/app/api/services/token.service.ts",
+  "symbols": [
+    {
+      "id": "app/api/services/token.service.ts#TokenService",
+      "label": "Class",
+      "name": "TokenService",
+      "parent": "",
+      "signature": "export class TokenService {",
+      "description": "Service that provides API client methods for managing Personal Access Tokens and handling OAuth 2.1 consent flows via HTTP requests.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/api/services/token.service.ts#TokenService.listTokens",
+      "label": "Method",
+      "name": "TokenService.listTokens",
+      "parent": "TokenService",
+      "signature": "listTokens(): Observable<ApiTokenListResponse>",
+      "description": "Retrieves the list of user tokens by making a GET request to the /users/me/tokens endpoint.",
+      "params": {},
+      "returns": "an Observable containing ApiTokenListResponse",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HttpClient.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/api/services/token.service.ts#TokenService.createToken",
+      "label": "Method",
+      "name": "TokenService.createToken",
+      "parent": "TokenService",
+      "signature": "createToken(payload: CreateApiTokenRequest): Observable<CreatedApiTokenResponse>",
+      "description": "Creates a new Personal Access Token by sending a POST request with the provided payload to the /users/me/tokens endpoint.",
+      "params": {
+        "payload": "The request body containing details for creating a new API token"
+      },
+      "returns": "an Observable containing CreatedApiTokenResponse",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HttpClient.post"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/api/services/token.service.ts#TokenService.revokeToken",
+      "label": "Method",
+      "name": "TokenService.revokeToken",
+      "parent": "TokenService",
+      "signature": "revokeToken(tokenId: string): Observable<MessageResponse>",
+      "description": "Revokes an existing token by sending a DELETE request to the specific token ID endpoint.",
+      "params": {
+        "tokenId": "The ID of the token to be revoked"
+      },
+      "returns": "an Observable containing MessageResponse",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HttpClient.delete"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/api/services/token.service.ts#TokenService.getOAuthClient",
+      "label": "Method",
+      "name": "TokenService.getOAuthClient",
+      "parent": "TokenService",
+      "signature": "getOAuthClient(clientId: string): Observable<OAuthClientInfoResponse>",
+      "description": "Retrieves information about an OAuth client by making a GET request, ensuring the client ID is URL-encoded in the path.",
+      "params": {
+        "clientId": "The ID of the OAuth client"
+      },
+      "returns": "an Observable containing OAuthClientInfoResponse",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HttpClient.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/api/services/token.service.ts#TokenService.approveOAuth",
+      "label": "Method",
+      "name": "TokenService.approveOAuth",
+      "parent": "TokenService",
+      "signature": "approveOAuth(payload: OAuthAuthorizeRequest): Observable<OAuthAuthorizeResponse>",
+      "description": "Approves an OAuth flow by sending a POST request with the provided payload to the authorization endpoint.",
+      "params": {
+        "payload": "The request body containing details for OAuth authorization"
+      },
+      "returns": "an Observable containing OAuthAuthorizeResponse",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HttpClient.post"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

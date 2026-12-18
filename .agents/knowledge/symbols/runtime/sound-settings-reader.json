@@ -1,0 +1,91 @@
+{
+  "source_path": "/runtime/sound-settings-reader.ts",
+  "symbols": [
+    {
+      "id": "src/runtime/sound-settings-reader.ts#SoundSettings",
+      "label": "Type",
+      "name": "SoundSettings",
+      "parent": "",
+      "signature": "export interface SoundSettings { master: number; sfx: number; music: number; synth: number; maxVoices: number; }",
+      "description": "Defines the structure for sound configuration settings, including volume levels for different categories and the maximum number of simultaneous sounds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/sound-settings-reader.ts#SOUND_VOLUMES",
+      "label": "Constant",
+      "name": "SOUND_VOLUMES",
+      "parent": "",
+      "signature": "export const SOUND_VOLUMES = ['master', 'sfx', 'music', 'synth'] as const;",
+      "description": "An immutable array listing the names of sound volume categories that correspond to the keys in SoundSettings and are used by Sound.setVolume.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/sound-settings-reader.ts#SOUND_LIMITS",
+      "label": "Constant",
+      "name": "SOUND_LIMITS",
+      "parent": "",
+      "signature": "export const SOUND_LIMITS: Record<keyof SoundSettings, readonly [number, number]> = { master: [0, 1], sfx: [0, 2], music: [0, 2], synth: [0, 2], maxVoices: [1, 128], };",
+      "description": "A record defining the minimum and maximum allowed numerical bounds for each sound setting (master, sfx, music, synth, maxVoices).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/sound-settings-reader.ts#DEFAULT_SOUND_SETTINGS",
+      "label": "Constant",
+      "name": "DEFAULT_SOUND_SETTINGS",
+      "parent": "",
+      "signature": "export const DEFAULT_SOUND_SETTINGS: Readonly<SoundSettings> = { master: 1, sfx: 1, music: 1, synth: 1, maxVoices: 32 };",
+      "description": "Provides the baseline set of sound configuration values used when no valid settings are provided in the input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/sound-settings-reader.ts#SoundSettingsReader",
+      "label": "Class",
+      "name": "SoundSettingsReader",
+      "parent": "",
+      "signature": "export class SoundSettingsReader {",
+      "description": "A utility class responsible for reading and validating sound configuration settings from an input object, falling back to predefined defaults if data is missing or invalid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/sound-settings-reader.ts#SoundSettingsReader.read",
+      "label": "Method",
+      "name": "SoundSettingsReader.read",
+      "parent": "SoundSettingsReader",
+      "signature": "static read(value: unknown): SoundSettings",
+      "description": "Reads sound settings from the provided input value. It initializes settings with defaults, then iterates over defined keys, validating that the input value for each key is a finite number. If valid, it clamps the value between the defined minimum and maximum limits, applying special rounding only to 'maxVoices'.",
+      "params": {
+        "value": "The input value, expected to be a JSON object containing settings."
+      },
+      "returns": "The fully validated and clamped SoundSettings object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

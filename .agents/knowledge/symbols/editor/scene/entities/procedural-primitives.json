@@ -1,0 +1,78 @@
+{
+  "source_path": "/editor/scene/entities/procedural-primitives.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/scene/entities/procedural-primitives.ts#CylinderPrimitive",
+      "label": "Class",
+      "name": "CylinderPrimitive",
+      "parent": "",
+      "signature": "export class CylinderPrimitive extends MeshData {",
+      "description": "A class that represents a capped cylinder aligned along the Y-axis, centered at the origin. It generates mesh data by creating side surfaces (two rings) and top/bottom caps, which are then passed to the parent MeshData constructor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshData.super"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/procedural-primitives.ts#CylinderPrimitive.constructor",
+      "label": "Constructor",
+      "name": "CylinderPrimitive.constructor",
+      "parent": "CylinderPrimitive",
+      "signature": "constructor(radius = 0.5, height = 2, slices = 32)",
+      "description": "Constructs a CylinderPrimitive by generating vertices, normals, UVs, and indices for the side surfaces and the top/bottom caps. It calculates geometry based on the provided radius, height, and slice count before calling the parent constructor.",
+      "params": {
+        "radius": "The radius of the cylinder, defaults to 0.5",
+        "height": "The height of the cylinder, defaults to 2",
+        "slices": "The number of slices around the circumference, defaults to 32"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshData.super"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/procedural-primitives.ts#TorusPrimitive",
+      "label": "Class",
+      "name": "TorusPrimitive",
+      "parent": "",
+      "signature": "export class TorusPrimitive extends MeshData {",
+      "description": "A class that represents a torus centered at the origin, lying on the XZ plane. It generates mesh data by iterating through tubular and radial segments to define vertices, normals, and UVs, which are then passed to the parent MeshData constructor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshData.super"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/procedural-primitives.ts#TorusPrimitive.constructor",
+      "label": "Constructor",
+      "name": "TorusPrimitive.constructor",
+      "parent": "TorusPrimitive",
+      "signature": "constructor(radius = 1, tubeRadius = 0.3, radialSegments = 48, tubularSegments = 24)",
+      "description": "Constructs a TorusPrimitive by generating vertices, normals, UVs, and indices. It calculates the geometry by iterating over tubular segments (phi) and radial segments (theta) to define the shape, finally passing the data to the parent MeshData constructor.",
+      "params": {
+        "radius": "The major radius of the torus, defaults to 1",
+        "tubeRadius": "The minor radius of the torus, defaults to 0.3",
+        "radialSegments": "The number of segments around the tube cross-section, defaults to 48",
+        "tubularSegments": "The number of segments around the main ring, defaults to 24"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshData.super"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

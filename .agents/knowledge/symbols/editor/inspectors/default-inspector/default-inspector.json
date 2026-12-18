@@ -7,7 +7,7 @@
       "name": "LABELS",
       "parent": "",
       "signature": "const LABELS: Record<string, string> = { get isMain() { return tr('label.main_camera'); } };",
-      "description": "A map used to override default property labels for keys whose names are not descriptive enough for UI display.",
+      "description": "A constant map used to override default property keys with more readable display names. It uses the internationalization service to fetch the label for 'isMain'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -22,8 +22,8 @@
       "label": "Class",
       "name": "DefaultInspector",
       "parent": "",
-      "signature": "export class DefaultInspector {",
-      "description": "Component that acts as the primary UI container for displaying and modifying properties of a target object within the editor interface. It renders specific inspector components based on the property type and propagates changes back to the target object.",
+      "signature": "export class DefaultInspector { ... }",
+      "description": "Component responsible for displaying and editing properties of a target object within the editor inspector panel. It dynamically renders the appropriate inspector component based on the property type.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -37,7 +37,7 @@
       "name": "DefaultInspector.item",
       "parent": "DefaultInspector",
       "signature": "@Input() item!: ITargetProperty;",
-      "description": "The target property object that this inspector component is responsible for displaying and modifying.",
+      "description": "The property object that is currently being inspected and edited by this component.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -47,13 +47,13 @@
     },
     {
       "id": "src/editor/inspectors/default-inspector/default-inspector.ts#DefaultInspector.label",
-      "label": "Property",
+      "label": "Method",
       "name": "DefaultInspector.label",
       "parent": "DefaultInspector",
       "signature": "get label(): string { return LABELS[this.item.key] ?? this.item.key.capitalize(); }",
-      "description": "Determines the display name for the field. It first checks the predefined LABELS map; if no override exists, it capitalizes the property key.",
+      "description": "Determines the displayable label for the property. It first checks the predefined LABELS constant; if not found, it defaults to capitalizing the property key.",
       "params": {},
-      "returns": "the property's display label string",
+      "returns": "The displayable label for the property.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -65,9 +65,9 @@
       "name": "DefaultInspector.change",
       "parent": "DefaultInspector",
       "signature": "@Output() change = new EventEmitter<string | number | boolean | NumberRange | Color>();",
-      "description": "An event emitter that broadcasts the new value of the property whenever a change occurs within any sub-inspector.",
+      "description": "Emits a change event whenever a property value is modified. Consumers listen to this event to receive the new value of the changed property.",
       "params": {},
-      "returns": "a union of string, number, boolean, NumberRange, or Color",
+      "returns": "The new value of the changed property (string, number, boolean, NumberRange, or Color).",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -78,15 +78,15 @@
       "label": "Method",
       "name": "DefaultInspector._onPropertyChanged",
       "parent": "DefaultInspector",
-      "signature": "private _onPropertyChanged(propertyKey: string, value: any): void {",
-      "description": "Updates the value of the target property item and emits a change event. It explicitly ignores any value that is an instance of the Event object.",
+      "signature": "private _onPropertyChanged(propertyKey: string, value: any): void",
+      "description": "Updates the property value of the item and emits the change event. It skips processing if the incoming value is an Event instance; otherwise, it assigns the value to this.item.value and emits the new value via the change event.",
       "params": {
-        "propertyKey": "The key of the property being changed",
-        "value": "The new value for the property"
+        "propertyKey": "The key of the property being changed.",
+        "value": "The new value assigned to the property."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.item.value and emits the change event",
+      "side_effects": "Mutates this.item.value and emits an event.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -95,11 +95,11 @@
       "label": "Method",
       "name": "DefaultInspector.onValueChanged",
       "parent": "DefaultInspector",
-      "signature": "onValueChanged(property: ITargetObject, value: string | number | boolean | NumberRange): void {",
-      "description": "Handles changes for string, number, or boolean types. It calls _onPropertyChanged to update the target object's value and notifies listeners.",
+      "signature": "onValueChanged(property: ITargetObject, value: string | number | boolean | NumberRange): void",
+      "description": "Handles value changes for properties that accept string, number, boolean, or NumberRange types. It delegates the update to _onPropertyChanged.",
       "params": {
-        "property": "The target object containing the property",
-        "value": "The new value (string, number, boolean, or NumberRange)"
+        "property": "The target object containing the property.",
+        "value": "The new value."
       },
       "returns": "",
       "raises": [],
@@ -114,11 +114,11 @@
       "label": "Method",
       "name": "DefaultInspector.onVectorChanged",
       "parent": "DefaultInspector",
-      "signature": "onVectorChanged(property: ITargetObject, value: Vector4 | Vector3 | Vector2): void {",
-      "description": "Handles changes for vector types (Vector2, Vector3, or Vector4). It updates the target object's value via _onPropertyChanged.",
+      "signature": "onVectorChanged(property: ITargetObject, value: Vector4 | Vector3 | Vector2): void",
+      "description": "Handles value changes specifically for vector properties (Vector2, Vector3, Vector4). It updates the property value and emits the change event via _onPropertyChanged.",
       "params": {
-        "property": "The target object containing the property",
-        "value": "The new vector value"
+        "property": "The target object containing the vector property.",
+        "value": "The new vector value."
       },
       "returns": "",
       "raises": [],
@@ -133,11 +133,11 @@
       "label": "Method",
       "name": "DefaultInspector.onColorChanged",
       "parent": "DefaultInspector",
-      "signature": "onColorChanged(property: ITargetObject, value: Color): void {",
-      "description": "Handles changes specifically for Color types. It updates the property value using _onPropertyChanged.",
+      "signature": "onColorChanged(property: ITargetObject, value: Color): void",
+      "description": "Handles value changes for color properties. It calls _onPropertyChanged to update the property value and notify listeners.",
       "params": {
-        "property": "The target object containing the property",
-        "value": "The new Color value"
+        "property": "The target object containing the color property.",
+        "value": "The new Color value."
       },
       "returns": "",
       "raises": [],
@@ -152,11 +152,11 @@
       "label": "Method",
       "name": "DefaultInspector.onEnumChange",
       "parent": "DefaultInspector",
-      "signature": "protected onEnumChange(key: string, menuItem: DropdownItem) {",
-      "description": "Handles changes when a user selects an item from a dropdown menu. It updates the property value using _onPropertyChanged with the selected menu item's value.",
+      "signature": "protected onEnumChange(key: string, menuItem: DropdownItem)",
+      "description": "Handles changes when a user selects an enum value from a dropdown menu. It invokes _onPropertyChanged using the selected menu item's value as the new property value.",
       "params": {
-        "key": "The property key being changed",
-        "menuItem": "The selected dropdown item"
+        "key": "The key of the enum property.",
+        "menuItem": "The selected dropdown item."
       },
       "returns": "",
       "raises": [],
@@ -171,11 +171,11 @@
       "label": "Method",
       "name": "DefaultInspector.onRangeChange",
       "parent": "DefaultInspector",
-      "signature": "protected onRangeChange(item: ITargetProperty, $event: NumberRange) {",
-      "description": "Handles changes for number range inputs. It updates the property value using _onPropertyChanged with the new value from the NumberRange event.",
+      "signature": "protected onRangeChange(item: ITargetProperty, $event: NumberRange)",
+      "description": "Handles changes originating from a number range inspector. It passes the range object, which contains the new value and limits, to _onPropertyChanged.",
       "params": {
-        "item": "The target property item",
-        "$event": "The NumberRange event object containing the new value"
+        "item": "The target property associated with the range.",
+        "$event": "The range object containing the new value and limits."
       },
       "returns": "",
       "raises": [],

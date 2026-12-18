@@ -1,0 +1,153 @@
+{
+  "source_path": "/editor/terrain/relief/relief-preview-renderer.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/relief-preview-renderer.ts#ReliefPreview",
+      "label": "Interface",
+      "name": "ReliefPreview",
+      "parent": "",
+      "signature": "export interface ReliefPreview { rgba: Uint8ClampedArray; size: number; min: number; max: number }",
+      "description": "Represents the output data structure for a relief preview image, containing the pixel data, resolution, and height range.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-preview-renderer.ts#ReliefBlend",
+      "label": "Interface",
+      "name": "ReliefBlend",
+      "parent": "",
+      "signature": "export interface ReliefBlend { weight: (x: number, z: number) => number; current: (x: number, z: number) => number | undefined; }",
+      "description": "Defines where the generator acts, providing functions to determine the weight and current ground height at any point in terrain space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-preview-renderer.ts#ReliefPreviewRenderer",
+      "label": "Class",
+      "name": "ReliefPreviewRenderer",
+      "parent": "",
+      "signature": "export class ReliefPreviewRenderer {",
+      "description": "A class containing static methods used to generate visual previews of terrain relief, allowing visualization of heightmaps, biome distributions, and blended terrain features.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-preview-renderer.ts#ReliefPreviewRenderer.relief",
+      "label": "Method",
+      "name": "ReliefPreviewRenderer.relief",
+      "parent": "ReliefPreviewRenderer",
+      "signature": "static relief(settings: ReliefSettings, area: ReliefArea, size = 112, biomes: BiomeOptions | null = null, overrides: BiomeOverride[] = [], flat = false, blend: ReliefBlend | null = null): ReliefPreview",
+      "description": "Generates a visual preview of the terrain relief. It produces a size × size image tinted by height or biomes and shades it from the north-west, potentially blending it with existing ground height.",
+      "params": {
+        "settings": "The parameters defining the terrain shape.",
+        "area": "The geographical area over which to generate the relief.",
+        "size": "The resolution (width/height) of the output preview image, defaults to 112.",
+        "biomes": "Optional biome data used to tint the relief.",
+        "overrides": "Optional overrides for biome placement.",
+        "flat": "If true, only biome colors are used, ignoring height shading.",
+        "blend": "Where the generator acts: the preview shows the relief blended into the ground."
+      },
+      "returns": "The generated preview data structure.",
+      "raises": [],
+      "side_effects": "Calls TerrainRelief.field to generate a terrain field, which involves terrain generation logic.",
+      "calls": [
+        "TerrainRelief.field",
+        "Heightmaps.sample",
+        "ReliefPreviewRenderer.shade"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-preview-renderer.ts#ReliefPreviewRenderer.heights",
+      "label": "Method",
+      "name": "ReliefPreviewRenderer.heights",
+      "parent": "ReliefPreviewRenderer",
+      "signature": "static heights(height: (x: number, z: number) => number, area: ReliefArea, size = 112): ReliefPreview",
+      "description": "Generates a shaded picture of any provided height function over a specified area, producing a height-only preview without biome tinting.",
+      "params": {
+        "height": "A function that returns the height at world coordinates (x, z).",
+        "area": "The geographical area over which to sample the height.",
+        "size": "Side of the picture, in pixels, defaults to 112."
+      },
+      "returns": "The preview data structure containing the sampled height map and its range.",
+      "raises": [],
+      "side_effects": "Calls Heightmaps.sample to sample the height function over the area.",
+      "calls": [
+        "Heightmaps.sample",
+        "ReliefPreviewRenderer.shade"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-preview-renderer.ts#ReliefPreviewRenderer.biomeBar",
+      "label": "Method",
+      "name": "ReliefPreviewRenderer.biomeBar",
+      "parent": "ReliefPreviewRenderer",
+      "signature": "static biomeBar(biomes: BiomeOptions, width: number): Uint8ClampedArray",
+      "description": "Generates a horizontal bar visualization that shows the distribution of biomes across the height range by linearly interpolating colors based on biome weights.",
+      "params": {
+        "biomes": "The biome configuration used for visualization.",
+        "width": "The width of the output bar in samples/pixels."
+      },
+      "returns": "An RGBA array representing the biome bar.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Biomes.weightsFromBase"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-preview-renderer.ts#ReliefPreviewRenderer.shade",
+      "label": "Method",
+      "name": "ReliefPreviewRenderer.shade",
+      "parent": "ReliefPreviewRenderer",
+      "signature": "private static shade(field: { heights: Float32Array | number[]; min: number; max: number }, area: ReliefArea, size: number, tint: ((i: number, j: number) => number[]) | null, flat: boolean): ReliefPreview",
+      "description": "Colors sampled heights by height and shades them by slope. If a tint function is provided, it replaces the height-based coloring.",
+      "params": {
+        "field": "An object containing the sampled height data, minimum, and maximum height values.",
+        "area": "The geographical area over which the preview is generated.",
+        "size": "The resolution (width/height) of the output preview image.",
+        "tint": "An optional function that maps pixel coordinates to a color array.",
+        "flat": "A boolean indicating whether to use only biome colors, ignoring height shading."
+      },
+      "returns": "The final preview data structure.",
+      "raises": [],
+      "side_effects": "Calculates slope using neighboring heights, which is sensitive to the cell size derived from area and size.",
+      "calls": [
+        "ReliefPreviewRenderer.mix"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-preview-renderer.ts#ReliefPreviewRenderer.mix",
+      "label": "Method",
+      "name": "ReliefPreviewRenderer.mix",
+      "parent": "ReliefPreviewRenderer",
+      "signature": "private static mix(a: number[], b: number[], t: number): number[]",
+      "description": "Linearly interpolates between two color arrays (a and b) based on a given factor t, resulting in a new color array.",
+      "params": {
+        "a": "The starting color array.",
+        "b": "The ending color array.",
+        "t": "The interpolation factor, expected to be between 0 and 1."
+      },
+      "returns": "The resulting interpolated color array.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

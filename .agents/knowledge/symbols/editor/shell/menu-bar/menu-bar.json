@@ -1,0 +1,265 @@
+{
+  "source_path": "/editor/shell/menu-bar/menu-bar.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#BarMenu",
+      "label": "Interface",
+      "name": "BarMenu",
+      "parent": "",
+      "signature": "export interface BarMenu { id: string; label: string; items: () => MenuNode[]; }",
+      "description": "Defines the structure for a menu available in the menu bar. It contains an ID, a human-readable label, and a function that returns the menu's items.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar",
+      "label": "Class",
+      "name": "MenuBar",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-menu-bar', imports: [MenuStack], templateUrl: './menu-bar.html', styleUrl: './menu-bar.scss', changeDetection: ChangeDetectionStrategy.OnPush, host: { role: 'menubar' }}) export class MenuBar implements OnDestroy { readonly menus = input.required<BarMenu[]>(); private readonly el = inject<ElementRef<HTMLElement>>(ElementRef); protected readonly nav = new MenuNavigator(); protected readonly open = signal<{ index: number; anchor: MenuAnchor } | null>(null); protected readonly held = signal(false); }",
+      "description": "Component that renders the main application menu bar. It manages the display, navigation, and interaction logic for opening and closing menus triggered by mouse clicks or keyboard input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manages global event listeners (keydown) and updates internal state signals (open, held).",
+      "calls": [
+        "MenuNavigator.reset",
+        "MenuNavigator.leave",
+        "MenuStack.run"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.ngOnDestroy",
+      "label": "Method",
+      "name": "MenuBar.ngOnDestroy",
+      "parent": "MenuBar",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up the component by calling the close method when the component is destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls MenuBar.close()",
+      "calls": [
+        "MenuBar.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.show",
+      "label": "Method",
+      "name": "MenuBar.show",
+      "parent": "MenuBar",
+      "signature": "show(index: number, fromKeyboard = false): void",
+      "description": "Opens a menu at a specified index. It retrieves the corresponding menu and button, calculates the anchor position, resets the menu navigator, and adds a global keydown listener if no menu is currently open.",
+      "params": {
+        "index": "The index of the menu to display",
+        "fromKeyboard": "Boolean indicating if the menu was opened via keyboard input (default false)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Adds a global 'keydown' listener to the document if no menu is open; sets the internal 'open' signal.",
+      "calls": [
+        "MenuNavigator.reset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.close",
+      "label": "Method",
+      "name": "MenuBar.close",
+      "parent": "MenuBar",
+      "signature": "close(): void",
+      "description": "Closes the currently active menu. It cleans up the navigator state, resets the held and open signals, and removes the global keydown listener.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes the global 'keydown' listener; resets internal state signals.",
+      "calls": [
+        "MenuNavigator.leave"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.press",
+      "label": "Method",
+      "name": "MenuBar.press",
+      "parent": "MenuBar",
+      "signature": "protected press(index: number, event: MouseEvent): void",
+      "description": "Handles mouse button presses on menu bar buttons. It prevents default behavior, checks if the menu is already open for that index (closing it if so), and otherwise opens the menu and sets the held state to true.",
+      "params": {
+        "index": "The index of the button pressed",
+        "event": "The MouseEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default mouse event behavior; sets the 'held' signal to true; calls MenuBar.show() if the menu is not already open.",
+      "calls": [
+        "MenuBar.show",
+        "MenuBar.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.hover",
+      "label": "Method",
+      "name": "MenuBar.hover",
+      "parent": "MenuBar",
+      "signature": "protected hover(index: number): void",
+      "description": "Handles mouse hover events on menu bar buttons. If a menu is open and the hover index is different from the open index, it triggers the display of the new menu.",
+      "params": {
+        "index": "The index of the button being hovered over"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls MenuBar.show() if the index changes.",
+      "calls": [
+        "MenuBar.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.activate",
+      "label": "Method",
+      "name": "MenuBar.activate",
+      "parent": "MenuBar",
+      "signature": "protected activate(index: number, event: MouseEvent): void",
+      "description": "Handles activation events (Enter or Space) on a menu bar button. If the event detail is 0, it opens the menu with keyboard activation set to true; otherwise, it relies on the press handler.",
+      "params": {
+        "index": "The index of the button activated",
+        "event": "The MouseEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MenuBar.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.pick",
+      "label": "Method",
+      "name": "MenuBar.pick",
+      "parent": "MenuBar",
+      "signature": "protected pick(node: MenuNode): void",
+      "description": "Executes the action associated with a selected menu node. It first closes the menu and then runs the node's associated logic via MenuStack.",
+      "params": {
+        "node": "The MenuNode object representing the selected item"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Executes logic defined in MenuNode via MenuStack.run.",
+      "calls": [
+        "MenuBar.close",
+        "MenuStack.run"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.onRelease",
+      "label": "Method",
+      "name": "MenuBar.onRelease",
+      "parent": "MenuBar",
+      "signature": "@HostListener('document:mouseup') onRelease(): void",
+      "description": "Resets the held state when the mouse button is released over the document.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal 'held' signal to false.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.onOutside",
+      "label": "Method",
+      "name": "MenuBar.onOutside",
+      "parent": "MenuBar",
+      "signature": "@HostListener('document:mousedown', ['$event']) onOutside(event: MouseEvent): void",
+      "description": "Closes the menu if the user clicks anywhere outside the component's host element while a menu is open.",
+      "params": {
+        "event": "The MouseEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls MenuBar.close() if the click target is outside the element.",
+      "calls": [
+        "MenuBar.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.onAway",
+      "label": "Method",
+      "name": "MenuBar.onAway",
+      "parent": "MenuBar",
+      "signature": "@HostListener('window:blur') @HostListener('window:resize') onAway(): void",
+      "description": "Closes the menu if the window loses focus or is resized while a menu is open.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls MenuBar.close() if a menu is open.",
+      "calls": [
+        "MenuBar.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.onMenuKey",
+      "label": "Method",
+      "name": "MenuBar.onMenuKey",
+      "parent": "MenuBar",
+      "signature": "@HostListener('document:keydown.f10', ['$event']) onMenuKey(event: Event): void",
+      "description": "Opens the menu bar by listening for the F10 key press, provided no menu is open and the element is visible. It prevents default behavior and calls MenuBar.show() for index 0.",
+      "params": {
+        "event": "The keyboard event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default F10 key behavior; calls MenuBar.show(0, true).",
+      "calls": [
+        "MenuBar.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.onKey",
+      "label": "Method",
+      "name": "MenuBar.onKey",
+      "parent": "MenuBar",
+      "signature": "private readonly onKey = (event: KeyboardEvent): void => { ... }",
+      "description": "Handles keyboard navigation when a menu is open. It determines the navigation action (pick, close, after, before) using MenuNavigator.key(). If 'pick', it executes the action via MenuStack.run(); if 'close', it calls MenuBar.close(); otherwise, it calls MenuBar.show() to navigate.",
+      "params": {
+        "event": "The KeyboardEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default and stop propagation of keyboard events; updates internal state via MenuBar.close() or MenuBar.show().",
+      "calls": [
+        "MenuNavigator.key",
+        "MenuBar.pick",
+        "MenuBar.close",
+        "MenuBar.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.ts#MenuBar.buttons",
+      "label": "Method",
+      "name": "MenuBar.buttons",
+      "parent": "MenuBar",
+      "signature": "private buttons(): HTMLElement[]",
+      "description": "Retrieves all button elements present within the component's host element.",
+      "params": {},
+      "returns": "An array of HTMLElement objects representing buttons.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

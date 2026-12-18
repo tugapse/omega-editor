@@ -1,0 +1,89 @@
+{
+  "source_path": "/editor/scene/scene-statistics.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/scene-statistics.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('scene-stats', () => {",
+      "description": "Groups related unit tests together under the 'scene-stats' suite. This function serves as a container for multiple test cases.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/scene-statistics.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('counts nothing without a scene', () => {",
+      "description": "Executes a single test case to verify a specific piece of functionality. In this case, it asserts that calling SceneStatistics.of with a null scene results in zero triangle counts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneStatistics.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/scene-statistics.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('counts entities, meshes, triangles and instances, leaving inactive ones out', () => {",
+      "description": "Executes a test case that sets up a mock scene containing various entities (active, inactive, transient) and asserts that SceneStatistics.of correctly calculates counts for entities, meshes, triangles, and instances, excluding inactive or transient items as per logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneEntity.instanciate",
+        "SceneStatistics.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/scene-statistics.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('writes large counts short', () => {",
+      "description": "Executes a test case to verify that SceneStatistics.compact correctly formats large integer inputs into human-readable strings using 'k' or 'M' suffixes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneStatistics.compact"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/scene-statistics.spec.ts#mesh",
+      "label": "Function",
+      "name": "mesh",
+      "parent": "",
+      "signature": "const mesh = (name: string, indices: number, transient = false, active = true) => {",
+      "description": "Helper function that creates and registers a mesh entity within the mock scene. It instantiates a SceneEntity, sets its transient and active flags, attaches a MeshRendererBehaviour with a specified index count, and adds the entity to the scene's objects list.",
+      "params": {
+        "name": "The name of the entity.",
+        "indices": "The number of indices for the mesh.",
+        "transient": "Whether the entity is transient (default: false).",
+        "active": "Whether the entity is active (default: true)."
+      },
+      "returns": "MeshRendererBehaviour",
+      "raises": [],
+      "side_effects": "mutates the 'scene' object by adding entities to its objects array.",
+      "calls": [
+        "SceneEntity.instanciate"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

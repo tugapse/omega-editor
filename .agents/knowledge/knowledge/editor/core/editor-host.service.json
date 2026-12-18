@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "editor-host.service.ts",
+    "source_path": "/editor/core/editor-host.service.ts",
+    "doc_path": "/editor/core/editor-host.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service acts as a central interface layer, providing external components like menus access to the currently active editor instance via the `EditorHost` interface. It manages the state of the active editor (`host`) and tracks the project associated with any open build dialog using the `building` signal. Its primary role is to decouple UI elements from the direct editor instance, enabling interactions like saving scenes or toggling fullscreen mode."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/core/editor-host.service.ts",
+      "target": "/editor/core/editor-host.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/editor-host.service.ts",
+      "target": "/app/api/models/omega-api.models.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

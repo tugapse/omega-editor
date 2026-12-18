@@ -1,0 +1,73 @@
+{
+  "source_path": "/editor/viewport/scene-editor/audio-icons.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/audio-icons.spec.ts#entityWith",
+      "label": "Function",
+      "name": "entityWith",
+      "parent": "",
+      "signature": "const entityWith = (fields: Partial<AudioEmitterBehaviour>) => { ... }",
+      "description": "Constructs a SceneEntity configured as an audio emitter. It sets the entity's position to (5, 0, 0) and applies the provided fields to a new AudioEmitterBehaviour instance.",
+      "params": {
+        "fields": "Partial<AudioEmitterBehaviour> containing configuration fields for the emitter"
+      },
+      "returns": "A SceneEntity instance configured as an audio emitter",
+      "raises": [],
+      "side_effects": "Creates and configures a new SceneEntity and AudioEmitterBehaviour",
+      "calls": [
+        "SceneEntity.addBehaviour",
+        "AudioEmitterBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/audio-icons.spec.ts#it('emitters and listeners have one, other entities do not')",
+      "label": "Function",
+      "name": "it('emitters and listeners have one, other entities do not')",
+      "parent": "",
+      "signature": "it('emitters and listeners have one, other entities do not', () => { ... })",
+      "description": "Tests that AudioIcons.has() correctly identifies entities possessing either an AudioListenerBehaviour or an AudioEmitterBehaviour, while ignoring plain entities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioIcons.has",
+        "SceneEntity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/audio-icons.spec.ts#it('shows the two distances around the emitter, in metres')",
+      "label": "Function",
+      "name": "it('shows the two distances around the emitter, in metres')",
+      "parent": "",
+      "signature": "it('shows the two distances around the emitter, in metres', () => { ... })",
+      "description": "Verifies that AudioIcons.reach() generates a specific set of lines (6) for an emitter configured with minDistance and maxDistance. It then asserts that the calculated radii at the start and end points match the configured distances.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioIcons.reach"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/audio-icons.spec.ts#it('a sound heard everywhere has no reach, a cone adds lines')",
+      "label": "Function",
+      "name": "it('a sound heard everywhere has no reach, a cone adds lines')",
+      "parent": "",
+      "signature": "it('a sound heard everywhere has no reach, a cone adds lines', () => { ... })",
+      "description": "Tests edge cases for AudioIcons.reach() by asserting that it returns an empty array when the emitter is configured with spatial: 0 or rolloff: 'none'. It also confirms that enabling the cone property results in a line count greater than 6.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioIcons.reach"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

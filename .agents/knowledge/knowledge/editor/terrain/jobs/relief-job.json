@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "ReliefJob",
+    "source_path": "/editor/terrain/jobs/relief-job.ts",
+    "doc_path": "/editor/terrain/jobs/relief-job.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "ReliefJob is a frame job responsible for applying terrain relief calculations to heightmap chunks iteratively. It calculates a base height field using options and biome overrides, then filters chunks based on a provided mask. The core logic blends the calculated relief height into the chunk's existing heights using a mask multiplier, yielding frames periodically to allow for progressive rendering updates. Finally, it flushes neighbor calculations to finalize border normals."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/jobs/relief-job.ts",
+      "target": "/editor/terrain/jobs/relief-job.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

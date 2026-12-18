@@ -1,0 +1,181 @@
+{
+  "source_path": "/editor/viewport/camera/viewport-2d.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/camera/viewport-2d.ts#VIEW_2D_FORWARD",
+      "label": "Constant",
+      "name": "VIEW_2D_FORWARD",
+      "parent": "",
+      "signature": "export const VIEW_2D_FORWARD = vec3.fromValues(0, 0, -1);",
+      "description": "Represents the default forward direction vector for a 2D view, which looks down the negative Z-axis onto the XY plane.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d.ts#VIEW_2D_STAND_OFF",
+      "label": "Constant",
+      "name": "VIEW_2D_STAND_OFF",
+      "parent": "",
+      "signature": "export const VIEW_2D_STAND_OFF = 100;",
+      "description": "Defines the default minimum distance the 2D camera stands in front of the point it is looking at.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d.ts#DEFAULT_PIVOT_DISTANCE",
+      "label": "Constant",
+      "name": "DEFAULT_PIVOT_DISTANCE",
+      "parent": "",
+      "signature": "const DEFAULT_PIVOT_DISTANCE = 10;",
+      "description": "The default distance used for calculating the pivot point when the camera's forward vector does not align with the XY plane.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d.ts#MAX_PIVOT_DISTANCE",
+      "label": "Constant",
+      "name": "MAX_PIVOT_DISTANCE",
+      "parent": "",
+      "signature": "const MAX_PIVOT_DISTANCE = 500;",
+      "description": "The maximum allowed distance used during pivot calculation to determine if a calculated distance should override the default.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d.ts#MIN_ORTHO_SIZE",
+      "label": "Constant",
+      "name": "MIN_ORTHO_SIZE",
+      "parent": "",
+      "signature": "const MIN_ORTHO_SIZE = 0.5;",
+      "description": "The minimum allowed orthographic half-height size, which serves as a floor for size calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d.ts#Viewport2D",
+      "label": "Class",
+      "name": "Viewport2D",
+      "parent": "",
+      "signature": "export class Viewport2D {",
+      "description": "A class providing static methods to calculate camera parameters specific to a 2D view looking down the Z-axis onto the XY plane.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d.ts#Viewport2D.pivot",
+      "label": "Method",
+      "name": "Viewport2D.pivot",
+      "parent": "Viewport2D",
+      "signature": "static pivot(position: vec3, forward: vec3): vec3",
+      "description": "Calculates the pivot point where the camera's view meets the Z=0 plane, or a fallback point if the view is not aligned with the XY plane. It normalizes the forward vector and checks if the Z component is significantly non-zero to determine the appropriate distance.",
+      "params": {
+        "position": "The camera's position vector.",
+        "forward": "The direction the camera is looking."
+      },
+      "returns": "The calculated pivot point vector.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.normalize",
+        "vec3.create",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d.ts#Viewport2D.orthoSize",
+      "label": "Method",
+      "name": "Viewport2D.orthoSize",
+      "parent": "Viewport2D",
+      "signature": "static orthoSize(distance: number, fieldOfView: number): number",
+      "description": "Calculates the required orthographic half-height based on the distance and the vertical field of view. It ensures the calculated size is at least MIN_ORTHO_SIZE.",
+      "params": {
+        "distance": "The distance from the camera to the object.",
+        "fieldOfView": "The vertical field of view in degrees."
+      },
+      "returns": "The calculated orthographic half-height.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d.ts#Viewport2D.standOff",
+      "label": "Method",
+      "name": "Viewport2D.standOff",
+      "parent": "Viewport2D",
+      "signature": "static standOff(depth: number, farPlane: number): number",
+      "description": "Determines the camera's stand-off distance, which is the maximum of the configured VIEW_2D_STAND_OFF and the minimum of (depth * 1.1) or (farPlane / 2).",
+      "params": {
+        "depth": "The depth of the content.",
+        "farPlane": "The far clipping plane distance."
+      },
+      "returns": "The calculated stand-off distance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d.ts#Viewport2D.position",
+      "label": "Method",
+      "name": "Viewport2D.position",
+      "parent": "Viewport2D",
+      "signature": "static position(pivot: vec3, standOff = VIEW_2D_STAND_OFF): vec3",
+      "description": "Calculates the final 2D camera position by taking the pivot point's X and Y coordinates and adding the specified stand-off distance to the pivot's Z coordinate.",
+      "params": {
+        "pivot": "The point the camera is looking at.",
+        "standOff": "The distance the camera is positioned in front of the pivot (defaults to VIEW_2D_STAND_OFF)."
+      },
+      "returns": "The calculated camera position vector.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-2d.ts#Viewport2D.orthoSizeToFrame",
+      "label": "Method",
+      "name": "Viewport2D.orthoSizeToFrame",
+      "parent": "Viewport2D",
+      "signature": "static orthoSizeToFrame(radius: number): number",
+      "description": "Calculates the required orthographic half-height needed to frame a sphere of a given radius. It returns 5 if the input radius is zero or negative, otherwise it returns the maximum of MIN_ORTHO_SIZE and radius scaled by 1.2.",
+      "params": {
+        "radius": "The radius of the sphere to frame."
+      },
+      "returns": "The calculated orthographic half-height.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

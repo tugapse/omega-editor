@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "TerrainPropLibrary",
+    "source_path": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts",
+    "doc_path": "/editor/terrain/inspector/prop-library/terrain-prop-library.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary interface for configuring terrain properties (props) within a terrain behavior. It manages a list of terrain entries, allowing users to define which props are active, their specific parameters like size and slope, and which terrain layers they affect. It interacts with a catalog service to populate available prop choices based on a selected category, emitting the entire modified list upon any user interaction."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts",
+      "target": "/editor/props/prop-types.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts",
+      "target": "/editor/inspectors/controls/chip-toggle-list/chip-toggle-list.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts",
+      "target": "/editor/shared/directives/range-fill.directive.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts",
+      "target": "/editor/terrain/inspector/prop-library/terrain-prop-library.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

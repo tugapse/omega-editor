@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "EditorResourceLoader",
+    "source_path": "/editor/assets/editor-resource-loader.service.ts",
+    "doc_path": "/editor/assets/editor-resource-loader.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service implements the ResourceLoader interface to manage asset loading within the editor environment. It distinguishes between project assets (identified by asset:// URIs) and standard engine resources. For project assets, it delegates fetching raw content to the AssetService, ensuring authentication via an active project context. It handles specific loading types (text, binary, image) and manages temporary object URLs for UI previews."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/editor-resource-loader.service.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/assets/editor-resource-loader.service.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/assets/editor-resource-loader.service.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

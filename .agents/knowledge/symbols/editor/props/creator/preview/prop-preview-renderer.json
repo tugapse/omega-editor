@@ -1,0 +1,209 @@
+{
+  "source_path": "/editor/props/creator/preview/prop-preview-renderer.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#OrbitView",
+      "label": "Type",
+      "name": "OrbitView",
+      "parent": "",
+      "signature": "export interface OrbitView { yaw: number; pitch: number; distance: number; }",
+      "description": "Defines the parameters for the camera orbiting the prop preview scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#PropPreviewRenderer",
+      "label": "Class",
+      "name": "PropPreviewRenderer",
+      "parent": "",
+      "signature": "export class PropPreviewRenderer {",
+      "description": "Service that renders a baked prop mesh onto a WebGL2 canvas, managing lighting, texture mapping, and drawing a ground plane for preview purposes.",
+      "params": {},
+      "returns": "",
+      "raises": [
+        "Error when WebGL2 is not available"
+      ],
+      "side_effects": "Initializes WebGL2 context, compiles shaders, sets up VAOs and Buffers, initializes textures.",
+      "calls": [
+        "PropPreviewRenderer.linkProgram"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#PropPreviewRenderer.constructor",
+      "label": "Constructor",
+      "name": "PropPreviewRenderer.constructor",
+      "parent": "PropPreviewRenderer",
+      "signature": "constructor(private readonly canvas: HTMLCanvasElement)",
+      "description": "Initializes the renderer by acquiring the WebGL2 context from the provided canvas element and setting up all necessary GPU resources.",
+      "params": {
+        "canvas": "The canvas element to draw on."
+      },
+      "returns": "",
+      "raises": [
+        "Error when WebGL2 is not available"
+      ],
+      "side_effects": "Creates WebGL2 context, compiles shaders, creates VAOs/Buffers, initializes textures.",
+      "calls": [
+        "PropPreviewRenderer.linkProgram"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#PropPreviewRenderer.setMesh",
+      "label": "Method",
+      "name": "PropPreviewRenderer.setMesh",
+      "parent": "PropPreviewRenderer",
+      "signature": "setMesh(mesh: BakedMesh, doubleSided = false): void",
+      "description": "Loads a new baked mesh into the renderer's vertex buffer, updating the geometry and index count for subsequent drawing.",
+      "params": {
+        "mesh": "The baked mesh data to render.",
+        "doubleSided": "Flag indicating whether the back faces of the triangles should be drawn (default false)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (doubleSided, indexCount, height) and uploads mesh data to GPU buffers.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#PropPreviewRenderer.setTexture",
+      "label": "Method",
+      "name": "PropPreviewRenderer.setTexture",
+      "parent": "PropPreviewRenderer",
+      "signature": "setTexture(image: ImageData): void",
+      "description": "Uploads a provided ImageData object to the renderer's albedo texture resource.",
+      "params": {
+        "image": "The pixel data (ImageData) to use as the albedo texture."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Uploads texture data to the GPU.",
+      "calls": [
+        "PropPreviewRenderer.upload"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#PropPreviewRenderer.setNormal",
+      "label": "Method",
+      "name": "PropPreviewRenderer.setNormal",
+      "parent": "PropPreviewRenderer",
+      "signature": "setNormal(image: ImageData | null): void",
+      "description": "Sets the normal map texture for the prop, updating the internal flag indicating if a normal map is present.",
+      "params": {
+        "image": "The ImageData for the normal map, or null if no normal map is used."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (hasNormal) and uploads texture data to the GPU if an image is provided.",
+      "calls": [
+        "PropPreviewRenderer.upload"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#PropPreviewRenderer.upload",
+      "label": "Method",
+      "name": "PropPreviewRenderer.upload",
+      "parent": "PropPreviewRenderer",
+      "signature": "private upload(texture: WebGLTexture, image: ImageData): void",
+      "description": "Uploads an ImageData object to a specified WebGL texture, configuring filtering and wrapping parameters.",
+      "params": {
+        "texture": "The target WebGLTexture object.",
+        "image": "The pixel data (ImageData) to upload."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the GPU state by binding and uploading texture data.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#PropPreviewRenderer.draw",
+      "label": "Method",
+      "name": "PropPreviewRenderer.draw",
+      "parent": "PropPreviewRenderer",
+      "signature": "draw(view: OrbitView): void",
+      "description": "Renders a single frame by first setting the viewport, calculating camera matrices based on the OrbitView, and drawing the ground plane followed by the prop mesh if geometry is set.",
+      "params": {
+        "view": "The camera view parameters defining position and orientation."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas dimensions and performs extensive drawing operations on the GPU.",
+      "calls": [
+        "mat4.perspective",
+        "mat4.lookAt",
+        "mat4.multiply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#PropPreviewRenderer.destroy",
+      "label": "Method",
+      "name": "PropPreviewRenderer.destroy",
+      "parent": "PropPreviewRenderer",
+      "signature": "destroy(): void",
+      "description": "Releases all associated GPU resources (buffers, textures, program) and attempts to lose the WebGL context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes GPU objects and calls loseContext() on the WebGL context.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#PropPreviewRenderer.linkProgram",
+      "label": "Method",
+      "name": "PropPreviewRenderer.linkProgram",
+      "parent": "PropPreviewRenderer",
+      "signature": "private static linkProgram(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram",
+      "description": "Compiles the provided Vertex and Fragment shaders and links them into a single WebGLProgram object.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "vs": "The source code for the Vertex Shader.",
+        "fs": "The source code for the Fragment Shader."
+      },
+      "returns": "The linked WebGLProgram.",
+      "raises": [
+        "Error if shader compilation or program linking fails"
+      ],
+      "side_effects": "Creates and configures WebGL shader and program objects.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#VS",
+      "label": "Constant",
+      "name": "VS",
+      "parent": "",
+      "signature": "const VS = \"#version 300 es\\nlayout(location = 0) in vec3 aPos;\\nlayout(location = 1) in vec3 aNormal;\\nlayout(location = 2) in vec2 aUv;\\nlayout(location = 3) in vec4 aExtra;\\nuniform mat4 uViewProj;\\nout vec3 vNormal;\\nout vec2 vUv;\\nout vec4 vExtra;\\nout vec3 vPos;\\nvoid main() {\\nvNormal = aNormal;\\nvUv = aUv;\\nvExtra = aExtra;\\nvPos = aPos;\\ngl_Position = uViewProj * vec4(aPos, 1.0);}\";",
+      "description": "The hardcoded Vertex Shader source code used by the renderer to process vertex positions, normals, and UV coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/preview/prop-preview-renderer.ts#FS",
+      "label": "Constant",
+      "name": "FS",
+      "parent": "",
+      "signature": "const FS = \"#version 300 es\\nprecision highp float;\\nin vec3 vNormal;\\nin vec2 vUv;\\nin vec4 vExtra;\\nin vec3 vPos;\\nuniform sampler2D uAlbedo;\\nuniform sampler2D uNormalMap;\\nuniform int uHasNormal;\\nuniform int uMode; // 0 lit, 1 ground, 2 uv/wire debug\\nuniform float uCutoff; // texels with less alpha are not drawn (leaf cards); 0: opaque\\nout vec4 outColor;\\n// The engine's propNormal (light.frag): the frame comes from screen derivatives, green is towards smaller v.\\nvec3 mapped(vec3 n) {\\n  vec3 m = texture(uNormalMap, vUv).rgb * 2.0 - 1.0;\\n  vec3 dp1 = dFdx(vPos), dp2 = dFdy(vPos);\\n  vec2 duv1 = dFdx(vUv), duv2 = dFdy(vUv);\\n  vec3 p2 = cross(dp2, n), p1 = cross(n, dp1);\\n  vec3 t = p2 * duv1.x + p1 * duv2.x;\\n  vec3 b = p2 * duv1.y + p1 * duv2.y;\\n  float l = max(dot(t, t), dot(b, b));\\n  if (l <= 0.0) return n;\\n  float k = inversesqrt(l) * (dot(dp1, p2) < 0.0 ? -1.0 : 1.0);\\n  return normalize(t * (k * m.x) - b * (k * m.y) + n * m.z);\\n}\\nvoid main() {\\n  if (uMode == 1) {\\n    float r = length(vPos.xz);\\n    float ring = smoothstep(0.02, 0.0, abs(fract(r * 2.0) - 0.5) - 0.47);\\n    float fade = 1.0 - smoothstep(1.2, 2.5, r);\\n    outColor = vec4(vec3(0.22 + ring * 0.12), fade * 0.9);\\n    return;\\n  }\\n  vec3 n = normalize(vNormal);\\n  if (uHasNormal == 1) n = mapped(n);\\n  vec3 sun = normalize(vec3(0.5, 0.8, 0.35));\\n  vec4 texel = texture(uAlbedo, vUv);\\n  if (texel.a < uCutoff) discard;\\n  vec3 albedo = texel.rgb;\\n  albedo *= vExtra.x * 2.0;\\n  float diffuse = max(dot(n, sun), 0.0) * 0.85;\\n  vec3 sky = mix(vec3(0.22, 0.21, 0.20), vec3(0.32, 0.37, 0.45), n.y * 0.5 + 0.5);\\n  vec3 color = albedo * (diffuse * vec3(1.0, 0.96, 0.88) + sky) * vExtra.w;\\n  if (uMode == 2) color = vec3(vExtra.w);\\n  outColor = vec4(pow(color, vec3(1.0 / 1.15)), 1.0);\\n};\"",
+      "description": "The hardcoded Fragment Shader source code used by the renderer to calculate final pixel colors, handling lighting, ground rendering, and UV/wire debug modes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

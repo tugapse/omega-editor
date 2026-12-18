@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "LanguageSelector",
+    "source_path": "/editor/shell/language-selector/language-selector.ts",
+    "doc_path": "/editor/shell/language-selector/language-selector.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for rendering the editor's language selector UI, allowing users to change the interface language. It initializes its options by mapping available locales and determines the initial selection based on the current system locale. Upon user interaction, it checks if the selected locale differs from the current one before invoking a function that triggers a page reload with the new locale."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/language-selector/language-selector.ts",
+      "target": "/app/components/dropdown/dropdown.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/language-selector/language-selector.ts",
+      "target": "/app/components/icon-dropdown/icon-dropdown.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/language-selector/language-selector.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

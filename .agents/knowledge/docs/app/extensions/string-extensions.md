@@ -1,31 +1,32 @@
 # String Extensions (`app/extensions/string-extensions.ts`)
 
-This file extends the native JavaScript `String` prototype by adding a `capitalize()` method, primarily used by inspector templates.
+This file extends the global String prototype to add a `capitalize` method, primarily utilized by inspectors' templates.
 
 ## Look here to
-- implement the `capitalize()` method on strings for use in templates
-- ensure the `String.prototype.capitalize` method exists before use
-- find where the `capitalize()` method is called within inspector templates
+- How to ensure the `capitalize` method is available on all strings?
+- Where is the `String.prototype.capitalize` function implemented?
+- What is the exact logic for capitalizing the first letter of a string?
 
 ## Not here
-- The full list of string manipulation functions available to the system.
-- Logic for how inspector templates are rendered or invoked.
+- Logic for inspectors' templates: These templates use the method but are defined elsewhere.
+- Other string manipulation utilities: This file only provides `capitalize`.
 
 ## How it works
-### Defining String.prototype.capitalize
-1. The code checks if `String.prototype.capitalize` is already defined.
-2. If it is not defined, the function is added to `String.prototype`.
-3. The function takes `this` (the string instance), capitalizes the first character (`this.charAt(0).toUpperCase()`), and concatenates it with the rest of the string (`this.slice(1)`).
+### Defining capitalize method
+1. Checks if `String.prototype.capitalize` is already defined.
+2. If not defined, it assigns a function to `String.prototype.capitalize`.
+3. The function takes `this` (the string instance), converts its first character to uppercase using `this.charAt(0).toUpperCase()`, and concatenates it with the rest of the string using `this.slice(1)`.
 
 ## Changing it
 ### Modifying capitalization logic
-1. Edit the function body assigned to `String.prototype.capitalize`.
-2. Ensure the logic correctly handles empty strings if necessary (though the current implementation handles this by returning an empty string).
+1. Locate the assignment to `String.prototype.capitalize`.
+2. Adjust the logic within the function body to implement the desired capitalization rule (e.g., title casing, specific character handling).
+3. No other files need to be changed as this is a direct prototype extension.
 
 ## Contracts & pitfalls
-- The `capitalize()` method is added directly to `String.prototype`, which is a global modification.
-- The implementation assumes the input string is not null or undefined when called via `this`.
-- The method is intended for use by inspector templates.
+- The implementation relies on the global `String` prototype being available and modifiable.
+- The method assumes the input string is not empty; if the string is empty, `this.charAt(0)` returns an empty string, resulting in an empty string return.
+- The method is guarded by `if (!String.prototype.capitalize)` to prevent redefinition errors.
 
 ## Configuration
 No configuration.

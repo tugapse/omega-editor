@@ -1,0 +1,283 @@
+{
+  "source_path": "/editor/props/generators/model-generator.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/generators/model-generator.ts#MIN_TRIANGLES",
+      "label": "Constant",
+      "name": "MIN_TRIANGLES",
+      "parent": "",
+      "signature": "const MIN_TRIANGLES = 12;",
+      "description": "A constant defining the minimum number of triangles a simplified model part must retain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#Placement",
+      "label": "Type",
+      "name": "Placement",
+      "parent": "",
+      "signature": "interface Placement { offset: [number, number, number]; scale: number; }",
+      "description": "Defines the placement parameters for a model, including its offset from the origin and a uniform scale factor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator",
+      "label": "Class",
+      "name": "ModelGenerator",
+      "parent": "",
+      "signature": "export class ModelGenerator implements PropGenerator<'model'> {",
+      "description": "Service that generates geometric and textural data for project models (FBX, COLLADA) based on a recipe, handling placement, scaling, LOD simplification, and texture atlas generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.doubleSided",
+      "label": "Method",
+      "name": "ModelGenerator.doubleSided",
+      "parent": "ModelGenerator",
+      "signature": "doubleSided(recipe: ModelRecipe): boolean",
+      "description": "Checks the provided model recipe to determine if the models should be rendered as double-sided.",
+      "params": {
+        "recipe": "The model recipe containing configuration."
+      },
+      "returns": "a boolean indicating if double-sided rendering is enabled",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.variants",
+      "label": "Method",
+      "name": "ModelGenerator.variants",
+      "parent": "ModelGenerator",
+      "signature": "variants(recipe: ModelRecipe): number",
+      "description": "Calculates the number of model variants available based on the length of the models array in the recipe.",
+      "params": {
+        "recipe": "The model recipe containing configuration."
+      },
+      "returns": "the maximum of 1 and the number of models defined in the recipe",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.extra",
+      "label": "Method",
+      "name": "ModelGenerator.extra",
+      "parent": "ModelGenerator",
+      "signature": "extra(_recipe: ModelRecipe, request: GeometryRequest, mesh: RawMesh): ExtraFn",
+      "description": "Generates an ExtraFn that applies visual effects like wind or tinting to a raw mesh based on its height and position. It calculates wind level and phase using noise based on the mesh's height and the request's seed and variant.",
+      "params": {
+        "_recipe": "The model recipe.",
+        "request": "The geometry request containing LOD and seed information.",
+        "mesh": "The raw mesh data to which effects will be applied."
+      },
+      "returns": "an ExtraFn function",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.topOf",
+        "this.smooth",
+        "TextureNoise.hash"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.texture",
+      "label": "Method",
+      "name": "ModelGenerator.texture",
+      "parent": "ModelGenerator",
+      "signature": "texture(recipe: ModelRecipe, _seed: number, sources: ModelSources): TexturePixels",
+      "description": "Generates the texture pixels for the model atlas by first retrieving all model sources, then generating the atlas layout, and finally generating the pixel data. It returns a blank texture if no layout can be generated.",
+      "params": {
+        "recipe": "The model recipe.",
+        "_seed": "The seed provided in the request.",
+        "sources": "The collection of loaded model sources."
+      },
+      "returns": "the generated TexturePixels object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelGenerator.models",
+        "ModelAtlas.layout",
+        "ModelAtlas.pixels",
+        "this.blank"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.parts",
+      "label": "Method",
+      "name": "ModelGenerator.parts",
+      "parent": "ModelGenerator",
+      "signature": "parts(recipe: ModelRecipe, sources: ModelSources): TexturePart[]",
+      "description": "Generates an array of TexturePart objects, defining the rectangle for each material within the texture atlas. It iterates over models, determines the atlas layout, and creates a TexturePart for every unique material cell found in the layout.",
+      "params": {
+        "recipe": "The model recipe.",
+        "sources": "The collection of loaded model sources."
+      },
+      "returns": "an array of TexturePart objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelGenerator.models",
+        "ModelAtlas.layout",
+        "ModelAtlas.cellKey",
+        "TextureParts.modelPartId"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.rooting",
+      "label": "Method",
+      "name": "ModelGenerator.rooting",
+      "parent": "ModelGenerator",
+      "signature": "rooting(_recipe: ModelRecipe, height: number, meshes: BakedMesh[]): { trunk: number; sink: number }",
+      "description": "Calculates the rooting points for models by finding the trunk (widest horizontal distance near the ground) and setting a fixed sink point based on the total height. It iterates through all provided baked meshes to find the maximum horizontal distance for vertices near the ground level (Y <= height * 0.08).",
+      "params": {
+        "_recipe": "The model recipe.",
+        "height": "The total height of the model.",
+        "meshes": "An array of baked mesh objects."
+      },
+      "returns": "{ trunk: number; sink: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.geometry",
+      "label": "Method",
+      "name": "ModelGenerator.geometry",
+      "parent": "ModelGenerator",
+      "signature": "geometry(recipe: ModelRecipe, request: GeometryRequest): RawMesh",
+      "description": "Builds the final raw mesh for a specific model variant and LOD level. It retrieves the model, determines its placement and LOD scaling factor, simplifies the mesh if LOD > 0, looks up the texture atlas cell, transforms positions and UVs using the calculated offset and scale, and accumulates the results into a RawMesh structure.",
+      "params": {
+        "recipe": "The model recipe.",
+        "request": "The geometry request specifying variant and LOD."
+      },
+      "returns": "the resulting RawMesh object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelGenerator.models",
+        "this.placements",
+        "ModelAtlas.layout",
+        "MeshSimplifier.simplify",
+        "ModelAtlas.cellKey",
+        "ModelAtlas.uv"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.models",
+      "label": "Method",
+      "name": "ModelGenerator.models",
+      "parent": "ModelGenerator",
+      "signature": "static models(recipe: ModelRecipe, sources: ModelSources): ModelSource[]",
+      "description": "Retrieves the specific ModelSource objects for each reference in the recipe. It maps over the recipe's models, fetching the source from the provided sources collection or returning an empty ModelSource if the reference is missing.",
+      "params": {
+        "recipe": "The model recipe.",
+        "sources": "The collection of loaded model sources."
+      },
+      "returns": "an array of ModelSource objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.placements",
+      "label": "Method",
+      "name": "ModelGenerator.placements",
+      "parent": "ModelGenerator",
+      "signature": "private placements(models: readonly ModelSource[]): Placement[]",
+      "description": "Calculates the placement (offset and scale) for every model based on its bounding box. It determines the widest dimension across all models to calculate a uniform scale factor (1 / widest), and calculates the offset to center the models on the ground plane (Y=0) and center them on X/Z.",
+      "params": {
+        "models": "The array of model sources."
+      },
+      "returns": "an array of Placement objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.topOf",
+      "label": "Method",
+      "name": "ModelGenerator.topOf",
+      "parent": "ModelGenerator",
+      "signature": "private topOf(mesh: RawMesh): number",
+      "description": "Determines the highest vertical point (Y-coordinate) present in the positions array of a given raw mesh. It returns 1 if the mesh has no positions or if the highest point is zero.",
+      "params": {
+        "mesh": "The raw mesh data."
+      },
+      "returns": "the maximum Y coordinate found, or 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.smooth",
+      "label": "Method",
+      "name": "ModelGenerator.smooth",
+      "parent": "ModelGenerator",
+      "signature": "private smooth(t: number): number",
+      "description": "Applies a smooth step function to the input value t, clamping it between 0 and 1 before applying the cubic polynomial.",
+      "params": {
+        "t": "The input value to smooth."
+      },
+      "returns": "the smoothed value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.blank",
+      "label": "Method",
+      "name": "ModelGenerator.blank",
+      "parent": "ModelGenerator",
+      "signature": "private blank(): TexturePixels",
+      "description": "Returns a default, blank texture pixels object, which is a 4x4 grey image.",
+      "params": {},
+      "returns": "a TexturePixels object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/model-generator.ts#ModelGenerator.empty",
+      "label": "Method",
+      "name": "ModelGenerator.empty",
+      "parent": "ModelGenerator",
+      "signature": "private static empty(ref: string): ModelSource",
+      "description": "Creates and returns a placeholder ModelSource object when a referenced model cannot be loaded.",
+      "params": {
+        "ref": "The reference string of the missing model."
+      },
+      "returns": "an empty ModelSource object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -2,14 +2,14 @@
   "source_path": "/i18n/i18n.spec.ts",
   "symbols": [
     {
-      "id": "/src/i18n/i18n.spec.ts#response",
+      "id": "/i18n/i18n.spec.ts#response",
       "label": "Function",
       "name": "response",
       "signature": "function response(body: unknown, ok = true): Response",
-      "description": "Constructs a mock Response object. It wraps the provided body and sets the 'ok' status flag.",
+      "description": "Creates a mock Response object for testing purposes, allowing control over the response status and body content.",
       "params": {
-        "body": "The body content to be returned by the response.",
-        "ok": "A boolean indicating if the response status is successful (defaults to true)."
+        "body": "The body content of the response.",
+        "ok": "Whether the response status is considered 'ok', defaults to true."
       },
       "returns": "A mock Response object.",
       "raises": [],
@@ -18,11 +18,11 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/i18n/i18n.spec.ts#describe",
+      "id": "/i18n/i18n.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "signature": "describe('i18n', () => { ... })",
-      "description": "Defines a test suite named 'i18n' to group related tests.",
+      "description": "Defines a test suite block named 'i18n' to group related tests for the internationalization module.",
       "params": {
         "name": "The name of the test suite."
       },
@@ -33,28 +33,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/i18n/i18n.spec.ts#afterEach",
+      "id": "/i18n/i18n.spec.ts#afterEach",
       "label": "Function",
       "name": "afterEach",
       "signature": "afterEach(() => applyTexts(DEFAULT_LOCALE, {}))",
-      "description": "Executes a cleanup function after each test case runs, ensuring a clean state by applying texts for the default locale with an empty translation map.",
+      "description": "Executes a cleanup function after each test case to ensure test isolation by resetting applied texts to the default locale with an empty context.",
       "params": {
         "fn": "The function to execute after each test."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "resets the translation state before each test.",
+      "side_effects": "mutates the global state managed by applyTexts",
       "calls": [
         "applyTexts"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/i18n/i18n.spec.ts#it",
+      "id": "/i18n/i18n.spec.ts#it",
       "label": "Function",
       "name": "it",
       "signature": "it('formats placeholders and escaped braces', () => { ... })",
-      "description": "Defines an individual test case. This specific test verifies that formatText correctly substitutes placeholders like {name} and handles escaped braces {{x}}.",
+      "description": "Defines an individual test case that verifies the functionality of formatText, specifically checking how placeholders and escaped braces are handled.",
       "params": {
         "name": "A description of the test case.",
         "fn": "The function containing the test assertions."
@@ -64,65 +64,6 @@
       "side_effects": "",
       "calls": [
         "formatText"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/i18n/i18n.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('looks keys up through a namespace, falling back to the key', () => { ... })",
-      "description": "Defines a test case to verify key lookup behavior. It tests if scoped translation finds keys within a namespace, and if not found, falls back to returning the key itself.",
-      "params": {
-        "name": "A description of the test case.",
-        "fn": "The function containing the test assertions."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "applyTexts",
-        "scoped",
-        "translate"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/i18n/i18n.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('picks the stored language, else the browser one, else English', () => { ... })",
-      "description": "Defines a test case to verify locale selection precedence. It checks if pickLocale correctly prioritizes stored language, then browser language, and finally defaults to DEFAULT_LOCALE.",
-      "params": {
-        "name": "A description of the test case.",
-        "fn": "The function containing the test assertions."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "pickLocale"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/i18n/i18n.spec.ts#it",
-      "label": "Function",
-      "name": "it",
-      "signature": "it('loads the picked catalog and keeps English when it fails', async () => { ... })",
-      "description": "Defines an asynchronous test case to verify locale loading. It tests successful loading, updating currentLocale, and reverting to DEFAULT_LOCALE upon fetch failure.",
-      "params": {
-        "name": "A description of the test case.",
-        "fn": "The async function containing the test assertions."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "modifies the global state by calling currentLocale() and potentially updating the locale.",
-      "calls": [
-        "loadLocale",
-        "currentLocale",
-        "applyTexts",
-        "translate"
       ],
       "docstring_drift": ""
     }

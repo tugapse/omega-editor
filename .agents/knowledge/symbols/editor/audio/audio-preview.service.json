@@ -1,0 +1,181 @@
+{
+  "source_path": "/editor/audio/audio-preview.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/audio/audio-preview.service.ts#PreviewShape",
+      "label": "Type",
+      "name": "PreviewShape",
+      "parent": "",
+      "signature": "export interface PreviewShape { volume?: number; pitch?: number; loop?: boolean; filters?: AudioFilter[]; }",
+      "description": "Defines the characteristics applied to an audio preview beyond just its file URI. These properties are read while the audio is playing to allow for real-time edits to be heard.",
+      "params": {
+        "volume": "The volume multiplier for the preview.",
+        "pitch": "The pitch shift applied to the audio.",
+        "loop": "Whether the audio should loop.",
+        "filters": "An array of AudioFilter objects to apply to the sound."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/audio-preview.service.ts#FOLLOW",
+      "label": "Constant",
+      "name": "FOLLOW",
+      "parent": "",
+      "signature": "const FOLLOW = 50;",
+      "description": "Defines the interval, in milliseconds, at which audio parameters like volume, pitch, and filters are updated during playback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/audio-preview.service.ts#Playing",
+      "label": "Interface",
+      "name": "Playing",
+      "parent": "",
+      "signature": "interface Playing { key: string; source: AudioBufferSourceNode; volume: GainNode; chain: FilterChain; timer: ReturnType<typeof setInterval>; }",
+      "description": "Represents the state of an actively playing audio preview instance, holding references to the audio nodes and timers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/audio-preview.service.ts#AudioPreviewService",
+      "label": "Class",
+      "name": "AudioPreviewService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class AudioPreviewService { ... }",
+      "description": "Service that manages the playback of a single audio file preview within the editor. It allows the preview to be heard independently of the main game audio mixer while respecting editor-specific parameters like volume and filters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/audio-preview.service.ts#AudioPreviewService.playing",
+      "label": "Property",
+      "name": "AudioPreviewService.playing",
+      "parent": "AudioPreviewService",
+      "signature": "readonly playing = signal<string | null>(null);",
+      "description": "A signal that holds the key identifying the currently playing audio preview, or null if nothing is playing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/audio-preview.service.ts#AudioPreviewService.engine",
+      "label": "Property",
+      "name": "AudioPreviewService.engine",
+      "parent": "AudioPreviewService",
+      "signature": "private engine: AudioEngine | null = null;",
+      "description": "Holds the instance of the AudioEngine used for preview playback, initialized lazily.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/audio-preview.service.ts#AudioPreviewService.clips",
+      "label": "Property",
+      "name": "AudioPreviewService.clips",
+      "parent": "AudioPreviewService",
+      "signature": "private readonly clips = new ClipLibrary();",
+      "description": "An instance of ClipLibrary used to asynchronously retrieve audio clips based on their URI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/audio-preview.service.ts#AudioPreviewService.current",
+      "label": "Property",
+      "name": "AudioPreviewService.current",
+      "parent": "AudioPreviewService",
+      "signature": "private current: Playing | null = null;",
+      "description": "Stores the current active playing state, including audio nodes and timers, allowing for controlled stopping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/audio-preview.service.ts#AudioPreviewService.toggle",
+      "label": "Method",
+      "name": "AudioPreviewService.toggle",
+      "parent": "AudioPreviewService",
+      "signature": "async toggle(uri: string, shape: PreviewShape = {}, key = uri): Promise<boolean>",
+      "description": "Plays a specified audio file or stops it if it is the currently active preview. It first checks if the requested key matches the current key; if so, it returns true immediately. If keys differ, it stops any existing preview, sets the new key, initializes or retrieves an AudioEngine, and attempts to load the clip. If the clip is null, it resets the playing state and returns false.",
+      "params": {
+        "uri": "The URI of the audio file to play.",
+        "shape": "The shape parameters (volume, pitch, filters) to apply to the preview, defaults to an empty object.",
+        "key": "A unique identifier for the preview request, defaulting to the URI."
+      },
+      "returns": "A promise resolving to true if the file can be played, or false if the clip cannot be retrieved.",
+      "raises": [],
+      "side_effects": "Mutates the service's playing signal and current state. Initializes or resumes the AudioEngine.",
+      "calls": [
+        "AudioPreviewService.stop",
+        "this.engine.resume",
+        "this.clips.clear",
+        "this.clips.get",
+        "AudioPreviewService.start"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/audio-preview.service.ts#AudioPreviewService.stop",
+      "label": "Method",
+      "name": "AudioPreviewService.stop",
+      "parent": "AudioPreviewService",
+      "signature": "stop(): void",
+      "description": "Stops the currently playing audio preview. It sets the playing signal to null, clears the current state, and if a playing instance exists, it clears its interval timer, nulls the source's onended handler, stops the source node, disconnects the volume node, and disposes of the filter chain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Stops audio playback and cleans up associated resources (timers, nodes).",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/audio-preview.service.ts#AudioPreviewService.start",
+      "label": "Method",
+      "name": "AudioPreviewService.start",
+      "parent": "AudioPreviewService",
+      "signature": "private start(clip: AudioBuffer, shape: PreviewShape, key: string): void",
+      "description": "Initializes and begins playback of an audio clip. It retrieves the audio context, creates the necessary source, gain, and filter chain nodes. It then sets up a periodic 'follow' function to apply volume, pitch, and filter changes based on the provided shape. The nodes are connected from source to the engine's SFX bus, and playback begins. An onended handler is set to call stop after a delay accounting for the chain's tail.",
+      "params": {
+        "clip": "The loaded audio buffer.",
+        "shape": "The shape parameters defining volume, pitch, and filters.",
+        "key": "The unique key associated with this playback instance."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and connects audio nodes, starts playback, and sets up a recurring timer.",
+      "calls": [
+        "this.engine.getContext",
+        "this.engine.getSfxBus"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

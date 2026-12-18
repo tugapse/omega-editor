@@ -1,0 +1,339 @@
+{
+  "source_path": "/editor/props/textures/foliage-painter.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#Leaf",
+      "label": "Type",
+      "name": "Leaf",
+      "parent": "",
+      "signature": "interface Leaf { x: number; y: number; half: number; angle: number; tone: number; light: number }",
+      "description": "Represents a single leaf structure used during rendering. It stores its center coordinates (x, y), its half-length, its orientation (angle), and its shading properties (tone and light).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#Tile",
+      "label": "Interface",
+      "name": "Tile",
+      "parent": "",
+      "signature": "export interface Tile { out: TexturePixels; x: number; size: number }",
+      "description": "Defines the structure for a texture tile used in drawing operations. It contains the pixel data buffer, its x-coordinate, and its overall size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#MARGIN",
+      "label": "Constant",
+      "name": "MARGIN",
+      "parent": "",
+      "signature": "const MARGIN = 2;",
+      "description": "A constant defining a margin value (2) used to skip drawing operations near the edges of a tile unless wrapping is enabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#TWIG_TOP",
+      "label": "Constant",
+      "name": "TWIG_TOP",
+      "parent": "",
+      "signature": "const TWIG_TOP = 0.1;",
+      "description": "A constant representing the normalized position (0.1) where a twig is considered to end at the top of the tile.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter",
+      "label": "Class",
+      "name": "FoliagePainter",
+      "parent": "",
+      "signature": "export class FoliagePainter {",
+      "description": "A class responsible for calculating and drawing the visual representation of foliage (leaves and twigs) onto a texture tile based on a tree recipe. It provides static methods for various foliage patterns.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.twig",
+      "label": "Method",
+      "name": "FoliagePainter.twig",
+      "parent": "FoliagePainter",
+      "signature": "static twig(tile: Tile, recipe: TreeRecipe, seed: number): void",
+      "description": "Draws the leaves of a card, starting with a twig on the tile's bottom. It determines the origin based on the recipe's layout and then calls stem, pairs, fan, or scattered methods to generate leaves before drawing them.",
+      "params": {
+        "tile": "The tile where drawing occurs",
+        "recipe": "The tree recipe defining foliage properties",
+        "seed": "The random seed for the prop"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided Tile's pixel data",
+      "calls": [
+        "FoliagePainter.stem",
+        "FoliagePainter.pairs",
+        "FoliagePainter.fan",
+        "FoliagePainter.scattered",
+        "FoliagePainter.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.cover",
+      "label": "Method",
+      "name": "FoliagePainter.cover",
+      "parent": "FoliagePainter",
+      "signature": "static cover(tile: Tile, recipe: TreeRecipe, seed: number): void",
+      "description": "Covers an entire tile with leaves, allowing them to wrap around the edges. It generates a set number of leaves by hashing noise and then renders them onto the tile.",
+      "params": {
+        "tile": "The tile where drawing occurs",
+        "recipe": "The tree recipe defining foliage properties",
+        "seed": "The random seed for the prop"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided Tile's pixel data",
+      "calls": [
+        "FoliagePainter.shade",
+        "FoliagePainter.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.radians",
+      "label": "Method",
+      "name": "FoliagePainter.radians",
+      "parent": "FoliagePainter",
+      "signature": "private static radians(degrees: number): number",
+      "description": "Converts an angle provided in degrees to radians.",
+      "params": {
+        "degrees": "The angle in degrees"
+      },
+      "returns": "the angle in radians",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.shade",
+      "label": "Method",
+      "name": "FoliagePainter.shade",
+      "parent": "FoliagePainter",
+      "signature": "private static shade(f: Foliage, i: number, seed: number): Pick<Leaf, 'tone' | 'light'>",
+      "description": "Calculates the tone and light values for a leaf based on its index and the foliage variation factor. It uses noise hashing to introduce variation.",
+      "params": {
+        "f": "Foliage properties",
+        "i": "The iteration index",
+        "seed": "The random seed"
+      },
+      "returns": "an object containing the leaf's tone and light values",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureNoise.hash"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.keepIn",
+      "label": "Method",
+      "name": "FoliagePainter.keepIn",
+      "parent": "FoliagePainter",
+      "signature": "private static keepIn(at: number, reach: number): number",
+      "description": "Clamps a given coordinate value between 0.01 and 0.99, adjusted by the reach parameter to ensure it stays within the tile boundaries.",
+      "params": {
+        "at": "The coordinate value to clamp",
+        "reach": "The reach parameter influencing boundary limits"
+      },
+      "returns": "the clamped coordinate value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.scattered",
+      "label": "Method",
+      "name": "FoliagePainter.scattered",
+      "parent": "FoliagePainter",
+      "signature": "private static scattered(f: Foliage, seed: number): Leaf[]",
+      "description": "Generates an array of leaves scattered around a twig structure. It calculates leaf positions and dimensions based on noise and the foliage properties, ensuring they are kept within the tile boundaries.",
+      "params": {
+        "f": "Foliage properties",
+        "seed": "The random seed"
+      },
+      "returns": "an array of Leaf objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureNoise.hash",
+        "FoliagePainter.radians",
+        "FoliagePainter.keepIn",
+        "FoliagePainter.shade"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.pairs",
+      "label": "Method",
+      "name": "FoliagePainter.pairs",
+      "parent": "FoliagePainter",
+      "signature": "private static pairs(f: Foliage, seed: number): Leaf[]",
+      "description": "Generates pairs of leaves positioned opposite each other along a twig. It calculates the row progression and uses a helper method to position each leaf, accounting for whether it is the last leaf in an odd-count set.",
+      "params": {
+        "f": "Foliage properties",
+        "seed": "The random seed"
+      },
+      "returns": "an array of Leaf objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FoliagePainter.leafFrom",
+        "FoliagePainter.shade",
+        "TextureNoise.hash"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.fan",
+      "label": "Method",
+      "name": "FoliagePainter.fan",
+      "parent": "FoliagePainter",
+      "signature": "private static fan(f: Foliage, seed: number): Leaf[]",
+      "description": "Generates leaves spread out like a fan from a central point. It calculates the angular position based on the count and uses a helper method to position each leaf.",
+      "params": {
+        "f": "Foliage properties",
+        "seed": "The random seed"
+      },
+      "returns": "an array of Leaf objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FoliagePainter.leafFrom",
+        "FoliagePainter.shade",
+        "TextureNoise.hash"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.leafFrom",
+      "label": "Method",
+      "name": "FoliagePainter.leafFrom",
+      "parent": "FoliagePainter",
+      "signature": "private static leafFrom(x: number, y: number, angle: number, half: number, look: Pick<Leaf, 'tone' | 'light'>): Leaf",
+      "description": "Creates a single leaf instance positioned at a calculated point. It determines the final effective half-length by checking the available space in both the X and Y directions relative to the leaf's orientation.",
+      "params": {
+        "x": "The base x-coordinate",
+        "y": "The base y-coordinate",
+        "angle": "The orientation angle of the leaf",
+        "half": "The initial half-length",
+        "look": "An object containing the leaf's tone and light values"
+      },
+      "returns": "a fully constructed Leaf object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.draw",
+      "label": "Method",
+      "name": "FoliagePainter.draw",
+      "parent": "FoliagePainter",
+      "signature": "private static draw({ out, x: left, size }: Tile, recipe: TreeRecipe, leaves: Leaf[], wrap: boolean): void",
+      "description": "Renders an array of leaves onto a specified texture tile. For each leaf, it calculates its final color by modulating base colors with tone and light, determines the drawing area based on its geometry and foliage form, and iterates over a bounding box to apply texels.",
+      "params": {
+        "out": "The TexturePixels buffer of the tile",
+        "left": "The x-coordinate offset of the tile",
+        "size": "The size of the tile",
+        "recipe": "The tree recipe defining foliage properties",
+        "leaves": "The array of leaves to render",
+        "wrap": "Boolean indicating if texture coordinates should wrap around"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided Tile's pixel data",
+      "calls": [
+        "TextureColor.parse",
+        "LeafOutline.reach",
+        "FoliagePainter.put"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.stem",
+      "label": "Method",
+      "name": "FoliagePainter.stem",
+      "parent": "FoliagePainter",
+      "signature": "private static stem({ out, x: left, size }: Tile, colour: number[], thickness: number, top: number): void",
+      "description": "Draws the stem or twig structure onto the tile. It iterates vertically from the specified top position, calculating a tapering half-width based on the distance from the top, and draws a colored line segment.",
+      "params": {
+        "out": "The TexturePixels buffer of the tile",
+        "left": "The x-coordinate offset of the tile",
+        "size": "The size of the tile",
+        "colour": "The color array for the stem",
+        "thickness": "The base thickness of the stem",
+        "top": "The normalized top position of the stem"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided Tile's pixel data",
+      "calls": [
+        "FoliagePainter.put"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FoliagePainter.put",
+      "label": "Method",
+      "name": "FoliagePainter.put",
+      "parent": "FoliagePainter",
+      "signature": "private static put(out: TexturePixels, x: number, y: number, colour: number[], light: number): void",
+      "description": "Sets the color and light value for a specific texel within the texture pixels buffer. It calculates the index based on the coordinates and applies the color and light modulation.",
+      "params": {
+        "out": "The TexturePixels buffer",
+        "x": "The x-coordinate of the texel",
+        "y": "The y-coordinate of the texel",
+        "colour": "The RGB color components",
+        "light": "The light modulation factor"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the TexturePixels buffer",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/foliage-painter.ts#FAN_ORIGIN",
+      "label": "Constant",
+      "name": "FAN_ORIGIN",
+      "parent": "",
+      "signature": "const FAN_ORIGIN = 0.72;",
+      "description": "A constant representing the normalized origin point (0.72) used when calculating the starting point for a fan-like foliage layout.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

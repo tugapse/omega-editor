@@ -1,65 +1,61 @@
-# ProjectPage (`app/components/home/project-page/project-page.ts`)
+# ProjectPage (`src/app/components/home/project-page/project-page.ts`)
 
-This component manages the view and interactions for a single project, handling the display, editing, and lifecycle of its associated scenes.
+This component manages the display, editing, and lifecycle actions for a single project, including its associated scenes, within the home view.
 
 ## Look here to
-- How to trigger the loading of scenes for a specific project ID
-- Where to modify the logic for renaming the project name or description
-- How to implement the workflow for creating a new scene or renaming an existing one
-- Where to hook into the menu actions (e.g., duplicate, export, archive) for a project
-- How to fetch scene thumbnails using `AssetService`
-- Where to adjust the sorting logic for displayed scenes
+- How to trigger the loading of scenes for a newly selected project?
+- Where to modify the logic for renaming or creating a scene?
+- How to change the menu items displayed for the entire project vs. a specific scene?
+- What controls the validation when updating the project name or description?
+- How to implement a custom action when a context menu item is picked?
 
 ## Not here
-- The definition of `ProjectResponse` or `AssetResponse` models ([app/components/home/project-page/project-page.ts](/app/components/home/project-page/project-page.md) relies on these types).
-- The implementation of project or scene manipulation logic (e.g., `update`, `duplicate`) is handled by `HomeService` ([app/components/home/project-page/project-page.ts](/app/components/home/project-page/project-page.md)).
-- The UI/UX for displaying the project menu is handled by `HomeMenu` ([app/components/home/project-page/project-page.ts](/app/components/home/project-page/project-page.md)).
+- The definition of `ProjectResponse` or `AssetResponse` structures ([app/api/models/omega-api.models.md](app/api/models/omega-api.models.md)).
+- The specific implementation of backend operations like `home.update` or `home.duplicate` ([app/services/home.service.md](app/services/home.service.md)).
+- The structure of the context menu items themselves ([app/components/home/project-dialogs/home-menu.md](app/components/home/project-dialogs/home-menu.md)).
 
 ## How it works
-### Initializing Project View
-1. The component initializes, setting up internal state signals for project editing (name/description) and scene management.
-2. An `effect` runs upon component initialization, monitoring the `project()` input.
-3. If the `project().id` changes from the previously loaded ID (`loadedFor`), the component resets editing states and calls `loadScenes()` to fetch the current scene list via `home.listScenes(this.project())`.
+### Project Initialization and Scene Loading
+1. The component initializes, and the `constructor` effect monitors changes to `this.project().id`.
+2. When the project ID changes and is different from `this.loadedFor`, the component resets editing states and calls `this.loadScenes()`.
+3. `loadScenes()` sets `scenesLoading` to true, calls `this.home.listScenes(this.project())`, and updates `this.scenes` upon success, or sets `scenesError` on failure.
 
-### Loading Scenes
-1. `loadScenes()` sets `scenesLoading` to true and `scenesError` to null.
-2. It calls `this.home.listScenes(this.project())`.
-3. On success, `this.scenes` is updated with the returned list; on failure, `scenesError` is set using `errorMessage`.
-4. `scenesLoading` is set to false in the `finally` block.
+### Project Name Editing Flow
+1. User calls `startEditName()`, setting `editingName` to true and populating `nameText` with `project().name`.
+2. User calls `commitName()`, which validates the new name using `ProjectNames.projectError`.
+3. If valid, `this.home.update(this.project(), { name })` is called, and `editingName` is set to false.
 
-### Committing Project Name Change
-1. `startEditName()` populates `nameText` with `project().name` and sets `editingName` to true, focusing the input element.
-2. `commitName()` checks if the name has changed and if `nameError()` is false.
-3. If valid, it calls `this.home.update(this.project(), { name })` and notifies success.
+### Scene Renaming/Creation Flow
+1. User initiates editing via `startNewScene()` or `startRenameScene()`, setting `sceneEdit` to 'new' or the scene ID, and populating `sceneText`.
+2. User calls `commitSceneEdit()`, which checks `busyScene`.
+3. If 'new', `this.home.createScene()` is called; the result is added to `this.scenes`, and `home.refresh()` is called.
+4. If renaming, `this.home.renameScene()` is called; the corresponding scene in `this.scenes` is updated, and `home.refresh()` is called.
+5. On success, `sceneEdit` and `busyScene` are cleared.
 
-### Committing Scene Rename
-1. `startRenameScene(scene)` sets `sceneEdit` to the scene's ID and populates `sceneText` with the scene's display name.
-2. `commitSceneEdit()` checks if editing is active and if the scene exists.
-3. If renaming, it calls `this.home.renameScene(this.project(), scene, this.sceneText())`.
-4. On success, `this.scenes` is updated by mapping the old list to replace the renamed scene, and `home.refresh(this.project())` is called.
+### Context Menu Action Flow
+1. `openProjectMenu()` or `openSceneMenu()` sets the `this.menu` signal with the appropriate kind and coordinates.
+2. User selects an action, triggering `onMenuPick(id)`.
+3. If `m.kind` is 'project', specific methods like `startEditName()` or `duplicateProject()` are called based on `id`.
+4. If `m.kind` is 'scene', `sceneAction(id, m.scene)` is called, which delegates to specific scene handlers like `trashScene()` or `startRenameScene()`.
 
 ## Changing it
-### Modifying Scene Loading Behavior
-1. Change the logic inside `loadScenes()` to handle different API endpoints or parameters for scene retrieval.
-2. Ensure `this.home.listScenes()` is called with the correct `this.project()` instance.
-3. Update error handling logic within `loadScenes()` if the expected error structure changes.
+### Modifying Scene Sorting Logic
+1. Update the comparison logic within the `sortedScenes` computed property.
+2. Ensure that any changes to the sorting criteria are reflected in the UI rendering logic that consumes `sortedScenes`.
 
-### Changing Project Menu Actions
-1. Modify `projectMenu()` to include or exclude specific menu items.
-2. If adding a new action, implement the corresponding handler in `onMenuPick()` (e.g., adding a new `else if` block).
-3. Ensure the new action calls the appropriate method on `this.home` (e.g., `this.home.exportZip(this.project())`).
+### Changing Project Update Behavior
+1. Modify the validation logic within `commitName()` by altering the call to `this.nameError()`.
+2. If the backend update needs different data, modify the payload passed to `this.home.update(this.project(), { name })` in `commitName()` or `commitDescription()`.
 
-### Customizing Scene Thumbnail Fetching
-1. Modify `sceneFetch(sceneId)` to change the underlying service call.
-2. Change the line `f = () => this.assets.getThumbnail(this.project().id, sceneId);` to use a different method on `AssetService`.
-3. If caching logic needs adjustment, modify how `this.fetchers` is populated or checked.
+### Adding a New Project Menu Action
+1. Add a new entry to the array returned by `projectMenu()` defining the new action's `id` and label.
+2. Implement the corresponding logic inside the `if (m.kind === 'project')` block within `onMenuPick(id)` to call the necessary service method.
 
 ## Contracts & pitfalls
-- The component relies on `project()` input being present and valid for all operations.
-- Scene sorting (`sortedScenes`) strictly prioritizes the `lastSceneId` before falling back to `updatedAt` then `filename`.
-- Scene renaming requires the new name to pass validation against all *other* scenes in the project, as checked by `sceneError()`.
-- Changes to the structure of `ProjectResponse` or `AssetResponse` will break computed properties like `archived` or `lastSceneId`.
-- `commitSceneEdit()` uses `busyScene` to prevent concurrent edits, which must be respected by external callers.
+- The component relies on `this.project()` being available and non-null when `loadScenes()` is called, as it uses `this.project().id`.
+- Scene editing (`commitSceneEdit`) will fail if `this.busyScene()` is already set, preventing concurrent edits.
+- The `sortedScenes` computed property relies on `updatedAt` being present or comparable strings for correct sorting.
+- `onMenuPick` assumes that if `m.kind` is 'scene', `m.scene` contains the necessary `AssetResponse` object for `sceneAction`.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,46 @@
+{
+  "component": {
+    "name": "AssetUploadDialogComponent",
+    "source_path": "/editor/assets/explorer/components/upload-dialog/asset-upload-dialog.ts",
+    "doc_path": "/editor/assets/explorer/components/upload-dialog/asset-upload-dialog.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the entire lifecycle of asset uploads within the explorer dialog, handling file queuing, concurrency control, and progress tracking. It orchestrates the upload process by managing state transitions for individual files, including conflict resolution (skip, replace, rename) and specialized handling for TIFF file conversion to PNG. It integrates asset service calls to perform the actual uploads and emits completion or closure events upon finishing the batch operation."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/explorer/components/upload-dialog/asset-upload-dialog.ts",
+      "target": "/app/api/models/omega-api.models.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/upload-dialog/asset-upload-dialog.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/upload-dialog/asset-upload-dialog.ts",
+      "target": "/editor/assets/tiff/tiff-converter.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/upload-dialog/asset-upload-dialog.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/upload-dialog/asset-upload-dialog.ts",
+      "target": "/shared/error-text.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http"
+    ],
+    "has_side_effects": true
+  }
+}

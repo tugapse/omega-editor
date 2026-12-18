@@ -1,0 +1,355 @@
+{
+  "source_path": "/editor/props/creator/prop-creator.component.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent",
+      "label": "Class",
+      "name": "PropCreatorComponent",
+      "parent": "",
+      "signature": "export class PropCreatorComponent implements OnInit, OnDestroy",
+      "description": "Component that manages the interface for creating and editing a specific prop, displaying its recipe on the right and its baked preview on the left. It handles lifecycle events, keyboard shortcuts, and prop opening requests.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches and removes a global keydown event listener to the window.",
+      "calls": [
+        "PropCreatorComponent.openRequested"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.tr",
+      "label": "Property",
+      "name": "PropCreatorComponent.tr",
+      "parent": "PropCreatorComponent",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the utility function used for translating strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.state",
+      "label": "Property",
+      "name": "PropCreatorComponent.state",
+      "parent": "PropCreatorComponent",
+      "signature": "protected readonly state = inject(PropCreatorState);",
+      "description": "Injected instance of PropCreatorState, which holds the authoritative state for the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.editorState",
+      "label": "Property",
+      "name": "PropCreatorComponent.editorState",
+      "parent": "PropCreatorComponent",
+      "signature": "private readonly editorState = inject(EditorStateService);",
+      "description": "Injected instance of EditorStateService, used to monitor and manage the global editor state, such as requested props.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.explorer",
+      "label": "Property",
+      "name": "PropCreatorComponent.explorer",
+      "parent": "PropCreatorComponent",
+      "signature": "private readonly explorer = inject(AssetsExplorerService);",
+      "description": "Injected instance of AssetsExplorerService, used to prompt the user for actions like discarding changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.aoOnly",
+      "label": "Property",
+      "name": "PropCreatorComponent.aoOnly",
+      "parent": "PropCreatorComponent",
+      "signature": "protected readonly aoOnly = signal(false);",
+      "description": "A signal that tracks whether the component is operating in an 'all-owner' mode, initialized to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.name",
+      "label": "Property",
+      "name": "PropCreatorComponent.name",
+      "parent": "PropCreatorComponent",
+      "signature": "protected readonly name = computed(() => this.state.file()?.path.split('/').pop()?.replace(/\\.prop$/, '') ?? '');",
+      "description": "Computes the display name of the prop by extracting the filename from the current state's file path and removing the '.prop' extension.",
+      "params": {},
+      "returns": "the filename without extension, or an empty string if the file path is unavailable",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropCreatorState.file"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.variants",
+      "label": "Property",
+      "name": "PropCreatorComponent.variants",
+      "parent": "PropCreatorComponent",
+      "signature": "protected readonly variants = computed(() => PropCreatorComponent.range(this.state.variantCount()));",
+      "description": "Computes an array representing the available variants based on the count retrieved from the component's state.",
+      "params": {},
+      "returns": "an array of numbers representing variant indices",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropCreatorComponent.range",
+        "PropCreatorState.variantCount"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.levels",
+      "label": "Property",
+      "name": "PropCreatorComponent.levels",
+      "parent": "PropCreatorComponent",
+      "signature": "protected readonly levels = computed(() => PropCreatorComponent.range(this.state.doc()?.lod.levels ?? 0));",
+      "description": "Computes an array representing the available LOD levels based on the levels defined in the current document state.",
+      "params": {},
+      "returns": "an array of numbers representing LOD level indices",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropCreatorComponent.range",
+        "PropCreatorState.doc"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.rock",
+      "label": "Property",
+      "name": "PropCreatorComponent.rock",
+      "parent": "PropCreatorComponent",
+      "signature": "protected readonly rock = computed(() => (this.state.doc()?.generator === 'rock' ? (this.state.doc()!.recipe as RockRecipe) : null));",
+      "description": "Computes and returns the RockRecipe object if the current document's generator is 'rock'; otherwise, it returns null.",
+      "params": {},
+      "returns": "the RockRecipe object, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropCreatorState.doc"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.grass",
+      "label": "Property",
+      "name": "PropCreatorComponent.grass",
+      "parent": "PropCreatorComponent",
+      "signature": "protected readonly grass = computed(() => (this.state.doc()?.generator === 'grass' ? (this.state.doc()!.recipe as GrassRecipe) : null));",
+      "description": "Computes and returns the GrassRecipe object if the current document's generator is 'grass'; otherwise, it returns null.",
+      "params": {},
+      "returns": "the GrassRecipe object, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropCreatorState.doc"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.tree",
+      "label": "Property",
+      "name": "PropCreatorComponent.tree",
+      "parent": "PropCreatorComponent",
+      "signature": "protected readonly tree = computed(() => (this.state.doc()?.generator === 'tree' ? (this.state.doc()!.recipe as TreeRecipe) : null));",
+      "description": "Computes and returns the TreeRecipe object if the current document's generator is 'tree'; otherwise, it returns null.",
+      "params": {},
+      "returns": "the TreeRecipe object, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropCreatorState.doc"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.model",
+      "label": "Property",
+      "name": "PropCreatorComponent.model",
+      "parent": "PropCreatorComponent",
+      "signature": "protected readonly model = computed(() => (this.state.doc()?.generator === 'model' ? (this.state.doc()!.recipe as ModelRecipe) : null));",
+      "description": "Computes and returns the ModelRecipe object if the current document's generator is 'model'; otherwise, it returns null.",
+      "params": {},
+      "returns": "the ModelRecipe object, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropCreatorState.doc"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.shown",
+      "label": "Property",
+      "name": "PropCreatorComponent.shown",
+      "parent": "PropCreatorComponent",
+      "signature": "protected readonly shown = computed(() => { const s = this.state.stats(); return s?.levels.find((l) => l.lod === this.state.lod()) ?? null; });",
+      "description": "Computes whether a specific LOD level is currently shown by searching the stats object for a match against the current LOD state.",
+      "params": {},
+      "returns": "null if no matching LOD level is found in the stats",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropCreatorState.stats",
+        "PropCreatorState.lod"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.constructor",
+      "label": "Constructor",
+      "name": "PropCreatorComponent",
+      "parent": "PropCreatorComponent",
+      "signature": "constructor()",
+      "description": "Initializes the component by setting up an effect that monitors for a requested prop from the editor state. If a request exists, it clears the request and calls openRequested to process it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets up an effect that triggers when editorState.requestedProp changes.",
+      "calls": [
+        "EditorStateService.requestedProp.set",
+        "PropCreatorComponent.openRequested"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.ngOnInit",
+      "label": "Method",
+      "name": "PropCreatorComponent.ngOnInit",
+      "parent": "PropCreatorComponent",
+      "signature": "ngOnInit(): void",
+      "description": "Registers a global keydown event listener on the window object with capturing phase set to true.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches a global event listener to window.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.ngOnDestroy",
+      "label": "Method",
+      "name": "PropCreatorComponent.ngOnDestroy",
+      "parent": "PropCreatorComponent",
+      "signature": "ngOnDestroy(): void",
+      "description": "Removes the global keydown event listener that was attached during initialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes a global event listener from window.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.close",
+      "label": "Method",
+      "name": "PropCreatorComponent.close",
+      "parent": "PropCreatorComponent",
+      "signature": "protected async close(): Promise<void>",
+      "description": "Attempts to close the prop creator. If the state is dirty, it prompts the user to discard changes; if the user declines, the method returns early. If not dirty, it calls state.close().",
+      "params": {},
+      "returns": "a Promise that resolves to void",
+      "raises": [],
+      "side_effects": "May prompt the user via AssetsExplorerService.ask, potentially discarding state changes.",
+      "calls": [
+        "AssetsExplorerService.ask",
+        "PropCreatorState.close",
+        "PropCreatorComponent.name"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.categoryLabel",
+      "label": "Method",
+      "name": "PropCreatorComponent.categoryLabel",
+      "parent": "PropCreatorComponent",
+      "signature": "protected categoryLabel(): string",
+      "description": "Retrieves the category of the current document from the state and returns a translated label string if a category exists, otherwise returns an empty string.",
+      "params": {},
+      "returns": "the category label string, or an empty string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropCreatorState.doc"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.openRequested",
+      "label": "Method",
+      "name": "PropCreatorComponent.openRequested",
+      "parent": "PropCreatorComponent",
+      "signature": "private async openRequested(req: { id: string; path: string }): Promise<void>",
+      "description": "Handles a request to open a prop. It first checks if the request matches the current file; if not, it checks if the current state is dirty and prompts the user to discard changes. If the user proceeds, it calls state.open(req).",
+      "params": {
+        "req": "object containing the ID and path of the requested prop"
+      },
+      "returns": "a Promise that resolves to void",
+      "raises": [],
+      "side_effects": "May prompt the user via AssetsExplorerService.ask, potentially changing the current file state.",
+      "calls": [
+        "PropCreatorState.file",
+        "AssetsExplorerService.ask",
+        "PropCreatorState.open"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.onKey",
+      "label": "Method",
+      "name": "PropCreatorComponent.onKey",
+      "parent": "PropCreatorComponent",
+      "signature": "private readonly onKey = (e: KeyboardEvent): void => { ... };",
+      "description": "Intercepts keyboard events to check for Ctrl/Cmd+S combinations. If detected, it prevents the default browser behavior and triggers the state save operation.",
+      "params": {
+        "e": "the KeyboardEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default browser actions for Ctrl/Cmd+S and calls state.save().",
+      "calls": [
+        "PropCreatorState.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/prop-creator.component.ts#PropCreatorComponent.range",
+      "label": "Method",
+      "name": "PropCreatorComponent.range",
+      "parent": "PropCreatorComponent",
+      "signature": "private static range(n: number): number[]",
+      "description": "Creates and returns an array of sequential numbers from 0 up to (but not including) the provided count 'n'.",
+      "params": {
+        "n": "the number of elements in the sequence"
+      },
+      "returns": "an array of numbers",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -6,7 +6,7 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the UI and interaction logic for a confirmation modal, acting as a subscriber to a global confirmation request stream provided by ConfirmationService. It initializes by subscribing to confirmationRequest$, updating its local state upon receipt, and handles user interactions (confirm/cancel) by calling the service's respond method. It ensures proper resource cleanup by unsubscribing in ngOnDestroy."
+    "semantic_summary": "This component serves as the UI layer for displaying user confirmation prompts. It subscribes to a confirmation request stream provided by ConfirmationService upon initialization. It manages the modal's state by holding the active request object and handles user interactions (confirm/cancel) by notifying the service of the response before dismissing itself."
   },
   "graph_edges": [
     {
@@ -18,8 +18,8 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/core",
-      "rxjs"
+      "rxjs",
+      "@angular/core"
     ],
     "has_side_effects": true
   }

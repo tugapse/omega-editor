@@ -1,0 +1,84 @@
+{
+  "source_path": "/editor/terrain/jobs/rule-weights.ts",
+  "symbols": [
+    {
+      "id": "src/editor/terrain/jobs/rule-weights.ts#RuleWeights",
+      "label": "Class",
+      "name": "RuleWeights",
+      "parent": "",
+      "signature": "export class RuleWeights {",
+      "description": "Utility class that calculates the erosion rule weight at a specific vertex by combining factors derived from height, slope, terrain layers, and biomes. It provides static methods for this calculation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/jobs/rule-weights.ts#RuleWeights.at",
+      "label": "Method",
+      "name": "RuleWeights.at",
+      "parent": "RuleWeights",
+      "signature": "static at(box: HeightBox, ground: ErosionGround, r: ErosionRules, gi: number, gj: number, spacing: number, scratch: { layers: Float32Array; biomes: Float32Array }): number",
+      "description": "Calculates the erosion rule weight for a vertex by checking bounds, deriving vertex normal and slope, and then multiplying the slope and height factors. It optionally incorporates contributions from terrain layers and biomes if available on the ground object.",
+      "params": {
+        "box": "The height data container (HeightBox)",
+        "ground": "The terrain data container (ErosionGround)",
+        "r": "The erosion rules configuration (ErosionRules)",
+        "gi": "Global vertex column index",
+        "gj": "Global vertex row index",
+        "spacing": "The distance in meters between vertices",
+        "scratch": "Reused arrays for layer and biome weights"
+      },
+      "returns": "The calculated weight, a number between 0 and 1.",
+      "raises": [],
+      "side_effects": "Calls ground.layerWeightsAt and ground.biomeWeightsAt, which may mutate state on the ErosionGround object.",
+      "calls": [
+        "RuleWeights.band",
+        "RuleWeights.smoothstep",
+        "ground.layerWeightsAt",
+        "ground.biomeWeightsAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/jobs/rule-weights.ts#RuleWeights.band",
+      "label": "Method",
+      "name": "RuleWeights.band",
+      "parent": "RuleWeights",
+      "signature": "private static band(v: number, lo: number, hi: number, fade: number): number",
+      "description": "Calculates a factor by multiplying the result of smoothstep evaluated at the lower bound minus fade, and the inverse result of smoothstep evaluated at the upper bound plus fade.",
+      "params": {
+        "v": "The input value",
+        "lo": "The lower bound for the factor calculation",
+        "hi": "The upper bound for the factor calculation",
+        "fade": "The fade parameter used in the calculation"
+      },
+      "returns": "A calculated factor value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RuleWeights.smoothstep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/jobs/rule-weights.ts#RuleWeights.smoothstep",
+      "label": "Method",
+      "name": "RuleWeights.smoothstep",
+      "parent": "RuleWeights",
+      "signature": "private static smoothstep(a: number, b: number, x: number): number",
+      "description": "Implements a smooth interpolation function. It returns 0 if x is below the range [a, b], 1 if x is above the range [a, b], or a cubic interpolation value between 0 and 1 otherwise.",
+      "params": {
+        "a": "The lower bound of the interpolation range",
+        "b": "The upper bound of the interpolation range",
+        "x": "The input value to interpolate"
+      },
+      "returns": "The interpolated value between 0 and 1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": []
+    }
+  ]
+}

@@ -1,0 +1,469 @@
+{
+  "source_path": "/editor/viewport/scene-editor/scene-icons.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#PlacedIcon",
+      "label": "Type",
+      "name": "PlacedIcon",
+      "parent": "",
+      "signature": "interface PlacedIcon { entity: SceneEntity; x: number; y: number; }",
+      "description": "Represents an icon rendered on screen for a specific frame, storing the associated entity and its calculated screen coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#ICON_HIT_RADIUS",
+      "label": "Constant",
+      "name": "ICON_HIT_RADIUS",
+      "parent": "",
+      "signature": "export const ICON_HIT_RADIUS = 16;",
+      "description": "Defines the radius in renderer pixels used to determine if a mouse click successfully hits an icon.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#ICON_RADIUS",
+      "label": "Constant",
+      "name": "ICON_RADIUS",
+      "parent": "",
+      "signature": "const ICON_RADIUS = 13;",
+      "description": "Defines the base radius in renderer pixels for drawing a scene icon.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#GLYPH_SCALE",
+      "label": "Constant",
+      "name": "GLYPH_SCALE",
+      "parent": "",
+      "signature": "const GLYPH_SCALE = 1.2;",
+      "description": "A scaling factor applied to glyphs drawn inside the icon to increase their visual size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SELECTED",
+      "label": "Constant",
+      "name": "SELECTED",
+      "parent": "",
+      "signature": "const SELECTED = \"rgba(78, 161, 255, 1)\";",
+      "description": "A CSS color string used to represent the selected state of an icon.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#LINE",
+      "label": "Constant",
+      "name": "LINE",
+      "parent": "",
+      "signature": "const LINE = \"rgba(255, 230, 140, 0.85)\";",
+      "description": "A CSS color string used for general lines drawn on icons or reaches.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#REACH",
+      "label": "Constant",
+      "name": "REACH",
+      "parent": "",
+      "signature": "const REACH = \"rgba(143, 211, 255, 0.9)\";",
+      "description": "A CSS color string used to represent the reach visualization of an entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#REACH_FAINT",
+      "label": "Constant",
+      "name": "REACH_FAINT",
+      "parent": "",
+      "signature": "const REACH_FAINT = \"rgba(143, 211, 255, 0.4)\";",
+      "description": "A CSS color string used for a faded version of the entity reach visualization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#FRUSTUM",
+      "label": "Constant",
+      "name": "FRUSTUM",
+      "parent": "",
+      "signature": "const FRUSTUM = \"rgba(230, 230, 230, 0.85)\";",
+      "description": "A CSS color string used to represent the frustum outline of a camera.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons",
+      "label": "Class",
+      "name": "SceneIcons",
+      "parent": "",
+      "signature": "export class SceneIcons {",
+      "description": "Manages the rendering and interaction logic for visual icons overlaid on the Scene view, allowing selection and visualization of entity reaches.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (icons, shown, selected) and interacts with the TerrainOverlay.",
+      "calls": [
+        "TerrainOverlay.begin",
+        "TerrainOverlay.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.constructor",
+      "label": "Constructor",
+      "name": "SceneIcons.constructor",
+      "parent": "SceneIcons",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Creates a new SceneIcons instance, initializing the underlying TerrainOverlay using the provided WebGL2RenderingContext.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used by the overlay."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the TerrainOverlay instance.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.entityAt",
+      "label": "Method",
+      "name": "SceneIcons.entityAt",
+      "parent": "SceneIcons",
+      "signature": "entityAt(x: number, y: number): SceneEntity | null",
+      "description": "Retrieves the SceneEntity icon located at a specific screen coordinate by querying the currently placed icons.",
+      "params": {
+        "x": "The x-coordinate in viewport pixels.",
+        "y": "The y-coordinate in viewport pixels."
+      },
+      "returns": "The SceneEntity icon found at (x, y), or null if not shown or no icon is present.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneIcons.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.update",
+      "label": "Method",
+      "name": "SceneIcons.update",
+      "parent": "SceneIcons",
+      "signature": "update(scene: Scene | null | undefined): void",
+      "description": "Performs the main update cycle: clears old icons, filters entities that support icons, begins the drawing context, determines hover state, draws reach if selected, projects all icons, and sorts them by distance before drawing.",
+      "params": {
+        "scene": "The current Scene object, which may be null or undefined."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (icons, shown, selected), calls TerrainOverlay.begin, and relies on Camera.mainCamera.",
+      "calls": [
+        "TerrainOverlay.begin",
+        "SceneIcons.at",
+        "this.placeAll",
+        "SceneIcons.distance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.clear",
+      "label": "Method",
+      "name": "SceneIcons.clear",
+      "parent": "SceneIcons",
+      "signature": "clear(): void",
+      "description": "Resets the internal icon list to empty and hides the overlay if it was previously visible.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (icons, shown).",
+      "calls": [
+        "TerrainOverlay.begin"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.destroy",
+      "label": "Method",
+      "name": "SceneIcons.destroy",
+      "parent": "SceneIcons",
+      "signature": "destroy(): void",
+      "description": "Releases the resources held by the underlying TerrainOverlay instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls TerrainOverlay.destroy.",
+      "calls": [
+        "TerrainOverlay.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.placeAll",
+      "label": "Method",
+      "name": "SceneIcons.placeAll",
+      "parent": "SceneIcons",
+      "signature": "private placeAll(entities: SceneEntity[]): PlacedIcon[]",
+      "description": "Projects all provided scene entities into screen space coordinates using the overlay's projection method, filtering out entities outside the viewport bounds.",
+      "params": {
+        "entities": "The array of SceneEntities to process."
+      },
+      "returns": "The array of PlacedIcon objects in screen space.",
+      "raises": [],
+      "side_effects": "Mutates the internal `this.icons` array.",
+      "calls": [
+        "TerrainOverlay.project"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.drawIcon",
+      "label": "Method",
+      "name": "SceneIcons.drawIcon",
+      "parent": "SceneIcons",
+      "signature": "private drawIcon(ctx: CanvasRenderingContext2D, icon: PlacedIcon, selected: boolean, hover: boolean): void",
+      "description": "Draws a single icon onto the canvas context, applying scaling based on hover state and drawing the appropriate glyph based on the entity type.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "icon": "The icon data containing entity and screen coordinates.",
+        "selected": "True if this icon is currently selected.",
+        "hover": "True if the mouse is currently hovering over this icon."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas context state (e.g., fillStyle, lineWidth).",
+      "calls": [
+        "SceneIcons.cameraGlyph",
+        "SceneIcons.lightGlyph",
+        "AudioIcons.drawGlyph"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.drawReach",
+      "label": "Method",
+      "name": "SceneIcons.drawReach",
+      "parent": "SceneIcons",
+      "signature": "private drawReach(ctx: CanvasRenderingContext2D, entity: SceneEntity, eye: vec3 | undefined): void",
+      "description": "Renders the visual bounds (frustum, cone, range) for the selected entity, drawing different geometric shapes based on whether the entity is a Camera, DirectionalLight, SpotLight, or PointLight.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "entity": "The selected SceneEntity (Light or Camera).",
+        "eye": "The world position of the main camera's eye."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas context state.",
+      "calls": [
+        "SceneIcons.frustumCorners",
+        "this.line",
+        "this.polyline",
+        "AudioIcons.reach"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.line",
+      "label": "Method",
+      "name": "SceneIcons.line",
+      "parent": "SceneIcons",
+      "signature": "private line(ctx: CanvasRenderingContext2D, a: ArrayLike<number>, b: ArrayLike<number>): void",
+      "description": "Draws a single line segment between two world points after projecting both points onto screen space.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "a": "The first world point (array-like).",
+        "b": "The second world point (array-like)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas context state.",
+      "calls": [
+        "this.polyline"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.polyline",
+      "label": "Method",
+      "name": "SceneIcons.polyline",
+      "parent": "SceneIcons",
+      "signature": "private polyline(ctx: CanvasRenderingContext2D, points: ArrayLike<number>[]): void",
+      "description": "Draws a polyline connecting an array of world points, ensuring that only segments visible within the viewport are drawn by projecting them to screen space.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "points": "An array of world points (array-like)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas context state.",
+      "calls": [
+        "TerrainOverlay.project"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.at",
+      "label": "Method",
+      "name": "SceneIcons.at",
+      "parent": "",
+      "signature": "static at(icons: readonly PlacedIcon[], x: number, y: number, radius = ICON_HIT_RADIUS): SceneEntity | null",
+      "description": "Determines which entity icon is closest to a given screen coordinate (x, y) within a specified radius, returning the corresponding SceneEntity.",
+      "params": {
+        "icons": "The array of placed icons.",
+        "x": "The x-coordinate in screen space.",
+        "y": "The y-coordinate in screen space.",
+        "radius": "The maximum search radius."
+      },
+      "returns": "The SceneEntity corresponding to the nearest icon, or null if none is within range.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.has",
+      "label": "Method",
+      "name": "SceneIcons.has",
+      "parent": "",
+      "signature": "static has(entity: SceneEntity): boolean",
+      "description": "Checks if a given SceneEntity is one of the types that should be rendered with an icon (Light, Camera, or an entity that AudioIcons deems relevant).",
+      "params": {
+        "entity": "The SceneEntity to check."
+      },
+      "returns": "True if the entity qualifies for an icon, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioIcons.has"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.frustumCorners",
+      "label": "Method",
+      "name": "SceneIcons.frustumCorners",
+      "parent": "",
+      "signature": "static frustumCorners(camera: Camera, aspect: number, distance: number): vec3[]",
+      "description": "Calculates the four world-space corner points defining the view frustum at a specified distance along the camera's forward vector.",
+      "params": {
+        "camera": "The Camera object.",
+        "aspect": "The aspect ratio of the camera view.",
+        "distance": "The distance along the camera's forward vector."
+      },
+      "returns": "An array of four vec3 representing the corner points in world space.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.lightColor",
+      "label": "Method",
+      "name": "SceneIcons.lightColor",
+      "parent": "",
+      "signature": "static lightColor(light: Light): string",
+      "description": "Determines the CSS color string representation of a Light based on its internal color property, defaulting to a specific color if no color is set.",
+      "params": {
+        "light": "The Light object."
+      },
+      "returns": "A CSS color string (e.g., 'rgb(r, g, b)').",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.distance",
+      "label": "Method",
+      "name": "SceneIcons.distance",
+      "parent": "",
+      "signature": "private static distance(entity: SceneEntity, eye: vec3 | undefined): number",
+      "description": "Calculates the Euclidean distance between the world position of a SceneEntity and a specified eye position.",
+      "params": {
+        "entity": "The entity whose position is to be measured.",
+        "eye": "The eye position (world coordinates)."
+      },
+      "returns": "The distance between the two points, or 0 if the eye position is undefined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.distance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.cameraGlyph",
+      "label": "Method",
+      "name": "SceneIcons.cameraGlyph",
+      "parent": "",
+      "signature": "private static cameraGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, main: boolean): void",
+      "description": "Draws the visual glyph representing a Camera onto the provided 2D context, differentiating its appearance based on whether it is the main camera.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "x": "The center x-coordinate for drawing.",
+        "y": "The center y-coordinate for drawing.",
+        "main": "True if this is the main camera."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas context state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scene-icons.ts#SceneIcons.lightGlyph",
+      "label": "Method",
+      "name": "SceneIcons.lightGlyph",
+      "parent": "",
+      "signature": "private static lightGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, light: Light): void",
+      "description": "Draws the appropriate glyph icon for a Light (Directional, Spot, Point, or Ambient) onto the context, using the light's color for styling.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "x": "The center x-coordinate for drawing.",
+        "y": "The center y-coordinate for drawing.",
+        "light": "The Light object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas context state.",
+      "calls": [
+        "SceneIcons.lightColor"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "source_path": "/editor/assets/explorer/scene-raycast.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/scene-raycast.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('drop-raycast', () => {",
+      "description": "Groups related unit tests for raycasting and drop point functionality within the asset explorer. It serves as a container for multiple test cases.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/scene-raycast.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('hits a triangle from either side', () => {",
+      "description": "Defines a single test case to verify that SceneRaycast.triangle correctly calculates intersections when the ray originates from either above or below the triangle, and also tests a miss scenario.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneRaycast.triangle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/scene-raycast.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('measures world distance through a moved, scaled mesh', () => {",
+      "description": "Defines a test case to verify SceneRaycast.mesh calculates the correct world distance when the input mesh is subjected to a transformation matrix involving rotation, translation, and scaling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneRaycast.mesh",
+        "mat4.fromRotationTranslationScale"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/scene-raycast.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('falls back to the ground in front, or along the ray', () => {",
+      "description": "Defines a test case to verify SceneRaycast.dropPoint correctly handles scenarios where the scene contains no objects, ensuring it defaults to ground plane detection at Y=0 or calculates the intersection along the specified ray direction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneRaycast.dropPoint",
+        "vec3.normalize"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

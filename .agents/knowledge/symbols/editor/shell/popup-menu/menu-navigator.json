@@ -1,0 +1,378 @@
+{
+  "source_path": "/editor/shell/popup-menu/menu-navigator.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#SUBMENU_DELAY",
+      "label": "Constant",
+      "name": "SUBMENU_DELAY",
+      "parent": "",
+      "signature": "export const SUBMENU_DELAY = 180;",
+      "description": "Defines the delay in milliseconds that the pointer must rest on a row before its submenu automatically opens, or before an open submenu closes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuLevel",
+      "label": "Interface",
+      "name": "MenuLevel",
+      "parent": "",
+      "signature": "export interface MenuLevel { key: string; nodes: MenuNode[]; }",
+      "description": "Represents a single level within the hierarchical menu structure, containing a unique key and an array of menu nodes for that level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuKeyResult",
+      "label": "Type",
+      "name": "MenuKeyResult",
+      "parent": "",
+      "signature": "export type MenuKeyResult = { kind: 'moved' | 'before' | 'after' | 'close' } | { kind: 'pick'; node: MenuNode };",
+      "description": "Defines the possible outcomes when a keyboard input event is processed by the navigator, indicating movement, selection, or closure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#Row",
+      "label": "Interface",
+      "name": "Row",
+      "parent": "",
+      "signature": "interface Row { level: number; index: number; }",
+      "description": "A simple structure used internally to track the current position (level and index) of focus, whether by pointer or keyboard.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator",
+      "label": "Class",
+      "name": "MenuNavigator",
+      "parent": "",
+      "signature": "export class MenuNavigator {",
+      "description": "Manages the state and navigation logic for a hierarchical menu structure, handling both mouse pointer interactions and keyboard input across multiple nested submenus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.levels",
+      "label": "Property",
+      "name": "MenuNavigator.levels",
+      "parent": "MenuNavigator",
+      "signature": "readonly levels = computed<MenuLevel[]>(() => { ... });",
+      "description": "Computes the current hierarchical structure of open menus based on the internal state of open submenus. It constructs a list of levels, starting with the root menu.",
+      "params": {},
+      "returns": "an array of MenuLevel objects representing the current menu hierarchy",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.reset",
+      "label": "Method",
+      "name": "MenuNavigator.reset",
+      "parent": "MenuNavigator",
+      "signature": "reset(items: MenuNode[], first = false): void",
+      "description": "Resets the navigator's state by loading a new set of menu items. If 'first' is true, it immediately sets the focus to the first usable row of the provided items.",
+      "params": {
+        "items": "The array of MenuNode objects to load as the new menu content",
+        "first": "Boolean flag indicating whether the first row should be lit immediately (default false)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "resets internal state (items, open, lit) and clears any pending timers",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.isLit",
+      "label": "Method",
+      "name": "MenuNavigator.isLit",
+      "parent": "MenuNavigator",
+      "signature": "isLit(level: number, index: number): boolean",
+      "description": "Checks if a specific row at a given level is currently highlighted, either because it is the focused row or because its submenu is open.",
+      "params": {
+        "level": "The hierarchical level of the menu",
+        "index": "The index of the row within that level"
+      },
+      "returns": "true if the row is lit, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.isOpen",
+      "label": "Method",
+      "name": "MenuNavigator.isOpen",
+      "parent": "MenuNavigator",
+      "signature": "isOpen(level: number, index: number): boolean",
+      "description": "Determines if the submenu corresponding to a specific row at a given level is currently open.",
+      "params": {
+        "level": "The hierarchical level of the menu",
+        "index": "The index of the row within that level"
+      },
+      "returns": "true if the submenu is open at that level and index",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.openRow",
+      "label": "Method",
+      "name": "MenuNavigator.openRow",
+      "parent": "MenuNavigator",
+      "signature": "openRow(level: number): number | undefined",
+      "description": "Retrieves the index of the row at a specified level whose submenu is currently open.",
+      "params": {
+        "level": "The hierarchical level to check"
+      },
+      "returns": "the index of the open row, or undefined if none is open at that level",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.hover",
+      "label": "Method",
+      "name": "MenuNavigator.hover",
+      "parent": "MenuNavigator",
+      "signature": "hover(level: number, index: number): void",
+      "description": "Registers that the pointer is currently over a specific row. It cancels any existing hover timer, sets the lit state, and schedules a submenu opening after SUBMENU_DELAY if the node has children and is not already open.",
+      "params": {
+        "level": "The hierarchical level of the menu",
+        "index": "The index of the row being hovered over"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets the lit state and schedules a timeout that may mutate the open state",
+      "calls": [
+        "MenuNavigator.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.leave",
+      "label": "Method",
+      "name": "MenuNavigator.leave",
+      "parent": "MenuNavigator",
+      "signature": "leave(): void",
+      "description": "Clears the current pointer focus by setting the lit state to null, effectively signaling that the pointer has left the menu area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears the internal timer",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.show",
+      "label": "Method",
+      "name": "MenuNavigator.show",
+      "parent": "MenuNavigator",
+      "signature": "show(level: number, index: number): void",
+      "description": "Opens a row's submenu if it has children and is usable, or closes the submenu at that level if it is currently open but the node is not suitable for opening a new one. It updates the internal 'open' state accordingly.",
+      "params": {
+        "level": "The hierarchical level of the menu",
+        "index": "The index of the row to potentially open a submenu for"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'open' state signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.key",
+      "label": "Method",
+      "name": "MenuNavigator.key",
+      "parent": "MenuNavigator",
+      "signature": "key(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey'>): MenuKeyResult | null",
+      "description": "Processes a keyboard event to determine the resulting action. It handles directional movement, selection (Enter/Space), and text filtering based on the current focus position.",
+      "params": {
+        "event": "The keyboard event object, containing key state information"
+      },
+      "returns": "a MenuKeyResult object describing the action, or null if the key press is ignored",
+      "raises": [],
+      "side_effects": "mutates the open state and lit state upon movement or selection",
+      "calls": [
+        "MenuNavigator.move",
+        "MenuNavigator.step",
+        "MenuNavigator.enter",
+        "MenuNavigator.back",
+        "MenuNavigator.startingWith"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.current",
+      "label": "Method",
+      "name": "MenuNavigator.current",
+      "parent": "MenuNavigator",
+      "signature": "private current(): Row",
+      "description": "Determines the current focus position (Row) for keyboard navigation. It returns the lit row if one exists, otherwise, it defaults to the last level with an index of -1.",
+      "params": {},
+      "returns": "the current Row object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.move",
+      "label": "Method",
+      "name": "MenuNavigator.move",
+      "parent": "MenuNavigator",
+      "signature": "private move(level: number, index: number): MenuKeyResult",
+      "description": "Updates the navigator's state to move focus to a new row. It cancels any pending timers, closes deeper submenus, and sets the new lit state.",
+      "params": {
+        "level": "The hierarchical level to move to",
+        "index": "The index of the row to focus on"
+      },
+      "returns": "{ kind: 'moved' }",
+      "raises": [],
+      "side_effects": "mutates the open and lit states, cancels timers",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.light",
+      "label": "Method",
+      "name": "MenuNavigator.light",
+      "parent": "MenuNavigator",
+      "signature": "private light(level: number, index: number): void",
+      "description": "Sets the internal lit state to a specific row, provided the index is non-negative.",
+      "params": {
+        "level": "The hierarchical level to light",
+        "index": "The index of the row to light"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the lit state signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.enter",
+      "label": "Method",
+      "name": "MenuNavigator.enter",
+      "parent": "MenuNavigator",
+      "signature": "private enter({ level, index }: Row): boolean",
+      "description": "Attempts to descend into a row's submenu. It first checks if the node is usable and has children; if so, it opens the submenu and sets the focus to the first usable row of the new submenu.",
+      "params": {
+        "level": "The hierarchical level of the node being entered",
+        "index": "The index of the node being entered"
+      },
+      "returns": "true if the submenu was successfully entered, false otherwise",
+      "raises": [],
+      "side_effects": "mutates the open and lit states, schedules a new focus level",
+      "calls": [
+        "MenuNavigator.show",
+        "MenuNavigator.light"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.back",
+      "label": "Method",
+      "name": "MenuNavigator.back",
+      "parent": "MenuNavigator",
+      "signature": "private back(level: number): boolean",
+      "description": "Closes the current submenu level and moves focus back up to the parent level. It updates the open state and sets the lit state to the parent's open row index.",
+      "params": {
+        "level": "The current level of the menu"
+      },
+      "returns": "true if a level was successfully backed out of, false otherwise",
+      "raises": [],
+      "side_effects": "mutates the open and lit states, cancels timers",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.step",
+      "label": "Method",
+      "name": "MenuNavigator.step",
+      "parent": "MenuNavigator",
+      "signature": "private step(nodes: MenuNode[], from: number, by: 1 | -1): number",
+      "description": "Calculates the next or previous usable row index within a set of nodes, wrapping around the list if necessary. It iterates up to the total number of nodes to find the next valid item.",
+      "params": {
+        "nodes": "The array of MenuNode objects to search within",
+        "from": "The starting index for the search",
+        "by": "The direction of movement (+1 for next, -1 for previous)"
+      },
+      "returns": "the index of the next or previous usable node, or -1 if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.startingWith",
+      "label": "Method",
+      "name": "MenuNavigator.startingWith",
+      "parent": "MenuNavigator",
+      "signature": "private startingWith(nodes: MenuNode[], letter: string, from: number): number",
+      "description": "Searches for the next usable row whose label starts with the given character, ignoring accents. It iterates through the nodes circularly starting from the position after 'from'.",
+      "params": {
+        "nodes": "The array of MenuNode objects to search within",
+        "letter": "The character to match against the node labels",
+        "from": "The starting index for the search"
+      },
+      "returns": "the index of the next matching node, or -1 if no match is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.cancel",
+      "label": "Method",
+      "name": "MenuNavigator.cancel",
+      "parent": "MenuNavigator",
+      "signature": "private cancel(): void",
+      "description": "Clears any active timeout timer associated with the hover mechanism, stopping any pending submenu opening actions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears the internal timer reference",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.ts#MenuNavigator.usable",
+      "label": "Method",
+      "name": "MenuNavigator.usable",
+      "parent": "MenuNavigator",
+      "signature": "private static usable(node: MenuNode | undefined): node is MenuNode",
+      "description": "Statically checks if a given node is valid for navigation. It returns true only if the node exists and its 'disabled' property is false.",
+      "params": {
+        "node": "The MenuNode to check"
+      },
+      "returns": "a type guard indicating if the node is usable",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

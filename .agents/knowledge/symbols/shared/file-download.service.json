@@ -1,0 +1,42 @@
+{
+  "source_path": "/shared/file-download.service.ts",
+  "symbols": [
+    {
+      "id": "shared/file-download.service.ts#FileDownloadService",
+      "label": "Class",
+      "name": "FileDownloadService",
+      "parent": "",
+      "signature": "export class FileDownloadService {",
+      "description": "Service that handles triggering a browser download for a file content provided as a Blob object. It facilitates the saving of file data directly to the user's disk via browser mechanisms.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "shared/file-download.service.ts#FileDownloadService.save",
+      "label": "Method",
+      "name": "FileDownloadService.save",
+      "parent": "FileDownloadService",
+      "signature": "save(blob: Blob, name: string): void",
+      "description": "Saves a file by creating a temporary URL from the provided Blob, programmatically triggering a download using an anchor element, and scheduling the URL revocation to free up browser memory.",
+      "params": {
+        "blob": "The Blob object containing the file content",
+        "name": "The desired name for the downloaded file"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the browser's DOM by creating and clicking an anchor element; schedules memory cleanup via setTimeout.",
+      "calls": [
+        "URL.createObjectURL",
+        "document.createElement",
+        "link.click",
+        "setTimeout",
+        "URL.revokeObjectURL"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

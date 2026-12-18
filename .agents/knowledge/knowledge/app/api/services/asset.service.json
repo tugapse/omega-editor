@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service acts as the primary interface for all backend API interactions concerning project assets. It encapsulates logic for CRUD operations, including listing, uploading (standard and progress-based), updating metadata, and deleting assets. It also manages folder structure operations and provides methods to stream raw binary or text content for assets within a project context."
+    "semantic_summary": "This service acts as the central API gateway for managing project assets, handling all CRUD operations via HTTP requests to the backend. It provides methods for listing, uploading (standard and progress-tracked), updating metadata, and deleting assets. It abstracts complex interactions like constructing FormData and managing specific endpoints for raw content retrieval and scene data saving."
   },
   "graph_edges": [
     {
@@ -16,12 +16,14 @@
     },
     {
       "source": "/app/api/services/asset.service.ts",
-      "target": "/editor/models/asset-types.json",
+      "target": "/editor/assets/asset-type.json",
       "relation": "imports"
     }
   ],
   "metadata": {
-    "environment_variables": [],
+    "environment_variables": [
+      "API_URL"
+    ],
     "external_dependencies": [
       "@angular/common/http",
       "rxjs"

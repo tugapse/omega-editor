@@ -1,0 +1,54 @@
+{
+  "source_path": "/shared/error-text.ts",
+  "symbols": [
+    {
+      "id": "shared/error-text.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.asset_explorer.assets_explorer');",
+      "description": "A translation function scoped to the 'editor.asset_explorer.assets_explorer' namespace, used to retrieve localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped.scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "shared/error-text.ts#ErrorText",
+      "label": "Class",
+      "name": "ErrorText",
+      "parent": "",
+      "signature": "export class ErrorText {",
+      "description": "Utility class designed to generate user-friendly error messages by processing an HTTP error response or utilizing a provided fallback string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "shared/error-text.ts#ErrorText.of",
+      "label": "Method",
+      "name": "ErrorText.of",
+      "parent": "ErrorText",
+      "signature": "static of(err: unknown, fallback: string): string",
+      "description": "Generates a user-friendly error message. It first checks if the input error is an HttpErrorResponse; if so, it attempts to extract a detail string from err.error?.detail or err.error?.message. If the detail is a non-empty string, it is returned. If the status is 0, it returns a predefined server unreachable translation. Otherwise, it returns the provided fallback string.",
+      "params": {
+        "err": "The error object received from the HTTP request.",
+        "fallback": "A default message to use if the error cannot be parsed."
+      },
+      "returns": "A formatted error string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr.tr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -6,19 +6,18 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the application's user confirmation dialog lifecycle. It exposes a stream for confirmation requests and provides methods to trigger and respond to these requests. It utilizes an internal Subject to manage the asynchronous result flow, ensuring that a caller subscribes to the eventual boolean outcome of the dialog interaction."
+    "semantic_summary": "This service manages the application-wide lifecycle for user confirmation dialogs, utilizing RxJS Subjects for asynchronous communication. It exposes a stream of all confirmation requests and provides methods to initiate a new request and subsequently signal the final boolean response (confirm/cancel). It relies on an internationalization module for default button text translations."
   },
   "graph_edges": [
     {
       "source": "/app/services/confirmation.service.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/core",
       "rxjs"
     ],
     "has_side_effects": true

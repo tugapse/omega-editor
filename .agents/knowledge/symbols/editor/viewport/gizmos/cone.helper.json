@@ -1,0 +1,75 @@
+{
+  "source_path": "/editor/viewport/gizmos/cone.helper.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/gizmos/cone.helper.ts#ConeHelper",
+      "label": "Class",
+      "name": "ConeHelper",
+      "parent": "",
+      "signature": "export class ConeHelper {",
+      "description": "Service that manages the geometry and rendering pipeline for a cone mesh. It handles the creation of vertex and index buffers for a cone shape and provides a method to draw the cone using a provided shader.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/cone.helper.ts#ConeHelper.constructor",
+      "label": "Constructor",
+      "name": "ConeHelper.constructor",
+      "parent": "ConeHelper",
+      "signature": "constructor(private _gl: WebGL2RenderingContext)",
+      "description": "Constructs a ConeHelper instance by generating cone geometry and uploading the resulting vertex and index data to WebGL buffers. It requires a valid WebGL2RenderingContext to perform buffer creation and data uploading.",
+      "params": {
+        "_gl": "The WebGL2 rendering context used for buffer creation."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates WebGL buffers (vertexBuffer, indexBuffer) using the provided context.",
+      "calls": [
+        "ConeHelper.createConeGeometry"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/cone.helper.ts#ConeHelper.createConeGeometry",
+      "label": "Method",
+      "name": "ConeHelper.createConeGeometry",
+      "parent": "ConeHelper",
+      "signature": "private createConeGeometry(radius = 0.1, height = 0.3, segments = 16): {vertices: number[], indices: number[]}",
+      "description": "Generates the vertex and index data required to define a cone shape. It calculates vertices for the cone tip, the circular base, and the center point, then constructs the necessary indices to form triangles connecting these points.",
+      "params": {
+        "radius": "The radius of the cone's base, defaults to 0.1.",
+        "height": "The height of the cone, defaults to 0.3.",
+        "segments": "The number of segments used to approximate the circular base, defaults to 16."
+      },
+      "returns": "An object containing the vertex and index arrays.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/cone.helper.ts#ConeHelper.draw",
+      "label": "Method",
+      "name": "ConeHelper.draw",
+      "parent": "ConeHelper",
+      "signature": "public draw(shader: Shader): void",
+      "description": "Renders the cone geometry using the provided shader program. It first checks for a valid shader program, activates the shader, binds the vertex and index buffers, and then issues a drawElements call using the stored index count.",
+      "params": {
+        "shader": "The shader object containing the necessary program and uniforms."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Activates the provided shader, binds WebGL buffers, and performs a draw call.",
+      "calls": [
+        "Shader.use",
+        "this._gl.getAttribLocation",
+        "shader.loadDataIntoShader"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

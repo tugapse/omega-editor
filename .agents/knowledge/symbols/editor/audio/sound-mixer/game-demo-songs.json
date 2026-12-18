@@ -1,0 +1,120 @@
+{
+  "source_path": "/editor/audio/sound-mixer/game-demo-songs.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs.ts#GAME_DEMO_IDS",
+      "label": "Variable",
+      "name": "GAME_DEMO_IDS",
+      "parent": "",
+      "signature": "const GAME_DEMO_IDS = ['chiptune_quest', 'boss_castle', 'cyber_chase', 'crystal_cavern', 'green_hill_sprint', 'crystal_prelude'] as const;",
+      "description": "A constant array listing all available string identifiers for predefined game demo songs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs.ts#GameDemoId",
+      "label": "Type",
+      "name": "GameDemoId",
+      "parent": "",
+      "signature": "export type GameDemoId = (typeof GAME_DEMO_IDS)[number];",
+      "description": "A type alias representing any of the string identifiers defined in GAME_DEMO_IDS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs.ts#GameDemoSongs",
+      "label": "Class",
+      "name": "GameDemoSongs",
+      "parent": "",
+      "signature": "export class GameDemoSongs {",
+      "description": "A utility class that provides static methods for managing and generating game demo songs based on predefined IDs and synthesizer presets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs.ts#GameDemoSongs.has",
+      "label": "Method",
+      "name": "GameDemoSongs.has",
+      "parent": "GameDemoSongs",
+      "signature": "static has(id: string): id is GameDemoId",
+      "description": "Checks if a provided string ID matches any of the predefined game demo song identifiers listed in GAME_DEMO_IDS.",
+      "params": {
+        "id": "The string ID to check against the known song identifiers"
+      },
+      "returns": "A type predicate indicating if the ID is a recognized GameDemoId",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs.ts#GameDemoSongs.build",
+      "label": "Method",
+      "name": "GameDemoSongs.build",
+      "parent": "GameDemoSongs",
+      "signature": "static build(id: GameDemoId, presets: SynthPreset[]): GameDemoResult",
+      "description": "Generates a complete GameDemoResult for a specific song ID by selecting required synth presets from the input array. It uses a switch statement to delegate the actual song construction to the appropriate song builder.",
+      "params": {
+        "id": "The identifier for the specific song to build",
+        "presets": "An array of available synthesizer presets"
+      },
+      "returns": "The structured GameDemoResult containing BPM and all generated notes",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "KingdomQuestSong.build",
+        "DarkCastleBossSong.build",
+        "NeonCyberChaseSong.build",
+        "CrystalCavernSong.build",
+        "EmeraldHillSprintSong.build",
+        "CrystalPreludeSong.build"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs.ts#GameDemoSongs.tune",
+      "label": "Method",
+      "name": "GameDemoSongs.tune",
+      "parent": "GameDemoSongs",
+      "signature": "static tune(type: string, notes: SynthNote[]): SynthNote[]",
+      "description": "Replaces flat single-pitch track frequencies on legacy demo songs with musically tuned frequencies based on a genre progression. It retrieves the progression from GENRE_PROGRESSIONS, falling back to 'techno' if the type is unknown, and applies specific overrides for 'noise' waveforms and 'Deep Kick' notes.",
+      "params": {
+        "type": "The genre type string (e.g., 'techno', 'synthwave')",
+        "notes": "The original array of SynthNotes to be tuned"
+      },
+      "returns": "A new array of SynthNotes with musically tuned frequencies",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SongPitch.hz"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs.ts#GENRE_PROGRESSIONS",
+      "label": "Variable",
+      "name": "GENRE_PROGRESSIONS",
+      "parent": "",
+      "signature": "const GENRE_PROGRESSIONS: Record<string, string[][]> = { ... }",
+      "description": "A constant map defining musical chord and scale palettes for various legacy demo genres. Each genre maps to a 4x5 array representing pitches across 4 bars and 5 tracks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

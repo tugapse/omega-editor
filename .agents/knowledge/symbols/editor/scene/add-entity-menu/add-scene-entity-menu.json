@@ -1,0 +1,63 @@
+{
+  "source_path": "/editor/scene/add-entity-menu/add-scene-entity-menu.ts",
+  "symbols": [
+    {
+      "id": "editor/scene/add-entity-menu/add-scene-entity-menu.ts#AddBehaviourMenuComponent",
+      "label": "Class",
+      "name": "AddBehaviourMenuComponent",
+      "parent": "",
+      "signature": "export class AddBehaviourMenuComponent extends SearchableMenuComponent",
+      "description": "Component that provides a searchable menu interface for users to select a specific behaviour from a provided list of available behaviours. It extends SearchableMenuComponent to inherit core menu rendering and search input handling capabilities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/scene/add-entity-menu/add-scene-entity-menu.ts#AddBehaviourMenuComponent.behaviours",
+      "label": "Property",
+      "name": "AddBehaviourMenuComponent.behaviours",
+      "parent": "AddBehaviourMenuComponent",
+      "signature": "@Input() behaviours: ClassMetadata[] = []",
+      "description": "Receives the list of available behaviours to be displayed in the menu. This list is used as the source data for filtering and display.",
+      "params": {
+        "behaviours": "The list of available behaviours to display in the menu"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/scene/add-entity-menu/add-scene-entity-menu.ts#AddBehaviourMenuComponent.behaviourSelected",
+      "label": "Property",
+      "name": "AddBehaviourMenuComponent.behaviourSelected",
+      "parent": "AddBehaviourMenuComponent",
+      "signature": "@Output() behaviourSelected = new EventEmitter<ClassMetadata>()",
+      "description": "Emits an event when a user makes a selection within the menu. It passes the metadata of the chosen behaviour to subscribers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/scene/add-entity-menu/add-scene-entity-menu.ts#AddBehaviourMenuComponent.filteredBehaviours",
+      "label": "Method",
+      "name": "AddBehaviourMenuComponent.filteredBehaviours",
+      "parent": "AddBehaviourMenuComponent",
+      "signature": "get filteredBehaviours(): ClassMetadata[]",
+      "description": "Calculates and returns a subset of the input behaviours that match the current search query. It filters the list by checking if the query is included in the behaviour's name, description, or type, performing a case-insensitive search.",
+      "params": {},
+      "returns": "The array of behaviours matching the search criteria, or the full list if no search query is present.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

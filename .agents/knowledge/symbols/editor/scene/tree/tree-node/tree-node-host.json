@@ -1,0 +1,336 @@
+{
+  "source_path": "/editor/scene/tree/tree-node/tree-node-host.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#DropPosition",
+      "label": "Type",
+      "name": "DropPosition",
+      "parent": "",
+      "signature": "export type DropPosition = \"above\" | \"below\" | \"inside\";",
+      "description": "Defines the possible positions where a node can be dropped relative to a target node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#NodeDrop",
+      "label": "Interface",
+      "name": "NodeDrop",
+      "parent": "",
+      "signature": "export interface NodeDrop<T> { draggedNode: TreeNode<T>; targetNode: TreeNode<T>; dropPosition: DropPosition; }",
+      "description": "Represents a node that has been dragged from one location and dropped onto another, detailing the source, target, and drop location.",
+      "params": {
+        "T": "The type of data held by the nodes."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#AssetDrop",
+      "label": "Interface",
+      "name": "AssetDrop",
+      "parent": "",
+      "signature": "export interface AssetDrop<T> { assetId: string; targetNode: TreeNode<T>; dropPosition: DropPosition; }",
+      "description": "Represents an asset dropped from the Asset Explorer onto a tree node, specifying the asset's ID and placement relative to the target node.",
+      "params": {
+        "T": "The type of data held by the nodes."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost",
+      "label": "Interface",
+      "name": "TreeNodeHost",
+      "parent": "",
+      "signature": "export interface TreeNodeHost<T = string> { readonly forceExpanded: boolean; readonly renamingId: string | null; isSelected(id: string): boolean; isCollapsed(node: TreeNode<T>): boolean; toggleCollapsed(node: TreeNode<T>): void; isHidden(id: string): boolean; isLocked(id: string): boolean; toggleHidden(node: TreeNode<T>): void; toggleLocked(node: TreeNode<T>): void; nodeClicked(node: TreeNode<T>, event: MouseEvent): void; nodeDoubleClicked(node: TreeNode<T>): void; nodeContextMenu(node: TreeNode<T>, event: MouseEvent): void; nodeDeleted(node: TreeNode<T>): void; nodeDropped(drop: NodeDrop<T>): void; assetDropped(drop: AssetDrop<T>): void; renameDone(node: TreeNode<T>, name: string | null): void; }",
+      "description": "Defines the contract that a tree node must implement to interact with its parent tree structure, allowing nodes to communicate directly with the tree.",
+      "params": {
+        "T": "The type of data held by the nodes (default is string)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#forceExpanded",
+      "label": "Property",
+      "name": "TreeNodeHost.forceExpanded",
+      "parent": "TreeNodeHost",
+      "signature": "readonly forceExpanded: boolean;",
+      "description": "Indicates whether every node should be displayed as open, typically used when the tree is filtered.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#renamingId",
+      "label": "Property",
+      "name": "TreeNodeHost.renamingId",
+      "parent": "TreeNodeHost",
+      "signature": "readonly renamingId: string | null;",
+      "description": "The ID of the node currently undergoing a renaming operation, or null if none is active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.isSelected",
+      "label": "Method",
+      "name": "TreeNodeHost.isSelected",
+      "parent": "TreeNodeHost",
+      "signature": "isSelected(id: string): boolean;",
+      "description": "Checks if a node with the given ID is currently selected.",
+      "params": {
+        "id": "The ID of the node to check."
+      },
+      "returns": "True if the node is selected, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.isCollapsed",
+      "label": "Method",
+      "name": "TreeNodeHost.isCollapsed",
+      "parent": "TreeNodeHost",
+      "signature": "isCollapsed(node: TreeNode<T>): boolean;",
+      "description": "Checks if a specific node is currently collapsed.",
+      "params": {
+        "node": "The node to check."
+      },
+      "returns": "True if the node is collapsed, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.toggleCollapsed",
+      "label": "Method",
+      "name": "TreeNodeHost.toggleCollapsed",
+      "parent": "TreeNodeHost",
+      "signature": "toggleCollapsed(node: TreeNode<T>): void;",
+      "description": "Toggles the collapsed state of a given node.",
+      "params": {
+        "node": "The node whose state should be toggled."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.isHidden",
+      "label": "Method",
+      "name": "TreeNodeHost.isHidden",
+      "parent": "TreeNodeHost",
+      "signature": "isHidden(id: string): boolean;",
+      "description": "Checks if a node with the given ID is hidden from view.",
+      "params": {
+        "id": "The ID of the node to check."
+      },
+      "returns": "True if the node is hidden, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.isLocked",
+      "label": "Method",
+      "name": "TreeNodeHost.isLocked",
+      "parent": "TreeNodeHost",
+      "signature": "isLocked(id: string): boolean;",
+      "description": "Checks if a node with the given ID is locked and cannot be interacted with in the viewport.",
+      "params": {
+        "id": "The ID of the node to check."
+      },
+      "returns": "True if the node is locked, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.toggleHidden",
+      "label": "Method",
+      "name": "TreeNodeHost.toggleHidden",
+      "parent": "TreeNodeHost",
+      "signature": "toggleHidden(node: TreeNode<T>): void;",
+      "description": "Toggles the visibility state of a given node.",
+      "params": {
+        "node": "The node whose visibility should be toggled."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.toggleLocked",
+      "label": "Method",
+      "name": "TreeNodeHost.toggleLocked",
+      "parent": "TreeNodeHost",
+      "signature": "toggleLocked(node: TreeNode<T>): void;",
+      "description": "Toggles the locked state of a given node.",
+      "params": {
+        "node": "The node whose lock state should be toggled."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.nodeClicked",
+      "label": "Method",
+      "name": "TreeNodeHost.nodeClicked",
+      "parent": "TreeNodeHost",
+      "signature": "nodeClicked(node: TreeNode<T>, event: MouseEvent): void;",
+      "description": "Handles a click event on a specific tree node.",
+      "params": {
+        "node": "The node that was clicked.",
+        "event": "The mouse event object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.nodeDoubleClicked",
+      "label": "Method",
+      "name": "TreeNodeHost.nodeDoubleClicked",
+      "parent": "TreeNodeHost",
+      "signature": "nodeDoubleClicked(node: TreeNode<T>): void;",
+      "description": "Handles a double-click event on a specific tree node.",
+      "params": {
+        "node": "The node that was double-clicked."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.nodeContextMenu",
+      "label": "Method",
+      "name": "TreeNodeHost.nodeContextMenu",
+      "parent": "TreeNodeHost",
+      "signature": "nodeContextMenu(node: TreeNode<T>, event: MouseEvent): void;",
+      "description": "Handles the context menu event (right-click) on a specific tree node.",
+      "params": {
+        "node": "The node that was right-clicked.",
+        "event": "The mouse event object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.nodeDeleted",
+      "label": "Method",
+      "name": "TreeNodeHost.nodeDeleted",
+      "parent": "TreeNodeHost",
+      "signature": "nodeDeleted(node: TreeNode<T>): void;",
+      "description": "Handles the event when a node is deleted from the tree.",
+      "params": {
+        "node": "The node that was deleted."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.nodeDropped",
+      "label": "Method",
+      "name": "TreeNodeHost.nodeDropped",
+      "parent": "TreeNodeHost",
+      "signature": "nodeDropped(drop: NodeDrop<T>): void;",
+      "description": "Handles the event when a node is dropped onto another node, using the provided drop event details.",
+      "params": {
+        "drop": "The drop event details."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.assetDropped",
+      "label": "Method",
+      "name": "TreeNodeHost.assetDropped",
+      "parent": "TreeNodeHost",
+      "signature": "assetDropped(drop: AssetDrop<T>): void;",
+      "description": "Handles the event when an asset is dropped onto a tree node, using the provided asset drop event details.",
+      "params": {
+        "drop": "The asset drop event details."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TreeNodeHost.renameDone",
+      "label": "Method",
+      "name": "TreeNodeHost.renameDone",
+      "parent": "TreeNodeHost",
+      "signature": "renameDone(node: TreeNode<T>, name: string | null): void;",
+      "description": "Notifies the tree when a node's name editing is complete, providing the new name or null if the edit was cancelled.",
+      "params": {
+        "node": "The node whose name was edited.",
+        "name": "The new name, or null if the edit was cancelled."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-node/tree-node-host.ts#TREE_NODE_HOST",
+      "label": "Constant",
+      "name": "TREE_NODE_HOST",
+      "parent": "",
+      "signature": "export const TREE_NODE_HOST = new InjectionToken<TreeNodeHost>(\"TREE_NODE_HOST\");",
+      "description": "Injection token used to provide the implementation of the TreeNodeHost contract to components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

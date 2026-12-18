@@ -1,0 +1,56 @@
+{
+  "source_path": "/editor/assets/tiff/tiff-predictor.ts",
+  "symbols": [
+    {
+      "id": "src/editor/assets/tiff/tiff-predictor.ts#TiffPredictor",
+      "label": "Class",
+      "name": "TiffPredictor",
+      "parent": "",
+      "signature": "export class TiffPredictor {",
+      "description": "Utility class containing static methods designed to correct specific byte ordering errors found in big-endian TIFF samples. It specifically handles cases where horizontal differences were incorrectly summed as little-endian words.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/tiff/tiff-predictor.ts#TiffPredictor.undo",
+      "label": "Method",
+      "name": "TiffPredictor.undo",
+      "parent": "TiffPredictor",
+      "signature": "static undo(samples: Uint16Array, width: number, channels: number, blockWidth: number): void",
+      "description": "Repairs 16-bit big-endian samples whose horizontal differences were added up as little-endian words. It iterates over samples row by row and block by block, calculating a corrected value for each pixel based on swapped differences and updating the input array in place.",
+      "params": {
+        "samples": "The samples data array, which is modified in place.",
+        "width": "The width of the image in pixels.",
+        "channels": "The number of samples per pixel.",
+        "blockWidth": "The width in pixels defining the tile blocks for summation restarts."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the input samples array in place.",
+      "calls": [
+        "TiffPredictor.swap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/tiff/tiff-predictor.ts#TiffPredictor.swap",
+      "label": "Method",
+      "name": "TiffPredictor.swap",
+      "parent": "TiffPredictor",
+      "signature": "private static swap(v: number): number",
+      "description": "Performs a byte swap operation on a given 16-bit word. It swaps the high and low bytes of the input value.",
+      "params": {
+        "v": "The 16-bit word to be byte swapped."
+      },
+      "returns": "The word with its bytes swapped.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

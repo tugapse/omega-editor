@@ -3,40 +3,37 @@
 This component manages the user interface and logic for submitting credentials to authenticate a user via the login form.
 
 ## Look here to
-- change the required fields or validation rules for the username or password inputs
-- modify the success or failure navigation targets after a successful login
-- alter the loading state messages displayed during authentication
-- update the error message displayed when `authService.login` fails
-- change the initial structure of the `loginForm` FormGroup
+- How do I change the default redirect path after successful login?
+- Where is the logic to display an error message after failed authentication?
+- How can I modify the validation rules for the username or password fields?
+- Where is the service responsible for handling the actual login API call?
 
 ## Not here
-- the implementation details of the authentication API call: handled by [AuthService](/api/services/auth.service.md).
-- how the loading state is managed globally: handled by [LoadingService](/app/services/loading.service.md).
-- the translation keys used for error messages: managed by [i18n/i18n.ts](/i18n/i18n.md).
+- The definition of the authentication API endpoint: handled by `AuthService` ([app/api/services/auth.service.md](/app/api/services/auth.service.md)).
+- The mechanism for showing/hiding loading indicators: handled by `LoadingService` ([app/services/loading.service.md](/app/services/loading.service.md)).
+- The translation keys used for error messages: managed by `i18n` ([i18n/i18n.md](/i18n/i18n.md)).
 
 ## How it works
 ### Submitting the login form
-1. The user triggers the `login()` method.
-2. The code checks if `this.loginForm.valid` is true. If false, nothing happens.
-3. If valid, `this.loadingService.show("Authenticating...")` is called to indicate activity.
-4. `this.authService.login(this.loginForm.value)` is called, subscribing to the result.
-5. On success (`next`), `this.loginError` is cleared, and `this.router.navigate(["/home"])` redirects the user.
-6. On failure (`error`), `this.loginError` is set using the error message from the API or a fallback translation, and `this.loadingService.hide()` is called.
+1. The user triggers the `login()` method, which first checks if `this.loginForm.valid` is true.
+2. If valid, `this.loadingService.show("Authenticating...")` is called to indicate activity.
+3. `this.authService.login(this.loginForm.value)` is called, initiating the authentication subscription.
+4. On success (`next`): `this.loginError` is cleared, and the component checks `this.route.snapshot.queryParamMap.get("returnUrl")`. If a valid, absolute URL is present, `this.router.navigateByUrl(returnUrl)` is called; otherwise, `this.router.navigate(["/home"])` is called.
+5. On failure (`error`): `this.loginError` is set using the error message from the response or a fallback translation (`tr('error.login_failed')`), and `this.loadingService.hide()` is called.
 
 ## Changing it
-### Changing the success navigation target
-1. Modify the `next` block within the `login()` method.
-2. Change `this.router.navigate(["/home"])` to the desired path.
+### Changing the default redirect path
+1. Modify the `else` block within the `next` handler of the `authService.login` subscription in `login()`.
+2. Update `this.router.navigate(["/home"])` to the desired default path.
 
-### Changing the initial form validation
-1. Modify the `constructor` method.
-2. Adjust the `Validators.required` or add other validators to the `username` or `password` array within `this.fb.group({...})`.
+### Customizing error message display
+1. Modify the `error` callback within the `authService.login` subscription in `login()`.
+2. Adjust the fallback message used when `err.error?.message` is absent, potentially using `tr('error.login_failed')` with a different key.
 
 ## Contracts & pitfalls
-- The `login()` method relies on `this.loginForm.valid` being accurate before initiating the API call.
-- The success path assumes the API returns a successful response that triggers the `next` block.
-- The error handling relies on `err.error?.message` existing on the error object from `authService.login`.
-- The component uses `ChangeDetectionStrategy.Eager`, meaning state changes should be observable via signals or direct property mutation.
+- The `login()` method assumes that if `this.loginForm.valid` is true, the form data structure matches what `AuthService.login` expects.
+- The redirection logic relies on `this.route.snapshot.queryParamMap.get("returnUrl")` being a string starting with `/` but not `//` to be considered valid for redirection.
+- The component relies on `LoadingService` to correctly manage the state of the loading indicator across asynchronous operations.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "GizmoView",
+    "source_path": "/editor/viewport/gizmos/drag/gizmo-view.ts",
+    "doc_path": "/editor/viewport/gizmos/drag/gizmo-view.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, GizmoView, is responsible for the coordinate transformation pipeline between world space and screen space within the viewport. It calculates the projection of world points onto the 2D canvas using camera matrices and provides methods to generate rays from screen coordinates. It further implements ray-plane and ray-line intersection logic to determine world points corresponding to screen interactions, delegating scaling calculations to GizmoScale."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/gizmos/drag/gizmo-view.ts",
+      "target": "/editor/viewport/gizmos/drag/gizmo-scale.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/gizmos/drag/gizmo-view.ts",
+      "target": "/src/editor/scene-editor/raycast.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "source_path": "/editor/viewport/gizmos/bounding-box-gizmo.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/gizmos/bounding-box-gizmo.ts#BoundingBoxGizmo",
+      "label": "Class",
+      "name": "BoundingBoxGizmo",
+      "parent": "",
+      "signature": "export class BoundingBoxGizmo {",
+      "description": "Service that manages the visual representation (gizmo) of a bounding box in the scene editor by handling the wireframe drawing logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/bounding-box-gizmo.ts#BoundingBoxGizmo.selectedBoundingBoxColor",
+      "label": "Property",
+      "name": "BoundingBoxGizmo.selectedBoundingBoxColor",
+      "parent": "BoundingBoxGizmo",
+      "signature": "public selectedBoundingBoxColor: Color = Colors.gray;",
+      "description": "Stores the color used for the bounding box of the selected entity, defaulting to gray.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/bounding-box-gizmo.ts#BoundingBoxGizmo.selectedBoundingBoxLineWidth",
+      "label": "Property",
+      "name": "BoundingBoxGizmo.selectedBoundingBoxLineWidth",
+      "parent": "BoundingBoxGizmo",
+      "signature": "public selectedBoundingBoxLineWidth = 3.0;",
+      "description": "Stores the line width applied to the bounding box of the selected entity, defaulting to 3.0.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/bounding-box-gizmo.ts#BoundingBoxGizmo.constructor",
+      "label": "Constructor",
+      "name": "BoundingBoxGizmo.constructor",
+      "parent": "BoundingBoxGizmo",
+      "signature": "constructor(private renderer: RendererBehaviour) {}",
+      "description": "Creates a new instance of BoundingBoxGizmo, requiring a RendererBehaviour instance to handle drawing primitives.",
+      "params": {
+        "renderer": "The renderer behaviour responsible for drawing primitives."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/bounding-box-gizmo.ts#BoundingBoxGizmo.drawBoundingBox",
+      "label": "Method",
+      "name": "BoundingBoxGizmo.drawBoundingBox",
+      "parent": "BoundingBoxGizmo",
+      "signature": "drawBoundingBox(boundingBox: BoundingBox, spacing = 0.1)",
+      "description": "Draws the wireframe representation of a bounding box by calculating 8 corner points based on the input bounds and spacing. It then calls the renderer multiple times to draw the sides and connecting horizontal lines.",
+      "params": {
+        "boundingBox": "The bounding box structure containing min/max coordinates.",
+        "spacing": "An optional padding value applied symmetrically around the bounding box limits, defaulting to 0.1."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.renderer.drawLine"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "BuildSettingsFile",
+    "source_path": "/game-build/build-settings-file.ts",
+    "doc_path": "/game-build/build-settings-file.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the serialization and deserialization of project build configurations, specifically handling settings stored in a JSON file. It defines the structure for build settings, including lists of included/excluded scenes and a background color. The class provides static methods to read settings from text, falling back to defaults on parsing errors, and to write settings by converting asset IDs into 'asset://<id>' URIs for storage."
+  },
+  "graph_edges": [
+    {
+      "source": "/game-build/build-settings-file.ts",
+      "target": "/game-build/build-settings-file.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "GameFormat"
+    ],
+    "has_side_effects": false
+  }
+}

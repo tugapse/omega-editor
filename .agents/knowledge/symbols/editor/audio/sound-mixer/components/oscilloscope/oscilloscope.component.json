@@ -1,0 +1,197 @@
+{
+  "source_path": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent",
+      "label": "Class",
+      "name": "OscilloscopeComponent",
+      "parent": "",
+      "signature": "export class OscilloscopeComponent implements AfterViewInit, OnDestroy",
+      "description": "Component responsible for visualizing audio input using an oscilloscope display on an HTML Canvas. It subscribes to audio data via an injected AudioService and redraws the waveform in real-time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.tr",
+      "label": "Property",
+      "name": "OscilloscopeComponent.tr",
+      "parent": "OscilloscopeComponent",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the scoped translation function, used to retrieve internationalization strings for the component's label.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.canvasRef",
+      "label": "Property",
+      "name": "OscilloscopeComponent.canvasRef",
+      "parent": "OscilloscopeComponent",
+      "signature": "@ViewChild('oscilloscopeCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;",
+      "description": "A reference to the HTMLCanvasElement element defined in the component's template.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.audioService",
+      "label": "Property",
+      "name": "OscilloscopeComponent.audioService",
+      "parent": "OscilloscopeComponent",
+      "signature": "private audioService = inject(AudioService);",
+      "description": "Injected instance of the AudioService, which provides access to audio processing capabilities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.animationId",
+      "label": "Property",
+      "name": "OscilloscopeComponent.animationId",
+      "parent": "OscilloscopeComponent",
+      "signature": "private animationId: number | null = null;",
+      "description": "Stores the ID returned by requestAnimationFrame, allowing the drawing loop to be cancelled when the component is destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.analyser",
+      "label": "Property",
+      "name": "OscilloscopeComponent.analyser",
+      "parent": "OscilloscopeComponent",
+      "signature": "private analyser: AnalyserNode | null = null;",
+      "description": "Holds the AnalyserNode instance obtained from the AudioService, which is used to retrieve time-domain audio data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.resizeObserver",
+      "label": "Property",
+      "name": "OscilloscopeComponent.resizeObserver",
+      "parent": "OscilloscopeComponent",
+      "signature": "private resizeObserver: ResizeObserver | null = null;",
+      "description": "Manages the observation of the component's parent element to automatically trigger canvas resizing when the layout changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.ngAfterViewInit",
+      "label": "Method",
+      "name": "OscilloscopeComponent.ngAfterViewInit",
+      "parent": "OscilloscopeComponent",
+      "signature": "ngAfterViewInit(): void",
+      "description": "Executes after the component's view is initialized. It initializes the audio analyser, sets up the canvas resizing mechanism using ResizeObserver, and starts the real-time drawing loop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the AnalyserNode, sets up ResizeObserver, starts the animation loop.",
+      "calls": [
+        "OscilloscopeComponent.initAnalyser",
+        "OscilloscopeComponent.resizeCanvas"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.ngOnDestroy",
+      "label": "Method",
+      "name": "OscilloscopeComponent.ngOnDestroy",
+      "parent": "OscilloscopeComponent",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources when the component is destroyed. It cancels the active animation frame request and disconnects the ResizeObserver to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Cancels animation frame, disconnects ResizeObserver.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.initAnalyser",
+      "label": "Method",
+      "name": "OscilloscopeComponent.initAnalyser",
+      "parent": "OscilloscopeComponent",
+      "signature": "private initAnalyser(): void",
+      "description": "Initializes the AnalyserNode by first attempting to retrieve it from the AudioService's internal engine. If that fails, it attempts to call a direct getAnalyserNode method on the AudioService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioService.getAnalyserNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.resizeCanvas",
+      "label": "Method",
+      "name": "OscilloscopeComponent.resizeCanvas",
+      "parent": "OscilloscopeComponent",
+      "signature": "private resizeCanvas(): void",
+      "description": "Adjusts the canvas dimensions to match the current client width and height of its parent element. It ensures the canvas dimensions are at least 1x1 pixel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas element's width and height properties.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#OscilloscopeComponent.start",
+      "label": "Method",
+      "name": "OscilloscopeComponent.start",
+      "parent": "OscilloscopeComponent",
+      "signature": "private start(): void",
+      "description": "Initiates the continuous audio visualization loop. It retrieves the canvas 2D context, reads CSS variables for styling, and then begins the recursive drawing process using requestAnimationFrame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the animationId, draws to the canvas, reads CSS variables.",
+      "calls": [
+        "requestAnimationFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts#draw",
+      "label": "Method",
+      "name": "OscilloscopeComponent.draw",
+      "parent": "OscilloscopeComponent",
+      "signature": "const draw = () => { ... }",
+      "description": "Renders a single frame of the oscilloscope visualization. It clears the canvas, draws a center reference line, retrieves time-domain audio data from the analyser, and then draws the waveform by mapping amplitude values to vertical positions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws to the canvas, reads CSS variables, calls requestAnimationFrame.",
+      "calls": [
+        "requestAnimationFrame",
+        "this.analyser.getByteTimeDomainData"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

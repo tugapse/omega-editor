@@ -1,0 +1,50 @@
+{
+  "component": {
+    "name": "Canvas",
+    "source_path": "/editor/viewport/canvas/canvas.ts",
+    "doc_path": "/editor/viewport/canvas/canvas.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is the primary host for the WebGL canvas within the editor viewport, managing the entire rendering lifecycle. It orchestrates the game engine's update and render passes, controls frame timing via requestAnimationFrame, and collects detailed performance statistics like FPS and rendering times. It reacts to view mode changes and canvas resizing to maintain correct display dimensions and aspect ratios."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/canvas/canvas.ts",
+      "target": "/editor/core/editor.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/canvas/canvas.ts",
+      "target": "/editor/core/editor.settings.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/canvas/canvas.ts",
+      "target": "/editor/scene/scene-statistics.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/canvas/canvas.ts",
+      "target": "/editor/viewport/camera/game-view.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/canvas/canvas.ts",
+      "target": "/editor/viewport/engine-stats/frame-stats.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/canvas/canvas.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

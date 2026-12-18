@@ -1,0 +1,217 @@
+{
+  "source_path": "/editor/props/generators/rock-generator.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#VARIANT_STEP",
+      "label": "Constant",
+      "name": "VARIANT_STEP",
+      "parent": "",
+      "signature": "const VARIANT_STEP = 13;",
+      "description": "Defines the separation distance between variant seeds used in the engine's RockMesh.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator",
+      "label": "Class",
+      "name": "RockGenerator",
+      "parent": "",
+      "signature": "export class RockGenerator implements PropGenerator<'rock'> {",
+      "description": "PropGenerator responsible for creating rock and stone assets. It handles the generation of geometry, textures, and material parts based on a RockRecipe.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator.id",
+      "label": "Property",
+      "name": "RockGenerator.id",
+      "parent": "RockGenerator",
+      "signature": "readonly id = 'rock' as const;",
+      "description": "A constant identifier indicating that this generator handles rock assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator.categories",
+      "label": "Property",
+      "name": "RockGenerator.categories",
+      "parent": "RockGenerator",
+      "signature": "readonly categories: readonly PropCategory[] = ['stone', 'rock'];",
+      "description": "Specifies the categories of props this generator handles, which are 'stone' and 'rock'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator.doubleSided",
+      "label": "Method",
+      "name": "RockGenerator.doubleSided",
+      "parent": "RockGenerator",
+      "signature": "doubleSided(): boolean",
+      "description": "Returns false, indicating that the generated rock geometry is not double-sided.",
+      "params": {},
+      "returns": "false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator.geometry",
+      "label": "Method",
+      "name": "RockGenerator.geometry",
+      "parent": "RockGenerator",
+      "signature": "geometry(recipe: RockRecipe, request: GeometryRequest): RawMesh",
+      "description": "Generates the raw mesh by first creating a base mesh using the raw method, unwrapping it, and then stretching it along the X-axis. It determines if an atlas is needed based on the request and recipe moss level.",
+      "params": {
+        "recipe": "The recipe defining rock properties",
+        "request": "The geometry generation request, including atlas status"
+      },
+      "returns": "A RawMesh object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RockGenerator.raw",
+        "MeshBake.boxUnwrap",
+        "RockGenerator.stretchX"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator.extra",
+      "label": "Method",
+      "name": "RockGenerator.extra",
+      "parent": "RockGenerator",
+      "signature": "extra(recipe: RockRecipe): ExtraFn",
+      "description": "Calculates and returns a function that generates extra shader data. This function computes a height-dependent factor ('up') based on the squash factor and then calculates an ambient occlusion ('ao') value using 'up' and the normal's vertical component.",
+      "params": {
+        "recipe": "The recipe defining rock properties"
+      },
+      "returns": "An ExtraFn function",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator.texture",
+      "label": "Method",
+      "name": "RockGenerator.texture",
+      "parent": "RockGenerator",
+      "signature": "texture(recipe: RockRecipe, seed: number): TexturePixels",
+      "description": "Delegates the drawing of the rock texture to the RockTexture module, using the provided recipe and seed.",
+      "params": {
+        "recipe": "The recipe defining rock properties",
+        "seed": "A seed value for texture generation"
+      },
+      "returns": "A TexturePixels object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RockTexture.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator.parts",
+      "label": "Method",
+      "name": "RockGenerator.parts",
+      "parent": "RockGenerator",
+      "signature": "parts(recipe: RockRecipe): TexturePart[]",
+      "description": "Determines which texture parts to return based on the recipe's moss level. If moss is present (greater than 0), it returns two TexturePart definitions ('stone' and 'moss'); otherwise, it returns only the 'stone' part.",
+      "params": {
+        "recipe": "The recipe defining rock properties"
+      },
+      "returns": "An array of TexturePart objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator.rooting",
+      "label": "Method",
+      "name": "RockGenerator.rooting",
+      "parent": "RockGenerator",
+      "signature": "rooting(_recipe: RockRecipe, height: number): { trunk: number; sink: number }",
+      "description": "Calculates the rooting parameters for the rock, returning a trunk value of 0 and a sink value derived from the provided height.",
+      "params": {
+        "_recipe": "The rock recipe",
+        "height": "The height of the rock"
+      },
+      "returns": "{ trunk: number; sink: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator.detail",
+      "label": "Method",
+      "name": "RockGenerator.detail",
+      "parent": "RockGenerator",
+      "signature": "static detail(recipe: RockRecipe, lod: number): number",
+      "description": "Calculates the effective level of detail for a rock based on the recipe's base detail and the current LOD level. It ensures the result is never less than 0.",
+      "params": {
+        "recipe": "The rock recipe",
+        "lod": "The current level of detail"
+      },
+      "returns": "The calculated detail level (a number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator.raw",
+      "label": "Method",
+      "name": "RockGenerator.raw",
+      "parent": "RockGenerator",
+      "signature": "private raw(recipe: RockRecipe, r: GeometryRequest): RawMesh",
+      "description": "Creates a base mesh using RockMesh.create, incorporating recipe parameters like lumps, chips, and facets. It then iterates over the vertices and normals to apply the squash factor to positions and adjusts normals accordingly.",
+      "params": {
+        "recipe": "The rock recipe",
+        "r": "The geometry request"
+      },
+      "returns": "A RawMesh object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RockMesh.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/rock-generator.ts#RockGenerator.stretchX",
+      "label": "Method",
+      "name": "RockGenerator.stretchX",
+      "parent": "RockGenerator",
+      "signature": "private stretchX(mesh: RawMesh, stretch: number): RawMesh",
+      "description": "Stretches the provided mesh along the X-axis by a specified factor. If the factor is 1, the original mesh is returned. It also recalculates the normals to maintain correct lighting after scaling.",
+      "params": {
+        "mesh": "The mesh to be stretched",
+        "stretch": "The stretching factor"
+      },
+      "returns": "The stretched RawMesh object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

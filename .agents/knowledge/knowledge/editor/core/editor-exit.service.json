@@ -1,0 +1,48 @@
+{
+  "component": {
+    "name": "EditorExitService",
+    "source_path": "/editor/core/editor-exit.service.ts",
+    "doc_path": "/editor/core/editor-exit.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service governs the various exit procedures from the editor application, ensuring data integrity before navigation. It checks for unsaved changes using SceneDirtyService and prompts the user via AssetsExplorerService if modifications exist. It provides methods to navigate to the active project view, the project list, or initiate a controlled logout sequence involving AuthService."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/core/editor-exit.service.ts",
+      "target": "/editor/core/editor-exit.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/editor-exit.service.ts",
+      "target": "/editor/core/editor-exit.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/core/editor-exit.service.ts",
+      "target": "/editor/assets/explorer/assets-explorer.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/editor-exit.service.ts",
+      "target": "/editor/scene/history/scene-dirty.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/editor-exit.service.ts",
+      "target": "/app/api/services/auth.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/editor-exit.service.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "SnapSettingsButton",
+    "source_path": "/editor/viewport/toolbar/snap-settings/snap-settings.ts",
+    "doc_path": "/editor/viewport/toolbar/snap-settings/snap-settings.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides the UI interface for configuring gizmo snapping limits (move, rotate, scale) via a toolbar button and associated popover. It subscribes reactively to application settings changes via EditorSettingsService to maintain state synchronization. When a user modifies a snap value, the component validates the input, updates the service state using GizmoSnap.clean, and persists the change. It also handles the positioning of the popover panel relative to the trigger button using PopoverPosition logic."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/toolbar/snap-settings/snap-settings.ts",
+      "target": "/editor/core/editor.settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/toolbar/snap-settings/snap-settings.ts",
+      "target": "/editor/shared/color-popover/popover-position.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/toolbar/snap-settings/snap-settings.ts",
+      "target": "/editor/viewport/gizmos/drag/gizmo-snap.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/toolbar/snap-settings/snap-settings.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

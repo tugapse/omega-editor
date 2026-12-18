@@ -1,0 +1,59 @@
+{
+  "source_path": "/runtime/game-camera.ts",
+  "symbols": [
+    {
+      "id": "/runtime/game-camera.ts#GameCamera",
+      "label": "Class",
+      "name": "GameCamera",
+      "parent": "",
+      "signature": "export class GameCamera {",
+      "description": "Utility class that provides static methods for managing and configuring the primary camera used within a game scene. It determines the active camera based on game state and adjusts camera aspect ratios.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/game-camera.ts#GameCamera.pick",
+      "label": "Method",
+      "name": "GameCamera.pick",
+      "parent": "GameCamera",
+      "signature": "static pick(objects: readonly SceneEntity[], current: Camera | null | undefined, running: boolean): Camera | null",
+      "description": "Determines which camera should be active based on game state and scene entities. It first checks if the provided current camera is active and present in the objects array while the game is running; otherwise, it calls Camera.findMain to retrieve the main camera from the scene entities.",
+      "params": {
+        "objects": "The scene's entities.",
+        "current": "The camera that is the main one now.",
+        "running": "Whether the game is running."
+      },
+      "returns": "the active Camera instance, or null if no main camera can be found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Camera.findMain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/game-camera.ts#GameCamera.fit",
+      "label": "Method",
+      "name": "GameCamera.fit",
+      "parent": "GameCamera",
+      "signature": "static fit(camera: Camera, width: number, height: number): void",
+      "description": "Adjusts a camera's aspect ratio to match a specific screen resolution. It only proceeds if the provided width and height are positive and if the camera's current aspect ratio is not already within a small tolerance of the target aspect ratio; otherwise, it updates the camera's aspect ratio and projection matrix.",
+      "params": {
+        "camera": "The camera instance to be fitted.",
+        "width": "The screen's width.",
+        "height": "The screen's height."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the camera object by setting its aspectRatio and calling updateProjectionMatrix",
+      "calls": [
+        "camera.updateProjectionMatrix"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

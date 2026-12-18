@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "TerrainReliefLayerEditor",
+    "source_path": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts",
+    "doc_path": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the inspector view for a single terrain relief layer within a recipe, managing its properties such as name, blend mode, strength, and relief parameters. It interacts heavily with the central `ReliefRecipeState` to update layer data, including applying presets or modifying specific relief fields. It also handles the addition and removal of associated geometric shapes for the layer."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts",
+      "target": "/editor/shared/directives/range-fill.directive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts",
+      "target": "/editor/terrain/relief/relief-options.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts",
+      "target": "/editor/terrain/relief/layers/layer-types.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-layer-editor/terrain-relief-layer-editor.ts",
+      "target": "/../../relief-recipe/relief-recipe.state.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

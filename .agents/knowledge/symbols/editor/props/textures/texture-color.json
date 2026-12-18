@@ -1,0 +1,35 @@
+{
+  "source_path": "/editor/props/textures/texture-color.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/textures/texture-color.ts#TextureColor",
+      "label": "Class",
+      "name": "TextureColor",
+      "parent": "",
+      "signature": "export class TextureColor {",
+      "description": "Class that provides utility methods for parsing hexadecimal color strings into RGB numerical tuples for generated textures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/textures/texture-color.ts#TextureColor.parse",
+      "label": "Method",
+      "name": "TextureColor.parse",
+      "parent": "TextureColor",
+      "signature": "static parse(hex: string): [number, number, number]",
+      "description": "Parses a hexadecimal color string into an RGB tuple. It attempts to match the pattern /^#?([0-9a-f]{6})$/i against the trimmed input; if no match is found, it deterministically returns the fallback grey color [128, 128, 128]. If a match is found, it extracts the Red, Green, and Blue components from the parsed integer value using bitwise operations.",
+      "params": {
+        "hex": "The hexadecimal color string, expected in '#rrggbb' format"
+      },
+      "returns": "A tuple of three numbers representing the [Red, Green, Blue] components, or [128, 128, 128] if the input is invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

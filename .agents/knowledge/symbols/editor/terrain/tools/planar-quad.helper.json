@@ -1,0 +1,79 @@
+{
+  "source_path": "/editor/terrain/tools/planar-quad.helper.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/tools/planar-quad.helper.ts#PlanarQuadHelper",
+      "label": "Class",
+      "name": "PlanarQuadHelper",
+      "parent": "",
+      "signature": "export class PlanarQuadHelper {",
+      "description": "Helper class responsible for managing and drawing a specific L-shaped quad bracket geometry using WebGL2. This geometry is typically used for visual aids or markers within the scene editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/planar-quad.helper.ts#PlanarQuadHelper.constructor",
+      "label": "Constructor",
+      "name": "PlanarQuadHelper.constructor",
+      "parent": "PlanarQuadHelper",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Creates an instance of PlanarQuadHelper by storing the provided WebGL2RenderingContext and immediately initializing the geometry buffers.",
+      "params": {
+        "gl": "The WebGL2RenderingContext to use for buffer operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PlanarQuadHelper.init"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/planar-quad.helper.ts#PlanarQuadHelper.init",
+      "label": "Method",
+      "name": "PlanarQuadHelper.init",
+      "parent": "PlanarQuadHelper",
+      "signature": "private init()",
+      "description": "Initializes the geometry buffers (position and index) for the L-shaped quad bracket. It defines hardcoded vertex and index data, creates WebGL buffers, and loads the data into the GPU buffers using STATIC_DRAW.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates WebGLBuffer objects on the GPU using the provided WebGL2RenderingContext.",
+      "calls": [
+        "this.gl.createBuffer",
+        "this.gl.bindBuffer",
+        "this.gl.bufferData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/planar-quad.helper.ts#PlanarQuadHelper.draw",
+      "label": "Method",
+      "name": "PlanarQuadHelper.draw",
+      "parent": "PlanarQuadHelper",
+      "signature": "public draw(shader: Shader)",
+      "description": "Draws the L-shaped quad bracket using the provided shader. It first checks for a valid shader program, retrieves the position attribute location, binds the position and index buffers, configures the vertex attribute pointer, and issues a drawElements call.",
+      "params": {
+        "shader": "The Shader object containing the program and uniform information"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Performs rendering operations on the GPU using the WebGL2RenderingContext.",
+      "calls": [
+        "this.gl.getAttribLocation",
+        "this.gl.bindBuffer",
+        "this.gl.vertexAttribPointer",
+        "this.gl.enableVertexAttribArray",
+        "this.gl.bindBuffer",
+        "this.gl.drawElements",
+        "this.gl.disableVertexAttribArray"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

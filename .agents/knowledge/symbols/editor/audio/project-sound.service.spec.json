@@ -1,0 +1,143 @@
+{
+  "source_path": "/editor/audio/project-sound.service.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/project-sound.service.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('ProjectSoundService', () => {",
+      "description": "Groups related unit tests for the ProjectSoundService, executing setup logic before all tests run.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "registers dependencies via DependencyManager.registerDependencies()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/project-sound.service.spec.ts#beforeAll",
+      "label": "Function",
+      "name": "beforeAll",
+      "parent": "",
+      "signature": "beforeAll(() => new DependencyManager().registerDependencies());",
+      "description": "Executes setup code once before all tests in this suite, ensuring all necessary dependencies are registered.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "registers dependencies globally",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/project-sound.service.spec.ts#written",
+      "label": "Variable",
+      "name": "written",
+      "parent": "",
+      "signature": "let written: { text: string; dir: string }[];",
+      "description": "An array used to track file write operations during tests, storing the content and directory of written assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the array during test execution",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/project-sound.service.spec.ts#api",
+      "label": "Variable",
+      "name": "api",
+      "parent": "",
+      "signature": "let api: { listAssets: jasmine.Spy; getTextAssetContent: jasmine.Spy; uploadAsset: jasmine.Spy };",
+      "description": "An object holding mocked API service methods (listAssets, getTextAssetContent, uploadAsset) used to simulate external asset interactions during tests.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "holds references to spies",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/project-sound.service.spec.ts#make",
+      "label": "Function",
+      "name": "make",
+      "parent": "",
+      "signature": "const make = async (text: string | null) => {",
+      "description": "Configures the testing environment by setting up mocks for AssetService, injecting services, and initializing ProjectSoundService. It returns the initialized service instance.",
+      "params": {
+        "text": "The JSON string content of the sound asset file, or null if the file does not exist."
+      },
+      "returns": "The initialized ProjectSoundService instance.",
+      "raises": [],
+      "side_effects": "resets the 'written' array, configures TestBed with mocked providers, and calls service.whenReady()",
+      "calls": [
+        "TestBed.configureTestingModule",
+        "TestBed.inject",
+        "service.whenReady"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/project-sound.service.spec.ts#it_a_project_without_the_file_has_the_defaults",
+      "label": "Function",
+      "name": "it('a project without the file has the defaults', async () => {",
+      "description": "Tests the initial state of ProjectSoundService when no sound file content is provided, asserting that default values for maxVoices (32) and empty presets are correctly set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "make"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/project-sound.service.spec.ts#it_writes_volumes_and_presets_together_and_gives_new_filters_each_time",
+      "label": "Function",
+      "name": "it('writes volumes and presets together, and gives new filters each time', async () => {",
+      "description": "Verifies that saving presets and updating volume settings correctly updates the asset file content. It also confirms that each saved preset generates a unique LowPassFilter instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the 'written' array by simulating asset uploads",
+      "calls": [
+        "make",
+        "sound.set",
+        "sound.savePreset",
+        "sound.filtersOf",
+        "sound.removePreset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/project-sound.service.spec.ts#it_does_not_write_over_a_file_it_could_not_read_and_tries_again",
+      "label": "Function",
+      "name": "it('does not write over a file it could not read, and tries again', async () => {",
+      "description": "Tests the service's resilience when initial asset reading fails (simulating offline mode). It asserts that no write occurs during failure, and subsequent re-initialization after successful asset listing restores the ready state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mocks API calls to simulate network errors and successful recovery",
+      "calls": [
+        "make",
+        "sound.whenReady"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/project-sound.service.spec.ts#it_says_when_it_could_not_be_saved",
+      "label": "Function",
+      "name": "it('says when it could not be saved', async () => {",
+      "description": "Verifies that when the asset upload process fails (e.g., disk full), the service correctly notifies the user by calling ToastService.show().",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mocks API calls to simulate upload failure and asserts interaction with ToastService",
+      "calls": [
+        "make",
+        "sound.save"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

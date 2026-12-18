@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "TerrainDialogService",
+    "source_path": "/editor/terrain/creation/terrain-dialog.service.ts",
+    "doc_path": "/editor/terrain/creation/terrain-dialog.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages user interactions via dialogs for initiating terrain creation, handling both general terrain options and heightmap-specific configurations. It exposes signals to track the state of open prompts and provides methods to initiate and respond to these prompts. It relies on factory and terrain definition services to provide default options for different creation workflows."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/creation/terrain-dialog.service.ts",
+      "target": "/editor/terrain/creation/terrain-factory.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/creation/terrain-dialog.service.ts",
+      "target": "/editor/terrain/heightmap/heightmap-terrain.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/creation/terrain-dialog.service.ts",
+      "target": "/editor/terrain/heightmap/heightmap-file.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

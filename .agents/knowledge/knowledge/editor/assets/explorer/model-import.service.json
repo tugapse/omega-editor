@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "model-import.service.ts",
+    "source_path": "/editor/assets/explorer/model-import.service.ts",
+    "doc_path": "/editor/assets/explorer/model-import.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for managing the entire lifecycle of importing 3D model files (FBX, DAE) into the editor environment as prefab assets. It handles both the creation of new prefabs and the updating of existing ones based on file matching. The service orchestrates interactions with asset services, checks for necessary project context, and resolves texture paths against existing project assets to ensure a complete import report is generated."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/explorer/model-import.service.ts",
+      "target": "/app/api/services/asset.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/model-import.service.ts",
+      "target": "/editor/core/editor.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/model-import.service.ts",
+      "target": "/editor/assets/explorer/assets-explorer.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/model-import.service.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

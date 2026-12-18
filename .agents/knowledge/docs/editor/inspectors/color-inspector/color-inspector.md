@@ -1,46 +1,48 @@
 # ColorInspector (`src/editor/inspectors/color-inspector/color-inspector.ts`)
 
-This component renders a UI inspector for selecting and displaying a color, managing its state locally and emitting changes externally.
+This component displays and allows modification of a selected color, integrating a color picker and calculating high-contrast text based on the selected color's luminance.
 
 ## Look here to
-- change the high-contrast text color calculation logic for the color inspector
-- modify how the initial color state is set when the component loads
-- change the event emitted when the color selection is updated
-- update the default label text for the color inspector
-- adjust the local string representation (r, g, b, a) of the color
+- How to change the high-contrast text color logic when the background color changes.
+- Where to update the component's display label using localization.
+- How to handle the color change event emitted from the ColorPickerComponent.
+- What to do when the `selectedColor` input is initially missing.
 
 ## Not here
-- The implementation of the color picker UI: [app/components/color-picker/color-picker.md]
-- The internationalization lookup mechanism: [i18n/i18n.md]
-- The definition of the Color type: omega-game-engine
+- The definition of the `Color` object structure: defined in `omega-game-engine`.
+- The implementation details of the color picker widget: see [app/components/color-picker/color-picker.md](/app/components/color-picker/color-picker.md).
+- The localization mechanism: see [i18n/i18n.md](/i18n/i18n.md).
 
 ## How it works
 ### Initialization Flow
-1. The component initializes, receiving `label` and `selectedColor` via `@Input()`.
-2. `ngOnInit` calls `updateLocalStrings` using the initial `selectedColor` values to populate local string properties (`r`, `g`, `b`, `a`).
+1. The component initializes via `ngOnInit`.
+2. `ngOnInit` calls `updateLocalStrings` using the initial `selectedColor`'s RGBA values to set local string properties (`r`, `g`, `b`, `a`).
 
 ### Color Change Flow
-1. When the `ColorPickerComponent` emits an event via `onColorChanged`, the component receives an object containing `rgba` values and a `hex` string.
-2. `updateLocalStrings` is called with the new `rgba` values to update local display strings.
-3. `this.selectedColor.set()` updates the internal `Color` object with the new `rgba` values.
-4. `this.colorChange.emit(this.selectedColor)` notifies external listeners of the updated color.
+1. The component receives an event via `onColorChanged` from the color picker.
+2. `onColorChanged` first calls `updateLocalStrings` with the new RGBA values.
+3. It then updates the internal `selectedColor` object using the new RGBA values.
+4. Finally, it emits the updated color via the `colorChange` output event.
+
+### Text Color Calculation Flow
+1. Accessing the `textColor` getter triggers the calculation.
+2. It checks if `this.selectedColor` exists; if not, it defaults to '#ffffff'.
+3. It calculates the perceived brightness (`yiq`) using the YIQ formula based on R, G, and B components.
+4. If `yiq` is 128 or greater, it returns '#111827' (dark text); otherwise, it returns '#f9fafb' (light text).
 
 ## Changing it
-### Changing the high-contrast text color calculation
-1. Modify the logic within the `get textColor` getter.
-2. Adjust the luminance threshold (currently 128) if different contrast behavior is required.
-3. Ensure the return values (`'#111827'` or `'#f9fafb'`) match the desired color palette.
+### Adjusting High Contrast Threshold
+1. Modify the constant `128` within the `textColor` getter to change the luminance threshold for determining text color.
+2. Ensure the resulting hex codes ('#111827' or '#f9fafb') match the desired contrast colors.
 
-### Updating the color change emission
-1. Modify the `onColorChanged` method.
-2. Change the data passed to `this.colorChange.emit()` if the external consumer expects different data than `this.selectedColor`.
-3. If the consumer needs the hex string, ensure it is included in the emitted event.
+### Changing Initial Label Text
+1. Modify the string passed to `tr('label.color_inspector')` or update the key in the localization source referenced by `[i18n/i18n.md](/i18n/i18n.md)`.
 
 ## Contracts & pitfalls
-- The `Color` object passed via `@Input() selectedColor` must be mutable, as `onColorChanged` calls `this.selectedColor.set()`.
-- The `onColorChanged` handler expects an event object containing `{ rgba: { r: number; g: number; b: number; a: number }; hex: string; }`.
-- The `textColor` getter relies on the `Color` object having `r`, `g`, and `b` properties that can be multiplied by 255.
-- The `updateLocalStrings` method formats color components to two decimal places (`.toFixed(2)`).
+- The `selectedColor` input must conform to the `Color` structure provided by `omega-game-engine`.
+- The `onColorChanged` handler expects an event object containing `rgba` (with numeric r, g, b, a) and `hex` (string).
+- The `textColor` getter assumes that if `selectedColor` is present, its R, G, B components are valid numbers for the YIQ calculation.
+- The `updateLocalStrings` method formats components to two decimal places, which is a hardcoded presentation detail.
 
 ## Configuration
 No configuration.

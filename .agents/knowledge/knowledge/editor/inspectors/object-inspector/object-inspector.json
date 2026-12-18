@@ -3,35 +3,30 @@
     "name": "ObjectInspector",
     "source_path": "/editor/inspectors/object-inspector/object-inspector.ts",
     "doc_path": "/editor/inspectors/object-inspector/object-inspector.json",
-    "type": "class"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary UI inspector for displaying and modifying properties of a selected target object within the editor. It manages property loading by iterating over the object's properties and generating view models based on property types. It handles value changes by updating the object in place and subsequently triggers a scene update via the EditorService to reflect modifications across the application."
+    "semantic_summary": "This component serves as the primary interface for dynamically displaying and managing the editable properties of a selected object within the editor environment. It orchestrates property loading by iterating over an object's keys, applying visibility rules based on configuration inputs like allow/deny lists. It handles value changes by updating the object state and emitting a change event, while also integrating with services to manage scene updates."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/object-inspector/object-inspector.ts",
-      "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.json",
+      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/object-inspector/object-inspector.ts",
-      "target": "/editor/services/editor.service.json",
+      "target": "/editor/core/editor.service.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/object-inspector/object-inspector.ts",
-      "target": "/editor/services/scene-tree.service.json",
+      "target": "/editor/scene/tree/scene-tree.service.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/object-inspector/object-inspector.ts",
-      "target": "/app/components/dropdown/dropdown.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/object-inspector/object-inspector.ts",
-      "target": "/i18n/i18n.json",
+      "target": "/app/components/dropdown/dropdown.ts",
       "relation": "imports"
     }
   ],

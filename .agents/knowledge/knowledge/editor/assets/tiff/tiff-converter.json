@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "TiffConverter",
+    "source_path": "/editor/assets/tiff/tiff-converter.ts",
+    "doc_path": "/editor/assets/tiff/tiff-converter.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, TiffConverter, is responsible for managing the sequential conversion of TIFF files into PNG format. It orchestrates the pipeline by queuing conversion requests to ensure memory stability during large file processing. The process involves reading the file buffer, decoding the TIFF data, transforming it to RGBA8 format, and finally encoding it as PNG using external codecs."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/tiff/tiff-converter.ts",
+      "target": "/editor/assets/tiff/tiff-converter.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/tiff/tiff-converter.ts",
+      "target": "/editor/props/creator/image-codec.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

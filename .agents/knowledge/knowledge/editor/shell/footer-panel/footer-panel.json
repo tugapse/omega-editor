@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "EditorFooterPanelComponent",
+    "source_path": "/editor/shell/footer-panel/footer-panel.ts",
+    "doc_path": "/editor/shell/footer-panel/footer-panel.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component renders the editor's footer panel, providing a tabbed interface to switch between the Console output and the Asset Explorer. It manages the active tab state, initializing it from user settings if no state is present. The component ensures persistence by updating and saving the selected tab to the application settings service upon user interaction."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/footer-panel/footer-panel.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/footer-panel/footer-panel.ts",
+      "target": "/editor/core/editor.settings.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/footer-panel/footer-panel.ts",
+      "target": "/editor/assets/explorer/assets-explorer.component.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/footer-panel/footer-panel.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

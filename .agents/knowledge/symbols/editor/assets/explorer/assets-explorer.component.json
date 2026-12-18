@@ -1,0 +1,713 @@
+{
+  "source_path": "/editor/assets/explorer/assets-explorer.component.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#MenuState",
+      "label": "Type",
+      "name": "MenuState",
+      "parent": "",
+      "signature": "interface MenuState { x: number; y: number; actions: MenuAction[]; targets: AssetEntry[]; folder: string; }",
+      "description": "Defines the state for the context menu displayed in the Asset Explorer, holding coordinates, available actions, the entries the menu acts on, and the folder context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#PROP_MENU",
+      "label": "Constant",
+      "name": "PROP_MENU",
+      "parent": "",
+      "signature": "const PROP_MENU: Record<'newPropTree' | 'newPropGrass' | 'newPropStone' | 'newPropRock', PropCategory> = { ... }",
+      "description": "Maps specific property creation menu IDs to their corresponding PropCategory type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#AssetsExplorerComponent",
+      "label": "Class",
+      "name": "AssetsExplorerComponent",
+      "parent": "",
+      "signature": "export class AssetsExplorerComponent implements OnDestroy { ... }",
+      "description": "Manages the entire Asset Explorer UI, handling file browsing, selection, context menus, drag-and-drop operations, and asset lifecycle actions like importing and previewing. It relies on AssetsExplorerService for core state management.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#locked",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.locked",
+      "parent": "AssetsExplorerComponent",
+      "signature": "readonly locked = (entry: AssetEntry) => this.svc.isLocked(entry);",
+      "description": "Checks if a given asset entry is locked by calling the service method. This is used to determine if an asset can be modified.",
+      "params": {
+        "entry": "The asset entry to check."
+      },
+      "returns": "boolean True if the entry is locked.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.isLocked"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#selectedFile",
+      "label": "Property",
+      "name": "AssetsExplorerComponent.selectedFile",
+      "parent": "AssetsExplorerComponent",
+      "signature": "readonly selectedFile = computed(() => { ... });",
+      "description": "Computes the single selected file entry from the service's selected entries. It returns the entry if exactly one is selected and its kind is 'file', otherwise it returns null.",
+      "params": {},
+      "returns": "FileEntry | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.selectedEntries"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#selectedFolder",
+      "label": "Property",
+      "name": "AssetsExplorerComponent.selectedFolder",
+      "parent": "AssetsExplorerComponent",
+      "signature": "readonly selectedFolder = computed(() => { ... });",
+      "description": "Computes a summary object for the single selected folder. It returns the summary object if exactly one entry is selected and it is a folder; otherwise, it returns null.",
+      "params": {},
+      "returns": "{ name: string, path: string, count: number, size: number } | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.selectedEntries",
+        "AssetsExplorerService.files"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#selectionSummary",
+      "label": "Property",
+      "name": "AssetsExplorerComponent.selectionSummary",
+      "parent": "AssetsExplorerComponent",
+      "signature": "readonly selectionSummary = computed(() => { ... });",
+      "description": "Computes a string summarizing the current selection, detailing the count of selected entries and the total size of selected files if any files are present.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.selectedEntries"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#folderSummary",
+      "label": "Property",
+      "name": "AssetsExplorerComponent.folderSummary",
+      "parent": "AssetsExplorerComponent",
+      "signature": "readonly folderSummary = computed(() => { ... });",
+      "description": "Computes a string summarizing the contents of the current project directory by counting and reporting the number of folders and files.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.entries"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#usagesOfSelected",
+      "label": "Property",
+      "name": "AssetsExplorerComponent.usagesOfSelected",
+      "parent": "AssetsExplorerComponent",
+      "signature": "readonly usagesOfSelected = computed(() => { ... });",
+      "description": "Retrieves the usage information for the currently selected file by accessing the service's usage map. Returns undefined if no file is selected.",
+      "params": {},
+      "returns": "object | undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.selectedEntries",
+        "AssetsExplorerService.usages"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#constructor",
+      "label": "Constructor",
+      "name": "AssetsExplorerComponent",
+      "parent": "AssetsExplorerComponent",
+      "signature": "constructor() { ... }",
+      "description": "Initializes the component by setting up three reactive effects: one monitors for upload requests to trigger file uploads, another monitors the selected file to load its usage data, and a third monitors the project ID to clear old thumbnails when the project context changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets up reactive effects that interact with external services and state.",
+      "calls": [
+        "AssetsExplorerService.uploadAsked",
+        "AssetsExplorerComponent.openUpload",
+        "AssetsExplorerComponent.selectedFile",
+        "AssetsExplorerService.loadUsages",
+        "AssetsExplorerService.projectId",
+        "AssetThumbnailService.clear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.ngOnDestroy",
+      "parent": "AssetsExplorerComponent",
+      "signature": "ngOnDestroy(): void { ... }",
+      "description": "Implements the lifecycle hook for component destruction, ensuring that any active preview is closed to prevent resource leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Revokes object URLs associated with the current preview.",
+      "calls": [
+        "AssetsExplorerComponent.closePreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#onItemClick",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.onItemClick",
+      "parent": "AssetsExplorerComponent",
+      "signature": "onItemClick({ entry, event }: EntryClick): void",
+      "description": "Handles a click event on an asset entry. It focuses the explorer, updates the selection state via the service, and if the entry is a file and not deleted, it sets the asset in the editor state for the details bar.",
+      "params": {
+        "entry": "The asset entry clicked.",
+        "event": "The click event containing modifiers like Ctrl/Meta/Shift."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the selection state in the service and the selected asset in the editor state.",
+      "calls": [
+        "AssetsExplorerService.clickSelect",
+        "EditorStateService.setSelectedAsset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#open",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.open",
+      "parent": "AssetsExplorerComponent",
+      "signature": "async open(entry: AssetEntry): Promise<void>",
+      "description": "Handles the primary action when an asset entry is double-clicked or activated. It first checks if the entry is in the trash; if it's a folder, it navigates into it. For other types, it dispatches to specific handlers based on AssetKinds, such as opening a scene, showing a preview, or attempting to place it in the scene; otherwise, it downloads the asset.",
+      "params": {
+        "entry": "The asset entry to open or act upon."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Navigates the explorer, triggers scene opening, previews, or initiates downloads.",
+      "calls": [
+        "AssetsExplorerService.showTrash",
+        "AssetsExplorerService.navigate",
+        "AssetsExplorerComponent.showPreview",
+        "AssetsExplorerComponent.listen",
+        "AssetsExplorerService.openScene",
+        "AssetsExplorerService.openScriptWindow",
+        "AssetsExplorerService.openInTerrain",
+        "AssetsExplorerService.openProp",
+        "AssetPlacementService.isPlaceable",
+        "AssetsExplorerService.download"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#listen",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.listen",
+      "parent": "AssetsExplorerComponent",
+      "signature": "async listen(entry: FileEntry): Promise<void>",
+      "description": "Toggles the playback of an audio file. It calls the audio preview service to toggle playback and notifies the user if playback fails.",
+      "params": {
+        "entry": "The audio file entry."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Triggers audio playback or stops it.",
+      "calls": [
+        "AudioPreviewService.toggle",
+        "AssetsExplorerService.notify"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#placeInScene",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.placeInScene",
+      "parent": "AssetsExplorerComponent",
+      "signature": "async placeInScene(entry: FileEntry): Promise<void>",
+      "description": "Attempts to place a file entry (like a prefab or model) into the current scene. If placement succeeds, it notifies the user and refreshes the service if the placed item was a model that might require import processing.",
+      "params": {
+        "entry": "The file entry to place."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Mutates the scene state by adding the asset; notifies the user.",
+      "calls": [
+        "AssetPlacementService.place",
+        "AssetsExplorerService.notify",
+        "ModelImportService.isImportable",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#importModels",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.importModels",
+      "parent": "AssetsExplorerComponent",
+      "signature": "async importModels(models: FileEntry[]): Promise<void>",
+      "description": "Initiates the import process for an array of model files. It sets the import busy state, calls the import service to process the models, updates the internal report state with the results, and finally refreshes the explorer view.",
+      "params": {
+        "models": "An array of model file entries to import."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Updates UI state (busy/reports) and triggers a service refresh.",
+      "calls": [
+        "ModelImportService.importModels",
+        "AssetsExplorerComponent.importReports.set",
+        "AssetsExplorerComponent.importBusy.set",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#reimport",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.reimport",
+      "parent": "AssetsExplorerComponent",
+      "signature": "async reimport({ report, settings }: { report: ModelImportReport; settings: PrefabImportSettings }): Promise<void>",
+      "description": "Reimports a specific model using provided settings. It updates the import busy state, calls the import service with the model and settings, updates the report state with the result, and refreshes the service.",
+      "params": {
+        "report": "The model import report.",
+        "settings": "The prefab import settings."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Updates UI state (busy/reports) and triggers a service refresh.",
+      "calls": [
+        "AssetsExplorerComponent.importBusy.set",
+        "ModelImportService.importModel",
+        "AssetsExplorerComponent.importReports.update",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#placeImported",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.placeImported",
+      "parent": "AssetsExplorerComponent",
+      "signature": "async placeImported(report: ModelImportReport): Promise<void>",
+      "description": "Places the prefab asset resulting from a model import into the scene. It first finds the prefab file associated with the report and then calls placeInScene if the file is found.",
+      "params": {
+        "report": "The import report containing prefab information."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Mutates the scene state by adding the asset.",
+      "calls": [
+        "AssetsExplorerService.findFile",
+        "AssetsExplorerComponent.placeInScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#closeImport",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.closeImport",
+      "parent": "AssetsExplorerComponent",
+      "signature": "closeImport(): void",
+      "description": "Closes the model import dialog by resetting the import reports state and refocusing the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets internal state signals.",
+      "calls": [
+        "AssetsExplorerComponent.importReports.set",
+        "AssetsExplorerComponent.focus"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#modelsWithoutPrefab",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.modelsWithoutPrefab",
+      "parent": "AssetsExplorerComponent",
+      "signature": "private async modelsWithoutPrefab(): Promise<FileEntry[]>",
+      "description": "Finds all models in the project that are importable but do not currently have an associated prefab. It iterates over all importable models and checks for the existence of a prefab via the import service.",
+      "params": {},
+      "returns": "Promise<FileEntry[]>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.files",
+        "ModelImportService.isImportable",
+        "ModelImportService.prefabFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#createPrefabFromEntity",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.createPrefabFromEntity",
+      "parent": "AssetsExplorerComponent",
+      "signature": "async createPrefabFromEntity(entityId: string, folder: string): Promise<void>",
+      "description": "Creates a prefab asset from a scene entity and saves it to a specified folder. It retrieves the entity, serializes its data, uploads it as a prefab asset via the API, updates the entity's URI, and navigates the explorer to the target folder.",
+      "params": {
+        "entityId": "The UUID of the entity in the scene.",
+        "folder": "The target folder path for the new prefab."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Uploads a new asset to the server; modifies the scene entity's URI; navigates the explorer.",
+      "calls": [
+        "AssetsExplorerService.projectId",
+        "EditorService.scene.objects.find",
+        "Prefabs.fromEntity",
+        "AssetService.uploadAsset",
+        "AssetsExplorerComponent.editor.onSceneUpdated.emit",
+        "AssetsExplorerService.currentFolder",
+        "AssetsExplorerService.searching",
+        "AssetsExplorerService.showTrash",
+        "AssetsExplorerService.navigate",
+        "AssetsExplorerService.refresh",
+        "AssetsExplorerService.select",
+        "AssetsExplorerService.notify"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#onThumbVisible",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.onThumbVisible",
+      "parent": "AssetsExplorerComponent",
+      "signature": "onThumbVisible(file: FileEntry): void",
+      "description": "Requests a thumbnail for a given file entry. It checks the file type; if it's an image, it requests the thumbnail using the file's SHA256; otherwise, it requests it using the pre-existing thumbnailAt property.",
+      "params": {
+        "file": "The file entry for which to request the thumbnail."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.projectId",
+        "AssetThumbnailService.request"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#showPreview",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.showPreview",
+      "parent": "AssetsExplorerComponent",
+      "signature": "async showPreview(file: FileEntry): Promise<void>",
+      "description": "Opens a preview for an image file. It retrieves the full image URL using the thumbnail service and sets the component's preview state. If fetching the URL fails, it notifies the user of the error.",
+      "params": {
+        "file": "The image file entry."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Sets the component's preview state.",
+      "calls": [
+        "AssetsExplorerService.projectId",
+        "AssetThumbnailService.fullImageUrl",
+        "AssetsExplorerComponent.closePreview",
+        "AssetsExplorerService.notify"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#closePreview",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.closePreview",
+      "parent": "AssetsExplorerComponent",
+      "signature": "closePreview(): void",
+      "description": "Revokes the object URL associated with the current preview to free up memory and clears the component's preview state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Releases browser resources (Object URL).",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#commitRename",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.commitRename",
+      "parent": "AssetsExplorerComponent",
+      "signature": "async commitRename(entry: AssetEntry, base: string): Promise<void>",
+      "description": "Commits a rename operation for an asset entry. It first checks if the current renaming context matches the entry. If so, it calls the service to rename the entry; if the rename fails, it resets the renaming state.",
+      "params": {
+        "entry": "The entry being renamed.",
+        "base": "The new name base."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Mutates the asset entry's name in the service state.",
+      "calls": [
+        "AssetsExplorerService.renaming",
+        "AssetsExplorerService.rename",
+        "AssetsExplorerComponent.focus",
+        "AssetsExplorerService.namingEnded"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#cancelRename",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.cancelRename",
+      "parent": "AssetsExplorerComponent",
+      "signature": "cancelRename(): void",
+      "description": "Cancels any active rename operation by clearing the renaming state in the service and refocusing the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets the renaming state.",
+      "calls": [
+        "AssetsExplorerService.renaming.set",
+        "AssetsExplorerComponent.focus",
+        "AssetsExplorerService.namingEnded"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#startRename",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.startRename",
+      "parent": "AssetsExplorerComponent",
+      "signature": "startRename(entry: AssetEntry | undefined): void",
+      "description": "Initiates the rename process for a specified asset entry. It checks for locks and trash status, selects the entry, and sets the renaming state in the service.",
+      "params": {
+        "entry": "The entry to rename, or undefined to cancel."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the renaming state in the service.",
+      "calls": [
+        "AssetsExplorerService.isLocked",
+        "AssetsExplorerService.showTrash",
+        "AssetsExplorerService.select",
+        "AssetsExplorerService.renaming.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#openScriptSettings",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.openScriptSettings",
+      "parent": "AssetsExplorerComponent",
+      "signature": "async openScriptSettings(file: FileEntry): Promise<void>",
+      "description": "Opens the settings for a specific script file. It retrieves the project ID and then loads the script settings using the script settings service, updating the component's state if successful, or notifying an error if loading fails.",
+      "params": {
+        "file": "The script file entry."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Updates the component's script settings state.",
+      "calls": [
+        "AssetsExplorerService.projectId",
+        "ScriptSettingsService.load",
+        "AssetsExplorerService.notify"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#saveScriptSettings",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.saveScriptSettings",
+      "parent": "AssetsExplorerComponent",
+      "signature": "async saveScriptSettings(file: FileEntry, metadata: ScriptMetadata): Promise<void>",
+      "description": "Saves a script's settings into its code and compiles the scripts using the provided metadata. It sets the busy state, attempts to save the settings, and upon success, notifies the service of the edit and triggers a full script build, resetting the busy state in the finally block.",
+      "params": {
+        "file": "The script file entry.",
+        "metadata": "The new settings metadata."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Mutates the script file content; triggers a script build; updates UI state.",
+      "calls": [
+        "AssetsExplorerService.projectId",
+        "AssetsExplorerComponent.scriptBusy.set",
+        "ScriptSettingsService.save",
+        "AssetsExplorerService.scriptEdited",
+        "AssetsExplorerService.notify",
+        "AssetsExplorerService.buildScripts"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#closeScriptSettings",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.closeScriptSettings",
+      "parent": "AssetsExplorerComponent",
+      "signature": "closeScriptSettings(): void",
+      "description": "Closes the script settings panel by clearing the current settings state and refocusing the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets the component's script settings state.",
+      "calls": [
+        "AssetsExplorerComponent.scriptSettings.set",
+        "AssetsExplorerComponent.focus"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#openItemMenu",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.openItemMenu",
+      "parent": "AssetsExplorerComponent",
+      "signature": "openItemMenu({ entry, event }: EntryClick): void",
+      "description": "Opens the context menu for a selected asset entry. It prevents propagation, ensures the entry is selected, and then calls showMenu with actions derived from the selected targets.",
+      "params": {
+        "entry": "The asset entry clicked.",
+        "event": "The click event containing entry details."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Displays the context menu.",
+      "calls": [
+        "AssetsExplorerService.selection.has",
+        "AssetsExplorerService.select",
+        "AssetsExplorerComponent.showMenu",
+        "AssetsExplorerComponent.itemActions"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#openBackgroundMenu",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.openBackgroundMenu",
+      "parent": "AssetsExplorerComponent",
+      "signature": "openBackgroundMenu(event: MouseEvent): void",
+      "description": "Opens the context menu for the background area of the explorer. It checks if the trash is open; if so, it shows the trash menu, otherwise, it clears the selection and shows the general background menu.",
+      "params": {
+        "event": "The mouse event where the background was clicked."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Displays the context menu.",
+      "calls": [
+        "AssetsExplorerService.showTrash",
+        "AssetsExplorerService.clearSelection",
+        "AssetsExplorerComponent.showMenu",
+        "AssetsExplorerComponent.backgroundActions"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#openTreeMenu",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.openTreeMenu",
+      "parent": "AssetsExplorerComponent",
+      "signature": "openTreeMenu({ path, event }: { path: string; event: MouseEvent }): void",
+      "description": "Opens a context menu specific to a folder within the tree view. If the path is empty, it defaults to the background menu; otherwise, it constructs a folder entry and shows the item menu for that entry.",
+      "params": {
+        "path": "The path of the folder.",
+        "event": "The mouse event."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Displays the context menu.",
+      "calls": [
+        "AssetsExplorerComponent.showMenu",
+        "AssetsExplorerComponent.itemActions"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#showMenu",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.showMenu",
+      "parent": "AssetsExplorerComponent",
+      "signature": "private showMenu(event: MouseEvent, actions: MenuAction[], targets: AssetEntry[], folder: string): void",
+      "description": "Displays the context menu at the specified mouse coordinates. It calculates the position relative to the explorer root element and sets the component's menu state.",
+      "params": {
+        "event": "The mouse event providing coordinates.",
+        "actions": "The list of actions available in the menu.",
+        "targets": "The entries the menu applies to.",
+        "folder": "The folder context for the menu."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the component's menu state signal.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#backgroundActions",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.backgroundActions",
+      "parent": "AssetsExplorerComponent",
+      "signature": "private backgroundActions(): MenuAction[]",
+      "description": "Generates the default set of actions available when clicking on the explorer background. This includes options to create new folders, scenes, scripts, props, upload files, import all models, and refresh the view.",
+      "params": {},
+      "returns": "MenuAction[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#itemActions",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.itemActions",
+      "parent": "AssetsExplorerComponent",
+      "signature": "private itemActions(targets: AssetEntry[]): MenuAction[]",
+      "description": "Generates the context-specific actions available for selected asset entries. It dynamically includes actions like open, place, rename, duplicate, download, and trash based on the entry's type, whether it's locked, or if it's a file.",
+      "params": {
+        "targets": "The entries to which actions apply."
+      },
+      "returns": "MenuAction[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.showTrash",
+        "AssetsExplorerService.isLocked",
+        "AssetsExplorerService.searching",
+        "AssetsExplorerService.currentFolder",
+        "AssetsExplorerService.duplicate",
+        "AssetsExplorerService.trashEntries",
+        "AssetsExplorerService.restore",
+        "AssetsExplorerService.deletePermanently",
+        "AssetsExplorerService.copyReference"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/assets-explorer.component.ts#openLabel",
+      "label": "Method",
+      "name": "AssetsExplorerComponent.openLabel",
+      "parent": "AssetsExplorerComponent",
+      "signature": "private openLabel(entry: AssetEntry): string",
+      "description": "Provides a user-friendly, localized label for an asset entry based on its kind and type. It returns specific menu strings for different asset types or defaults to 'download' if placement is possible.",
+      "params": {
+        "entry": "The asset entry."
+      },
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerKinds.ofType",
+        "AssetPlacementService.isPlaceable"
+      ],
+      "docstring_drift": ""
+    }]}

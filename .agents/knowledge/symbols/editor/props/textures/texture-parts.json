@@ -1,0 +1,119 @@
+{
+  "source_path": "/editor/props/textures/texture-parts.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/textures/texture-parts.ts#TexturePart",
+      "label": "Interface",
+      "name": "TexturePart",
+      "parent": "",
+      "signature": "export interface TexturePart { id: string; label?: string; rect: [number, number, number, number]; upright: boolean; repeat: 'none' | 'along' | 'both'; defaultRepeat: number; holes: boolean; }",
+      "description": "Defines the structure for a part of a prop's texture, specifying its location and how images should map onto it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-parts.ts#ImagePixels",
+      "label": "Type",
+      "name": "ImagePixels",
+      "parent": "",
+      "signature": "export type ImagePixels = ReadonlyMap<string, TexturePixels>;",
+      "description": "A read-only map that stores decoded project images, keyed by their reference string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-parts.ts#TextureParts",
+      "label": "Class",
+      "name": "TextureParts",
+      "parent": "",
+      "signature": "export class TextureParts { ... }",
+      "description": "Provides static utility methods for managing and injecting image data into model sources based on prop material definitions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-parts.ts#TextureParts.modelPartId",
+      "label": "Method",
+      "name": "TextureParts.modelPartId",
+      "parent": "TextureParts",
+      "signature": "static modelPartId(ref: string, material: number): string",
+      "description": "Generates a unique string identifier for a specific model material part using the model reference and material index.",
+      "params": {
+        "ref": "The model file reference string",
+        "material": "The material's index within the model"
+      },
+      "returns": "A unique string combining the reference and material index",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-parts.ts#TextureParts.images",
+      "label": "Method",
+      "name": "TextureParts.images",
+      "parent": "TextureParts",
+      "signature": "static images(doc: PropDocument): string[]",
+      "description": "Extracts all unique image reference strings required by a PropDocument's materials. It prioritizes the whole part's albedo if present, otherwise it collects all albedo and normal references from all parts.",
+      "params": {
+        "doc": "The PropDocument containing material definitions"
+      },
+      "returns": "An array of unique image reference strings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-parts.ts#TextureParts.withGivenImages",
+      "label": "Method",
+      "name": "TextureParts.withGivenImages",
+      "parent": "TextureParts",
+      "signature": "static withGivenImages(sources: ModelSources, doc: PropDocument, images: ImagePixels): ModelSources",
+      "description": "Updates model sources by injecting provided images into materials based on prop part definitions. It iterates through sources, checks for albedo matches, and falls back to creating a plain texture if a normal map is present but no albedo is found.",
+      "params": {
+        "sources": "The map of loaded models",
+        "doc": "The PropDocument defining texture requirements",
+        "images": "The map of decoded images"
+      },
+      "returns": "The updated ModelSources map if any material changed, otherwise returns the original sources map",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureParts.modelPartId",
+        "TextureParts.plain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-parts.ts#TextureParts.plain",
+      "label": "Method",
+      "name": "TextureParts.plain",
+      "parent": "TextureParts",
+      "signature": "private static plain(color: readonly number[], width: number, height: number): TexturePixels",
+      "description": "Creates a TexturePixels object representing a solid color texture. It initializes a Uint8ClampedArray and converts the input normalized color array into 0-255 RGBA values.",
+      "params": {
+        "color": "A normalized color array [r, g, b, a]",
+        "width": "The width of the texture",
+        "height": "The height of the texture"
+      },
+      "returns": "A TexturePixels object containing the generated pixel data",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "BrushSize",
+    "source_path": "/editor/terrain/tools/brush-size.ts",
+    "doc_path": "/editor/terrain/tools/brush-size.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the logic for determining the terrain brush size based on user input, specifically mouse wheel notches. It utilizes a static method, `afterWheel`, to calculate a potential new size using an exponential scaling factor (1.12). The resulting size is strictly clamped between predefined minimum and maximum bounds defined in `BRUSH_SIZE_RANGE` to ensure operational constraints are met."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/tools/brush-size.ts",
+      "target": "/editor/terrain/tools/brush-size.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Math"
+    ],
+    "has_side_effects": false
+  }
+}

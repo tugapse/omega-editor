@@ -1,0 +1,68 @@
+{
+  "source_path": "/editor/terrain/jobs/stale-neighbours.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/jobs/stale-neighbours.ts#StaleNeighbours",
+      "label": "Class",
+      "name": "StaleNeighbours",
+      "parent": "",
+      "signature": "export class StaleNeighbours {",
+      "description": "Manages the sequencing of terrain chunk rebuilds, ensuring that neighbors whose border normals depend on a changing chunk are updated one step at a time rather than all at once.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/stale-neighbours.ts#StaleNeighbours.constructor",
+      "label": "Constructor",
+      "name": "StaleNeighbours.constructor",
+      "parent": "StaleNeighbours",
+      "signature": "constructor(private readonly grid: TerrainGrid, todo: Iterable<TerrainChunkData>)",
+      "description": "Initializes the StaleNeighbours instance by storing the provided grid and setting up the initial set of chunks that the job will change.",
+      "params": {
+        "grid": "The terrain grid instance.",
+        "todo": "An iterable collection of chunks that the job will change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/stale-neighbours.ts#StaleNeighbours.done",
+      "label": "Method",
+      "name": "StaleNeighbours.done",
+      "parent": "StaleNeighbours",
+      "signature": "done(c: TerrainChunkData): void",
+      "description": "Marks a specific chunk as complete by removing it from the pending set, incrementing its height version, and then identifying its neighbors that need to be marked as stale if they are not already pending a change.",
+      "params": {
+        "c": "The chunk being marked as done."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the pending and stale sets, increments the heightVersion of the chunk c",
+      "calls": [
+        "TerrainGrid.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/stale-neighbours.ts#StaleNeighbours.flush",
+      "label": "Method",
+      "name": "StaleNeighbours.flush",
+      "parent": "StaleNeighbours",
+      "signature": "*flush(): Generator<number, void, void>",
+      "description": "Generates a sequence of progress values while iterating over all chunks currently marked as stale. It copies the stale set, clears it, and increments the height version for every chunk in the copied list.",
+      "params": {},
+      "returns": "A generator yielding a fraction (0 to 1) representing the progress of processing stale chunks.",
+      "raises": [],
+      "side_effects": "mutates the stale set by clearing it",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

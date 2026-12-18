@@ -2,15 +2,13 @@
   "source_path": "/editor/inspectors/default-inspector/default-inspector.spec.ts",
   "symbols": [
     {
-      "id": "editor/inspectors/default-inspector/default-inspector.spec.ts#describe",
+      "id": "src/editor/inspectors/default-inspector/default-inspector.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "parent": "",
       "signature": "describe('DefaultInspector', () => { ... })",
-      "description": "Groups related unit tests for the DefaultInspector component. It sets up the testing environment before running the individual tests within this block.",
-      "params": {
-        "DefaultInspector": "A string describing the test suite."
-      },
+      "description": "Groups related unit tests for the DefaultInspector component, setting up the testing environment before each test case.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -18,40 +16,48 @@
       "docstring_drift": ""
     },
     {
-      "id": "editor/inspectors/default-inspector/default-inspector.spec.ts#beforeEach",
+      "id": "src/editor/inspectors/default-inspector/default-inspector.spec.ts#beforeEach",
       "label": "Function",
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Executes setup logic before each test case within the 'describe' block. It configures the testing module, compiles components, creates the component fixture, and triggers change detection.",
+      "description": "Configures the testing module before each test runs. It sets up the Angular testing environment, creates the component fixture, and triggers initial change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Configures the Angular testing module, creates a component fixture, and triggers change detection.",
+      "side_effects": "configures the testing module and creates a component instance",
       "calls": [
         "TestBed.configureTestingModule",
-        "TestBed.compileComponents",
-        "TestBed.createComponent",
-        "fixture.detectChanges"
+        "TestBed.createComponent"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "editor/inspectors/default-inspector/default-inspector.spec.ts#it",
+      "id": "src/editor/inspectors/default-inspector/default-inspector.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines an individual test case. This specific test asserts that the component instance created during setup is truthy, verifying successful component instantiation.",
-      "params": {
-        "should create": "A string describing the test case."
-      },
+      "description": "Defines a single test case to verify that the DefaultInspector component instance is truthy after it has been created.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "expect(component).toBeTruthy()"
-      ],
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/default-inspector/default-inspector.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('keeps a range as a range, with its limits, when its slider moves', () => { ... })",
+      "description": "Tests the behavior of the DefaultInspector when it receives a NumberRange object. It simulates user interaction on the range slider and asserts that the component correctly updates its state and emits the original range object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "dispatches an 'input' event on a DOM element",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

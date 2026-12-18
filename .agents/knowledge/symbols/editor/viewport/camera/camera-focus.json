@@ -1,0 +1,122 @@
+{
+  "source_path": "/editor/viewport/camera/camera-focus.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/camera/camera-focus.ts#EMPTY_DISTANCE",
+      "label": "Constant",
+      "name": "EMPTY_DISTANCE",
+      "parent": "",
+      "signature": "const EMPTY_DISTANCE = 8;",
+      "description": "Defines the distance used when an entity has no visible geometry (e.g., a light or camera).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/camera-focus.ts#MIN_DISTANCE",
+      "label": "Constant",
+      "name": "MIN_DISTANCE",
+      "parent": "",
+      "signature": "const MIN_DISTANCE = 3;",
+      "description": "Sets the minimum allowable distance for camera focusing calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/camera-focus.ts#CameraFocus",
+      "label": "Class",
+      "name": "CameraFocus",
+      "parent": "",
+      "signature": "export class CameraFocus {",
+      "description": "Provides static utility methods for calculating the required camera position and effective radius needed to frame a specific entity within a scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/camera-focus.ts#CameraFocus.radius",
+      "label": "Method",
+      "name": "CameraFocus.radius",
+      "parent": "CameraFocus",
+      "signature": "static radius(scene: Scene | null | undefined, entity: SceneEntity): number",
+      "description": "Calculates the effective radius of an entity and its descendants within a scene. It iterates over scene objects, filters them using isUnder to only include descendants, and updates the radius by maximizing the distance from the camera origin to the object's bounds center plus its radius.",
+      "params": {
+        "scene": "The scene context, which can be null or undefined.",
+        "entity": "The entity for which the radius is being calculated."
+      },
+      "returns": "The calculated maximum radius.",
+      "raises": [],
+      "side_effects": "Reads the world position of the entity to establish the camera origin.",
+      "calls": [
+        "CameraFocus.isUnder",
+        "vec3.distance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/camera-focus.ts#CameraFocus.position",
+      "label": "Method",
+      "name": "CameraFocus.position",
+      "parent": "CameraFocus",
+      "signature": "static position(target: vec3, forward: vec3, radius: number, fieldOfView: number): vec3",
+      "description": "Calculates the ideal camera position required to frame a target point while maintaining the camera's orientation. It determines the necessary distance based on the radius and field of view, clamping this distance using MIN_DISTANCE if the radius is positive, or defaulting to EMPTY_DISTANCE if the radius is zero. The final position is found by moving backward along the forward vector from the target point.",
+      "params": {
+        "target": "The world position the camera should focus on.",
+        "forward": "The current forward direction vector of the camera.",
+        "radius": "The effective radius of the object being focused on.",
+        "fieldOfView": "The vertical field of view in degrees."
+      },
+      "returns": "The calculated position for the camera.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.normalize",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/camera-focus.ts#CameraFocus.pointDistance",
+      "label": "Method",
+      "name": "CameraFocus.pointDistance",
+      "parent": "CameraFocus",
+      "signature": "static pointDistance(current: number): number",
+      "description": "Clamps the input camera distance to a range between 8 and 80. If the input distance is not finite, it defaults to 20.",
+      "params": {
+        "current": "The current camera distance."
+      },
+      "returns": "The clamped and validated distance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/camera-focus.ts#CameraFocus.isUnder",
+      "label": "Method",
+      "name": "CameraFocus.isUnder",
+      "parent": "CameraFocus",
+      "signature": "private static isUnder(e: SceneEntity, root: SceneEntity): boolean",
+      "description": "Checks if entity 'e' is a descendant of 'root' or if 'e' is 'root' itself. It traverses up the parent chain of entity 'e' until it reaches the root or null.",
+      "params": {
+        "e": "The entity to check.",
+        "root": "The potential ancestor."
+      },
+      "returns": "True if 'e' is under 'root', false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

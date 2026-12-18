@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "EngineLogger",
+    "source_path": "/engine/engine-logger.ts",
+    "doc_path": "/engine/engine-logger.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements EngineLogger, a singleton utility responsible for centralized, structured logging across the application. It manages an internal buffer of log entries, truncating the oldest when a configured limit is exceeded. It provides methods to log messages at different severities (log, debug, error) and includes logic to sanitize stack traces before storage or output."
+  },
+  "graph_edges": [
+    {
+      "source": "/engine/engine-logger.ts",
+      "target": "/engine/engine-logger.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/engine/engine-logger.ts",
+      "target": "/main.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "console"
+    ],
+    "has_side_effects": true
+  }
+}

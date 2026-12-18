@@ -1,0 +1,415 @@
+{
+  "source_path": "/editor/props/models/models.spec.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/props/models/models.spec.ts#quadMesh",
+      "label": "Function",
+      "name": "quadMesh",
+      "parent": "",
+      "signature": "function quadMesh(): any",
+      "description": "Returns a unit quad mesh structure. This mesh is used as a base geometry for model data initialization.",
+      "params": {},
+      "returns": "an object containing vertices, normals, uvs, and indices defining a quad mesh",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#modelData",
+      "label": "Function",
+      "name": "modelData",
+      "parent": "",
+      "signature": "function modelData(nodes: Partial<ModelData['nodes'][number]>[], materials = 1): ModelData",
+      "description": "Constructs a base ModelData structure. It maps input nodes to the structure, initializes meshes with a quadMesh, and sets up default materials.",
+      "params": {
+        "nodes": "array of partial node objects to populate the model data",
+        "materials": "the number of materials to include (default 1)"
+      },
+      "returns": "a fully initialized ModelData object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "quadMesh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#grid",
+      "label": "Function",
+      "name": "grid",
+      "parent": "",
+      "signature": "function grid(w: number, h: number): RawMesh",
+      "description": "Generates a RawMesh representing a grid of quads on the ground plane. The Y-coordinate is derived using a sine function to create a non-flat height profile.",
+      "params": {
+        "w": "the width of the grid",
+        "h": "the height of the grid"
+      },
+      "returns": "a RawMesh object containing positions, normals, uvs, and indices",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#pixels",
+      "label": "Function",
+      "name": "pixels",
+      "parent": "",
+      "signature": "const pixels = (w: number, h: number, value = 255): TexturePixels => ({ width: w, height: h, pixels: new Uint8ClampedArray(w * h * 4).fill(value) });",
+      "description": "Creates a TexturePixels object representing a solid color texture. It initializes a Uint8ClampedArray filled with the specified value.",
+      "params": {
+        "w": "the width of the texture",
+        "h": "the height of the texture",
+        "value": "the color value to fill the texture with (default 255)"
+      },
+      "returns": "a TexturePixels object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#source",
+      "label": "Function",
+      "name": "source",
+      "parent": "",
+      "signature": "function source(ref: string, mesh: RawMesh, images: (TexturePixels | undefined)[] = [undefined]): ModelSource",
+      "description": "Creates a ModelSource object. This object bundles a reference string, a mesh, and an array of associated texture pixels for different materials.",
+      "params": {
+        "ref": "the reference string for the model",
+        "mesh": "the raw mesh data associated with the model",
+        "images": "an optional array of texture pixels, one for each material (defaults to one undefined image)"
+      },
+      "returns": "a ModelSource object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('props from models', () => { ... })",
+      "description": "Defines a test suite for 'props from models'. This function groups related tests concerning model reading, atlas generation, simplification, and baking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#describe_1",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('reading a model', () => { ... })",
+      "description": "Defines a nested test suite specifically for verifying the behavior of reading a model using ModelReader.parts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_1",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('places meshes by their nodes, in metres', () => { ... })",
+      "description": "Tests that meshes are correctly placed based on node transformations (scaling and translation) when processed by ModelReader.parts, accounting for unit scale.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelReader.parts"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_2",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('merges meshes of one material and keeps mirrored ones facing out', () => { ... })",
+      "description": "Tests the merging behavior of meshes belonging to the same material, ensuring that mirrored meshes are correctly retained in the resulting part.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelReader.parts"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_3",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('gives meshes without a material one of their own', () => { ... })",
+      "description": "Verifies that a mesh lacking an explicit material is assigned its own material slot during the parts processing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelReader.parts",
+        "ModelReader.materials"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#describe_2",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('atlas', () => { ... })",
+      "description": "Defines a test suite for ModelAtlas functionality, covering single texture layouts, multi-cell packing, and UV clamping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_4",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('keeps a single textured material as it is', () => { ... })",
+      "description": "Tests that when a model uses a single texture, ModelAtlas.layout correctly identifies this and ModelAtlas.uv returns the expected coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelAtlas.layout",
+        "ModelAtlas.uv",
+        "ModelAtlas.pixels"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_5",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('packs materials of every model into cells and moves uvs inside them', () => { ... })",
+      "description": "Tests the complex packing logic of ModelAtlas.layout, verifying that multiple models are placed into multiple cells and that UV coordinates are correctly scaled within those cells.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelAtlas.layout",
+        "ModelAtlas.uv",
+        "ModelAtlas.pixels"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_6",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('says when repeating uvs get clamped', () => { ... })",
+      "description": "Verifies ModelAtlas.clampsUvs behavior, confirming that UVs are clamped only when the input model possesses multiple textures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelAtlas.layout",
+        "ModelAtlas.clampsUvs"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_7",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('resizes pixels', () => { ... })",
+      "description": "Tests the PixelResizer.fit function to ensure it correctly resizes a texture to specified dimensions while preserving pixel data integrity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PixelResizer.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#describe_3",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('simplify', () => { ... })",
+      "description": "Defines a test suite for MeshSimplifier, checking if the simplification process meets the triangle budget while preserving the general shape of the mesh.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshSimplifier.simplify"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_8",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('meets the triangle budget and keeps the shape', () => { ... })",
+      "description": "Tests that MeshSimplifier.simplify reduces the triangle count to be less than or equal to the provided budget while ensuring the resulting mesh retains significant spatial extent.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshSimplifier.simplify"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_9",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('leaves a mesh within the budget alone', () => { ... })",
+      "description": "Tests that if the mesh is already within the specified triangle budget, MeshSimplifier.simplify returns the original mesh unmodified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshSimplifier.simplify"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#describe_4",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('model generator', () => { ... })",
+      "description": "Defines a test suite for model generation processes, including variant creation, baking, and recipe parsing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#recipe",
+      "label": "Function",
+      "name": "recipe",
+      "parent": "",
+      "signature": "const recipe = (models: string[]): ModelRecipe => ({ models, reduction: 0.3, doubleSided: true });",
+      "description": "Creates a default ModelRecipe object based on a list of model references, setting a fixed reduction and double-sided flag.",
+      "params": {
+        "models": "an array of model reference strings"
+      },
+      "returns": "a ModelRecipe object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#treeDoc",
+      "label": "Function",
+      "name": "treeDoc",
+      "parent": "",
+      "signature": "function treeDoc(models: string[]) { ... }",
+      "description": "Creates a document structure for a 'tree' category. It initializes PropDefaults and embeds a specific ModelRecipe and LOD configuration.",
+      "params": {
+        "models": "an array of model reference strings"
+      },
+      "returns": "a document object matching the structure required by PropBake",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDefaults.create",
+        "recipe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_10",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('is offered to every category', () => { ... })",
+      "description": "Tests that the 'model' generator is available for every defined category ('tree', 'grass', 'stone', 'rock') via PropGenerators.for().",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropGenerators.for"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_11",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('makes one variant per model, scaled together, standing on the ground', () => { ... })",
+      "description": "Tests the full baking pipeline: it verifies that the correct number of variants are generated based on the input models, that the resulting geometry has the expected footprint height, and that LOD levels are correctly calculated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropBake.variantCount",
+        "PropBake.geometry",
+        "PropBake.stats",
+        "PropBake.binInput"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_12",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('bakes nothing for models not loaded yet', () => { ... })",
+      "description": "Tests that PropBake.geometry produces meshes with zero indices when the required models are not available (i.e., when provided an empty Map of sources).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropBake.geometry"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/models/models.spec.ts#it_13",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('reads model recipes from documents', () => { ... })",
+      "description": "Tests PropDocumentFile.from() to ensure it correctly parses configuration inputs, overriding defaults based on the provided category and generator.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.from"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

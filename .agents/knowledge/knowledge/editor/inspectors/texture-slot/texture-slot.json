@@ -6,43 +6,45 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements a Unity-style texture field within the editor, allowing users to select textures from project assets or scene camera renders. It manages the display state, including loading asset names for human-readable labels and generating preview URLs. Core functionality involves handling user interaction like clicking to open a selector, dropping assets onto the slot, and dynamically loading textures from the active project or scene cameras."
+    "semantic_summary": "This component implements a Unity-style texture selection field, allowing users to select textures from project assets, built-in libraries, or scene cameras. It manages the UI state, handles user interactions like clicking and drag-and-drop, and dynamically loads texture lists from the active project and scene. It relies heavily on services to resolve asset IDs to display names and generate preview URLs."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/texture-slot/texture-slot.ts",
       "target": "/app/api/services/asset.service.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/inspectors/texture-slot/texture-slot.ts",
-      "target": "/editor/services/editor-state.service.ts",
-      "relation": "depends_on"
+      "target": "/editor/core/editor-state.service.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/inspectors/texture-slot/texture-slot.ts",
-      "target": "/editor/services/editor-resource-loader.service.ts",
-      "relation": "depends_on"
+      "target": "/editor/assets/editor-resource-loader.service.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/inspectors/texture-slot/texture-slot.ts",
-      "target": "/editor/services/editor.service.ts",
-      "relation": "depends_on"
+      "target": "/editor/assets/texture-refs.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/inspectors/texture-slot/texture-slot.ts",
-      "target": "/editor/scene/texture-refs.ts",
-      "relation": "depends_on"
+      "target": "/editor/core/editor.service.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/inspectors/texture-slot/texture-slot.ts",
       "target": "/i18n/i18n.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
     "has_side_effects": true
   }
 }

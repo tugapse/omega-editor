@@ -6,12 +6,17 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is responsible for managing the global state of a loading indicator across the application. It exposes signals to control visibility and the associated message text. The primary functions, `show` and `hide`, allow developers to programmatically activate and deactivate the loading screen. It relies on an external i18n module for localized default messages."
+    "semantic_summary": "This service manages the application's global loading state using Angular signals, providing reactive visibility and message tracking. It exposes methods to programmatically show or hide the loading indicator. Its primary role is to centralize UI state management for loading processes across the application domain."
   },
   "graph_edges": [
     {
       "source": "/app/services/loading.service.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/app/services/loading.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/services/loading.service.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],
@@ -20,6 +25,6 @@
     "external_dependencies": [
       "@angular/core"
     ],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

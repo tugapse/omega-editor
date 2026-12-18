@@ -1,0 +1,89 @@
+{
+  "source_path": "/editor/scene/entities/primitive-factory.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/entities/primitive-factory.ts#PrimitiveDefinition",
+      "label": "Interface",
+      "name": "PrimitiveDefinition",
+      "parent": "",
+      "signature": "export interface PrimitiveDefinition { name: string; description: string; meshData: () => MeshData; }",
+      "description": "Defines the contract for a primitive shape that the editor can add to a scene. It requires a name, a description, and a function that generates the specific mesh data for that shape.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/primitive-factory.ts#PRIMITIVES",
+      "label": "Constant",
+      "name": "PRIMITIVES",
+      "parent": "",
+      "signature": "export const PRIMITIVES: PrimitiveDefinition[] = [ ... ]",
+      "description": "Holds an array containing all predefined primitive shapes available for scene creation. Each entry conforms to the PrimitiveDefinition interface and uses localized strings for its name and description.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/primitive-factory.ts#capsuleProfile",
+      "label": "Function",
+      "name": "capsuleProfile",
+      "parent": "",
+      "signature": "function capsuleProfile(halfHeight: number, radius: number, steps = 8): [number, number][]",
+      "description": "Generates an array of [x, y] points defining the outline of a capsule shape along the Y-axis for use in a lathe primitive. It calculates points for both the top and bottom halves of the capsule profile.",
+      "params": {
+        "halfHeight": "Half the height of the straight section of the capsule.",
+        "radius": "The radius of the capsule caps.",
+        "steps": "The number of segments to use for the profile curve (default 8)."
+      },
+      "returns": "[number, number][]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/primitive-factory.ts#PrimitiveFactory",
+      "label": "Class",
+      "name": "PrimitiveFactory",
+      "parent": "",
+      "signature": "export class PrimitiveFactory { ... }",
+      "description": "Service that provides a factory method to instantiate scene entities based on predefined primitive shapes. It handles the creation of the entity, mesh, material, and renderer behaviour required for rendering the primitive.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/primitive-factory.ts#PrimitiveFactory.create",
+      "label": "Method",
+      "name": "PrimitiveFactory.create",
+      "parent": "PrimitiveFactory",
+      "signature": "static async create(gl: WebGL2RenderingContext, primitive: PrimitiveDefinition, entityName: string): Promise<SceneEntity>",
+      "description": "Creates a scene entity configured with a specific primitive shape, mimicking the demo scene setup. It instantiates the entity, populates its mesh data from the primitive definition, sets a white lit material, and adds a mesh renderer behaviour to the entity.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "primitive": "The definition of the primitive to create.",
+        "entityName": "The desired name for the resulting scene entity."
+      },
+      "returns": "Promise<SceneEntity>",
+      "raises": [],
+      "side_effects": "Asynchronously fetches the white texture from Resources.",
+      "calls": [
+        "SceneEntity.instanciate",
+        "Resources.for(gl).getTexture",
+        "new Mesh",
+        "new LitMaterial",
+        "new MeshRendererBehaviour"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

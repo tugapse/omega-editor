@@ -1,52 +1,52 @@
 # NewProjectDialog (`src/app/components/home/project-dialogs/new-project-dialog.ts`)
 
-This component manages the user interface and logic for creating a new project, handling input validation, template selection, and communication of the resulting project data.
+This component manages the user interface and logic for initiating the creation of a new project, capturing name, description, and template selection.
 
 ## Look here to
-- How to trigger the creation of a new project from this dialog component
-- Where to set the initial template when opening the dialog
-- How to handle the API error message during project creation
-- What controls the 'busy' state during the submission process
-- Where to find the logic for validating the project name input
+- change the validation logic for the project name before submission
+- modify how the dialog emits the created project data and editor state
+- control when the dialog closes, especially when an API call is in progress
+- set an initial template for the dialog when it is opened from another view
+- change the default template selected when the dialog is first shown
 
 ## Not here
-- The definition of `ProjectResponse`: found in [../../../api/models/omega-api.models.ts](/api/models/omega-api.models.md).
-- The implementation of template loading: handled by `HomeService` ([../home.service.md](/app/components/home/home.service.md)).
-- The internationalization string definitions: managed by the `scoped` function from [../../../../i18n/i18n.ts](/i18n/i18n.md).
+- The definition of `ProjectResponse` is located in [../../../api/models/omega-api.models.md](/api/models/omega-api.models.md).
+- The logic for loading available templates is handled by `HomeService` ([../home.service.md](/app/components/home/home.service.md)).
+- The internationalization strings are managed via the `scoped` function in [../../../../i18n/i18n.md](/i18n/i18n.md).
 
 ## How it works
 ### Initializing the Dialog
-1. The component constructor calls `this.home.loadTemplates()` to populate available templates.
+1. The `NewProjectDialog` constructor calls `this.home.loadTemplates()` to populate available templates via `HomeService`.
 2. `ngOnInit` checks the `initialTemplate` input; if present, it sets the internal `template` signal.
-3. `ngAfterViewInit` uses `setTimeout` to focus the `nameInput` element.
+3. `ngAfterViewInit` uses `setTimeout` to focus the name input element (`nameInput`) after the view is ready.
 
 ### Submitting a New Project
-1. `submit()` is called, setting `touched` to true.
-2. It checks if `nameError()` is true or if `busy()` is true; if so, it returns early.
-3. `busy` is set to true, and `apiError` is cleared.
-4. It calls `this.home.create(this.name(), this.template(), this.description())` to create the project, awaiting the result.
-5. On success, it emits the `created` event with the `project` and the current `openEditor` state.
-6. On failure, it catches the error and sets `apiError` using `errorMessage` and the localized error message.
-7. Finally, `busy` is set back to false in the `finally` block.
+1. The `submit()` method is called, setting `touched` to true and checking `nameError()` and `busy()`.
+2. If validation passes, `busy` is set to true and `apiError` is cleared.
+3. `this.home.create()` is called with the current values of `name()`, `template()`, and `description()`.
+4. On success, `created` emits the `ProjectResponse` and the current `openEditor` signal value.
+5. On failure, `apiError` is set using `ErrorText.of()` and the translation scope.
+6. In the `finally` block, `busy` is set back to false.
 
 ### Closing the Dialog
-1. `close()` is called, which emits the `closed` event only if `busy()` is false.
+1. The `close()` method checks if `busy()` is false.
+2. If not busy, it emits the `closed` event.
 
 ## Changing it
-### Modifying Project Creation Logic
-1. Update the `submit()` method to change the arguments passed to `this.home.create()`.
-2. If the API contract changes, update the expected structure of `ProjectResponse` in [../../../api/models/omega-api.models.ts](/api/models/omega-api.models.md).
-3. If the success/failure handling needs to change, modify the `try...catch...finally` block in `submit()`.
+### Modifying Project Creation Dependencies
+1. Update the `HomeService` ([../home.service.md](/app/components/home/home.service.md)) to handle new creation parameters.
+2. Ensure the `ProjectResponse` model in [../../../api/models/omega-api.models.md](/api/models/omega-api.models.md) supports any new fields.
+3. Update the `submit()` method in this component to pass the new data structures to `this.home.create()`.
 
-### Changing Initial Template Behavior
-1. Modify `ngOnInit` to change how `this.initialTemplate()` is processed or if it is used to set `this.template`.
-2. Ensure that any calling component respects the `initialTemplate` input contract.
+### Changing Default Editor Behavior
+1. Modify the `openEditor` signal's initial value or how it is set in `submit()`.
+2. If the default behavior needs to change based on the template, the logic inside `submit()` must be adjusted.
 
 ## Contracts & pitfalls
-- The component relies on `HomeService` ([../home.service.md](/app/components/home/home.service.md)) to handle all backend interactions (`loadTemplates`, `create`).
-- The `nameError` computed signal depends on `this.home.projects()`, meaning any change to the project list returned by `HomeService` will affect validation here.
-- The `closed()` output will not fire if `busy()` is true, preventing premature closing during API calls.
-- The `nameInput` element must exist in the associated HTML template for `ngAfterViewInit` to focus it correctly.
+- The `submit()` method will immediately return if `nameError()` is true or if `busy()` is true.
+- The `close()` method will fail to emit if `busy()` is true, preventing premature closing during API operations.
+- The component relies on `HomeService` to have successfully loaded templates before submission is meaningful.
+- The `nameError` computed signal depends on `this.home.projects()` being up-to-date.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,91 @@
+{
+  "source_path": "/editor/assets/explorer/asset-types.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/asset-types.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.asset_explorer.asset_paths');",
+      "description": "A scoped translation function used to look up localized strings for asset type labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-types.ts#AssetTypes",
+      "label": "Class",
+      "name": "AssetTypes",
+      "parent": "",
+      "signature": "export class AssetTypes {",
+      "description": "Provides static methods to determine, label, and assign icons to assets based on their file name extensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-types.ts#AssetTypes.ofName",
+      "label": "Method",
+      "name": "AssetTypes.ofName",
+      "parent": "AssetTypes",
+      "signature": "static ofName(name: string): string",
+      "description": "Determines the asset type by first extracting the file name's extension using AssetPaths.extension, and then determines the type from that extension using AssetKinds.ofExtension.",
+      "params": {
+        "name": "The file name string."
+      },
+      "returns": "The corresponding asset type string, defaulting to 'raw'.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetPaths.extension",
+        "AssetKinds.ofExtension"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-types.ts#AssetTypes.label",
+      "label": "Method",
+      "name": "AssetTypes.label",
+      "parent": "AssetTypes",
+      "signature": "static label(type: string): string",
+      "description": "Retrieves the user-friendly, localized label for a specified asset type by looking up the label key associated with the type via AssetKinds.ofType and translating it using the scoped translation function tr.",
+      "params": {
+        "type": "The asset type string."
+      },
+      "returns": "The localized label, defaulting to the 'raw' label.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetKinds.ofType",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-types.ts#AssetTypes.icon",
+      "label": "Method",
+      "name": "AssetTypes.icon",
+      "parent": "AssetTypes",
+      "signature": "static icon(type: string): string",
+      "description": "Retrieves the Font Awesome icon class name associated with a given asset type by accessing the icon property of the type definition obtained from AssetKinds.ofType.",
+      "params": {
+        "type": "The asset type string."
+      },
+      "returns": "The icon class name, defaulting to the 'raw' icon.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetKinds.ofType"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

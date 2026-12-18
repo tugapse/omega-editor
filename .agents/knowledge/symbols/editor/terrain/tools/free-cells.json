@@ -1,0 +1,71 @@
+{
+  "source_path": "/editor/terrain/tools/free-cells.ts",
+  "symbols": [
+    {
+      "id": "src/editor/terrain/tools/free-cells.ts#FreeCell",
+      "label": "Type",
+      "name": "FreeCell",
+      "parent": "",
+      "signature": "export interface FreeCell { cx: number; cz: number; y: number; x0: number; z0: number; x1: number; z1: number; }",
+      "description": "Represents a free cell adjacent to existing terrain chunks. It stores the cell's coordinates (cx, cz), its calculated mean height (y), and its bounding box coordinates (x0, z0, x1, z1).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/tools/free-cells.ts#FreeCells",
+      "label": "Class",
+      "name": "FreeCells",
+      "parent": "",
+      "signature": "export class FreeCells {",
+      "description": "A utility class that provides static methods for calculating free cells adjacent to terrain and determining ray intersections within the terrain space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/tools/free-cells.ts#FreeCells.of",
+      "label": "Method",
+      "name": "FreeCells.of",
+      "parent": "FreeCells",
+      "signature": "static of(terrain: TerrainBehaviour): FreeCell[]",
+      "description": "Calculates all free cells that are adjacent to the existing terrain chunks. It iterates over neighbors returned by the terrain's grid, samples heights along shared edges, and computes the average height for each potential free cell.",
+      "params": {
+        "terrain": "The terrain behaviour instance containing grid information"
+      },
+      "returns": "An array of FreeCell objects representing the adjacent free cells.",
+      "raises": [],
+      "side_effects": "Reads terrain grid data and calls grid.heightAt() for height sampling.",
+      "calls": [
+        "TerrainBehaviour.grid.freeNeighbours",
+        "TerrainBehaviour.grid.get",
+        "TerrainBehaviour.grid.heightAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/tools/free-cells.ts#FreeCells.onRay",
+      "label": "Method",
+      "name": "FreeCells.onRay",
+      "parent": "FreeCells",
+      "signature": "static onRay(cells: FreeCell[], o: ArrayLike<number>, d: ArrayLike<number>): { cell: FreeCell; t: number } | null",
+      "description": "Finds the first free cell intersected by a ray defined by an origin and a direction. It checks for near-zero vertical direction components and iterates through cells, calculating the intersection parameter 't' to find the closest valid hit.",
+      "params": {
+        "cells": "Array of potential FreeCell objects",
+        "o": "Ray origin [x, y, z]",
+        "d": "Ray direction [x, y, z]"
+      },
+      "returns": "An object containing the intersected FreeCell and the distance parameter 't', or null if no intersection occurs.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "source_path": "/editor/terrain/relief/layers/shape-handles.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#HandleRole",
+      "label": "Type",
+      "name": "HandleRole",
+      "parent": "",
+      "signature": "export type HandleRole = 'center' | 'radius' | 'edge' | 'aspect' | 'full' | 'reach' | 'point';",
+      "description": "Defines the specific role a geometric handle can play on a shape, such as controlling the center, radius, or a specific point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#ShapeHandle",
+      "label": "Interface",
+      "name": "ShapeHandle",
+      "parent": "",
+      "signature": "export interface ShapeHandle { id: string; role: HandleRole; u: number; v: number; }",
+      "description": "Represents a geometric handle associated with a shape, storing its unique identifier, its functional role, and its relative coordinates (u, v).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#SQUARE",
+      "label": "Constant",
+      "name": "SQUARE",
+      "parent": "",
+      "signature": "const SQUARE: ShapeFrame = { sx: 1, sz: 1 };",
+      "description": "A constant configuration object representing a square frame, used as a default terrain proportion.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#ShapeHandles",
+      "label": "Class",
+      "name": "ShapeHandles",
+      "parent": "",
+      "signature": "export class ShapeHandles {",
+      "description": "A utility class responsible for calculating the geometric handles, outlines, and interaction logic for various shape types within the terrain editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#ShapeHandles.of",
+      "label": "Method",
+      "name": "ShapeHandles.of",
+      "parent": "ShapeHandles",
+      "signature": "static of(shape: LayerShape, frame: ShapeFrame = SQUARE): ShapeHandle[]",
+      "description": "Calculates and returns an array of geometric handles for a given shape based on its kind. It returns specific handles for 'blob', 'band', and 'path' shapes, or an empty array for others.",
+      "params": {
+        "shape": "The shape to analyze",
+        "frame": "The terrain's proportions, defaults to SQUARE"
+      },
+      "returns": "An array of ShapeHandle objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeHandles.fromBlob",
+        "ShapeHandles.fromEdge"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#ShapeHandles.drag",
+      "label": "Method",
+      "name": "ShapeHandles.drag",
+      "parent": "ShapeHandles",
+      "signature": "static drag(shape: LayerShape, handle: string, u: number, v: number, frame: ShapeFrame = SQUARE): Partial<LayerShape>",
+      "description": "Calculates the resulting partial shape update when a specific handle is dragged to a given relative coordinate (u, v). It clamps the input coordinates before applying kind-specific logic for 'blob', 'band', or 'path' shapes.",
+      "params": {
+        "shape": "The shape being modified",
+        "handle": "The identifier of the handle being dragged",
+        "u": "The relative horizontal coordinate of the drag target",
+        "v": "The relative vertical coordinate of the drag target",
+        "frame": "The terrain's proportions, defaults to SQUARE"
+      },
+      "returns": "A partial LayerShape object describing the change, or an empty object if the handle is not applicable",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeHandles.clamp",
+        "ShapeHandles.fromBlob",
+        "ShapeWeights.edgeFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#ShapeHandles.insertPathPoint",
+      "label": "Method",
+      "name": "ShapeHandles.insertPathPoint",
+      "parent": "ShapeHandles",
+      "signature": "static insertPathPoint(points: [number, number][], u: number, v: number): [number, number][]",
+      "description": "Inserts a new point into a path array based on the closest location derived from relative coordinates (u, v). If the path has fewer than two points, the point is appended; otherwise, it finds the closest segment using projection and inserts the point accordingly.",
+      "params": {
+        "points": "The existing array of path points",
+        "u": "The relative horizontal coordinate for the new point",
+        "v": "The relative vertical coordinate for the new point"
+      },
+      "returns": "A new array of path points including the inserted point",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeHandles.clamp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#ShapeHandles.outline",
+      "label": "Method",
+      "name": "ShapeHandles.outline",
+      "parent": "ShapeHandles",
+      "signature": "static outline(shape: LayerShape, frame: ShapeFrame = SQUARE, steps = 72): ShapeLine[]",
+      "description": "Generates the geometric outline of a shape, returning one or two ShapeLine objects depending on the shape kind. For blobs, it generates inner and outer rings incorporating noise if roughness is set; for bands, it generates lines based on reach and full distances.",
+      "params": {
+        "shape": "The shape to outline",
+        "frame": "The terrain's proportions, defaults to SQUARE",
+        "steps": "The number of points to use along a closed outline, defaults to 72"
+      },
+      "returns": "An array of ShapeLine objects representing the shape's outline",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeHandles.fromBlob",
+        "ShapeHandles.fromEdge",
+        "ShapeNoise.fbm"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#ShapeHandles.fromBlob",
+      "label": "Method",
+      "name": "ShapeHandles.fromBlob",
+      "parent": "ShapeHandles",
+      "signature": "private static fromBlob(s: BlobShape, angle: number, dist: number, frame: ShapeFrame): [number, number]",
+      "description": "Calculates a point in relative coordinates based on an angle and distance from a blob's center. It converts the angle from degrees to radians for trigonometric calculations.",
+      "params": {
+        "s": "The BlobShape instance",
+        "angle": "The angle in degrees",
+        "dist": "The distance from the center",
+        "frame": "The terrain's proportions"
+      },
+      "returns": "A relative coordinate [u, v]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#ShapeHandles.fromEdge",
+      "label": "Method",
+      "name": "ShapeHandles.fromEdge",
+      "parent": "ShapeHandles",
+      "signature": "private static fromEdge(s: BandShape, dist: number, frame: ShapeFrame): [number, number]",
+      "description": "Calculates a point in relative coordinates based on a distance from a band's edge. It determines the point's location based on whether the edge is 'near', 'far', 'left', or 'right'.",
+      "params": {
+        "s": "The BandShape instance",
+        "dist": "The distance from the edge",
+        "frame": "The terrain's proportions"
+      },
+      "returns": "A relative coordinate [u, v]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#ShapeHandles.clamp",
+      "label": "Method",
+      "name": "ShapeHandles.clamp",
+      "parent": "ShapeHandles",
+      "signature": "private static clamp(x: number, a: number, b: number): number",
+      "description": "Constrains a numerical value 'x' to be within a specified inclusive range defined by 'a' (minimum) and 'b' (maximum).",
+      "params": {
+        "x": "The value to clamp",
+        "a": "The minimum boundary",
+        "b": "The maximum boundary"
+      },
+      "returns": "The clamped value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-handles.ts#ShapeLine",
+      "label": "Interface",
+      "name": "ShapeLine",
+      "parent": "",
+      "signature": "export interface ShapeLine { points: [number, number][]; soft: boolean; }",
+      "description": "Defines a line segment used for drawing, containing an array of relative points and a boolean indicating if it represents the soft (inner) border.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

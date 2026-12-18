@@ -1,0 +1,127 @@
+{
+  "source_path": "/editor/props/models/model-reader.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/models/model-reader.ts#ModelSourceMaterial",
+      "label": "Interface",
+      "name": "ModelSourceMaterial",
+      "parent": "",
+      "signature": "export interface ModelSourceMaterial { name?: string; color: [number, number, number, number]; image?: TexturePixels; }",
+      "description": "Represents a single material within a model, containing its name and color information. It optionally includes a decoded albedo image.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-reader.ts#ModelSource",
+      "label": "Interface",
+      "name": "ModelSource",
+      "parent": "",
+      "signature": "export interface ModelSource { ref: string; parts: { material: number; mesh: RawMesh }[]; materials: ModelSourceMaterial[]; missingImages: string[]; }",
+      "description": "Defines the structure of a model after it has been processed for baking. It contains references, mesh parts grouped by material, material definitions, and a list of missing image references.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-reader.ts#ModelSources",
+      "label": "Type",
+      "name": "ModelSources",
+      "parent": "",
+      "signature": "export type ModelSources = ReadonlyMap<string, ModelSource>;",
+      "description": "A type alias representing a map where keys are model references and values are the corresponding ModelSource structures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-reader.ts#NO_MATERIAL",
+      "label": "Constant",
+      "name": "NO_MATERIAL",
+      "parent": "",
+      "signature": "const NO_MATERIAL: ModelSourceMaterial = { color: [0.8, 0.8, 0.8, 1] };",
+      "description": "A default material definition used for meshes that do not have an explicit material assigned in the source data. It has a light gray color.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-reader.ts#ModelReader",
+      "label": "Class",
+      "name": "ModelReader",
+      "parent": "",
+      "signature": "export class ModelReader { ... }",
+      "description": "Service that transforms raw, parsed model data (from FBX or COLLADA) into structured arrays of meshes and materials suitable for the baking process. It handles world matrix calculation and mesh/material aggregation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-reader.ts#ModelReader.parts",
+      "label": "Method",
+      "name": "ModelReader.parts",
+      "parent": "ModelReader",
+      "signature": "static parts(data: ModelData): { parts: ModelSource['parts']; materialCount: number }",
+      "description": "Generates the mesh parts and the total material count from parsed model data. It first calculates all world matrices, then iterates through nodes to transform vertices and normals into world space, aggregating them into RawMesh structures grouped by material index. It also flips triangle winding order if the transformation matrix determinant is negative.",
+      "params": {
+        "data": "The parsed model data."
+      },
+      "returns": "An object containing the array of mesh parts and the total number of materials used.",
+      "raises": [],
+      "side_effects": "Mutates the internal state of the Map used for aggregation (byMaterial).",
+      "calls": [
+        "ModelReader.worldMatrices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-reader.ts#ModelReader.materials",
+      "label": "Method",
+      "name": "ModelReader.materials",
+      "parent": "ModelReader",
+      "signature": "static materials(data: ModelData, images: Map<number, TexturePixels>, count: number): ModelSourceMaterial[]",
+      "description": "Constructs the final array of ModelSourceMaterial objects from parsed data and decoded images. It iterates up to the specified count, substituting the NO_MATERIAL definition if the material data for an index is null, and attaching the corresponding image if available.",
+      "params": {
+        "data": "The parsed model data.",
+        "images": "A map containing the decoded albedo for each material index.",
+        "count": "The total number of materials used by the mesh parts."
+      },
+      "returns": "An array of ModelSourceMaterial objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-reader.ts#ModelReader.worldMatrices",
+      "label": "Method",
+      "name": "ModelReader.worldMatrices",
+      "parent": "ModelReader",
+      "signature": "private static worldMatrices(data: ModelData): mat4[]",
+      "description": "Calculates the world matrix for every node in the model hierarchy. It uses a recursive helper function (`at`) to determine the world matrix by multiplying the parent's world matrix by the node's local matrix. If a parent is invalid (e.g., due to a hierarchy loop), the node's local matrix is used as the world matrix.",
+      "params": {
+        "data": "The parsed model data."
+      },
+      "returns": "An array of mat4 objects, where each element is the world matrix corresponding to a node.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "source_path": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog",
+      "label": "Class",
+      "name": "ScriptSettingsDialog",
+      "parent": "",
+      "signature": "export class ScriptSettingsDialog {",
+      "description": "Component that manages the user interface for editing the metadata settings of a script asset. It reads initial settings and emits updated metadata upon submission.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptSettingsService.isTaken"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.tr",
+      "label": "Property",
+      "name": "ScriptSettingsDialog.tr",
+      "parent": "ScriptSettingsDialog",
+      "signature": "protected readonly tr = tr;",
+      "description": "A localized string translator instance used within the component for displaying error messages and UI text.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.types",
+      "label": "Property",
+      "name": "ScriptSettingsDialog.types",
+      "parent": "ScriptSettingsDialog",
+      "signature": "protected readonly types = [ClassType.EntityBehaviour, ClassType.RenderBehaviour];",
+      "description": "A read-only array containing the valid ClassType values that this dialog handles for script settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.scripts",
+      "label": "Property",
+      "name": "ScriptSettingsDialog.scripts",
+      "parent": "ScriptSettingsDialog",
+      "signature": "private readonly scripts = inject(ScriptSettingsService);",
+      "description": "Injected instance of ScriptSettingsService, used to check for the uniqueness of script names.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.settings",
+      "label": "Property",
+      "name": "ScriptSettingsDialog.settings",
+      "parent": "ScriptSettingsDialog",
+      "signature": "readonly settings = input.required<ScriptSettings>();",
+      "description": "Required input signal providing the current settings object for the script being edited.",
+      "params": {
+        "settings": "The ScriptSettings object containing the script's state and metadata."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.busy",
+      "label": "Property",
+      "name": "ScriptSettingsDialog.busy",
+      "parent": "ScriptSettingsDialog",
+      "signature": "readonly busy = input(false);",
+      "description": "Optional input signal indicating whether the system is currently busy, which can prevent submissions or closures.",
+      "params": {
+        "busy": "A boolean indicating if the operation is busy (default false)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.save",
+      "label": "Property",
+      "name": "ScriptSettingsDialog.save",
+      "parent": "ScriptSettingsDialog",
+      "signature": "readonly save = output<ScriptMetadata>();",
+      "description": "Output event emitter that signals when the user submits valid changes, emitting the final ScriptMetadata.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.openCode",
+      "label": "Property",
+      "name": "ScriptSettingsDialog.openCode",
+      "parent": "ScriptSettingsDialog",
+      "signature": "readonly openCode = output<void>();",
+      "description": "Output event emitter that signals when the user wishes to open the code editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.closed",
+      "label": "Property",
+      "name": "ScriptSettingsDialog.closed",
+      "parent": "ScriptSettingsDialog",
+      "signature": "readonly closed = output<void>();",
+      "description": "Output event emitter that signals when the dialog should be closed, typically upon pressing the Escape key.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.saved",
+      "label": "Method",
+      "name": "ScriptSettingsDialog.saved",
+      "parent": "ScriptSettingsDialog",
+      "signature": "protected readonly saved = computed(() => {",
+      "description": "Computes the metadata that was previously saved for the script. It returns the metadata if the settings state kind is 'ready' or 'missing'; otherwise, it returns null.",
+      "params": {},
+      "returns": "the ScriptMetadata object, or null if the state kind is not 'ready' or 'missing'",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.draft",
+      "label": "Method",
+      "name": "ScriptSettingsDialog.draft",
+      "parent": "ScriptSettingsDialog",
+      "signature": "protected readonly draft = linkedSignal(() => this.saved());",
+      "description": "Creates a linked signal initialized with the value of the `saved` computed signal. This signal holds the mutable draft state of the metadata.",
+      "params": {},
+      "returns": "the ScriptMetadata object from `saved`",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.nameError",
+      "label": "Method",
+      "name": "ScriptSettingsDialog.nameError",
+      "parent": "ScriptSettingsDialog",
+      "signature": "protected readonly nameError = computed(() => {",
+      "description": "Computes whether the draft name is invalid. It returns an error message if the name is empty, or if the name is taken by another script, otherwise it returns null.",
+      "params": {},
+      "returns": "a string containing an error message, or null if the name is valid",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptSettingsService.isTaken"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.renamed",
+      "label": "Method",
+      "name": "ScriptSettingsDialog.renamed",
+      "parent": "ScriptSettingsDialog",
+      "signature": "protected readonly renamed = computed(() => {",
+      "description": "Computes a boolean indicating if the script is in a 'ready' state and if the current draft name differs from the saved name.",
+      "params": {},
+      "returns": "true if the script is ready and the name has changed, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.edit",
+      "label": "Method",
+      "name": "ScriptSettingsDialog.edit",
+      "parent": "ScriptSettingsDialog",
+      "signature": "protected edit(change: Partial<ScriptMetadata>): void {",
+      "description": "Updates the draft metadata by merging the provided partial changes into the current draft state.",
+      "params": {
+        "change": "Partial<ScriptMetadata> containing the fields to update."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal draft signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.submit",
+      "label": "Method",
+      "name": "ScriptSettingsDialog.submit",
+      "parent": "ScriptSettingsDialog",
+      "signature": "protected submit(event: Event): void {",
+      "description": "Handles form submission by preventing default behavior, validating the draft, and emitting the trimmed metadata if valid. It returns early if the draft is missing, the name is invalid, or the component is busy.",
+      "params": {
+        "event": "The DOM event object from the form submission."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits the save output event",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts#ScriptSettingsDialog.onKey",
+      "label": "Method",
+      "name": "ScriptSettingsDialog.onKey",
+      "parent": "ScriptSettingsDialog",
+      "signature": "@HostListener('keydown', ['$event']) protected onKey(event: KeyboardEvent): void {",
+      "description": "Listens for keyboard events on the host element. If the 'Escape' key is pressed and the component is not busy, it stops propagation and emits the closed event.",
+      "params": {
+        "event": "The KeyboardEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops event propagation, emits the closed output event",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

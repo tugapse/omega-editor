@@ -1,0 +1,70 @@
+{
+  "source_path": "/app/components/home/project-card.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/project-card.ts#ProjectCard",
+      "label": "Class",
+      "name": "ProjectCard",
+      "parent": "",
+      "signature": "export class ProjectCard {",
+      "description": "A utility class providing static methods to format and style project data for display in lists. It handles generating color hues from IDs, calculating relative time from ISO dates, and creating name abbreviations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-card.ts#ProjectCard.relativeTime",
+      "label": "Method",
+      "name": "ProjectCard.relativeTime",
+      "parent": "ProjectCard",
+      "signature": "static relativeTime(iso: string | null | undefined, now = new Date()): string",
+      "description": "Converts an ISO date string into a human-readable relative time string. It checks for null/undefined or invalid dates, calculates the time difference in seconds, and returns localized strings based on time thresholds (just now, minutes ago, hours ago, days ago) or a formatted date string if older than 30 days.",
+      "params": {
+        "iso": "The ISO date string of the event",
+        "now": "The reference date/time for comparison (defaults to current time)"
+      },
+      "returns": "The relative time string, or an empty string if the input is invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-card.ts#ProjectCard.hue",
+      "label": "Method",
+      "name": "ProjectCard.hue",
+      "parent": "ProjectCard",
+      "signature": "static hue(id: string): number",
+      "description": "Generates a consistent, deterministic hue value between 0 and 359 based on the input project ID string. It iteratively updates a hue value using a hashing formula based on the character codes of the ID.",
+      "params": {
+        "id": "The unique identifier of the project"
+      },
+      "returns": "The calculated hue value (a number between 0 and 359).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-card.ts#ProjectCard.initials",
+      "label": "Method",
+      "name": "ProjectCard.initials",
+      "parent": "ProjectCard",
+      "signature": "static initials(name: string): string",
+      "description": "Generates a short, standardized two-letter initials abbreviation from a full project name. It splits the name by various delimiters, returns '?' if no words are found, uses the first two letters if only one word exists, or combines the first letters of the first two words if multiple words are present.",
+      "params": {
+        "name": "The full name of the project"
+      },
+      "returns": "The two-letter abbreviation (e.g., \"TE\" for \"Terrain Example\").",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

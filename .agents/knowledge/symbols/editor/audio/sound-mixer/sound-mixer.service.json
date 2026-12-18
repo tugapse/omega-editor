@@ -1,0 +1,644 @@
+{
+  "source_path": "/editor/audio/sound-mixer/sound-mixer.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#MAX_ACTIVE_VOICES",
+      "label": "Constant",
+      "name": "MAX_ACTIVE_VOICES",
+      "parent": "",
+      "signature": "const MAX_ACTIVE_VOICES = 48;",
+      "description": "Defines the maximum number of concurrent audio voices that the mixer will allow to prevent audio thread saturation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SCHEDULER_INTERVAL_MS",
+      "label": "Constant",
+      "name": "SCHEDULER_INTERVAL_MS",
+      "parent": "",
+      "signature": "const SCHEDULER_INTERVAL_MS = 25;",
+      "description": "Sets the time interval in milliseconds at which the audio scheduler calls itself to schedule upcoming notes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#LOOKAHEAD_SEC",
+      "label": "Constant",
+      "name": "LOOKAHEAD_SEC",
+      "parent": "",
+      "signature": "const LOOKAHEAD_SEC = 0.16;",
+      "description": "Determines how far ahead in time the scheduler looks to schedule notes, ensuring smooth playback continuity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService",
+      "label": "Class",
+      "name": "SoundMixerPlaybackService",
+      "parent": "",
+      "signature": "@Injectable() export class SoundMixerPlaybackService {",
+      "description": "Service that manages the entire lifecycle of audio playback, including scheduling musical notes, handling polyphony, providing live previewing, and rendering the sequence to a WAV file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.sequence",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.sequence",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly sequence = this.state.sequence;",
+      "description": "Provides read-only access to the current sequence of musical notes managed by the state service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.totalDuration",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.totalDuration",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly totalDuration = this.state.totalDuration;",
+      "description": "Provides read-only access to the total duration of the current musical sequence.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.isPlaying",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.isPlaying",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly isPlaying = signal(false);",
+      "description": "A signal indicating whether the audio sequence is currently playing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.isPaused",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.isPaused",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly isPaused = signal(false);",
+      "description": "A signal indicating whether the audio sequence is currently paused.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.isExporting",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.isExporting",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly isExporting = signal(false);",
+      "description": "A signal indicating whether the audio rendering process is currently active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.playbackTime",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.playbackTime",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "readonly playbackTime = signal(0);",
+      "description": "A signal representing the current playback position in song time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.activeVoices",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.activeVoices",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private activeVoices = new Set<ActiveVoice>();",
+      "description": "Stores the set of currently active voice instances being played.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.playheadAnimationId",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.playheadAnimationId",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private playheadAnimationId: number | null = null;",
+      "description": "Holds the ID returned by requestAnimationFrame for the visual playhead update loop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.schedulerTimerId",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.schedulerTimerId",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private schedulerTimerId: ReturnType<typeof setInterval> | null = null;",
+      "description": "Holds the ID returned by setInterval for the audio scheduling loop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.lastFreqByTrack",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.lastFreqByTrack",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private lastFreqByTrack: Record<number, number> = {};",
+      "description": "A map storing the frequency of the last note played for each track, used to ensure smooth transitions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.frameCallback",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.frameCallback",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private frameCallback: ((time: number) => void) | null = null;",
+      "description": "Stores the callback function used to update the visual playhead on every animation frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.trackGains",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.trackGains",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private trackGains = new Map<number, GainNode>();",
+      "description": "A map holding the GainNode objects for each track, allowing individual volume control.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.songOriginCtxTime",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.songOriginCtxTime",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private songOriginCtxTime = 0;",
+      "description": "Stores the AudioContext timestamp that corresponds to song time 0 for the current playback loop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.scheduledSongCursor",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.scheduledSongCursor",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private scheduledSongCursor = 0;",
+      "description": "Tracks the song time cursor up to which notes have been scheduled during the current playback pass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.engine",
+      "label": "Property",
+      "name": "SoundMixerPlaybackService.engine",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private engine!: AudioEngine;",
+      "description": "Holds the reference to the underlying AudioEngine instance after initialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.constructor",
+      "label": "Constructor",
+      "name": "SoundMixerPlaybackService.constructor",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "constructor() {",
+      "description": "Initializes the service and sets up an Angular effect to keep track gains synchronized with state changes. This effect runs whenever the state's tracks or master volume changes, adjusting the gain nodes in real-time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the gain values of track and master nodes based on state changes.",
+      "calls": [
+        "this.state.tracks",
+        "this.state.masterVolume",
+        "this.engine.getContext",
+        "this.engine.getSynthBus",
+        "this.state.trackEffectiveGain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.initAudio",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.initAudio",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private initAudio(): AudioContext {",
+      "description": "Initializes the AudioService, populating the internal AudioEngine, and returns the active AudioContext. It also sets the master gain target at the current context time.",
+      "params": {},
+      "returns": "The initialized AudioContext object.",
+      "raises": [],
+      "side_effects": "Initializes the AudioService and sets the engine reference.",
+      "calls": [
+        "this.audioService.init",
+        "this.engine.getContext",
+        "this.engine.getSynthBus",
+        "this.state.masterVolume"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.getTrackGain",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.getTrackGain",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private getTrackGain(trackIndex: number): GainNode {",
+      "description": "Retrieves an existing GainNode for a given track index from the internal map, or creates a new one if it doesn't exist. If created, it connects the new node to the synth bus and sets its initial gain based on the state.",
+      "params": {
+        "trackIndex": "The index identifying the specific track."
+      },
+      "returns": "The GainNode associated with the specified track.",
+      "raises": [],
+      "side_effects": "Creates and connects a new GainNode to the synth bus if the track index is new.",
+      "calls": [
+        "this.engine.getContext",
+        "this.state.trackEffectiveGain",
+        "this.engine.getSynthBus"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.trackVoice",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.trackVoice",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private trackVoice(voice: ActiveVoice): void {",
+      "description": "Manages the set of active voices by adding the provided voice to the tracking set. If the voice count exceeds MAX_ACTIVE_VOICES, it forcibly stops and removes the oldest voice from the set to enforce polyphony limits.",
+      "params": {
+        "voice": "The ActiveVoice instance to be tracked."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the activeVoices set and potentially calls fadeOutAndStop on an existing voice.",
+      "calls": [
+        "oldest.fadeOutAndStop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.previewPreset",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.previewPreset",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "previewPreset(preset: SynthPreset) {",
+      "description": "Previews a single synth preset sound immediately. It initializes the audio context, triggers a single voice using the specified preset, and tracks the resulting voice against the polyphony limit.",
+      "params": {
+        "preset": "The SynthPreset defining the sound to preview."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers audio playback via MixerVoices.trigger and adds the resulting voice to activeVoices.",
+      "calls": [
+        "this.initAudio",
+        "MixerVoices.trigger",
+        "this.trackVoice"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.previewPattern",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.previewPattern",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "previewPattern(pattern: SoundPatternPreset) {",
+      "description": "Previews a compound multi-sound pattern by scheduling all notes within the pattern relative to a base time. It sorts the notes by offset time, triggers each voice, and tracks them, while maintaining frequency history for smooth transitions.",
+      "params": {
+        "pattern": "The SoundPatternPreset containing the notes to preview."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers multiple audio voices via MixerVoices.trigger and adds them to activeVoices.",
+      "calls": [
+        "this.initAudio",
+        "MixerVoices.trigger",
+        "this.trackVoice"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.playSequence",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.playSequence",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "playSequence(onFrameUpdate: (time: number) => void) {",
+      "description": "Starts the playback of the entire sequence. It checks if the sequence is empty or already playing, initializes the audio context, sets the song origin time, starts the scheduling timer, and begins the visual playhead animation loop.",
+      "params": {
+        "onFrameUpdate": "A callback function executed on every animation frame, receiving the current song time."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets isPlaying to true, starts setInterval and requestAnimationFrame, and initializes audio context.",
+      "calls": [
+        "this.initAudio",
+        "this.scheduleWindow",
+        "setInterval",
+        "this.animatePlayhead"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.scheduleWindow",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.scheduleWindow",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private scheduleWindow(): void {",
+      "description": "Repeatedly schedules upcoming notes within a defined lookahead window based on the current playback time. It handles standard scheduling, loop wrapping logic, and ensures notes are only scheduled if the track is audible.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers audio playback via MixerVoices.trigger and updates lastFreqByTrack.",
+      "calls": [
+        "this.engine.getContext",
+        "this.getTrackGain",
+        "MixerVoices.trigger",
+        "this.state.isTrackAudible",
+        "this.lastFreqByTrack"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.pauseSequence",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.pauseSequence",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "pauseSequence() {",
+      "description": "Pauses the current playback by calculating the current position relative to the song origin time and setting the isPaused flag to true. It then cleans up any active audio playback resources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets isPaused to true and calls cleanupActivePlayback.",
+      "calls": [
+        "this.engine.getContext",
+        "this.cleanupActivePlayback"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.stopSequence",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.stopSequence",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "stopSequence() {",
+      "description": "Stops playback entirely, resetting both the isPlaying and isPaused flags to false, and resetting the playback time to zero. It ensures all active audio resources are cleaned up and notifies the frame callback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets flags to false, resets playbackTime, and calls cleanupActivePlayback.",
+      "calls": [
+        "this.cleanupActivePlayback"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.seekTo",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.seekTo",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "seekTo(time: number, onFrameUpdate: (time: number) => void) {",
+      "description": "Jumps the playback position to a specified song time. If the service was previously playing, it resumes playback after setting the new time; otherwise, it just sets the time and notifies the frame callback.",
+      "params": {
+        "time": "The target song time in seconds.",
+        "onFrameUpdate": "A callback function executed on every animation frame with the current song time."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates playbackTime and potentially restarts the scheduling/animation loops.",
+      "calls": [
+        "this.cleanupActivePlayback",
+        "this.playSequence"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.rescaleForBpm",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.rescaleForBpm",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "rescaleForBpm(ratio: number, onFrameUpdate: (time: number) => void): void {",
+      "description": "Adjusts the current playback position based on a given BPM ratio. If the service is active, it seeks to the scaled position; otherwise, it updates the playback time directly.",
+      "params": {
+        "ratio": "The scaling factor for the tempo.",
+        "onFrameUpdate": "A callback function executed on every animation frame with the current song time."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates playbackTime or calls seekTo.",
+      "calls": [
+        "this.seekTo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.cleanupActivePlayback",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.cleanupActivePlayback",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private cleanupActivePlayback() {",
+      "description": "Stops the scheduler timer and cancels the playhead animation loop. It also iterates over all active voices and stops them using the current audio context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears timers, cancels animation frame requests, and stops all active audio voices.",
+      "calls": [
+        "clearInterval",
+        "cancelAnimationFrame",
+        "voice.fadeOutAndStop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.animatePlayhead",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.animatePlayhead",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private animatePlayhead(onFrameUpdate: (time: number) => void) {",
+      "description": "Runs a requestAnimationFrame loop to update the visual playback time. It calculates the current position based on the AudioContext time, handles looping if enabled, and stops the sequence if it exceeds the total duration without looping.",
+      "params": {
+        "onFrameUpdate": "A callback function executed on every animation frame with the current song time."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates playbackTime via signal and schedules the next frame via requestAnimationFrame.",
+      "calls": [
+        "this.engine.getContext",
+        "this.state.loop",
+        "this.stopSequence",
+        "requestAnimationFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.renderWavBlob",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.renderWavBlob",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "async renderWavBlob(): Promise<Blob | null> {",
+      "description": "Renders the entire audible sequence into an OfflineAudioContext. It sets up a chain of effects (compressor, reverb, delay), iterates over audible notes, triggers them on the offline context, waits for rendering to complete, and converts the resulting AudioBuffer to a WAV Blob.",
+      "params": {},
+      "returns": "A promise resolving to the WAV Blob, or null if rendering fails.",
+      "raises": [],
+      "side_effects": "Sets isExporting to true/false and performs audio rendering.",
+      "calls": [
+        "this.sequence.filter",
+        "this.state.isTrackAudible",
+        "new OfflineAudioContext",
+        "this.getReverbIR",
+        "MixerVoices.trigger",
+        "offlineCtx.startRendering",
+        "this.audioBufferToWav"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.exportWav",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.exportWav",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "async exportWav(fileName = `SoundMixer_${Date.now()}.wav`) {",
+      "description": "Triggers the rendering of the sequence to a WAV Blob by calling renderWavBlob. If successful, it uses the FileDownloadService to automatically save the resulting blob with the provided or default filename.",
+      "params": {
+        "fileName": "The desired name for the exported file, defaulting to a timestamped name."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls renderWavBlob and triggers file download via downloads.save.",
+      "calls": [
+        "this.renderWavBlob",
+        "this.downloads.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.getReverbIR",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.getReverbIR",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private getReverbIR(ctx: BaseAudioContext): AudioBuffer {",
+      "description": "Generates a simple impulse response buffer for use as a reverb effect. It creates a buffer of a specified length and fills it with random values decaying according to a cubic envelope.",
+      "params": {
+        "ctx": "The AudioContext used to determine the sample rate."
+      },
+      "returns": "The generated impulse response AudioBuffer.",
+      "raises": [],
+      "side_effects": "Creates and populates an AudioBuffer.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.audioBufferToWav",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.audioBufferToWav",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "private audioBufferToWav(abuffer: AudioBuffer): Blob {",
+      "description": "Converts an input AudioBuffer into a standard WAV Blob format. It constructs the necessary WAV header (including RIFF and fmt chunks) and samples the audio data into 16-bit PCM format before packaging it into a Blob.",
+      "params": {
+        "abuffer": "The AudioBuffer containing the audio data to be converted."
+      },
+      "returns": "The resulting WAV Blob.",
+      "raises": [],
+      "side_effects": "Creates and returns a Blob object.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.service.ts#SoundMixerPlaybackService.loadDemoSong",
+      "label": "Method",
+      "name": "SoundMixerPlaybackService.loadDemoSong",
+      "parent": "SoundMixerPlaybackService",
+      "signature": "loadDemoSong(type: string, presets: SynthPreset[], targetDuration: number = 8.0) {",
+      "description": "Loads a pre-configured sequence based on a specified genre type. It first stops any current playback, checks for a predefined genre, and if not found, it constructs a sequence by combining base patterns for 'techno', 'synthwave', 'ambient', etc. Finally, it replicates the base pattern to match the target duration and tunes the result.",
+      "params": {
+        "type": "The genre identifier string (e.g., 'techno').",
+        "presets": "An array of available SynthPreset objects.",
+        "targetDuration": "The desired total length of the generated song in seconds, defaulting to 8.0."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the service state by setting the sequence, BPM, and loop status.",
+      "calls": [
+        "this.stopSequence",
+        "GameDemoSongs.has",
+        "GameDemoSongs.build",
+        "this.state.pushHistory",
+        "this.state.bpm.set",
+        "this.state.loop.set",
+        "this.state.selectedNoteIds.set",
+        "this.sequence.set",
+        "GameDemoSongs.tune",
+        "this.state.bpm.set",
+        "this.state.selectedNoteIds.set",
+        "this.sequence.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

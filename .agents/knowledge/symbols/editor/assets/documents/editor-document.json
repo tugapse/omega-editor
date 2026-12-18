@@ -1,0 +1,172 @@
+{
+  "source_path": "/editor/assets/documents/editor-document.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/documents/editor-document.ts#BlobType",
+      "label": "Type",
+      "name": "BlobType",
+      "parent": "",
+      "signature": "export type BlobType = 'f32' | 'u8';",
+      "description": "Defines the possible element types for a packed array stored in a binary file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.ts#BlobEntry",
+      "label": "Interface",
+      "name": "BlobEntry",
+      "parent": "",
+      "signature": "export interface BlobEntry { type: BlobType; offset: number; length: number; }",
+      "description": "Describes the location and type of a single packed array within the binary file.",
+      "params": {
+        "type": "The element type of the packed array ('f32' or 'u8').",
+        "offset": "The byte offset where the array begins in the binary file, which must be a multiple of 4.",
+        "length": "The total number of elements in the array."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.ts#BlobTable",
+      "label": "Interface",
+      "name": "BlobTable",
+      "parent": "",
+      "signature": "export interface BlobTable { file: string; entries: Record<string, BlobEntry>; }",
+      "description": "Represents the metadata for the binary file associated with a document, including the filename and a map of array entries.",
+      "params": {
+        "file": "The file name of the binary data, located in the document's folder.",
+        "entries": "A record mapping array names to their respective BlobEntry metadata."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.ts#DocumentEnvelope",
+      "label": "Interface",
+      "name": "DocumentEnvelope",
+      "parent": "",
+      "signature": "export interface DocumentEnvelope<T = unknown> { format: string; version: number; data: T; blobs?: BlobTable; }",
+      "description": "Defines the structure of the JSON envelope that encapsulates an editor document, including its format ID, version, data payload, and optional binary blob references.",
+      "params": {
+        "T": "The type of the document's primary data payload."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.ts#Migration",
+      "label": "Type",
+      "name": "Migration",
+      "parent": "",
+      "signature": "export type Migration = (data: any) => any;",
+      "description": "Specifies a function signature used to transform document data from an older version to a newer version.",
+      "params": {
+        "data": "The data payload from the preceding version."
+      },
+      "returns": "The transformed data payload for the subsequent version.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.ts#DocumentError",
+      "label": "Class",
+      "name": "DocumentError",
+      "parent": "",
+      "signature": "export class DocumentError extends Error { constructor(public readonly reason: 'json' | 'format' | 'newer', message: string) { super(message); } }",
+      "description": "Represents an error encountered during document loading or validation, such as invalid JSON, format mismatch, or version incompatibility.",
+      "params": {
+        "reason": "The specific reason for the error ('json', 'format', or 'newer').",
+        "message": "A descriptive error message."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.ts#BlobArrays",
+      "label": "Type",
+      "name": "BlobArrays",
+      "parent": "",
+      "signature": "export type BlobArrays = Record<string, Float32Array | Uint8Array>;",
+      "description": "Defines a record type for holding packed array data, where keys are names and values are typed array buffers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.ts#EditorDocuments",
+      "label": "Class",
+      "name": "EditorDocuments",
+      "parent": "",
+      "signature": "export class EditorDocuments { ... }",
+      "description": "Provides static methods for serializing document data into a JSON envelope and deserializing/migrating documents from JSON text.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.ts#EditorDocuments.write",
+      "label": "Method",
+      "name": "EditorDocuments.write",
+      "parent": "EditorDocuments",
+      "signature": "static write<T>(format: AssetDocumentFormat, data: T, blobs?: BlobTable): string",
+      "description": "Constructs and serializes a document into an indented JSON string envelope. It combines the format ID, version, provided data, and optionally, blob table metadata.",
+      "params": {
+        "format": "The document format object, containing the ID and current version.",
+        "data": "The primary data payload of the document.",
+        "blobs": "An optional table describing the binary file contents."
+      },
+      "returns": "The document envelope serialized as an indented JSON string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.ts#EditorDocuments.read",
+      "label": "Method",
+      "name": "EditorDocuments.read",
+      "parent": "EditorDocuments",
+      "signature": "static read<T>(text: string, format: AssetDocumentFormat, migrations: Record<number, Migration> = {}): DocumentEnvelope<T>",
+      "description": "Parses a JSON document text, validates its format and version, and iteratively applies necessary migration functions to bring the data up to the editor's current version.",
+      "params": {
+        "text": "The raw JSON string content of the document.",
+        "format": "The document format object defining the expected ID and current version.",
+        "migrations": "A map where keys are starting versions and values are the corresponding migration functions."
+      },
+      "returns": "The fully processed DocumentEnvelope, with data cast to type T and version set to the current editor version.",
+      "raises": [
+        "DocumentError('json') when the input text is not valid JSON.",
+        "DocumentError('format') when the envelope is missing, not an object, or its format ID does not match the provided format.",
+        "DocumentError('newer') when the document's version is greater than the editor's current version.",
+        "DocumentError('format') when a required migration function is missing for a version gap."
+      ],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

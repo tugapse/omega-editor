@@ -1,0 +1,129 @@
+{
+  "source_path": "/game-build/build-settings-file.ts",
+  "symbols": [
+    {
+      "id": "/game-build/build-settings-file.ts#BUILD_SETTINGS_DIR",
+      "label": "Constant",
+      "name": "BUILD_SETTINGS_DIR",
+      "parent": "",
+      "signature": "export const BUILD_SETTINGS_DIR = 'Build/';",
+      "description": "Defines the directory path where build settings are stored.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/build-settings-file.ts#BUILD_SETTINGS_FILE",
+      "label": "Constant",
+      "name": "BUILD_SETTINGS_FILE",
+      "parent": "",
+      "signature": "export const BUILD_SETTINGS_FILE = 'settings.json';",
+      "description": "Defines the filename for the build settings configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/build-settings-file.ts#BuildSettings",
+      "label": "Interface",
+      "name": "BuildSettings",
+      "parent": "",
+      "signature": "export interface BuildSettings { excludedScenes: string[]; include: string[]; background: string | null; }",
+      "description": "Defines the structure for build configuration choices, excluding project-specific settings like version or start scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/build-settings-file.ts#DEFAULT_BUILD_SETTINGS",
+      "label": "Constant",
+      "name": "DEFAULT_BUILD_SETTINGS",
+      "parent": "",
+      "signature": "export const DEFAULT_BUILD_SETTINGS: BuildSettings = { excludedScenes: [], include: [], background: null };",
+      "description": "Provides a default set of build settings used when reading a configuration file fails or is incomplete.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/build-settings-file.ts#BuildSettingsFile",
+      "label": "Class",
+      "name": "BuildSettingsFile",
+      "parent": "",
+      "signature": "export class BuildSettingsFile { ... }",
+      "description": "Manages the reading and writing of project build settings stored in a JSON file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/build-settings-file.ts#BuildSettingsFile.read",
+      "label": "Method",
+      "name": "BuildSettingsFile.read",
+      "parent": "BuildSettingsFile",
+      "signature": "static read(text: string): BuildSettings",
+      "description": "Attempts to parse the input text as JSON to retrieve build settings; if parsing fails, it returns the default settings.",
+      "params": {
+        "text": "The string content of the build settings file."
+      },
+      "returns": "The parsed BuildSettings object, or DEFAULT_BUILD_SETTINGS if parsing fails.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BuildSettingsFile.ids"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/build-settings-file.ts#BuildSettingsFile.write",
+      "label": "Method",
+      "name": "BuildSettingsFile.write",
+      "parent": "BuildSettingsFile",
+      "signature": "static write(settings: BuildSettings): string",
+      "description": "Serializes a BuildSettings object into a formatted JSON string, converting internal asset IDs to asset URIs.",
+      "params": {
+        "settings": "The BuildSettings object containing the configuration to write."
+      },
+      "returns": "A JSON string representation of the settings.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BuildSettingsFile.ids"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/build-settings-file.ts#BuildSettingsFile.ids",
+      "label": "Method",
+      "name": "BuildSettingsFile.ids",
+      "parent": "BuildSettingsFile",
+      "signature": "private static ids(value: unknown): Array<string>",
+      "description": "Converts values from an array of potential URIs back into asset IDs by calling GameFormat.assetId; it filters out any values that fail conversion.",
+      "params": {
+        "value": "The unknown value expected to be an array of URIs or IDs."
+      },
+      "returns": "An array of successfully converted asset IDs.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GameFormat.assetId"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

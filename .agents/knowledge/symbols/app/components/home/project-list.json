@@ -1,0 +1,171 @@
+{
+  "source_path": "/app/components/home/project-list.ts",
+  "symbols": [
+    {
+      "id": "app/components/home/project-list.ts#ProjectSort",
+      "label": "Type",
+      "name": "ProjectSort",
+      "parent": "",
+      "signature": "export type ProjectSort = \"recent\" | \"name\" | \"created\";",
+      "description": "Defines the possible criteria used for sorting a list of projects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/components/home/project-list.ts#ProjectView",
+      "label": "Type",
+      "name": "ProjectView",
+      "parent": "",
+      "signature": "export type ProjectView = \"grid\" | \"list\";",
+      "description": "Defines the possible view modes for displaying projects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/components/home/project-list.ts#ProjectList",
+      "label": "Class",
+      "name": "ProjectList",
+      "parent": "",
+      "signature": "export class ProjectList {",
+      "description": "Utility class providing static methods to filter, sort, summarize, and determine the default scene for collections of projects based on ProjectResponse data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/components/home/project-list.ts#ProjectList.isArchived",
+      "label": "Method",
+      "name": "ProjectList.isArchived",
+      "parent": "ProjectList",
+      "signature": "static isArchived(project: ProjectResponse): boolean",
+      "description": "Checks if a given project is marked as archived by inspecting its status property. It returns true if the status is exactly 'archived'.",
+      "params": {
+        "project": "The project to check"
+      },
+      "returns": "True if the project status is 'archived', false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/components/home/project-list.ts#ProjectList.lastActivity",
+      "label": "Method",
+      "name": "ProjectList.lastActivity",
+      "parent": "ProjectList",
+      "signature": "static lastActivity(project: ProjectResponse): string",
+      "description": "Determines the last activity time for a project by comparing its 'lastOpenedAt' and 'updatedAt' fields. It returns the ISO string corresponding to the later of the two timestamps, defaulting to an empty string if either is null or undefined.",
+      "params": {
+        "project": "The project to analyze"
+      },
+      "returns": "The ISO string representing the latest activity time.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/components/home/project-list.ts#ProjectList.filter",
+      "label": "Method",
+      "name": "ProjectList.filter",
+      "parent": "ProjectList",
+      "signature": "static filter(projects: ProjectResponse[], query: string, showArchived = false): ProjectResponse[]",
+      "description": "Filters an array of projects based on a provided search query and an archive visibility flag. It keeps a project if it is not archived or if showArchived is true, AND if the query is empty or the project name/description contains the query (case-insensitive).",
+      "params": {
+        "projects": "The array of projects to filter",
+        "query": "The search string to match against project names or descriptions",
+        "showArchived": "Whether to include archived projects in the results (defaults to false)"
+      },
+      "returns": "The filtered array of projects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectList.isArchived"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/components/home/project-list.ts#ProjectList.sort",
+      "label": "Method",
+      "name": "ProjectList.sort",
+      "parent": "ProjectList",
+      "signature": "static sort(projects: ProjectResponse[], sort: ProjectSort): ProjectResponse[]",
+      "description": "Sorts an array of projects based on the specified criteria ('recent', 'name', or 'created'). It creates a copy of the input array before sorting. If sorting by 'name', it uses localeCompare; if by 'created', it sorts by 'createdAt' descending, falling back to name comparison; if by 'recent', it sorts by ProjectList.lastActivity descending, falling back to name comparison.",
+      "params": {
+        "projects": "The array of projects to sort",
+        "sort": "The criteria for sorting ('recent', 'name', or 'created')"
+      },
+      "returns": "A new, sorted array of projects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectList.lastActivity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/components/home/project-list.ts#ProjectList.toContinue",
+      "label": "Method",
+      "name": "ProjectList.toContinue",
+      "parent": "ProjectList",
+      "signature": "static toContinue(projects: ProjectResponse[], max = 3): ProjectResponse[]",
+      "description": "Selects the projects most likely to be continued by filtering for projects that have 'lastOpenedAt', 'lastSceneId', and 'lastSceneName', and are not archived. It then sorts these projects by 'lastOpenedAt' descending and returns the top 'max' results.",
+      "params": {
+        "projects": "The array of projects to evaluate",
+        "max": "The maximum number of projects to return (defaults to 3)"
+      },
+      "returns": "An array containing the top 'max' projects to continue.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectList.isArchived"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/components/home/project-list.ts#ProjectList.summary",
+      "label": "Method",
+      "name": "ProjectList.summary",
+      "parent": "ProjectList",
+      "signature": "static summary(project: ProjectResponse, formatBytes: (n: number) => string): string",
+      "description": "Generates a summary string for a project, which includes the scene count and, if available, the formatted asset size. It returns an empty string if the project's stats object is missing.",
+      "params": {
+        "project": "The project for which to generate the summary",
+        "formatBytes": "A function to format byte counts into human-readable strings"
+      },
+      "returns": "The formatted summary string (e.g., \"3 scenes · 12 MB\").",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/components/home/project-list.ts#ProjectList.sceneToOpen",
+      "label": "Method",
+      "name": "ProjectList.sceneToOpen",
+      "parent": "ProjectList",
+      "signature": "static sceneToOpen<T extends { id: string; updatedAt?: string }>(project: ProjectResponse, scenes: T[]): T | null",
+      "description": "Determines which scene should be opened for a project based on a strict priority order. It first attempts to find a scene matching the project's 'lastSceneId', then checks for a scene matching 'settings?.startScene'. If neither is found, it sorts all provided scenes by 'updatedAt' descending and selects the first one. If all attempts fail, it returns null.",
+      "params": {
+        "project": "The project containing scene metadata",
+        "scenes": "An array of all scenes belonging to the project"
+      },
+      "returns": "The scene object to open, or null if none can be determined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

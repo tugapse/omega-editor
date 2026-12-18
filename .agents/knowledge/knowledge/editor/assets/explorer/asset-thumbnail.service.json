@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "AssetThumbnailService",
+    "source_path": "/editor/assets/explorer/asset-thumbnail.service.ts",
+    "doc_path": "/editor/assets/explorer/asset-thumbnail.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for managing the generation, caching, and retrieval of small preview thumbnails for image assets within the Asset Explorer. It queues thumbnail requests, processes them up to a defined concurrency limit, and uses browser APIs like Canvas to scale raw asset Blobs into thumbnail URLs. It maintains state regarding known and failed requests, allowing for efficient retrieval and state clearing."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/explorer/asset-thumbnail.service.ts",
+      "target": "/app/api/services/asset.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/asset-thumbnail.service.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

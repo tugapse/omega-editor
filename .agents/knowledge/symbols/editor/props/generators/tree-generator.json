@@ -1,0 +1,188 @@
+{
+  "source_path": "/editor/props/generators/tree-generator.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/props/generators/tree-generator.ts#VARIANT_STEP",
+      "label": "Constant",
+      "name": "VARIANT_STEP",
+      "parent": "",
+      "signature": "const VARIANT_STEP = 101;",
+      "description": "Defines the spacing between seeds for tree variants.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree-generator.ts#EXTRAS",
+      "label": "Variable",
+      "name": "EXTRAS",
+      "parent": "",
+      "signature": "const EXTRAS = new WeakMap<RawMesh, Float32Array>();",
+      "description": "Stores extra data (like wind, phase, AO) associated with specific RawMesh instances.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the WeakMap state by storing and retrieving data linked to RawMesh objects.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree-generator.ts#LEAF_CUTOFF",
+      "label": "Constant",
+      "name": "LEAF_CUTOFF",
+      "parent": "",
+      "signature": "export const LEAF_CUTOFF = 0.5;",
+      "description": "Sets the alpha threshold below which leaf cards are clipped.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree-generator.ts#TreeGenerator",
+      "label": "Class",
+      "name": "TreeGenerator",
+      "parent": "",
+      "signature": "export class TreeGenerator implements PropGenerator<'tree'> {",
+      "description": "Implements the PropGenerator logic for tree assets, handling geometry generation, texture creation, and root placement based on tree recipes. It manages the flow from skeleton growth to final mesh construction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree-generator.ts#TreeGenerator.doubleSided",
+      "label": "Method",
+      "name": "TreeGenerator.doubleSided",
+      "parent": "TreeGenerator",
+      "signature": "doubleSided(recipe: TreeRecipe): boolean",
+      "description": "Determines if the tree should be rendered as double-sided, which is true if the recipe specifies 'cards' for leaf shape.",
+      "params": {
+        "recipe": "The recipe defining the tree's structure and shape."
+      },
+      "returns": "a boolean indicating if the tree is double-sided",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree-generator.ts#TreeGenerator.alphaCutoff",
+      "label": "Method",
+      "name": "TreeGenerator.alphaCutoff",
+      "parent": "TreeGenerator",
+      "signature": "alphaCutoff(recipe: TreeRecipe): number",
+      "description": "Returns the alpha cutoff value based on the tree recipe's leaf shape; returns LEAF_CUTOFF if the shape is 'cards', otherwise returns 0.",
+      "params": {
+        "recipe": "The recipe defining the tree's structure and shape."
+      },
+      "returns": "the calculated alpha cutoff value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree-generator.ts#TreeGenerator.geometry",
+      "label": "Method",
+      "name": "TreeGenerator.geometry",
+      "parent": "TreeGenerator",
+      "signature": "geometry(recipe: TreeRecipe, request: GeometryRequest): RawMesh",
+      "description": "Generates the tree mesh by first growing a skeleton using the recipe and a derived seed. It then selects the appropriate level of detail and builds the mesh and extra data using the skeleton. Finally, it stores the resulting extra data in the EXTRAS map.",
+      "params": {
+        "recipe": "The recipe defining the tree's structure.",
+        "request": "The request containing seed and LOD information."
+      },
+      "returns": "the resulting RawMesh instance",
+      "raises": [],
+      "side_effects": "populates the EXTRAS WeakMap with the mesh and its associated extra data.",
+      "calls": [
+        "TreeGrower.grow",
+        "TREE_DETAIL[Math.min(request.lod, TREE_DETAIL.length - 1)]",
+        "TreeMeshBuilder.build",
+        "EXTRAS.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree-generator.ts#TreeGenerator.extra",
+      "label": "Method",
+      "name": "TreeGenerator.extra",
+      "parent": "TreeGenerator",
+      "signature": "extra(_recipe: TreeRecipe, _request: GeometryRequest, mesh: RawMesh): ExtraFn",
+      "description": "Returns a function that provides per-vertex extra data (tint, windLevel, windPhase, ao) for a given mesh. It retrieves the pre-calculated extra data from the EXTRAS map using the mesh object identity.",
+      "params": {
+        "_recipe": "The tree recipe (unused in body).",
+        "_request": "The geometry request (unused in body).",
+        "mesh": "The RawMesh instance for which extra data is required."
+      },
+      "returns": "an ExtraFn function",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EXTRAS.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree-generator.ts#TreeGenerator.texture",
+      "label": "Method",
+      "name": "TreeGenerator.texture",
+      "parent": "TreeGenerator",
+      "signature": "texture(recipe: TreeRecipe, seed: number): TexturePixels",
+      "description": "Generates the tree's texture pixels by calling the TreeTexture.draw method with the provided recipe and seed.",
+      "params": {
+        "recipe": "The recipe defining the tree's structure.",
+        "seed": "The seed used for texture generation."
+      },
+      "returns": "the generated TexturePixels object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeTexture.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree-generator.ts#TreeGenerator.parts",
+      "label": "Method",
+      "name": "TreeGenerator.parts",
+      "parent": "TreeGenerator",
+      "signature": "parts(recipe: TreeRecipe): TexturePart[]",
+      "description": "Returns an array of texture parts required for the tree, defining specific rectangles and repeat behaviors for 'bark' and 'leaves' based on the recipe's leaf shape.",
+      "params": {
+        "recipe": "The recipe defining the tree's structure."
+      },
+      "returns": "an array of TexturePart objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree-generator.ts#TreeGenerator.rooting",
+      "label": "Method",
+      "name": "TreeGenerator.rooting",
+      "parent": "TreeGenerator",
+      "signature": "rooting(recipe: TreeRecipe, height: number, meshes: BakedMesh[]): { trunk: number; sink: number }",
+      "description": "Calculates the tree's trunk radius at the base and a sink value. It first checks the first node for a trunk radius, then iterates over all provided meshes to find the maximum horizontal distance within a specific vertical range (12% to 18% of total height).",
+      "params": {
+        "recipe": "The tree recipe.",
+        "height": "The total height of the tree.",
+        "meshes": "An array of baked mesh objects."
+      },
+      "returns": "an object containing the calculated trunk radius and sink value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "source_path": "/editor/props/textures/grass-texture.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/props/textures/grass-texture.ts#GrassTexture",
+      "label": "Class",
+      "name": "GrassTexture",
+      "parent": "",
+      "signature": "export class GrassTexture {",
+      "description": "Class responsible for generating the pixel data for the grass blade texture based on provided recipe colors and a seed. It contains static methods to perform the drawing and smoothing operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/grass-texture.ts#GrassTexture.draw",
+      "label": "Method",
+      "name": "GrassTexture.draw",
+      "parent": "GrassTexture",
+      "signature": "static draw(recipe: GrassRecipe, seed: number, width = 32, height = 64): TexturePixels",
+      "description": "Generates the grass blade texture by iterating over pixels and calculating colors based on recipe parameters, seed, and dimensions. It linearly interpolates between base and tip colors, modifies them using blending factors, vein calculations, and noise.",
+      "params": {
+        "recipe": "The grass recipe containing color information",
+        "seed": "The prop's seed used for noise generation",
+        "width": "Pixels across the texture, defaults to 32",
+        "height": "Pixels from foot to tip, defaults to 64"
+      },
+      "returns": "A TexturePixels object containing the generated pixel data, width, and height.",
+      "raises": [],
+      "side_effects": "Creates a new Uint8ClampedArray for pixel data.",
+      "calls": [
+        "TextureColor.parse",
+        "GrassTexture.smooth",
+        "TextureNoise.tile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/grass-texture.ts#GrassTexture.smooth",
+      "label": "Method",
+      "name": "GrassTexture.smooth",
+      "parent": "GrassTexture",
+      "signature": "private static smooth(a: number, b: number, x: number): number",
+      "description": "Calculates a smooth interpolation factor between two points 'a' and 'b' based on an input value 'x'. It clamps the normalized value to the range [0, 1] before applying a cubic smoothing function.",
+      "params": {
+        "a": "The starting point for the interpolation",
+        "b": "The ending point for the interpolation",
+        "x": "The input value to be smoothed"
+      },
+      "returns": "The smoothed interpolation factor, a number between 0 and 1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

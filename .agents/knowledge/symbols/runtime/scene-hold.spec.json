@@ -1,0 +1,82 @@
+{
+  "source_path": "/runtime/scene-hold.spec.ts",
+  "symbols": [
+    {
+      "id": "/runtime/scene-hold.spec.ts#running",
+      "label": "Function",
+      "name": "running",
+      "parent": "",
+      "signature": "const running = () => ({ isRunning: true }) as Scene;",
+      "description": "Creates and returns a mock Scene object configured to report that it is currently running.",
+      "params": {},
+      "returns": "a mock Scene object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/scene-hold.spec.ts#world",
+      "label": "Function",
+      "name": "world",
+      "parent": "",
+      "signature": "const world = () => ({ paused: false }) as PhysicsWorld;",
+      "description": "Creates and returns a mock PhysicsWorld object configured to report that it is not paused.",
+      "params": {},
+      "returns": "a mock PhysicsWorld object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/scene-hold.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('SceneHold', () => { ... });",
+      "description": "Groups related tests under the 'SceneHold' suite to organize the test execution flow.",
+      "params": {
+        "SceneHold": "the name of the test suite"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/scene-hold.spec.ts#afterEach",
+      "label": "Function",
+      "name": "afterEach",
+      "parent": "",
+      "signature": "afterEach(() => (PhysicsWorld.main = null));",
+      "description": "Executes a cleanup function after each test case, specifically resetting PhysicsWorld.main to null to ensure test isolation.",
+      "params": {
+        "() => (PhysicsWorld.main = null)": "the cleanup function"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates PhysicsWorld.main to null",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/scene-hold.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('stops the scene and keeps its world away from the next one', () => { ... });",
+      "description": "Defines a single test case named 'stops the scene and keeps its world away from the next one' to verify scene freezing behavior.",
+      "params": {
+        "'stops the scene and keeps its world away from the next one'": "the name of the test case",
+        "() => { ... }": "the test logic"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "app-url",
+    "name": "AppUrl",
     "source_path": "/app/app-url.ts",
     "doc_path": "/app/app-url.json",
-    "type": "utility"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This utility module provides the `appUrl` function, designed to convert a relative application path into an absolute URL. It achieves this by leveraging the browser's `document.baseURI` to correctly resolve assets, ensuring functionality even when the application is hosted under a subdirectory specified by `<base href>`. The function strips any leading slashes from the input path before constructing the new URL object."
+    "semantic_summary": "This component, AppUrl, provides a static utility method to resolve relative paths into absolute URLs. It achieves this by leveraging the browser's global document.baseURI as the reference point for path resolution. The core logic involves stripping leading slashes from the input path before constructing a new URL object. This class is designed to standardize internal application URL generation based on the current document context."
   },
   "graph_edges": [
     {

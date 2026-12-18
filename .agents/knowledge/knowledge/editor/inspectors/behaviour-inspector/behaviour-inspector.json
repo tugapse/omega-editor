@@ -6,42 +6,47 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as an inspector panel responsible for visualizing and allowing runtime modification of properties belonging to an EntityBehaviour instance within the editor environment. It dynamically loads properties, distinguishing between enum-based rendering and boolean toggles, by inspecting the provided EntityBehaviour object. It handles user interactions such as property changes and the removal of the behaviour instance from its parent object. The component relies heavily on other inspector components and the game engine's definition of behaviour properties."
+    "semantic_summary": "This component serves as an inspector for EntityBehaviour instances, dynamically rendering UI controls based on the behaviour's properties. It manages property loading by iterating over predefined rendering enums and boolean flags, populating specialized inspector views. It handles property modifications by updating the underlying behaviour object and provides functionality to safely remove the behaviour from its parent entity via a confirmation dialog."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/components/inspector-components/boolean-inspector/boolean-inspector.ts",
+      "target": "/editor/inspectors/controls/boolean-inspector/boolean-inspector.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/components/inspector-components/text-input-inspector/text-input-inspector.ts",
+      "target": "/editor/inspectors/controls/text-input-inspector/text-input-inspector.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/app/services/confirmation.service.ts",
+      "target": "/app/components/dropdown/dropdown.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/../object-inspector/object-inspector.ts",
+      "target": "/app/components/icon/icon.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/../shader-inspector/shader-inspector.ts",
+      "target": "/app/services/confirmation.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
+      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.json",
       "relation": "imports"
     }
   ],

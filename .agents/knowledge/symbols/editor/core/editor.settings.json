@@ -1,0 +1,125 @@
+{
+  "source_path": "/editor/core/editor.settings.ts",
+  "symbols": [
+    {
+      "id": "/editor/core/editor.settings.ts#EditorSettingsService",
+      "label": "Class",
+      "name": "EditorSettingsService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: \"root\" }) export class EditorSettingsService {",
+      "description": "Service that manages the application's editor settings, persisting them to localStorage. It provides a reactive stream (BehaviorSubject) for components to subscribe to changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads from and writes to localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.settings.ts#EditorSettingsService.storageKey",
+      "label": "Constant",
+      "name": "storageKey",
+      "parent": "EditorSettingsService",
+      "signature": "readonly storageKey = \"omg_settings\";",
+      "description": "The key string used to store and retrieve settings from the browser's localStorage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.settings.ts#EditorSettingsService._settings",
+      "label": "Property",
+      "name": "_settings",
+      "parent": "EditorSettingsService",
+      "signature": "private _settings: EditorSettings = new EditorSettings();",
+      "description": "Internal state object that holds the current editor settings instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.settings.ts#EditorSettingsService.settings",
+      "label": "Property",
+      "name": "settings",
+      "parent": "EditorSettingsService",
+      "signature": "public get settings(): EditorSettings {",
+      "description": "Retrieves the current, immutable editor settings object held by the service.",
+      "params": {},
+      "returns": "The current EditorSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.settings.ts#EditorSettingsService.onSettingsChanged",
+      "label": "Property",
+      "name": "onSettingsChanged",
+      "parent": "EditorSettingsService",
+      "signature": "public onSettingsChanged: BehaviorSubject<EditorSettings>;",
+      "description": "Provides a reactive stream that emits the current editor settings whenever they are modified. Components subscribe to this to react to changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.settings.ts#EditorSettingsService.constructor",
+      "label": "Constructor",
+      "name": "constructor",
+      "parent": "EditorSettingsService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by first attempting to retrieve settings from localStorage using the configured storage key. If an item is found, it parses and loads the state; otherwise, it calls saveSettings() to initialize and persist default settings. Finally, it initializes onSettingsChanged as a BehaviorSubject with the current state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads from localStorage; potentially writes to localStorage via saveSettings().",
+      "calls": [
+        "EditorSettingsService.saveSettings",
+        "EditorSettings._fromJson"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.settings.ts#EditorSettingsService.apply",
+      "label": "Method",
+      "name": "apply",
+      "parent": "EditorSettingsService",
+      "signature": "public apply() {",
+      "description": "Persists the current state of the settings object to localStorage and subsequently notifies all subscribed components by emitting the updated settings through the onSettingsChanged stream.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes to localStorage; emits event via onSettingsChanged.",
+      "calls": [
+        "EditorSettingsService.saveSettings",
+        "BehaviorSubject.next"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.settings.ts#EditorSettingsService.saveSettings",
+      "label": "Method",
+      "name": "saveSettings",
+      "parent": "EditorSettingsService",
+      "signature": "public saveSettings() {",
+      "description": "Saves the current state of the internal settings object to the browser's localStorage, serializing the object to a JSON string before storage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes to localStorage.",
+      "calls": [
+        "EditorSettings._toJsonObject"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

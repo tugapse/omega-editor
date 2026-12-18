@@ -1,0 +1,134 @@
+{
+  "source_path": "/editor/viewport/scene-editor/editor-camera-behaviour.ts",
+  "symbols": [
+    {
+      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour",
+      "label": "Class",
+      "name": "EditorCameraBehaviour",
+      "parent": "",
+      "signature": "export class EditorCameraBehaviour extends CameraFlyBehaviour {",
+      "description": "Service that implements specific camera control logic for the editor viewport, overriding base camera behavior to handle 2D locking and custom panning/zooming interactions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.locked2D",
+      "label": "Property",
+      "name": "EditorCameraBehaviour.locked2D",
+      "parent": "EditorCameraBehaviour",
+      "signature": "public locked2D = false;",
+      "description": "A boolean flag indicating whether the camera is in the viewport's 2D mode, which suppresses rotation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.zoom",
+      "label": "Property",
+      "name": "EditorCameraBehaviour.zoom",
+      "parent": "EditorCameraBehaviour",
+      "signature": "public readonly zoom: ViewportZoom;",
+      "description": "The instance responsible for handling zooming, which is driven by wheel events from the viewport canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.pan",
+      "label": "Property",
+      "name": "EditorCameraBehaviour.pan",
+      "parent": "EditorCameraBehaviour",
+      "signature": "private readonly pan: ViewportPan;",
+      "description": "The instance responsible for handling panning, which moves the scene following mouse input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.constructor",
+      "label": "Constructor",
+      "name": "EditorCameraBehaviour.constructor",
+      "parent": "EditorCameraBehaviour",
+      "signature": "constructor(scene: () => Scene | null | undefined = () => null)",
+      "description": "Initializes the camera behavior by creating a ViewDepth object from the provided scene function and instantiating the ViewportPan and ViewportZoom controllers.",
+      "params": {
+        "scene": "A function that returns the Scene object in the viewport, defaulting to a function returning null."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "creates ViewDepth, ViewportPan, and ViewportZoom instances",
+      "calls": [
+        "ViewDepth",
+        "ViewportPan",
+        "ViewportZoom"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.updateScrollVelocity",
+      "label": "Method",
+      "name": "EditorCameraBehaviour.updateScrollVelocity",
+      "parent": "EditorCameraBehaviour",
+      "signature": "protected override updateScrollVelocity(ellapsed: number): void",
+      "description": "Updates the zoom velocity by calling the zoom controller's update method if the parent object is an instance of Camera, passing the parent, elapsed time, and the instance's scroll speed.",
+      "params": {
+        "ellapsed": "The elapsed time since the last update."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ViewportZoom.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.applyRotationVelocity",
+      "label": "Method",
+      "name": "EditorCameraBehaviour.applyRotationVelocity",
+      "parent": "EditorCameraBehaviour",
+      "signature": "protected override applyRotationVelocity(transform: Transform, ellapsed: number): void",
+      "description": "Applies rotation velocity to the provided transform only if the camera is not in 2D locked mode; otherwise, it immediately returns, suppressing rotation.",
+      "params": {
+        "transform": "The transform object to apply rotation to.",
+        "ellapsed": "The elapsed time since the last update."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CameraFlyBehaviour.applyRotationVelocity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.updatePanVelocity",
+      "label": "Method",
+      "name": "EditorCameraBehaviour.updatePanVelocity",
+      "parent": "EditorCameraBehaviour",
+      "signature": "protected override updatePanVelocity(): void",
+      "description": "Updates the pan velocity by checking if the parent is a Camera and if the required mouse button (pan or look if 2D locked) is held down; if conditions are met, it updates the pan controller using the camera and primary pointer position.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ViewportPan.update"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

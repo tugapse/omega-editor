@@ -1,0 +1,81 @@
+{
+  "source_path": "/editor/audio/sound-mixer/game-demo-songs/dark-castle-boss.song.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/dark-castle-boss.song.ts#DarkCastleBossSong",
+      "label": "Class",
+      "name": "DarkCastleBossSong",
+      "parent": "",
+      "signature": "export class DarkCastleBossSong {",
+      "description": "Class that encapsulates the complete musical structure, note data, and sound configuration for the \"Dark Castle Boss\" theme. It is responsible for building the final song data structure from synthesizer presets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/dark-castle-boss.song.ts#DarkCastleBossSong.build",
+      "label": "Method",
+      "name": "DarkCastleBossSong.build",
+      "parent": "DarkCastleBossSong",
+      "signature": "static build(kick: SynthPreset, snare: SynthPreset, pluck: SynthPreset, bass: SynthPreset, pad: SynthPreset): GameDemoResult",
+      "description": "Builds the complete song data structure for the Dark Castle Boss theme. It calculates timing constants, initializes note arrays, and processes four distinct melodic tracks (Lead, Organ, Arpeggios, Bass) using specialized push methods before returning the final GameDemoResult.",
+      "params": {
+        "kick": "The kick drum preset.",
+        "snare": "The snare drum preset.",
+        "pluck": "The pluck sound preset.",
+        "bass": "The bass sound preset.",
+        "pad": "The pad sound preset."
+      },
+      "returns": "The song data structure containing BPM and the populated notes array.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SongPitch.hz",
+        "pushMelodic",
+        "pushDrum"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/dark-castle-boss.song.ts#pushMelodic",
+      "label": "Method",
+      "name": "pushMelodic",
+      "parent": "DarkCastleBossSong",
+      "signature": "const pushMelodic = (hits: MelodicHit[], trackIndex: number, base: SynthPreset, overrides: Partial<SynthPreset>) => {",
+      "description": "Processes an array of melodic hits by converting them into structured notes. It applies base preset properties, merges track-specific overrides, calculates precise start times and durations based on BPM, and pushes the resulting note into the main notes array.",
+      "params": {
+        "hits": "Array of melodic hits to process.",
+        "trackIndex": "The track index for the notes.",
+        "base": "The base preset for this track.",
+        "overrides": "Specific overrides for this track instance."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'notes' array by adding new SynthNote objects.",
+      "calls": [
+        "SongPitch.hz"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/dark-castle-boss.song.ts#pushDrum",
+      "label": "Function",
+      "name": "pushDrum",
+      "parent": "",
+      "signature": "const pushDrum = (beat: number, src: SynthPreset, duration: number) => {",
+      "description": "Adds a drum event directly to the main notes array, bypassing the melodic processing logic. It calculates the start time based on the provided beat and duration, assigning it to track index 4 (Percussion).",
+      "params": {
+        "beat": "The beat time for the drum hit.",
+        "src": "The SynthPreset used for the drum sound.",
+        "duration": "The duration of the drum hit."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'notes' array by adding new SynthNote objects.",
+      "calls": []
+    }
+  ]
+}

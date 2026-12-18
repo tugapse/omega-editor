@@ -6,23 +6,18 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is responsible for bundling project scripts into a single output using esbuild-wasm within a browser environment. It manages the asynchronous initialization of the esbuild engine, ensuring it is loaded only once. Its core function is to execute the bundle process, integrating custom script maps and injecting the global 'omega-game-engine' context via specialized plugins."
+    "semantic_summary": "This service is responsible for managing the entire lifecycle of compiling project scripts using esbuild-wasm within a browser environment. It handles the lazy loading and initialization of the heavy esbuild-wasm instance upon first use. The core functionality is provided by the `bundle` method, which takes script files and an entry point to produce a single, optimized ES module bundle, conditionally applying minification based on production flags."
   },
   "graph_edges": [
     {
       "source": "/code-editor/browser-compiler.service.ts",
+      "target": "/code-editor/browser-compiler.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/browser-compiler.service.ts",
       "target": "/app/app-url.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/code-editor/browser-compiler.service.ts",
-      "target": "/i18n/i18n.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/code-editor/browser-compiler.service.ts",
-      "target": "/main.json",
-      "relation": "depends_on"
+      "relation": "imports"
     }
   ],
   "metadata": {

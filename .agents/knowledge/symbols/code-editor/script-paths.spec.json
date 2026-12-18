@@ -1,0 +1,130 @@
+{
+  "source_path": "/code-editor/script-paths.spec.ts",
+  "symbols": [
+    {
+      "id": "code-editor/script-paths.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('script-workspace', () => { ... })",
+      "description": "Groups related tests under the 'script-workspace' suite. This function is used to organize and run multiple related test cases.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "code-editor/script-paths.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('keeps only code under Scripts/', () => { ... })",
+      "description": "Defines a single test case within the 'script-workspace' suite. It asserts that the path filtering correctly identifies files under the 'Scripts/' directory structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptPaths.isScript",
+        "ScriptPaths.fromVirtual"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "code-editor/script-paths.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('ScriptBundling.resolve', () => { ... })",
+      "description": "Groups related tests under the 'ScriptBundling.resolve' suite. This function is used to organize and run multiple related test cases.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "code-editor/script-paths.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('normalizes typed names', () => { ... })",
+      "description": "Defines a single test case to verify that path normalization correctly handles various formatting issues, such as casing, whitespace, and path separators. It asserts that invalid inputs return null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptPaths.normalize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "code-editor/script-paths.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('builds a sorted tree, folders first', () => { ... })",
+      "description": "Defines a single test case to verify the construction of the workspace tree. It asserts that the resulting tree structure prioritizes folders and maintains sorted order among children.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptPaths.tree"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "code-editor/script-paths.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('derives class names', () => { ... })",
+      "description": "Defines a single test case to verify the logic for deriving PascalCase class names from given file paths. It asserts the correct transformation for different input formats.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptPaths.className"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "code-editor/script-paths.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('resolves relative imports with and without extensions', () => { ... })",
+      "description": "Defines a single test case to verify that the script resolution service correctly resolves relative imports. It tests scenarios with and without extensions, covering both file and directory targets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptBundling.resolve"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "code-editor/script-paths.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('rejects missing files and paths above Scripts/', () => { ... })",
+      "description": "Defines a single test case to assert that the script resolver returns null when the target path is missing or when the path attempts to navigate outside the allowed root directory.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptBundling.resolve"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

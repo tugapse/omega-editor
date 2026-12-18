@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "recipe-document",
+    "source_path": "/editor/terrain/relief/layers/recipe-document.ts",
+    "doc_path": "/editor/terrain/relief/layers/recipe-document.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for the serialization and deserialization of terrain modification recipes defined in .relief documents. It provides static methods to read JSON strings into structured ReliefRecipe objects and write recipes back into file formats. It manages the complex parsing of various shape types, such as 'band', 'blob', and 'path', and coordinates with BlobPack for binary data handling during writing."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/relief/layers/recipe-document.ts",
+      "target": "/editor/assets/documents/editor-document.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/relief/layers/recipe-document.ts",
+      "target": "/editor/assets/documents/blob-pack.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/relief/layers/recipe-document.ts",
+      "target": "/editor/assets/explorer/asset-kinds.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

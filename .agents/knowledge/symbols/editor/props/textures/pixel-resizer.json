@@ -1,0 +1,76 @@
+{
+  "source_path": "/editor/props/textures/pixel-resizer.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/textures/pixel-resizer.ts#PixelResizer",
+      "label": "Class",
+      "name": "PixelResizer",
+      "parent": "",
+      "signature": "export class PixelResizer {",
+      "description": "Utility class that provides static methods for scaling pixel data up or down. It first reduces the size via averaging (halving) if the texture is more than twice the target size, and then performs final scaling using bilinear interpolation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/textures/pixel-resizer.ts#PixelResizer.fit",
+      "label": "Method",
+      "name": "PixelResizer.fit",
+      "parent": "PixelResizer",
+      "signature": "static fit(src: TexturePixels, width: number, height: number): TexturePixels",
+      "description": "Scales the source texture to the specified target width and height. It iteratively calls halve if the source dimensions exceed twice the target dimensions, ensuring the texture is sufficiently small before applying final bilinear interpolation.",
+      "params": {
+        "src": "The source TexturePixels object",
+        "width": "The desired output width",
+        "height": "The desired output height"
+      },
+      "returns": "The resulting TexturePixels object at the target dimensions",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PixelResizer.halve",
+        "PixelResizer.bilinear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/textures/pixel-resizer.ts#PixelResizer.halve",
+      "label": "Method",
+      "name": "PixelResizer.halve",
+      "parent": "PixelResizer",
+      "signature": "private static halve(src: TexturePixels, fx: number, fy: number): TexturePixels",
+      "description": "Averages blocks of pixels from the source texture to create a smaller texture. It iterates over the output grid, summing the color channels from the corresponding source block (fx by fy) and dividing by the total number of texels (fx * fy) to get the averaged color.",
+      "params": {
+        "src": "The source TexturePixels object",
+        "fx": "The horizontal averaging factor",
+        "fy": "The vertical averaging factor"
+      },
+      "returns": "A new TexturePixels object with reduced dimensions",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/textures/pixel-resizer.ts#PixelResizer.bilinear",
+      "label": "Method",
+      "name": "PixelResizer.bilinear",
+      "parent": "PixelResizer",
+      "signature": "private static bilinear(src: TexturePixels, width: number, height: number): TexturePixels",
+      "description": "Performs precise scaling of the source texture to the target dimensions using bilinear interpolation. It calculates scaling factors and then computes the color for each target pixel by performing a weighted average across the four surrounding source pixels.",
+      "params": {
+        "src": "The source TexturePixels object",
+        "width": "The desired output width",
+        "height": "The desired output height"
+      },
+      "returns": "A new TexturePixels object containing the interpolated data",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

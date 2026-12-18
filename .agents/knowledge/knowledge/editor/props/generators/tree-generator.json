@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "TreeGenerator",
+    "source_path": "/editor/props/generators/tree-generator.ts",
+    "doc_path": "/editor/props/generators/tree-generator.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, TreeGenerator, is responsible for generating all aspects of a tree prop, including its geometry, texture mapping, and physical rooting parameters. It orchestrates the growth process by utilizing TreeGrower to create a skeleton, which is then processed by TreeMeshBuilder to form the final mesh. It manages extra vertex data like wind and AO, and calculates the tree's base trunk radius based on mesh geometry."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/props/generators/tree-generator.ts",
+      "target": "/editor/props/generators/tree-generator.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "../bake/mesh-bake",
+      "../format/prop-vertices",
+      "../prop-types",
+      "./generator",
+      "./tree/tree-mesh-builder",
+      "../textures/texture-noise",
+      "../textures/texture-parts",
+      "./tree/tree-grower",
+      "../textures/tree-texture"
+    ],
+    "has_side_effects": true
+  }
+}

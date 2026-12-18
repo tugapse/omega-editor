@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "editor-views",
+    "source_path": "/editor/viewport/camera/editor-views.ts",
+    "doc_path": "/editor/viewport/camera/editor-views.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component manages the persistence, calculation, and state validation of camera views within an editor environment. It provides methods to serialize and deserialize camera states using localStorage, determine the chronologically newest view between two states, and calculate the overall bounding sphere of scene objects. Furthermore, it implements logic to determine a sensible initial frame target by checking for terrain height at a given center point."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/camera/editor-views.ts",
+      "target": "/editor/viewport/camera/editor-views.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "STORAGE_PREFIX"
+    ],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

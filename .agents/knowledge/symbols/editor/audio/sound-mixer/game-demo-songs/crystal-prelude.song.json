@@ -1,0 +1,59 @@
+{
+  "source_path": "/editor/audio/sound-mixer/game-demo-songs/crystal-prelude.song.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/crystal-prelude.song.ts#CrystalPreludeSong",
+      "label": "Class",
+      "name": "CrystalPreludeSong",
+      "parent": "",
+      "signature": "export class CrystalPreludeSong {",
+      "description": "Class that encapsulates the logic for generating the musical data structure for the \"Crystal Prelude\" song. It provides a static method to build the complete song data by orchestrating various instrument tracks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/crystal-prelude.song.ts#CrystalPreludeSong.build",
+      "label": "Method",
+      "name": "CrystalPreludeSong.build",
+      "parent": "CrystalPreludeSong",
+      "signature": "static build(kit: { kick: SynthPreset; snare: SynthPreset; closedHat: SynthPreset; tom: SynthPreset; subBass: SynthPreset; lead8: SynthPreset; bell: SynthPreset; pluck: SynthPreset; organ: SynthPreset; pad: SynthPreset; }): GameDemoResult",
+      "description": "Builds the complete musical data structure for the \"Crystal Prelude\" song. It initializes timing constants, iterates through predefined track data (prelude, melody, pads, bass, percussion), and calls pushPitch to construct the final notes array.",
+      "params": {
+        "kit": "A collection of required synth presets containing all ten specified types (kick, snare, closedHat, tom, subBass, lead8, bell, pluck, organ, pad)."
+      },
+      "returns": "The song data structure conforming to GameDemoResult, containing bpm and the array of notes.",
+      "raises": [],
+      "side_effects": "Mutates the internal 'notes' array by pushing new SynthNote objects into it.",
+      "calls": [
+        "SongPitch.hz"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/crystal-prelude.song.ts#pushPitch",
+      "label": "Method",
+      "name": "CrystalPreludeSong.pushPitch",
+      "parent": "CrystalPreludeSong",
+      "signature": "const pushPitch = (beat: number, len: number, pitch: string, trackIndex: number, src: SynthPreset) => {",
+      "description": "Pushes a pitch-based note event into the main notes array. It calculates the start time and duration based on the provided beat and length, converts the pitch string to frequency using SongPitch.hz, and assigns a unique ID.",
+      "params": {
+        "beat": "The starting beat time.",
+        "len": "The duration of the note in beats.",
+        "pitch": "The pitch specified in scientific notation.",
+        "trackIndex": "The index identifying which track the note belongs to.",
+        "src": "The SynthPreset object used as the source for the note's properties."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'notes' array by adding a new SynthNote object.",
+      "calls": [
+        "SongPitch.hz"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

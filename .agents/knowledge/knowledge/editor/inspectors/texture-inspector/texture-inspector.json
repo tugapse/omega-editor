@@ -3,15 +3,15 @@
     "name": "TextureInspector",
     "source_path": "/editor/inspectors/texture-inspector/texture-inspector.ts",
     "doc_path": "/editor/inspectors/texture-inspector/texture-inspector.json",
-    "type": "controller"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as a specialized UI inspector for managing properties of a Texture object within the editor environment. It handles property updates via `onDefaultChanged` and manages texture parameter changes (like filtering and wrapping) through `onTextureEnumChange`. It utilizes `EditorResourceLoader` to generate preview URLs and extends `ObjectInspector` to provide a structured editing interface for texture assets."
+    "semantic_summary": "This component serves as the Texture Inspector within the editor, extending ObjectInspector to manage and display texture properties for selected objects. It handles property modifications via default controls and specialized enum changes for filter and wrap modes. It relies on internal enum mappings and explicitly denies editing certain core texture properties like URI and image data."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/texture-inspector/texture-inspector.ts",
-      "target": "/editor/services/editor-resource-loader.service.ts",
+      "target": "/editor/assets/editor-resource-loader.service.ts",
       "relation": "imports"
     },
     {
@@ -33,7 +33,7 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/core"
+      "omega-game-engine"
     ],
     "has_side_effects": true
   }

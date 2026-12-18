@@ -1,0 +1,71 @@
+{
+  "source_path": "/editor/terrain/heightmap/heightmap-file.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/heightmap/heightmap-file.service.ts#LoadedHeightmap",
+      "label": "Type",
+      "name": "LoadedHeightmap",
+      "parent": "",
+      "signature": "interface LoadedHeightmap { map: Heightmap; bits: 8 | 16; fileName: string; }",
+      "description": "Represents a heightmap loaded from a file, containing the map data and metadata about its bit depth and original file name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-file.service.ts#HeightmapFileService",
+      "label": "Class",
+      "name": "HeightmapFileService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class HeightmapFileService { ... }",
+      "description": "Service that handles the logic for selecting and reading various file types (.r16/.raw, TIFF, standard images) into a usable Heightmap object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-file.service.ts#HeightmapFileService.load",
+      "label": "Method",
+      "name": "HeightmapFileService.load",
+      "parent": "HeightmapFileService",
+      "signature": "async load(file: File): Promise<LoadedHeightmap>",
+      "description": "Reads a file, determining if it is a raw/r16 file, a TIFF, or a standard image, and converts it into a LoadedHeightmap object. It throws an error if the resulting map dimensions are too small.",
+      "params": {
+        "file": "The File object selected by the user."
+      },
+      "returns": "A promise that resolves with the loaded heightmap data (LoadedHeightmap).",
+      "raises": [
+        "Error if the file is too small (width < 2 for raw, min dimension < 2 for TIFF)"
+      ],
+      "side_effects": "Reads the file's arrayBuffer() from the provided File object.",
+      "calls": [
+        "Heightmaps.fromRaw",
+        "TiffFiles.matches",
+        "TiffDecoder.decode",
+        "TiffSamples.toHeightmap",
+        "Heightmaps.fromRgba"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-file.service.ts#HeightmapFileService.pick",
+      "label": "Method",
+      "name": "HeightmapFileService.pick",
+      "parent": "HeightmapFileService",
+      "signature": "pick(): Promise<File | null>",
+      "description": "Opens the browser's file picker dialog configured to accept common image and heightmap extensions. It returns a promise that resolves with the selected File object or null if the selection is cancelled.",
+      "params": {},
+      "returns": "A promise that resolves with the selected File object or null.",
+      "raises": [],
+      "side_effects": "Creates and programmatically clicks a hidden file input element in the DOM.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

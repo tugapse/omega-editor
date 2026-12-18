@@ -1,0 +1,181 @@
+{
+  "source_path": "/editor/terrain/inspector/prop-library/prop-library.utils.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/prop-library/prop-library.utils.ts#PropChoice",
+      "label": "Type",
+      "name": "PropChoice",
+      "parent": "",
+      "signature": "interface PropChoice { asset: string; label?: string; labelKey?: string; }",
+      "description": "Represents a single selectable option within a terrain prop entry's list. It specifies the asset identifier and optional display labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/prop-library.utils.ts#BUILTIN_CHOICES",
+      "label": "Constant",
+      "name": "BUILTIN_CHOICES",
+      "parent": "",
+      "signature": "export const BUILTIN_CHOICES: Record<PropCategory, PropChoice[]> = { ... }",
+      "description": "Stores the default, built-in prop options available for each defined terrain category. This acts as the base set of choices for any prop entry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/prop-library.utils.ts#NEW_SIZE",
+      "label": "Constant",
+      "name": "NEW_SIZE",
+      "parent": "",
+      "signature": "const NEW_SIZE: Record<PropCategory, [number, number]> = { ... };",
+      "description": "Defines the initial size range (minimum and maximum) that a newly created terrain prop entry will possess for each category.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/prop-library.utils.ts#MAX_ENTRIES",
+      "label": "Constant",
+      "name": "MAX_ENTRIES",
+      "parent": "",
+      "signature": "export const MAX_ENTRIES = 8;",
+      "description": "Specifies the maximum number of prop entries that a terrain behavior's library can hold.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/prop-library.utils.ts#PropLibrary",
+      "label": "Class",
+      "name": "PropLibrary",
+      "parent": "",
+      "signature": "export class PropLibrary { ... }",
+      "description": "Manages the collection and manipulation of terrain prop entries within a terrain behavior. All methods are pure, meaning they return new arrays or objects without mutating inputs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/prop-library.utils.ts#PropLibrary.newEntry",
+      "label": "Method",
+      "name": "PropLibrary.newEntry",
+      "parent": "PropLibrary",
+      "signature": "static newEntry(category: PropCategory, first?: string): TerrainPropEntry",
+      "description": "Creates a new terrain prop entry for a specified category. It initializes the entry with default weight (1), empty layers, the category's default size range, and enabled status. If 'first' is provided, it uses that asset; otherwise, it defaults to the first built-in asset for that category.",
+      "params": {
+        "category": "The terrain behavior's category.",
+        "first": "The first project prop's asset, if any."
+      },
+      "returns": "A new TerrainPropEntry object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/prop-library.utils.ts#PropLibrary.update",
+      "label": "Method",
+      "name": "PropLibrary.update",
+      "parent": "PropLibrary",
+      "signature": "static update(entries: readonly TerrainPropEntry[], index: number, change: Partial<TerrainPropEntry>): TerrainPropEntry[]",
+      "description": "Replaces a specific entry within a collection with a modified copy. It iterates over the entries, creating a new entry at the specified index by merging the old entry with the provided changes. It handles specific logic to delete 'heights' if the change is falsy, and deletes 'slope' if the change is undefined.",
+      "params": {
+        "entries": "The array of terrain prop entries to modify.",
+        "index": "The index of the entry to be replaced.",
+        "change": "A partial object containing fields to update on the entry."
+      },
+      "returns": "A new array of TerrainPropEntry objects with the specified entry replaced.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/prop-library.utils.ts#PropLibrary.remove",
+      "label": "Method",
+      "name": "PropLibrary.remove",
+      "parent": "PropLibrary",
+      "signature": "static remove(entries: readonly TerrainPropEntry[], index: number): TerrainPropEntry[]",
+      "description": "Returns a new array of prop entries that excludes the entry located at the specified index. This operation ensures the original entries array remains unchanged.",
+      "params": {
+        "entries": "The array of terrain prop entries.",
+        "index": "The index of the entry to remove."
+      },
+      "returns": "A new array of TerrainPropEntry objects without the entry at the given index.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/prop-library.utils.ts#PropLibrary.toggleLayer",
+      "label": "Method",
+      "name": "PropLibrary.toggleLayer",
+      "parent": "PropLibrary",
+      "signature": "static toggleLayer(layers: readonly number[], layer: number): number[]",
+      "description": "Modifies an entry's layer list by either removing a specified layer if it exists, or adding it if it does not. If the layer is added, the resulting array is sorted numerically.",
+      "params": {
+        "layers": "The array of layers associated with the entry.",
+        "layer": "The layer ID to toggle."
+      },
+      "returns": "A new array of layer numbers.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/prop-library.utils.ts#PropLibrary.setSizeEnd",
+      "label": "Method",
+      "name": "PropLibrary.setSizeEnd",
+      "parent": "PropLibrary",
+      "signature": "static setSizeEnd(size: readonly [number, number], end: 0 | 1, value: number): [number, number]",
+      "description": "Adjusts one end of a size range while ensuring the range remains ordered. It creates a copy of the input size range, sets the specified end to the new value, and if the values cross (min > max), it adjusts the opposite end to match the new value to maintain order.",
+      "params": {
+        "size": "The current size range [min, max].",
+        "end": "The index of the end to modify (0 for min, 1 for max).",
+        "value": "The new numerical value for the specified end."
+      },
+      "returns": "A new size range tuple [number, number].",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/prop-library.utils.ts#PropLibrary.choices",
+      "label": "Method",
+      "name": "PropLibrary.choices",
+      "parent": "PropLibrary",
+      "signature": "static choices(category: PropCategory, props: readonly PropChoice[], current: string, missingLabel: string): PropChoice[]",
+      "description": "Generates the complete list of prop choices for an entry by combining the category's built-in options and project-specific props. If the entry's current asset is not found in the combined list, a new choice entry containing the current asset and a missing label is appended to the list.",
+      "params": {
+        "category": "The terrain category.",
+        "props": "The array of project-specific prop choices.",
+        "current": "The asset identifier of the entry currently in use.",
+        "missingLabel": "The label to use if the current asset is not found in the built-ins or project props."
+      },
+      "returns": "The complete array of PropChoice objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

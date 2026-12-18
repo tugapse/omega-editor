@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "FileDownloadService",
+    "source_path": "/shared/file-download.service.ts",
+    "doc_path": "/shared/file-download.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for initiating file downloads directly within a browser environment. It accepts a Blob object and a desired filename, then programmatically triggers the download using a temporary object URL. It ensures memory cleanup by revoking the object URL after a fixed delay to prevent resource leaks."
+  },
+  "graph_edges": [
+    {
+      "source": "/shared/file-download.service.ts",
+      "target": "/shared/file-download.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

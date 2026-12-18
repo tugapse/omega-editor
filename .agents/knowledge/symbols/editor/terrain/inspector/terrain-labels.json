@@ -1,0 +1,117 @@
+{
+  "source_path": "/editor/terrain/inspector/terrain-labels.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/terrain-labels.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "export const tr = scoped('editor.inspectors.terrain_inspector');",
+      "description": "Translation scope object used to retrieve localized strings for UI elements within the Terrain Inspector. It is initialized using the scoped function from the i18n module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-labels.ts#TerrainTab",
+      "label": "Type",
+      "name": "TerrainTab",
+      "parent": "",
+      "signature": "export type TerrainTab = 'sculpt' | 'paint' | 'layers' | 'plants' | 'caves' | 'chunks';",
+      "description": "Defines a union type representing all possible tabs available within the Terrain Inspector panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-labels.ts#GROUND_NAMES",
+      "label": "Variable",
+      "name": "GROUND_NAMES",
+      "parent": "",
+      "signature": "export const GROUND_NAMES: Record<GroundKind, string> = { ... };",
+      "description": "A map that provides human-readable, localized names for every defined ground material kind. It uses getter functions to fetch translations via the 'tr' scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-labels.ts#TerrainLabels",
+      "label": "Class",
+      "name": "TerrainLabels",
+      "parent": "",
+      "signature": "export class TerrainLabels { ... }",
+      "description": "A utility class responsible for generating localized strings and visual representations for terrain elements used in the Terrain Inspector UI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-labels.ts#TerrainLabels.groundOptions",
+      "label": "Method",
+      "name": "TerrainLabels.groundOptions",
+      "parent": "TerrainLabels",
+      "signature": "static groundOptions(): { id: GroundKind; label: string }[]",
+      "description": "Generates an array of option objects suitable for UI selection, mapping every available ground kind to its localized name. It iterates over all known ground kinds and fetches their labels.",
+      "params": {},
+      "returns": "An array of objects, each containing the ground kind ID and its localized label.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GROUND_NAMES"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-labels.ts#TerrainLabels.plantChannel",
+      "label": "Method",
+      "name": "TerrainLabels.plantChannel",
+      "parent": "TerrainLabels",
+      "signature": "static plantChannel(channel: PlantChannel): string",
+      "description": "Retrieves the localized display name for a specific plant channel identifier. It uses the input channel to look up the corresponding translation key in a hardcoded map and fetches the localized string.",
+      "params": {
+        "channel": "The channel identifier for the plant type."
+      },
+      "returns": "The localized name corresponding to the plant channel.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-labels.ts#TerrainLabels.groundSwatch",
+      "label": "Method",
+      "name": "TerrainLabels.groundSwatch",
+      "parent": "TerrainLabels",
+      "signature": "static groundSwatch(kind: GroundKind): string",
+      "description": "Renders a visual swatch, represented as a data URL, for a specified ground texture. It retrieves the texture data, creates a 64x64 canvas, modifies the alpha channel of the texture data, draws it, and returns the resulting data URL.",
+      "params": {
+        "kind": "The ground kind whose swatch is to be rendered."
+      },
+      "returns": "A data URL string pointing to the rendered texture swatch.",
+      "raises": [],
+      "side_effects": "Creates and manipulates a temporary HTML canvas element in the DOM.",
+      "calls": [
+        "TerrainMaterial.groundTexture"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

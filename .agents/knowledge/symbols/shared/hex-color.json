@@ -1,0 +1,51 @@
+{
+  "source_path": "/shared/hex-color.ts",
+  "symbols": [
+    {
+      "id": "src/shared/hex-color.ts#HexColor",
+      "label": "Class",
+      "name": "HexColor",
+      "parent": "",
+      "signature": "export class HexColor {",
+      "description": "Utility class providing static methods for converting color representations between normalized RGB arrays (0-1) and standard CSS hexadecimal color strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shared/hex-color.ts#HexColor.from",
+      "label": "Method",
+      "name": "HexColor.from",
+      "parent": "HexColor",
+      "signature": "static from(c: [number, number, number]): string",
+      "description": "Converts a normalized RGB color array into a hexadecimal color string. It clamps each component between 0 and 1 before scaling to 0-255 and formatting it as a two-digit hex string prefixed with '#'.",
+      "params": {
+        "c": "An array containing three normalized color components [R, G, B]"
+      },
+      "returns": "The hexadecimal color string (e.g., \"#RRGGBB\").",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shared/hex-color.ts#HexColor.toRgb",
+      "label": "Method",
+      "name": "HexColor.toRgb",
+      "parent": "HexColor",
+      "signature": "static toRgb(h: string): [number, number, number]",
+      "description": "Converts a hexadecimal color string into a normalized RGB color array. It parses three two-character substrings from the hex string as base-16 integers and divides them by 255 to normalize the components to the range [0, 1].",
+      "params": {
+        "h": "The hexadecimal color string (e.g., \"#RRGGBB\")"
+      },
+      "returns": "An array containing the normalized color components [R, G, B].",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

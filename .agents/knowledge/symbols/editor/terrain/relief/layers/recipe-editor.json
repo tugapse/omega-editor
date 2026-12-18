@@ -1,0 +1,222 @@
+{
+  "source_path": "/editor/terrain/relief/layers/recipe-editor.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor",
+      "label": "Class",
+      "name": "RecipeEditor",
+      "parent": "",
+      "signature": "export class RecipeEditor {",
+      "description": "Utility class that provides static methods for creating, modifying, and manipulating ReliefRecipe objects immutably. All operations return new recipe states, ensuring the original recipe remains unchanged for comparison or undo operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor.empty",
+      "label": "Method",
+      "name": "RecipeEditor.empty",
+      "parent": "RecipeEditor",
+      "signature": "static empty(): ReliefRecipe",
+      "description": "Returns a new ReliefRecipe instance initialized with an empty array of layers. This serves as the starting point for any new recipe.",
+      "params": {},
+      "returns": "A ReliefRecipe object with an empty layers array.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor.newLayer",
+      "label": "Method",
+      "name": "RecipeEditor.newLayer",
+      "parent": "RecipeEditor",
+      "signature": "static newLayer(name: string, first: boolean): ReliefLayer",
+      "description": "Generates a new ReliefLayer instance with default settings. It assigns a unique ID, sets the name, and initializes shapes based on the 'first' flag, using a random seed for relief properties.",
+      "params": {
+        "name": "The name to assign to the new layer",
+        "first": "A boolean indicating if this layer covers the entire terrain"
+      },
+      "returns": "A newly created ReliefLayer object.",
+      "raises": [],
+      "side_effects": "Generates a random seed for the layer's relief properties and calls LayerParts.id() and LayerParts.shape() to create initial shapes.",
+      "calls": [
+        "LayerParts.id",
+        "LayerParts.shape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor.addLayer",
+      "label": "Method",
+      "name": "RecipeEditor.addLayer",
+      "parent": "RecipeEditor",
+      "signature": "static addLayer(r: ReliefRecipe, layer: ReliefLayer): ReliefRecipe",
+      "description": "Creates a new ReliefRecipe by appending the provided ReliefLayer to the existing layers array of recipe r. This operation is immutable.",
+      "params": {
+        "r": "The original ReliefRecipe",
+        "layer": "The ReliefLayer to be added"
+      },
+      "returns": "A new ReliefRecipe instance containing the added layer.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor.removeLayer",
+      "label": "Method",
+      "name": "RecipeEditor.removeLayer",
+      "parent": "RecipeEditor",
+      "signature": "static removeLayer(r: ReliefRecipe, index: number): ReliefRecipe",
+      "description": "Creates a new ReliefRecipe that excludes the layer located at the specified index from the original recipe r. It filters out the layer at the given index.",
+      "params": {
+        "r": "The original ReliefRecipe",
+        "index": "The zero-based index of the layer to remove"
+      },
+      "returns": "A new ReliefRecipe instance without the specified layer.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor.moveLayer",
+      "label": "Method",
+      "name": "RecipeEditor.moveLayer",
+      "parent": "RecipeEditor",
+      "signature": "static moveLayer(r: ReliefRecipe, index: number, by: number): ReliefRecipe",
+      "description": "Returns a new recipe by moving a layer from the starting index to a target index calculated by adding 'by' to the original index. If the indices are out of bounds, the original recipe is returned.",
+      "params": {
+        "r": "The original ReliefRecipe",
+        "index": "The starting index of the layer to move",
+        "by": "The offset (+1 for up, -1 for down) to move the layer"
+      },
+      "returns": "A new ReliefRecipe instance with the layer moved, or the original recipe if movement is invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor.duplicateLayer",
+      "label": "Method",
+      "name": "RecipeEditor.duplicateLayer",
+      "parent": "RecipeEditor",
+      "signature": "static duplicateLayer(r: ReliefRecipe, index: number, suffix: string): ReliefRecipe",
+      "description": "Creates a copy of the layer at the specified index, generates a new unique ID for the copy, and appends the provided suffix to the copy's name. The copy is inserted immediately after the original layer in a new recipe.",
+      "params": {
+        "r": "The original ReliefRecipe",
+        "index": "The index of the layer to duplicate",
+        "suffix": "A string to append to the duplicated layer's name"
+      },
+      "returns": "A new ReliefRecipe instance containing the duplicated layer.",
+      "raises": [],
+      "side_effects": "Calls LayerParts.id() to generate a new unique ID for the copy.",
+      "calls": [
+        "LayerParts.id"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor.updateLayer",
+      "label": "Method",
+      "name": "RecipeEditor.updateLayer",
+      "parent": "RecipeEditor",
+      "signature": "static updateLayer(r: ReliefRecipe, index: number, change: Partial<ReliefLayer>): ReliefRecipe",
+      "description": "Returns a new recipe by applying the partial 'change' object to the layer at the specified index. If the index is invalid, the original recipe r is returned without modification.",
+      "params": {
+        "r": "The original ReliefRecipe",
+        "index": "The index of the layer to modify",
+        "change": "A partial object containing fields to update on the layer"
+      },
+      "returns": "A new ReliefRecipe instance with the updated layer, or the original recipe r if the index is invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor.addShape",
+      "label": "Method",
+      "name": "RecipeEditor.addShape",
+      "parent": "RecipeEditor",
+      "signature": "static addShape(r: ReliefRecipe, index: number, kind: ShapeKind, paintedBlob = 'painted'): ReliefRecipe",
+      "description": "Creates a new recipe by adding a new shape of the specified kind to the layer at the given index. It first calls updateLayer to apply the change, using LayerParts.shape() to generate the new shape.",
+      "params": {
+        "r": "The original ReliefRecipe",
+        "index": "The index of the layer to modify",
+        "kind": "The ShapeKind of the shape to add",
+        "paintedBlob": "The name to use for a painted shape's map, defaulting to 'painted'"
+      },
+      "returns": "A new ReliefRecipe instance with the added shape.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeEditor.updateLayer",
+        "LayerParts.shape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor.removeShape",
+      "label": "Method",
+      "name": "RecipeEditor.removeShape",
+      "parent": "RecipeEditor",
+      "signature": "static removeShape(r: ReliefRecipe, index: number, shape: number): ReliefRecipe",
+      "description": "Returns a new recipe by filtering out the shape at the specified index within the layer at the given index. If the layer index is invalid, the original recipe r is returned.",
+      "params": {
+        "r": "The original ReliefRecipe",
+        "index": "The index of the layer containing the shape",
+        "shape": "The index of the shape within that layer to remove"
+      },
+      "returns": "A new ReliefRecipe instance with the shape removed, or the original recipe r if the layer index is invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeEditor.updateLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor.updateShape",
+      "label": "Method",
+      "name": "RecipeEditor.updateShape",
+      "parent": "RecipeEditor",
+      "signature": "static updateShape(r: ReliefRecipe, index: number, shape: number, change: Partial<LayerShape>): ReliefRecipe",
+      "description": "Returns a new recipe by mapping over the shapes in the specified layer, applying the partial 'change' object to the target shape while explicitly preserving its original 'kind'. If the layer or shape index is invalid, the original recipe r is returned.",
+      "params": {
+        "r": "The original ReliefRecipe",
+        "index": "The index of the layer containing the shape",
+        "shape": "The index of the shape within that layer to modify",
+        "change": "A partial object containing fields to update on the shape"
+      },
+      "returns": "A new ReliefRecipe instance with the updated shape, or the original recipe r if indices are invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RecipeEditor.updateLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/recipe-editor.ts#RecipeEditor.freePaintedName",
+      "label": "Method",
+      "name": "RecipeEditor.freePaintedName",
+      "parent": "RecipeEditor",
+      "signature": "static freePaintedName(r: ReliefRecipe): string",
+      "description": "Collects all blob names from shapes whose kind is 'painted' across all layers in the recipe. It then iterates starting from 'painted' to find the first name that has not been used.",
+      "params": {
+        "r": "The ReliefRecipe to check for available painted names"
+      },
+      "returns": "The first available, unused painted map name (e.g., 'painted', 'painted-2').",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

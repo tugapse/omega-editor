@@ -1,37 +1,17 @@
 {
   "component": {
-    "name": "ShaderInspector",
+    "name": "shader-inspector",
     "source_path": "/editor/inspectors/shader-inspector/shader-inspector.ts",
     "doc_path": "/editor/inspectors/shader-inspector/shader-inspector.json",
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as an editor inspector for Shader objects, managing the display and modification of shader-specific properties within the UI. It extends ObjectInspector and is responsible for populating dropdown lists of available fragment and vertex shaders from ShaderSources. It handles property updates via setters and triggers shader recompilation upon URI selection."
+    "semantic_summary": "This component acts as an inspector for Shader objects, managing the display and editing of associated properties. Its primary role is to allow users to select fragment and vertex shader source files via dropdowns, while also exposing other shader properties for modification. It enforces read-only status on URI properties to maintain shader integrity and triggers a recompilation upon URI selection."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
-      "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
-      "target": "/editor/inspectors/shader-inspector/shader-inspector.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
-      "target": "/editor/inspectors/shader-inspector/shader-inspector.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
-      "target": "/editor/inspectors/shader-inspector/shader-inspector.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/shader-inspector/shader-inspector.ts",
-      "target": "/editor/inspectors/shader-inspector/shader-inspector.json",
+      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.json",
       "relation": "imports"
     },
     {

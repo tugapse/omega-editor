@@ -1,0 +1,84 @@
+{
+  "source_path": "/editor/props/creator/image-codec.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/creator/image-codec.ts#ImageCodec",
+      "label": "Class",
+      "name": "ImageCodec",
+      "parent": "",
+      "signature": "export class ImageCodec {",
+      "description": "Provides static methods for encoding texture data to PNG and decoding image bytes (PNG, JPEG, WebP) into ImageBitmap objects, handling pixel scaling and conversion to TexturePixels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/image-codec.ts#ImageCodec.encodePng",
+      "label": "Method",
+      "name": "ImageCodec.encodePng",
+      "parent": "ImageCodec",
+      "signature": "static async encodePng(texture: TexturePixels): Promise<Uint8Array>",
+      "description": "Encodes the provided TexturePixels into PNG format. It creates an OffscreenCanvas matching the texture dimensions, renders the pixels onto it, converts the canvas content to a Blob of type 'image/png', and returns the resulting data as a Uint8Array.",
+      "params": {
+        "texture": "The RGBA pixels and their size (TexturePixels) to encode"
+      },
+      "returns": "A promise resolving to the PNG's bytes as a Uint8Array",
+      "raises": [],
+      "side_effects": "Creates an OffscreenCanvas and performs asynchronous blob conversion",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/image-codec.ts#ImageCodec.decode",
+      "label": "Method",
+      "name": "ImageCodec.decode",
+      "parent": "ImageCodec",
+      "signature": "static async decode(bytes: Uint8Array | Blob): Promise<ImageBitmap>",
+      "description": "Decodes image data provided as either a Uint8Array or a Blob into an ImageBitmap. If the input is a Uint8Array, it is first wrapped into a Blob before calling createImageBitmap to perform the asynchronous decoding.",
+      "params": {
+        "bytes": "The file's bytes, which can be a Uint8Array or a Blob (supporting PNG, JPEG, WebP)"
+      },
+      "returns": "A promise resolving to the decoded ImageBitmap",
+      "raises": [],
+      "side_effects": "Calls the browser API createImageBitmap",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/image-codec.ts#ImageCodec.pixels",
+      "label": "Method",
+      "name": "ImageCodec.pixels",
+      "parent": "ImageCodec",
+      "signature": "static pixels(image: ImageBitmap, max: number): TexturePixels",
+      "description": "Calculates the scaled RGBA pixels from an ImageBitmap, ensuring the largest side does not exceed the specified maximum. It determines a scaling factor based on the maximum dimension, creates a new canvas at the scaled size, draws the image onto it, closes the original image resource, and extracts the resulting pixel data into a TexturePixels object.",
+      "params": {
+        "image": "The ImageBitmap to process",
+        "max": "The maximum allowed side length in pixels"
+      },
+      "returns": "A TexturePixels object containing the scaled pixel data and dimensions",
+      "raises": [],
+      "side_effects": "Closes the input ImageBitmap resource; creates an OffscreenCanvas",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/image-codec.ts#ImageCodec.toImageData",
+      "label": "Method",
+      "name": "ImageCodec.toImageData",
+      "parent": "ImageCodec",
+      "signature": "static toImageData(texture: TexturePixels): ImageData",
+      "description": "Constructs and returns a standard ImageData object from the provided TexturePixels. This is used for preview purposes.",
+      "params": {
+        "texture": "The RGBA pixels and their size (TexturePixels) to convert"
+      },
+      "returns": "A new ImageData object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

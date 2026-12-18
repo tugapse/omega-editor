@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "TerrainReliefMaskSection",
+    "source_path": "/editor/terrain/inspector/components/relief-mask-section/terrain-relief-mask-section.ts",
+    "doc_path": "/editor/terrain/inspector/components/relief-mask-section/terrain-relief-mask-section.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component renders the UI section for controlling relief mask brush settings within the terrain inspector. It manages brush properties like radius and strength via the `setBrush` method, applying specific scaling logic for strength. Edge softness is controlled by `setEdge`, which clamps the hardness value to a defined range [0, 0.95]. It relies on `TerrainInspectorStateService` as the single source of truth for state updates."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/inspector/components/relief-mask-section/terrain-relief-mask-section.ts",
+      "target": "/editor/terrain/inspector/components/relief-mask-section/terrain-relief-mask-section.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-mask-section/terrain-relief-mask-section.ts",
+      "target": "/editor/shared/directives/range-fill.directive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-mask-section/terrain-relief-mask-section.ts",
+      "target": "/editor/terrain/tools/terrain-edit.behaviour.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

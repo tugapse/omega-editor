@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "WindowService",
+    "source_path": "/editor/shell/window/window.service.ts",
+    "doc_path": "/editor/shell/window/window.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is the central state manager for the application shell, responsible for controlling the lifecycle, visibility, and stacking order (z-index) of all editor windows and floating panels. It manages two primary state streams: the collection of active windows and the ID of the currently focused element. Key functionalities include opening new windows, focusing existing ones, raising layers, and gracefully handling window closures to maintain a coherent active state."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/window/window.service.ts",
+      "target": "/editor/shell/window/window.interface.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/window/window.service.ts",
+      "target": "/app/random-id.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/window/window.service.ts",
+      "target": "/editor/shell/window/window.service.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

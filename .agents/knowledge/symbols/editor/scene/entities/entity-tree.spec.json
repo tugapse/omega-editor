@@ -1,0 +1,56 @@
+{
+  "source_path": "/editor/scene/entities/entity-tree.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/entity-tree.spec.ts#EntityTree.uniqueName",
+      "label": "Method",
+      "name": "EntityTree.uniqueName",
+      "parent": "EntityTree",
+      "signature": "EntityTree.uniqueName(existingNames: string[], candidateName: string): string",
+      "description": "Generates a unique name for an entity based on a list of existing names. It checks if the candidate name is present; if free, it returns the candidate name. If taken, it appends numerical suffixes (e.g., '(1)', '(2)'), incrementing the count based on existing numbered names.",
+      "params": {
+        "existingNames": "An array of names already in use.",
+        "candidateName": "The name to check for uniqueness."
+      },
+      "returns": "The unique name.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-tree.spec.ts#EntityTree.placeAfter",
+      "label": "Method",
+      "name": "EntityTree.placeAfter",
+      "parent": "EntityTree",
+      "signature": "EntityTree.placeAfter(objects: never[], entityToMove: never, anchor: never): void",
+      "description": "Reorders entities within an array by moving a specified entity immediately after an anchor entity. If both entities are found, the move occurs; otherwise, the original order of the array is maintained.",
+      "params": {
+        "objects": "The array of entities to modify.",
+        "entityToMove": "The entity that needs to be moved.",
+        "anchor": "The entity after which the move should occur."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input array 'objects' if both entities are found.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-tree.spec.ts#EntityTree.topLevel",
+      "label": "Method",
+      "name": "EntityTree.topLevel",
+      "parent": "EntityTree",
+      "signature": "EntityTree.topLevel(entities: never[]): never[]",
+      "description": "Filters an array of entities to retain only those that do not have a parent present within the provided set. It iterates through the entities and drops any whose parent is found in the input array.",
+      "params": {
+        "entities": "An array of SceneEntity objects."
+      },
+      "returns": "An array containing only the top-level entities.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -3,17 +3,12 @@
     "name": "DropdownComponent",
     "source_path": "/app/components/dropdown/dropdown.ts",
     "doc_path": "/app/components/dropdown/dropdown.json",
-    "type": "component"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements an interactive dropdown menu, managing its open/closed state via the 'isOpen' property. It handles user interaction by emitting an 'itemSelected' event upon selection. Crucially, it manages global event listeners for closing the dropdown when a user clicks outside the component boundary, ensuring proper cleanup upon destruction."
+    "semantic_summary": "This component is a reusable Angular UI element designed to display a selectable list of items, managing its visibility state internally. It implements lifecycle hooks to attach and detach a global document mouseup listener, ensuring the dropdown closes when the user clicks outside its bounds. Selection is handled via the `selectItem` method, which emits an `itemSelected` event and closes the component."
   },
   "graph_edges": [
-    {
-      "source": "/app/components/dropdown/dropdown.ts",
-      "target": "/app/components/dropdown/dropdown.json",
-      "relation": "imports"
-    },
     {
       "source": "/app/components/dropdown/dropdown.ts",
       "target": "/i18n/i18n.json",

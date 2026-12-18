@@ -1,0 +1,308 @@
+{
+  "source_path": "/app/components/home/project-dialogs/build-dialog/build-form.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildFile",
+      "label": "Type",
+      "name": "BuildFile",
+      "parent": "",
+      "signature": "export interface BuildFile { id: string; path: string; }",
+      "description": "Represents a file that the game system can always include in a build.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm",
+      "label": "Class",
+      "name": "BuildForm",
+      "parent": "",
+      "signature": "export class BuildForm { ... }",
+      "description": "Manages the state and validation logic for the build dialog, determining which scenes and assets are included in a project build based on project data and user selections.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.scenes",
+      "label": "Property",
+      "name": "BuildForm.scenes",
+      "parent": "BuildForm",
+      "signature": "readonly scenes: GameScene[];",
+      "description": "Holds an array containing every scene of the project, sorted by name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.files",
+      "label": "Property",
+      "name": "BuildForm.files",
+      "parent": "BuildForm",
+      "signature": "readonly files: BuildFile[];",
+      "description": "Holds an array of files that are eligible to be always included in a build, sorted by path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.version",
+      "label": "Property",
+      "name": "BuildForm.version",
+      "parent": "BuildForm",
+      "signature": "readonly version = signal('');",
+      "description": "A signal holding the version string for the current build configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.background",
+      "label": "Property",
+      "name": "BuildForm.background",
+      "parent": "BuildForm",
+      "signature": "readonly background = signal('');",
+      "description": "A signal holding the background setting for the build.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.excluded",
+      "label": "Property",
+      "name": "BuildForm.excluded",
+      "parent": "BuildForm",
+      "signature": "readonly excluded = signal<ReadonlySet<string>>(new Set());",
+      "description": "A signal managing the set of scene IDs that are excluded from the build.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.included",
+      "label": "Property",
+      "name": "BuildForm.included",
+      "parent": "BuildForm",
+      "signature": "readonly included = signal<ReadonlySet<string>>(new Set());",
+      "description": "A signal managing the set of file IDs that are included in the build.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.pickedStart",
+      "label": "Property",
+      "name": "BuildForm.pickedStart",
+      "parent": "BuildForm",
+      "signature": "private readonly pickedStart = signal<string | null>(null);",
+      "description": "A private signal that stores the ID of the scene selected to start the game build.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.inGame",
+      "label": "Property",
+      "name": "BuildForm.inGame",
+      "parent": "BuildForm",
+      "signature": "readonly inGame = computed(() => this.scenes.filter((s) => !this.excluded().has(s.id)));",
+      "description": "Computes and returns an array of scenes that are part of the game and have not been excluded by the user settings.",
+      "params": {},
+      "returns": "an array of GameScene objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.start",
+      "label": "Property",
+      "name": "BuildForm.start",
+      "parent": "BuildForm",
+      "signature": "readonly start = computed(() => { const scenes = this.inGame(); return (scenes.find((s) => s.id === this.pickedStart()) ?? scenes[0])?.id ?? null; });",
+      "description": "Computes the starting scene ID for the game build. It first checks if the picked start ID exists among the in-game scenes; if so, it returns that ID. Otherwise, it returns the ID of the first scene in the in-game list, or null if no scenes remain.",
+      "params": {},
+      "returns": "the ID of the starting scene, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.versionValid",
+      "label": "Property",
+      "name": "BuildForm.versionValid",
+      "parent": "BuildForm",
+      "signature": "readonly versionValid = computed(() => VERSION.test(this.version()));",
+      "description": "Computes a boolean indicating whether the current version string adheres to the required format (X.Y.Z).",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.valid",
+      "label": "Property",
+      "name": "BuildForm.valid",
+      "parent": "BuildForm",
+      "signature": "readonly valid = computed(() => this.versionValid() && !!this.start());",
+      "description": "Computes a boolean indicating if both the version string is valid and a starting scene has been determined.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.constructor",
+      "label": "Constructor",
+      "name": "BuildForm.constructor",
+      "parent": "BuildForm",
+      "signature": "constructor(private readonly project: ProjectResponse, files: readonly BuildAsset[], settings: BuildSettings, defaultBackground: string)",
+      "description": "Initializes the form state by deriving scenes and files from input assets, and setting initial values for version, background, and start scene based on project settings or provided defaults.",
+      "params": {
+        "project": "The project response object containing project metadata.",
+        "files": "An array of all available build assets.",
+        "settings": "The build settings object containing exclusion and inclusion lists.",
+        "defaultBackground": "The default background color if none is specified in settings."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (scenes, files, excluded, included, version, background, pickedStart) based on input data.",
+      "calls": [
+        "GameAssets.scenes",
+        "GameAssets.isScene",
+        "GameAssets.isEditorOnly",
+        "GameAssets.path"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.toggleScene",
+      "label": "Method",
+      "name": "BuildForm.toggleScene",
+      "parent": "BuildForm",
+      "signature": "toggleScene(id: string): void",
+      "description": "Toggles the exclusion status of a specific scene ID. It updates the excluded set by calling the static toggled method.",
+      "params": {
+        "id": "The ID of the scene to toggle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'excluded' signal state.",
+      "calls": [
+        "BuildForm.toggled"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.toggleFile",
+      "label": "Method",
+      "name": "BuildForm.toggleFile",
+      "parent": "BuildForm",
+      "signature": "toggleFile(id: string): void",
+      "description": "Toggles the inclusion status of a specific file ID. It updates the included set by calling the static toggled method.",
+      "params": {
+        "id": "The ID of the file to toggle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'included' signal state.",
+      "calls": [
+        "BuildForm.toggled"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.setStart",
+      "label": "Method",
+      "name": "BuildForm.setStart",
+      "parent": "BuildForm",
+      "signature": "setStart(id: string): void",
+      "description": "Sets the picked starting scene ID for the build form.",
+      "params": {
+        "id": "The ID of the scene to set as the starting scene."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'pickedStart' signal state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.options",
+      "label": "Method",
+      "name": "BuildForm.options",
+      "parent": "BuildForm",
+      "signature": "options(): GameBuildOptions",
+      "description": "Gathers the current state from the signals (version, background, included) and the derived scene list (inGame) to construct and return a complete GameBuildOptions object.",
+      "params": {},
+      "returns": "a GameBuildOptions object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.settings",
+      "label": "Method",
+      "name": "BuildForm.settings",
+      "parent": "BuildForm",
+      "signature": "settings(): BuildSettings",
+      "description": "Returns a snapshot of the current build settings, including the excluded scenes, included files, and the current background setting.",
+      "params": {},
+      "returns": "a BuildSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-form.ts#BuildForm.toggled",
+      "label": "Method",
+      "name": "BuildForm.toggled",
+      "parent": "BuildForm",
+      "signature": "private static toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string>",
+      "description": "A static utility method that toggles the presence of a given ID within a set. If the ID is present, it is removed; if absent, it is added. It returns a new Set containing the modified state.",
+      "params": {
+        "set": "The set to modify.",
+        "id": "The identifier to toggle."
+      },
+      "returns": "a new ReadonlySet<string>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

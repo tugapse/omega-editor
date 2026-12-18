@@ -1,54 +1,64 @@
 # PhysicsInspector (`src/editor/inspectors/physics-inspector/physics-inspector.ts`)
 
-This component provides the UI controls within the editor for configuring the physics properties of a selected entity, specifically managing `ColliderBehaviour` and `RigidBodyBehaviour`.
+This component manages the UI and logic for inspecting and editing physics properties, distinguishing between `ColliderBehaviour` and `RigidBodyBehaviour`.
 
 ## Look here to
-- How do I change the shape of a collider and maintain its size relative to the mesh?
-- Where is the logic to automatically size a collider to fit the entity's mesh?
-- How can I modify the mass, damping, or body type of a rigid body?
-- Which methods handle toggling physics properties like 'sensor' or 'canSleep'?
-- How is the entity removed from the scene via this inspector?
+- How to change the shape of a collider while preserving its current size.
+- Where to find the logic to fit a collider's shape precisely around an entity's mesh bounding box.
+- How to modify the mass, damping, or body type for a `RigidBodyBehaviour`.
+- How to add a new `ColliderBehaviour` to an entity and automatically size it.
+- Where to find the logic that determines if an entity has any attached colliders.
 
 ## Not here
-- The definition of `ColliderBehaviour` or `RigidBodyBehaviour` itself (see `omega-game-engine`).
-- The implementation details of the UI toggling mechanism (see [editor/components/inpector-toggle-panel/inpector-toggle-panel.md](/editor/components/inpector-toggle-panel/inpector-toggle-panel.md)).
-- The global scene update mechanism (see [editor/services/editor.service.ts](/editor/services/editor.service.ts)).
+- The definition of physics types like `ColliderBehaviour` or `RigidBodyBehaviour` (defined in `omega-game-engine`).
+- The implementation of the editor state or scene updates (handled by `EditorService` ([editor/core/editor.service.md])).
+- The UI components for toggling between inspectors (handled by `InpectorTogglePanel` ([editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.md])).
 
 ## How it works
-### Collider Shape Modification Flow
-1. The user selects a shape type via the UI, triggering `setShape(e)`.
-2. `setShape` retrieves the current shape and calls `this.size(c.shape)` to get current dimensions (x, y, z).
-3. It then calls `this.shapeOf(type, s.x, s.y, s.z)` to create the new `ColliderShape` based on the selected type and existing dimensions.
-4. The collider's shape is updated: `c.shape = ...`.
+### Collider Shape Editing Flow
+1. User selects a shape type via the shape selector.
+2. `setShape(e)` is called, which retrieves the current shape dimensions using `size(c.shape)`.
+3. A new `ColliderShape` is created using `shapeOf(type, s.x, s.y, s.z)`, which recalculates dimensions based on the new type.
+4. The collider's shape is updated: `c.shape = this.shapeOf(type, s.x, s.y, s.z);`.
 
 ### Collider Fitting Flow
-1. The user calls `fitToMesh()`.
-2. `fitToMesh` calls the private method `fit(c)`.
-3. `fit` retrieves the entity's mesh data using `PhysicsInspector.meshOf(c)`.
-4. If a mesh exists, it calculates the bounding box (`MeshData.getBoundingBox`) and determines the center and dimensions.
-5. It sets the collider's offset to the bounding box center and updates the shape using `this.shapeOf(type, x, y, z)` based on the mesh dimensions.
+1. User calls `fitToMesh()`, which invokes `fit(c)`.
+2. `fit(c)` retrieves the `MeshData` via `PhysicsInspector.meshOf(c)`.
+3. If mesh data exists, `MeshData.getBoundingBox` is called to get the bounding box `b`.
+4. The collider's offset is set to the center of the bounding box: `c.offset = [(b.max_x + b.min_x) / 2, (b.max_y + b.min_y) / 2, (b.max_z + b.min_z) / 2];`.
+5. A new shape is created using `shapeOf` based on the mesh dimensions.
 
-### Rigid Body Property Update Flow
-1. The user interacts with controls to change a property (e.g., mass, body type).
-2. The corresponding setter (`setBodyType`, `setBodyNumber`) is called, which directly modifies the property on `this.body`.
-3. For adding a collider, `addCollider()` creates a new `ColliderBehaviour`, fits it, and then emits `onSceneUpdated` via `editorService.onSceneUpdated.emit(this.editorService.scene)`.
+### Rigid Body Type Setting Flow
+1. User selects a new body type via the body type selector.
+2. `setBodyType(e)` is called, which updates the `bodyType` property of the `RigidBodyBehaviour` instance: `b.bodyType = (e.target as HTMLSelectElement).value as RigidBodyType;`.
+
+### Adding a Collider Flow
+1. User calls `addCollider()`.
+2. A new `ColliderBehaviour` instance `c` is created.
+3. `e.addBehaviour(c)` adds it to the parent entity.
+4. `this.fit(c)` is immediately called to size the new collider to the entity's mesh.
+5. `editorService.onSceneUpdated.emit` notifies the system of the scene change.
 
 ## Changing it
-### Adjusting Shape Conversion Logic
-1. Modify `size(shape)` to change how dimensions are extracted from existing `ColliderShape` types.
-2. Modify `shapeOf(type, x, y, z)` to change how new `ColliderShape` instances are constructed from input dimensions.
-3. Ensure that any changes to the logic in `size` or `shapeOf` are tested against existing collider configurations.
+### Modifying Shape Conversion Logic
+1. Update the `size(shape: ColliderShape)` method if the interpretation of a specific `ColliderShape` type needs adjustment.
+2. Update the `shapeOf(type: EditableShape, x: number, y: number, z: number)` method if the resulting dimensions for a new shape type need modification.
 
-### Implementing Custom Mesh Fitting Behavior
-1. If a new type of mesh data is introduced, update `PhysicsInspector.meshOf(c)` to correctly retrieve the new data.
-2. Modify the logic inside `private fit(c)` to handle the new data structure when calculating the bounding box.
-3. Ensure that the logic in `private fit(c)` correctly maps the new bounding box properties to the existing `ColliderShape` structure.
+### Implementing Custom Fit Behavior
+1. Modify the `fit(c: ColliderBehaviour)` method to use a different method than `MeshData.getBoundingBox` to calculate the required size/offset.
+2. Ensure that the resulting `ColliderShape` is correctly constructed using `shapeOf` after the new calculation.
+
+### Adding a New Editable Shape Type
+1. Add the new shape ID and label to the `shapes` array.
+2. Implement the necessary logic within `size()` to correctly convert the new shape's internal parameters into standardized `{x, y, z}` size components.
+3. Implement the logic within `shapeOf()` to correctly construct the new `ColliderShape` from the standardized `{x, y, z}` inputs.
 
 ## Contracts & pitfalls
-- The `fit` method assumes that `MeshData.getBoundingBox` returns a valid bounding box object if a mesh is present.
-- Shape dimension setters (`setHalfExtent`, `setRound`) enforce minimum values (e.g., 0.001) to prevent division by zero or invalid geometry.
-- The `addCollider` method relies on `editorService.onSceneUpdated` being correctly subscribed to by other systems to reflect the change.
-- The `remove` method requires user confirmation via `ConfirmationService` before modifying the scene state.
+- The `setHalfExtent` method assumes the collider shape type is 'box'; attempting to use it on other types will result in no change.
+- The `setRound` method has specific logic: for 'sphere', it only updates the `radius`; for 'capsule'/'cylinder', it updates the corresponding dimension.
+- `fitToMesh()` relies on `PhysicsInspector.meshOf(c)` successfully retrieving `MeshData` from the parent entity's renderer behaviour.
+- `addCollider()` emits `onSceneUpdated` after adding and fitting the collider, which is the expected trigger for scene synchronization.
+- The `remove()` method requires user confirmation via `ConfirmationService` before removing the behaviour from the parent entity.
 
 ## Configuration
 No configuration.

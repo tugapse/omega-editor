@@ -1,0 +1,53 @@
+{
+  "source_path": "/editor/assets/documents/blob-pack.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/documents/blob-pack.ts#BlobPack",
+      "label": "Class",
+      "name": "BlobPack",
+      "parent": "",
+      "signature": "export class BlobPack {",
+      "description": "Service that provides static methods to serialize (pack) and deserialize (unpack) structured arrays from a document into a single binary buffer, along with a lookup table.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/blob-pack.ts#BlobPack.pack",
+      "label": "Method",
+      "name": "BlobPack.pack",
+      "parent": "BlobPack",
+      "signature": "static pack(arrays: BlobArrays, file: string): { bytes: Uint8Array; table: BlobTable }",
+      "description": "Packs arrays into a single binary buffer, ensuring each array's data starts at an offset aligned to 4 bytes. It iterates over the input arrays to calculate the total required size, initializes a Uint8Array, and then copies the raw buffer data of each array into the correct offset, recording the location in the entries object. It returns the resulting Uint8Array and the constructed BlobTable.",
+      "params": {
+        "arrays": "The arrays by name, structured as BlobArrays.",
+        "file": "The binary's file name, which is written into the table."
+      },
+      "returns": "An object containing the resulting Uint8Array (bytes) and the BlobTable.",
+      "raises": [],
+      "side_effects": "Creates a new Uint8Array of calculated size and populates it with data from the input arrays.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/blob-pack.ts#BlobPack.unpack",
+      "label": "Method",
+      "name": "BlobPack.unpack",
+      "parent": "BlobPack",
+      "signature": "static unpack(bytes: ArrayBuffer | Uint8Array, table: BlobTable): BlobArrays",
+      "description": "Reconstructs named arrays from a binary buffer using the provided lookup table. It converts the input bytes into a Uint8Array, then iterates through the table entries. For each entry, it determines the size per element (4 for 'f32', 1 otherwise) and checks if the calculated end offset exceeds the buffer length; if it does, the entry is skipped. It slices the required segment from the buffer and creates a new typed array or standard array to return in the BlobArrays object.",
+      "params": {
+        "bytes": "The binary data, which can be an ArrayBuffer or Uint8Array.",
+        "table": "The BlobTable containing the entry metadata."
+      },
+      "returns": "The reconstructed arrays organized in a BlobArrays object.",
+      "raises": [],
+      "side_effects": "Reads data from the input bytes buffer and creates new typed array copies.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

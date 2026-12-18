@@ -1,51 +1,53 @@
 # AuthService (`src/app/api/services/auth.service.ts`)
 
-This service manages all user authentication flows, including registration, login, and logout, interacting with the backend API and managing the local session token.
+This service manages all HTTP interactions for user authentication, including registration, login, and logout, and handles the local storage of the authentication token.
 
 ## Look here to
-- Implement a new endpoint for user profile retrieval using the existing authentication context.
-- Change how the `omega-auth-token` is stored or retrieved in `localStorage`.
-- Modify the token handling logic after a successful login response.
-- Update the API endpoint path used for authentication operations.
+- How do I register a new user using the backend API?
+- Where is the logic that automatically saves the JWT token after a successful login?
+- How can I programmatically force a user logout and clear the local session?
+- What is the mechanism used to check if a user is currently authenticated?
+- Where is the token retrieved from local storage for use by interceptors?
 
 ## Not here
-- The definition of authentication request/response models: found in `../models/omega-api.models`.
-- The base URL for the API: defined in `../api-url.token`.
-- The mechanism that automatically attaches the token to requests: handled by `AuthInterceptor`.
+- The specific structure of the request/response bodies: defined in `../models/omega-api.models`.
+- The base URL configuration: sourced from `../api-url.token` via `API_URL`.
+- The interceptor logic that consumes the token: handled by the `AuthInterceptor` (implied).
 
 ## How it works
 ### Registering a new user
-1. `register(payload)` is called, which uses `this.http.post` to send the `AuthRegisterRequest` to `${this.authUrl}/register`.
-2. The resulting `UserResponse` is returned to the caller.
+1. Call `register(payload)` which executes an HTTP POST request to `${this.authUrl}/register` using the provided `AuthRegisterRequest` payload.
+2. The Observable emits the resulting `UserResponse` upon success.
 
 ### Logging in a user
-1. `login(payload)` is called, which uses `this.http.post` to send the `AuthLoginRequest` to `${this.authUrl}/login`.
-2. Upon receiving the `LoginResponse`, the `tap` operator executes, checking for `response.accessToken` and setting it in `localStorage` under the key `omega-auth-token` if `localStorage` is available.
-3. The `LoginResponse` is returned.
+1. Call `login(payload)` which executes an HTTP POST request to `${this.authUrl}/login` using the provided `AuthLoginRequest` payload.
+2. Upon successful response, the `tap` operator executes, extracting `response.accessToken` and storing it in `localStorage` under the key `omega-auth-token`.
+3. The Observable emits the `LoginResponse`.
 
 ### Logging out a user
-1. `logout(payload)` is called, which sends a `POST` request to `${this.authUrl}/logout`.
-2. Upon successful response, the `tap` operator calls `this.clearLocalSession()`, which removes the token from `localStorage`.
-3. The `MessageResponse` is returned.
+1. Call `logout(payload)` which executes an HTTP POST request to `${this.authUrl}/logout` using the provided `AuthLogoutRequest` payload.
+2. Upon successful API response, the `tap` operator calls `this.clearLocalSession()`, which removes the token from `localStorage`.
+3. The Observable emits the `MessageResponse`.
 
-### Checking authentication status
-1. `isLoggedIn()` calls `getToken()`, which retrieves the item from `localStorage` using `omega-auth-token`.
-2. It returns `true` if the retrieved token is truthy, otherwise `false`.
+### Retrieving and Checking Session State
+1. `getToken()` reads the value associated with `omega-auth-token` from `localStorage` if it exists.
+2. `isLoggedIn()` calls `getToken()` and returns the boolean result of checking for a truthy value.
+3. `clearLocalSession()` removes the item associated with `omega-auth-token` from `localStorage`.
 
 ## Changing it
-### Changing the token storage key
-1. Modify the `TOKEN_KEY` constant within `AuthService` to the desired new string.
-2. Verify that all usages of `this.TOKEN_KEY` in `login`, `logout`, and `getToken` are updated consistently.
+### Modifying the token storage key
+1. Change the value of `this.TOKEN_KEY` within `AuthService`.
+2. Ensure any consuming code (like `AuthInterceptor` or `AuthGuard`) is updated to use the new key.
 
-### Altering the login success behavior
-1. Modify the logic inside the `tap` operator within the `login` method.
-2. Adjust how `response.accessToken` is processed or stored (e.g., storing it in session storage instead of local storage, or transforming the data).
+### Changing the API endpoint path
+1. Modify the base URL construction by adjusting the logic that combines `this.apiUrl` and `/auth` in `this.authUrl`.
+2. Verify that all methods (`register`, `login`, `logout`) correctly point to the new endpoint structure.
 
 ## Contracts & pitfalls
-- The `login` method relies on the API returning an `accessToken` property on success to store the token.
-- `logout` relies on the `AuthInterceptor` to correctly attach the Authorization header for the request to succeed.
-- Token persistence is conditional on `typeof localStorage !== 'undefined'`, meaning behavior differs in non-browser environments.
-- `isLoggedIn()` only checks for the *presence* of a token, not its *validity* or expiration.
+- The `login` method assumes the successful response body contains an `accessToken` property that is a string.
+- The `logout` method relies on the `AuthInterceptor` to correctly attach the `Authorization` header for the request to `/logout`.
+- Token storage and retrieval are strictly dependent on the availability and functionality of `localStorage` (checked via `typeof localStorage !== 'undefined'`).
+- `clearLocalSession` is called both explicitly by `logout` and implicitly by the `AuthInterceptor` upon receiving a 401 error.
 
 ## Configuration
 No configuration.

@@ -2,12 +2,28 @@
   "source_path": "/app/components/loading/loading.component.ts",
   "symbols": [
     {
+      "id": "/app/components/loading/loading.component.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('app.loading');",
+      "description": "Holds the scoped translation function for the 'app.loading' scope, which is used to retrieve localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
       "id": "/app/components/loading/loading.component.ts#LoadingOverlayComponent",
       "label": "Class",
       "name": "LoadingOverlayComponent",
       "parent": "",
       "signature": "export class LoadingOverlayComponent {",
-      "description": "Component that displays a loading overlay UI. It controls its visibility via an input boolean and can optionally display a localized status message provided through another input.",
+      "description": "Component that renders a visual overlay to indicate an operation is in progress. It controls visibility via an input and displays an optional status message.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +36,8 @@
       "label": "Property",
       "name": "LoadingOverlayComponent.visible",
       "parent": "LoadingOverlayComponent",
-      "signature": "visible = input.required<boolean>()",
-      "description": "Input property that determines whether the loading overlay should be rendered. It must be provided at runtime.",
+      "signature": "visible = input.required<boolean>();",
+      "description": "Determines if the loading overlay should be rendered. It requires a boolean value to be provided upon instantiation.",
       "params": {},
       "returns": "boolean",
       "raises": [],
@@ -34,30 +50,14 @@
       "label": "Property",
       "name": "LoadingOverlayComponent.message",
       "parent": "LoadingOverlayComponent",
-      "signature": "message = input<string>(tr('status.loading_message'))",
-      "description": "Input property that allows overriding the default loading message. If not provided, it defaults to the localized string resolved by the 'tr' function.",
+      "signature": "message = input<string>(tr('status.loading_message'));",
+      "description": "Provides the status message displayed while the overlay is active. If no message is explicitly provided, it defaults to the translation retrieved for 'status.loading_message'.",
       "params": {},
       "returns": "string",
       "raises": [],
       "side_effects": "",
       "calls": [
         "tr"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/app/components/loading/loading.component.ts#tr",
-      "label": "Constant",
-      "name": "tr",
-      "parent": "",
-      "signature": "const tr = scoped('app.loading');",
-      "description": "A localized translation function derived from the 'scoped' function, specifically configured for the 'app.loading' scope.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "scoped"
       ],
       "docstring_drift": ""
     }

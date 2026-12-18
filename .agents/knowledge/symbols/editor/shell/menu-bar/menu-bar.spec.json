@@ -1,0 +1,227 @@
+{
+  "source_path": "/editor/shell/menu-bar/menu-bar.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#button",
+      "label": "Function",
+      "name": "button",
+      "parent": "",
+      "signature": "const button = (id: string) => fixture.nativeElement.querySelector(`[data-menu=\"${id}\"]`) as HTMLElement;",
+      "description": "Selects and returns the HTMLElement corresponding to a specific menu button ID from the fixture's native element.",
+      "params": {
+        "id": "The ID attribute of the menu button element"
+      },
+      "returns": "The HTMLElement matching the selector, cast as HTMLElement",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#row",
+      "label": "Function",
+      "name": "row",
+      "parent": "",
+      "signature": "const row = (id: string) => fixture.nativeElement.querySelector(`[data-id=\"${id}\"]`) as HTMLElement | null;",
+      "description": "Selects and returns the HTMLElement corresponding to a specific menu row ID from the fixture's native element, or null if not found.",
+      "params": {
+        "id": "The ID attribute of the menu row element"
+      },
+      "returns": "The HTMLElement matching the selector, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#fire",
+      "label": "Function",
+      "name": "fire",
+      "parent": "",
+      "signature": "const fire = (target: EventTarget, type: string, init: MouseEventInit = {}) => { target.dispatchEvent(new MouseEvent(type, { bubbles: type !== 'mouseenter', cancelable: true, ...init })); fixture.detectChanges(); };",
+      "description": "Dispatches a specified mouse event type onto a target element and triggers Angular change detection.",
+      "params": {
+        "target": "The EventTarget element to dispatch the event on",
+        "type": "The type of mouse event (e.g., 'mouseenter', 'mousedown')",
+        "init": "Optional initialization object for the MouseEvent"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Dispatches a MouseEvent on the target element and triggers fixture.detectChanges()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#press",
+      "label": "Function",
+      "name": "press",
+      "parent": "",
+      "signature": "const press = (key: string) => { const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }); document.body.dispatchEvent(event); fixture.detectChanges(); return event; };",
+      "description": "Simulates a keyboard keydown event on the document body and triggers Angular change detection, returning the created event.",
+      "params": {
+        "key": "The key identifier to simulate (e.g., 'ArrowRight')"
+      },
+      "returns": "The created KeyboardEvent",
+      "raises": [],
+      "side_effects": "Dispatches a KeyboardEvent on document.body and triggers fixture.detectChanges()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "parent": "",
+      "signature": "beforeEach(() => { save = jasmine.createSpy('save'); file = [{ id: 'save', label: 'Save', run: save }, { id: 'off', label: 'Off', disabled: true, run: save }]; fixture = TestBed.createComponent(MenuBar); fixture.componentRef.setInput('menus', [ { id: 'file', label: 'File', items: () => file }, { id: 'edit', label: 'Edit', items: () => [{ id: 'undo', label: 'Undo', checked: true }] }, ]); document.body.appendChild(fixture.nativeElement); fixture.detectChanges(); });",
+      "description": "Sets up the testing environment before each test case by creating a MenuBar component fixture, mocking the 'save' spy, and setting up default menu data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates a MenuBar component fixture, mocks 'save', and appends the fixture's native element to document.body",
+      "calls": [
+        "jasmine.createSpy",
+        "TestBed.createComponent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#afterEach",
+      "label": "Function",
+      "name": "afterEach",
+      "parent": "",
+      "signature": "afterEach(() => fixture.destroy());",
+      "description": "Cleans up the testing environment after each test by destroying the component fixture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Destroys the component fixture",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#it_opens_on_a_press_not_under_the_pointer",
+      "label": "Function",
+      "name": "it_opens_on_a_press_not_under_the_pointer",
+      "parent": "",
+      "signature": "it('opens on a press, not under the pointer', () => { fire(button('file'), 'mouseenter'); expect(row('save')).toBeNull(); fire(button('file'), 'mousedown'); expect(row('save')).not.toBeNull(); fire(button('file'), 'mouseup'); fire(button('file'), 'click', { detail: 1 }); expect(row('save')).not.toBeNull(); fire(button('file'), 'mousedown'); expect(row('save')).toBeNull(); });",
+      "description": "Verifies the menu opening logic: it should not appear on mouseenter but should appear upon mousedown, and should close upon a subsequent mousedown.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "button",
+        "row",
+        "fire"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#it_changes_menu_under_the_pointer_once_is_open",
+      "label": "Function",
+      "name": "it_changes_menu_under_the_pointer_once_is_open",
+      "parent": "",
+      "signature": "it('changes menu under the pointer once one is open', () => { fire(button('file'), 'mousedown'); fire(button('edit'), 'mouseenter'); expect(row('save')).toBeNull(); expect(row('undo')?.getAttribute('aria-checked')).toBe('true'); });",
+      "description": "Tests that the menu state updates when the mouse enters a different menu button while the menu is already open, specifically checking for state changes like 'undo' being checked.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "button",
+        "row",
+        "fire"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#it_picks_with_a_click_once_and_closes",
+      "label": "Function",
+      "name": "it_picks_with_a_click_once_and_closes",
+      "parent": "",
+      "signature": "it('picks with a click, once, and closes', () => { fire(button('file'), 'mousedown'); fire(button('file'), 'mouseup'); fire(row('save')!, 'mousedown'); fire(row('save')!, 'mouseup'); fire(row('save')!, 'click', { detail: 1 }); expect(save).toHaveBeenCalledTimes(1); expect(row('save')).toBeNull(); });",
+      "description": "Verifies that selecting a menu row via a click event executes the associated action exactly once and subsequently closes the menu.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "button",
+        "row",
+        "fire"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#it_picks_where_a_press_that_opened_it_is_let_go",
+      "label": "Function",
+      "name": "it_picks_where_a_press_that_opened_it_is_let_go",
+      "parent": "",
+      "signature": "it('picks where a press that opened it is let go', () => { fire(button('file'), 'mousedown'); fire(row('save')!, 'mouseup'); expect(save).toHaveBeenCalledTimes(1); });",
+      "description": "Tests that releasing the mouse button on a menu row after the menu has been opened triggers the associated action.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "button",
+        "row",
+        "fire"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#it_stays_open_on_a_disabled_row_and_closes_on_a_press_outside",
+      "label": "Function",
+      "name": "it_stays_open_on_a_disabled_row_and_closes_on_a_press_outside",
+      "parent": "",
+      "signature": "it('stays open on a disabled row, and closes on a press outside', () => { fire(button('file'), 'mousedown'); fire(row('off')!, 'click', { detail: 1 }); expect(save).not.toHaveBeenCalled(); expect(row('off')).not.toBeNull(); fire(document.body, 'mousedown'); expect(row('off')).toBeNull(); });",
+      "description": "Ensures that clicking a disabled menu row does not execute its action, and that a subsequent mousedown event anywhere on the body will close the menu.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "button",
+        "row",
+        "fire"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#it_works_from_the_keyboard",
+      "label": "Function",
+      "name": "it_works_from_the_keyboard",
+      "parent": "",
+      "signature": "it('works from the keyboard', () => { expect(press('F10').defaultPrevented).toBeTrue(); press('ArrowRight'); expect(row('undo')).not.toBeNull(); press('ArrowRight'); press('Enter'); expect(save).toHaveBeenCalledTimes(1); expect(press('ArrowDown').defaultPrevented).toBeFalse(); });",
+      "description": "Tests keyboard navigation functionality, verifying that pressing F10 is prevented by default, and that ArrowRight/Enter correctly navigate and execute actions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "press",
+        "row"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/menu-bar/menu-bar.spec.ts#it_asks_for_the_rows_each_time_it_opens",
+      "label": "Function",
+      "name": "it_asks_for_the_rows_each_time_it_opens",
+      "parent": "",
+      "signature": "it('asks for the rows each time it opens', () => { fire(button('file'), 'mousedown'); press('Escape'); expect(row('save')).toBeNull(); file = [{ id: 'other', label: 'Other' }]; fire(button('file'), 'mousedown'); expect(row('other')).not.toBeNull(); });",
+      "description": "Verifies that when the menu is opened and then closed (e.g., via Escape), the menu content is re-queried upon subsequent opening, allowing for dynamic menu structures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "button",
+        "row",
+        "fire"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

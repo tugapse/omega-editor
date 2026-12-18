@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "ScriptRegistryService",
+    "source_path": "/editor/core/script-registry.service.ts",
+    "doc_path": "/editor/core/script-registry.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the registry of script classes loaded within the engine, tracking which scripts are currently active via the 'current' set. It maintains a map of factories for all scripts ever loaded, allowing it to determine if a specific registered script class has been removed from the active set. Its primary role is state management for script lifecycle tracking, relying on ObjectInstanciator for dependency resolution."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/core/script-registry.service.ts",
+      "target": "/editor/core/script-registry.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

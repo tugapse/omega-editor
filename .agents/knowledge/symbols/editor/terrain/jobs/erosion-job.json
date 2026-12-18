@@ -1,0 +1,101 @@
+{
+  "source_path": "/editor/terrain/jobs/erosion-job.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/jobs/erosion-job.ts#DROPS_A_STEP",
+      "label": "Constant",
+      "name": "DROPS_A_STEP",
+      "parent": "",
+      "signature": "const DROPS_A_STEP = 250;",
+      "description": "Defines the batch size for water drop simulation steps, controlling the granularity of progress reporting during this phase.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/erosion-job.ts#WEIGHT_ROWS_A_STEP",
+      "label": "Constant",
+      "name": "WEIGHT_ROWS_A_STEP",
+      "parent": "",
+      "signature": "const WEIGHT_ROWS_A_STEP = 8;",
+      "description": "Defines the number of rule weight rows processed between progress yield points during the initial weight calculation phase.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/erosion-job.ts#SHARE",
+      "label": "Constant",
+      "name": "SHARE",
+      "parent": "",
+      "signature": "const SHARE = { weights: 0.2, drops: 0.55, slide: 0.2, blend: 0.05 };",
+      "description": "A configuration object defining the relative weight assigned to each major stage (weighting, drops, sliding, blending) when calculating overall job progress.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/erosion-job.ts#ErosionJob",
+      "label": "Class",
+      "name": "ErosionJob",
+      "parent": "",
+      "signature": "export class ErosionJob {",
+      "description": "Manages the multi-step process of eroding terrain chunks by applying rules, simulating water flow, and modeling earth sliding. It orchestrates the entire erosion simulation pipeline.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/erosion-job.ts#ErosionJob.constructor",
+      "label": "Constructor",
+      "name": "ErosionJob.constructor",
+      "parent": "ErosionJob",
+      "signature": "constructor(private readonly ground: ErosionGround, private readonly rules: Partial<ErosionRules>, private readonly mask: ReliefMask | null)",
+      "description": "Initializes the erosion job by accepting the terrain ground data, partial erosion rules, and an optional relief mask to influence erosion calculation.",
+      "params": {
+        "ground": "The terrain ground data structure.",
+        "rules": "Partial erosion rules to apply.",
+        "mask": "An optional ReliefMask used to gate erosion effects."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/erosion-job.ts#ErosionJob.steps",
+      "label": "Method",
+      "name": "ErosionJob.steps",
+      "parent": "ErosionJob",
+      "signature": "*steps(): JobSteps",
+      "description": "Yields the steps of the erosion job, executing terrain height reading, weight calculation, water drop simulation, earth sliding, and final blending to modify chunk heights.",
+      "params": {},
+      "returns": "JobSteps",
+      "raises": [],
+      "side_effects": "Reads chunk heights via HeightBox.read, modifies chunk heights in place, and calls rebuild.flush() to update neighbor normals.",
+      "calls": [
+        "HeightBox.read",
+        "RuleWeights.at",
+        "WaterDrops.run",
+        "EarthSliding.steps",
+        "StaleNeighbours.done",
+        "rebuild.flush",
+        "FrameJob.pauseAt"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

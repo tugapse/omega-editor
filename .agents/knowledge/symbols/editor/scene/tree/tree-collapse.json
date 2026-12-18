@@ -1,0 +1,133 @@
+{
+  "source_path": "/editor/scene/tree/tree-collapse.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/tree/tree-collapse.ts#TreeCollapseState",
+      "label": "Class",
+      "name": "TreeCollapseState",
+      "parent": "",
+      "signature": "export class TreeCollapseState {",
+      "description": "Manages the collapsed state of nodes within the scene tree, keeping this state separate from node components because the tree structure is rebuilt upon every scene change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/tree/tree-collapse.ts#TreeCollapseState.AUTO_COLLAPSE_DESCENDANTS",
+      "label": "Constant",
+      "name": "AUTO_COLLAPSE_DESCENDANTS",
+      "parent": "",
+      "signature": "static readonly AUTO_COLLAPSE_DESCENDANTS = 10;",
+      "description": "Defines the threshold for auto-collapsing nodes; nodes with more descendants than this value start collapsed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/tree/tree-collapse.ts#TreeCollapseState.byId",
+      "label": "Property",
+      "name": "byId",
+      "parent": "TreeCollapseState",
+      "signature": "private readonly byId = new Map<string, boolean>();",
+      "description": "Stores the explicit collapsed state for nodes, mapping node IDs to a boolean state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/tree/tree-collapse.ts#TreeCollapseState.isCollapsed",
+      "label": "Method",
+      "name": "TreeCollapseState.isCollapsed",
+      "parent": "TreeCollapseState",
+      "signature": "isCollapsed(node: TreeNode<unknown>): boolean",
+      "description": "Checks if a given node is collapsed; it returns the stored state if present, otherwise, it checks if the node's descendant count exceeds the auto-collapse threshold.",
+      "params": {
+        "node": "The TreeNode to check"
+      },
+      "returns": "True if the node is explicitly collapsed or if it meets the auto-collapse criteria",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeCollapseState.descendantCount"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/tree/tree-collapse.ts#TreeCollapseState.set",
+      "label": "Method",
+      "name": "TreeCollapseState.set",
+      "parent": "TreeCollapseState",
+      "signature": "set(id: string, collapsed: boolean): void",
+      "description": "Sets the collapsed state for a specific node ID by storing the desired boolean state in the internal map.",
+      "params": {
+        "id": "The unique identifier of the node",
+        "collapsed": "The desired collapsed state (true for collapsed, false otherwise)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/tree/tree-collapse.ts#TreeCollapseState.toggle",
+      "label": "Method",
+      "name": "TreeCollapseState.toggle",
+      "parent": "TreeCollapseState",
+      "signature": "toggle(node: TreeNode<unknown>): void",
+      "description": "Toggles the collapsed state of a node by first determining its current state using isCollapsed, and then calling set to flip the state.",
+      "params": {
+        "node": "The TreeNode whose state is to be toggled"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeCollapseState.isCollapsed",
+        "TreeCollapseState.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/tree/tree-collapse.ts#TreeCollapseState.descendantCount",
+      "label": "Method",
+      "name": "TreeCollapseState.descendantCount",
+      "parent": "TreeCollapseState",
+      "signature": "static descendantCount(node: TreeNode<unknown>): number",
+      "description": "Recursively counts the total number of descendants for a given node by reducing over its children, adding 1 for each child plus the recursive count of that child's descendants.",
+      "params": {
+        "node": "The starting TreeNode"
+      },
+      "returns": "The total count of all children and their descendants",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeCollapseState.descendantCount"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/tree/tree-collapse.ts#sceneTreeCollapse",
+      "label": "Variable",
+      "name": "sceneTreeCollapse",
+      "parent": "",
+      "signature": "export const sceneTreeCollapse = new TreeCollapseState();",
+      "description": "An instance of TreeCollapseState used to manage the collapsed state for the entire scene tree within the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

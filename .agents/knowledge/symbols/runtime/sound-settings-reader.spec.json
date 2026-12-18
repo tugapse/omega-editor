@@ -1,0 +1,70 @@
+{
+  "source_path": "/runtime/sound-settings-reader.spec.ts",
+  "symbols": [
+    {
+      "id": "/runtime/sound-settings-reader.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('sound settings', () => { ... })",
+      "description": "Groups related tests together under the 'sound settings' suite. It executes the provided callback function containing test cases.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/sound-settings-reader.spec.ts#afterEach",
+      "label": "Function",
+      "name": "afterEach",
+      "parent": "",
+      "signature": "afterEach(() => GameSound.apply(DEFAULT_SOUND_SETTINGS));",
+      "description": "Executes a cleanup function after each test case in the current suite. It resets the global sound state by applying the default sound settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates global state via GameSound.apply",
+      "calls": [
+        "GameSound.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/sound-settings-reader.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('keeps what is right and falls back on the rest', () => { ... })",
+      "description": "Defines an individual test case. This specific test verifies that SoundSettingsReader correctly handles null input by returning default settings, and correctly merges partial settings while clamping invalid values (e.g., 12.4 becomes 12, 0 becomes 1).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundSettingsReader.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/sound-settings-reader.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('reach the game and its scenes', () => { ... })",
+      "description": "Defines a test case that verifies the integration between settings reading and game engine components. It reads settings, applies them to the global sound state, and asserts that the resulting volume and maxVoices match the read configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates global state via GameSound.apply",
+      "calls": [
+        "SoundSettingsReader.read",
+        "GameSound.apply",
+        "Sound.getVolume",
+        "GameSound.start"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

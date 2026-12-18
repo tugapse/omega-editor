@@ -1,0 +1,182 @@
+{
+  "source_path": "/editor/scene/entities/front-placement.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/front-placement.ts#REACH",
+      "label": "Constant",
+      "name": "REACH",
+      "parent": "",
+      "signature": "const REACH = 30;",
+      "description": "Defines the maximum distance the placement spot calculation will look ahead from the camera's eye position.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.ts#REACH_HEIGHTS",
+      "label": "Constant",
+      "name": "REACH_HEIGHTS",
+      "parent": "",
+      "signature": "const REACH_HEIGHTS = 2;",
+      "description": "A multiplier used to calculate the maximum placement reach based on the camera's vertical position.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.ts#AIR_DISTANCE",
+      "label": "Constant",
+      "name": "AIR_DISTANCE",
+      "parent": "",
+      "signature": "const AIR_DISTANCE = 8;",
+      "description": "Specifies the default distance in meters an entity will be placed in front of the camera if no terrain is hit.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.ts#STAND_HEIGHT",
+      "label": "Constant",
+      "name": "STAND_HEIGHT",
+      "parent": "",
+      "signature": "const STAND_HEIGHT = 2;",
+      "description": "Sets the default vertical offset above the ground for entities like lights and cameras to ensure they are not embedded in the terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.ts#Spot",
+      "label": "Type",
+      "name": "Spot",
+      "parent": "",
+      "signature": "interface Spot { point: vec3; onGround: boolean; }",
+      "description": "A structure holding the calculated placement coordinates and a boolean indicating if the point rests on a surface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.ts#FrontPlacement",
+      "label": "Class",
+      "name": "FrontPlacement",
+      "parent": "",
+      "signature": "export class FrontPlacement {",
+      "description": "Provides static utility methods to calculate and apply a placement point directly in front of the editor camera, ensuring the entity rests correctly on the terrain or in the air.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.ts#FrontPlacement.place",
+      "label": "Method",
+      "name": "FrontPlacement.place",
+      "parent": "FrontPlacement",
+      "signature": "static place(entity: SceneEntity, scene: Scene, camera: Camera): void",
+      "description": "Moves a specified entity into the scene at a position directly in front of the camera. It first filters out entities related to the entity being placed, then finds the target spot, calculates any necessary vertical lift if on the ground, and finally sets the entity's world position and updates its matrices.",
+      "params": {
+        "entity": "The entity to be placed",
+        "scene": "The scene object receiving the entity",
+        "camera": "The editor camera used for placement reference"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the entity's transform by setting its world position and updating its matrices.",
+      "calls": [
+        "FrontPlacement.isPartOf",
+        "FrontPlacement.spot",
+        "FrontPlacement.lift"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.ts#FrontPlacement.spot",
+      "label": "Method",
+      "name": "FrontPlacement.spot",
+      "parent": "FrontPlacement",
+      "signature": "static spot(objects: readonly SceneEntity[], camera: Camera): Spot",
+      "description": "Determines the target placement point and whether it is on the ground based on the camera's view. If the camera is orthographic, it returns a 2D pivot point immediately. Otherwise, it attempts a raycast against scene objects within a calculated reach; if a hit occurs, it adjusts the Y coordinate based on terrain height; if no hit, it checks for terrain beneath a point at AIR_DISTANCE; failing that, it checks for a vertical intersection to the floor.",
+      "params": {
+        "objects": "A read-only array of scene entities to check against",
+        "camera": "The editor camera defining the view direction and position"
+      },
+      "returns": "A Spot object containing the calculated point (vec3) and its onGround status (boolean)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Viewport2D.pivot",
+        "SceneRaycast.scene",
+        "FrontPlacement.terrainTop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.ts#FrontPlacement.terrainTop",
+      "label": "Method",
+      "name": "FrontPlacement.terrainTop",
+      "parent": "FrontPlacement",
+      "signature": "private static terrainTop(objects: readonly SceneEntity[], point: vec3): number | undefined",
+      "description": "Calculates the highest terrain height at a specific 2D point (X, Z) across all provided scene entities. It iterates through the objects, retrieves the height from any entity implementing TerrainBehaviour, and returns the maximum height found, or undefined if no entity provides a height.",
+      "params": {
+        "objects": "The array of scene entities to check for terrain height",
+        "point": "The 3D point (vec3) whose X and Z coordinates are used for height lookup"
+      },
+      "returns": "The maximum height found (number), or undefined if no terrain is present at that location",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.ts#FrontPlacement.lift",
+      "label": "Method",
+      "name": "FrontPlacement.lift",
+      "parent": "FrontPlacement",
+      "signature": "private static lift(entity: SceneEntity): number",
+      "description": "Determines the necessary vertical offset for an entity to stand correctly on the terrain. If the entity is a Camera or Light, it returns the predefined STAND_HEIGHT. For other entities, it calculates the lowest point of the entity's mesh after applying its world transformation matrix and returns the negative of that lowest point.",
+      "params": {
+        "entity": "The entity whose lift height is being calculated"
+      },
+      "returns": "The vertical offset (number) required for the entity to rest on the ground",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.ts#FrontPlacement.isPartOf",
+      "label": "Method",
+      "name": "FrontPlacement.isPartOf",
+      "parent": "FrontPlacement",
+      "signature": "private static isPartOf(entity: SceneEntity, root: SceneEntity): boolean",
+      "description": "Checks if a given entity is a descendant of a specified root entity within the scene hierarchy. It traverses up the parent chain of the entity until it reaches the root or the top of the hierarchy, returning true if a match is found.",
+      "params": {
+        "entity": "The entity to check",
+        "root": "The potential ancestor entity"
+      },
+      "returns": "True if the entity is part of the root entity's hierarchy, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

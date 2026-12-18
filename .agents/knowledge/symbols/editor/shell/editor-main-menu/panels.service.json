@@ -1,0 +1,138 @@
+{
+  "source_path": "/editor/shell/editor-main-menu/panels.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PanelKey",
+      "label": "Type",
+      "name": "PanelKey",
+      "parent": "",
+      "signature": "type PanelKey = 'showLeftpanel' | 'showRightpanel' | 'showFooter' | 'inspectorFloating';",
+      "description": "Defines a union type representing the possible keys used to identify various panels within the editor interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PanelsService",
+      "label": "Class",
+      "name": "PanelsService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class PanelsService {",
+      "description": "Service that manages the visibility and state of various panels surrounding the editor viewport, providing the logic for menu interactions related to panel toggling and display.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PanelsService.toggles",
+      "label": "Method",
+      "name": "PanelsService.toggles",
+      "parent": "PanelsService",
+      "signature": "toggles(): MenuNode[]",
+      "description": "Constructs and returns an array of MenuNode objects, where each node represents a panel toggle action based on current workspace and viewport settings.",
+      "params": {},
+      "returns": "an array of MenuNode objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorSettingsService.settings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PanelsService.showAssets",
+      "label": "Method",
+      "name": "PanelsService.showAssets",
+      "parent": "PanelsService",
+      "signature": "showAssets(): void",
+      "description": "Initiates the display of the Assets Explorer component by first ensuring the editor is not in a viewport-only state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PanelsService.leaveViewportOnly",
+        "AssetsExplorerComponent.showDocked"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PanelsService.showConsole",
+      "label": "Method",
+      "name": "PanelsService.showConsole",
+      "parent": "PanelsService",
+      "signature": "showConsole(): void",
+      "description": "Displays the Console panel by setting the footer visibility to true and setting the footer tab to 'console' within the editor settings, then updates the state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PanelsService.leaveViewportOnly",
+        "EditorSettingsService.settings.workspace.showFooter = true",
+        "EditorSettingsService.settings.workspace.footerTab = 'console'",
+        "EditorStateService.footerTab.set",
+        "PanelsService.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PanelsService.toggle",
+      "label": "Method",
+      "name": "PanelsService.toggle",
+      "parent": "PanelsService",
+      "signature": "private toggle(key: PanelKey): void",
+      "description": "Toggles the visibility state of a specified panel key. It first ensures the editor is not in a viewport-only state, inverts the panel's boolean state, and enforces a dependency rule: if 'inspectorFloating' is turned off, 'showRightpanel' is automatically enabled.",
+      "params": {
+        "key": "the key identifying the panel to toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PanelsService.leaveViewportOnly",
+        "PanelsService.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PanelsService.leaveViewportOnly",
+      "label": "Method",
+      "name": "PanelsService.leaveViewportOnly",
+      "parent": "PanelsService",
+      "signature": "private leaveViewportOnly(): void",
+      "description": "Ensures the editor is not in a viewport-only state by toggling fullscreen mode if the editor host is currently in full screen.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorHostService.host.toggleFullscreen"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PanelsService.changed",
+      "label": "Method",
+      "name": "PanelsService.changed",
+      "parent": "PanelsService",
+      "signature": "private changed(): void",
+      "description": "Persists the current editor settings by calling saveSettings on the settings service, and then schedules a canvas resize request after a short delay.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorSettingsService.saveSettings",
+        "EditorService.requestCanvasResize"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

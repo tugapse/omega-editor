@@ -1,0 +1,120 @@
+{
+  "source_path": "/editor/shell/context-menu/context-menu.model.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/context-menu/context-menu.model.ts#ContextMenuOption",
+      "label": "Interface",
+      "name": "ContextMenuOption",
+      "parent": "",
+      "signature": "export interface ContextMenuOption<C> { id: string; path: string; icon?: string; shortcut?: string; order?: number; separatorBefore?: boolean; visible?: (context: C) => boolean; enabled?: (context: C) => boolean; run: (context: C) => void | Promise<void>; }",
+      "description": "Defines a single selectable item or action within a context menu. It specifies where the option appears (path), its visual properties (icon, shortcut), and the logic to determine if it should be visible or enabled for a given context.",
+      "params": {
+        "C": "The context type on which the menu is built."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/context-menu/context-menu.model.ts#MenuNode",
+      "label": "Interface",
+      "name": "MenuNode",
+      "parent": "",
+      "signature": "export interface MenuNode { id: string; label: string; icon?: string; shortcut?: string; disabled?: boolean; separatorBefore?: boolean; checked?: boolean; radio?: boolean; children?: MenuNode[]; run?: () => void | Promise<void>; }",
+      "description": "Represents a node in the final, rendered menu structure. It can be a leaf action with a 'run' function, or a parent node containing 'children' which are submenus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/context-menu/context-menu.model.ts#ContextMenuRegistry",
+      "label": "Class",
+      "name": "ContextMenuRegistry",
+      "parent": "",
+      "signature": "export class ContextMenuRegistry<C> { private readonly options: ContextMenuOption<C>[] = []; private readonly groupIcons = new Map<string, string>(); }",
+      "description": "Manages the collection of options for a specific context menu, allowing registration and building the final menu structure. It holds the registered options and a map for group icons.",
+      "params": {
+        "C": "The context type for this registry."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/context-menu/context-menu.model.ts#ContextMenuRegistry.register",
+      "label": "Method",
+      "name": "ContextMenuRegistry.register",
+      "parent": "ContextMenuRegistry",
+      "signature": "register(option: ContextMenuOption<C>): () => void",
+      "description": "Adds an option to the registry, replacing any existing option with the same ID. It returns a cleanup function that, when called, unregisters the provided option.",
+      "params": {
+        "option": "The option to register."
+      },
+      "returns": "A cleanup function that unregisters the option.",
+      "raises": [],
+      "side_effects": "mutates the internal options array",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/context-menu/context-menu.model.ts#ContextMenuRegistry.unregister",
+      "label": "Method",
+      "name": "ContextMenuRegistry.unregister",
+      "parent": "ContextMenuRegistry",
+      "signature": "unregister(id: string): void",
+      "description": "Removes an option from the registry by searching for its unique ID within the internal options array and splicing it out.",
+      "params": {
+        "id": "The unique identifier of the option to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal options array",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/context-menu/context-menu.model.ts#ContextMenuRegistry.setGroupIcon",
+      "label": "Method",
+      "name": "ContextMenuRegistry.setGroupIcon",
+      "parent": "ContextMenuRegistry",
+      "signature": "setGroupIcon(path: string, icon: string): void",
+      "description": "Maps a specific submenu path string to a Font Awesome icon class. It uses ContextMenuBuilder.splitPath to normalize the path before storing the icon mapping.",
+      "params": {
+        "path": "The path of the submenu (e.g., \"Camera\").",
+        "icon": "The Font Awesome icon class string."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal groupIcons Map",
+      "calls": [
+        "ContextMenuBuilder.splitPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/context-menu/context-menu.model.ts#ContextMenuRegistry.build",
+      "label": "Method",
+      "name": "ContextMenuRegistry.build",
+      "parent": "ContextMenuRegistry",
+      "signature": "build(context: C): MenuNode[]",
+      "description": "Constructs the final menu structure by delegating the process to ContextMenuBuilder.build. It passes the registry's stored options, the provided context, and the group icons map to the builder.",
+      "params": {
+        "context": "The context object."
+      },
+      "returns": "An array of MenuNode objects representing the fully constructed menu.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ContextMenuBuilder.build"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "OmegaLoggerPanelComponent",
+    "source_path": "/editor/shell/problems-panel/problems-panel.ts",
+    "doc_path": "/editor/shell/problems-panel/problems-panel.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the display and filtering of application log output, acting as the primary UI interface for logging events. It initializes by polling the EngineLogger at 250ms intervals to keep the log view current. It provides methods to filter logs by severity level, clear the log state, and parse log messages to extract summaries or full stack traces."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/problems-panel/problems-panel.ts",
+      "target": "/engine/engine-logger.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/problems-panel/problems-panel.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "source_path": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.sound_mixer.preset_list');",
+      "description": "A translation utility instance scoped to the preset list module, used to retrieve localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#PresetListComponent",
+      "label": "Class",
+      "name": "PresetListComponent",
+      "parent": "",
+      "signature": "export class PresetListComponent { ... }",
+      "description": "Component responsible for displaying and managing lists of Synth Presets and Sound Pattern Presets. It allows users to filter presets by category, preview items, and interact with them (edit, duplicate, remove).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#tr",
+      "label": "Property",
+      "name": "tr",
+      "parent": "PresetListComponent",
+      "signature": "protected readonly tr = tr;",
+      "description": "Provides access to the translation utility instance scoped to the preset list module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#activeTab",
+      "label": "Property",
+      "name": "activeTab",
+      "parent": "PresetListComponent",
+      "signature": "readonly activeTab = signal<'presets' | 'patterns'>('presets');",
+      "description": "Tracks the currently active tab, which can be either 'presets' or 'patterns', defaulting to 'presets'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#selectedCategory",
+      "label": "Property",
+      "name": "selectedCategory",
+      "parent": "PresetListComponent",
+      "signature": "readonly selectedCategory = signal<'all' | PresetCategory>('all');",
+      "description": "Tracks the currently selected category filter, which can be 'all' or a specific PresetCategory, defaulting to 'all'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#categories",
+      "label": "Property",
+      "name": "categories",
+      "parent": "PresetListComponent",
+      "signature": "readonly categories: { id: 'all' | PresetCategory; label: string }[] = [ ... ]",
+      "description": "Defines the available categories for filtering presets, including 'All', 'Drums', 'Bass', 'Synth', and 'FX'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#presets",
+      "label": "Property",
+      "name": "presets",
+      "parent": "PresetListComponent",
+      "signature": "presets = input.required<SynthPreset[]>();",
+      "description": "Required input providing the array of available SynthPresets that the component will display and manage.",
+      "params": {
+        "presets": "The list of synth presets."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#patterns",
+      "label": "Property",
+      "name": "patterns",
+      "parent": "PresetListComponent",
+      "signature": "patterns = input<SoundPatternPreset[]>([]);",
+      "description": "Optional input providing the array of available SoundPatternPresets that the component will display.",
+      "params": {
+        "patterns": "The list of sound pattern presets."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#selectedCount",
+      "label": "Property",
+      "name": "selectedCount",
+      "parent": "PresetListComponent",
+      "signature": "selectedCount = input<number>(0);",
+      "description": "Input indicating the number of items currently selected, which is used to enable the 'Save as Pattern' button.",
+      "params": {
+        "selectedCount": "The count of selected items."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#filteredPresets",
+      "label": "Property",
+      "name": "filteredPresets",
+      "parent": "PresetListComponent",
+      "signature": "readonly filteredPresets = computed(() => { ... });",
+      "description": "Computes and returns a filtered list of presets by checking the currently selected category against the required presets input array. If no category is selected ('all'), it returns the full list.",
+      "params": {},
+      "returns": "the filtered list of SynthPresets",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#add",
+      "label": "Property",
+      "name": "add",
+      "parent": "PresetListComponent",
+      "signature": "add = output<void>();",
+      "description": "Emits an event when the user clicks the 'Add' button, signaling the request to create a new Synth Preset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#edit",
+      "label": "Property",
+      "name": "edit",
+      "parent": "PresetListComponent",
+      "signature": "edit = output<SynthPreset>();",
+      "description": "Emits an event when a specific SynthPreset is clicked for editing, passing the preset object to the handler.",
+      "params": {
+        "preset": "The SynthPreset object to edit."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#duplicate",
+      "label": "Property",
+      "name": "duplicate",
+      "parent": "PresetListComponent",
+      "signature": "duplicate = output<SynthPreset>();",
+      "description": "Emits an event when a specific SynthPreset is clicked for duplication, passing the preset object to the handler.",
+      "params": {
+        "preset": "The SynthPreset object to duplicate."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#remove",
+      "label": "Property",
+      "name": "remove",
+      "parent": "PresetListComponent",
+      "signature": "remove = output<SynthPreset>();",
+      "description": "Emits an event when a specific SynthPreset is clicked for removal, passing the preset object to the handler.",
+      "params": {
+        "preset": "The SynthPreset object to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#preview",
+      "label": "Property",
+      "name": "preview",
+      "parent": "PresetListComponent",
+      "signature": "preview = output<SynthPreset>();",
+      "description": "Emits an event when a specific SynthPreset is clicked for previewing, passing the preset object to the handler.",
+      "params": {
+        "preset": "The SynthPreset object to preview."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#dragStart",
+      "label": "Property",
+      "name": "dragStart",
+      "parent": "PresetListComponent",
+      "signature": "dragStart = output<{ event: DragEvent; preset: SynthPreset }>();",
+      "description": "Emits an event when a SynthPreset starts being dragged, providing the drag event and the associated preset.",
+      "params": {
+        "event": "The DOM DragEvent.",
+        "preset": "The SynthPreset object being dragged."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#saveSelectionAsPattern",
+      "label": "Property",
+      "name": "saveSelectionAsPattern",
+      "parent": "PresetListComponent",
+      "signature": "saveSelectionAsPattern = output<void>();",
+      "description": "Emits an event when the user clicks the 'Save as Pattern' button, signaling the creation of a new Sound Pattern from the current selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#previewPattern",
+      "label": "Property",
+      "name": "previewPattern",
+      "parent": "PresetListComponent",
+      "signature": "previewPattern = output<SoundPatternPreset>();",
+      "description": "Emits an event when a specific SoundPatternPreset is clicked for previewing, passing the pattern object to the handler.",
+      "params": {
+        "pattern": "The SoundPatternPreset object to preview."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#duplicatePattern",
+      "label": "Property",
+      "name": "duplicatePattern",
+      "parent": "PresetListComponent",
+      "signature": "duplicatePattern = output<SoundPatternPreset>();",
+      "description": "Emits an event when a specific SoundPatternPreset is clicked for duplication, passing the pattern object to the handler.",
+      "params": {
+        "pattern": "The SoundPatternPreset object to duplicate."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#removePattern",
+      "label": "Property",
+      "name": "removePattern",
+      "parent": "PresetListComponent",
+      "signature": "removePattern = output<SoundPatternPreset>();",
+      "description": "Emits an event when a specific SoundPatternPreset is clicked for removal, passing the pattern object to the handler.",
+      "params": {
+        "pattern": "The SoundPatternPreset object to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/components/preset-list/preset-list.component.ts#patternDragStart",
+      "label": "Property",
+      "name": "patternDragStart",
+      "parent": "PresetListComponent",
+      "signature": "patternDragStart = output<{ event: DragEvent; pattern: SoundPatternPreset }>();",
+      "description": "Emits an event when a SoundPatternPreset starts being dragged, providing the drag event and the associated pattern.",
+      "params": {
+        "event": "The DOM DragEvent.",
+        "pattern": "The SoundPatternPreset object being dragged."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

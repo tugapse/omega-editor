@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "PixelResizer",
+    "source_path": "/editor/props/textures/pixel-resizer.ts",
+    "doc_path": "/editor/props/textures/pixel-resizer.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides static utility methods for scaling pixel data, specifically implementing downsampling via averaging (halving) and final scaling via bilinear interpolation. The primary entry point, `fit`, manages the iterative reduction process, first halving the texture until it is sufficiently small, and then applying precise bilinear scaling to meet the target dimensions. It is responsible for texture resizing operations within the editor's properties system."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/props/textures/pixel-resizer.ts",
+      "target": "/editor/props/textures/texture-noise.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

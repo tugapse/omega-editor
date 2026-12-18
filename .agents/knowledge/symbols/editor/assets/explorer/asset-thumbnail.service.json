@@ -1,0 +1,254 @@
+{
+  "source_path": "/editor/assets/explorer/asset-thumbnail.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#THUMB_SIZE",
+      "label": "Constant",
+      "name": "THUMB_SIZE",
+      "parent": "",
+      "signature": "const THUMB_SIZE = 160;",
+      "description": "Defines the largest side dimension, in pixels, for the generated thumbnail images.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#CONCURRENCY",
+      "label": "Constant",
+      "name": "CONCURRENCY",
+      "parent": "",
+      "signature": "const CONCURRENCY = 3;",
+      "description": "Sets the maximum number of thumbnail generation tasks that can run simultaneously to prevent blocking the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#MAX_BYTES",
+      "label": "Constant",
+      "name": "MAX_BYTES",
+      "parent": "",
+      "signature": "const MAX_BYTES = 40 * 1024 * 1024;",
+      "description": "Establishes the file size threshold; assets exceeding this size will be skipped for thumbnail generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#ThumbRequest",
+      "label": "Type",
+      "name": "ThumbRequest",
+      "parent": "",
+      "signature": "interface ThumbRequest { projectId: string; id: string; sha: string; picture: boolean; }",
+      "description": "Defines the structure containing necessary parameters required to request a thumbnail generation job.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService",
+      "label": "Class",
+      "name": "AssetThumbnailService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class AssetThumbnailService {",
+      "description": "Service that manages the generation, caching, and retrieval of small preview thumbnails for image assets within the Asset Explorer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService.thumbs",
+      "label": "Property",
+      "name": "AssetThumbnailService.thumbs",
+      "parent": "AssetThumbnailService",
+      "signature": "readonly thumbs = signal<ReadonlyMap<string, string>>(new Map());",
+      "description": "A signal holding a map where keys are asset IDs and values are the corresponding blob URLs for their thumbnails.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService.known",
+      "label": "Property",
+      "name": "AssetThumbnailService.known",
+      "parent": "AssetThumbnailService",
+      "signature": "private known = new Map<string, string>();",
+      "description": "Internal map tracking which asset ID was successfully processed with which SHA, preventing redundant requests.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService.failed",
+      "label": "Property",
+      "name": "AssetThumbnailService.failed",
+      "parent": "AssetThumbnailService",
+      "signature": "private failed = new Set<string>();",
+      "description": "Internal set tracking identifiers (id:sha) of assets whose thumbnail generation attempts have failed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService.queue",
+      "label": "Property",
+      "name": "AssetThumbnailService.queue",
+      "parent": "AssetThumbnailService",
+      "signature": "private queue: ThumbRequest[] = [];",
+      "description": "A queue holding pending thumbnail requests that are waiting to be processed by the service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService.running",
+      "label": "Property",
+      "name": "AssetThumbnailService.running",
+      "parent": "AssetThumbnailService",
+      "signature": "private running = 0;",
+      "description": "A counter tracking the number of thumbnail generation tasks currently being executed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService.request",
+      "label": "Method",
+      "name": "AssetThumbnailService.request",
+      "parent": "AssetThumbnailService",
+      "signature": "request(projectId: string, id: string, sha: string, size: number, picture = false): void",
+      "description": "Queues a thumbnail request if the asset is not already known, failed, or exceeds the size limit. It checks for existing queued requests before adding the new one and then triggers the pump mechanism.",
+      "params": {
+        "projectId": "The ID of the project containing the asset.",
+        "id": "The unique ID of the asset.",
+        "sha": "The content hash or picture timestamp.",
+        "size": "The size parameter for scaling (though not explicitly used in scaling logic here, it's part of the signature).",
+        "picture": "If true, requests a saved picture instead of raw content."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (queue, known, failed) and calls pump()",
+      "calls": [
+        "AssetThumbnailService.pump"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService.fullImageUrl",
+      "label": "Method",
+      "name": "AssetThumbnailService.fullImageUrl",
+      "parent": "AssetThumbnailService",
+      "signature": "async fullImageUrl(projectId: string, id: string): Promise<string>",
+      "description": "Retrieves the full, un-thumbnailed URL for a specified image asset by first fetching its raw content as a Blob and then creating an object URL from it.",
+      "params": {
+        "projectId": "The ID of the project.",
+        "id": "The ID of the asset."
+      },
+      "returns": "A Promise resolving to the full image URL string.",
+      "raises": [],
+      "side_effects": "calls AssetService.getRawAssetContent, creates a browser object URL",
+      "calls": [
+        "AssetService.getRawAssetContent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService.clear",
+      "label": "Method",
+      "name": "AssetThumbnailService.clear",
+      "parent": "AssetThumbnailService",
+      "signature": "clear(): void",
+      "description": "Clears all cached thumbnails by iterating over all stored URLs and revoking them, then resets the internal state maps and the request queue.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "revokes object URLs, clears internal state (thumbs, known, failed, queue)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService.pump",
+      "label": "Method",
+      "name": "AssetThumbnailService.pump",
+      "parent": "AssetThumbnailService",
+      "signature": "private pump(): void",
+      "description": "Manages the processing of the request queue by starting new thumbnail generation tasks as long as the running count is below the concurrency limit and the queue has items. It recursively calls itself after each task finishes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (running, queue) and initiates calls to make()",
+      "calls": [
+        "AssetThumbnailService.make"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService.make",
+      "label": "Method",
+      "name": "AssetThumbnailService.make",
+      "parent": "AssetThumbnailService",
+      "signature": "private async make(req: ThumbRequest): Promise<void>",
+      "description": "Executes the core thumbnail generation logic for a single request. It fetches the asset content (raw or picture), scales the resulting blob, updates the cache map, and handles success or failure by marking the request as failed if an error occurs.",
+      "params": {
+        "req": "The ThumbRequest object containing asset details."
+      },
+      "returns": "A Promise that resolves when the thumbnail operation is complete (success or failure).",
+      "raises": [],
+      "side_effects": "mutates internal state (thumbs, known, failed) and calls scale()",
+      "calls": [
+        "AssetService.getRawAssetContent",
+        "AssetService.getThumbnail",
+        "AssetThumbnailService.scale"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-thumbnail.service.ts#AssetThumbnailService.scale",
+      "label": "Method",
+      "name": "AssetThumbnailService.scale",
+      "parent": "AssetThumbnailService",
+      "signature": "private async scale(blob: Blob): Promise<string>",
+      "description": "Scales a raw image Blob into a thumbnail image Blob using canvas operations and returns a corresponding Blob URL. It throws an error if the canvas conversion process fails.",
+      "params": {
+        "blob": "The raw image data as a Blob."
+      },
+      "returns": "A Promise resolving to the Blob URL string of the scaled thumbnail.",
+      "raises": [
+        "Error if the canvas conversion fails"
+      ],
+      "side_effects": "creates a canvas element, uses createImageBitmap, creates a browser object URL",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

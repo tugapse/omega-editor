@@ -1,0 +1,337 @@
+{
+  "source_path": "/editor/shared/color-popover/color-popover.ts",
+  "symbols": [
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#EyeDropperCtor",
+      "label": "Type",
+      "name": "EyeDropperCtor",
+      "parent": "",
+      "signature": "type EyeDropperCtor = new () => { open(): Promise<{ sRGBHex: string }> };",
+      "description": "A type definition representing the constructor for the EyeDropper object, which must have an open method returning a promise containing the sRGBHex.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#HEX",
+      "label": "Constant",
+      "name": "HEX",
+      "parent": "",
+      "signature": "const HEX = /^#?([0-9a-f]{6})$/i;",
+      "description": "A regular expression used to validate and extract 6-digit hexadecimal color codes, optionally prefixed with '#'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover",
+      "label": "Class",
+      "name": "ColorPopover",
+      "parent": "",
+      "signature": "export class ColorPopover implements OnInit {",
+      "description": "Manages the display and interaction of the color picker popover, handling standard color selection and screen color picking via the EyeDropper API. It is designed to be placed next to a specific field element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.tr",
+      "label": "Property",
+      "name": "ColorPopover.tr",
+      "parent": "ColorPopover",
+      "signature": "protected readonly tr = scoped('editor.color_popover');",
+      "description": "A localized string reference retrieved using the scoped function for the editor color popover context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.value",
+      "label": "Property",
+      "name": "ColorPopover.value",
+      "parent": "ColorPopover",
+      "signature": "readonly value = input.required<string>();",
+      "description": "The required input representing the initial color value, expected in '#rrggbb' format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.anchor",
+      "label": "Property",
+      "name": "ColorPopover.anchor",
+      "parent": "ColorPopover",
+      "signature": "readonly anchor = input.required<Anchor>();",
+      "description": "The required input specifying the anchor element to which the popover should be positioned.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.picked",
+      "label": "Property",
+      "name": "ColorPopover.picked",
+      "parent": "ColorPopover",
+      "signature": "readonly picked = output<string>();",
+      "description": "An output event that emits the color string when the color is actively being picked or changed by the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.settled",
+      "label": "Property",
+      "name": "ColorPopover.settled",
+      "parent": "ColorPopover",
+      "signature": "readonly settled = output<void>();",
+      "description": "An output event that emits when the color selection process is finalized and the popover is dismissed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.hex",
+      "label": "Property",
+      "name": "ColorPopover.hex",
+      "parent": "ColorPopover",
+      "signature": "protected readonly hex = signal('#000000');",
+      "description": "A signal holding the currently selected or active color value, initialized to '#000000'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.shown",
+      "label": "Property",
+      "name": "ColorPopover.shown",
+      "parent": "ColorPopover",
+      "signature": "protected readonly shown = signal({ r: 0, g: 0, b: 0, a: 1 });",
+      "description": "A signal holding the RGB and alpha components of the color currently displayed in the picker, derived from the input hex value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.canPick",
+      "label": "Property",
+      "name": "ColorPopover.canPick",
+      "parent": "ColorPopover",
+      "signature": "protected readonly canPick = 'EyeDropper' in window;",
+      "description": "A boolean flag indicating whether the global window object exposes the EyeDropper API.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.picker",
+      "label": "Property",
+      "name": "ColorPopover.picker",
+      "parent": "ColorPopover",
+      "signature": "private readonly picker = viewChild.required(ColorPickerComponent);",
+      "description": "A private reference to the instantiated ColorPickerComponent instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.host",
+      "label": "Property",
+      "name": "ColorPopover.host",
+      "parent": "ColorPopover",
+      "signature": "private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;",
+      "description": "A private reference to the native HTML element hosting the popover component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.moved",
+      "label": "Property",
+      "name": "ColorPopover.moved",
+      "parent": "ColorPopover",
+      "signature": "private moved = false;",
+      "description": "A private flag tracking whether the color selection process has been actively moved or changed by the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.ngOnInit",
+      "label": "Method",
+      "name": "ColorPopover.ngOnInit",
+      "parent": "ColorPopover",
+      "signature": "ngOnInit(): void",
+      "description": "Initializes the component by calling the show method using the required input value to set the internal color state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ColorPopover.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.open",
+      "label": "Method",
+      "name": "ColorPopover.open",
+      "parent": "ColorPopover",
+      "signature": "open(): void",
+      "description": "Displays the popover by calling host.showPopover() and calculates the necessary left and top coordinates using PopoverPosition.beside based on the anchor and host element's position, applying these styles directly to the host element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the host element's style properties (left and top)",
+      "calls": [
+        "PopoverPosition.beside"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.onPicker",
+      "label": "Method",
+      "name": "ColorPopover.onPicker",
+      "parent": "ColorPopover",
+      "signature": "protected onPicker(hex: string): void",
+      "description": "Handles color updates emitted from the ColorPickerComponent. It updates the internal hex state and sets the moved flag only if the picker is actively dragging (either color area or hue slider), then emits the hex value.",
+      "params": {
+        "hex": "The hex color string emitted by the ColorPickerComponent"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (hex, moved), emits picked event",
+      "calls": [
+        "ColorPopover.picked.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.release",
+      "label": "Method",
+      "name": "ColorPopover.release",
+      "parent": "ColorPopover",
+      "signature": "protected release(): void",
+      "description": "Resets the internal moved flag to false and emits the settled event if the moved flag was true when the document received a mouseup event.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (moved), emits settled event",
+      "calls": [
+        "ColorPopover.settled.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.setHex",
+      "label": "Method",
+      "name": "ColorPopover.setHex",
+      "parent": "ColorPopover",
+      "signature": "protected setHex(e: Event): void",
+      "description": "Processes an event, attempting to match the input field's value against the HEX regex. If a match is found, it calls choose with the standardized hex; otherwise, it overwrites the field's value with the current internal hex state.",
+      "params": {
+        "e": "The DOM event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the input element's value",
+      "calls": [
+        "ColorPopover.choose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.pickFromScreen",
+      "label": "Method",
+      "name": "ColorPopover.pickFromScreen",
+      "parent": "ColorPopover",
+      "signature": "protected async pickFromScreen(): Promise<void>",
+      "description": "Attempts to initiate screen color picking by instantiating and opening the EyeDropper. If successful, it calls choose with the resulting sRGBHex; otherwise, it handles the promise rejection by catching null.",
+      "params": {},
+      "returns": "a promise that resolves to void",
+      "raises": [],
+      "side_effects": "interacts with the global window object to open the EyeDropper",
+      "calls": [
+        "ColorPopover.choose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.choose",
+      "label": "Method",
+      "name": "ColorPopover.choose",
+      "parent": "ColorPopover",
+      "signature": "private choose(hex: string): void",
+      "description": "Updates the internal state by calling show with the provided hex, emits the final color via picked, and signals completion by emitting settled.",
+      "params": {
+        "hex": "The final hex color string"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (hex, shown), emits picked and settled events",
+      "calls": [
+        "ColorPopover.show",
+        "ColorPopover.picked.emit",
+        "ColorPopover.settled.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-popover/color-popover.ts#ColorPopover.show",
+      "label": "Method",
+      "name": "ColorPopover.show",
+      "parent": "ColorPopover",
+      "signature": "private show(hex: string): void",
+      "description": "Parses the input hex string to extract its RGB components. It sets the internal hex signal and updates the shown signal with normalized RGB values (0-1) based on the parsed hex value.",
+      "params": {
+        "hex": "The hex color string to display"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (hex, shown)",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

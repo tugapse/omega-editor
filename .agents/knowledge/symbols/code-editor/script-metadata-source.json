@@ -1,0 +1,238 @@
+{
+  "source_path": "/code-editor/script-metadata-source.ts",
+  "symbols": [
+    {
+      "id": "src/code-editor/script-metadata-source.ts#ScriptMetadataState",
+      "label": "Type",
+      "name": "ScriptMetadataState",
+      "parent": "",
+      "signature": "export type ScriptMetadataState = | { kind: 'ready' | 'missing'; className: string; metadata: ScriptMetadata } | { kind: 'code'; className: string } | { kind: 'none' };",
+      "description": "Defines the possible states a script's code can be in regarding its metadata. States include 'ready' (metadata block exists and is editable), 'missing' (class exists but no metadata block), 'code' (metadata block exists but is not editable), or 'none' (no class definition found).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#DEFAULT_SCRIPT_PATH",
+      "label": "Constant",
+      "name": "DEFAULT_SCRIPT_PATH",
+      "parent": "",
+      "signature": "export const DEFAULT_SCRIPT_PATH = 'Scripts';",
+      "description": "Provides the default folder name under which a script's behavior is listed if no other location is specified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#BLOCK",
+      "label": "Constant",
+      "name": "BLOCK",
+      "parent": "",
+      "signature": "const BLOCK = /\\bstatic\\s+(?:override\\s+)?(?:readonly\\s+)?metadata\\b[^=;{}]*=\\s*(?=\\{)/;",
+      "description": "A regular expression used to identify a script's static metadata block definition.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#ANY_BLOCK",
+      "label": "Constant",
+      "name": "ANY_BLOCK",
+      "parent": "",
+      "signature": "const ANY_BLOCK = /\\bstatic\\s+(?:override\\s+)?(?:readonly\\s+)?metadata\\b/;",
+      "description": "A regular expression used to check if a script source string contains any static metadata block declaration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#CLASS",
+      "label": "Constant",
+      "name": "CLASS",
+      "parent": "",
+      "signature": "const CLASS = /\\bexport\\s+(?:default\\s+)?class\\s+([A-Za-z_$][\\w$]*)\\s+extends\\s+([\\w$.]+)[^{]*\\{/;",
+      "description": "A regular expression used to find class definitions that extend another class, capturing the class name and its base class.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#ENGINE_IMPORT",
+      "label": "Constant",
+      "name": "ENGINE_IMPORT",
+      "parent": "",
+      "signature": "const ENGINE_IMPORT = /\\bimport\\s*\\{([^}]*)\\}\\s*from\\s*[\"']omega-game-engine[\"']/;",
+      "description": "A regular expression used to detect existing imports from the 'omega-game-engine' module within the source code.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#ScriptMetadataSource",
+      "label": "Class",
+      "name": "ScriptMetadataSource",
+      "parent": "",
+      "signature": "export class ScriptMetadataSource {",
+      "description": "Provides static methods for reading and writing script metadata blocks within source code strings. It determines if a script is ready for editing, missing metadata, or has no class definition.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#ScriptMetadataSource.has",
+      "label": "Method",
+      "name": "ScriptMetadataSource.has",
+      "parent": "ScriptMetadataSource",
+      "signature": "static has(source: string): boolean",
+      "description": "Checks if the provided script source string contains any static metadata block declaration by testing it against the ANY_BLOCK regex.",
+      "params": {
+        "source": "The script's code string to analyze"
+      },
+      "returns": "true if any metadata block is found, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptSourceMask.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#ScriptMetadataSource.read",
+      "label": "Method",
+      "name": "ScriptMetadataSource.read",
+      "parent": "ScriptMetadataSource",
+      "signature": "static read(source: string): ScriptMetadataState",
+      "description": "Analyzes the input source string to determine the script's metadata state. If a block exists, it attempts to parse it; if not, it checks for a class definition. It returns a ScriptMetadataState object indicating 'ready', 'missing', 'code', or 'none'.",
+      "params": {
+        "source": "The script's code string to analyze"
+      },
+      "returns": "A ScriptMetadataState object describing the script's status",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptSourceMask.of",
+        "ScriptMetadataSource.classBefore",
+        "ScriptMetadataSource.block",
+        "ScriptMetadataLiteral.parse",
+        "ScriptMetadataSource.defaults"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#ScriptMetadataSource.write",
+      "label": "Method",
+      "name": "ScriptMetadataSource.write",
+      "parent": "ScriptMetadataSource",
+      "signature": "static write(source: string, metadata: ScriptMetadata, typed = true): string | null",
+      "description": "Generates the modified source code string containing the new metadata. It first reads the current state; if 'ready', it replaces the block; if 'missing', it inserts the block after the class declaration. It returns the new source or null if the block can only be changed manually.",
+      "params": {
+        "source": "The original script's code string",
+        "metadata": "The new ScriptMetadata object to apply",
+        "typed": "Boolean indicating if the script is TypeScript, affecting metadata block syntax"
+      },
+      "returns": "The modified source code string, or null if no modification is possible",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptMetadataSource.read",
+        "ScriptMetadataSource.block",
+        "ScriptMetadataLiteral.print",
+        "ScriptMetadataSource.withImports",
+        "ScriptMetadataSource.withImports"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#ScriptMetadataSource.defaults",
+      "label": "Method",
+      "name": "ScriptMetadataSource.defaults",
+      "parent": "ScriptMetadataSource",
+      "signature": "private static defaults(className: string, base: string): ScriptMetadata",
+      "description": "Generates default ScriptMetadata values for a script based on its class name and base class. It determines the 'type' field based on whether the base class name contains 'Render'.",
+      "params": {
+        "className": "The name of the script's class",
+        "base": "The name of the class the script extends"
+      },
+      "returns": "A default ScriptMetadata object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#ScriptMetadataSource.block",
+      "label": "Method",
+      "name": "ScriptMetadataSource.block",
+      "parent": "ScriptMetadataSource",
+      "signature": "private static block(mask: string): { start: number; end: number } | null",
+      "description": "Locates the static metadata block within the source mask. It finds the start of the block using the BLOCK regex and determines the end position by finding the corresponding closing brace using ScriptSourceMask.closingBrace.",
+      "params": {
+        "mask": "The source code mask string"
+      },
+      "returns": "An object containing the start and end indices of the metadata block, or null if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptSourceMask.closingBrace"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#ScriptMetadataSource.classBefore",
+      "label": "Method",
+      "name": "ScriptMetadataSource.classBefore",
+      "parent": "ScriptMetadataSource",
+      "signature": "private static classBefore(mask: string, position: number): string",
+      "description": "Searches backwards from a given position in the source mask to find the name of the most recently declared class. It returns the name of the last class found before the specified position, or an empty string if none is found.",
+      "params": {
+        "mask": "The source code mask string",
+        "position": "The index in the mask to start searching from"
+      },
+      "returns": "The name of the class preceding the given position, or an empty string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-source.ts#ScriptMetadataSource.withImports",
+      "label": "Method",
+      "name": "ScriptMetadataSource.withImports",
+      "parent": "ScriptMetadataSource",
+      "signature": "private static withImports(source: string, names: string[]): string",
+      "description": "Modifies the source code string to ensure necessary names are imported from 'omega-game-engine'. If an import already exists, it appends missing names to it; otherwise, it prepends a new import statement.",
+      "params": {
+        "source": "The source code string potentially needing imports",
+        "names": "An array of names that must be imported"
+      },
+      "returns": "The source code string with necessary imports added or updated",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ENGINE_IMPORT"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "source_path": "/editor/assets/explorer/asset-format.ts",
+  "symbols": [
+    {
+      "id": "src/editor/assets/explorer/asset-format.ts#AssetFormat",
+      "label": "Class",
+      "name": "AssetFormat",
+      "parent": "",
+      "signature": "export class AssetFormat {",
+      "description": "Utility class that provides static methods for formatting raw byte counts into human-readable size strings and converting ISO date strings into localized, readable formats.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-format.ts#AssetFormat.bytes",
+      "label": "Method",
+      "name": "AssetFormat.bytes",
+      "parent": "AssetFormat",
+      "signature": "static bytes(bytes: number): string",
+      "description": "Formats a raw byte count into a human-readable string. It checks if the input is falsy, returning '0 B' if so. Otherwise, it calculates the appropriate unit (B, KB, MB, GB) based on powers of 1024 and returns a string combining the calculated value and the unit.",
+      "params": {
+        "bytes": "The size in bytes."
+      },
+      "returns": "A formatted string representation of the size (e.g., \"1.5 MB\").",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-format.ts#AssetFormat.date",
+      "label": "Method",
+      "name": "AssetFormat.date",
+      "parent": "AssetFormat",
+      "signature": "static date(iso: string): string",
+      "description": "Converts an ISO date string into a localized, readable date and time string. It returns an empty string if the input is falsy. If the Date object created from the ISO string is invalid (NaN time), it returns the original ISO string; otherwise, it returns the localized string representation.",
+      "params": {
+        "iso": "The ISO date string."
+      },
+      "returns": "A formatted date string, or the original ISO string if parsing fails, or an empty string if the input is falsy.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

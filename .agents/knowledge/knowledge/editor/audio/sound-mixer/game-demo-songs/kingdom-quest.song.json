@@ -1,0 +1,39 @@
+{
+  "component": {
+    "name": "KingdomQuestSong",
+    "source_path": "/editor/audio/sound-mixer/game-demo-songs/kingdom-quest.song.ts",
+    "doc_path": "/editor/audio/sound-mixer/game-demo-songs/kingdom-quest.song.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the complete musical data structure for the \"8-Bit Kingdom Quest\" theme, functioning as a song generator. It calculates timing based on a fixed 136 BPM and orchestrates four distinct melodic tracks (Lead, Harmony, Arpeggio, Bass) and a dedicated drum track. The core logic involves iterating over predefined melodic hits, converting pitch strings to frequencies, and assembling the final GameDemoResult object.",
+    "semantic_summary": "The class uses static methods to build the song data, relying on external SynthPreset inputs for sound definition. It manages note sequencing, applying track-specific overrides like waveform and cutoff, and handles drum pattern generation based on beat modulo logic."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/audio/sound-mixer/game-demo-songs/kingdom-quest.song.ts",
+      "target": "/editor/audio/sound-mixer/synth.types.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/sound-mixer/game-demo-songs/kingdom-quest.song.ts",
+      "target": "/editor/audio/sound-mixer/game-demo-songs/song.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/sound-mixer/game-demo-songs/kingdom-quest.song.ts",
+      "target": "/editor/audio/sound-mixer/sound-mixer-state.service",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/sound-mixer/game-demo-songs/kingdom-quest.song.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

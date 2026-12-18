@@ -1,0 +1,69 @@
+{
+  "source_path": "/editor/quality/scene-quality-snapshot.ts",
+  "symbols": [
+    {
+      "id": "/editor/quality/scene-quality-snapshot.ts#SceneQualitySnapshot",
+      "label": "Class",
+      "name": "SceneQualitySnapshot",
+      "parent": "",
+      "signature": "export class SceneQualitySnapshot {",
+      "description": "Service that captures and restores the specific rendering quality settings (pipeline, terrain, grass, and vegetation) of a Scene at a point in time. It holds snapshots of terrain, grass, and tree configurations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/scene-quality-snapshot.ts#SceneQualitySnapshot.constructor",
+      "label": "Constructor",
+      "name": "SceneQualitySnapshot.constructor",
+      "parent": "SceneQualitySnapshot",
+      "signature": "constructor(private readonly scene: Scene)",
+      "description": "Captures the current rendering quality state from the provided Scene. It extracts pipeline settings, terrain configurations, grass parameters, and vegetation settings into internal arrays.",
+      "params": {
+        "scene": "The scene whose quality state is to be captured"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "reads terrain parts, render pipeline settings from the scene",
+      "calls": [
+        "SceneQualityEditor.terrainParts"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/scene-quality-snapshot.ts#SceneQualitySnapshot.extend",
+      "label": "Method",
+      "name": "SceneQualitySnapshot.extend",
+      "parent": "SceneQualitySnapshot",
+      "signature": "extend(): void",
+      "description": "Extends the current snapshot by capturing the scene's current state and merging the new configurations into the existing snapshot's arrays. It only adds elements whose behaviour object is not already present.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal arrays (terrains, grass, trees) by adding new configurations",
+      "calls": [
+        "SceneQualitySnapshot"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/scene-quality-snapshot.ts#SceneQualitySnapshot.restore",
+      "label": "Method",
+      "name": "SceneQualitySnapshot.restore",
+      "parent": "SceneQualitySnapshot",
+      "signature": "restore(): void",
+      "description": "Restores the Scene to the quality state captured by this snapshot. It writes pipeline settings back to the scene, and applies stored LOD bias, triplanar settings, radius, density, and shadow states to the respective behaviour objects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the Scene by applying stored quality settings",
+      "calls": [
+        "SceneQualityEditor.write"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

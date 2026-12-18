@@ -3,15 +3,15 @@
   "symbols": [
     {
       "id": "/app/components/modal/modal.ts#tr",
-      "label": "Variable",
+      "label": "Constant",
       "name": "tr",
       "parent": "",
       "signature": "const tr = scoped('app.modal');",
-      "description": "Holds the localized strings retrieved for the 'app.modal' scope by calling the scoped function.",
+      "description": "Holds the translation object that is scoped to the 'app.modal' namespace, used for internationalization within the component.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "reads localization strings via scoped()",
+      "side_effects": "",
       "calls": [
         "scoped"
       ],
@@ -23,11 +23,11 @@
       "name": "Modal",
       "parent": "",
       "signature": "export class Modal {",
-      "description": "Component that renders and manages the modal UI element using Angular's @Component decorator. It initializes a read-only property 'tr' containing localized strings for the 'app.modal' scope.",
+      "description": "Component responsible for rendering a modal dialog overlay structure within the application. It uses an eager change detection strategy.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "initializes component state using localized strings",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -37,7 +37,7 @@
       "name": "Modal.tr",
       "parent": "Modal",
       "signature": "protected readonly tr = tr;",
-      "description": "Provides read-only access to the localized strings ('tr') scoped to 'app.modal' for use within the component.",
+      "description": "Provides read-only access to the translation object, which is scoped to 'app.modal' for internationalization purposes.",
       "params": {},
       "returns": "",
       "raises": [],

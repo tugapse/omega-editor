@@ -1,0 +1,208 @@
+{
+  "source_path": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList",
+      "label": "Class",
+      "name": "ClipList",
+      "parent": "",
+      "signature": "export class ClipList {",
+      "description": "Component that manages the list of audio clips associated with a specific audio emitter. It provides methods to add, replace, remove, rename, and play these clips within the editor inspector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList.tr",
+      "label": "Property",
+      "name": "ClipList.tr",
+      "parent": "ClipList",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the localized string translation function scoped to the editor.inspectors.audio_inspector namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList.preview",
+      "label": "Property",
+      "name": "ClipList.preview",
+      "parent": "ClipList",
+      "signature": "private readonly preview = inject(AudioPreviewService);",
+      "description": "Injected instance of AudioPreviewService used to control audio playback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList.explorer",
+      "label": "Property",
+      "name": "ClipList.explorer",
+      "parent": "ClipList",
+      "signature": "private readonly explorer = inject(AssetsExplorerService);",
+      "description": "Injected instance of AssetsExplorerService used to notify about asset-related events, such as playback failures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList.emitter",
+      "label": "Property",
+      "name": "ClipList.emitter",
+      "parent": "ClipList",
+      "signature": "@Input({ required: true }) emitter!: AudioEmitterBehaviour;",
+      "description": "The audio emitter instance whose clips are being managed by this component. It must be provided upon initialization.",
+      "params": {
+        "emitter": "The audio emitter instance"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList.add",
+      "label": "Method",
+      "name": "ClipList.add",
+      "parent": "ClipList",
+      "signature": "add(choice: AudioChoice): void",
+      "description": "Adds a new audio clip choice to the emitter's list. It constructs a clip object using the choice's name and ID, and pushes it onto the emitter's clips array.",
+      "params": {
+        "choice": "The AudioChoice containing the data for the new clip"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the emitter.clips array",
+      "calls": [
+        "AudioEntities.clipName",
+        "TextureRefs.uri"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList.replace",
+      "label": "Method",
+      "name": "ClipList.replace",
+      "parent": "ClipList",
+      "signature": "replace(clip: AudioClip, choice: AudioChoice, before: string): void",
+      "description": "Replaces an existing clip's details with a new choice's data. It updates the clip's name if the original name is null or matches the name derived from the 'before' choice, and sets the URI using the new choice's ID.",
+      "params": {
+        "clip": "The existing AudioClip to be modified",
+        "choice": "The AudioChoice providing the new data",
+        "before": "The original name string used for comparison"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the provided AudioClip object",
+      "calls": [
+        "AudioEntities.clipName",
+        "TextureRefs.uri"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList.remove",
+      "label": "Method",
+      "name": "ClipList.remove",
+      "parent": "ClipList",
+      "signature": "remove(clip: AudioClip): void",
+      "description": "Removes a specified clip from the emitter's list. Before removal, it checks if the clip is currently playing; if so, it stops playback via the preview service.",
+      "params": {
+        "clip": "The AudioClip instance to be removed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the emitter.clips array, may call AudioPreviewService.stop",
+      "calls": [
+        "ClipList.isPlaying",
+        "AudioPreviewService.stop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList.rename",
+      "label": "Method",
+      "name": "ClipList.rename",
+      "parent": "ClipList",
+      "signature": "rename(clip: AudioClip, event: Event): void",
+      "description": "Renames a clip by setting its name property to the trimmed value from the provided HTML input event's target element.",
+      "params": {
+        "clip": "The AudioClip instance to be renamed",
+        "event": "The DOM event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the provided AudioClip object",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList.isPlaying",
+      "label": "Method",
+      "name": "ClipList.isPlaying",
+      "parent": "ClipList",
+      "signature": "isPlaying(clip: AudioClip): boolean",
+      "description": "Determines if a given clip is currently playing. It checks if the result of AudioPreviewService.playing() matches the unique key generated for that clip.",
+      "params": {
+        "clip": "The AudioClip instance to check"
+      },
+      "returns": "boolean indicating if the clip is playing",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioPreviewService.playing",
+        "ClipList.key"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList.listen",
+      "label": "Method",
+      "name": "ClipList.listen",
+      "parent": "ClipList",
+      "signature": "async listen(clip: AudioClip): Promise<void>",
+      "description": "Attempts to play a specific clip. It calls the preview service to toggle playback; if the toggle fails (returns false), it notifies the assets explorer with a formatted error message.",
+      "params": {
+        "clip": "The AudioClip instance to be played"
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "may trigger AssetExplorerService.notify",
+      "calls": [
+        "AudioPreviewService.toggle",
+        "ClipList.key",
+        "ClipList.tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/clip-list/clip-list.ts#ClipList.key",
+      "label": "Method",
+      "name": "ClipList.key",
+      "parent": "ClipList",
+      "signature": "private key(clip: AudioClip): string",
+      "description": "Generates a unique tracking string for a clip by combining the emitter's UUID and the clip's URI.",
+      "params": {
+        "clip": "The AudioClip instance to generate the key for"
+      },
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}
