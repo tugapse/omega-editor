@@ -34,7 +34,7 @@
 
   @if (editable) {
   <div class="presets">
-    <span class="caption">{{ tr('label.presets') }}</span>
+    <span class="caption">{{ mode === 'profile' ? tr('label.fill_with') : tr('label.presets') }}</span>
     @for (q of qualities; track q.id) {
       <button [class.on]="matching === q.id" (click)="applyPreset(q.id)" [disabled]="mode === 'scene' && !sceneValues">
         {{ q.label }}

@@ -749,6 +749,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.engine_quality_window.group.engine_quality_window_title": "Engine Quality",
   "editor.engine_quality_window.mode.profile_tab_label": "Profiles",
   "editor.engine_quality_window.mode.profile_tab_title": "The project's quality profiles, exported with the game",
+  "editor.engine_quality_window.label.fill_with": "Fill with",
   "editor.engine_stats.label.fps": "FPS",
   "editor.engine_stats.label.update": "Update",
   "editor.engine_stats.label.render": "Render",

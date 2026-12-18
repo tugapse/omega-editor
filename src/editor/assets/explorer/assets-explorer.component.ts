@@ -270,7 +270,7 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.svc.openProp(entry);
         return;
       case 'quality':
-        EngineQualityWindow.openProfiles(this.windows, this.quality);
+        this.openQualityProfiles();
         return;
     }
     if (AssetPlacementService.isPlaceable(entry)) {
@@ -278,6 +278,12 @@ export class AssetsExplorerComponent implements OnDestroy {
       return;
     }
     await this.svc.download(entry);
+  }
+
+  /** Opens the project's quality profiles: they are made there when it has none. */
+  openQualityProfiles(): void {
+    this.newMenuOpen.set(false);
+    EngineQualityWindow.openProfiles(this.windows, this.quality);
   }
 
   /**
@@ -746,7 +752,7 @@ export class AssetsExplorerComponent implements OnDestroy {
         await this.svc.newProp(PROP_MENU[id]);
         break;
       case 'qualityProfiles':
-        EngineQualityWindow.openProfiles(this.windows, this.quality);
+        this.openQualityProfiles();
         break;
       case 'upload':
         this.openUpload(undefined, state.folder);

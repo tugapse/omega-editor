@@ -54,9 +54,9 @@ interface QualityGroup {
 }
 
 const MAP_SIZES: Option[] = [
-  { value: ShadowMapSize.Small, label: '10242' },
-  { value: ShadowMapSize.Medium, label: '20482' },
-  { value: ShadowMapSize.Large, label: '40962' },
+  { value: ShadowMapSize.Small, label: '1024²' },
+  { value: ShadowMapSize.Medium, label: '2048²' },
+  { value: ShadowMapSize.Large, label: '4096²' },
 ];
 const FILTERS: Option[] = [
   { value: ShadowFilter.Hard, get label() { return tr('group.shadow_filter_hard'); } },
@@ -156,7 +156,7 @@ export const QUALITY_GROUPS: QualityGroup[] = [
       {
         get label() { return tr('group.grass_density'); }, get cost() { return tr('group.shadow_map_cost'); }, kind: 'range',
         get hint() { return tr('group.grass_density_hint'); },
-        scene: { key: 'grassDensity', min: 0, max: 8, step: 0.1, unit: '/m2' },
+        scene: { key: 'grassDensity', min: 0, max: 8, step: 0.1, unit: '/m²' },
         preview: { key: 'grassDensity', min: 10, max: 200, step: 5, get unit() { return tr('group.render_scale_unit'); }, factor: 100 },
       },
       {
