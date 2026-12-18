@@ -13,6 +13,8 @@ import {
 } from '@angular/core';
 import { EditorSettingsService } from '@editor/core/editor.settings';
 import { EditorService } from '@editor/core/editor.service';
+import { EngineQualityService } from '@editor/quality/engine-quality.service';
+import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engine-quality-window';
 import { WindowService } from '@editor/shell/window/window.service';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { PropCategory } from '@editor/props/prop-types';
@@ -97,6 +99,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   protected readonly audioPreview = inject(AudioPreviewService);
   private settings = inject(EditorSettingsService);
   private windows = inject(WindowService);
+  private quality = inject(EngineQualityService);
   private editor = inject(EditorService);
   private editorState = inject(EditorStateService);
   private imports = inject(ModelImportService);
@@ -265,6 +268,9 @@ export class AssetsExplorerComponent implements OnDestroy {
         return;
       case 'prop':
         this.svc.openProp(entry);
+        return;
+      case 'quality':
+        EngineQualityWindow.openProfiles(this.windows, this.quality);
         return;
     }
     if (AssetPlacementService.isPlaceable(entry)) {
@@ -599,6 +605,7 @@ export class AssetsExplorerComponent implements OnDestroy {
           { id: 'newPropRock', label: tr('menu.new_prop_rock'), icon: 'fa-mountain' },
         ],
       },
+      { id: 'qualityProfiles', label: tr('menu.quality_profiles'), icon: 'fa-gauge-high' },
       { id: 'upload', label: tr('menu.upload_files'), icon: 'fa-upload', separator: true },
       { id: 'importAll', label: tr('menu.create_prefabs_for_3d_models'), icon: 'fa-cubes', disabled: !this.svc.files().some((f) => ModelImportService.isImportable(f.name)) },
       { id: 'refresh', label: tr('menu.refresh'), icon: 'fa-rotate', separator: true },
@@ -660,6 +667,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'listen': return tr('menu.listen');
       case 'terrain': return tr('menu.open_in_terrain');
       case 'prop': return tr('menu.open_in_prop_creator');
+      case 'quality': return tr('menu.open_quality_profiles');
     }
     if (AssetPlacementService.isPlaceable(entry)) return tr('menu.add_to_scene');
     return tr('menu.download');
@@ -736,6 +744,9 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'newPropRock':
         this.goTo(state.folder);
         await this.svc.newProp(PROP_MENU[id]);
+        break;
+      case 'qualityProfiles':
+        EngineQualityWindow.openProfiles(this.windows, this.quality);
         break;
       case 'upload':
         this.openUpload(undefined, state.folder);

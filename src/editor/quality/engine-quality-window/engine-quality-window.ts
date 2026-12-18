@@ -1,13 +1,16 @@
 import {
-  AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnDestroy, ViewChild,
+  effect, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnDestroy, untracked, ViewChild,
 } from '@angular/core';
 import { QualityOverrides, RenderQuality, ShadowFilter, ShadowMapSize } from 'omega-game-engine';
 import { FrameStatsService } from '@editor/viewport/engine-stats/frame-stats.service';
-import { EngineQualityService } from '@editor/quality/engine-quality.service';
+import { EngineQualityService, QualityMode } from '@editor/quality/engine-quality.service';
+import { ProjectQualityService } from '@editor/quality/project-quality.service';
+import { ViewQuality } from '@editor/quality/view-quality';
 import { WindowService } from '@editor/shell/window/window.service';
 import { QUALITIES, SceneQuality, SceneQualityKey } from '@editor/quality/quality-model';
 import { PreviewQuality } from '@editor/quality/preview-quality';
 import { SceneQualityEditor } from '@editor/quality/scene-quality-editor';
+import { QualityProfilesBar } from './quality-profiles-bar/quality-profiles-bar';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.engine_quality_window');
@@ -17,7 +20,6 @@ const tr = scoped('editor.engine_quality_window');
  * @readonly
  * @enum {string}
  */
-export type QualityMode = 'preview' | 'scene';
 
 /**
  * Represents a single configurable setting field within the quality window.
@@ -180,6 +182,7 @@ export const QUALITY_GROUPS: QualityGroup[] = [
  */
 @Component({
   selector: 'editor-engine-quality-window',
+  imports: [QualityProfilesBar],
   templateUrl: './engine-quality-window.html',
   styleUrl: './engine-quality-window.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -188,6 +191,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
   protected readonly tr = tr;
 
   readonly quality = inject(EngineQualityService);
+  readonly profiles = inject(ProjectQualityService);
   readonly frames = inject(FrameStatsService);
   private zone = inject(NgZone);
   private cdr = inject(ChangeDetectorRef);
@@ -196,7 +200,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
 
   readonly groups = QUALITY_GROUPS;
   readonly qualities = QUALITIES;
-  mode: QualityMode = 'preview';
+  get mode(): QualityMode { return this.quality.mode(); }
   /** Groups folded shut. */
   folded = new Set<string>();
   /**
@@ -204,7 +208,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
    * values matched when the window opened. With none (preview), the dot marks
    * what is overridden.
    */
-  private reference: Record<QualityMode, RenderQuality | null> = { preview: null, scene: RenderQuality.High };
+  private reference: Record<QualityMode, RenderQuality | null> = { preview: null, profile: null, scene: RenderQuality.High };
   /** The scene's values, read again after every change and twice a second (other tools change them too). */
   sceneValues: SceneQuality | null = null;
 
@@ -214,6 +218,12 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
 
   constructor() {
     this.refreshScene();
+    // The file may have changed in the explorer since the last time.
+    effect(() => {
+      if (this.quality.mode() === 'profile') untracked(() => void this.profiles.reload());
+    });
+    // The view shows the profile being edited.
+    effect(() => ViewQuality.edit(this.quality.mode() === 'profile' ? (this.profiles.selected()?.overrides ?? null) : null));
   }
 
   /**
@@ -238,6 +248,8 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame);
     clearInterval(this.timer);
+    ViewQuality.edit(null);
+    void this.profiles.flush();
   }
 
   /**
@@ -245,7 +257,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
    * @param mode The new QualityMode to switch to.
    */
   setMode(mode: QualityMode): void {
-    this.mode = mode;
+    this.quality.mode.set(mode);
     this.refreshScene();
   }
 
@@ -278,7 +290,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
    */
   raw(f: QualityField): number | boolean | 'mixed' | undefined {
     if (this.mode === 'scene') return this.sceneValues?.[f.scene.key];
-    return this.quality.preview[f.preview!.key] as number | boolean | undefined;
+    return this.overrides[f.preview!.key] as number | boolean | undefined;
   }
 
   /**
@@ -302,7 +314,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     const shown = this.shown(f);
     if (shown !== null) return shown;
     const spec = this.spec(f);
-    if (this.mode === 'preview') {
+    if (this.mode !== 'scene') {
       if (spec.factor) return 100;
       const own = this.sceneValues?.[f.scene.key];
       if (typeof own === 'number') return own;
@@ -410,6 +422,8 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
       if (value === undefined) return;
       this.quality.setScene(f.scene.key, value);
       this.refreshScene();
+    } else if (this.mode === 'profile') {
+      this.profiles.change({ ...this.overrides, [f.preview!.key]: value });
     } else {
       this.quality.setPreview(f.preview!.key, value as never);
     }
@@ -432,7 +446,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
    * @returns The matching RenderQuality object or null.
    */
   get matching(): RenderQuality | null {
-    if (this.mode === 'preview') return PreviewQuality.matching(this.quality.preview);
+    if (this.mode !== 'scene') return PreviewQuality.matching(this.overrides);
     return this.sceneValues ? SceneQualityEditor.matching(this.sceneValues) : null;
   }
 
@@ -443,6 +457,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
   applyPreset(q: RenderQuality): void {
     this.reference[this.mode] = q;
     if (this.mode === 'preview') this.quality.applyPreviewPreset(q);
+    else if (this.mode === 'profile') this.profiles.applyPreset(q);
     else { this.quality.applyScenePreset(q); this.refreshScene(); }
   }
 
@@ -561,6 +576,22 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
       if (i === 0) ctx.moveTo(x, y(ms)); else ctx.lineTo(x, y(ms));
     });
     ctx.stroke();
+  }
+
+  /** What the fields show: the preview's overrides or the selected profile's. */
+  private get overrides(): QualityOverrides {
+    return this.mode === 'profile' ? (this.profiles.selected()?.overrides ?? {}) : this.quality.preview;
+  }
+
+  /** Whether there is something to set: a profile in the Profiles tab. */
+  get editable(): boolean {
+    return this.mode !== 'profile' || !!this.profiles.selected();
+  }
+
+  /** Opens the window in the project's profiles. */
+  static openProfiles(windows: WindowService, quality: EngineQualityService): void {
+    quality.mode.set('profile');
+    EngineQualityWindow.open(windows);
   }
 
   /** Opens the Engine Quality window, or brings it to the front. */

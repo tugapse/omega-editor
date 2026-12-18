@@ -79,8 +79,9 @@ describe('game build', () => {
 
   it('packs a game the player can read', async () => {
     const files = [asset(1, 'Scenes/A.scene'), asset(2, 'T/a.png'), { ...asset(3, 'T/copy.png'), sha256: asset(2, '').sha256 }];
+    const quality = { profiles: [{ name: 'Low', overrides: { renderScale: 0.5 } }], desktop: null, mobile: 'Low' };
     const manifest = GamePackager.manifest(
-      { name: 'A <b>', gameVersion: '1.0.0', build: 'x', background: '#000000', startScene: id(1), scenes: [{ id: id(1), name: 'A' }], scripts: null },
+      { name: 'A <b>', gameVersion: '1.0.0', build: 'x', background: '#000000', startScene: id(1), scenes: [{ id: id(1), name: 'A' }], scripts: null, quality },
       files,
     );
     const zip = new GameZip();
@@ -91,6 +92,7 @@ describe('game build', () => {
     expect(Object.keys(entries).length).toBe(3);
     const read = GameFormat.parseManifest(JSON.parse(strFromU8(entries['game/game.json'])));
     expect(read.assets[id(2)]).toBe(read.assets[id(3)]);
+    expect(read.quality).toEqual(quality);
     expect(strFromU8(entries[`game/${read.assets[id(1)]}`])).toBe('{"objects":[]}');
     expect(Array.from(entries[`game/${read.assets[id(2)]}`])).toEqual([1, 2, 3]);
     expect(GamePackager.page('<title>%TITLE%</title>%BUILD%', manifest)).toBe('<title>A &lt;b&gt;</title>x');

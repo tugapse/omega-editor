@@ -47,6 +47,7 @@ import { HeightmapTerrainDialog } from "@editor/terrain/heightmap/heightmap-terr
 import { CodeWorkspaceComponent } from "../code-editor/editor/code-editor.component";
 import { PropCreatorComponent } from "@editor/props/creator/prop-creator.component";
 import {
+  QualityProfiles,
   Scene,
   SceneEntity,
   JsonSerializedData,
@@ -66,6 +67,9 @@ import { LoadingService } from "src/app/services/loading.service";
 import { EngineLogger } from "src/engine/engine-logger";
 import { EditorFooterPanelComponent } from "@editor/shell/footer-panel/footer-panel";
 import { vec2, vec3 } from "gl-matrix";
+import { GameQuality } from "src/runtime/game-quality";
+import { ProjectQualityService } from "./quality/project-quality.service";
+import { ViewQuality } from "./quality/view-quality";
 import { PlaySceneHost } from "./scene/play-scene-host";
 import { GameScene } from "src/game-build/game-format";
 import { GAME_ASPECTS, type ViewMode } from "@editor/viewport/camera/game-view";
@@ -152,6 +156,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     () => this.onLoadTimeout(),
   );
   private projectSound = inject(ProjectSoundService);
+  private projectQuality = inject(ProjectQualityService);
   private audioPreview = inject(AudioPreviewService);
   private placement = inject(AssetPlacementService);
   private explorer = inject(AssetsExplorerService);
@@ -913,7 +918,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.playing = true;
     // The world first: bodies and colliders join it when the scene initialises.
     this.physics = await ScenePhysics.start(scene);
-    await Promise.all([this.hostGameScenes(), this.projectSound.whenReady()]);
+    await Promise.all([this.hostGameScenes(), this.projectSound.whenReady(), this.projectQuality.reload()]);
     // Stopped, or left the editor, while it was getting ready.
     if (!this.playing || this.scene !== scene) return;
     // Files may have been replaced since the last Play.
@@ -923,6 +928,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     GameSound.apply(this.projectSound.settings());
     GameSound.start(scene, this.projectSound.settings());
     GameSound.hear(scene);
+    // The editor's own preview, when there is one, is what the user wants to see.
+    if (ViewQuality.previewing) QualityProfiles.load(this.projectQuality.set());
+    else GameQuality.start(this.projectQuality.set(), this.gl);
     this.scene.initialize();
     this.scene.isRunning = true;
     this.isPaused = false;
@@ -974,6 +982,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private endPlay(): void {
     this.playing = false;
     Scenes.setHost(null);
+    ViewQuality.endPlay();
   }
 
   /**

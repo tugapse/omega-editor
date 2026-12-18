@@ -5,6 +5,8 @@ import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetCodeService } from 'src/code-editor/asset-code.service';
 import { BrowserCompilerService } from 'src/code-editor/browser-compiler.service';
 import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-paths';
+import { QualityDocument } from '@editor/quality/quality-document';
+import { QualityProfileSet } from 'omega-game-engine';
 import { scoped } from '../i18n/i18n';
 import { AssetClosure } from './asset-closure';
 import {
@@ -121,6 +123,7 @@ export class GameBuildService {
     if (lost) throw new BuildError(tr('error.scene_file_missing', { path: GameAssets.path(lost) }));
 
     const sound = await this.readSound(projectId, files);
+    const quality = await this.readQuality(projectId, files);
     GameBuildService.check(signal);
 
     const zip = new GameZip();
@@ -132,6 +135,7 @@ export class GameBuildService {
           build: Date.now().toString(36),
           background: options.background,
           sound,
+          ...(quality ? { quality } : {}),
           startScene: options.startScene,
           scenes: GameAssets.scenes(closure.assets.filter((a) => options.scenes.includes(a.id))),
           scripts: scripts === null ? null : SCRIPTS_FILE,
@@ -178,6 +182,19 @@ export class GameBuildService {
       return SoundSettingsReader.read(JSON.parse(text));
     } catch {
       return SoundSettingsReader.read(null);
+    }
+  }
+
+  /** The project's quality profiles, or null when it has none. */
+  private async readQuality(projectId: string, files: readonly BuildAsset[]): Promise<QualityProfileSet | null> {
+    const file = QualityDocument.find(files);
+    if (!file) return null;
+    const text = await firstValueFrom(this.api.getTextAssetContent(projectId, file.id));
+    try {
+      return QualityDocument.read(text);
+    } catch (error) {
+      console.error(error);
+      throw new BuildError(tr('error.quality_file_unreadable', { path: GameAssets.path(file) }));
     }
   }
 
