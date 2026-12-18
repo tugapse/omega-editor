@@ -1,0 +1,16 @@
+@for (button of buttons; track button.key) {
+  <button
+    type="button"
+    [class.on]="panels.isShown(button.key)"
+    [attr.aria-pressed]="panels.isShown(button.key)"
+    [title]="button.title"
+    [attr.aria-label]="button.title"
+    (mousedown)="$event.preventDefault()"
+    (click)="panels.toggle(button.key)"
+  >
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+      <path [attr.d]="button.area" />
+    </svg>
+  </button>
+}

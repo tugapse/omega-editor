@@ -1,5 +1,6 @@
 <button #button type="button" class="open" popovertarget="snap-settings-panel" [class.on]="open()" [title]="tr('title.snap')" [attr.aria-label]="tr('title.snap')">
-  <i class="fa-solid fa-magnet"></i> {{ steps().move }} m
+  <i class="fa-solid fa-magnet"></i>
+  <small>{{ steps().move }} m</small>
 </button>
 
 <div #panel id="snap-settings-panel" popover="auto" class="panel" (toggle)="onToggle($event)">

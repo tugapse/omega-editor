@@ -14,7 +14,8 @@ import { EditorExitService } from "@editor/core/editor-exit.service";
 import { EditorStateService } from "@editor/core/editor-state.service";
 import { ThemeSelector } from "../theme-selector/theme-selector";
 import { LanguageSelector } from "../language-selector/language-selector";
-import { ViewportToolbar } from "@editor/viewport/toolbar/viewport-toolbar";
+import { PanelToggles } from "../panel-toggles/panel-toggles";
+import { ViewModeTabs } from "@editor/viewport/toolbar/view-mode-tabs/view-mode-tabs";
 import { scoped } from "../../../i18n/i18n";
 
 const tr = scoped("editor.top_bar");
@@ -22,11 +23,11 @@ const tr = scoped("editor.top_bar");
 /**
  * @component
  * @description The main toolbar component displayed at the top of the editor interface.
- * It provides global controls such as scene playback, the menus and view configuration.
+ * From left to right: the menus; Scene | Game and the playback; the code editor, the panels and the preferences.
  */
 @Component({
   selector: "editor-top-bar",
-  imports: [Icon, ThemeSelector, LanguageSelector, ViewportToolbar],
+  imports: [Icon, ThemeSelector, LanguageSelector, PanelToggles, ViewModeTabs],
   templateUrl: "./top-bar.html",
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./top-bar.scss",

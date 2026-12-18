@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChi
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { EditorSettingsService } from '@editor/core/editor.settings';
-import { PopoverPosition } from '@editor/shared/color-popover/popover-position';
 import { GizmoSnap, SNAP_LIMITS, SnapSettings } from '@editor/viewport/gizmos/drag/gizmo-snap';
 import { scoped } from '../../../../i18n/i18n';
 
@@ -40,16 +39,14 @@ export class SnapSettingsButton {
   private readonly button = viewChild.required<ElementRef<HTMLElement>>('button');
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
 
-  /** Puts the panel under the button when it opens. */
+  /** Puts the panel beside the button when it opens: over the viewport, not over the bar. */
   protected onToggle(event: Event): void {
     this.open.set((event as ToggleEvent).newState === 'open');
     if (!this.open()) return;
     const panel = this.panel().nativeElement;
-    const { left, top } = PopoverPosition.beside(
-      this.button().nativeElement.getBoundingClientRect(),
-      { width: panel.offsetWidth, height: panel.offsetHeight },
-      { width: window.innerWidth, height: window.innerHeight },
-    );
+    const button = this.button().nativeElement.getBoundingClientRect();
+    const left = Math.min(button.right + 8, window.innerWidth - panel.offsetWidth - 8);
+    const top = Math.min(button.top, window.innerHeight - panel.offsetHeight - 8);
     panel.style.left = `${left}px`;
     panel.style.top = `${top}px`;
   }

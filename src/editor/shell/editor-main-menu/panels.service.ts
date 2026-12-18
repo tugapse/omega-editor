@@ -10,7 +10,7 @@ import { AssetsExplorerComponent } from '@editor/assets/explorer/assets-explorer
 
 const tr = scoped('editor.editor_main_menu');
 
-type PanelKey = 'showLeftpanel' | 'showRightpanel' | 'showFooter' | 'inspectorFloating';
+export type PanelKey = 'showLeftpanel' | 'showRightpanel' | 'showFooter' | 'inspectorFloating';
 
 /** Shows and hides the panels around the viewport, and remembers it. */
 @Injectable({ providedIn: 'root' })
@@ -23,8 +23,8 @@ export class PanelsService {
 
   /** A menu row for each panel. */
   toggles(): MenuNode[] {
-    const { workspace, viewport } = this.settings.settings;
-    const panel = (key: PanelKey, label: string): MenuNode => ({ id: `panel-${key}`, label, checked: !!workspace[key], run: () => this.toggle(key) });
+    const { viewport } = this.settings.settings;
+    const panel = (key: PanelKey, label: string): MenuNode => ({ id: `panel-${key}`, label, checked: this.isShown(key), run: () => this.toggle(key) });
     return [
       { ...panel('showLeftpanel', tr('menu.scene_tree')), separatorBefore: true },
       panel('showRightpanel', tr('menu.inspector')),
@@ -53,12 +53,22 @@ export class PanelsService {
     this.changed();
   }
 
-  private toggle(key: PanelKey): void {
+  /** Whether a panel is on screen: not while the viewport is alone, nor the inspector's while it is a window. */
+  isShown(key: PanelKey): boolean {
+    const { workspace } = this.settings.settings;
+    if (this.host.host?.isFullScreen) return false;
+    return !!workspace[key] && !(key === 'showRightpanel' && workspace.inspectorFloating);
+  }
+
+  /** Shows a panel that is not on screen, hides one that is. */
+  toggle(key: PanelKey): void {
+    const show = !this.isShown(key);
     this.leaveViewportOnly();
     const { workspace } = this.settings.settings;
-    workspace[key] = !workspace[key];
-    // Back from its window, the inspector needs its panel.
-    if (key === 'inspectorFloating' && !workspace[key]) workspace.showRightpanel = true;
+    workspace[key] = show;
+    // The inspector is in its panel or in its window.
+    if (key === 'inspectorFloating' && !show) workspace.showRightpanel = true;
+    if (key === 'showRightpanel' && show) workspace.inspectorFloating = false;
     this.changed();
   }
 

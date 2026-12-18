@@ -6,6 +6,11 @@
 
 - Help → Knowledge Viewer: the editor's code as an interactive 3D graph, in a window over the scene.
 - Windows can be minimized: they go to a strip at the bottom of the editor, which has room of its own, and keep what they were doing. A click brings one back.
+- Top bar: a button for each panel (Scene Tree, bottom panel, Inspector) shows or hides it.
+
+### Changed
+
+- The viewport's tools (move, rotate, scale, axes, steps, 2D; screen shape, sound and stats in the Game view) are in a bar at its side, and the top bar is grouped: menus, Scene | Game with the playback, then the panels and preferences.
 
 ### Fixed
 

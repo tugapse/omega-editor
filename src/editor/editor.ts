@@ -31,6 +31,7 @@ import { Canvas, EngineStats } from "@editor/viewport/canvas/canvas";
 import { EngineStatsComponent } from "@editor/viewport/engine-stats/engine-stats";
 import { SceneTree } from "@editor/scene/tree/scene-tree";
 import { TopBar } from "@editor/shell/top-bar/top-bar";
+import { ViewportToolbar } from "@editor/viewport/toolbar/viewport-toolbar";
 import { WindowDock } from "@editor/shell/window-dock/window-dock";
 import { AssetExplorerWindow } from "@editor/shell/window/window";
 import { WorkspaceComponent } from "@editor/shell/workspace/workspace";
@@ -117,6 +118,7 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
     BuildDialog,
     AssetExplorerWindow,
     WindowDock,
+    ViewportToolbar,
     EngineStatsComponent,
     WorkspaceComponent,
     EditorMainMenu,
