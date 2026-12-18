@@ -15,6 +15,7 @@
 ### Fixed
 
 - Login: the loading overlay stayed over the projects page after signing in, until a reload.
+- Picking in the viewport: a terrain's trees, grass and rocks no longer leave a stray invisible mesh at its origin that caught clicks.
 - Windows: the maximize button's tooltip said "Close window"; it now says what the button does.
 
 ## 0.18.0 (2026-12-18)
