@@ -30,6 +30,10 @@ export interface WindowConfig {
    */
   isMaximized?: boolean;
   /**
+   * @property {boolean} [isMinimized] - Hidden, with a button in the window dock. What it shows stays alive.
+   */
+  isMinimized?: boolean;
+  /**
    * @property {Type<any>} component - The Angular component type to be rendered inside the window.
    */
   component: Type<any>;

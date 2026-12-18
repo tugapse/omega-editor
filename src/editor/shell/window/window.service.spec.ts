@@ -81,4 +81,31 @@ describe('WindowService layers', () => {
     expect(list.length).toBe(2);
     expect(list[0].zIndex).toBeGreaterThan(list[1].zIndex);
   });
+
+  it('minimizes a window, gives the focus to the next one, and focus brings it back', () => {
+    let active: string | null = null;
+    service.activeWindowId$.subscribe((id) => (active = id));
+    open();
+    open();
+    const [first, second] = windows().map((w) => w.id);
+    service.minimize(second);
+    expect(active as string | null).toBe(first);
+    expect([service.count, service.hasMinimized, service.hasVisible]).toEqual([2, true, true]);
+    service.minimize(first);
+    expect(active).toBeNull();
+    expect(service.hasVisible).toBeFalse();
+    service.focus(second);
+    expect(active as string | null).toBe(second);
+    service.close(second);
+    expect(active).withContext('a minimized window does not take the focus').toBeNull();
+  });
+
+  it('brings a minimized window back instead of opening it twice', () => {
+    const config = { title: 't', iconName: 'i', footer: '', component: DummyComponent };
+    service.openOnce(config);
+    service.minimize(windows()[0].id);
+    service.openOnce(config);
+    expect(service.count).toBe(1);
+    expect(service.hasMinimized).toBeFalse();
+  });
 });

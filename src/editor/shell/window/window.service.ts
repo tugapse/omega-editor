@@ -74,7 +74,6 @@ export class WindowService {
     else this.open(config);
   }
 
-  /** How many windows are open. */
   /**
    * Opens a window unless one that `same` matches is open: that one comes to the front.
    * @param config The window to open.
@@ -86,8 +85,25 @@ export class WindowService {
     else this.open(config);
   }
 
+  /** How many windows are open, minimized or not. */
   get count(): number {
     return this.windowsSubject.value.length;
+  }
+
+  /** Whether some window is in the dock. */
+  get hasMinimized(): boolean {
+    return this.windowsSubject.value.some((w) => w.isMinimized);
+  }
+
+  /** Whether some window is on screen. */
+  get hasVisible(): boolean {
+    return this.windowsSubject.value.some((w) => !w.isMinimized);
+  }
+
+  /** Sends a window to the dock; the next one on top gets the focus. focus() brings it back. */
+  minimize(id: string): void {
+    this.windowsSubject.next(this.windowsSubject.value.map((w) => (w.id === id ? { ...w, isMinimized: true } : w)));
+    if (this.activeWindowIdSubject.value === id) this.activateTop();
   }
 
   closeAll(): void {
@@ -104,7 +120,8 @@ export class WindowService {
   }
 
   /**
-   * Brings a specific window to the front by updating its z-index to the highest available value.
+   * Brings a specific window to the front by updating its z-index to the highest available value,
+   * and back on screen when it is minimized.
    * @param id The ID of the window to focus.
    * @returns void
    */
@@ -114,7 +131,7 @@ export class WindowService {
 
     // Find the window and give it the newest, highest z-index
     const updatedWindows = this.windowsSubject.value.map((win) =>
-      win.id === id ? { ...win, zIndex: ++this.zIndexCounter } : win,
+      win.id === id ? { ...win, isMinimized: false, zIndex: ++this.zIndexCounter } : win,
     );
 
     this.windowsSubject.next(updatedWindows);
@@ -154,8 +171,8 @@ export class WindowService {
 
   /**
    * Closes a window by its ID.
-   * If the closed window was active, it attempts to focus the next highest z-index window,
-   * or sets the active ID to null if no windows remain.
+   * If the closed window was active, it attempts to focus the next highest z-index window on screen,
+   * or sets the active ID to null if there is none.
    * @param id The ID of the window to close.
    * @returns void
    */
@@ -165,17 +182,14 @@ export class WindowService {
     );
     this.windowsSubject.next(remainingWindows);
 
-    // If we closed the active window, focus the most recent one (highest z-index)
-    if (
-      this.activeWindowIdSubject.value === id &&
-      remainingWindows.length > 0
-    ) {
-      const topWindow = remainingWindows.reduce((prev, current) =>
-        prev.zIndex > current.zIndex ? prev : current,
-      );
-      this.activeWindowIdSubject.next(topWindow.id);
-    } else if (remainingWindows.length === 0) {
-      this.activeWindowIdSubject.next(null);
-    }
+    if (this.activeWindowIdSubject.value === id || remainingWindows.length === 0) this.activateTop();
+  }
+
+  /** Gives the focus to the window on top (highest z-index) of those on screen, if any. */
+  private activateTop(): void {
+    const top = this.windowsSubject.value
+      .filter((w) => !w.isMinimized)
+      .reduce<WindowConfig | null>((best, w) => (best && best.zIndex > w.zIndex ? best : w), null);
+    this.activeWindowIdSubject.next(top?.id ?? null);
   }
 }

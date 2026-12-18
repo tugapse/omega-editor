@@ -40,6 +40,8 @@ export class AssetExplorerWindow {
   @Input() isActive = false;
   /** Determines if the window is in a maximized state. */
   @Input() isMaximized = false;
+  /** In the dock: hidden, but what it shows stays alive. */
+  @Input() isMinimized = false;
   /** Stacking order from WindowService; set on the positioned box so it takes effect. */
   @Input() zIndex?: number;
 
@@ -67,10 +69,12 @@ export class AssetExplorerWindow {
   onWindowClick() {
     this.windowService.focus(this.windowId);
   }
-  /**
-   * Closes the window instance by calling the window service.
-   * @returns {void}
-   */
+
+  /** Sends the window to the dock. */
+  minimizeWindow() {
+    this.windowService.minimize(this.windowId);
+  }
+
   @ViewChild(NgComponentOutlet) private outlet?: NgComponentOutlet;
 
   /** Closes the window, unless what it shows has a canClose() that says no (unsaved work). */
