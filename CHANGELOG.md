@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- Uses omega-game-engine 7.1.0: lit materials keep their maps and shine, renderers keep their layer, shadows, blending and depth settings when saved, and fog is measured per pixel.
+
 ### Added
 
 - New scripts register themselves: a script has a `static metadata` (name, type, folder and description), and every script with one is registered through the `Game` of `main.ts`, in the editor and in an exported game. There is no need to import it in `main.ts` or to write `addDependency` any more. Scripts registered by hand keep working.
