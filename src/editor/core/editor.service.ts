@@ -5,7 +5,6 @@ import {
   CameraFlyBehaviour,
   CanvasViewport,
   Engine,
-  EngineQuality,
   QualityOverrides,
   Scene,
   SceneEntity,
@@ -15,6 +14,7 @@ import { BehaviorSubject, Subject } from "rxjs";
 import type { TerrainToolState } from "@editor/terrain/tools/terrain-edit.behaviour";
 import { TransformSpace } from "@editor/viewport/scene-editor/transform-space.enum";
 import { EditorStateService } from "./editor-state.service";
+import { ViewQuality } from '@editor/quality/view-quality';
 import { EditorSettingsService } from "./editor.settings";
 import type { ViewportCameraSettings } from "@editor/core/editor-settings";
 import { EditorResourceLoader } from "@editor/assets/editor-resource-loader.service";
@@ -580,7 +580,7 @@ export class EditorService {
    * @param preview The quality overrides object.
    */
   public applyPreviewQuality(preview: QualityOverrides) {
-    EngineQuality.host = { ...preview };
+    ViewQuality.setPreview(preview);
   }
 
   /**

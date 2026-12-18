@@ -29,6 +29,7 @@
               <li (click)="onNew('rock')"><i class="fa-solid fa-mountain"></i> {{ tr('list.prop_rock') }}</li>
             </ul>
           </li>
+          <li (click)="openQualityProfiles()"><i class="fa-solid fa-gauge-high"></i> {{ tr('menu.quality_profiles') }}</li>
         </ul>
       }
       <button class="tb" (click)="openUpload()" [title]="tr('button.upload_files_prompt')" [disabled]="!svc.projectId() || svc.showTrash()">

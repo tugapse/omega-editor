@@ -9,6 +9,7 @@
 - Top bar: a button for each panel (Scene Tree, bottom panel, Inspector) shows or hides it.
 - Terrain trees: round light (each tree lit as a ball, from the centre of its crown), flat trees far away, and a draw distance.
 - Engine Stats: what the last frame drew (draw calls and triangles) by kind: ground, plants, grass, rocks, objects, shadows.
+- Quality profiles: Engine Quality → Profiles keeps the project's own levels (Low, Medium, High, Ultra to begin with) in a `.quality` file, with the one the game starts with on computers and on phones. Play uses them, the build puts them in the exported game, and scripts change them with `QualityProfiles.use(name)`.
 
 ### Changed
 

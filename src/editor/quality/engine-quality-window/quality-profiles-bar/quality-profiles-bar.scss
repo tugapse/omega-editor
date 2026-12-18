@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+.note {
+  margin: 6px 12px 0;
+  opacity: 0.7;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px 0;
+}
+
+input, select {
+  background: var(--editor-panel-text-input-background);
+  color: var(--editor-panel-text-input-color);
+  border: var(--editor-panel-text-input-border);
+  padding: 3px 4px;
+  font: inherit;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.name {
+  flex: 1;
+  input { flex: 1; min-width: 0; }
+}
+
+.start {
+  flex: 1 1 180px;
+  select { flex: 1; min-width: 0; }
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: var(--editor-icon-button-background);
+  border: var(--editor-panel-text-input-border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  &:hover { background: var(--editor-icon-button-hover-background); }
+  &.on { background: var(--editor-icon-button-selected-background); color: var(--editor-icon-button-selected-color); }
+  i { margin-right: 6px; }
+  i.only { margin-right: 0; }
+}

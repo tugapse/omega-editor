@@ -17,9 +17,14 @@
     <button role="tab" [class.on]="mode === 'scene'" (click)="setMode('scene')" [title]="tr('mode.scene_tab_title')">
       <i class="fa-solid fa-gamepad"></i>{{ tr('mode.scene_tab_label') }}
     </button>
+    <button role="tab" [class.on]="mode === 'profile'" (click)="setMode('profile')" [title]="tr('mode.profile_tab_title')">
+      <i class="fa-solid fa-layer-group"></i>{{ tr('mode.profile_tab_label') }}
+    </button>
   </div>
 
-  @if (mode === 'preview') {
+  @if (mode === 'profile') {
+    <editor-quality-profiles-bar></editor-quality-profiles-bar>
+  } @else if (mode === 'preview') {
     <p class="note">{{ tr('note.preview_only_changes') }}</p>
   } @else if (!sceneValues) {
     <p class="note warn">{{ tr('note.no_scene_open') }}</p>
@@ -27,15 +32,18 @@
     <p class="note">{{ tr('note.scene_settings_description') }}</p>
   }
 
+  @if (editable) {
   <div class="presets">
-    <span class="caption">{{ tr('label.presets') }}</span>
+    <span class="caption">{{ mode === 'profile' ? tr('label.fill_with') : tr('label.presets') }}</span>
     @for (q of qualities; track q.id) {
       <button [class.on]="matching === q.id" (click)="applyPreset(q.id)" [disabled]="mode === 'scene' && !sceneValues">
         {{ q.label }}
         @if (matching === q.id) { <span class="dot"></span> }
       </button>
     }
+    @if (mode !== 'profile') {
     <button class="auto" (click)="auto()" [disabled]="mode === 'scene' && !sceneValues" [title]="'The preset suggested for this machine: ' + suggestedLabel">{{ tr('preset.auto_button_label') }}</button>
+    }
   </div>
 
   <div class="groups">
@@ -79,14 +87,14 @@
                   }
                 } @else {
                   <select class="wide" (change)="setSelect(f, $event)">
-                    @if (mode === 'preview') { <option value="" [selected]="raw(f) === undefined">—</option> }
+                    @if (mode !== 'scene') { <option value="" [selected]="raw(f) === undefined">—</option> }
                     @for (o of f.options; track o.value) {
                       <option [value]="o.value" [selected]="raw(f) === o.value">{{ o.label }}</option>
                     }
                   </select>
                 }
 
-                @if (mode === 'preview' && raw(f) !== undefined) {
+                @if (mode !== 'scene' && raw(f) !== undefined) {
                   <button class="clear" (click)="clear(f)" [title]="tr('field.clear_as_scene_tooltip')"><i class="fa-solid fa-xmark"></i></button>
                 } @else {
                   <span></span>
@@ -98,7 +106,9 @@
       }
     }
   </div>
+  }
 
+  @if (mode !== 'profile') {
   <footer>
     @if (mode === 'preview') {
       <button (click)="copyToScene()" [disabled]="!previewActive || !sceneValues" [title]="tr('footer.copy_preview_to_scene_tooltip')">
@@ -109,4 +119,5 @@
       <button (click)="reset()" [disabled]="!sceneValues" [title]="tr('footer.reset_scene_tooltip')">{{ tr('footer.reset_button_label') }}</button>
     }
   </footer>
+  }
 </div>

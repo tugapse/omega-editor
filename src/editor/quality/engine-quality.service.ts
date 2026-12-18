@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { QualityOverrides, RenderPipelineSettings, RenderQuality, Scene } from 'omega-game-engine';
 import { SceneQuality, SceneQualityKey } from '@editor/quality/quality-model';
 import { SceneQualitySnapshot } from '@editor/quality/scene-quality-snapshot';
@@ -6,6 +6,9 @@ import { PreviewQuality } from '@editor/quality/preview-quality';
 import { SceneQualityEditor } from '@editor/quality/scene-quality-editor';
 import { EditorService } from '@editor/core/editor.service';
 import { EditorSettingsService } from '@editor/core/editor.settings';
+
+/** Whose quality the window shows: the editor's view, the open scene's own, or a project profile's. */
+export type QualityMode = 'preview' | 'scene' | 'profile';
 
 /**
  * The Engine Quality window's state and actions. The preview lives in the
@@ -16,6 +19,8 @@ import { EditorSettingsService } from '@editor/core/editor.settings';
  */
 @Injectable({ providedIn: 'root' })
 export class EngineQualityService {
+  /** The window's tab. */
+  readonly mode = signal<QualityMode>('preview');
   private editor = inject(EditorService);
   private settings = inject(EditorSettingsService);
   /** Each scene's quality as it was when it was opened, for Reset. */

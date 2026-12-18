@@ -6,6 +6,7 @@ import { PlayerScreen } from './player-screen';
 import { PlayerViewport } from './player-viewport';
 import { PlayerEngine } from './player-engine';
 import { GameSound } from '../../src/runtime/game-sound';
+import { GameQuality } from '../../src/runtime/game-quality';
 import { SoundSettingsReader } from '../../src/runtime/sound-settings-reader';
 
 /** Starts the game: reads it, makes its engine and runs its first scene. */
@@ -31,6 +32,7 @@ export class PlayerApp {
     engine.initialize(canvas);
     const viewport = new PlayerViewport(canvas, gl, engine);
     viewport.update();
+    GameQuality.start(manifest.quality ?? null, gl);
     GameSound.silenceWhenHidden();
     const sound = SoundSettingsReader.read(manifest.sound);
     GameSound.apply(sound);
