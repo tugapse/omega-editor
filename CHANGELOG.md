@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Help → Knowledge Viewer: the editor's code as an interactive 3D graph, in a window over the scene.
+
 ### Fixed
 
 - Login: the loading overlay stayed over the projects page after signing in, until a reload.
