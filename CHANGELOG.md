@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Login: the loading overlay stayed over the projects page after signing in, until a reload.
+
 ## 0.18.0 (2026-12-18)
 
 ### Changed
