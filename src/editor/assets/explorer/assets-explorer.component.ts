@@ -251,7 +251,8 @@ export class AssetsExplorerComponent implements OnDestroy {
         await this.svc.openScene(entry);
         return;
       case 'code':
-        this.svc.openScript(entry);
+        // Opened straight from the explorer: the script alone, in a window.
+        this.svc.openScriptWindow(entry);
         return;
       case 'preview':
         await this.showPreview(entry);

@@ -15,6 +15,8 @@ import { PropDocumentFile } from '@editor/props/prop-document-file';
 import { AppUrl } from 'src/app/app-url';
 import { ScriptTemplates } from 'src/code-editor/script-templates';
 import { ScriptBuildService } from 'src/code-editor/script-build.service';
+import { ScriptWindow } from 'src/code-editor/script-window/script-window';
+import { WindowService } from '@editor/shell/window/window.service';
 import { AssetKinds } from './asset-kinds';
 import { ErrorText } from '../../../shared/error-text';
 import { DefaultScene } from '@editor/scene/default-scene';
@@ -48,6 +50,7 @@ export class AssetsExplorerService {
   private confirmation = inject(ConfirmationService);
   private downloads = inject(FileDownloadService);
   private scriptBuild = inject(ScriptBuildService);
+  private windows = inject(WindowService);
 
   // --- data
   /** The ID of the currently loaded project. */
@@ -841,13 +844,29 @@ export class AssetsExplorerService {
    * @param entry The script file entry.
    */
   openScript(entry: FileEntry): void {
+    const path = this.editablePath(entry);
+    if (path !== null) this.editorState.openScript(path);
+  }
+
+  /**
+   * Opens a script in a window of its own over the scene: only its code, no workspace.
+   * @param entry The script file entry.
+   */
+  openScriptWindow(entry: FileEntry): void {
+    const path = this.editablePath(entry);
+    const project = this.editorState.activeProject()?.id;
+    if (path !== null && project) ScriptWindow.open(this.windows, project, path);
+  }
+
+  /** The script's path under Scripts/, or null (with a message) when it is elsewhere. */
+  private editablePath(entry: FileEntry): string | null {
     if (!entry.path.startsWith(SCRIPTS_DIR)) {
       this.notify(tr('error.scripts_location_restriction', { SCRIPTS_DIR: SCRIPTS_DIR }), 'error');
-      return;
+      return null;
     }
     // Its code may change now: a later rename must not write the template again.
     this.freshScripts.delete(entry.id);
-    this.editorState.openScript(entry.path.slice(SCRIPTS_DIR.length));
+    return entry.path.slice(SCRIPTS_DIR.length);
   }
 
   /**

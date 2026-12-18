@@ -67,4 +67,18 @@ describe('WindowService layers', () => {
     service.removeLayer('panel');
     expect(service.layerZIndex('panel')).toBeUndefined();
   });
+
+  it('opens one window per thing shown and brings it to the front', () => {
+    const script = (path: string) =>
+      service.openOnceWhere(
+        { title: path, iconName: 'i', footer: '', component: DummyComponent, inputs: { path } },
+        (w) => w.inputs?.['path'] === path,
+      );
+    script('a.ts');
+    script('b.ts');
+    script('a.ts');
+    const list = windows();
+    expect(list.length).toBe(2);
+    expect(list[0].zIndex).toBeGreaterThan(list[1].zIndex);
+  });
 });
