@@ -7,6 +7,8 @@
 - Help → Knowledge Viewer: the editor's code as an interactive 3D graph, in a window over the scene.
 - Windows can be minimized: they go to a strip at the bottom of the editor, which has room of its own, and keep what they were doing. A click brings one back.
 - Top bar: a button for each panel (Scene Tree, bottom panel, Inspector) shows or hides it.
+- Terrain trees: round light (each tree lit as a ball, from the centre of its crown), flat trees far away, and a draw distance.
+- Engine Stats: what the last frame drew (draw calls and triangles) by kind: ground, plants, grass, rocks, objects, shadows.
 
 ### Changed
 

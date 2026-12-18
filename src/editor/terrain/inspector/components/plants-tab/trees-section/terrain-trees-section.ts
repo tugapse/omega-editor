@@ -57,13 +57,25 @@ export class TerrainTreesSection {
   }
 
   /**
-   * Sets a specific configuration property for the tree behaviour (density, woods, open, or seed).
-   * @param key The property key to update ('density', 'woods', 'open', or 'seed').
+   * Sets a specific configuration property for the tree behaviour (density, woods, open, seed or draw distance).
+   * @param key The property key to update ('density', 'woods', 'open', 'seed' or 'drawDistance').
    * @param e The DOM event triggered by the input change.
    */
-  setTrees(key: 'density' | 'woods' | 'open' | 'seed', e: Event): void {
+  setTrees(key: 'density' | 'woods' | 'open' | 'seed' | 'drawDistance', e: Event): void {
     const t = this.trees;
     if (t) t[key] = Number((e.target as HTMLInputElement).value);
+  }
+
+  /**
+   * Turns one of the trees' drawing options on or off.
+   * @param key The option.
+   * @param e The checkbox's event.
+   */
+  setTreeOption(key: 'roundLight' | 'impostors', e: Event): void {
+    const t = this.trees;
+    if (!t) return;
+    t[key] = (e.target as HTMLInputElement).checked;
+    this.state.notifySceneEdited();
   }
 
   /**

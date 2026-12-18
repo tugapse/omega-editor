@@ -13,6 +13,12 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.engine_stats');
 
+/** The engine's kinds of draws (RenderPipeline.stats). */
+const DRAWN_LABELS: Record<string, string> = {
+  ground: 'label.drawn_ground', plants: 'label.drawn_plants', grass: 'label.drawn_grass', rocks: 'label.drawn_rocks',
+  pebbles: 'label.drawn_pebbles', objects: 'label.drawn_objects', shadows: 'label.drawn_shadows',
+};
+
 /**
  * @interface EngineStats
  * @description Defines the structure for statistics related to the editor's engine performance.
@@ -67,4 +73,10 @@ export class EngineStatsComponent {
    * @description A function reference to compact the scene count.
    */
   readonly compact = SceneStatistics.compact;
+
+  /** The name of a kind of draws the engine counts; a script's own kind as it calls it. */
+  drawnLabel(kind: string): string {
+    const key = DRAWN_LABELS[kind];
+    return key ? tr(key) : kind;
+  }
 }
