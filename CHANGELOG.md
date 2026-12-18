@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Help → Knowledge Viewer: the editor's code as an interactive 3D graph, in a window over the scene.
+
 ## 0.18.0 (2026-12-18)
 
 ### Changed
