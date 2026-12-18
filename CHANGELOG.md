@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.19.0 (2026-12-18)
 
 ### Added
 
@@ -13,6 +13,7 @@
 
 ### Changed
 
+- Uses omega-game-engine 8.0.0: terrains with trees draw in about half the GPU time and a quarter of the CPU time, far trees and rocks are flat pictures of themselves, and the sun's shadows fade out at their edge.
 - The viewport's tools (move, rotate, scale, axes, steps, 2D; screen shape, sound and stats in the Game view) are in a bar at its side, and the top bar is grouped: menus, Scene | Game with the playback, then the panels and preferences.
 
 ### Fixed
