@@ -217,6 +217,7 @@ The full, current list is in the bugs sheet (see `BUGS.md`).
 | `npm run build-player` | The player of exported games into `build/player/` |
 | `npm run watch` | Development build in watch mode |
 | `npm test` | Unit tests (Karma + Jasmine) |
+| `npm run check-templates` | Checks the project templates of `../omega-api`: files, types, scripts and tests |
 | `npm run build-docs` | TypeDoc API docs into `docs/` (published at [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/), with the Knowledge viewer at [/knowledge/](https://tugapse.github.io/omega-editor/knowledge/)) |
 
 `AgentDocs/` holds per-file architecture notes, written for AI agents and newcomers.

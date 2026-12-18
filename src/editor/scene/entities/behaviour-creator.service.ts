@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { ClassMetadata, ClassType, EntityBehaviour, ObjectInstanciator, SceneEntity } from 'omega-game-engine';
 import { EditorService } from '@editor/core/editor.service';
+import { ScriptRegistryService } from '@editor/core/script-registry.service';
 import { SceneHistoryService } from '@editor/scene/history/scene-history.service';
 import { scoped } from '../../../i18n/i18n';
 
@@ -21,12 +22,13 @@ const HIDDEN = new Set([
 @Injectable({ providedIn: 'root' })
 export class BehaviourCreatorService {
   private readonly editor = inject(EditorService);
+  private readonly scripts = inject(ScriptRegistryService);
   private readonly history = inject(SceneHistoryService);
 
   /** Every behaviour that can be added now, the project's included. */
   kinds(): ClassMetadata[] {
     return ObjectInstanciator.getMetadata([ClassType.EntityBehaviour, ClassType.RenderBehaviour]).filter(
-      (b) => !HIDDEN.has(b.name),
+      (b) => !HIDDEN.has(b.name) && !this.scripts.isGone(b.name),
     );
   }
 

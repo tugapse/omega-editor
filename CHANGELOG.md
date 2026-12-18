@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.18.0 (2026-12-18)
+
+### Changed
+
+- Uses omega-game-engine 7.1.0: lit materials keep their maps and shine, renderers keep their layer, shadows, blending and depth settings when saved, and fog is measured per pixel.
+
+### Added
+
+- MCP & API Tokens: OAuth 2.1 + PKCE consent screen (`/oauth/authorize` with `returnUrl` sign-in redirect), a new **MCP & API Tokens** section in Settings to copy the MCP endpoint URL and create/revoke tokens, and lightweight conditional `/revision` polling (`ETag`/`304`) that refreshes assets and automatically recompiles `Build/scripts.js` on external script updates.
+
+- New scripts register themselves: a script has a `static metadata` (name, type, folder and description), and every script with one is registered through the `Game` of `main.ts`, in the editor and in an exported game. There is no need to import it in `main.ts` or to write `addDependency` any more. Scripts registered by hand keep working.
+- A script created in the Asset Explorer is compiled as soon as it is named, and its behaviour is then in "Add behaviour". Scripts that are uploaded, trashed or restored are compiled too. While the scene plays, the new scripts load on Stop.
+- Asset Explorer: "Script settings" in a script's menu edits its metadata, and adds it to scripts that have none.
+- New project: templates are shown as starting points and examples.
+- A project whose scripts were never compiled, such as one made from an example, compiles them when it opens.
+- New scripts start with a `NumberRange` field, which the inspector shows as a slider with its limits, and save their fields with the scene.
+
+- Asset Explorer: opening a script (double-click or Enter) shows it in a window over the scene, with only its code and Save (Ctrl+S), which checks the types and compiles. The code editor with every script still opens from the top bar and from "Script settings".
+
+### Fixed
+
+- Inspector: moving the slider of a behaviour's own `NumberRange` field turned the field into a plain number, and the slider and its limits were lost.
+- Asset Explorer: renaming a new script after opening it in the code editor no longer replaces its code with the template.
+- Code editor: the script tree scrolls when it is longer than the window, and its folders close and open with a click.
+- Code editor: `flatMap`, `Object.fromEntries`, `at` and the rest of modern JavaScript were marked as errors: the type checker ran as ES5.
+
 ## 0.17.0 (2026-12-17)
 
 ### Added

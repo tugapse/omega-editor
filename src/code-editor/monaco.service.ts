@@ -23,6 +23,9 @@ export class MonacoService {
   private extraLibs: Map<string, any> = new Map();
   /** A revalidation of every script is already queued. */
   private revalidateQueued = false;
+  private glslRegistered = false;
+  /** Script models held by script windows, with how many hold each: the code workspace leaves those alone. */
+  private retained = new Map<string, number>();
 
   // 🎯 Engine Preprocessor Directive Maps
   /**
@@ -253,12 +256,53 @@ export class MonacoService {
     onSave: () => void,
     onMarkerChange: (errors: number, warnings: number) => void,
   ): any {
+    this.editorInstance = this.newEditor(container, onSave, onMarkerChange, { minimap: true });
+    return this.editorInstance;
+  }
+
+  /**
+   * An editor of its own for one script window, beside the code workspace's.
+   * Whoever asks for it disposes it.
+   * @param container The element it fills.
+   * @param onSave Called on Ctrl+S.
+   * @param onMarkerChange Called with the counts of errors and warnings of its model.
+   * @returns The Monaco editor.
+   */
+  public createScriptEditor(
+    container: HTMLElement,
+    onSave: () => void,
+    onMarkerChange: (errors: number, warnings: number) => void,
+  ): any {
+    return this.newEditor(container, onSave, onMarkerChange, { minimap: false });
+  }
+
+  /**
+   * Closes an editor made by createScriptEditor.
+   * @param editor The editor.
+   */
+  public disposeScriptEditor(editor: any): void {
+    editor.setModel(null);
+    editor.dispose();
+  }
+
+  private newEditor(
+    container: HTMLElement,
+    onSave: () => void,
+    onMarkerChange: (errors: number, warnings: number) => void,
+    options: { minimap: boolean },
+  ): any {
     const monaco = (window as any).monaco;
 
-    this.registerGlslLanguageFeatures(monaco);
+    if (!this.glslRegistered) {
+      this.registerGlslLanguageFeatures(monaco);
+      this.glslRegistered = true;
+    }
 
     monaco.languages.typescript.typescriptDefaults.setCompilerOptions({
-      target: monaco.languages.typescript.ScriptTarget.ES2022,
+      // Monaco's enum stops at ES2020 (ES2022 is undefined, which falls back to ES5
+      // and its library): ESNext, with the libraries named, as the scripts are compiled.
+      target: monaco.languages.typescript.ScriptTarget.ESNext,
+      lib: ['esnext', 'dom', 'dom.iterable'],
       module: monaco.languages.typescript.ModuleKind.ESNext,
       moduleResolution: monaco.languages.typescript.ModuleResolutionKind.NodeJs,
       allowNonTsExtensions: true,
@@ -317,23 +361,23 @@ export class MonacoService {
       },
     });
 
-    this.editorInstance = monaco.editor.create(container, {
+    const editor = monaco.editor.create(container, {
       theme: 'omega-dynamic-theme',
       automaticLayout: true,
-      minimap: { enabled: true },
+      minimap: { enabled: options.minimap },
       fontSize: 14,
       fontFamily: tr('label.font_family'),
     });
 
-    this.editorInstance.addCommand(
+    editor.addCommand(
       monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS,
       () => {
         onSave();
       },
     );
 
-    monaco.editor.onDidChangeMarkers(() => {
-      const currentModel = this.editorInstance.getModel();
+    const markers = monaco.editor.onDidChangeMarkers(() => {
+      const currentModel = editor.getModel();
       if (!currentModel) return;
 
       const markers = monaco.editor.getModelMarkers({
@@ -347,8 +391,9 @@ export class MonacoService {
       ).length;
       onMarkerChange(errors, warnings);
     });
+    editor.onDidDispose(() => markers.dispose());
 
-    return this.editorInstance;
+    return editor;
   }
 
   /**
@@ -647,11 +692,38 @@ export class MonacoService {
    * @param {string} path - The file path of the model to dispose.
    */
   public disposeModel(path: string): void {
+    if (this.retained.has(path)) return;
     const monaco = (window as any).monaco;
     const model = monaco?.editor.getModel(monaco.Uri.parse(`file:///${path}`));
     if (!model) return;
     model.dispose();
     this.revalidateScripts();
+  }
+
+  /**
+   * A script model a script window holds: made when missing, kept until the last holder lets it go.
+   * @param path The script's path (Scripts/...).
+   * @param content Its text, used when the model is made.
+   * @returns The model.
+   */
+  public retainModel(path: string, content: string): any {
+    this.retained.set(path, (this.retained.get(path) ?? 0) + 1);
+    return this.createOrGetModel(path, content, 'typescript');
+  }
+
+  /**
+   * Lets go of a model taken with retainModel. The last holder disposes it,
+   * unless the code workspace is open: it disposes its models when it closes.
+   * @param path The script's path (Scripts/...).
+   */
+  public releaseModel(path: string): void {
+    const count = (this.retained.get(path) ?? 0) - 1;
+    if (count > 0) {
+      this.retained.set(path, count);
+      return;
+    }
+    this.retained.delete(path);
+    if (!this.editorInstance) this.disposeModel(path);
   }
 
   /**
@@ -693,11 +765,10 @@ export class MonacoService {
 
   /**
    * @method disposeEditor
-   * @description Cleans up all resources associated with the Monaco Editor, including disposing of extra libraries and the editor instance itself.
+   * @description Disposes the code workspace's editor.
    */
   public disposeEditor(): void {
-    this.extraLibs.forEach((lib) => lib.dispose());
-    this.extraLibs.clear();
+    // The typings stay: script windows may still use them, and they are replaced by path.
     if (this.editorInstance) {
       this.editorInstance.dispose();
       this.editorInstance = null;

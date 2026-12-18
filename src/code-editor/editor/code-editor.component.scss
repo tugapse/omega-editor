@@ -2,7 +2,7 @@
   .workspace-root {
     display: grid;
     grid-template-columns: 240px 1fr;
-    grid-template-rows: 1fr 30px;
+    grid-template-rows: minmax(0, 1fr) 30px;
     width: 100vw;
     height: 100vh;
     background-color: var(--global-background-color);
@@ -79,6 +79,7 @@
     padding: 12px 0;
     display: flex;
     flex-direction: column;
+    min-height: 0;
   }
 
   .sidebar-header,
@@ -90,6 +91,7 @@
 
   .file-tree-container {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
   }
 
@@ -132,6 +134,18 @@
 
   .file-icon {
     margin-right: 6px;
+  }
+
+  .folder-chevron {
+    display: inline-block;
+    width: 12px;
+    margin-right: 2px;
+    text-align: center;
+    transition: transform 0.15s ease;
+
+    &.open {
+      transform: rotate(90deg);
+    }
   }
 
   .inline-delete-btn {

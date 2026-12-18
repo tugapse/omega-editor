@@ -5,7 +5,7 @@ import { HomeService } from '../home.service';
 import { ProjectSort, ProjectList } from '../project-list';
 import { HomeMenu, HomeMenuItem } from '../project-dialogs/home-menu';
 import { ProjectThumb } from '../project-thumb';
-import { TemplateCard } from '../template-card';
+import { TemplatePicker } from '../template-picker';
 import { scoped } from '../../../../i18n/i18n';
 import { ProjectNames } from '../project-names';
 import { ProjectCard } from '../project-card';
@@ -19,7 +19,7 @@ const tr = scoped('app.home.projects_page');
  */
 @Component({
   selector: 'app-projects-page',
-  imports: [FormsModule, HomeMenu, ProjectThumb, TemplateCard],
+  imports: [FormsModule, HomeMenu, ProjectThumb, TemplatePicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './projects-page.html',
   styleUrl: './projects-page.scss',

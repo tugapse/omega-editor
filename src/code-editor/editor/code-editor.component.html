@@ -58,7 +58,13 @@
             (click)="handleNodeClick(node)"
             (contextmenu)="openContextMenu($event, node)"
           >
-            <span class="file-icon">{{ node.isDirectory ? "📁" : "📄" }}</span>
+            @if (node.isDirectory) {
+              <span class="folder-chevron" [class.open]="isFolderOpen(node)">▸</span>
+              <span class="file-icon">{{ isFolderOpen(node) ? "📂" : "📁" }}</span>
+            } @else {
+              <span class="folder-chevron"></span>
+              <span class="file-icon">📄</span>
+            }
             <span class="node-name">{{ node.name }}</span>
 
             <button
@@ -70,7 +76,7 @@
             </button>
           </li>
         }
-        @if (node.isDirectory && node.children) {
+        @if (node.isDirectory && node.children && isFolderOpen(node)) {
           @for (child of node.children; track child.relativePath) {
             <ng-container
               *ngTemplateOutlet="nodeTemplate; context: { $implicit: child }"

@@ -1,7 +1,7 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
-import { BooleanInspector } from '@editor/inspectors/controls/boolean-inspector/boolean-inspector';
-import { TextInputInspector } from '@editor/inspectors/controls/text-input-inspector/text-input-inspector';
+import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
+import { InpectorTogglePanel } from "@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel";
+import { BooleanInspector } from "@editor/inspectors/controls/boolean-inspector/boolean-inspector";
+import { TextInputInspector } from "@editor/inspectors/controls/text-input-inspector/text-input-inspector";
 import {
   Color,
   CullFace,
@@ -10,20 +10,20 @@ import {
   FaceWinding,
   NumberRange,
   RenderLayer,
-} from 'omega-game-engine';
-import { DropdownItem } from 'src/app/components/dropdown/dropdown';
-import { Icon } from 'src/app/components/icon/icon';
-import { ConfirmationService } from 'src/app/services/confirmation.service';
-import { DefaultInspector } from '../default-inspector/default-inspector';
-import { EnumInspector } from '../enum-inspector/enum-inspector';
+} from "omega-game-engine";
+import { DropdownItem } from "src/app/components/dropdown/dropdown";
+import { Icon } from "src/app/components/icon/icon";
+import { ConfirmationService } from "src/app/services/confirmation.service";
+import { DefaultInspector } from "../default-inspector/default-inspector";
+import { EnumInspector } from "../enum-inspector/enum-inspector";
 import {
   ITargetProperty,
   ObjectInspector,
-} from '../object-inspector/object-inspector';
-import { ShaderInspector } from '../shader-inspector/shader-inspector';
-import { scoped } from '../../../i18n/i18n';
+} from "../object-inspector/object-inspector";
+import { ShaderInspector } from "../shader-inspector/shader-inspector";
+import { scoped } from "../../../i18n/i18n";
 
-const tr = scoped('editor.inspectors.behaviour_inspector');
+const tr = scoped("editor.inspectors.behaviour_inspector");
 
 /**
  * @component
@@ -33,7 +33,7 @@ const tr = scoped('editor.inspectors.behaviour_inspector');
  * the properties of the selected behaviour object, handling enums and booleans specifically.
  */
 @Component({
-  selector: 'editor-behaviour-inspector',
+  selector: "editor-behaviour-inspector",
   imports: [
     ObjectInspector,
     InpectorTogglePanel,
@@ -44,9 +44,9 @@ const tr = scoped('editor.inspectors.behaviour_inspector');
     ShaderInspector,
     DefaultInspector,
   ],
-  templateUrl: './behaviour-inspector.html',
+  templateUrl: "./behaviour-inspector.html",
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './behaviour-inspector.scss',
+  styleUrl: "./behaviour-inspector.scss",
 })
 export class BehaviourInspector extends ObjectInspector {
   /**
@@ -112,10 +112,12 @@ export class BehaviourInspector extends ObjectInspector {
    * @description List of property names that are boolean and should be rendered as toggles.
    */
   protected renderBooleans = [
-    'enableCullFace',
-    'enableDephTest',
-    'enableBlend',
-    'writeToDephBuffer',
+    "enableCullFace",
+    "enableDephTest",
+    "enableBlend",
+    "writeToDephBuffer",
+    "castShadows",
+    "receiveShadows",
   ];
 
   /**
@@ -124,14 +126,14 @@ export class BehaviourInspector extends ObjectInspector {
    * Includes internal properties, engine-related properties, and specific behaviour properties.
    */
   override denyProperties: string[] = [
-    'active',
-    'parent',
-    'enableLights',
-    'mesh',
-    'time',
-    'drawPrimitiveType',
+    "active",
+    "parent",
+    "enableLights",
+    "mesh",
+    "time",
+    "drawPrimitiveType",
     ...Object.keys(this.drawingEnums),
-    'blendMode', // inner emuns
+    "blendMode", // inner emuns
     ...this.renderBooleans,
   ];
 
@@ -178,7 +180,7 @@ export class BehaviourInspector extends ObjectInspector {
       if (value != undefined) {
         const p: ITargetProperty = {
           key: enumName,
-          type: 'enum',
+          type: "enum",
           property: arrayValues,
           value: arrayValues.find((e) => e.value == value),
         };
@@ -193,7 +195,7 @@ export class BehaviourInspector extends ObjectInspector {
       if (value != undefined) {
         const p: ITargetProperty = {
           key: boolName,
-          type: 'boolean',
+          type: "boolean",
           property: this._selectedObject?.property[boolName],
           value: value,
         };
@@ -236,10 +238,12 @@ export class BehaviourInspector extends ObjectInspector {
   onRemoveBehaviourRequested() {
     this.confirmationService
       .confirm({
-        title: tr('title.remove_behaviour'),
-        message: tr('question.confirm_remove_behaviour', { className: this.behaviour.className }),
-        confirmText: tr('button.remove'),
-        cancelText: tr('button.cancel'),
+        title: tr("title.remove_behaviour"),
+        message: tr("question.confirm_remove_behaviour", {
+          className: this.behaviour.className,
+        }),
+        confirmText: tr("button.remove"),
+        cancelText: tr("button.cancel"),
       })
       .subscribe((confirmed) => {
         if (confirmed) {

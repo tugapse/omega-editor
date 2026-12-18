@@ -123,9 +123,9 @@ export class DefaultInspector {
   /**
    * @description Handles changes from a number range inspector.
    * @param item The target property associated with the range.
-   * @param $event The event containing the new range value.
+   * @param $event The range, with its new value: it stays a range, with its limits.
    */
   protected onRangeChange(item: ITargetProperty, $event: NumberRange) {
-    this._onPropertyChanged(item.key, $event.value);
+    this._onPropertyChanged(item.key, $event);
   }
 }

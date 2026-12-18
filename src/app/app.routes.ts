@@ -5,6 +5,7 @@ import { LoginComponent } from './components/login/login';
 import { RegisterComponent } from './components/register/register';
 import { HomeComponent } from './components/home/home.component';
 import { NotFoundComponent } from './components/not-found/not-found.component';
+import { OAuthAuthorizeComponent } from './components/oauth-authorize/oauth-authorize.component';
 import { CodeWorkspaceComponent } from 'src/code-editor/editor/code-editor.component';
 
 /**
@@ -16,6 +17,7 @@ import { CodeWorkspaceComponent } from 'src/code-editor/editor/code-editor.compo
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
+  { path: 'oauth/authorize', component: OAuthAuthorizeComponent },
 
   { path: 'home', component: HomeComponent, canActivate: [authGuard] },
   { path: 'home/:project', component: HomeComponent, canActivate: [authGuard] },

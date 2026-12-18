@@ -1,0 +1,72 @@
+<div class="mcp-tokens">
+  <header>
+    <h3>{{ tr('title.mcp_tokens') }}</h3>
+  </header>
+  <p class="intro">{{ tr('status.intro') }}</p>
+
+  <div class="endpoint-box">
+    <span class="label">{{ tr('label.mcp_endpoint') }}</span>
+    <div class="copy-row">
+      <code>{{ mcpUrl }}</code>
+      <button type="button" (click)="copyText(mcpUrl, 'url')">
+        {{ copied() === 'url' ? tr('status.copied') : tr('button.copy') }}
+      </button>
+    </div>
+  </div>
+
+  <h4>{{ tr('label.create_token') }}</h4>
+  <div class="create-row">
+    <input
+      type="text"
+      [value]="newName()"
+      [placeholder]="tr('placeholder.token_name')"
+      (input)="onNameInput($event)"
+      (keydown.enter)="createToken()"
+    />
+    <select [value]="expiresInDays()" (change)="onDaysChange($event)">
+      <option [value]="30">{{ tr('label.days_30') }}</option>
+      <option [value]="90">{{ tr('label.days_90') }}</option>
+      <option [value]="365">{{ tr('label.days_365') }}</option>
+      <option [value]="0">{{ tr('label.no_expiry') }}</option>
+    </select>
+    <button type="button" class="primary" [disabled]="creating() || !newName().trim()" (click)="createToken()">
+      {{ tr('button.create') }}
+    </button>
+  </div>
+
+  @if (createdSecret(); as secret) {
+    <div class="secret-box">
+      <p>{{ tr('warn.copy_once') }}</p>
+      <div class="copy-row">
+        <code>{{ secret }}</code>
+        <button type="button" (click)="copyText(secret, 'token')">
+          {{ copied() === 'token' ? tr('status.copied') : tr('button.copy') }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <h4>{{ tr('label.active_tokens') }}</h4>
+  @if (loading()) {
+    <p class="muted">{{ tr('status.loading') }}</p>
+  } @else if (tokens().length === 0) {
+    <p class="muted">{{ tr('status.empty') }}</p>
+  } @else {
+    <ul class="token-list">
+      @for (t of tokens(); track t.id) {
+        <li>
+          <div class="meta">
+            <strong>{{ t.name }}</strong>
+            <span class="badge">{{ t.source === 'oauth' ? tr('label.source_oauth') : tr('label.source_manual') }}</span>
+            <code>{{ t.prefix }}…</code>
+          </div>
+          <button type="button" class="danger" (click)="revoke(t)">{{ tr('button.revoke') }}</button>
+        </li>
+      }
+    </ul>
+  }
+</div>

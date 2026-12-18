@@ -230,6 +230,16 @@
     ></app-model-import-dialog>
   }
 
+  @if (scriptSettings(); as settings) {
+    <app-script-settings-dialog
+      [settings]="settings"
+      [busy]="scriptBusy()"
+      (save)="saveScriptSettings(settings.file, $event)"
+      (openCode)="closeScriptSettings(); svc.openScript(settings.file)"
+      (closed)="closeScriptSettings()"
+    ></app-script-settings-dialog>
+  }
+
   @if (preview(); as p) {
     <div class="preview" (click)="closePreview()">
       <figure (click)="$event.stopPropagation()">

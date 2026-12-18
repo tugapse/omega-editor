@@ -30,6 +30,9 @@ export class EditorStateService {
   /** A script path (under Scripts/) that the code editor should open; this is cleared once the script is opened. */
   public requestedScript = signal<string | null>(null);
 
+  /** How many times the scripts were compiled outside the code editor; the scene reloads with them when it changes. */
+  public scriptBuilds = signal(0);
+
   /** A relief recipe asked to open in the terrain inspector (consumed by it). */
   public requestedRelief = signal<{ id: string; path: string } | null>(null);
 

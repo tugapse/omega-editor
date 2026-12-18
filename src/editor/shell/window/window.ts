@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, HostListener, Input, Type, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, Input, Type, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 import { MovableDirective } from '@editor/shared/directives/moveable.directive';
 import { WindowService } from '@editor/shell/window/window.service';
 import { Icon } from 'src/app/components/icon/icon';
@@ -62,7 +62,12 @@ export class AssetExplorerWindow {
    * Closes the window instance by calling the window service.
    * @returns {void}
    */
+  @ViewChild(NgComponentOutlet) private outlet?: NgComponentOutlet;
+
+  /** Closes the window, unless what it shows has a canClose() that says no (unsaved work). */
   closeWindow() {
+    const child = this.outlet?.componentInstance as { canClose?: () => boolean } | null | undefined;
+    if (child?.canClose && !child.canClose()) return;
     this.windowService.close(this.windowId);
   }
 }

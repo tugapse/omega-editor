@@ -21,15 +21,11 @@
 
       <div class="field">
         <span>{{ tr('label.start_from') }}</span>
-        <div class="templates">
-          @for (t of home.templates(); track t.id) {
-            <button type="button" class="template" [class.selected]="template() === t.id" (click)="template.set(t.id)" (dblclick)="template.set(t.id); submit()">
-              <app-template-card [template]="t"></app-template-card>
-            </button>
-          } @empty {
-            <small class="muted">{{ tr('status.empty_project') }}</small>
-          }
-        </div>
+        @if (home.templates().length) {
+          <app-template-picker [templates]="home.templates()" [selected]="template()" (picked)="template.set($event)" (confirmed)="template.set($event); submit()"></app-template-picker>
+        } @else {
+          <small class="muted">{{ tr('status.empty_project') }}</small>
+        }
       </div>
 
       @if (apiError()) {

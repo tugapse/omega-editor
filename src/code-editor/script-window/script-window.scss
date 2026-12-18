@@ -1,0 +1,73 @@
+:host {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.script-window {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border-bottom: var(--editor-panel-border);
+  background: var(--editor-panel-background-50);
+
+  .save {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    cursor: pointer;
+    color: var(--editor-panel-color);
+    background: var(--editor-icon-button-background);
+    border: var(--editor-panel-text-input-border);
+
+    &:hover:not(:disabled) {
+      color: var(--editor-icon-button-hover-color);
+      background: var(--editor-icon-button-hover-background);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  .dirty {
+    color: var(--editor-panel-section-header);
+  }
+
+  .message {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &.error {
+      color: var(--editor-error-color);
+    }
+
+    &.saved {
+      color: var(--editor-panel-section-header);
+    }
+  }
+
+  .errors {
+    color: var(--editor-error-color);
+    font-weight: bold;
+  }
+}
+
+.monaco-host {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}

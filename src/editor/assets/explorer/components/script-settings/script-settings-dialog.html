@@ -1,0 +1,51 @@
+<div class="backdrop" (mousedown)="$event.target === $event.currentTarget && !busy() && closed.emit()">
+  <form class="dialog" role="dialog" aria-labelledby="script-settings-title" (submit)="submit($event)">
+    <header>
+      <h3 id="script-settings-title"><i class="fa-solid fa-file-code"></i> {{ tr('title.script_settings', { name: settings().file.name }) }}</h3>
+    </header>
+
+    <div class="body">
+      @if (draft(); as metadata) {
+        @if (settings().state.kind === 'missing') {
+          <p class="info">{{ tr('info.no_metadata') }}</p>
+        }
+        <label>
+          <span>{{ tr('label.name') }}</span>
+          <input type="text" name="name" autofocus spellcheck="false" [value]="metadata.name" (input)="edit({ name: $any($event.target).value })" [disabled]="busy()" />
+        </label>
+        @if (nameError(); as error) {
+          <p class="error">{{ error }}</p>
+        } @else if (renamed()) {
+          <p class="warn">{{ tr('warn.name_changed', { name: saved()!.name }) }}</p>
+        }
+        <label>
+          <span>{{ tr('label.type') }}</span>
+          <select name="type" (change)="edit({ type: $any($event.target).value })" [disabled]="busy()">
+            @for (type of types; track type) {
+              <option [value]="type" [selected]="type === metadata.type">{{ type }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>{{ tr('label.path') }}</span>
+          <input type="text" name="path" spellcheck="false" [value]="metadata.path" (input)="edit({ path: $any($event.target).value })" [disabled]="busy()" />
+        </label>
+        <label>
+          <span>{{ tr('label.description') }}</span>
+          <textarea name="description" rows="3" [value]="metadata.description" (input)="edit({ description: $any($event.target).value })" [disabled]="busy()"></textarea>
+        </label>
+      } @else {
+        <p class="info">{{ settings().state.kind === 'none' ? tr('info.no_class') : tr('info.edit_in_code') }}</p>
+      }
+    </div>
+
+    <footer>
+      <button type="button" class="btn" (click)="openCode.emit()" [disabled]="busy()"><i class="fa-solid fa-code"></i> {{ tr('button.open_code') }}</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" (click)="closed.emit()" [disabled]="busy()">{{ tr('button.cancel') }}</button>
+      @if (draft()) {
+        <button type="submit" class="btn primary" [disabled]="busy() || !!nameError()">{{ tr('button.save') }}</button>
+      }
+    </footer>
+  </form>
+</div>

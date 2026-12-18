@@ -1,0 +1,40 @@
+<main class="oauth-page">
+  <section class="card">
+    <h1>{{ tr('title.authorize') }}</h1>
+
+    @if (loading()) {
+      <p class="muted">{{ tr('status.loading') }}</p>
+    } @else if (error()) {
+      <p class="error">{{ error() }}</p>
+      <div class="actions">
+        <button type="button" class="secondary" (click)="deny()">{{ tr('button.close') }}</button>
+      </div>
+    } @else if (!loggedIn()) {
+      <p>{{ tr('status.sign_in_required') }}</p>
+      <div class="actions">
+        <button type="button" class="primary" (click)="goToLogin()">{{ tr('button.sign_in') }}</button>
+        <button type="button" class="secondary" (click)="deny()">{{ tr('button.cancel') }}</button>
+      </div>
+    } @else {
+      <p>{{ tr('question.allow_client', { client: clientName() }) }}</p>
+      @if (scopes().length > 0) {
+        <div class="scopes">
+          <span class="label">{{ tr('label.permissions') }}</span>
+          <ul>
+            @for (scope of scopes(); track scope) {
+              <li><code>{{ scope }}</code></li>
+            }
+          </ul>
+        </div>
+      }
+      <div class="actions">
+        <button type="button" class="primary" [disabled]="submitting()" (click)="approve()">
+          {{ submitting() ? tr('status.approving') : tr('button.allow') }}
+        </button>
+        <button type="button" class="secondary" [disabled]="submitting()" (click)="deny()">
+          {{ tr('button.cancel') }}
+        </button>
+      </div>
+    }
+  </section>
+</main>
