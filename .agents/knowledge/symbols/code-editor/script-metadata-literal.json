@@ -1,0 +1,168 @@
+{
+  "source_path": "/code-editor/script-metadata-literal.ts",
+  "symbols": [
+    {
+      "id": "src/code-editor/script-metadata-literal.ts#ScriptMetadata",
+      "label": "Type",
+      "name": "ScriptMetadata",
+      "parent": "",
+      "signature": "export interface ScriptMetadata { name: string; type: string; path: string; description: string; }",
+      "description": "Defines the structure for static metadata describing a script's class properties. It contains fields for the name, type, file path, and a textual description.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-literal.ts#KEYS",
+      "label": "Constant",
+      "name": "KEYS",
+      "parent": "",
+      "signature": "const KEYS: readonly (keyof ScriptMetadata)[] = ['name', 'type', 'path', 'description'];",
+      "description": "A read-only array listing all recognized keys that can be present in the script metadata object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-literal.ts#ESCAPES",
+      "label": "Constant",
+      "name": "ESCAPES",
+      "parent": "",
+      "signature": "const ESCAPES: Record<string, string> = { n: '\\n', t: '\\t', r: '\\r' };",
+      "description": "A map defining specific character escape sequences that are recognized during metadata text unescaping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-literal.ts#KEY",
+      "label": "Constant",
+      "name": "KEY",
+      "parent": "",
+      "signature": "const KEY = /\\s*(?:([A-Za-z_$][\\w$]*)|\"([^\"]*)\"|'([^'\n]*)')\\s*:\\s*/y;",
+      "description": "A regular expression used to capture potential keys from the input metadata text, supporting various quoting styles.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-literal.ts#TEXT",
+      "label": "Constant",
+      "name": "TEXT",
+      "parent": "",
+      "signature": "const TEXT = /\"((?:[^\"\\\n]|\\.)*)\"|'((?:[^'\n]|\\.)*)'|`((?:[^`\\$]|\\.)*)`/y;",
+      "description": "A regular expression used to capture text values from the input metadata, supporting double quotes, single quotes, and backticks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-literal.ts#CLASS_TYPE",
+      "label": "Constant",
+      "name": "CLASS_TYPE",
+      "parent": "",
+      "signature": "const CLASS_TYPE = /ClassType\\s*\\.\\s*([A-Za-z]+)/y;",
+      "description": "A regular expression designed to specifically match and extract type names formatted as 'ClassType.TypeName'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-literal.ts#COMMA",
+      "label": "Constant",
+      "name": "COMMA",
+      "parent": "",
+      "signature": "const COMMA = /\\s*,/y;",
+      "description": "A regular expression used to detect a comma separator between key-value pairs in the metadata literal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-literal.ts#ScriptMetadataLiteral",
+      "label": "Class",
+      "name": "ScriptMetadataLiteral",
+      "parent": "",
+      "signature": "export class ScriptMetadataLiteral {",
+      "description": "Utility class responsible for parsing and serializing the static metadata object literal that describes a script's class properties. It handles the specific syntax required for metadata representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-literal.ts#ScriptMetadataLiteral.parse",
+      "label": "Method",
+      "name": "ScriptMetadataLiteral.parse",
+      "parent": "ScriptMetadataLiteral",
+      "signature": "static parse(text: string): Partial<ScriptMetadata> | null",
+      "description": "Parses a string containing script metadata literal into a partial ScriptMetadata object. It iterates through the text using regexes to extract key-value pairs, returning null if the structure is invalid or if an unknown key is found.",
+      "params": {
+        "text": "The input string containing the metadata literal."
+      },
+      "returns": "A Partial<ScriptMetadata> object containing extracted fields, or null if parsing fails.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptMetadataLiteral.unescape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-literal.ts#ScriptMetadataLiteral.print",
+      "label": "Method",
+      "name": "ScriptMetadataLiteral.print",
+      "parent": "ScriptMetadataLiteral",
+      "signature": "static print(metadata: ScriptMetadata, indent: string): string",
+      "description": "Generates the string representation of a ScriptMetadata object literal. It iterates over known keys, formatting the 'type' field specifically as 'ClassType.TypeName' and serializing other fields using JSON.stringify.",
+      "params": {
+        "metadata": "The ScriptMetadata object to serialize.",
+        "indent": "The indentation string to use for the output."
+      },
+      "returns": "A string representing the formatted metadata object literal.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-metadata-literal.ts#ScriptMetadataLiteral.unescape",
+      "label": "Method",
+      "name": "ScriptMetadataLiteral.unescape",
+      "parent": "ScriptMetadataLiteral",
+      "signature": "private static unescape(match: RegExpExecArray | null): string | undefined",
+      "description": "Replaces specific escape sequences found within a text match. It handles Unicode escapes (\\uXXXX) and predefined character escapes (\\n, \\t, \\r) using the ESCAPES map.",
+      "params": {
+        "match": "The regex match result containing the raw text."
+      },
+      "returns": "The unescaped string, or undefined if the match is null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

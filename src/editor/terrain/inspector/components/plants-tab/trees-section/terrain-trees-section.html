@@ -23,6 +23,19 @@
       {{ tr('label.seed') }}
       <input type="number" [value]="t.seed" (change)="setTrees('seed', $event)">
     </label>
+    <label class="row" [title]="tr('title.round_light')">
+      {{ tr('label.round_light') }}
+      <input type="checkbox" [checked]="t.roundLight" (change)="setTreeOption('roundLight', $event)">
+    </label>
+    <label class="row" [title]="tr('title.impostors')">
+      {{ tr('label.impostors') }}
+      <input type="checkbox" [checked]="t.impostors" (change)="setTreeOption('impostors', $event)">
+    </label>
+    <label class="row" [title]="tr('title.trees_draw_distance')">
+      {{ tr('label.trees_draw_distance') }}
+      <input type="range" min="0" max="2000" step="50" [value]="t.drawDistance" (input)="setTrees('drawDistance', $event)">
+      <span>{{ t.drawDistance ? tr('label.draw_distance_value', { metres: t.drawDistance }) : tr('label.no_limit') }}</span>
+    </label>
     <editor-terrain-plant-brush
       channel="trees"
       [autoFill]="state.autoFillOn('trees')"

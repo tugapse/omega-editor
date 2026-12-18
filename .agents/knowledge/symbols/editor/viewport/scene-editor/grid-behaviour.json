@@ -1,0 +1,189 @@
+{
+  "source_path": "/editor/viewport/scene-editor/grid-behaviour.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/grid-behaviour.ts#EditorGridBehaviour",
+      "label": "Class",
+      "name": "EditorGridBehaviour",
+      "parent": "",
+      "signature": "export class EditorGridBehaviour extends RendererBehaviour {",
+      "description": "Service that implements a visual grid overlay for the scene editor, rendering lines using a custom shader. It initializes itself with a ColorMaterial, sets rendering modes, and manages the drawing process based on its active state and configured plane.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes Shader, sets rendering modes, and calls createMesh() to set up Mesh and MeshData.",
+      "calls": [
+        "RendererBehaviour.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/grid-behaviour.ts#EditorGridBehaviour.gridColor",
+      "label": "Property",
+      "name": "EditorGridBehaviour.gridColor",
+      "parent": "EditorGridBehaviour",
+      "signature": "public gridColor: Color = new Color(0.31, 0.31, 0.48);",
+      "description": "Holds the Color object that defines the visual color for the grid lines drawn by the behaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/grid-behaviour.ts#EditorGridBehaviour.gridLineWidt",
+      "label": "Property",
+      "name": "EditorGridBehaviour.gridLineWidt",
+      "parent": "EditorGridBehaviour",
+      "signature": "public gridLineWidt = 1.0;",
+      "description": "Stores the numerical width value for the grid lines rendered by the behaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/grid-behaviour.ts#EditorGridBehaviour.plane",
+      "label": "Property",
+      "name": "EditorGridBehaviour.plane",
+      "parent": "EditorGridBehaviour",
+      "signature": "public plane: 'xz' | 'xy' = 'xz';",
+      "description": "Determines the plane upon which the grid is drawn, either 'xz' for ground view or 'xy' for a top-down view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/grid-behaviour.ts#EditorGridBehaviour.constructor",
+      "label": "Constructor",
+      "name": "EditorGridBehaviour.constructor",
+      "parent": "EditorGridBehaviour",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Initializes the grid behaviour by setting up the Shader using a ColorMaterial, configuring rendering modes (DephFunction.Less and RenderLayer.POST_SCENE), creating the Mesh and MeshData, and setting the initial active state to false.",
+      "params": {
+        "gl": "The WebGL2 rendering context required for initialization"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes Shader, sets rendering modes, and calls createMesh() to set up Mesh and MeshData.",
+      "calls": [
+        "Shader.constructor",
+        "Shader.initialize",
+        "Mesh.constructor",
+        "MeshData.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/grid-behaviour.ts#EditorGridBehaviour.createMesh",
+      "label": "Method",
+      "name": "EditorGridBehaviour.createMesh",
+      "parent": "EditorGridBehaviour",
+      "signature": "protected createMesh()",
+      "description": "Initializes the internal Mesh object and sets up its associated MeshData structure, preparing the behaviour for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.mesh and this.meshData.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/grid-behaviour.ts#EditorGridBehaviour.createGridVertices",
+      "label": "Method",
+      "name": "EditorGridBehaviour.createGridVertices",
+      "parent": "EditorGridBehaviour",
+      "signature": "protected createGridVertices()",
+      "description": "Generates the 3D vectors that define the grid vertices. Currently, this method acts as a placeholder and returns an empty array.",
+      "params": {},
+      "returns": "An array of vec3[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/grid-behaviour.ts#EditorGridBehaviour.draw",
+      "label": "Method",
+      "name": "EditorGridBehaviour.draw",
+      "parent": "EditorGridBehaviour",
+      "signature": "override draw(): void",
+      "description": "Renders the grid lines if the behaviour is active and the shader is ready. If the behaviour hasn't been initialized, it calls initialize(). It then sets the grid color on the shader material and calls methods to draw horizontal and vertical lines before releasing the shader.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Uses the shader, modifies the material color, and calls drawHorizontalLines and drawVerticalLines.",
+      "calls": [
+        "this.initialize",
+        "this.shader.use",
+        "this.shader.material.color.set",
+        "this.drawHorizontalLines",
+        "this.drawVerticalLines",
+        "this.shader.release"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/grid-behaviour.ts#EditorGridBehaviour.drawVerticalLines",
+      "label": "Method",
+      "name": "EditorGridBehaviour.drawVerticalLines",
+      "parent": "EditorGridBehaviour",
+      "signature": "protected drawVerticalLines(count: number = 10)",
+      "description": "Iterates from -count to count along the X-axis, drawing vertical lines across the grid plane. For each iteration, it uses setPoint to convert coordinates (x, -count) and (x, count) into 3D vectors and then calls drawLine between them.",
+      "params": {
+        "count": "The number of grid segments to draw in each direction, defaulting to 10"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls setPoint and drawLine for each iteration.",
+      "calls": [
+        "this.setPoint",
+        "this.drawLine"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/grid-behaviour.ts#EditorGridBehaviour.drawHorizontalLines",
+      "label": "Method",
+      "name": "EditorGridBehaviour.drawHorizontalLines",
+      "parent": "EditorGridBehaviour",
+      "signature": "protected drawHorizontalLines(count: number = 10)",
+      "description": "Iterates from -count to count along the Z-axis, drawing horizontal lines across the grid plane. For each iteration, it uses setPoint to convert coordinates (-count, z) and (count, z) into 3D vectors and then calls drawLine between them.",
+      "params": {
+        "count": "The number of grid segments to draw in each direction, defaulting to 10"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls setPoint and drawLine for each iteration.",
+      "calls": [
+        "this.setPoint",
+        "this.drawLine"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/grid-behaviour.ts#EditorGridBehaviour.setPoint",
+      "label": "Method",
+      "name": "EditorGridBehaviour.setPoint",
+      "parent": "EditorGridBehaviour",
+      "signature": "private setPoint(out: Vector3, u: number, v: number)",
+      "description": "Converts two in-plane coordinates (u, v) into a 3D Vector3 based on the behaviour's configured plane. If the plane is 'xy', it sets the Z coordinate to 0; otherwise, it sets the Y coordinate to 0.",
+      "params": {
+        "out": "The Vector3 object where the resulting point will be stored",
+        "u": "The first in-plane coordinate",
+        "v": "The second in-plane coordinate"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided Vector3 object 'out'.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

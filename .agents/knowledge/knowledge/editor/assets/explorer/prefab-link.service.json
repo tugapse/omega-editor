@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "prefab-link.service.ts",
+    "source_path": "/editor/assets/explorer/prefab-link.service.ts",
+    "doc_path": "/editor/assets/explorer/prefab-link.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the critical synchronization logic between instantiated prefab entities within a scene and their original prefab definitions. It provides methods to read prefab assets by URI, refresh all scene instances when a source prefab changes, and manage instance overrides. Key responsibilities include storing local overrides before saving, reverting instances to their base prefab state, and applying local changes back into the source prefab asset. It interacts heavily with asset services and editor state to maintain data integrity across the scene graph."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/explorer/prefab-link.service.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/assets/explorer/prefab-link.service.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/assets/explorer/prefab-link.service.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/assets/explorer/prefab-link.service.ts",
+      "target": "/editor/scene/tree/scene-tree.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/assets/explorer/prefab-link.service.ts",
+      "target": "/editor/assets/texture-refs.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "source_path": "/editor/viewport/gizmos/gizmo-scale.ts",
+  "symbols": [
+    {
+      "id": "src/editor/viewport/gizmos/gizmo-scale.ts#GizmoScale",
+      "label": "Class",
+      "name": "GizmoScale",
+      "parent": "",
+      "signature": "export class GizmoScale {",
+      "description": "Class that provides a static method to calculate the necessary scaling factor for gizmos to appear at a fixed screen size, compensating for camera distance and projection type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/gizmo-scale.ts#GizmoScale.onScreen",
+      "label": "Method",
+      "name": "GizmoScale.onScreen",
+      "parent": "GizmoScale",
+      "signature": "static onScreen(camera: Camera | null | undefined, position: ArrayLike<number>, viewportHeight: number): number",
+      "description": "Calculates the necessary scaling factor to ensure a 1-unit gizmo appears at a fixed screen size regardless of the entity's distance from the camera. It checks for null camera or non-positive viewport height, returning 1 in those cases. It determines worldHeight based on whether the camera is orthographic or perspective, and finally returns the calculated scale factor, ensuring a minimum floor of 1e-4.",
+      "params": {
+        "camera": "The active camera, which can be null or undefined.",
+        "position": "The world position of the gizmo, expected to be an ArrayLike structure containing world coordinates.",
+        "viewportHeight": "The height of the rendering viewport in pixels."
+      },
+      "returns": "The calculated screen scale factor.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Math.max",
+        "Math.tan"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

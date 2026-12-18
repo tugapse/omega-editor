@@ -1,0 +1,97 @@
+{
+  "source_path": "/editor/shell/toast/toast.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/toast/toast.service.ts#TOAST_DURATION",
+      "label": "Constant",
+      "name": "TOAST_DURATION",
+      "parent": "",
+      "signature": "export const TOAST_DURATION = 3000;",
+      "description": "Defines the default duration in milliseconds that a toast message will remain visible before automatically dismissing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/toast/toast.service.ts#ToastService",
+      "label": "Class",
+      "name": "ToastService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class ToastService {",
+      "description": "Service that manages the display and automatic dismissal of temporary notification messages within the editor interface. It holds the current message state and manages timers for automatic hiding.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/toast/toast.service.ts#ToastService.message",
+      "label": "Property",
+      "name": "ToastService.message",
+      "parent": "ToastService",
+      "signature": "readonly message = signal<string | null>(null);",
+      "description": "Holds the currently displayed toast message content, or null if no toast is active. This signal is the observable source for UI components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/toast/toast.service.ts#ToastService.timer",
+      "label": "Property",
+      "name": "ToastService.timer",
+      "parent": "ToastService",
+      "signature": "private timer: ReturnType<typeof setTimeout> | null = null;",
+      "description": "Stores the timer reference returned by setTimeout, used to manage and clear the toast display duration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/toast/toast.service.ts#ToastService.show",
+      "label": "Method",
+      "name": "ToastService.show",
+      "parent": "ToastService",
+      "signature": "show(message: string, duration = TOAST_DURATION): void",
+      "description": "Shows a message notification by setting the internal message state. It first clears any existing timer, sets the message, and if a positive duration is provided, sets a new timer to call hide() after that duration.",
+      "params": {
+        "message": "The string content of the toast message.",
+        "duration": "The duration in milliseconds the toast should remain visible; defaults to TOAST_DURATION."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the internal message signal and sets/clears a timer",
+      "calls": [
+        "clearTimeout",
+        "setTimeout"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/toast/toast.service.ts#ToastService.hide",
+      "label": "Method",
+      "name": "ToastService.hide",
+      "parent": "ToastService",
+      "signature": "hide(): void",
+      "description": "Hides the currently displayed toast message immediately by clearing any pending timeout and setting the internal message signal to null.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the internal message signal and clears a timer",
+      "calls": [
+        "clearTimeout"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

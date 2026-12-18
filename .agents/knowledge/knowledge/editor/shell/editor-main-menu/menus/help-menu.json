@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "HelpMenu",
+    "source_path": "/editor/shell/editor-main-menu/menus/help-menu.ts",
+    "doc_path": "/editor/shell/editor-main-menu/menus/help-menu.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the structure and behavior for the help menu within the editor's main navigation structure. It is responsible for generating a list of menu nodes that provide access to external documentation links and the shortcuts window. It utilizes dependency injection to access window management services and relies on an internationalization utility for localized labels."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/editor-main-menu/menus/help-menu.ts",
+      "target": "/editor/shell/context-menu/context-menu.model.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/help-menu.ts",
+      "target": "/editor/shell/window/window.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/help-menu.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/help-menu.ts",
+      "target": "/shortcuts-window/shortcuts-window.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

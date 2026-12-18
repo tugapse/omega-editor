@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "AsyncPixelReader",
+    "source_path": "/editor/viewport/scene-editor/async-pixel-reader.ts",
+    "doc_path": "/editor/viewport/scene-editor/async-pixel-reader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements AsyncPixelReader, a class designed to fetch RGBA pixel data from a bound WebGL framebuffer asynchronously. It utilizes WebGL synchronization primitives like fences to prevent the main thread from blocking while waiting for GPU rendering completion. The `request` method initiates the read by creating a buffer and setting a fence, while the `poll` method checks the fence status to retrieve the data non-blockingly."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/scene-editor/async-pixel-reader.ts",
+      "target": "/editor/viewport/scene-editor/async-pixel-reader.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLBuffer",
+      "WebGLSync"
+    ],
+    "has_side_effects": true
+  }
+}

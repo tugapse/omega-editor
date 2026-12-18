@@ -1,0 +1,391 @@
+{
+  "source_path": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#TerrainReliefRecipeSection",
+      "label": "Class",
+      "name": "TerrainReliefRecipeSection",
+      "parent": "",
+      "signature": "export class TerrainReliefRecipeSection implements OnInit, OnDestroy",
+      "description": "Component that manages the user interface for editing, previewing, and managing a terrain relief recipe, including layer stacking and file operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#TerrainReliefRecipeSection.tr",
+      "label": "Property",
+      "name": "TerrainReliefRecipeSection.tr",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the translation utility function used throughout the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#TerrainReliefRecipeSection.saveAsName",
+      "label": "Property",
+      "name": "TerrainReliefRecipeSection.saveAsName",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected saveAsName: string | null = null;",
+      "description": "Stores the name intended for the 'Save As' operation, or null if no save operation is active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#TerrainReliefRecipeSection.previewRange",
+      "label": "Property",
+      "name": "TerrainReliefRecipeSection.previewRange",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected previewRange = '';",
+      "description": "Stores the string representation of the current preview range (min/max height).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#TerrainReliefRecipeSection.previewEl",
+      "label": "Property",
+      "name": "TerrainReliefRecipeSection.previewEl",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "private previewEl?: HTMLCanvasElement;",
+      "description": "Holds a reference to the HTMLCanvasElement used for rendering the terrain preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#TerrainReliefRecipeSection.frame",
+      "label": "Property",
+      "name": "TerrainReliefRecipeSection.frame",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "private frame = 0;",
+      "description": "Tracks the current frame number used for throttling preview updates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#TerrainReliefRecipeSection.drawnAt",
+      "label": "Property",
+      "name": "TerrainReliefRecipeSection.drawnAt",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "private drawnAt = 0;",
+      "description": "Records the timestamp when the last preview was drawn, used for throttling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#TerrainReliefRecipeSection.sub",
+      "label": "Property",
+      "name": "TerrainReliefRecipeSection.sub",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "private sub?: Subscription;",
+      "description": "Holds the subscription object for the recipe's changed observable, allowing for cleanup.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#TerrainReliefRecipeSection.previewCanvas",
+      "label": "Property",
+      "name": "TerrainReliefRecipeSection.previewCanvas",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "@ViewChild('preview') set previewCanvas(ref: ElementRef<HTMLCanvasElement> | undefined)",
+      "description": "Sets the internal reference to the canvas element when the view initializes, and triggers preview scheduling if the element is found.",
+      "params": {
+        "ref": "The ElementRef pointing to the canvas element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the previewEl and calls schedulePreview if the element exists.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#TerrainReliefRecipeSection",
+      "label": "Constructor",
+      "name": "TerrainReliefRecipeSection",
+      "parent": "",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService, protected readonly recipe: ReliefRecipeState, private readonly cdr: ChangeDetectorRef, private readonly confirmation: ConfirmationService)",
+      "description": "Initializes the component by injecting necessary services for state management, recipe handling, change detection, and confirmation dialogs.",
+      "params": {
+        "state": "The service managing the overall terrain inspector state",
+        "recipe": "The state object managing the relief recipe data",
+        "cdr": "The ChangeDetectorRef used to manually trigger change detection",
+        "confirmation": "The service used to prompt the user for confirmations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#ngOnInit",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.ngOnInit",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "ngOnInit(): void",
+      "description": "Attaches the recipe state to the component and subscribes to recipe changes, which triggers the preview scheduling mechanism.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to recipe.changed$ and calls recipe.attach()",
+      "calls": [
+        "ReliefRecipeState.attach",
+        "TerrainReliefRecipeSection.schedulePreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.ngOnDestroy",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources by detaching the recipe state subscription and unsubscribing from the recipe's change observable.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Unsubscribes from the recipe's change observable and clears the frame timeout.",
+      "calls": [
+        "ReliefRecipeState.detach"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#blendLabel",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.blendLabel",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected blendLabel(b: LayerBlend): string",
+      "description": "Translates a LayerBlend enum value into a localized string using the component's translation utility.",
+      "params": {
+        "b": "The LayerBlend enum value"
+      },
+      "returns": "the localized string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#toggleVisible",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.toggleVisible",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected toggleVisible(index: number, e: Event): void",
+      "description": "Toggles the visibility state of a specific layer within the recipe by calling the recipe's updateLayer method.",
+      "params": {
+        "index": "The index of the layer to modify",
+        "e": "The DOM event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the recipe state by updating the visibility of a layer.",
+      "calls": [
+        "ReliefRecipeState.updateLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#act",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.act",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected act(e: Event, f: () => void): void",
+      "description": "Stops event propagation for the given event and executes a provided callback function.",
+      "params": {
+        "e": "The DOM event object",
+        "f": "The function to execute"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#openMenu",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.openMenu",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected async openMenu(): Promise<void>",
+      "description": "Asynchronously calls the recipe state to list available files, likely populating a selection menu.",
+      "params": {},
+      "returns": "a Promise resolving to void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefRecipeState.listFiles"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#openFile",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.openFile",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected async openFile(e: Event): Promise<void>",
+      "description": "Opens a selected relief recipe file by finding the file ID from the event target, confirming the action, and then calling the recipe's open method.",
+      "params": {
+        "e": "The DOM event object"
+      },
+      "returns": "a Promise resolving to void",
+      "raises": [],
+      "side_effects": "Reads the selected file ID from the HTML element and calls recipe.open(file).",
+      "calls": [
+        "TerrainReliefRecipeSection.discardOk",
+        "ReliefRecipeState.open"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#startNew",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.startNew",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected async startNew(valley: boolean): Promise<void>",
+      "description": "Initiates a new relief recipe, either starting from a blank slate or using a valley template, after confirming the action with the user.",
+      "params": {
+        "valley": "A boolean flag indicating whether to start from a valley template"
+      },
+      "returns": "a Promise resolving to void",
+      "raises": [],
+      "side_effects": "Calls recipe.newRecipe() or recipe.useValley() based on the 'valley' flag, only if discardOk returns true.",
+      "calls": [
+        "TerrainReliefRecipeSection.discardOk",
+        "ReliefRecipeState.useValley",
+        "ReliefRecipeState.newRecipe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#discardOk",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.discardOk",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "private async discardOk(): Promise<boolean>",
+      "description": "Asks the user for confirmation before discarding unsaved edits to the recipe, returning true if the user confirms discarding.",
+      "params": {},
+      "returns": "a Promise resolving to true if discarding is confirmed, false otherwise",
+      "raises": [],
+      "side_effects": "Calls ConfirmationService.confirm to prompt the user.",
+      "calls": [
+        "ConfirmationService.confirm"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#startSaveAs",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.startSaveAs",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected startSaveAs(): void",
+      "description": "Sets the 'Save As' name field to the recipe's current file name if it exists, otherwise defaults to a predefined name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal saveAsName property.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#confirmSaveAs",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.confirmSaveAs",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected async confirmSaveAs(input: HTMLInputElement): Promise<void>",
+      "description": "Saves the recipe under the name provided in the input element after trimming whitespace, and resets the saveAsName.",
+      "params": {
+        "input": "The HTML input element containing the desired file name"
+      },
+      "returns": "a Promise resolving to void",
+      "raises": [],
+      "side_effects": "Calls recipe.save(name) and resets this.saveAsName to null.",
+      "calls": [
+        "ReliefRecipeState.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#cancel",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.cancel",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "protected cancel(): void",
+      "description": "Triggers a cancellation job within the terrain state service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls state.cancelJob()",
+      "calls": [
+        "TerrainInspectorStateService.cancelJob"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#schedulePreview",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.schedulePreview",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "private schedulePreview(): void",
+      "description": "Schedules a preview redraw using requestAnimationFrame, debouncing updates to occur at most once every 150ms.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets a timeout using window.setTimeout and schedules a call to requestAnimationFrame.",
+      "calls": [
+        "TerrainReliefRecipeSection.drawPreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts#drawPreview",
+      "label": "Method",
+      "name": "TerrainReliefRecipeSection.drawPreview",
+      "parent": "TerrainReliefRecipeSection",
+      "signature": "private drawPreview(): void",
+      "description": "Generates and draws the terrain heightmap preview to the canvas if the canvas element and terrain grid are available. It calculates layer composition and uses the ReliefPreviewRenderer to generate height data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas context by drawing image data and updates the component's previewRange state.",
+      "calls": [
+        "TerrainInspectorStateService.terrain.grid",
+        "LayerComposition",
+        "ReliefPreviewRenderer.heights",
+        "ChangeDetectorRef.detectChanges"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

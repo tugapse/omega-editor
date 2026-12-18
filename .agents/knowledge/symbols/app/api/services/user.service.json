@@ -7,7 +7,7 @@
       "name": "UserService",
       "parent": "",
       "signature": "export class UserService {",
-      "description": "Service that handles all HTTP interactions required to retrieve and modify the authenticated user's profile and preferences via the backend API. All methods assume an Authorization header is present and correctly handled by an HttpInterceptor.",
+      "description": "Service that handles all HTTP interactions related to fetching and modifying the authenticated user's profile and preferences via the backend API. It relies on injected HttpClient and API_URL to construct endpoints.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,13 +21,13 @@
       "name": "UserService.getMe",
       "parent": "UserService",
       "signature": "getMe(): Observable<UserResponse>",
-      "description": "Retrieves the authenticated user's profile by making a GET request to the configured user URL. This corresponds to the GET /api/users/me endpoint.",
+      "description": "Retrieves the authenticated user's profile by making a GET request to the configured user URL, which corresponds to the /api/users/me endpoint.",
       "params": {},
-      "returns": "an Observable containing the UserResponse object",
+      "returns": "An observable emitting the user's profile data (UserResponse)",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "HttpClient.get"
+        "this.http.get"
       ],
       "docstring_drift": ""
     },
@@ -37,15 +37,15 @@
       "name": "UserService.updateMe",
       "parent": "UserService",
       "signature": "updateMe(payload: UpdateUserRequest): Observable<UserResponse>",
-      "description": "Partially updates the user's profile by sending a PATCH request to the user URL. It expects a partial update payload to modify specific fields.",
+      "description": "Partially updates the user's profile by sending a PATCH request to the user endpoint. It accepts a payload conforming to UpdateUserRequest.",
       "params": {
         "payload": "The fields to update"
       },
-      "returns": "an Observable containing the updated UserResponse object",
+      "returns": "An observable emitting the updated user profile (UserResponse)",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "HttpClient.patch"
+        "this.http.patch"
       ],
       "docstring_drift": ""
     },
@@ -55,13 +55,13 @@
       "name": "UserService.getPreferences",
       "parent": "UserService",
       "signature": "getPreferences(): Observable<UserPreferences>",
-      "description": "Retrieves the user's preferences by making a GET request to the preferences endpoint derived from the user URL. This corresponds to the GET /api/users/me/preferences endpoint.",
+      "description": "Retrieves the user's preferences by making a GET request to the user endpoint appended with /preferences.",
       "params": {},
-      "returns": "an Observable containing the UserPreferences object",
+      "returns": "An observable emitting the user's preferences (UserPreferences)",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "HttpClient.get"
+        "this.http.get"
       ],
       "docstring_drift": ""
     },
@@ -71,15 +71,15 @@
       "name": "UserService.updatePreferences",
       "parent": "UserService",
       "signature": "updatePreferences(payload: UserPreferences): Observable<UserPreferences>",
-      "description": "Fully replaces the user's preferences by sending a PUT request to the preferences endpoint. It requires the complete new preferences object as input.",
+      "description": "Fully replaces the user's preferences by sending a PUT request to the user endpoint appended with /preferences. It requires a complete replacement payload.",
       "params": {
         "payload": "The complete new preferences object"
       },
-      "returns": "an Observable containing the updated UserPreferences object",
+      "returns": "An observable emitting the newly set preferences (UserPreferences)",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "HttpClient.put"
+        "this.http.put"
       ],
       "docstring_drift": ""
     }

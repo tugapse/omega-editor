@@ -1,0 +1,132 @@
+{
+  "source_path": "/game-build/game-assets.ts",
+  "symbols": [
+    {
+      "id": "/game-build/game-assets.ts#BuildAsset",
+      "label": "Type",
+      "name": "BuildAsset",
+      "parent": "",
+      "signature": "export type BuildAsset = Pick<AssetResponse, 'id' | 'filename' | 'virtualPath' | 'assetType' | 'sha256' | 'sizeBytes' | 'missing'>;",
+      "description": "Represents the essential information a build process needs to know about a project file, derived from the AssetResponse structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-assets.ts#GameAssets",
+      "label": "Class",
+      "name": "GameAssets",
+      "parent": "",
+      "signature": "export class GameAssets {",
+      "description": "Utility class containing static methods for processing and classifying game assets derived from build responses.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-assets.ts#GameAssets.path",
+      "label": "Method",
+      "name": "GameAssets.path",
+      "parent": "GameAssets",
+      "signature": "static path(asset: Pick<BuildAsset, 'virtualPath'>): string",
+      "description": "Returns a file's path after removing any leading slashes from its virtual path.",
+      "params": {
+        "asset": "The file object containing the virtualPath"
+      },
+      "returns": "The file path without leading slashes",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-assets.ts#GameAssets.extension",
+      "label": "Method",
+      "name": "GameAssets.extension",
+      "parent": "GameAssets",
+      "signature": "static extension(path: string): string",
+      "description": "Extracts the file extension from a given path string and returns it in lowercase, without the leading dot.",
+      "params": {
+        "path": "The file's name or path"
+      },
+      "returns": "The file extension (e.g., 'ts'), or an empty string if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-assets.ts#GameAssets.isEditorOnly",
+      "label": "Method",
+      "name": "GameAssets.isEditorOnly",
+      "parent": "GameAssets",
+      "signature": "static isEditorOnly(asset: Pick<BuildAsset, 'virtualPath'>): boolean",
+      "description": "Determines if a file is marked as editor-only content by checking if its extension is in the SOURCE_EXTENSIONS set or if its path starts with 'Build/' or 'Scripts/'.",
+      "params": {
+        "asset": "The file object"
+      },
+      "returns": "True if the asset is editor-only, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GameAssets.path",
+        "GameAssets.extension"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-assets.ts#GameAssets.isScene",
+      "label": "Method",
+      "name": "GameAssets.isScene",
+      "parent": "GameAssets",
+      "signature": "static isScene(asset: Pick<BuildAsset, 'assetType'>): boolean",
+      "description": "Checks if a given asset is specifically a scene by comparing its assetType property to the string 'scene'.",
+      "params": {
+        "asset": "The file object"
+      },
+      "returns": "True if the asset type is 'scene', false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-assets.ts#GameAssets.scenes",
+      "label": "Method",
+      "name": "GameAssets.scenes",
+      "parent": "GameAssets",
+      "signature": "static scenes(scenes: readonly Pick<BuildAsset, 'id' | 'virtualPath'>[]): GameScene[]",
+      "description": "Converts a list of raw build assets into structured GameScene objects. It first maps assets to an intermediate structure, counts name occurrences, and then maps again, setting the final name to the full path if the base name appears more than once.",
+      "params": {
+        "scenes": "An array of scene files containing ID and virtualPath"
+      },
+      "returns": "An array of GameScene objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GameAssets.path"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-assets.ts#SOURCE_EXTENSIONS",
+      "label": "Constant",
+      "name": "SOURCE_EXTENSIONS",
+      "parent": "",
+      "signature": "const SOURCE_EXTENSIONS = new Set(['ts', 'prop', 'relief']);",
+      "description": "A hardcoded Set containing file extensions that are considered editor-only content.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

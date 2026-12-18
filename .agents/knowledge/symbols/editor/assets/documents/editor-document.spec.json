@@ -1,0 +1,101 @@
+{
+  "source_path": "/editor/assets/documents/editor-document.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/documents/editor-document.spec.ts#format",
+      "label": "Variable",
+      "name": "format",
+      "parent": "",
+      "signature": "const format = { id: 'omega.test', version: 3 };",
+      "description": "Defines a test format object used throughout the test suite, specifying an ID and version.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('reads back what it writes', () => { ... });",
+      "description": "Executes a test case to verify the basic round-trip serialization process. It serializes a simple data object using EditorDocuments.write and then deserializes it using EditorDocuments.read, asserting that the resulting document matches the input data and metadata.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.write",
+        "EditorDocuments.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('migrates older versions one step at a time', () => { ... });",
+      "description": "Executes a test case to verify the document version migration logic. It serializes a document from an older version (version 1) and then reads it using EditorDocuments.read, providing a migration map that transforms the document through versions 1 to 2, and finally asserts the resulting document reflects the state after all migrations up to version 3.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('refuses another format, a newer version, bad JSON and a missing migration', () => { ... });",
+      "description": "Executes a test suite to verify error handling during document reading. It uses a helper function to catch thrown DocumentError instances and asserts that the caught error reason correctly identifies failures such as incorrect format, attempting to read a newer version, malformed JSON, or missing migration logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('packs arrays aligned to 4 bytes and unpacks copies', () => { ... });",
+      "description": "Executes a test case to verify the binary packing and unpacking of typed arrays. It uses BlobPack.pack to serialize Uint8Array and Float32Array into bytes and a table, and then uses BlobPack.unpack to deserialize the bytes back into objects, asserting that the unpacked data matches the original input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BlobPack.pack",
+        "BlobPack.unpack"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/documents/editor-document.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('leaves out entries past the end of the bytes', () => { ... });",
+      "description": "Executes a test case to verify boundary conditions during binary unpacking. It calls BlobPack.unpack with a byte array that is intentionally smaller than required by the provided table entries, asserting that entries whose data extends past the buffer length are returned as undefined.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BlobPack.unpack"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

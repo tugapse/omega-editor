@@ -1,0 +1,220 @@
+{
+  "source_path": "/editor/assets/explorer/dropped-files-reader.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#UploadItem",
+      "label": "Type",
+      "name": "UploadItem",
+      "parent": "",
+      "signature": "export interface UploadItem { file: File; folder: string; }",
+      "description": "Represents a file intended for upload, containing the actual File object and the relative folder path where it resides.",
+      "params": {
+        "file": "The actual File object",
+        "folder": "The relative path of the folder"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#DroppedFiles",
+      "label": "Type",
+      "name": "DroppedFiles",
+      "parent": "",
+      "signature": "export interface DroppedFiles { items: UploadItem[]; ignored: number; }",
+      "description": "Describes the result of a file drop operation, containing a list of items ready for upload and a count of items that were ignored.",
+      "params": {
+        "items": "A list of files to upload",
+        "ignored": "The count of files or folders that were skipped"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#SYSTEM_FILES",
+      "label": "Constant",
+      "name": "SYSTEM_FILES",
+      "parent": "",
+      "signature": "const SYSTEM_FILES = new Set(['thumbs.db', 'desktop.ini']);",
+      "description": "A Set containing names of system files that should be ignored during folder traversal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#INVALID_CHARS",
+      "label": "Constant",
+      "name": "INVALID_CHARS",
+      "parent": "",
+      "signature": "const INVALID_CHARS = /[<>:\"|?*\\/\\x00-\\x1F]/g;",
+      "description": "A regular expression defining characters that are invalid in file or folder names according to the API.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#DroppedFilesReader",
+      "label": "Class",
+      "name": "DroppedFilesReader",
+      "parent": "",
+      "signature": "export class DroppedFilesReader {",
+      "description": "Service that reads files and folders dropped onto the page, reconstructing their full paths relative to the drop event.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#DroppedFilesReader.loose",
+      "label": "Method",
+      "name": "DroppedFilesReader.loose",
+      "parent": "DroppedFilesReader",
+      "signature": "static loose(files: Iterable<File>): UploadItem[]",
+      "description": "Converts an iterable of loose files into an array of UploadItem objects, assigning them an empty folder path.",
+      "params": {
+        "files": "The iterable collection of File objects"
+      },
+      "returns": "An array of UploadItem objects, one for each input file",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#DroppedFilesReader.safeFolderName",
+      "label": "Method",
+      "name": "DroppedFilesReader.safeFolderName",
+      "parent": "DroppedFilesReader",
+      "signature": "static safeFolderName(name: string): string",
+      "description": "Sanitizes a given name string by replacing invalid characters with underscores and collapsing multiple dots into underscores, ensuring the result is never empty.",
+      "params": {
+        "name": "The name string from the computer"
+      },
+      "returns": "The sanitized name string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#DroppedFilesReader.read",
+      "label": "Method",
+      "name": "DroppedFilesReader.read",
+      "parent": "DroppedFilesReader",
+      "signature": "static read(transfer: DataTransfer | null): Promise<DroppedFiles>",
+      "description": "Reads the dropped files and folders from a DataTransfer object. It first checks for directory entries and loose files, falling back to transfer.files if neither is present, before calling readEntries to process the collected items.",
+      "params": {
+        "transfer": "The drop's DataTransfer object, or null"
+      },
+      "returns": "A Promise resolving to the DroppedFiles structure containing items and ignored count",
+      "raises": [],
+      "side_effects": "Reads items from the DataTransfer object",
+      "calls": [
+        "DroppedFilesReader.readEntries"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#DroppedFilesReader.readEntries",
+      "label": "Method",
+      "name": "DroppedFilesReader.readEntries",
+      "parent": "DroppedFilesReader",
+      "signature": "private static async readEntries(entries: FileSystemEntry[], loose: File[]): Promise<DroppedFiles>",
+      "description": "Merges the results from loose files and recursively processes all dropped folder entries by calling walk for each entry.",
+      "params": {
+        "entries": "An array of FileSystemEntry objects representing dropped folders",
+        "loose": "An array of loose File objects"
+      },
+      "returns": "A Promise resolving to the combined DroppedFiles structure",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DroppedFilesReader.merge",
+        "DroppedFilesReader.walk"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#DroppedFilesReader.merge",
+      "label": "Method",
+      "name": "DroppedFilesReader.merge",
+      "parent": "DroppedFilesReader",
+      "signature": "private static merge(parts: DroppedFiles[]): DroppedFiles",
+      "description": "Combines multiple DroppedFiles results into a single structure by flattening all items and summing up the ignored counts.",
+      "params": {
+        "parts": "An array of DroppedFiles objects from various sources"
+      },
+      "returns": "A single DroppedFiles object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#DroppedFilesReader.walk",
+      "label": "Method",
+      "name": "DroppedFilesReader.walk",
+      "parent": "DroppedFilesReader",
+      "signature": "private static async walk(entry: FileSystemEntry, parent: string): Promise<DroppedFiles>",
+      "description": "Recursively traverses a dropped entry (file or folder). If it's a directory, it reads its children and recurses; if it's a file, it resolves the File object and returns an UploadItem if the file size is truthy.",
+      "params": {
+        "entry": "The FileSystemEntry to process",
+        "parent": "The relative folder path of the current entry's parent"
+      },
+      "returns": "A Promise resolving to the DroppedFiles structure for that branch",
+      "raises": [],
+      "side_effects": "Calls console.warn on read failure",
+      "calls": [
+        "DroppedFilesReader.isHidden",
+        "DroppedFilesReader.children",
+        "DroppedFilesReader.merge"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#DroppedFilesReader.children",
+      "label": "Method",
+      "name": "DroppedFilesReader.children",
+      "parent": "DroppedFilesReader",
+      "signature": "private static async children(folder: FileSystemDirectoryEntry): Promise<FileSystemEntry[]>",
+      "description": "Reads all entries contained within a specified folder by creating a reader and iteratively reading batches until an empty batch is returned, then sorts the collected entries by name.",
+      "params": {
+        "folder": "The FileSystemDirectoryEntry representing the folder to read"
+      },
+      "returns": "A Promise resolving to a sorted array of FileSystemEntry objects within the folder",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.ts#DroppedFilesReader.isHidden",
+      "label": "Method",
+      "name": "DroppedFilesReader.isHidden",
+      "parent": "DroppedFilesReader",
+      "signature": "private static isHidden(name: string): boolean",
+      "description": "Determines if a given name should be skipped during traversal, checking if it starts with a dot or if it is present in the predefined SYSTEM_FILES set.",
+      "params": {
+        "name": "The file or folder name to check"
+      },
+      "returns": "True if the name is hidden or system-related, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

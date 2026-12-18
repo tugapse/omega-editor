@@ -2,6 +2,7 @@
   class="window"
   [class.focused]="isActive"
   [class.maximized]="isMaximized"
+  [class.minimized]="isMinimized"
   [style.z-index]="zIndex"
   appMovable
   movableHandleId="header"
@@ -13,8 +14,15 @@
 
     <app-icon
       class="click-icon"
+      iconName="fa-window-minimize"
+      [title]="tr('title.minimize_window')"
+      (click)="minimizeWindow()"
+    >
+    </app-icon>
+    <app-icon
+      class="click-icon"
       iconName="fa-maximize"
-      [title]="tr('title.close_window')"
+      [title]="isMaximized ? tr('title.restore_window') : tr('title.maximize_window')"
       (click)="isMaximized = !isMaximized"
     >
     </app-icon>

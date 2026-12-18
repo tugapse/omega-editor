@@ -6,17 +6,22 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as a UI inspector panel for manipulating the transform properties (position, rotation, scale) of a SceneEntity. It handles both direct drag interactions and manual input field updates, ensuring that all changes are committed to the underlying Transform object via matrix updates. Its primary role is to bridge the UI layer with the engine's transform state management."
+    "semantic_summary": "This component serves as a UI inspector for manipulating the transform properties (Position, Rotation, Scale) of a SceneEntity. It manages user interaction through two primary mechanisms: drag events, which modify transforms based on mouse delta, and direct input field changes, which update vector components. It ensures transform integrity by calling updateMatrices() after any modification and utilizes a ConfirmationService for reset operations."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/transform-inspector/transform-inspector.ts",
-      "target": "/editor/directives/mouse-drag.directive.json",
+      "target": "/editor/shared/directives/mouse-drag.directive.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/transform-inspector/transform-inspector.ts",
       "target": "/app/services/confirmation.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/transform-inspector/transform-inspector.ts",
+      "target": "/app/components/icon/icon.json",
       "relation": "imports"
     },
     {
@@ -28,8 +33,7 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "omega-game-engine",
-      "@angular/core"
+      "omega-game-engine"
     ],
     "has_side_effects": true
   }

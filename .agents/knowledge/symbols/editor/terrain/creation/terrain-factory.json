@@ -1,0 +1,187 @@
+{
+  "source_path": "/editor/terrain/creation/terrain-factory.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/creation/terrain-factory.ts#NewTerrainOptions",
+      "label": "Type",
+      "name": "NewTerrainOptions",
+      "parent": "",
+      "signature": "export interface NewTerrainOptions { chunkSize: number; resolution: number; chunksX: number; chunksZ: number; }",
+      "description": "Defines the configuration parameters required to construct a new terrain structure, specifying its size, detail, and dimensional extent.",
+      "params": {
+        "chunkSize": "A block's side length in meters.",
+        "resolution": "The number of squares along a block's side, which must be a power of two.",
+        "chunksX": "The number of blocks along the X-axis (width).",
+        "chunksZ": "The number of blocks along the Z-axis (depth)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-factory.ts#NEW_TERRAIN_DEFAULT",
+      "label": "Constant",
+      "name": "NEW_TERRAIN_DEFAULT",
+      "parent": "",
+      "signature": "export const NEW_TERRAIN_DEFAULT: NewTerrainOptions = { chunkSize: 128, resolution: 128, chunksX: 2, chunksZ: 2 };",
+      "description": "Provides a default set of options for terrain creation, setting chunk size to 128, resolution to 128, and dimensions to 2x2 chunks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-factory.ts#NEW_TERRAIN_CHUNK_SIZES",
+      "label": "Constant",
+      "name": "NEW_TERRAIN_CHUNK_SIZES",
+      "parent": "",
+      "signature": "export const NEW_TERRAIN_CHUNK_SIZES = [32, 64, 128, 256, 512];",
+      "description": "An array listing all valid chunk sizes that can be used when creating terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-factory.ts#NEW_TERRAIN_RESOLUTIONS",
+      "label": "Constant",
+      "name": "NEW_TERRAIN_RESOLUTIONS",
+      "parent": "",
+      "signature": "export const NEW_TERRAIN_RESOLUTIONS = [32, 64, 128, 256];",
+      "description": "An array listing all valid resolutions that can be used when creating terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-factory.ts#MAX_NEW_TERRAIN_SIDE",
+      "label": "Constant",
+      "name": "MAX_NEW_TERRAIN_SIDE",
+      "parent": "",
+      "signature": "export const MAX_NEW_TERRAIN_SIDE = 16;",
+      "description": "Defines the maximum allowed number of blocks along one side of the terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-factory.ts#MAX_NEW_TERRAIN_CHUNKS",
+      "label": "Constant",
+      "name": "MAX_NEW_TERRAIN_CHUNKS",
+      "parent": "",
+      "signature": "export const MAX_NEW_TERRAIN_CHUNKS = 128;",
+      "description": "Defines the maximum total number of chunks allowed across both X and Z dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-factory.ts#TerrainFactory",
+      "label": "Class",
+      "name": "TerrainFactory",
+      "parent": "",
+      "signature": "export class TerrainFactory {",
+      "description": "Service responsible for constructing various terrain structures, such as flat grids, and generating associated scene entities and behaviors within the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-factory.ts#TerrainFactory.clampOptions",
+      "label": "Method",
+      "name": "TerrainFactory.clampOptions",
+      "parent": "TerrainFactory",
+      "signature": "static clampOptions(o: NewTerrainOptions): NewTerrainOptions",
+      "description": "Validates and constrains the input terrain options by rounding and limiting chunk size and resolution to predefined lists, and ensuring chunk counts do not exceed global maximums.",
+      "params": {
+        "o": "The raw terrain options provided by the user."
+      },
+      "returns": "A new NewTerrainOptions object with clamped and validated values.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-factory.ts#TerrainFactory.flatGrid",
+      "label": "Method",
+      "name": "TerrainFactory.flatGrid",
+      "parent": "TerrainFactory",
+      "signature": "static flatGrid(options: NewTerrainOptions): TerrainGrid",
+      "description": "Constructs a new flat terrain grid by first clamping the provided options, then instantiating a TerrainGrid with the validated settings, and finally populating it by adding chunks across the specified X and Z dimensions.",
+      "params": {
+        "options": "The desired configuration for the new terrain."
+      },
+      "returns": "The newly created TerrainGrid instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainFactory.clampOptions",
+        "new TerrainGrid"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-factory.ts#TerrainFactory.createEntity",
+      "label": "Method",
+      "name": "TerrainFactory.createEntity",
+      "parent": "TerrainFactory",
+      "signature": "static createEntity(gl: WebGL2RenderingContext, name: string, grid?: TerrainGrid): SceneEntity",
+      "description": "Creates a complete terrain entity by instantiating a SceneEntity, creating a TerrainBehaviour (using provided grid settings or undefined), attaching the behaviour to the entity, and returning the configured entity.",
+      "params": {
+        "gl": "The WebGL2 rendering context used for rendering.",
+        "name": "The unique name to assign to the resulting entity.",
+        "grid": "An optional TerrainGrid object, which provides settings for the terrain behaviour."
+      },
+      "returns": "The newly created SceneEntity.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneEntity.instanciate",
+        "new TerrainBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-factory.ts#TerrainFactory.rebuild",
+      "label": "Method",
+      "name": "TerrainFactory.rebuild",
+      "parent": "TerrainFactory",
+      "signature": "static rebuild(terrain: TerrainBehaviour, grid: TerrainGrid): void",
+      "description": "Replaces the existing terrain grid within a TerrainBehaviour with a new one derived from a heightmap; it removes all old chunks, clears generation state (caves and history), replaces the grid, and then synchronizes and applies Level of Detail updates.",
+      "params": {
+        "terrain": "The TerrainBehaviour instance whose terrain is being updated.",
+        "grid": "The new TerrainGrid instance containing the heightmap data."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "terrain.grid.all",
+        "terrain.grid.remove",
+        "terrain.sync",
+        "terrain.history.clear",
+        "terrain.applyLod"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

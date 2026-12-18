@@ -1,0 +1,123 @@
+{
+  "source_path": "/editor/terrain/inspector/prop-library/terrain-prop-catalog.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-catalog.service.ts#CatalogProp",
+      "label": "Type",
+      "name": "CatalogProp",
+      "parent": "",
+      "signature": "interface CatalogProp extends PropChoice { category: PropCategory; }",
+      "description": "Represents a project prop that the terrain can utilize, containing references to its baked file and its assigned category.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-catalog.service.ts#TerrainPropCatalogService",
+      "label": "Class",
+      "name": "TerrainPropCatalogService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class TerrainPropCatalogService {",
+      "description": "Service that manages and exposes a catalog of baked terrain props, categorizing them by type. It observes asset file changes to keep the catalog updated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Observes changes in AssetsExplorerService.files() and updates internal state (categories, version) when prop files change.",
+      "calls": [
+        "AssetService.getTextAssetContent",
+        "AssetsExplorerService.files",
+        "PropDocumentFile.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-catalog.service.ts#TerrainPropCatalogService.props",
+      "label": "Property",
+      "name": "TerrainPropCatalogService.props",
+      "parent": "TerrainPropCatalogService",
+      "signature": "private readonly props = computed<CatalogProp[]>(() => { ... });",
+      "description": "Computes and returns an array of all baked project props. It iterates over files ending in '.prop', checks for corresponding baked files, and verifies if a category has been read for the file.",
+      "params": {},
+      "returns": "an array of CatalogProp objects, sorted by prop label",
+      "raises": [],
+      "side_effects": "Reads the current state of assets explorer files and the internal categories map.",
+      "calls": [
+        "AssetsExplorerService.files",
+        "PropDocumentFile.bakedName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-catalog.service.ts#TerrainPropCatalogService.constructor",
+      "label": "Constructor",
+      "name": "TerrainPropCatalogService.constructor",
+      "parent": "TerrainPropCatalogService",
+      "signature": "constructor() { ... }",
+      "description": "Initializes the service by setting up an effect that observes changes in the assets explorer. When files change, it triggers the reading of prop categories if a project ID is available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets up an observable effect that monitors file system changes via AssetsExplorerService.",
+      "calls": [
+        "AssetsExplorerService.files",
+        "TerrainPropCatalogService.readCategories"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-catalog.service.ts#TerrainPropCatalogService.of",
+      "label": "Method",
+      "name": "TerrainPropCatalogService.of",
+      "parent": "TerrainPropCatalogService",
+      "signature": "of(category: PropCategory): Signal<PropChoice[]>",
+      "description": "Returns a signal that filters the service's main prop catalog to include only props belonging to the specified category.",
+      "params": {
+        "category": "The category to filter props by"
+      },
+      "returns": "a Signal containing an array of props matching the category",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-catalog.service.ts#TerrainPropCatalogService.labelOf",
+      "label": "Method",
+      "name": "TerrainPropCatalogService.labelOf",
+      "parent": "TerrainPropCatalogService",
+      "signature": "labelOf(asset: string): string | null",
+      "description": "Finds and returns the human-readable label associated with a given baked asset URI. It returns null if no matching prop is found in the catalog.",
+      "params": {
+        "asset": "The asset URI string (e.g., 'asset://<id>')"
+      },
+      "returns": "the label string, or null if the asset URI does not match any cataloged prop",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-catalog.service.ts#TerrainPropCatalogService.readCategories",
+      "label": "Method",
+      "name": "TerrainPropCatalogService.readCategories",
+      "parent": "TerrainPropCatalogService",
+      "signature": "private async readCategories(projectId: string, files: { id: string; sha: string }[]): Promise<void>",
+      "description": "Reads the category for props that have not yet been cataloged. It first marks all input files as pending (null category), then concurrently fetches and parses the content for each file to determine its category, finally updating the internal version counter.",
+      "params": {
+        "projectId": "The ID of the current project",
+        "files": "An array of objects containing the ID and SHA256 hash for each prop file to process"
+      },
+      "returns": "a Promise that resolves when all category reads are complete",
+      "raises": [],
+      "side_effects": "Mutates the internal `categories` map and increments the `version` signal.",
+      "calls": [
+        "AssetService.getTextAssetContent",
+        "PropDocumentFile.read"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

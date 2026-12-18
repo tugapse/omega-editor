@@ -1,0 +1,253 @@
+{
+  "source_path": "/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts",
+  "symbols": [
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection",
+      "label": "Class",
+      "name": "TerrainErosionSection",
+      "parent": "",
+      "signature": "export class TerrainErosionSection {",
+      "description": "Component that manages the user interface and logic for configuring hydraulic and thermal erosion rules within the terrain inspector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.tr",
+      "label": "Property",
+      "name": "TerrainErosionSection.tr",
+      "parent": "TerrainErosionSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the terrain labels translation utility.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.constructor",
+      "label": "Constructor",
+      "name": "TerrainErosionSection.constructor",
+      "parent": "TerrainErosionSection",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService) {}",
+      "description": "Initializes the component by accepting the state service responsible for managing the current terrain inspection state.",
+      "params": {
+        "state": "The service holding the current terrain inspection state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.eroding",
+      "label": "Property",
+      "name": "TerrainErosionSection.eroding",
+      "parent": "TerrainErosionSection",
+      "signature": "get eroding(): boolean {",
+      "description": "Checks if an erosion job is currently running by examining the state service's job kind.",
+      "params": {},
+      "returns": "True if a job of kind 'erode' is active in the state.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.erosion",
+      "label": "Property",
+      "name": "TerrainErosionSection.erosion",
+      "parent": "TerrainErosionSection",
+      "signature": "get erosion(): TerrainErosionBehaviour | undefined {",
+      "description": "Retrieves the current terrain erosion behaviour object from the state service, or undefined if no behaviour is active.",
+      "params": {},
+      "returns": "The active TerrainErosionBehaviour object, or undefined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.toggleErosion",
+      "label": "Method",
+      "name": "TerrainErosionSection.toggleErosion",
+      "parent": "TerrainErosionSection",
+      "signature": "toggleErosion(): void",
+      "description": "Toggles the application of terrain erosion behaviour on the terrain entity. If behaviour exists, it is removed; otherwise, a new behaviour is created and added to the entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the entity by adding or removing a TerrainErosionBehaviour.",
+      "calls": [
+        "TerrainErosionBehaviour.new",
+        "entity.removeBehaviour",
+        "entity.addBehaviour",
+        "this.state.notifySceneUpdated"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.setErosion",
+      "label": "Method",
+      "name": "TerrainErosionSection.setErosion",
+      "parent": "TerrainErosionSection",
+      "signature": "setErosion(key: 'drops' | 'strength' | 'thermal' | 'talus' | 'fade' | 'seed', e: Event): void",
+      "description": "Updates a specific erosion parameter value within the active erosion behaviour's rules if the behaviour exists and the input value is finite. It uses the provided key to target the correct parameter.",
+      "params": {
+        "key": "The parameter key ('drops', 'strength', 'thermal', 'talus', 'fade', 'seed').",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the rules within the active TerrainErosionBehaviour.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.setErosionBand",
+      "label": "Method",
+      "name": "TerrainErosionSection.setErosionBand",
+      "parent": "TerrainErosionSection",
+      "signature": "setErosionBand(key: 'slope' | 'heights', end: 0 | 1, e: Event): void",
+      "description": "Sets the value for one end (0 or 1) of an erosion band pair. If the value is finite and the behaviour exists, it updates the specified end and enforces symmetry by setting the other end to the same value.",
+      "params": {
+        "key": "The band type ('slope' or 'heights').",
+        "end": "The index of the end to set (0 or 1).",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the rules within the active TerrainErosionBehaviour.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.erosionHeightLabel",
+      "label": "Method",
+      "name": "TerrainErosionSection.erosionHeightLabel",
+      "parent": "TerrainErosionSection",
+      "signature": "erosionHeightLabel(v: number): string",
+      "description": "Converts a raw height value into a user-friendly string label. It returns 'any' if the absolute height is 5000m or greater, otherwise it returns the rounded height followed by ' m'.",
+      "params": {
+        "v": "The height value in meters."
+      },
+      "returns": "The formatted label string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.layerItems",
+      "label": "Method",
+      "name": "TerrainErosionSection.layerItems",
+      "parent": "TerrainErosionSection",
+      "signature": "layerItems(er: TerrainErosionBehaviour): ChipToggleItem[]",
+      "description": "Generates an array of ChipToggleItem objects representing terrain layers. It checks the active erosion rules to determine if each layer index is included.",
+      "params": {
+        "er": "The active TerrainErosionBehaviour object."
+      },
+      "returns": "An array of ChipToggleItem objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.biomeItems",
+      "label": "Method",
+      "name": "TerrainErosionSection.biomeItems",
+      "parent": "TerrainErosionSection",
+      "signature": "biomeItems(er: TerrainErosionBehaviour): ChipToggleItem[]",
+      "description": "Generates an array of ChipToggleItem objects representing terrain biomes. It checks the active erosion rules to determine if each biome index is included.",
+      "params": {
+        "er": "The active TerrainErosionBehaviour object."
+      },
+      "returns": "An array of ChipToggleItem objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.toggleErosionList",
+      "label": "Method",
+      "name": "TerrainErosionSection.toggleErosionList",
+      "parent": "TerrainErosionSection",
+      "signature": "toggleErosionList(key: 'layers' | 'biomes', i: number): void",
+      "description": "Toggles the inclusion of a specific layer or biome index within the erosion rules. If the index is present, it is removed; otherwise, it is added and the list is sorted.",
+      "params": {
+        "key": "The type of list being toggled ('layers' or 'biomes').",
+        "i": "The index of the layer or biome to toggle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the rules within the active TerrainErosionBehaviour.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.toggleErosionFlag",
+      "label": "Method",
+      "name": "TerrainErosionSection.toggleErosionFlag",
+      "parent": "TerrainErosionSection",
+      "signature": "toggleErosionFlag(key: 'afterGenerate' | 'onGrow'): void",
+      "description": "Flips the boolean state of a specified flag within the erosion behaviour, such as 'afterGenerate' or 'onGrow'.",
+      "params": {
+        "key": "The flag key to toggle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the erosion behaviour object.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.erodeNow",
+      "label": "Method",
+      "name": "TerrainErosionSection.erodeNow",
+      "parent": "TerrainErosionSection",
+      "signature": "async erodeNow(): Promise<void>",
+      "description": "Initiates the terrain erosion simulation. It checks if erosion is active and not busy, clones the rules, captures the active mask, begins a stroke, runs the erosion job, and ensures the stroke is ended and undone if the job fails.",
+      "params": {},
+      "returns": "A promise that resolves when the erosion job is complete.",
+      "raises": [],
+      "side_effects": "Performs file system/state mutations by running an erosion job, modifying terrain history, and notifying scene updates.",
+      "calls": [
+        "structuredClone",
+        "this.state.activeMask",
+        "terrain.beginStroke",
+        "terrain.history.save",
+        "this.state.runJob",
+        "ErosionJob.new",
+        "terrain.endStroke",
+        "terrain.undo",
+        "this.state.notifyHistoryChanged",
+        "this.state.notifySceneEdited"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/erosion-section/terrain-erosion-section.ts#TerrainErosionSection.cancel",
+      "label": "Method",
+      "name": "TerrainErosionSection.cancel",
+      "parent": "TerrainErosionSection",
+      "signature": "cancel(): void",
+      "description": "Stops any currently running erosion job by calling the state service's cancelJob method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.state.cancelJob"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

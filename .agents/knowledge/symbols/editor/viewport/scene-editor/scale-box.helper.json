@@ -1,0 +1,78 @@
+{
+  "source_path": "/editor/viewport/scene-editor/scale-box.helper.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/scale-box.helper.ts#ScaleBoxHelper",
+      "label": "Class",
+      "name": "ScaleBoxHelper",
+      "parent": "",
+      "signature": "export class ScaleBoxHelper {",
+      "description": "Service that provides helper functionality for rendering a standardized bounding box (scale box) using WebGL2. It initializes the necessary geometry buffers for a centered cube and exposes a method to draw it using a provided shader.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scale-box.helper.ts#ScaleBoxHelper.constructor",
+      "label": "Constructor",
+      "name": "ScaleBoxHelper.constructor",
+      "parent": "ScaleBoxHelper",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Constructs a new ScaleBoxHelper instance, storing the provided WebGL2 rendering context and immediately calling the init method to populate the geometry buffers.",
+      "params": {
+        "gl": "The WebGL2 rendering context to use for buffer operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScaleBoxHelper.init"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scale-box.helper.ts#ScaleBoxHelper.init",
+      "label": "Method",
+      "name": "ScaleBoxHelper.init",
+      "parent": "ScaleBoxHelper",
+      "signature": "private init()",
+      "description": "Initializes the geometry buffers for the scale box cube by defining 12 vertices and 36 triangles. It creates and populates the position and index buffers using the provided WebGL2 context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates WebGLBuffer objects (positionBuffer and indexBuffer) on the GPU.",
+      "calls": [
+        "this.gl.createBuffer",
+        "this.gl.bindBuffer",
+        "this.gl.bufferData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/scale-box.helper.ts#ScaleBoxHelper.draw",
+      "label": "Method",
+      "name": "ScaleBoxHelper.draw",
+      "parent": "ScaleBoxHelper",
+      "signature": "public draw(shader: Shader)",
+      "description": "Draws the scale box geometry using the provided shader program. It first checks for the shader program's existence and retrieves the necessary attribute location before binding the vertex and index buffers and executing gl.drawElements.",
+      "params": {
+        "shader": "The shader object containing the necessary program and uniform information."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Performs WebGL rendering operations, binding buffers and drawing elements.",
+      "calls": [
+        "this.gl.getAttribLocation",
+        "this.gl.bindBuffer",
+        "this.gl.vertexAttribPointer",
+        "this.gl.enableVertexAttribArray",
+        "this.gl.drawElements",
+        "this.gl.disableVertexAttribArray"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

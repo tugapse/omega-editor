@@ -1,0 +1,184 @@
+{
+  "source_path": "/editor/shell/top-bar/top-bar.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar",
+      "label": "Class",
+      "name": "TopBar",
+      "parent": "",
+      "signature": "export class TopBar {",
+      "description": "Component that renders the primary toolbar at the top of the editor interface. It provides global controls for scene playback, view switching, and display configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar.tr",
+      "label": "Property",
+      "name": "TopBar.tr",
+      "parent": "TopBar",
+      "signature": "protected readonly tr = tr;",
+      "description": "Stores the localized string resource for the top bar component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar.exit",
+      "label": "Property",
+      "name": "TopBar.exit",
+      "parent": "TopBar",
+      "signature": "protected readonly exit = inject(EditorExitService);",
+      "description": "Provides access to the EditorExitService for handling editor exit functionality.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar.scene",
+      "label": "Property",
+      "name": "TopBar.scene",
+      "parent": "TopBar",
+      "signature": "@Input() scene!: Scene;",
+      "description": "Receives the current scene object that the component is responsible for displaying and controlling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar.isEditorPaused",
+      "label": "Property",
+      "name": "TopBar.isEditorPaused",
+      "parent": "TopBar",
+      "signature": "@Input() isEditorPaused!: boolean;",
+      "description": "Receives a boolean flag indicating whether the editor is currently in a paused state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar.fullscreen",
+      "label": "Property",
+      "name": "TopBar.fullscreen",
+      "parent": "TopBar",
+      "signature": "@Input() fullscreen = false;",
+      "description": "Receives a boolean flag indicating if the viewport is currently in fullscreen mode, defaulting to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar.toggleFullscreen",
+      "label": "Property",
+      "name": "TopBar.toggleFullscreen",
+      "parent": "TopBar",
+      "signature": "@Output() toggleFullscreen = new EventEmitter();",
+      "description": "Emits an event signal when the user interacts with the fullscreen toggle control.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar",
+      "label": "Constructor",
+      "name": "TopBar",
+      "parent": "",
+      "signature": "constructor(private editorService: EditorService, public editorState: EditorStateService)",
+      "description": "Initializes the TopBar component by injecting necessary services: EditorService for core operations and EditorStateService for managing global editor view state.",
+      "params": {
+        "editorService": "Service responsible for managing the editor's core operations.",
+        "editorState": "Service managing the global state of the editor view."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar.onPlay",
+      "label": "Method",
+      "name": "TopBar.onPlay",
+      "parent": "TopBar",
+      "signature": "onPlay()",
+      "description": "Requests the editor service to start playing the current scene. This method delegates the action to the EditorService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.requestScenePlay"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar.onPause",
+      "label": "Method",
+      "name": "TopBar.onPause",
+      "parent": "TopBar",
+      "signature": "onPause()",
+      "description": "Requests the editor service to pause the current scene playback. This method delegates the action to the EditorService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.requestScenePause"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar.onStop",
+      "label": "Method",
+      "name": "TopBar.onStop",
+      "parent": "TopBar",
+      "signature": "onStop()",
+      "description": "Requests the editor service to stop the current scene playback. This method delegates the action to the EditorService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.requestSceneStop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/top-bar/top-bar.ts#TopBar.onCodeEditor",
+      "label": "Method",
+      "name": "TopBar.onCodeEditor",
+      "parent": "TopBar",
+      "signature": "onCodeEditor()",
+      "description": "Changes the central view of the editor to display the code editor panel by calling the EditorStateService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorStateService.setCentralView"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

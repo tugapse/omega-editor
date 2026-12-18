@@ -1,0 +1,97 @@
+{
+  "source_path": "/editor/inspectors/audio-inspector/distance-curve/distance-curve.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/audio-inspector/distance-curve/distance-curve.ts#CURVE_WIDTH",
+      "label": "Constant",
+      "name": "CURVE_WIDTH",
+      "parent": "",
+      "signature": "export const CURVE_WIDTH = 200;",
+      "description": "Defines the drawing size for the distance curve in its own units.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/audio-inspector/distance-curve/distance-curve.ts#CURVE_HEIGHT",
+      "label": "Constant",
+      "name": "CURVE_HEIGHT",
+      "parent": "",
+      "signature": "export const CURVE_HEIGHT = 48;",
+      "description": "Defines the drawing size for the distance curve in its own units.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/audio-inspector/distance-curve/distance-curve.ts#STEPS",
+      "label": "Constant",
+      "name": "STEPS",
+      "parent": "",
+      "signature": "const STEPS = 80;",
+      "description": "Sets the number of steps used when calculating the curve points, determining the resolution of the visualization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/audio-inspector/distance-curve/distance-curve.ts#DistanceCurve",
+      "label": "Class",
+      "name": "DistanceCurve",
+      "parent": "",
+      "signature": "export class DistanceCurve {",
+      "description": "Component that renders the visual representation of how an emitter's volume falls off based on distance. It uses inputs to configure the curve's parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/audio-inspector/distance-curve/distance-curve.ts#DistanceCurve.points",
+      "label": "Property",
+      "name": "DistanceCurve.points",
+      "parent": "DistanceCurve",
+      "signature": "get points(): string {",
+      "description": "Calculates and returns the SVG polyline string representing the distance rolloff curve by calling the static curve method with the component's configured min, max, and rolloff values.",
+      "params": {},
+      "returns": "the SVG polyline string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DistanceCurve.curve"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/audio-inspector/distance-curve/distance-curve.ts#DistanceCurve.curve",
+      "label": "Method",
+      "name": "DistanceCurve.curve",
+      "parent": "",
+      "signature": "static curve(min: number, max: number, rolloff: AudioRolloff): string {",
+      "description": "Calculates the SVG polyline string for a given distance rolloff curve. It determines an end distance, iterates over a fixed number of steps, calculates the gain at each distance using SpatialAudio.distanceGain, and formats the coordinates into an SVG polyline string.",
+      "params": {
+        "min": "The minimum distance for the curve calculation",
+        "max": "The maximum distance for the curve calculation",
+        "rolloff": "The rolloff type determining the gain curve shape"
+      },
+      "returns": "the SVG polyline string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SpatialAudio.distanceGain"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

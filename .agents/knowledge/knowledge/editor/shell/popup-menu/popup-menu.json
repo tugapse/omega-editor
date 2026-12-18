@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "PopupMenu",
+    "source_path": "/editor/shell/popup-menu/popup-menu.ts",
+    "doc_path": "/editor/shell/popup-menu/popup-menu.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a screen-bound context menu, managing its display, keyboard interaction, and dismissal logic. It initializes by loading menu items via MenuNavigator and attaches global event listeners for navigation and outside clicks. It emits a 'closed' event upon selection, escape, or loss of focus, coordinating actions through MenuStack."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/popup-menu/popup-menu.ts",
+      "target": "/editor/shell/context-menu/context-menu.model.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/popup-menu/popup-menu.ts",
+      "target": "/editor/shell/popup-menu/menu-navigator.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/popup-menu/popup-menu.ts",
+      "target": "/editor/shell/popup-menu/menu-stack.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/popup-menu/popup-menu.ts",
+      "target": "/editor/shell/popup-menu/menu-placement.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

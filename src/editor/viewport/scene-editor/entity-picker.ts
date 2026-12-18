@@ -1,5 +1,6 @@
 import { SceneTreeService } from "@editor/scene/tree/scene-tree.service";
 import {
+  InstancedMeshRendererBehaviour,
   RendererBehaviour,
   Texture,
   Shader,
@@ -226,6 +227,11 @@ export class EntityPicker extends RendererBehaviour {
       // Hidden and locked entities are not picked: the click goes to what is behind.
       if (!ob.show || this.skip?.(ob)) continue;
       const renderer = ob.getBehaviour(RendererBehaviour);
+
+      // Trees, grass and rocks are many instances of a mesh: drawn once, without
+      // them, it would be a stray one at the terrain's origin. The click goes to
+      // the terrain they stand on.
+      if (ob.transient && renderer instanceof InstancedMeshRendererBehaviour) continue;
 
       if (
         renderer?.shader?._shaderProgram &&

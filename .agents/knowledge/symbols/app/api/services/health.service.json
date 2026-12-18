@@ -7,7 +7,7 @@
       "name": "HealthService",
       "parent": "",
       "signature": "export class HealthService {",
-      "description": "Service that handles system health checks by interacting with a backend health endpoint. It utilizes injected HttpClient and API_URL to construct and execute the health check request.",
+      "description": "Service that provides methods to query and retrieve the operational status of the backend API endpoint. It uses injected HttpClient and API_URL to perform health checks.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,11 +21,13 @@
       "name": "HealthService.checkHealth",
       "parent": "HealthService",
       "signature": "checkHealth(): Observable<HealthStatusResponse>",
-      "description": "Performs a GET request to the health endpoint, which is constructed by concatenating the service's injected API URL and the '/health' path. It returns an Observable containing the expected health status response.",
+      "description": "Checks the health status of the API endpoint by performing a GET request to the configured API URL appended with '/health'. It returns an Observable that emits the resulting health status response.",
       "params": {},
-      "returns": "an Observable of HealthStatusResponse",
-      "raises": [],
-      "side_effects": "makes an HTTP GET request to the configured health endpoint",
+      "returns": "Observable<HealthStatusResponse>",
+      "raises": [
+        "Error if the HTTP request fails"
+      ],
+      "side_effects": "Performs an HTTP GET request to the configured API endpoint.",
       "calls": [
         "HttpClient.get"
       ],

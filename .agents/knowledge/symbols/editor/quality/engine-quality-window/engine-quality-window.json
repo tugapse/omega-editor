@@ -1,0 +1,646 @@
+{
+  "source_path": "/editor/quality/engine-quality-window/engine-quality-window.ts",
+  "symbols": [
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#QualityMode",
+      "label": "Type",
+      "name": "QualityMode",
+      "parent": "",
+      "signature": "export type QualityMode = 'preview' | 'scene';",
+      "description": "Defines the operational mode for the quality settings window, which can be either 'preview' (for overrides) or 'scene' (for actual scene values).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#Option",
+      "label": "Interface",
+      "name": "Option",
+      "parent": "",
+      "signature": "interface Option { value: number; label: string; }",
+      "description": "Represents a selectable option within a quality setting, containing a numerical value and a display label.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#QualityField",
+      "label": "Interface",
+      "name": "QualityField",
+      "parent": "",
+      "signature": "export interface QualityField { label: string; hint: string; cost: string; kind: 'range' | 'toggle' | 'select'; options?: Option[]; scene: { key: SceneQualityKey; min?: number; max?: number; step?: number; unit?: string; factor?: number }; preview?: { key: keyof QualityOverrides; min?: number; max?: number; step?: number; unit?: string; factor?: number }; }",
+      "description": "Defines a single configurable setting field, specifying its UI type, cost, and whether it has definitions for both scene values and preview overrides.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#QualityGroup",
+      "label": "Interface",
+      "name": "QualityGroup",
+      "parent": "",
+      "signature": "interface QualityGroup { id: string; label: string; fields: QualityField[]; }",
+      "description": "Groups related quality fields together for organization within the UI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#MAP_SIZES",
+      "label": "Constant",
+      "name": "MAP_SIZES",
+      "parent": "",
+      "signature": "const MAP_SIZES: Option[] = [ ... ];",
+      "description": "A predefined array of options representing different shadow map sizes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#FILTERS",
+      "label": "Constant",
+      "name": "FILTERS",
+      "parent": "",
+      "signature": "const FILTERS: Option[] = [ ... ];",
+      "description": "A predefined array of options representing different shadow filter types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#QUALITY_GROUPS",
+      "label": "Constant",
+      "name": "QUALITY_GROUPS",
+      "parent": "",
+      "signature": "export const QUALITY_GROUPS: QualityGroup[] = [ ... ];",
+      "description": "Contains all predefined groups of quality settings available in the editor, structuring the UI presentation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow",
+      "label": "Class",
+      "name": "EngineQualityWindow",
+      "parent": "",
+      "signature": "export class EngineQualityWindow implements AfterViewInit, OnDestroy { ... }",
+      "description": "Manages the UI and logic for adjusting engine quality settings, allowing users to toggle between editing live scene values or applying temporary preview overrides.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.constructor",
+      "label": "Constructor",
+      "name": "EngineQualityWindow.constructor",
+      "parent": "EngineQualityWindow",
+      "signature": "constructor() { ... }",
+      "description": "Initializes the component by immediately calling refreshScene() to load the current scene values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls refreshScene()",
+      "calls": [
+        "EngineQualityWindow.refreshScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.ngAfterViewInit",
+      "label": "Method",
+      "name": "EngineQualityWindow.ngAfterViewInit",
+      "parent": "EngineQualityWindow",
+      "signature": "ngAfterViewInit(): void { ... }",
+      "description": "Sets up asynchronous processes upon view initialization: starts an animation loop for drawing the frame graph and sets up a 500ms interval timer to periodically refresh scene values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "starts requestAnimationFrame loop and window.setInterval timer",
+      "calls": [
+        "EngineQualityWindow.drawGraph",
+        "EngineQualityWindow.refreshScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.ngOnDestroy",
+      "label": "Method",
+      "name": "EngineQualityWindow.ngOnDestroy",
+      "parent": "EngineQualityWindow",
+      "signature": "ngOnDestroy(): void { ... }",
+      "description": "Cleans up resources by canceling the active animation frame request and clearing the periodic scene refresh interval timer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears animation frame and interval timer",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.setMode",
+      "label": "Method",
+      "name": "EngineQualityWindow.setMode",
+      "parent": "EngineQualityWindow",
+      "signature": "setMode(mode: QualityMode): void { ... }",
+      "description": "Updates the internal operational mode ('preview' or 'scene') and immediately triggers a refresh of the scene values based on the new mode.",
+      "params": {
+        "mode": "The new QualityMode to switch to."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates internal mode state",
+      "calls": [
+        "EngineQualityWindow.refreshScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.toggleGroup",
+      "label": "Method",
+      "name": "EngineQualityWindow.toggleGroup",
+      "parent": "EngineQualityWindow",
+      "signature": "toggleGroup(id: string): void { ... }",
+      "description": "Toggles the collapsed or expanded state of a specified quality group by adding or removing its ID from the internal folded set.",
+      "params": {
+        "id": "The ID of the group to toggle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the folded set",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.fieldsFor",
+      "label": "Method",
+      "name": "EngineQualityWindow.fieldsFor",
+      "parent": "EngineQualityWindow",
+      "signature": "fieldsFor(group: QualityGroup): QualityField[] { ... }",
+      "description": "Filters the fields within a given group based on the component's current mode; returns all fields if in 'scene' mode, otherwise returns only fields possessing a preview definition.",
+      "params": {
+        "group": "The QualityGroup to filter."
+      },
+      "returns": "An array of QualityField objects relevant to the current mode.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.raw",
+      "label": "Method",
+      "name": "EngineQualityWindow.raw",
+      "parent": "EngineQualityWindow",
+      "signature": "raw(f: QualityField): number | boolean | 'mixed' | undefined { ... }",
+      "description": "Determines the raw value for a field: returns the scene's value if in 'scene' mode, or the override value from the quality service if in 'preview' mode.",
+      "params": {
+        "f": "The QualityField."
+      },
+      "returns": "The raw value (number, boolean, 'mixed', or undefined).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EngineQualityService.preview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.shown",
+      "label": "Method",
+      "name": "EngineQualityWindow.shown",
+      "parent": "EngineQualityWindow",
+      "signature": "shown(f: QualityField): number | null { ... }",
+      "description": "Calculates the value as it should be displayed by applying the field's scaling factor to the raw value, rounding the result to three decimal places.",
+      "params": {
+        "f": "The QualityField."
+      },
+      "returns": "The displayed value, rounded to three decimal places, or null if the raw value is not a number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.sliderValue",
+      "label": "Method",
+      "name": "EngineQualityWindow.sliderValue",
+      "parent": "EngineQualityWindow",
+      "signature": "sliderValue(f: QualityField): number { ... }",
+      "description": "Determines the value displayed on the slider control; if a calculated 'shown' value exists, it is returned; otherwise, it falls back to the scene value or the minimum specified value.",
+      "params": {
+        "f": "The QualityField."
+      },
+      "returns": "The value to be displayed on the slider.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.spec",
+      "label": "Method",
+      "name": "EngineQualityWindow.spec",
+      "parent": "EngineQualityWindow",
+      "signature": "spec(f: QualityField) { ... }",
+      "description": "Selects the appropriate specification object for a field, choosing either the scene specification or the preview specification based on the current mode.",
+      "params": {
+        "f": "The QualityField."
+      },
+      "returns": "The relevant specification object (f.scene or f.preview!).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.missing",
+      "label": "Method",
+      "name": "EngineQualityWindow.missing",
+      "parent": "EngineQualityWindow",
+      "signature": "missing(f: QualityField): boolean { ... }",
+      "description": "Checks if the scene has no corresponding value for the given field, which is only relevant when the window is in 'scene' mode.",
+      "params": {
+        "f": "The QualityField."
+      },
+      "returns": "True if the scene value is undefined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.isMixed",
+      "label": "Method",
+      "name": "EngineQualityWindow.isMixed",
+      "parent": "EngineQualityWindow",
+      "signature": "isMixed(f: QualityField): boolean { ... }",
+      "description": "Checks if the raw value retrieved for the field is explicitly marked as 'mixed'.",
+      "params": {
+        "f": "The QualityField."
+      },
+      "returns": "True if the raw value is 'mixed'.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.differs",
+      "label": "Method",
+      "name": "EngineQualityWindow.differs",
+      "parent": "EngineQualityWindow",
+      "signature": "differs(f: QualityField): boolean { ... }",
+      "description": "Determines if the current raw value differs from the reference preset value. For scene mode, it compares against SceneQualityEditor.presetValue; for preview mode, it compares against PreviewQuality.preset, using an epsilon (1e-6) for floating-point comparisons.",
+      "params": {
+        "f": "The QualityField."
+      },
+      "returns": "True if the value differs from the reference.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneQualityEditor.presetValue",
+        "PreviewQuality.preset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.setNumber",
+      "label": "Method",
+      "name": "EngineQualityWindow.setNumber",
+      "parent": "EngineQualityWindow",
+      "signature": "setNumber(f: QualityField, e: Event): void { ... }",
+      "description": "Reads the numerical value from an input event, clamps it within the field's defined minimum and maximum limits, and then calls the internal set method with the normalized value.",
+      "params": {
+        "f": "The QualityField.",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the value via EngineQualityWindow.set",
+      "calls": [
+        "EngineQualityWindow.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.setToggle",
+      "label": "Method",
+      "name": "EngineQualityWindow.setToggle",
+      "parent": "EngineQualityWindow",
+      "signature": "setToggle(f: QualityField, e: Event): void { ... }",
+      "description": "Reads the checked state from a toggle input event, setting the field value to true, false, or undefined if the input is empty.",
+      "params": {
+        "f": "The QualityField.",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the value via EngineQualityWindow.set",
+      "calls": [
+        "EngineQualityWindow.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.setSelect",
+      "label": "Method",
+      "name": "EngineQualityWindow.setSelect",
+      "parent": "EngineQualityWindow",
+      "signature": "setSelect(f: QualityField, e: Event): void { ... }",
+      "description": "Reads the selected value from a select element event and sets the field value to that number, or undefined if the selection is empty.",
+      "params": {
+        "f": "The QualityField.",
+        "e": "The DOM event from the select element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the value via EngineQualityWindow.set",
+      "calls": [
+        "EngineQualityWindow.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.clear",
+      "label": "Method",
+      "name": "EngineQualityWindow.clear",
+      "parent": "EngineQualityWindow",
+      "signature": "clear(f: QualityField): void { ... }",
+      "description": "Resets a field in preview mode by setting its value to undefined, effectively reverting it to the scene's value.",
+      "params": {
+        "f": "The QualityField."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the value via EngineQualityWindow.set",
+      "calls": [
+        "EngineQualityWindow.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.set",
+      "label": "Method",
+      "name": "EngineQualityWindow.set",
+      "parent": "EngineQualityWindow",
+      "signature": "private set(f: QualityField, value: number | boolean | undefined): void { ... }",
+      "description": "Applies the provided value to the appropriate service: calls EngineQualityService.setScene if in 'scene' mode, triggering a scene refresh; otherwise, it calls EngineQualityService.setPreview.",
+      "params": {
+        "f": "The QualityField.",
+        "value": "The value to set."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates shared state via EngineQualityService or triggers scene refresh",
+      "calls": [
+        "EngineQualityService.setScene",
+        "EngineQualityWindow.refreshScene",
+        "EngineQualityService.setPreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.toggleState",
+      "label": "Method",
+      "name": "EngineQualityWindow.toggleState",
+      "parent": "EngineQualityWindow",
+      "signature": "toggleState(f: QualityField): '' | 'on' | 'off' { ... }",
+      "description": "Converts the raw value of a field into a string representation suitable for toggle UI display: 'on' for true, 'off' for false, and an empty string otherwise.",
+      "params": {
+        "f": "The QualityField."
+      },
+      "returns": "The state string ('on', 'off', or '').",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EngineQualityWindow.raw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.matching",
+      "label": "Property",
+      "name": "EngineQualityWindow.matching",
+      "parent": "EngineQualityWindow",
+      "signature": "get matching(): RenderQuality | null { ... }",
+      "description": "Retrieves the currently matching preset quality. If in 'preview' mode, it uses PreviewQuality.matching; if in 'scene' mode, it uses SceneQualityEditor.matching on the current scene values.",
+      "params": {},
+      "returns": "The matching RenderQuality object or null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PreviewQuality.matching",
+        "SceneQualityEditor.matching"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.applyPreset",
+      "label": "Method",
+      "name": "EngineQualityWindow.applyPreset",
+      "parent": "EngineQualityWindow",
+      "signature": "applyPreset(q: RenderQuality): void { ... }",
+      "description": "Applies a specific RenderQuality preset to the current mode by setting it as the reference and calling the appropriate service method (applyPreviewPreset or applyScenePreset).",
+      "params": {
+        "q": "The RenderQuality preset to apply."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the reference state and calls service methods",
+      "calls": [
+        "EngineQualityService.applyPreviewPreset",
+        "EngineQualityService.applyScenePreset",
+        "EngineQualityWindow.refreshScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.auto",
+      "label": "Method",
+      "name": "EngineQualityWindow.auto",
+      "parent": "EngineQualityWindow",
+      "signature": "auto(): void { ... }",
+      "description": "Applies the quality suggested by the engine's analysis by calling the quality service to get the suggestion and then applying it as a preset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the reference state",
+      "calls": [
+        "EngineQualityService.suggestedQuality",
+        "EngineQualityWindow.applyPreset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.suggestedLabel",
+      "label": "Property",
+      "name": "EngineQualityWindow.suggestedLabel",
+      "parent": "EngineQualityWindow",
+      "signature": "get suggestedLabel(): string { ... }",
+      "description": "Retrieves the label string corresponding to the engine's suggested quality ID, or an empty string if no match is found.",
+      "params": {},
+      "returns": "The label string, or an empty string if not found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.previewActive",
+      "label": "Property",
+      "name": "EngineQualityWindow.previewActive",
+      "parent": "EngineQualityWindow",
+      "signature": "get previewActive(): boolean { ... }",
+      "description": "Checks if any preview overrides have been actively applied to the quality settings by checking the keys in the quality service's preview object.",
+      "params": {},
+      "returns": "True if preview overrides exist.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EngineQualityService.preview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.copyToScene",
+      "label": "Method",
+      "name": "EngineQualityWindow.copyToScene",
+      "parent": "EngineQualityWindow",
+      "signature": "copyToScene(): void { ... }",
+      "description": "Commits all current preview overrides into the actual scene settings by calling the service method, and then resets the preview reference.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates shared state via EngineQualityService and resets internal reference",
+      "calls": [
+        "EngineQualityService.copyPreviewToScene",
+        "EngineQualityWindow.refreshScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.reset",
+      "label": "Method",
+      "name": "EngineQualityWindow.reset",
+      "parent": "EngineQualityWindow",
+      "signature": "reset(): void { ... }",
+      "description": "Resets the quality settings to their default state, either by resetting the preview overrides or by resetting the scene values, depending on the current mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates shared state via EngineQualityService",
+      "calls": [
+        "EngineQualityService.resetPreview",
+        "EngineQualityService.resetScene",
+        "EngineQualityWindow.refreshScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.refreshScene",
+      "label": "Method",
+      "name": "EngineQualityWindow.refreshScene",
+      "parent": "EngineQualityWindow",
+      "signature": "private refreshScene(): void { ... }",
+      "description": "Refreshes the component's internal state by reading the latest scene values from the quality service and recalculating the matching presets for both scene and preview modes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates sceneValues and reference state",
+      "calls": [
+        "EngineQualityService.readScene",
+        "SceneQualityEditor.matching",
+        "PreviewQuality.matching"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.stats",
+      "label": "Property",
+      "name": "EngineQualityWindow.stats",
+      "parent": "EngineQualityWindow",
+      "signature": "get stats(): FrameStatsService['latest'] { ... }",
+      "description": "Retrieves the latest frame statistics object reported by the FrameStatsService.",
+      "params": {},
+      "returns": "The latest FrameStats object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FrameStatsService.latest"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.gpu",
+      "label": "Property",
+      "name": "EngineQualityWindow.gpu",
+      "parent": "EngineQualityWindow",
+      "signature": "get gpu(): string { ... }",
+      "description": "Returns the GPU time as a formatted string; returns '—' if no statistics are available, or 'n/a' if the GPU time measurement is null.",
+      "params": {},
+      "returns": "The GPU time in milliseconds as a string, or '—'/'n/a'.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.drawGraph",
+      "label": "Method",
+      "name": "EngineQualityWindow.drawGraph",
+      "parent": "EngineQualityWindow",
+      "signature": "private drawGraph(): void { ... }",
+      "description": "Draws the frame time graph onto the canvas element using requestAnimationFrame. It calculates points from the recent frame statistics and draws grid lines for 60 and 30 FPS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas element's visual state",
+      "calls": [
+        "FrameStatsService.recent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/engine-quality-window.ts#EngineQualityWindow.open",
+      "label": "Method",
+      "name": "EngineQualityWindow.open",
+      "parent": "EngineQualityWindow",
+      "signature": "static open(windows: WindowService): void { ... }",
+      "description": "Opens or brings the Engine Quality window to the front by calling the WindowService's openOnce method with specific configuration.",
+      "params": {
+        "windows": "The WindowService instance."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "interacts with WindowService to open UI",
+      "calls": [
+        "WindowService.openOnce"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

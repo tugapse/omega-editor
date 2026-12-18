@@ -1,0 +1,107 @@
+{
+  "source_path": "/runtime/game-sound.ts",
+  "symbols": [
+    {
+      "id": "/runtime/game-sound.ts#GameSound",
+      "label": "Class",
+      "name": "GameSound",
+      "parent": "",
+      "signature": "export class GameSound {",
+      "description": "Manages global and scene-specific audio settings, controlling volume, active sound sources, and handling browser visibility state for sound playback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/game-sound.ts#GameSound.start",
+      "label": "Method",
+      "name": "GameSound.start",
+      "parent": "GameSound",
+      "signature": "static start(scene: Scene, settings: SoundSettings = DEFAULT_SOUND_SETTINGS): SceneAudio",
+      "description": "Retrieves or creates a SceneAudio instance associated with the scene. It sets the instance's maxVoices based on provided settings and adds the audio behaviour to the scene if it is not already parented to the scene.",
+      "params": {
+        "scene": "The scene object to associate the audio with",
+        "settings": "The project's sound settings, defaults to DEFAULT_SOUND_SETTINGS"
+      },
+      "returns": "The SceneAudio object associated with the scene",
+      "raises": [],
+      "side_effects": "mutates the scene by adding the audio behaviour if necessary",
+      "calls": [
+        "SceneAudio.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/game-sound.ts#GameSound.apply",
+      "label": "Method",
+      "name": "GameSound.apply",
+      "parent": "GameSound",
+      "signature": "static apply(settings: SoundSettings): void",
+      "description": "Iterates over predefined sound names listed in SOUND_VOLUMES and calls Sound.setVolume for each name using the corresponding volume from the provided settings.",
+      "params": {
+        "settings": "The project's sound settings containing volume values"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global sound volumes via Sound.setVolume",
+      "calls": [
+        "Sound.setVolume"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/game-sound.ts#GameSound.hear",
+      "label": "Method",
+      "name": "GameSound.hear",
+      "parent": "GameSound",
+      "signature": "static hear(scene: Scene): void",
+      "description": "Instructs the underlying sound system to focus on the given scene by setting the active scene audio context.",
+      "params": {
+        "scene": "The scene that is about to run"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global sound state by setting the active scene",
+      "calls": [
+        "Sound.setScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/game-sound.ts#GameSound.soundsOnStart",
+      "label": "Method",
+      "name": "GameSound.soundsOnStart",
+      "parent": "GameSound",
+      "signature": "static soundsOnStart(scene: Scene): boolean",
+      "description": "Checks if any active object within the provided scene has an active AudioEmitterBehaviour configured to play on start and possessing defined sound clips.",
+      "params": {
+        "scene": "The scene to check for starting sound emitters"
+      },
+      "returns": "True if at least one emitter is configured to play on start, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/game-sound.ts#GameSound.silenceWhenHidden",
+      "label": "Method",
+      "name": "GameSound.silenceWhenHidden",
+      "parent": "GameSound",
+      "signature": "static silenceWhenHidden(): () => void",
+      "description": "Sets up a visibilitychange event listener on the document to manage audio playback based on browser visibility. It toggles sound holding when hidden and releases it when visible, returning a cleanup function.",
+      "params": {},
+      "returns": "A function that, when called, removes the event listener and releases the sound hold",
+      "raises": [],
+      "side_effects": "subscribes to the document's visibilitychange event; calls Sound.hold('hidden') or Sound.release('hidden') upon state change",
+      "calls": [
+        "Sound.hold",
+        "Sound.release"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

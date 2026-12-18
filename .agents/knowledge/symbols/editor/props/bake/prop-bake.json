@@ -1,0 +1,223 @@
+{
+  "source_path": "/editor/props/bake/prop-bake.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#MAX_VARIANTS",
+      "label": "Constant",
+      "name": "MAX_VARIANTS",
+      "parent": "",
+      "signature": "export const MAX_VARIANTS = 8;",
+      "description": "Defines the maximum number of variants a prop can have, acting as a safeguard against excessively complex recipes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#MAX_LEVELS",
+      "label": "Constant",
+      "name": "MAX_LEVELS",
+      "parent": "",
+      "signature": "export const MAX_LEVELS = 4;",
+      "description": "Defines the maximum number of Level of Detail (LOD) levels that a prop can bake.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#BakedGeometry",
+      "label": "Interface",
+      "name": "BakedGeometry",
+      "parent": "",
+      "signature": "export interface BakedGeometry { meshes: { variant: number; lod: number; mesh: BakedMesh }[]; footprint: PropFootprint; collision: PropCollision; }",
+      "description": "Represents the final geometric data of a prop, containing meshes for all variants and LODs, along with its calculated footprint and collision data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#BakedTextures",
+      "label": "Interface",
+      "name": "BakedTextures",
+      "parent": "",
+      "signature": "export interface BakedTextures { albedo?: TextureInput; normal?: TextureInput; cutout?: boolean; }",
+      "description": "Holds the encoded texture inputs for a prop, optionally including albedo and normal maps, and a flag indicating if cutout regions exist.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#BakeStats",
+      "label": "Interface",
+      "name": "BakeStats",
+      "parent": "",
+      "signature": "export interface BakeStats { levels: { lod: number; triangles: number; vertices: number }[]; }",
+      "description": "Stores statistics about the baked geometry, detailing the total triangle and vertex counts aggregated per Level of Detail (LOD) level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#PropBake",
+      "label": "Class",
+      "name": "PropBake",
+      "parent": "",
+      "signature": "export class PropBake { ... }",
+      "description": "Service responsible for executing the 'bake' process, converting a prop's recipe into finalized geometric data and preparing the input structure for the binary writer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#PropBake.geometry",
+      "label": "Method",
+      "name": "PropBake.geometry",
+      "parent": "PropBake",
+      "signature": "static geometry(doc: PropDocument, generatedAtlas = !doc.material.parts[WHOLE_PART]?.albedo, sources: ModelSources = NO_SOURCES): BakedGeometry",
+      "description": "Bakes a prop recipe by generating geometry for every variant and LOD level. It calculates the final footprint and collision data based on the finest LOD meshes, returning the complete BakedGeometry structure.",
+      "params": {
+        "doc": "The prop recipe document.",
+        "generatedAtlas": "A boolean indicating if each part has its place in the texture; defaults to checking if the WHOLE_PART albedo exists.",
+        "sources": "A map of loaded model files used by the recipe; defaults to an empty map."
+      },
+      "returns": "The BakedGeometry structure containing meshes, footprint, and collision.",
+      "raises": [],
+      "side_effects": "Calls generator methods to produce raw geometry, and calls MeshBake.bake and generator.rooting to derive physical properties.",
+      "calls": [
+        "PropBake.variantCount",
+        "PropBake.clampInt",
+        "generator.geometry",
+        "MeshBake.bake",
+        "MeshBake.bounds",
+        "generator.rooting",
+        "PropBake.round"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#PropBake.binInput",
+      "label": "Method",
+      "name": "PropBake.binInput",
+      "parent": "PropBake",
+      "signature": "static binInput(doc: PropDocument, geometry: BakedGeometry, textures: BakedTextures = {}): PropBinInput",
+      "description": "Constructs the final input structure required by the binary writer. It calculates the LOD array based on distance definitions and assembles all necessary components like category, collision, and texture data.",
+      "params": {
+        "doc": "The prop recipe document.",
+        "geometry": "The pre-baked geometric data of the prop.",
+        "textures": "Optional baked textures, including cutout information."
+      },
+      "returns": "The PropBinInput structure.",
+      "raises": [],
+      "side_effects": "Calculates the LOD array, which involves conditional logic based on finite distance values.",
+      "calls": [
+        "PropBake.clampInt",
+        "PropBake.alphaCutoff"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#PropBake.alphaCutoff",
+      "label": "Method",
+      "name": "PropBake.alphaCutoff",
+      "parent": "PropBake",
+      "signature": "static alphaCutoff(doc: PropDocument, cutout: boolean): number",
+      "description": "Determines the alpha cutoff value for rendering. It first checks if the generator has a specific cutoff defined; otherwise, it defaults to 0.5 if the texture has holes (cutout is true), or 0 if it is opaque.",
+      "params": {
+        "doc": "The prop recipe document.",
+        "cutout": "A boolean indicating if the provided texture image has transparent holes."
+      },
+      "returns": "The alpha cutoff value (0 for opaque).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#PropBake.variantCount",
+      "label": "Method",
+      "name": "PropBake.variantCount",
+      "parent": "PropBake",
+      "signature": "static variantCount(doc: PropDocument): number",
+      "description": "Calculates the number of variants for a prop. It prioritizes the count provided by the generator if available; otherwise, it uses the count defined in the document, ensuring the result is clamped between 1 and MAX_VARIANTS.",
+      "params": {
+        "doc": "The prop recipe document."
+      },
+      "returns": "The determined number of variants.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropBake.clampInt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#PropBake.stats",
+      "label": "Method",
+      "name": "PropBake.stats",
+      "parent": "PropBake",
+      "signature": "static stats(geometry: BakedGeometry): BakeStats",
+      "description": "Aggregates mesh statistics across all variants and LOD levels present in the baked geometry. It calculates total triangles and vertices per LOD level and returns them sorted by LOD.",
+      "params": {
+        "geometry": "The baked geometry data."
+      },
+      "returns": "The BakeStats object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropVertices.count"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#PropBake.clampInt",
+      "label": "Method",
+      "name": "PropBake.clampInt",
+      "parent": "PropBake",
+      "signature": "private static clampInt(v: number, min: number, max: number): number",
+      "description": "Clamps a numeric value to ensure it falls within a specified minimum and maximum range, handling non-finite inputs by defaulting to the minimum value.",
+      "params": {
+        "v": "The input value to clamp.",
+        "min": "The minimum allowed value.",
+        "max": "The maximum allowed value."
+      },
+      "returns": "The clamped integer value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/bake/prop-bake.ts#PropBake.round",
+      "label": "Method",
+      "name": "PropBake.round",
+      "parent": "PropBake",
+      "signature": "private static round(v: number): number",
+      "description": "Rounds a given numeric value to exactly four decimal places by multiplying by 10000, rounding, and then dividing by 10000.",
+      "params": {
+        "v": "The value to be rounded."
+      },
+      "returns": "The rounded number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

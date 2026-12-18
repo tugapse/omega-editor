@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "SceneDirtyService",
+    "source_path": "/editor/scene/history/scene-dirty.service.ts",
+    "doc_path": "/editor/scene/history/scene-dirty.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for tracking the dirty state of a scene, indicating whether unsaved modifications exist. It achieves this by subscribing to scene update and edit events from EditorService, and by monitoring the scene history version. Furthermore, it actively watches inspector fields via DOM event listeners and synchronizes the dirty state to the browser tab title."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/scene/history/scene-dirty.service.ts",
+      "target": "/editor/core/editor.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/scene/history/scene-dirty.service.ts",
+      "target": "/editor/scene/history/scene-history.service.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

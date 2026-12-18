@@ -1,0 +1,109 @@
+{
+  "source_path": "/editor/viewport/scene-editor/audio-icons.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/audio-icons.ts#AudioIcons",
+      "label": "Class",
+      "name": "AudioIcons",
+      "parent": "",
+      "signature": "export class AudioIcons {",
+      "description": "Service that provides static methods for rendering visual representations (icons and reach indicators) of audio emitters and listeners within the Scene view editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/audio-icons.ts#AudioIcons.has",
+      "label": "Method",
+      "name": "AudioIcons.has",
+      "parent": "AudioIcons",
+      "signature": "static has(entity: SceneEntity): boolean",
+      "description": "Checks if a given SceneEntity possesses either an AudioEmitterBehaviour or an AudioListenerBehaviour by iterating over its behaviours.",
+      "params": {
+        "entity": "The SceneEntity to check for audio behaviours"
+      },
+      "returns": "true if the entity has an audio emitter or listener, otherwise false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/audio-icons.ts#AudioIcons.drawGlyph",
+      "label": "Method",
+      "name": "AudioIcons.drawGlyph",
+      "parent": "AudioIcons",
+      "signature": "static drawGlyph(ctx: CanvasRenderingContext2D, entity: SceneEntity): void",
+      "description": "Draws a visual glyph onto the provided 2D rendering context. It draws an ear glyph if the entity lacks an AudioEmitterBehaviour, or a loudspeaker glyph if one is present.",
+      "params": {
+        "ctx": "The 2D rendering context used for drawing",
+        "entity": "The SceneEntity whose glyph is to be drawn"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the CanvasRenderingContext2D state by drawing shapes",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/audio-icons.ts#AudioIcons.reach",
+      "label": "Method",
+      "name": "AudioIcons.reach",
+      "parent": "AudioIcons",
+      "signature": "static reach(entity: SceneEntity): ReachLine[]",
+      "description": "Calculates the world-space reach indicators for an entity's audio emitters. It generates sphere reach lines (at min/max distances) and cone reach lines if applicable.",
+      "params": {
+        "entity": "The SceneEntity whose reach is to be calculated"
+      },
+      "returns": "An array of ReachLine objects representing the calculated reach indicators",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioIcons.ring",
+        "vec3.normalize",
+        "vec3.create",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/audio-icons.ts#AudioIcons.ring",
+      "label": "Method",
+      "name": "AudioIcons.ring",
+      "parent": "AudioIcons",
+      "signature": "private static ring(centre: vec3, a: vec3, b: vec3, radius: number): vec3[]",
+      "description": "Generates an array of 3D points forming a circle centered at a specific point, lying in the plane defined by two orthogonal unit axes (a and b).",
+      "params": {
+        "centre": "The center point of the circle in world space",
+        "a": "The first orthogonal unit vector defining the plane",
+        "b": "The second orthogonal unit vector defining the plane",
+        "radius": "The radius of the circle"
+      },
+      "returns": "An array of vec3 points defining the circle",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.scaleAndAdd",
+        "vec3.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/audio-icons.ts#ReachLine",
+      "label": "Interface",
+      "name": "ReachLine",
+      "parent": "",
+      "signature": "export interface ReachLine {",
+      "description": "Defines the structure for a line segment to be drawn in the world, containing an array of 3D points and a boolean indicating if it should appear faint.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

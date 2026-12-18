@@ -1,0 +1,163 @@
+{
+  "source_path": "/editor/assets/explorer/asset-kinds.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/asset-kinds.ts#AssetOpenAction",
+      "label": "Type",
+      "name": "AssetOpenAction",
+      "parent": "",
+      "signature": "export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'place' | 'listen' | 'download';",
+      "description": "A union type defining the possible actions that occur when a file of a specific kind is opened within the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-kinds.ts#AssetDocumentFormat",
+      "label": "Interface",
+      "name": "AssetDocumentFormat",
+      "parent": "",
+      "signature": "export interface AssetDocumentFormat { id: string; version: number; }",
+      "description": "Represents the envelope structure for an editor document, containing a format identifier and its version number.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-kinds.ts#AssetKind",
+      "label": "Interface",
+      "name": "AssetKind",
+      "parent": "",
+      "signature": "export interface AssetKind { type: string; extensions: string[]; icon: string; labelKey: string; folder?: string; text?: boolean; editorOnly?: boolean; open?: AssetOpenAction; document?: AssetDocumentFormat; }",
+      "description": "Defines the structure for a recognized project file kind, cataloging its associated metadata like extensions, icon, and how it should open.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-kinds.ts#ASSET_KINDS",
+      "label": "Constant",
+      "name": "ASSET_KINDS",
+      "parent": "",
+      "signature": "export const ASSET_KINDS: readonly AssetKind[] = [ ... ]",
+      "description": "The primary, immutable array containing definitions for all known project file types recognized by the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-kinds.ts#FOLDER_KIND",
+      "label": "Constant",
+      "name": "FOLDER_KIND",
+      "parent": "",
+      "signature": "export const FOLDER_KIND: AssetKind = { ... }",
+      "description": "A special instance of AssetKind used to represent directories within the asset explorer, which are not actual files.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-kinds.ts#BY_TYPE",
+      "label": "Variable",
+      "name": "BY_TYPE",
+      "parent": "",
+      "signature": "const BY_TYPE = new Map<string, AssetKind>([...ASSET_KINDS, FOLDER_KIND].map((k) => [k.type, k]));",
+      "description": "A Map structure derived from ASSET_KINDS and FOLDER_KIND that allows for efficient lookup of an AssetKind given its string 'type'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-kinds.ts#BY_EXTENSION",
+      "label": "Variable",
+      "name": "BY_EXTENSION",
+      "parent": "",
+      "signature": "const BY_EXTENSION = new Map<string, AssetKind>(ASSET_KINDS.flatMap((k) => k.extensions.map((e) => [e, k] as const)));",
+      "description": "A Map structure derived from ASSET_KINDS that maps every known file extension (without the dot) to its corresponding AssetKind.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-kinds.ts#RAW",
+      "label": "Variable",
+      "name": "RAW",
+      "parent": "",
+      "signature": "const RAW = BY_TYPE.get('raw')!;",
+      "description": "A constant reference to the 'raw' AssetKind, which serves as the ultimate fallback kind when a specific type or extension cannot be mapped.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-kinds.ts#AssetKinds",
+      "label": "Class",
+      "name": "AssetKinds",
+      "parent": "",
+      "signature": "export class AssetKinds { ... }",
+      "description": "Provides static utility methods for determining the appropriate AssetKind based on either a provided asset type or a file extension.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-kinds.ts#AssetKinds.ofType",
+      "label": "Method",
+      "name": "AssetKinds.ofType",
+      "parent": "AssetKinds",
+      "signature": "static ofType(type: string): AssetKind",
+      "description": "Retrieves the AssetKind associated with a given asset type string. If the type is not found in the pre-computed BY_TYPE map, it defaults to returning the RAW kind.",
+      "params": {
+        "type": "The asset type string to look up"
+      },
+      "returns": "The corresponding AssetKind, or the RAW kind if the type is unknown",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/asset-kinds.ts#AssetKinds.ofExtension",
+      "label": "Method",
+      "name": "AssetKinds.ofExtension",
+      "parent": "AssetKinds",
+      "signature": "static ofExtension(extension: string): AssetKind",
+      "description": "Retrieves the AssetKind associated with a given file extension string. If the extension is not found in the pre-computed BY_EXTENSION map, it defaults to returning the RAW kind.",
+      "params": {
+        "extension": "Lowercase extension string without the dot"
+      },
+      "returns": "The corresponding AssetKind, or the RAW kind if the extension is unknown",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

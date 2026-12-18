@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "EngineQualityWindow",
+    "source_path": "/editor/quality/engine-quality-window/engine-quality-window.ts",
+    "doc_path": "/editor/quality/engine-quality-window/engine-quality-window.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the user interface and logic for adjusting engine quality settings, supporting two distinct operational modes: 'preview' (temporary overrides) and 'scene' (live scene values). It handles user input for various field types, manages preset application, and includes a real-time frame time graph visualization. It interacts heavily with quality services to read and write scene/preview states."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/quality/engine-quality-window/engine-quality-window.ts",
+      "target": "/editor/quality/engine-quality.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/engine-quality-window/engine-quality-window.ts",
+      "target": "/editor/viewport/engine-stats/frame-stats.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/engine-quality-window/engine-quality-window.ts",
+      "target": "/editor/quality/quality-model.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/engine-quality-window/engine-quality-window.ts",
+      "target": "/editor/quality/preview-quality.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/engine-quality-window/engine-quality-window.ts",
+      "target": "/editor/quality/scene-quality-editor.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/engine-quality-window/engine-quality-window.ts",
+      "target": "/editor/shell/window/window.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/engine-quality-window/engine-quality-window.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

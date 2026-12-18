@@ -1,0 +1,206 @@
+{
+  "source_path": "/editor/viewport/gizmos/drag/gizmo-view.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-view.ts#ScreenPoint",
+      "label": "Type",
+      "name": "ScreenPoint",
+      "parent": "",
+      "signature": "export interface ScreenPoint { x: number; y: number; }",
+      "description": "Represents a point within the viewport, defined by its pixel coordinates relative to the top-left corner.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-view.ts#GizmoView",
+      "label": "Class",
+      "name": "GizmoView",
+      "parent": "",
+      "signature": "export class GizmoView { constructor(private readonly camera: Camera) {}}",
+      "description": "Manages coordinate transformations between world space and screen space, enabling the rendering and interaction of gizmos within the viewport based on the current camera state.",
+      "params": {
+        "camera": "The camera object used for view and projection calculations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-view.ts#GizmoView.height",
+      "label": "Property",
+      "name": "GizmoView.height",
+      "parent": "GizmoView",
+      "signature": "get height(): number",
+      "description": "Returns the viewport's height in pixels, ensuring a minimum value of 1.",
+      "params": {},
+      "returns": "The viewport height in pixels",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-view.ts#GizmoView.toScreen",
+      "label": "Method",
+      "name": "GizmoView.toScreen",
+      "parent": "GizmoView",
+      "signature": "toScreen(point: vec3): ScreenPoint | null",
+      "description": "Transforms a world point into its corresponding screen pixel coordinates. It applies the camera's view and projection matrices, and returns null if the point is determined to be behind the camera.",
+      "params": {
+        "point": "The world point to transform"
+      },
+      "returns": "The ScreenPoint in pixel coordinates, or null if the point is behind the camera",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-view.ts#GizmoView.gizmoSize",
+      "label": "Method",
+      "name": "GizmoView.gizmoSize",
+      "parent": "GizmoView",
+      "signature": "gizmoSize(point: vec3): number",
+      "description": "Calculates the size of a gizmo at a specific world point by delegating the calculation to GizmoScale.onScreen, using the camera and viewport height.",
+      "params": {
+        "point": "The world point"
+      },
+      "returns": "The length of the gizmo's unit in world space",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GizmoScale.onScreen"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-view.ts#GizmoView.screenDirection",
+      "label": "Method",
+      "name": "GizmoView.screenDirection",
+      "parent": "GizmoView",
+      "signature": "screenDirection(point: vec3, direction: vec3): ScreenPoint | null",
+      "description": "Calculates the screen movement corresponding to a small step in world space. It finds the screen coordinates for the starting point and a point displaced by a small step in the given direction, and then computes the resulting pixel movement.",
+      "params": {
+        "point": "Where the step starts (world point)",
+        "direction": "The unit direction vector in world space"
+      },
+      "returns": "The calculated movement in pixels for one gizmo unit, or null if either the start or end point is behind the camera",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GizmoView.toScreen",
+        "GizmoView.gizmoSize",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-view.ts#GizmoView.onPlane",
+      "label": "Method",
+      "name": "GizmoView.onPlane",
+      "parent": "GizmoView",
+      "signature": "onPlane(pixel: ScreenPoint, origin: vec3, normal: vec3): vec3 | null",
+      "description": "Determines the world point where a ray originating from a pixel intersects a specified plane. It generates the ray, calculates the intersection using Raycast, and verifies if the hit point is within the camera's view depth.",
+      "params": {
+        "pixel": "The pixel coordinate on the screen",
+        "origin": "A point defining the plane",
+        "normal": "The normal vector of the plane"
+      },
+      "returns": "The world point of intersection, or null if no intersection is found within the view depth",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Raycast.screenPointToRayOrigin",
+        "GizmoView.ray",
+        "Raycast.intersectRayWithPlane",
+        "GizmoView.inDepth"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-view.ts#GizmoView.onLine",
+      "label": "Method",
+      "name": "GizmoView.onLine",
+      "parent": "GizmoView",
+      "signature": "onLine(pixel: ScreenPoint, origin: vec3, axis: vec3): vec3 | null",
+      "description": "Finds the world point on a line that is nearest to the ray cast from a given pixel. It calculates the intersection parameter 't' between the ray and the line, and returns the hit point if it is within the camera's view depth.",
+      "params": {
+        "pixel": "The pixel coordinate on the screen",
+        "origin": "A point defining the line",
+        "axis": "The unit direction vector of the line"
+      },
+      "returns": "The world point of intersection, or null if the ray is parallel to the line or the hit point is outside the view depth",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GizmoView.ray",
+        "Raycast.screenPointToRayOrigin",
+        "vec3.sub",
+        "vec3.dot",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-view.ts#GizmoView.ray",
+      "label": "Method",
+      "name": "GizmoView.ray",
+      "parent": "GizmoView",
+      "signature": "private ray(pixel: ScreenPoint): vec3",
+      "description": "Generates a ray originating from the given pixel coordinate using the camera's context.",
+      "params": {
+        "pixel": "The pixel coordinate"
+      },
+      "returns": "The ray vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Raycast.screenPointToRay"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-view.ts#GizmoView.depth",
+      "label": "Method",
+      "name": "GizmoView.depth",
+      "parent": "GizmoView",
+      "signature": "depth(point: vec3): number",
+      "description": "Calculates the depth of a world point relative to the camera's view matrix, returning a negative value if the point is behind the camera.",
+      "params": {
+        "point": "The world point"
+      },
+      "returns": "The depth value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.transformMat4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-view.ts#GizmoView.inDepth",
+      "label": "Method",
+      "name": "GizmoView.inDepth",
+      "parent": "GizmoView",
+      "signature": "private inDepth(point: vec3): boolean",
+      "description": "Checks if a given world point is within the camera's view depth range. It returns true only if the point can be projected to the screen and its depth is less than the camera's far plane.",
+      "params": {
+        "point": "The world point to check"
+      },
+      "returns": "True if the point is within view depth, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GizmoView.toScreen",
+        "GizmoView.depth"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

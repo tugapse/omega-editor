@@ -1,0 +1,107 @@
+{
+  "source_path": "/app/components/home/project-names.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/project-names.ts#ProjectNames",
+      "label": "Class",
+      "name": "ProjectNames",
+      "parent": "",
+      "signature": "export class ProjectNames {",
+      "description": "Utility class that provides static methods for validating, formatting, and generating unique names for projects and scenes within the application.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-names.ts#ProjectNames.projectError",
+      "label": "Method",
+      "name": "ProjectNames.projectError",
+      "parent": "ProjectNames",
+      "signature": "static projectError(name: string, projects: ProjectResponse[], selfId?: string): string | null",
+      "description": "Validates a proposed project name by trimming it, checking length constraints (max 100 characters), and ensuring it does not match any existing project name unless the project ID matches selfId. Returns an error message string if validation fails, or null if the name is valid.",
+      "params": {
+        "name": "The name proposed by the user.",
+        "projects": "The list of all existing projects.",
+        "selfId": "The ID of the current user's project (to exclude self from uniqueness check)."
+      },
+      "returns": "An error message string if validation fails, or null if the name is valid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-names.ts#ProjectNames.sceneFile",
+      "label": "Method",
+      "name": "ProjectNames.sceneFile",
+      "parent": "ProjectNames",
+      "signature": "static sceneFile(name: string): string",
+      "description": "Converts a given scene name string into its required file name format by ensuring it ends with the '.scene' extension. If the extension is already present (case-insensitive), it returns the name as is; otherwise, it appends '.scene' to the trimmed name.",
+      "params": {
+        "name": "The desired scene name."
+      },
+      "returns": "The full file name, including the extension if necessary.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-names.ts#ProjectNames.sceneDisplay",
+      "label": "Method",
+      "name": "ProjectNames.sceneDisplay",
+      "parent": "ProjectNames",
+      "signature": "static sceneDisplay(fileName: string): string",
+      "description": "Strips the '.scene' file extension from a provided scene file name to return only the display name. The removal is performed case-insensitively.",
+      "params": {
+        "fileName": "The full file name (e.g., \"Level 1.scene\")."
+      },
+      "returns": "The name without the extension (e.g., \"Level 1\").",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-names.ts#ProjectNames.sceneError",
+      "label": "Method",
+      "name": "ProjectNames.sceneError",
+      "parent": "ProjectNames",
+      "signature": "static sceneError(name: string, taken: string[]): string | null",
+      "description": "Validates a proposed scene name by checking if it is empty or exactly \".scene\", verifying it contains no invalid filesystem characters, converting it to its file format, and checking for existence in the provided list of taken names. Returns an error message string if validation fails, or null if the name is valid.",
+      "params": {
+        "name": "The name proposed by the user.",
+        "taken": "An array of scene file names already in use."
+      },
+      "returns": "An error message string if validation fails, or null if the name is valid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectNames.sceneFile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-names.ts#ProjectNames.freeCopy",
+      "label": "Method",
+      "name": "ProjectNames.freeCopy",
+      "parent": "ProjectNames",
+      "signature": "static freeCopy(base: string, taken: string[]): string",
+      "description": "Generates a unique, non-colliding copy name based on a base name and a list of already taken names. It checks if the base name is available; if not, it iteratively appends an incrementing suffix (starting from 2) until a unique name is found.",
+      "params": {
+        "base": "The original name.",
+        "taken": "An array of names already in use (case-insensitive comparison)."
+      },
+      "returns": "A unique name that is not present in the 'taken' list.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

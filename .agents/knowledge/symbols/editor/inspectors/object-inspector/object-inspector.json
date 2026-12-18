@@ -3,11 +3,11 @@
   "symbols": [
     {
       "id": "/editor/inspectors/object-inspector/object-inspector.ts#ITargetObject",
-      "label": "Type",
+      "label": "Interface",
       "name": "ITargetObject",
       "parent": "",
       "signature": "export interface ITargetObject { [key: string]: any; key: string; type: string; property?: any; name?: string; value?: any; }",
-      "description": "Represents a target object within the editor context. It holds metadata like its key, type, and optionally its properties and name.",
+      "description": "Represents a generic target object within the editor context, holding identification and property data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -17,11 +17,11 @@
     },
     {
       "id": "/editor/inspectors/object-inspector/object-inspector.ts#ITargetProperty",
-      "label": "Type",
+      "label": "Interface",
       "name": "ITargetProperty",
       "parent": "",
       "signature": "export interface ITargetProperty extends ITargetObject { value: any; }",
-      "description": "Represents a specific property of a target object. It extends ITargetObject and mandates the presence of a 'value' field.",
+      "description": "Represents a specific property of a target object, including its value.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -34,8 +34,8 @@
       "label": "Class",
       "name": "ObjectInspector",
       "parent": "",
-      "signature": "@Component({ selector: 'editor-object-inspector', imports: [ InpectorTogglePanel, TextInputInspector, ColorInspector, VectorInspector, BooleanInspector, EnumInspector, NumberRangeInspector, ], templateUrl: './object-inspector.html', changeDetection: ChangeDetectionStrategy.Eager, styleUrl: './object-inspector.scss', }) export class ObjectInspector {",
-      "description": "Component responsible for displaying and allowing modification of properties for a selected object within the editor environment. It manages property loading, value changes, and scene updates.",
+      "signature": "@Component({ selector: 'editor-object-inspector', imports: [ InpectorTogglePanel, TextInputInspector, ColorInspector, VectorInspector, BooleanInspector, EnumInspector, NumberRangeInspector ], templateUrl: './object-inspector.html', changeDetection: ChangeDetectionStrategy.Eager, styleUrl: './object-inspector.scss' }) export class ObjectInspector { ... }",
+      "description": "A component responsible for displaying and allowing modification of the properties of a selected object in the editor. It dynamically renders inspectors based on the property type.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "ObjectInspector.allowProperties",
       "parent": "ObjectInspector",
       "signature": "@Input() allowProperties: string[] = [];",
-      "description": "A list of property keys that are explicitly allowed to be visible and editable in the inspector.",
+      "description": "An array of property keys that are explicitly allowed to be shown in the inspector.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,7 +63,7 @@
       "name": "ObjectInspector.denyProperties",
       "parent": "ObjectInspector",
       "signature": "@Input() denyProperties: string[] = ['meshData', 'gl', 'mesh', 'loader'];",
-      "description": "A list of property keys that are explicitly denied from being displayed or modified in the inspector.",
+      "description": "An array of property keys that are explicitly denied from being shown in the inspector.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -76,8 +76,8 @@
       "label": "Property",
       "name": "ObjectInspector.validTypes",
       "parent": "ObjectInspector",
-      "signature": "@Input() validTypes: string[] = ['string', 'boolean', 'number', 'shader', 'material', 'color', 'mesh', 'vetor234', 'range'];",
-      "description": "A list of string identifiers representing property types that the inspector component knows how to handle.",
+      "signature": "@Input() validTypes: string[] = [ 'string', 'boolean', 'number', 'shader', 'material', 'color', 'mesh', 'vetor234', 'range' ];",
+      "description": "A list of recognized property types supported by the inspector components.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -91,7 +91,7 @@
       "name": "ObjectInspector.label",
       "parent": "ObjectInspector",
       "signature": "@Input() label: string = tr('label.no_title');",
-      "description": "Sets the display label for the ObjectInspector component, defaulting to a translated string.",
+      "description": "The default label displayed for the inspector panel.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -105,7 +105,7 @@
       "name": "ObjectInspector.isChild",
       "parent": "ObjectInspector",
       "signature": "@Input() isChild = false;",
-      "description": "A boolean flag indicating whether the object being inspected is a child object.",
+      "description": "Flag indicating if the object being inspected is a child object.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -119,7 +119,7 @@
       "name": "ObjectInspector.showPrivateProperties",
       "parent": "ObjectInspector",
       "signature": "@Input() showPrivateProperties = false;",
-      "description": "Determines whether properties starting with an underscore ('_') should be visible in the inspector.",
+      "description": "If true, properties starting with an underscore ('_') will be displayed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -133,7 +133,7 @@
       "name": "ObjectInspector.showAllProperties",
       "parent": "ObjectInspector",
       "signature": "@Input() showAllProperties = true;",
-      "description": "A flag that, when true, bypasses visibility checks based on property type validation.",
+      "description": "If true, all properties (including private ones, subject to other filters) will be displayed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -147,13 +147,13 @@
       "name": "ObjectInspector.targetObject",
       "parent": "ObjectInspector",
       "signature": "@Input() set targetObject(value: ITargetObject) { this._selectedObject = value; this.loadProperties(); }",
-      "description": "Sets the object whose properties are to be inspected. When this setter is called, it triggers the loading of properties for the new object.",
+      "description": "Setter for the object whose properties are to be inspected. Triggers property loading upon assignment.",
       "params": {
-        "value": "The ITargetObject to be inspected"
+        "value": "The ITargetObject to inspect."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "triggers loadProperties()",
+      "side_effects": "sets this._selectedObject and calls loadProperties()",
       "calls": [
         "ObjectInspector.loadProperties"
       ],
@@ -161,44 +161,32 @@
     },
     {
       "id": "/editor/inspectors/object-inspector/object-inspector.ts#ObjectInspector.change",
-      "label": "Output",
+      "label": "Property",
       "name": "ObjectInspector.change",
       "parent": "ObjectInspector",
       "signature": "@Output() change = new EventEmitter<any>();",
-      "description": "Emits an event whenever a property value within the inspected object is modified.",
+      "description": "Emitted whenever a property value within the selected object is changed.",
       "params": {},
-      "returns": "any",
+      "returns": "",
       "raises": [],
-      "side_effects": "emits change event",
+      "side_effects": "emits the change event",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/object-inspector/object-inspector.ts#ObjectInspector.sceneTreeService",
-      "label": "Property",
-      "name": "ObjectInspector.sceneTreeService",
+      "id": "/editor/inspectors/object-inspector/object-inspector.ts#ObjectInspector.constructor",
+      "label": "Constructor",
+      "name": "ObjectInspector.constructor",
       "parent": "ObjectInspector",
-      "signature": "protected sceneTreeService = inject(SceneTreeService);",
-      "description": "Injected service used to interact with the scene tree structure.",
+      "signature": "constructor() { this._enums['fogType'] = this.convertEnumToObject(FogType); }",
+      "description": "Initializes the component by pre-populating the internal map of known enums.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/object-inspector/object-inspector.ts#ObjectInspector.editorService",
-      "label": "Property",
-      "name": "ObjectInspector.editorService",
-      "parent": "ObjectInspector",
-      "signature": "protected editorService = inject(EditorService);",
-      "description": "Injected service providing access to the editor's core functionality, including the scene.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
+      "calls": [
+        "ObjectInspector.convertEnumToObject"
+      ],
       "docstring_drift": ""
     },
     {
@@ -207,12 +195,12 @@
       "name": "ObjectInspector.onValueChanged",
       "parent": "ObjectInspector",
       "signature": "onValueChanged(property: ITargetObject, value: string | number | boolean | NumberRange): void",
-      "description": "Handles value changes originating from UI elements that support string, number, boolean, or range inputs. It delegates the update to _onPropertyChanged.",
+      "description": "Handles value changes for standard properties (string, number, boolean, NumberRange) by calling _onPropertyChanged.",
       "params": {
-        "property": "The property object being changed",
-        "value": "The new value (string, number, boolean, or NumberRange)"
+        "property": "The property object being modified.",
+        "value": "The new value of the property."
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -226,12 +214,12 @@
       "name": "ObjectInspector.onVectorChanged",
       "parent": "ObjectInspector",
       "signature": "onVectorChanged(property: ITargetObject, value: Vector4 | Vector3 | Vector2): void",
-      "description": "Handles value changes originating from vector input components. It delegates the update to _onPropertyChanged.",
+      "description": "Handles value changes for vector properties (Vector2, Vector3, Vector4) by calling _onPropertyChanged.",
       "params": {
-        "property": "The property object being changed",
-        "value": "The new vector value (Vector4, Vector3, or Vector2)"
+        "property": "The property object being modified.",
+        "value": "The new vector value."
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -245,12 +233,12 @@
       "name": "ObjectInspector.onColorChanged",
       "parent": "ObjectInspector",
       "signature": "onColorChanged(property: ITargetObject, value: Color): void",
-      "description": "Handles value changes originating from color input components. It delegates the update to _onPropertyChanged.",
+      "description": "Handles value changes for color properties by calling _onPropertyChanged.",
       "params": {
-        "property": "The property object being changed",
-        "value": "The new Color value"
+        "property": "The property object being modified.",
+        "value": "The new Color value."
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -264,11 +252,11 @@
       "name": "ObjectInspector.isNotPrivate",
       "parent": "ObjectInspector",
       "signature": "protected isNotPrivate(key: string): boolean",
-      "description": "Checks if a property key should be considered public. It returns true if showPrivateProperties is enabled, or if the key does not start with an underscore.",
+      "description": "Checks if a property key is not considered private based on current inspector settings; returns true if the property should not be filtered out as private.",
       "params": {
-        "key": "The property key string"
+        "key": "The property key to check."
       },
-      "returns": "boolean",
+      "returns": "True if the property should not be filtered out as private.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -280,11 +268,11 @@
       "name": "ObjectInspector.isValidPropertyType",
       "parent": "ObjectInspector",
       "signature": "protected isValidPropertyType(key: string): boolean",
-      "description": "Determines if a property key is valid for display. It checks if the object exists, determines the object type of the property's value, and applies filtering based on showAllProperties and property privacy.",
+      "description": "Determines if a property key is valid for display based on object type and inspector settings; returns true if the property should be displayed, false otherwise.",
       "params": {
-        "key": "The property key string"
+        "key": "The property key to validate."
       },
-      "returns": "boolean",
+      "returns": "True if the property should be displayed, false otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -298,11 +286,11 @@
       "name": "ObjectInspector.convertEnumToObject",
       "parent": "ObjectInspector",
       "signature": "protected convertEnumToObject(something: any): { key: string; value: number }[]",
-      "description": "Converts an enum object into an array of objects, each containing the enum key and its corresponding numeric value.",
+      "description": "Converts an enum object into an array of key-value pairs suitable for dropdown rendering by filtering out non-numeric keys.",
       "params": {
-        "something": "The enum object to convert"
+        "something": "The enum object (e.g., FogType)."
       },
-      "returns": "[{ key: string; value: number }]",
+      "returns": "An array of objects containing the enum key and its numeric value.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -314,14 +302,14 @@
       "name": "ObjectInspector._onPropertyChanged",
       "parent": "ObjectInspector",
       "signature": "private _onPropertyChanged(propertyKey: string, value: any): void",
-      "description": "Updates the specified property value in the selected object's property map. It emits the change event and then reloads the properties to refresh the view.",
+      "description": "Updates the selected object's property value, emits a change event, and reloads the property list, provided the object and value are valid.",
       "params": {
-        "propertyKey": "The key of the property to update",
-        "value": "The new value for the property"
+        "propertyKey": "The key of the property that was changed.",
+        "value": "The new value assigned to the property."
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "mutates _selectedObject.property, emits change event, calls loadProperties()",
+      "side_effects": "mutates this._selectedObject.property, emits change event, calls loadProperties()",
       "calls": [
         "ObjectInspector.loadProperties"
       ],
@@ -333,11 +321,11 @@
       "name": "ObjectInspector.loadProperties",
       "parent": "ObjectInspector",
       "signature": "protected loadProperties(): void",
-      "description": "Loads and populates the internal list of properties (_properties) for the currently selected object. It filters keys based on validity rules and generates a view model for each valid property.",
+      "description": "Iterates over the properties of the selected object, filters them based on visibility rules using isPropertyValid, and creates view models for rendering.",
       "params": {},
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "mutates _properties",
+      "side_effects": "mutates this._properties",
       "calls": [
         "ObjectInspector.isPropertyValid",
         "ObjectInspector.createPropertyViewModel"
@@ -350,15 +338,17 @@
       "name": "ObjectInspector.createPropertyViewModel",
       "parent": "ObjectInspector",
       "signature": "protected createPropertyViewModel(key: string, value: any): ITargetProperty",
-      "description": "Generates an ITargetProperty view model for a given property key and its value. It determines the property's type, checking for enum definitions or complex object types.",
+      "description": "Creates a structured view model for a single property, determining its type and name by checking for enum presence or object class name.",
       "params": {
-        "key": "The property key",
-        "value": "The value associated with the property"
+        "key": "The key of the property.",
+        "value": "The actual value of the property."
       },
-      "returns": "ITargetProperty",
+      "returns": "An ITargetProperty view model.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "ObjectInspector.getObjectType"
+      ],
       "docstring_drift": ""
     },
     {
@@ -367,11 +357,11 @@
       "name": "ObjectInspector.getObjectType",
       "parent": "ObjectInspector",
       "signature": "protected getObjectType(value: object): string",
-      "description": "Determines the string type identifier for a given value. It checks for specific class names or instanceof checks against engine types (like Transform, ColorMaterial, Vector3) to return a specific type string.",
+      "description": "Infers the appropriate inspector type string based on the runtime type or class name of the value, checking for specific engine types like Color, SceneEntity, or Vector types.",
       "params": {
-        "value": "The object whose type needs to be determined"
+        "value": "The value whose type needs to be determined."
       },
-      "returns": "string",
+      "returns": "A string representing the type ('color', 'entity', 'vector234', etc.).",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -383,11 +373,11 @@
       "name": "ObjectInspector.isPropertyValid",
       "parent": "ObjectInspector",
       "signature": "protected isPropertyValid(key: string): boolean",
-      "description": "Validates whether a property key should be displayed. It first checks if the key is public (not starting with '_'). If public, it checks against allowProperties, serialization ignore keys, and denyProperties.",
+      "description": "Checks if a property key should be visible in the inspector based on user settings (allow/deny lists) and object serialization rules, ignoring keys marked for serialization ignore.",
       "params": {
-        "key": "The property key string"
+        "key": "The property key to validate."
       },
-      "returns": "boolean",
+      "returns": "True if the property is valid for display, false otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -399,11 +389,11 @@
       "name": "ObjectInspector.updateScene",
       "parent": "ObjectInspector",
       "signature": "protected updateScene(): void",
-      "description": "Updates the scene state by emitting the onSceneUpdated event from the editorService, passing the current scene object to all subscribers.",
+      "description": "Notifies subscribers that the scene data has been updated after a property change by emitting the onSceneUpdated event from the EditorService.",
       "params": {},
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "emits onSceneUpdated event from editorService",
+      "side_effects": "emits event on EditorService",
       "calls": [
         "EditorService.onSceneUpdated.emit"
       ],
@@ -415,14 +405,14 @@
       "name": "ObjectInspector.onEnumChange",
       "parent": "ObjectInspector",
       "signature": "protected onEnumChange(key: string, menuItem: DropdownItem): void",
-      "description": "Handles changes from an enum dropdown. It sets the selected value in the object's property map and requests a canvas resize via the editor service.",
+      "description": "Handles the selection change for an enum property by setting the value in the object's property map and requesting a canvas resize.",
       "params": {
-        "key": "The property key being changed",
-        "menuItem": "The selected dropdown item"
+        "key": "The key of the enum property.",
+        "menuItem": "The selected dropdown item."
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "mutates _selectedObject.property, calls editorService.requestCanvasResize()",
+      "side_effects": "mutates this._selectedObject.property, calls editorService.requestCanvasResize()",
       "calls": [
         "EditorService.requestCanvasResize"
       ],
@@ -434,14 +424,14 @@
       "name": "ObjectInspector.onRangeChange",
       "parent": "ObjectInspector",
       "signature": "protected onRangeChange(item: ITargetProperty, $event: NumberRange): void",
-      "description": "Handles changes from a number range input. It updates the corresponding property value in the selected object's property map.",
+      "description": "Handles the value change for a number range property by setting the new value in the object's property map.",
       "params": {
-        "item": "The property being modified",
-        "$event": "The new NumberRange value"
+        "item": "The property view model being modified.",
+        "$event": "The NumberRange event containing the new value."
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "mutates _selectedObject.property",
+      "side_effects": "mutates this._selectedObject.property",
       "calls": [],
       "docstring_drift": ""
     }

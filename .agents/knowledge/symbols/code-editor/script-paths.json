@@ -1,0 +1,171 @@
+{
+  "source_path": "/code-editor/script-paths.ts",
+  "symbols": [
+    {
+      "id": "/src/code-editor/script-paths.ts#SCRIPTS_DIR",
+      "label": "Constant",
+      "name": "SCRIPTS_DIR",
+      "parent": "",
+      "signature": "const SCRIPTS_DIR = 'Scripts/';",
+      "description": "Defines the base directory path where user scripts are located within the project structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-paths.ts#ENTRY_SCRIPT",
+      "label": "Constant",
+      "name": "ENTRY_SCRIPT",
+      "parent": "",
+      "signature": "export const ENTRY_SCRIPT = 'main.ts';",
+      "description": "Specifies the name of the primary entry script file for a project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-paths.ts#BUNDLE_DIR",
+      "label": "Constant",
+      "name": "BUNDLE_DIR",
+      "parent": "",
+      "signature": "export const BUNDLE_DIR = 'Build/';",
+      "description": "Defines the directory where the compiled bundle asset is saved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-paths.ts#BUNDLE_FILE",
+      "label": "Constant",
+      "name": "BUNDLE_FILE",
+      "parent": "",
+      "signature": "export const BUNDLE_FILE = 'scripts.js';",
+      "description": "Specifies the filename for the compiled script bundle asset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-paths.ts#BUNDLE_PATH",
+      "label": "Constant",
+      "name": "BUNDLE_PATH",
+      "parent": "",
+      "signature": "export const BUNDLE_PATH = BUNDLE_DIR + BUNDLE_FILE;",
+      "description": "Constructs and exports the full path to the compiled script bundle asset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-paths.ts#ScriptPaths",
+      "label": "Class",
+      "name": "ScriptPaths",
+      "parent": "",
+      "signature": "export class ScriptPaths {",
+      "description": "Utility class responsible for managing and normalizing file paths related to user scripts within the code editor environment. It provides methods to identify, transform, and structure script paths.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-paths.ts#ScriptPaths.isScript",
+      "label": "Method",
+      "name": "ScriptPaths.isScript",
+      "parent": "ScriptPaths",
+      "signature": "static isScript(asset: Pick<AssetResponse, 'virtualPath'>): boolean",
+      "description": "Checks if a given asset is a script asset located within the designated scripts directory. It returns true if the asset's virtual path starts with SCRIPTS_DIR and ends with either .ts or .js.",
+      "params": {
+        "asset": "The asset response object containing the virtual path."
+      },
+      "returns": "boolean indicating if the asset is a script asset.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-paths.ts#ScriptPaths.fromVirtual",
+      "label": "Method",
+      "name": "ScriptPaths.fromVirtual",
+      "parent": "ScriptPaths",
+      "signature": "static fromVirtual(virtualPath: string): string",
+      "description": "Converts a full virtual path from the code editor format into a path relative to the Scripts/ directory. If the path does not start with SCRIPTS_DIR, it returns the path unchanged.",
+      "params": {
+        "virtualPath": "The full virtual path of the asset."
+      },
+      "returns": "The path relative to the Scripts/ directory, or the original path if it does not start with SCRIPTS_DIR.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-paths.ts#ScriptPaths.normalize",
+      "label": "Method",
+      "name": "ScriptPaths.normalize",
+      "parent": "ScriptPaths",
+      "signature": "static normalize(input: string): string | null",
+      "description": "Cleans raw user input into a script path relative to Scripts/. It trims the input, replaces backslashes with forward slashes, and validates that no segments are '.' or '..'. If valid, it ensures the path ends in '.ts', otherwise, it replaces the extension with '.ts'. Returns null if the input is empty or contains invalid segments.",
+      "params": {
+        "input": "The raw string input from the user."
+      },
+      "returns": "The normalized script path string, or null if the input is invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-paths.ts#ScriptPaths.tree",
+      "label": "Method",
+      "name": "ScriptPaths.tree",
+      "parent": "ScriptPaths",
+      "signature": "static tree(scriptPaths: string[]): WorkspaceNode",
+      "description": "Generates the hierarchical folder tree structure for the code editor's side panel from an array of script paths. It initializes a root node using the translation key 'label.scripts' and recursively builds the tree by traversing path segments, ensuring directories are marked correctly. Finally, it sorts the children of every node: directories first (descending isDirectory), then alphabetically by name.",
+      "params": {
+        "scriptPaths": "An array of script paths to build the tree structure from."
+      },
+      "returns": "A WorkspaceNode representing the root of the script workspace tree.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-paths.ts#ScriptPaths.className",
+      "label": "Method",
+      "name": "ScriptPaths.className",
+      "parent": "ScriptPaths",
+      "signature": "static className(scriptPath: string): string",
+      "description": "Derives a PascalCase class name from a given script file path. It extracts the filename without its extension, splits the name by non-alphanumeric characters, capitalizes each resulting word, and joins them. If the resulting name does not start with a letter or underscore, it prepends 'Script' to it.",
+      "params": {
+        "scriptPath": "The full path of the script file."
+      },
+      "returns": "The derived class name string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

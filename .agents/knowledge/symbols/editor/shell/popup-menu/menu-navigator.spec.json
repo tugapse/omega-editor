@@ -1,0 +1,78 @@
+{
+  "source_path": "/editor/shell/popup-menu/menu-navigator.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.spec.ts#key",
+      "label": "Function",
+      "name": "key",
+      "signature": "const key = (name: string) => ({ key: name, ctrlKey: false, metaKey: false, altKey: false });",
+      "description": "Creates a standardized keyboard event object used for simulating key presses in tests.",
+      "params": {
+        "name": "The string name of the key (e.g., 'ArrowDown')."
+      },
+      "returns": "An object representing a keyboard event.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.spec.ts#items",
+      "label": "Variable",
+      "name": "items",
+      "signature": "const items: MenuNode[] = [ ... ]",
+      "description": "Defines the static, hierarchical menu structure used as input for testing MenuNavigator.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.spec.ts#lit",
+      "label": "Function",
+      "name": "lit",
+      "signature": "const lit = () => nav.levels().flatMap((level, l) => level.nodes.filter((_, i) => nav.isLit(l, i)).map((n) => n.id));",
+      "description": "Calculates and returns an array containing the IDs of all nodes currently marked as 'lit' (focused) across all levels of the menu.",
+      "params": {},
+      "returns": "An array of node IDs.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MenuNavigator.levels",
+        "MenuNavigator.isLit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "signature": "beforeEach(() => { ... });",
+      "description": "Sets up a fresh testing environment before each test case by installing the clock, creating a new MenuNavigator instance, and resetting it with the predefined menu items.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "installs jasmine.clock()",
+      "calls": [
+        "MenuNavigator.new",
+        "MenuNavigator.reset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/popup-menu/menu-navigator.spec.ts#afterEach",
+      "label": "Function",
+      "name": "afterEach",
+      "signature": "afterEach(() => jasmine.clock().uninstall());",
+      "description": "Cleans up the testing environment after each test case by uninstalling the jasmine clock.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "uninstalls jasmine.clock()",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

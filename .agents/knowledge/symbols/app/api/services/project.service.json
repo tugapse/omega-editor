@@ -7,7 +7,7 @@
       "name": "ProjectService",
       "parent": "",
       "signature": "export class ProjectService {",
-      "description": "Service that manages all HTTP interactions with the backend API concerning project lifecycle operations, including creation, retrieval, updating, and deletion. It uses injected HttpClient and API_URL to construct endpoints.",
+      "description": "Service that encapsulates all HTTP interactions with the backend API related to project management, providing methods for creating, listing, retrieving, updating, and deleting projects.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,13 +21,13 @@
       "name": "ProjectService.createProject",
       "parent": "ProjectService",
       "signature": "createProject(payload: CreateProjectRequest): Observable<ProjectResponse>",
-      "description": "Sends a POST request to the projects endpoint using the provided payload to create a new project. It returns an Observable containing the response of the newly created project.",
+      "description": "Sends a POST request to the projects URL using the provided payload to create a new project, returning the resulting project response.",
       "params": {
-        "payload": "The data structure containing the necessary information to create a new project."
+        "payload": "The data for the new project."
       },
-      "returns": "An Observable emitting the ProjectResponse object of the created project.",
+      "returns": "An observable of the created project response.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP POST request to the backend API.",
       "calls": [
         "HttpClient.post"
       ],
@@ -39,11 +39,11 @@
       "name": "ProjectService.listTemplates",
       "parent": "ProjectService",
       "signature": "listTemplates(): Observable<ProjectTemplate[]>",
-      "description": "Sends a GET request to the project-templates endpoint to retrieve a list of available project templates. It returns an Observable containing an array of ProjectTemplate objects.",
+      "description": "Sends a GET request to the project-templates endpoint to retrieve an array of available project templates.",
       "params": {},
-      "returns": "An Observable emitting an array of ProjectTemplate objects.",
+      "returns": "An observable array of available project templates.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP GET request to the backend API.",
       "calls": [
         "HttpClient.get"
       ],
@@ -55,11 +55,11 @@
       "name": "ProjectService.listProjects",
       "parent": "ProjectService",
       "signature": "listProjects(): Observable<ProjectResponse[]>",
-      "description": "Sends a GET request to the projects endpoint to retrieve a list of all projects owned by the user. It returns an Observable containing an array of ProjectResponse objects.",
+      "description": "Sends a GET request to the projects URL to retrieve an array of all projects owned by the user.",
       "params": {},
-      "returns": "An Observable emitting an array of ProjectResponse objects.",
+      "returns": "An observable array of project responses.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP GET request to the backend API.",
       "calls": [
         "HttpClient.get"
       ],
@@ -71,13 +71,13 @@
       "name": "ProjectService.getProjectById",
       "parent": "ProjectService",
       "signature": "getProjectById(projectId: string): Observable<ProjectResponse>",
-      "description": "Sends a GET request to fetch a specific project using its unique ID. It returns an Observable containing the ProjectResponse for the requested project.",
+      "description": "Sends a GET request to fetch a specific project using its ID, returning the project response.",
       "params": {
-        "projectId": "The UUID of the project to retrieve."
+        "projectId": "The UUID of the project."
       },
-      "returns": "An Observable emitting the ProjectResponse object.",
+      "returns": "An observable of the project response.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP GET request to the backend API.",
       "calls": [
         "HttpClient.get"
       ],
@@ -89,13 +89,13 @@
       "name": "ProjectService.getProjectAssets",
       "parent": "ProjectService",
       "signature": "getProjectAssets(projectId: string): Observable<ProjectAssetIndexResponse>",
-      "description": "Sends a GET request to retrieve the asset index for a specified project. It returns an Observable containing the ProjectAssetIndexResponse.",
+      "description": "Sends a GET request to retrieve the asset index for a specified project ID, returning the index response.",
       "params": {
-        "projectId": "The UUID of the project whose assets are to be retrieved."
+        "projectId": "The UUID of the project."
       },
-      "returns": "An Observable emitting the ProjectAssetIndexResponse object.",
+      "returns": "An observable of the project's asset index.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP GET request to the backend API.",
       "calls": [
         "HttpClient.get"
       ],
@@ -107,14 +107,14 @@
       "name": "ProjectService.updateProject",
       "parent": "ProjectService",
       "signature": "updateProject(projectId: string, payload: UpdateProjectRequest): Observable<ProjectResponse>",
-      "description": "Sends a PATCH request to partially update the metadata of a specified project. It returns an Observable containing the updated ProjectResponse.",
+      "description": "Sends a PATCH request to partially update project metadata, returning the updated project response.",
       "params": {
-        "projectId": "The UUID of the project to be updated.",
-        "payload": "The object containing the fields that need to be updated on the project."
+        "projectId": "The UUID of the project.",
+        "payload": "The fields to update."
       },
-      "returns": "An Observable emitting the updated ProjectResponse object.",
+      "returns": "An observable of the updated project response.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP PATCH request to the backend API.",
       "calls": [
         "HttpClient.patch"
       ],
@@ -126,14 +126,14 @@
       "name": "ProjectService.duplicateProject",
       "parent": "ProjectService",
       "signature": "duplicateProject(projectId: string, name?: string): Observable<ProjectResponse>",
-      "description": "Sends a POST request to duplicate an existing project. If a name is provided, it sends the name in the request body; otherwise, it sends an empty body. It returns an Observable containing the duplicated ProjectResponse.",
+      "description": "Sends a POST request to duplicate a project, optionally including a name in the body, and returns the new project response.",
       "params": {
-        "projectId": "The UUID of the project to be duplicated.",
-        "name": "Optional name to assign to the duplicated project."
+        "projectId": "The UUID of the project.",
+        "name": "Optional name for the duplicate project."
       },
-      "returns": "An Observable emitting the ProjectResponse object of the duplicated project.",
+      "returns": "An observable of the new project response.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP POST request to the backend API.",
       "calls": [
         "HttpClient.post"
       ],
@@ -145,13 +145,13 @@
       "name": "ProjectService.exportProject",
       "parent": "ProjectService",
       "signature": "exportProject(projectId: string): Observable<Blob>",
-      "description": "Sends a GET request to export a project as a zip file. It explicitly sets the response type to 'blob' and returns an Observable emitting the resulting Blob.",
+      "description": "Sends a GET request to export a project as a zip file, returning the data as a Blob.",
       "params": {
-        "projectId": "The UUID of the project to be exported."
+        "projectId": "The UUID of the project."
       },
-      "returns": "An Observable emitting a Blob object representing the exported project.",
+      "returns": "An observable of a Blob containing the project export.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP GET request to the backend API, expecting binary data.",
       "calls": [
         "HttpClient.get"
       ],
@@ -163,14 +163,14 @@
       "name": "ProjectService.importProject",
       "parent": "ProjectService",
       "signature": "importProject(file: File, name?: string): Observable<ProjectResponse>",
-      "description": "Constructs a FormData object by appending the provided file and optionally a name, then sends a POST request to import a project. It returns an Observable emitting the resulting ProjectResponse.",
+      "description": "Constructs a FormData object with the provided file and optional name, then sends a POST request to import the project, returning the resulting project response.",
       "params": {
-        "file": "The File object representing the project to import.",
-        "name": "Optional name to assign to the imported project."
+        "file": "The File object to import.",
+        "name": "Optional name for the imported project."
       },
-      "returns": "An Observable emitting the ProjectResponse object of the imported project.",
+      "returns": "An observable of the created project response.",
       "raises": [],
-      "side_effects": "Mutates the FormData object by appending file and name.",
+      "side_effects": "mutates the FormData object and makes an HTTP POST request to the backend API.",
       "calls": [
         "FormData.append",
         "HttpClient.post"
@@ -183,13 +183,13 @@
       "name": "ProjectService.getTemplatePreview",
       "parent": "ProjectService",
       "signature": "getTemplatePreview(templateId: string): Observable<Blob>",
-      "description": "Sends a GET request to retrieve a template's preview image. It explicitly sets the response type to 'blob' and returns an Observable emitting the resulting Blob.",
+      "description": "Sends a GET request to retrieve a template's picture, returning the data as a Blob.",
       "params": {
-        "templateId": "The ID of the template whose preview is requested."
+        "templateId": "The ID of the template."
       },
-      "returns": "An Observable emitting a Blob object.",
+      "returns": "An observable of a Blob.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP GET request to the backend API, expecting binary data.",
       "calls": [
         "HttpClient.get"
       ],
@@ -201,13 +201,13 @@
       "name": "ProjectService.getThumbnail",
       "parent": "ProjectService",
       "signature": "getThumbnail(projectId: string): Observable<Blob>",
-      "description": "Sends a GET request to retrieve the project's thumbnail image. It returns an Observable emitting the Blob. The API is expected to return a 404 if no thumbnail exists, which is handled by the Observable stream.",
+      "description": "Sends a GET request to retrieve the project's picture, returning the data as a Blob; the caller must handle a 404 if no thumbnail exists.",
       "params": {
-        "projectId": "The UUID of the project whose thumbnail is requested."
+        "projectId": "The UUID of the project."
       },
-      "returns": "An Observable emitting a Blob object.",
+      "returns": "An observable of a Blob.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP GET request to the backend API.",
       "calls": [
         "HttpClient.get"
       ],
@@ -219,16 +219,35 @@
       "name": "ProjectService.markOpened",
       "parent": "ProjectService",
       "signature": "markOpened(projectId: string, sceneId: string): Observable<ProjectResponse>",
-      "description": "Sends a POST request to inform the API that a specific scene within a project has been opened. It sends the sceneId in the request body and returns an Observable containing the updated ProjectResponse.",
+      "description": "Sends a POST request to mark a specific scene within a project as opened, returning the project response.",
       "params": {
-        "projectId": "The UUID of the project being marked as opened.",
-        "sceneId": "The ID of the scene within the project."
+        "projectId": "The UUID of the project.",
+        "sceneId": "The ID of the scene."
       },
-      "returns": "An Observable emitting the ProjectResponse object.",
+      "returns": "An observable of the project response.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP POST request to the backend API.",
       "calls": [
         "HttpClient.post"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/project.service.ts#ProjectService.getRevision",
+      "label": "Method",
+      "name": "ProjectService.getRevision",
+      "parent": "ProjectService",
+      "signature": "getRevision(projectId: string, etag?: string): Observable<HttpResponse<ProjectRevisionResponse>>",
+      "description": "Sends a GET request to check the project's revision, optionally including an ETag in the If-None-Match header to support conditional requests.",
+      "params": {
+        "projectId": "The UUID of the project.",
+        "etag": "Optional ETag for conditional requests."
+      },
+      "returns": "An observable of an HttpResponse containing the project revision response.",
+      "raises": [],
+      "side_effects": "makes an HTTP GET request to the backend API, potentially using custom headers.",
+      "calls": [
+        "HttpClient.get"
       ],
       "docstring_drift": ""
     },
@@ -238,13 +257,13 @@
       "name": "ProjectService.deleteProject",
       "parent": "ProjectService",
       "signature": "deleteProject(projectId: string): Observable<MessageResponse>",
-      "description": "Sends a DELETE request to permanently remove a project and all its associated assets. It returns an Observable emitting the success message response from the API.",
+      "description": "Sends a DELETE request to delete a project and all its associated assets, returning a success message response.",
       "params": {
-        "projectId": "The UUID of the project to be deleted."
+        "projectId": "The UUID of the project."
       },
-      "returns": "An Observable emitting the MessageResponse object.",
+      "returns": "An observable with the success message from the API.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "makes an HTTP DELETE request to the backend API.",
       "calls": [
         "HttpClient.delete"
       ],

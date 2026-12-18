@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "FrontPlacement",
+    "source_path": "/editor/scene/entities/front-placement.ts",
+    "doc_path": "/editor/scene/entities/front-placement.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides static methods to calculate and apply a placement point directly in front of the editor camera. It determines the target location by raycasting against scene objects or calculating a distance along the camera's forward vector. It handles vertical adjustments to ensure entities rest correctly on terrain or maintain a specified height above the ground, differentiating behavior for orthographic and perspective camera modes."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/scene/entities/front-placement.ts",
+      "target": "/editor/assets/explorer/scene-raycast.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/entities/front-placement.ts",
+      "target": "/editor/viewport/camera/viewport-2d.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

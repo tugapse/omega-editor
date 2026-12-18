@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "TerrainHeightmapSection",
+    "source_path": "/editor/terrain/inspector/components/heightmap-section/terrain-heightmap-section.ts",
+    "doc_path": "/editor/terrain/inspector/components/heightmap-section/terrain-heightmap-section.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the UI and logic for importing, applying, and exporting heightmap data within the Terrain Inspector's Sculpt tab. It handles file loading via HeightmapFileService, calculates terrain plans using HeightmapTerrain, and interacts with TerrainFactory to rebuild terrain instances. It supports exporting data both as PNG images and raw R16 files, coordinating state changes via TerrainInspectorStateService."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/inspector/components/heightmap-section/terrain-heightmap-section.ts",
+      "target": "/editor/terrain/heightmap/heightmap-terrain.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/heightmap-section/terrain-heightmap-section.ts",
+      "target": "/editor/terrain/heightmap/heightmap-file.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/heightmap-section/terrain-heightmap-section.ts",
+      "target": "/editor/terrain/creation/terrain-factory.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/heightmap-section/terrain-heightmap-section.ts",
+      "target": "/app/services/confirmation.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/heightmap-section/terrain-heightmap-section.ts",
+      "target": "/shared/file-download.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

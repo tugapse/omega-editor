@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service encapsulates all business logic for interacting with the backend API regarding project lifecycle management. It handles CRUD operations such as creating, listing, retrieving, updating, and deleting projects. It relies on an injected HttpClient to execute HTTP requests against defined project endpoints, managing data serialization and observable responses for all operations."
+    "semantic_summary": "This service class is the primary interface for all backend API interactions concerning project management within the application. It encapsulates CRUD operations, including creating, listing, retrieving, updating, and deleting projects. It handles complex interactions like project duplication, file-based imports/exports, and conditional revision checking using ETags. The service relies heavily on an injected HttpClient to manage HTTP requests against defined project endpoints."
   },
   "graph_edges": [
     {
@@ -16,9 +16,7 @@
     }
   ],
   "metadata": {
-    "environment_variables": [
-      "API_URL"
-    ],
+    "environment_variables": [],
     "external_dependencies": [
       "@angular/core",
       "@angular/common/http",

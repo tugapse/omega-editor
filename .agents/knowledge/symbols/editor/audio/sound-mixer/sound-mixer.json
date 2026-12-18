@@ -1,0 +1,431 @@
+{
+  "source_path": "/editor/audio/sound-mixer/sound-mixer.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent",
+      "label": "Class",
+      "name": "SoundMixerComponent",
+      "parent": "",
+      "signature": "export class SoundMixerComponent implements AfterViewInit, OnDestroy {",
+      "description": "Component that manages the entire sound mixing interface, orchestrating interactions between the timeline, preset management, sound design tools, and playback controls. It initializes playback with demo data on view initialization and stops playback on destruction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerPlaybackService.loadDemoSong",
+        "SoundMixerPlaybackService.stopSequence"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.hasActiveProject",
+      "label": "Property",
+      "name": "hasActiveProject",
+      "parent": "SoundMixerComponent",
+      "signature": "readonly hasActiveProject = computed(() => !!this.editorState.activeProject()?.id);",
+      "description": "Determines if there is an active project loaded in the editor state by checking the editor state service.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorStateService.activeProject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.designerTitle",
+      "label": "Property",
+      "name": "designerTitle",
+      "parent": "SoundMixerComponent",
+      "signature": "readonly designerTitle = computed(() => { ... });",
+      "description": "Determines the title displayed for the sound designer panel, checking if a timeline note or a specific preset is currently being edited.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.presets"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.ngAfterViewInit",
+      "label": "Method",
+      "name": "ngAfterViewInit",
+      "parent": "SoundMixerComponent",
+      "signature": "ngAfterViewInit(): void {",
+      "description": "Initializes the playback service by loading a default demo song using the current state's presets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerPlaybackService.loadDemoSong",
+        "SoundMixerStateService.presets"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "parent": "SoundMixerComponent",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Stops any active sequence playback when the component is destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerPlaybackService.stopSequence"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.onKeyDown",
+      "label": "Method",
+      "name": "onKeyDown",
+      "parent": "SoundMixerComponent",
+      "signature": "@HostListener('window:keydown', ['$event']) onKeyDown(event: KeyboardEvent): void {",
+      "description": "Handles global keyboard events for actions like copy, paste, duplicate, undo, redo, and playback control, but ignores events if the designer or naming prompt is active or if the target is an input/textarea/select element.",
+      "params": {
+        "event": "The keyboard event object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.selectedCount",
+        "SoundMixerStateService.hasClipboard",
+        "SoundMixerStateService.copySelection",
+        "SoundMixerStateService.pasteAt",
+        "SoundMixerStateService.duplicateSelection",
+        "SoundMixerStateService.selectAll",
+        "SoundMixerStateService.undo",
+        "SoundMixerStateService.redo",
+        "SoundMixerStateService.removeSelectedNotes",
+        "SoundMixerStateService.clearSelection",
+        "SoundMixerPlaybackService.pauseSequence",
+        "SoundMixerPlaybackService.playSequence"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.triggerPlay",
+      "label": "Method",
+      "name": "triggerPlay",
+      "parent": "SoundMixerComponent",
+      "signature": "triggerPlay(): void {",
+      "description": "Starts the sequence playback, ensuring the playhead is visible on the timeline upon start.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerPlaybackService.playSequence",
+        "MixerTimelineComponent.ensurePlayheadVisible"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.onSeek",
+      "label": "Method",
+      "name": "onSeek",
+      "parent": "SoundMixerComponent",
+      "signature": "onSeek(time: number): void {",
+      "description": "Seeks the playback position to a specified time, ensuring the playhead is visible on the timeline.",
+      "params": {
+        "time": "The time in the sequence to seek to."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerPlaybackService.seekTo",
+        "MixerTimelineComponent.ensurePlayheadVisible"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.onBpmChange",
+      "label": "Method",
+      "name": "onBpmChange",
+      "parent": "SoundMixerComponent",
+      "signature": "onBpmChange(newBpm: number): void {",
+      "description": "Updates the BPM of the project using the state service, and if the resulting ratio is not 1, it rescales the playback sequence to adjust timing.",
+      "params": {
+        "newBpm": "The new beats per minute value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.setBpm",
+        "SoundMixerPlaybackService.rescaleForBpm",
+        "MixerTimelineComponent.ensurePlayheadVisible"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.getDefaultPreset",
+      "label": "Method",
+      "name": "getDefaultPreset",
+      "parent": "SoundMixerComponent",
+      "signature": "getDefaultPreset(): SynthPreset {",
+      "description": "Creates a default, blank SynthPreset object, assigning it a unique ID and default synthesis parameters.",
+      "params": {},
+      "returns": "SynthPreset",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RandomId.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.openDesigner",
+      "label": "Method",
+      "name": "openDesigner",
+      "parent": "SoundMixerComponent",
+      "signature": "openDesigner(preset?: SynthPreset): void {",
+      "description": "Opens the sound designer panel. If a preset is provided, it loads that preset for editing; otherwise, it initializes a new default preset draft.",
+      "params": {
+        "preset": "Optional preset to load for editing."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.openDesignerForTimelineNote",
+      "label": "Method",
+      "name": "openDesignerForTimelineNote",
+      "parent": "SoundMixerComponent",
+      "signature": "openDesignerForTimelineNote(note: SynthNote): void {",
+      "description": "Opens the sound designer panel specifically to edit the preset associated with a timeline note by setting the appropriate note ID and loading the note's preset as the draft.",
+      "params": {
+        "note": "The timeline note whose preset is to be edited."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.closeDesigner",
+      "label": "Method",
+      "name": "closeDesigner",
+      "parent": "SoundMixerComponent",
+      "signature": "closeDesigner(): void {",
+      "description": "Closes the sound designer panel by resetting the editing state flags and IDs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.savePreset",
+      "label": "Method",
+      "name": "savePreset",
+      "parent": "SoundMixerComponent",
+      "signature": "savePreset(draft: SynthPreset): void {",
+      "description": "Saves the current draft preset. It either updates an existing preset if a timeline note ID is set, or saves it as a new/updated standalone preset otherwise, then closes the designer.",
+      "params": {
+        "draft": "The preset data to save."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.updateNote",
+        "SoundMixerStateService.savePreset",
+        "SoundMixerComponent.closeDesigner"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.onDragStartPreset",
+      "label": "Method",
+      "name": "onDragStartPreset",
+      "parent": "SoundMixerComponent",
+      "signature": "onDragStartPreset(event: DragEvent, preset: SynthPreset): void {",
+      "description": "Handles the start of a drag operation for a preset by setting the external drag payload to indicate a 'preset' type and setting the data transfer content to the preset's name.",
+      "params": {
+        "event": "The drag event.",
+        "preset": "The preset being dragged."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.onDragStartPattern",
+      "label": "Method",
+      "name": "onDragStartPattern",
+      "parent": "SoundMixerComponent",
+      "signature": "onDragStartPattern(event: DragEvent, pattern: SoundPatternPreset): void {",
+      "description": "Handles the start of a drag operation for a sound pattern by setting the external drag payload to indicate a 'pattern' type and setting the data transfer content to the pattern's name.",
+      "params": {
+        "event": "The drag event.",
+        "pattern": "The pattern being dragged."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.copySelected",
+      "label": "Method",
+      "name": "copySelected",
+      "parent": "SoundMixerComponent",
+      "signature": "copySelected(): void {",
+      "description": "Copies the currently selected notes by calling the state service's copySelection method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.copySelection"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.pasteClipboard",
+      "label": "Method",
+      "name": "pasteClipboard",
+      "parent": "SoundMixerComponent",
+      "signature": "pasteClipboard(): void {",
+      "description": "Pastes the contents of the clipboard state. It determines the target time as either the current playback time or the end time of the selected notes, and sets the target track based on the minimum track index of selected notes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.selectedNotes",
+        "SoundMixerPlaybackService.playbackTime",
+        "SoundMixerStateService.pasteAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.openPatternNamePrompt",
+      "label": "Method",
+      "name": "openPatternNamePrompt",
+      "parent": "SoundMixerComponent",
+      "signature": "openPatternNamePrompt(): void {",
+      "description": "Initiates the process to name a new pattern by setting the pattern name draft and setting the naming pattern flag to true, provided there are selected notes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.confirmSavePattern",
+      "label": "Method",
+      "name": "confirmSavePattern",
+      "parent": "SoundMixerComponent",
+      "signature": "confirmSavePattern(): void {",
+      "description": "Finalizes the creation of a new pattern using the drafted name and the current selection. If creation succeeds, it sets the active tab to 'patterns' and shows a success toast.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.createPatternFromSelection",
+        "ToastService.success",
+        "PresetListComponent.activeTab"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.saveWavToProject",
+      "label": "Method",
+      "name": "saveWavToProject",
+      "parent": "SoundMixerComponent",
+      "signature": "async saveWavToProject(): Promise<void> {",
+      "description": "Renders the current sequence as a WAV audio blob and uploads it as an asset to the active project. It sets an 'isSavingAsset' flag during the process and handles success or failure by showing a toast notification.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorStateService.activeProject",
+        "SoundMixerPlaybackService.renderWavBlob",
+        "AssetService.uploadAsset",
+        "ToastService.success",
+        "ToastService.error"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.saveProjectJson",
+      "label": "Method",
+      "name": "saveProjectJson",
+      "parent": "SoundMixerComponent",
+      "signature": "saveProjectJson(): void {",
+      "description": "Exports the entire current state of the sound mixer project into a JSON format and triggers a download of this blob.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.toProjectData",
+        "FileDownloadService.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.loadProjectJson",
+      "label": "Method",
+      "name": "loadProjectJson",
+      "parent": "SoundMixerComponent",
+      "signature": "async loadProjectJson(file: File): Promise<void> {",
+      "description": "Loads a mixer project from a provided File object. It first stops any current playback, parses the JSON content, loads the data into the state service, and notifies the user of success or failure.",
+      "params": {
+        "file": "The file object containing the mixer project data."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerPlaybackService.stopSequence",
+        "SoundMixerStateService.loadProjectData",
+        "ToastService.success",
+        "ToastService.error"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/sound-mixer.ts#SoundMixerComponent.clearTimeline",
+      "label": "Method",
+      "name": "clearTimeline",
+      "parent": "SoundMixerComponent",
+      "signature": "clearTimeline(): void {",
+      "description": "Prompts the user for confirmation before clearing all notes and sequences from the timeline. If confirmed, it stops playback and clears the sequence state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.sequence",
+        "ConfirmationService.confirm",
+        "SoundMixerPlaybackService.stopSequence",
+        "SoundMixerStateService.clearSequence"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

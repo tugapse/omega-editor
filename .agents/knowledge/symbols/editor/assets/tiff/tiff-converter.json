@@ -1,0 +1,87 @@
+{
+  "source_path": "/editor/assets/tiff/tiff-converter.ts",
+  "symbols": [
+    {
+      "id": "src/editor/assets/tiff/tiff-converter.ts#queue",
+      "label": "Variable",
+      "name": "queue",
+      "parent": "",
+      "signature": "let queue: Promise<unknown> = Promise.resolve();",
+      "description": "Holds the promise representing the ongoing or last completed conversion operation. It is initialized to a resolved promise to ensure sequential execution starts correctly.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global state of the conversion queue.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/tiff/tiff-converter.ts#TiffConverter",
+      "label": "Class",
+      "name": "TiffConverter",
+      "parent": "",
+      "signature": "export class TiffConverter {",
+      "description": "Service that provides static methods for converting TIFF files into PNG format, managing conversion requests sequentially via a shared queue.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/tiff/tiff-converter.ts#TiffConverter.pngName",
+      "label": "Method",
+      "name": "TiffConverter.pngName",
+      "parent": "TiffConverter",
+      "signature": "static pngName(name: string): string",
+      "description": "Generates the expected PNG filename from a given TIFF filename by replacing any .tiff or .tif extension with .png. This ensures the output file has the correct extension.",
+      "params": {
+        "name": "The TIFF's name."
+      },
+      "returns": "The same name ending in .png.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/tiff/tiff-converter.ts#TiffConverter.toPng",
+      "label": "Method",
+      "name": "TiffConverter.toPng",
+      "parent": "TiffConverter",
+      "signature": "static toPng(file: File): Promise<File>",
+      "description": "Queues a TIFF file for conversion to PNG format. It chains the conversion behind the existing queue promise, ensuring that conversions happen strictly one after another. It returns a promise that resolves with the resulting PNG File object.",
+      "params": {
+        "file": "The TIFF file object to convert."
+      },
+      "returns": "A promise that resolves to the resulting PNG File object.",
+      "raises": [],
+      "side_effects": "mutates the global 'queue' promise state to enforce sequential execution.",
+      "calls": [
+        "TiffConverter.convert"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/tiff/tiff-converter.ts#TiffConverter.convert",
+      "label": "Method",
+      "name": "TiffConverter.convert",
+      "parent": "TiffConverter",
+      "signature": "private static async convert(file: File): Promise<File>",
+      "description": "Executes the actual TIFF to PNG conversion pipeline for a given file. It reads the file buffer, decodes the TIFF data, transforms it to RGBA8 format, encodes it as PNG bytes, and constructs a new File object.",
+      "params": {
+        "file": "The TIFF file object to be converted."
+      },
+      "returns": "A File object representing the resulting PNG image.",
+      "raises": [],
+      "side_effects": "reads the input file buffer from disk/memory; calls external encoding/decoding logic.",
+      "calls": [
+        "TiffDecoder.decode",
+        "TiffSamples.toRgba8",
+        "ImageCodec.encodePng"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

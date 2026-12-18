@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "song-pitch",
+    "source_path": "/editor/audio/sound-mixer/game-demo-songs/song-pitch.ts",
+    "doc_path": "/editor/audio/sound-mixer/game-demo-songs/song-pitch.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides utility functions for musical pitch conversion, specifically mapping scientific pitch notation strings (like \"C5\") to their corresponding frequency in Hertz (Hz). It relies on a static lookup table, NOTE_OFFSETS, to determine MIDI offsets for various notes. The core logic calculates the MIDI number from the pitch string and then applies the standard frequency formula based on A4=440Hz. It defaults to 440Hz if the input pitch format does not match the expected regex pattern."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/audio/sound-mixer/game-demo-songs/song-pitch.ts",
+      "target": "/editor/audio/sound-mixer/game-demo-songs/song-pitch.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

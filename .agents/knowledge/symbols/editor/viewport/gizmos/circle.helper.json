@@ -1,0 +1,89 @@
+{
+  "source_path": "/editor/viewport/gizmos/circle.helper.ts",
+  "symbols": [
+    {
+      "id": "src/editor/viewport/gizmos/circle.helper.ts#CircleHelper",
+      "label": "Class",
+      "name": "CircleHelper",
+      "parent": "",
+      "signature": "export class CircleHelper {",
+      "description": "Service that manages the creation, rendering, and destruction of a circle geometry using WebGL2. It abstracts the low-level buffer management required to draw a circle shape.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/circle.helper.ts#CircleHelper.constructor",
+      "label": "Constructor",
+      "name": "CircleHelper.constructor",
+      "parent": "CircleHelper",
+      "signature": "constructor(private _gl: WebGL2RenderingContext)",
+      "description": "Constructs the helper by generating circle geometry and setting up WebGL buffers. It calls createCircleGeometry to get vertex and index data, then creates and populates the vertex and index buffers using the provided WebGL2RenderingContext.",
+      "params": {
+        "_gl": "The WebGL2RenderingContext used for all buffer operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates WebGL buffers (vertexBuffer, indexBuffer) on the GPU.",
+      "calls": [
+        "CircleHelper.createCircleGeometry"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/circle.helper.ts#CircleHelper.createCircleGeometry",
+      "label": "Method",
+      "name": "CircleHelper.createCircleGeometry",
+      "parent": "CircleHelper",
+      "signature": "private createCircleGeometry(radius = 1.0, segments = 64): { vertices: number[], indices: number[] }",
+      "description": "Generates the vertex and index data required to define a circle. It iterates from 0 to segments, calculating the (x, y) coordinates for each point based on the provided radius and angle, and populates arrays for vertices and indices.",
+      "params": {
+        "radius": "The radius of the circle, defaults to 1.0.",
+        "segments": "The number of segments to approximate the circle, defaults to 64."
+      },
+      "returns": "An object containing the vertices (number[]) and indices (number[]).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/circle.helper.ts#CircleHelper.draw",
+      "label": "Method",
+      "name": "CircleHelper.draw",
+      "parent": "CircleHelper",
+      "signature": "public draw(shader: Shader, pointSize: number = 1.0, asPoints: boolean = false): void",
+      "description": "Renders the circle geometry using the provided shader. It first checks for a valid shader program; if present, it activates the shader, binds the vertex and index buffers, sets necessary attributes and uniforms, and then calls drawElements, either as points or as a line loop based on the asPoints flag.",
+      "params": {
+        "shader": "The shader object to use for rendering.",
+        "pointSize": "The size to use if rendering as points, defaults to 1.0.",
+        "asPoints": "If true, draws the circle as points; otherwise, draws it as a line loop, defaults to false."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Performs rendering operations on the GPU via the WebGL context.",
+      "calls": [
+        "Shader.use",
+        "Shader.loadDataIntoShader"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/circle.helper.ts#CircleHelper.destroy",
+      "label": "Method",
+      "name": "CircleHelper.destroy",
+      "parent": "CircleHelper",
+      "signature": "public destroy(): void",
+      "description": "Releases the WebGL buffers associated with this circle helper. It explicitly calls deleteBuffer on both the vertex and index buffers to free up GPU memory.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Frees GPU memory by deleting WebGL buffers.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

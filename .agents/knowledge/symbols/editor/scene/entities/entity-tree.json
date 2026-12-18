@@ -1,0 +1,159 @@
+{
+  "source_path": "/editor/scene/entities/entity-tree.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/entity-tree.ts#EntityTree",
+      "label": "Class",
+      "name": "EntityTree",
+      "parent": "",
+      "signature": "export class EntityTree {",
+      "description": "Provides static utility methods for manipulating the hierarchical structure (tree) of entities within a scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-tree.ts#EntityTree.remove",
+      "label": "Method",
+      "name": "EntityTree.remove",
+      "parent": "EntityTree",
+      "signature": "static remove(scene: Scene, entity: SceneEntity): void",
+      "description": "Removes an entity and everything under it from the scene. It first filters scene objects to find direct children of the entity, recursively calls remove on those children, and finally calls scene.removeEntity on the entity itself.",
+      "params": {
+        "scene": "The scene containing the entity.",
+        "entity": "The entity to remove and its entire subtree."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the scene by removing the entity and its subtree from scene.objects and calling scene.removeEntity.",
+      "calls": [
+        "EntityTree.remove",
+        "Scene.removeEntity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-tree.ts#EntityTree.uniqueName",
+      "label": "Method",
+      "name": "EntityTree.uniqueName",
+      "parent": "EntityTree",
+      "signature": "static uniqueName(taken: Iterable<string>, base: string): string",
+      "description": "Generates a unique name for an entity based on a base name and a list of existing names. It first checks if the base name is available in the provided set of taken names; if not, it returns the base name. Otherwise, it strips any existing '(N)' suffix to find the stem and iteratively increments a counter until a unique name is found.",
+      "params": {
+        "taken": "An iterable collection of names already in use.",
+        "base": "The base name to check for uniqueness."
+      },
+      "returns": "A unique name string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-tree.ts#EntityTree.placeAfter",
+      "label": "Method",
+      "name": "EntityTree.placeAfter",
+      "parent": "EntityTree",
+      "signature": "static placeAfter(objects: SceneEntity[], entity: SceneEntity, anchor: SceneEntity): void",
+      "description": "Moves an entity to be placed immediately after a specified anchor entity within the provided array of sibling objects. It first checks if the entity exists in the objects array and if the anchor is included; if so, it removes the entity from its current position and inserts it immediately following the anchor's index.",
+      "params": {
+        "objects": "The array of scene entities (siblings).",
+        "entity": "The entity to move.",
+        "anchor": "The entity after which the target entity should be placed."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the objects array by removing and re-inserting the entity.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-tree.ts#EntityTree.isDescendant",
+      "label": "Method",
+      "name": "EntityTree.isDescendant",
+      "parent": "EntityTree",
+      "signature": "static isDescendant(entity: SceneEntity, ancestor: SceneEntity): boolean",
+      "description": "Checks if a given ancestor entity is located anywhere in the parent chain lineage of the provided entity. It traverses upwards from the entity's parent using the parent link until it reaches the root or finds a match with the ancestor's transform.",
+      "params": {
+        "entity": "The entity whose ancestry is being checked.",
+        "ancestor": "The potential ancestor entity."
+      },
+      "returns": "True if the ancestor is in the entity's lineage, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-tree.ts#EntityTree.topLevel",
+      "label": "Method",
+      "name": "EntityTree.topLevel",
+      "parent": "EntityTree",
+      "signature": "static topLevel(entities: SceneEntity[]): SceneEntity[]",
+      "description": "Filters a collection of entities to return only those that are top-level within the scene hierarchy. It first creates a unique list from the input entities, then filters this list to keep only entities for which no other entity in the list is a descendant.",
+      "params": {
+        "entities": "An array of all scene entities."
+      },
+      "returns": "An array containing only the top-level entities.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityTree.isDescendant"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-tree.ts#EntityTree.subtree",
+      "label": "Method",
+      "name": "EntityTree.subtree",
+      "parent": "EntityTree",
+      "signature": "static subtree(objects: SceneEntity[], root: SceneEntity): SceneEntity[]",
+      "description": "Collects the root entity along with all of its descendants within the scene structure. It initializes the result array with the root and iteratively scans all objects to find entities whose parent's parent entity matches an entity already in the result array, adding them to the collection.",
+      "params": {
+        "objects": "The array of all scene objects to search within.",
+        "root": "The root entity whose entire subtree should be collected."
+      },
+      "returns": "An array containing the root entity and all its descendants.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-tree.ts#EntityTree.move",
+      "label": "Method",
+      "name": "EntityTree.move",
+      "parent": "EntityTree",
+      "signature": "static move(objects: SceneEntity[], entity: SceneEntity, target: SceneEntity, position: DropPosition): void",
+      "description": "Moves an entity to a new position relative to a target entity within the sibling list. It determines the correct parent context based on the 'position' argument ('inside' implies the target's transform, otherwise the target's parent's transform). It updates the entity's parent if necessary, and then splices the entity out of its current position and inserts it into the objects array at the calculated position relative to the target.",
+      "params": {
+        "objects": "The array of scene entities (siblings) to modify.",
+        "entity": "The entity being moved.",
+        "target": "The entity defining the placement context.",
+        "position": "Specifies whether the entity should be inside, above, or below the target."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the objects array and modifies the entity's parent transform.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-tree.ts#DropPosition",
+      "label": "Type",
+      "name": "DropPosition",
+      "parent": "",
+      "signature": "export type DropPosition = 'above' | 'below' | 'inside'",
+      "description": "A type alias defining the possible placement contexts when moving an entity relative to a target entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

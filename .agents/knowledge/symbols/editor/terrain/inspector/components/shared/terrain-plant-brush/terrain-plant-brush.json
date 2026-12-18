@@ -1,0 +1,309 @@
+{
+  "source_path": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush",
+      "label": "Class",
+      "name": "TerrainPlantBrush",
+      "parent": "",
+      "signature": "export class TerrainPlantBrush {",
+      "description": "Component that provides a reusable UI panel for painting, erasing, or restoring plant and ground-detail channels within the terrain editor. It manages brush parameters and emits events based on user interaction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.tr",
+      "label": "Property",
+      "name": "TerrainPlantBrush.tr",
+      "parent": "TerrainPlantBrush",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only reference to the translation utility function, used to fetch localized strings for UI elements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.channel",
+      "label": "Property",
+      "name": "TerrainPlantBrush.channel",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Input() channel!: PlantChannel;",
+      "description": "The plant channel identifier that this brush component operates on. This input dictates which terrain layer the brush affects.",
+      "params": {
+        "channel": "The plant channel identifier"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.autoFill",
+      "label": "Property",
+      "name": "TerrainPlantBrush.autoFill",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Input() autoFill = false;",
+      "description": "A boolean flag that controls whether the auto-fill feature is enabled for the brush operations.",
+      "params": {
+        "autoFill": "Flag to enable/disable auto-fill"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.active",
+      "label": "Property",
+      "name": "TerrainPlantBrush.active",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Input() active = false;",
+      "description": "A boolean flag indicating the current operational state of the brush, determining if it is actively being used for painting.",
+      "params": {
+        "active": "Flag indicating if the brush is active"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.activeMode",
+      "label": "Property",
+      "name": "TerrainPlantBrush.activeMode",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Input() activeMode: PlantPaintMode = 'draw';",
+      "description": "The current painting mode selected for the brush, which can be 'draw', 'erase', or 'restore'. This mode dictates the brush's effect on the terrain channel.",
+      "params": {
+        "activeMode": "The current mode ('draw', 'erase', or 'restore')"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.brushRadius",
+      "label": "Property",
+      "name": "TerrainPlantBrush.brushRadius",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Input() brushRadius = 10;",
+      "description": "The radius defining the area of effect for the brush application. This value controls the spatial extent of painting or erasing.",
+      "params": {
+        "brushRadius": "The radius of the brush"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.brushStrength",
+      "label": "Property",
+      "name": "TerrainPlantBrush.brushStrength",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Input() brushStrength = 0.5;",
+      "description": "The intensity or strength applied during brush operations. It modulates how strongly the brush affects the terrain data.",
+      "params": {
+        "brushStrength": "The strength of the brush"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.brushHardness",
+      "label": "Property",
+      "name": "TerrainPlantBrush.brushHardness",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Input() brushHardness = 0.35;",
+      "description": "The hardness factor applied during brush strokes. This influences the transition or falloff of the brush effect at its edges.",
+      "params": {
+        "brushHardness": "The hardness of the brush"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.canUndo",
+      "label": "Property",
+      "name": "TerrainPlantBrush.canUndo",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Input() canUndo = false;",
+      "description": "A flag indicating whether the undo functionality is currently available to the user.",
+      "params": {
+        "canUndo": "Flag indicating if undo is possible"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.canRedo",
+      "label": "Property",
+      "name": "TerrainPlantBrush.canRedo",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Input() canRedo = false;",
+      "description": "A flag indicating whether the redo functionality is currently available to the user.",
+      "params": {
+        "canRedo": "Flag indicating if redo is possible"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.hasPainted",
+      "label": "Property",
+      "name": "TerrainPlantBrush.hasPainted",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Input() hasPainted = false;",
+      "description": "A flag indicating whether any painting action has been performed by the brush.",
+      "params": {
+        "hasPainted": "Flag indicating if the brush has painted anything"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.toggleAutoFill",
+      "label": "Method",
+      "name": "TerrainPlantBrush.toggleAutoFill",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Output() toggleAutoFill = new EventEmitter<void>();",
+      "description": "Emits an event signaling that the state of the auto-fill feature has been toggled by the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.selectMode",
+      "label": "Method",
+      "name": "TerrainPlantBrush.selectMode",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Output() selectMode = new EventEmitter<PlantPaintMode>();",
+      "description": "Emits an event carrying the selected painting mode when the user changes the brush mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.brushChange",
+      "label": "Method",
+      "name": "TerrainPlantBrush.brushChange",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Output() brushChange = new EventEmitter<BrushChangeEvent>();",
+      "description": "Emits an event whenever any of the brush parameters (like radius, strength, or hardness) are modified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.undo",
+      "label": "Method",
+      "name": "TerrainPlantBrush.undo",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Output() undo = new EventEmitter<void>();",
+      "description": "Emits an event when the user requests an undo action.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.redo",
+      "label": "Method",
+      "name": "TerrainPlantBrush.redo",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Output() redo = new EventEmitter<void>();",
+      "description": "Emits an event when the user requests a redo action.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.clear",
+      "label": "Method",
+      "name": "TerrainPlantBrush.clear",
+      "parent": "TerrainPlantBrush",
+      "signature": "@Output() clear = new EventEmitter<void>();",
+      "description": "Emits an event signaling that the brush has been cleared.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.plantModes",
+      "label": "Property",
+      "name": "TerrainPlantBrush.plantModes",
+      "parent": "TerrainPlantBrush",
+      "signature": "readonly plantModes: { id: PlantPaintMode; label: string; icon: string; hint: string }[] = [",
+      "description": "Defines the fixed list of available plant painting modes for the brush, including 'draw', 'erase', and 'restore'. This array is hardcoded and must be manually updated to add new modes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr.plantChannel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-plant-brush/terrain-plant-brush.ts#TerrainPlantBrush.channelLabel",
+      "label": "Method",
+      "name": "TerrainPlantBrush.channelLabel",
+      "parent": "TerrainPlantBrush",
+      "signature": "get channelLabel(): string {",
+      "description": "Retrieves and returns the human-readable label corresponding to the current plant channel by calling TerrainLabels.plantChannel.",
+      "params": {},
+      "returns": "the label of the channel",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLabels.plantChannel"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

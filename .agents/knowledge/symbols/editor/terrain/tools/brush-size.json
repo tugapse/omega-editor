@@ -1,0 +1,50 @@
+{
+  "source_path": "/editor/terrain/tools/brush-size.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/tools/brush-size.ts#BRUSH_SIZE_RANGE",
+      "label": "Constant",
+      "name": "BRUSH_SIZE_RANGE",
+      "parent": "",
+      "signature": "export const BRUSH_SIZE_RANGE: [number, number] = [1, 80];",
+      "description": "Defines the minimum and maximum allowed values for the terrain brush size, which controls the range for size adjustments via mouse wheel input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/brush-size.ts#BrushSize",
+      "label": "Class",
+      "name": "BrushSize",
+      "parent": "",
+      "signature": "export class BrushSize {",
+      "description": "A utility class responsible for calculating and constraining the terrain brush size based on user input, specifically mouse wheel notches.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/brush-size.ts#BrushSize.afterWheel",
+      "label": "Method",
+      "name": "BrushSize.afterWheel",
+      "parent": "BrushSize",
+      "signature": "static afterWheel(radius: number, notches: number): number",
+      "description": "Calculates the next potential brush size by applying an exponential factor based on the notches. It then adjusts this size based on whether the notches are positive or negative, and finally clamps the result within the defined BRUSH_SIZE_RANGE.",
+      "params": {
+        "radius": "The current brush radius.",
+        "notches": "The number of wheel notches, positive for increasing size, negative for decreasing size."
+      },
+      "returns": "The calculated and clamped brush size in meters.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "source_path": "/editor/viewport/scene-editor/camera-preview.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#PREVIEW_TEXTURE",
+      "label": "Constant",
+      "name": "PREVIEW_TEXTURE",
+      "parent": "",
+      "signature": "export const PREVIEW_TEXTURE = 'omega-editor-camera-preview';",
+      "description": "A string constant used to identify the specific render texture that the selected camera draws into for the preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#PreviewRect",
+      "label": "Type",
+      "name": "PreviewRect",
+      "parent": "",
+      "signature": "export interface PreviewRect { x: number; y: number; width: number; height: number; }",
+      "description": "Defines the rectangular area in canvas pixels where the camera preview will be rendered.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#VS",
+      "label": "Constant",
+      "name": "VS",
+      "parent": "",
+      "signature": "const VS = `#version 300 es\nout vec2 v_uv;\nvoid main() {\n  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));\n  v_uv = p;\n  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n}`;",
+      "description": "A hardcoded string containing the GLSL vertex shader source code used for drawing the preview texture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#FS",
+      "label": "Constant",
+      "name": "FS",
+      "parent": "",
+      "signature": "const FS = `#version 300 es\nprecision mediump float;\nin vec2 v_uv;\nuniform sampler2D u_tex;\nout vec4 color;\nvoid main() { color = vec4(texture(u_tex, v_uv).rgb, 1.0); }`;",
+      "description": "A hardcoded string containing the GLSL fragment shader source code used for rendering the preview texture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#CameraPreview",
+      "label": "Class",
+      "name": "CameraPreview",
+      "parent": "",
+      "signature": "export class CameraPreview {",
+      "description": "Manages the rendering and lifecycle of a small, real-time preview window showing what a selected camera sees within the scene editor viewport. It handles setting up the camera to render to a texture, drawing that texture onto the canvas, and cleaning up resources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#CameraPreview.constructor",
+      "label": "Constructor",
+      "name": "CameraPreview.constructor",
+      "parent": "CameraPreview",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the CameraPreview instance by accepting the WebGL2RenderingContext required for all rendering operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#CameraPreview.begin",
+      "label": "Method",
+      "name": "CameraPreview.begin",
+      "parent": "CameraPreview",
+      "signature": "begin(selected: SceneEntity | null | undefined, ratio: number): void",
+      "description": "Prepares the preview for rendering by checking if the selected entity is an active camera. If it is, it calculates the required preview rectangle and temporarily configures the camera to render its output into the designated PREVIEW_TEXTURE.",
+      "params": {
+        "selected": "The selected scene entity, expected to be a Camera.",
+        "ratio": "The aspect ratio for calculating the preview size."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the selected camera's targetTexture, targetWidth, and targetHeight if it doesn't already target a texture.",
+      "calls": [
+        "CameraPreview.rect"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#CameraPreview.end",
+      "label": "Method",
+      "name": "CameraPreview.end",
+      "parent": "CameraPreview",
+      "signature": "end(): void",
+      "description": "Restores the camera's original rendering configuration after the scene has rendered. It retrieves the render texture associated with the preview texture and then calls the draw method to render that texture onto the canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Restores the camera's original rendering configuration; renders the preview texture to the canvas.",
+      "calls": [
+        "Resources.for(this.gl).getRenderTexture",
+        "CameraPreview.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#CameraPreview.destroy",
+      "label": "Method",
+      "name": "CameraPreview.destroy",
+      "parent": "CameraPreview",
+      "signature": "destroy(): void",
+      "description": "Cleans up all associated WebGL resources, specifically deleting the compiled program and the vertex array object to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes WebGL program and vertex array object.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#CameraPreview.draw",
+      "label": "Method",
+      "name": "CameraPreview.draw",
+      "parent": "CameraPreview",
+      "signature": "private draw(texture: WebGLTexture, r: PreviewRect): void",
+      "description": "Renders the provided WebGL texture onto the canvas within the specified rectangle, including drawing a border frame around the content. It sets up the necessary WebGL state, draws the border, and then draws the texture using the compiled program.",
+      "params": {
+        "texture": "The WebGLTexture to draw.",
+        "r": "The rectangle defining the drawing area."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas rendering state (viewport, scissor test, depth/blend/cull) and draws to the canvas.",
+      "calls": [
+        "CameraPreview.ensureProgram"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#CameraPreview.ensureProgram",
+      "label": "Method",
+      "name": "CameraPreview.ensureProgram",
+      "parent": "CameraPreview",
+      "signature": "private ensureProgram(): WebGLProgram | null",
+      "description": "Compiles and links the necessary GLSL shaders (VS and FS) and sets up the Vertex Array Object (VAO) required for drawing the preview texture. It caches the resulting program and VAO for subsequent calls.",
+      "params": {},
+      "returns": "The compiled WebGLProgram, or null if compilation or linking fails.",
+      "raises": [],
+      "side_effects": "Creates and caches the WebGLProgram and WebGLVertexArrayObject.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/camera-preview.ts#CameraPreview.rect",
+      "label": "Method",
+      "name": "CameraPreview.rect",
+      "parent": "CameraPreview",
+      "signature": "static rect(canvasWidth: number, canvasHeight: number, ratio: number, margin = 12): PreviewRect | null",
+      "description": "Calculates the required PreviewRect based on the total canvas dimensions and the desired aspect ratio. It enforces minimum size constraints and adjusts dimensions to fit within a maximum height constraint.",
+      "params": {
+        "canvasWidth": "The total width of the canvas.",
+        "canvasHeight": "The total height of the canvas.",
+        "ratio": "The aspect ratio of the preview.",
+        "margin": "The margin to leave from the edges (default 12)."
+      },
+      "returns": "The calculated PreviewRect, or null if dimensions are too small or the ratio is invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

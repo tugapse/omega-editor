@@ -1,0 +1,276 @@
+{
+  "source_path": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#TerrainReliefGenerator",
+      "label": "Class",
+      "name": "TerrainReliefGenerator",
+      "parent": "",
+      "signature": "export class TerrainReliefGenerator implements OnInit, OnDestroy",
+      "description": "Component that manages the UI and logic for generating and previewing terrain relief based on user inputs. It handles preset application, seed control, and preview rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#previewCanvas",
+      "label": "Property",
+      "name": "previewCanvas",
+      "parent": "TerrainReliefGenerator",
+      "signature": "@ViewChild('preview') set previewCanvas(ref: ElementRef<HTMLCanvasElement> | undefined)",
+      "description": "Sets the internal reference to the HTMLCanvasElement used for displaying the terrain preview. It automatically calls drawPreview() upon successful assignment.",
+      "params": {
+        "ref": "The ElementRef pointing to the canvas element used for preview."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls drawPreview()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#constructor",
+      "label": "Constructor",
+      "name": "constructor",
+      "parent": "TerrainReliefGenerator",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService, private readonly cdr: ChangeDetectorRef)",
+      "description": "Initializes the component by accepting the state service and the change detector reference.",
+      "params": {
+        "state": "The service holding the current state of the terrain inspector.",
+        "cdr": "The ChangeDetectorRef used to manually trigger change detection."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "parent": "TerrainReliefGenerator",
+      "signature": "ngOnInit(): void",
+      "description": "Initializes the component by subscribing to the state's previewChanged observable. When a state change occurs, it schedules a preview redraw.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "subscribes to TerrainInspectorStateService.previewChanged$ and calls schedulePreview() on change",
+      "calls": [
+        "TerrainInspectorStateService.previewChanged$"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "parent": "TerrainReliefGenerator",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up component resources by unsubscribing from state changes and cancelling any pending animation frames to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "unsubscribes from previewSub and calls cancelAnimationFrame()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#reliefPreset",
+      "label": "Property",
+      "name": "reliefPreset",
+      "parent": "TerrainReliefGenerator",
+      "signature": "get reliefPreset(): string | null",
+      "description": "Retrieves the name of the relief preset that matches the current relief values held in the state. Returns null if no preset matches.",
+      "params": {},
+      "returns": "The name of the matching preset, or null if none matches",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefOptions.matchingPreset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#setRelief",
+      "label": "Method",
+      "name": "setRelief",
+      "parent": "TerrainReliefGenerator",
+      "signature": "setRelief(f: ReliefField, e: Event): void",
+      "description": "Updates a specific relief field value based on user input from an HTML element. It rounds the value if the field step is 1 or greater, updates the state, and requests a preview update.",
+      "params": {
+        "f": "The ReliefField defining the field being modified.",
+        "e": "The event object from the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.state.relief and calls this.state.requestPreview()",
+      "calls": [
+        "this.state.requestPreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#setSeed",
+      "label": "Method",
+      "name": "setSeed",
+      "parent": "TerrainReliefGenerator",
+      "signature": "setSeed(e: Event): void",
+      "description": "Sets the terrain generation seed based on user input from an HTML element. It rounds the input value to the nearest integer, updates the state, and requests a preview update.",
+      "params": {
+        "e": "The event object from the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.state.relief and calls this.state.requestPreview()",
+      "calls": [
+        "this.state.requestPreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#randomSeed",
+      "label": "Method",
+      "name": "randomSeed",
+      "parent": "TerrainReliefGenerator",
+      "signature": "randomSeed(): void",
+      "description": "Generates a new random seed for the terrain generation by calculating a random integer between 0 and 99999, updates the state, and requests a preview update.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.state.relief and calls this.state.requestPreview()",
+      "calls": [
+        "this.state.requestPreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#applyReliefPreset",
+      "label": "Method",
+      "name": "applyReliefPreset",
+      "parent": "TerrainReliefGenerator",
+      "signature": "applyReliefPreset(id: string): void",
+      "description": "Applies a predefined relief preset identified by an ID to the current relief settings. It updates the state and triggers a preview refresh.",
+      "params": {
+        "id": "The ID of the preset to apply."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.state.relief and calls this.state.requestPreview()",
+      "calls": [
+        "ReliefOptions.withPreset",
+        "this.state.requestPreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#revertRelief",
+      "label": "Method",
+      "name": "revertRelief",
+      "parent": "TerrainReliefGenerator",
+      "signature": "revertRelief(): void",
+      "description": "Reverts the terrain relief to the values recorded from the last successful terrain generation, and restores biome options if they were previously set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.state.relief and this.state.biomes and calls this.state.requestPreview()",
+      "calls": [
+        "ReliefOptions.from",
+        "Biomes.clone",
+        "this.state.requestPreview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#applyBiomeLooks",
+      "label": "Method",
+      "name": "applyBiomeLooks",
+      "parent": "TerrainReliefGenerator",
+      "signature": "applyBiomeLooks(): void",
+      "description": "Updates the terrain relief state by merging the current biomes with the terrain relief structure, ensuring that biome layers and plants are kept without altering height values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.state.terrain.relief and this.state.biomes",
+      "calls": [
+        "Biomes.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#generate",
+      "label": "Method",
+      "name": "generate",
+      "parent": "TerrainReliefGenerator",
+      "signature": "async generate(): Promise<void>",
+      "description": "Generates the terrain relief based on current settings across a single frame. It saves the current state, executes a job chain (ReliefJob followed optionally by ErosionJob), and reverts the state if the job fails.",
+      "params": {},
+      "returns": "A Promise that resolves when the generation process is complete",
+      "raises": [],
+      "side_effects": "mutates terrain state via terrain.beginStroke(), terrain.history.save(), terrain.endStroke(), terrain.undo(), updates state via state.notifyHistoryChanged() and state.notifySceneEdited()",
+      "calls": [
+        "this.state.runJob",
+        "ReliefJob.steps",
+        "ErosionJob.steps",
+        "terrain.beginStroke",
+        "terrain.endStroke",
+        "terrain.undo",
+        "this.state.notifyHistoryChanged",
+        "this.state.notifySceneEdited"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#cancel",
+      "label": "Method",
+      "name": "cancel",
+      "parent": "TerrainReliefGenerator",
+      "signature": "cancel(): void",
+      "description": "Stops any currently running terrain generation job, ensuring that any partial work done is undone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls this.state.cancelJob()",
+      "calls": [
+        "this.state.cancelJob"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#schedulePreview",
+      "label": "Method",
+      "name": "schedulePreview",
+      "parent": "TerrainReliefGenerator",
+      "signature": "private schedulePreview(): void",
+      "description": "Schedules the drawing of the preview frame using requestAnimationFrame. It first cancels any previously scheduled frame to ensure only the latest state is rendered.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls cancelAnimationFrame() and sets this.previewFrame",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts#drawPreview",
+      "label": "Method",
+      "name": "drawPreview",
+      "parent": "TerrainReliefGenerator",
+      "signature": "private drawPreview(): void",
+      "description": "Draws the current terrain relief preview onto the canvas element. It calculates the area, retrieves overrides, determines the blending function based on the active mask, renders the image data using ReliefPreviewRenderer, and updates the preview range display.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.previewRange, draws to this.previewEl, calls this.cdr.detectChanges()",
+      "calls": [
+        "Heightmaps.areaOf",
+        "grid.biomeOverrides",
+        "ReliefPreviewRenderer.relief",
+        "this.cdr.detectChanges"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

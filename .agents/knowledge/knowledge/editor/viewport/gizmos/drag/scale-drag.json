@@ -1,0 +1,41 @@
+{
+  "component": {
+    "name": "ScaleDrag",
+    "source_path": "/editor/viewport/gizmos/drag/scale-drag.ts",
+    "doc_path": "/editor/viewport/gizmos/drag/scale-drag.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "ScaleDrag is a class inheriting from GizmoDrag responsible for implementing scaling operations on an entity within the editor viewport along a specified axis. It captures the initial local scale upon instantiation and calculates a scaling factor based on the distance between the current mouse position and the initial state. This factor is then applied to the entity's scale, potentially modified by an active GizmoSnap instance, before updating the transform's local scale."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/gizmos/drag/scale-drag.ts",
+      "target": "/editor/viewport/gizmos/drag/gizmo-drag.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/gizmos/drag/scale-drag.ts",
+      "target": "/editor/viewport/gizmos/drag/gizmo-axes.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/gizmos/drag/scale-drag.ts",
+      "target": "/editor/viewport/gizmos/drag/gizmo-snap.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/gizmos/drag/scale-drag.ts",
+      "target": "/editor/viewport/gizmos/drag/gizmo-view.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

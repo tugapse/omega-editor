@@ -3,10 +3,10 @@
     "name": "AuthInterceptor",
     "source_path": "/app/api/auth.interceptor.ts",
     "doc_path": "/app/api/auth.interceptor.json",
-    "type": "utility"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as an Angular HTTP Interceptor, responsible for injecting authentication tokens into all outgoing HTTP requests by setting the Authorization Bearer header. Its primary architectural role is to manage session state upon network failure, specifically by catching 401 Unauthorized responses. Upon detecting a 401, it clears the local session via AuthService and redirects the user to the login page using the Router."
+    "semantic_summary": "This component acts as an HTTP request interceptor, responsible for automatically injecting the authentication token into all outgoing requests by cloning them and setting the Authorization header. Its primary architectural role is to manage authentication state by catching 401 Unauthorized responses, which triggers a local session clear and redirects the user to the login page via the router."
   },
   "graph_edges": [
     {

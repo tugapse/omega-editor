@@ -1,0 +1,105 @@
+{
+  "source_path": "/editor/props/format/prop-vertices.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/format/prop-vertices.ts#VERTEX_FLOATS",
+      "label": "Constant",
+      "name": "VERTEX_FLOATS",
+      "parent": "",
+      "signature": "export const VERTEX_FLOATS = 12;",
+      "description": "Defines the fixed number of floating-point values contained within a single interleaved vertex structure for baked props.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/format/prop-vertices.ts#VERTEX_BYTES",
+      "label": "Constant",
+      "name": "VERTEX_BYTES",
+      "parent": "",
+      "signature": "export const VERTEX_BYTES = VERTEX_FLOATS * 4;",
+      "description": "Calculates the total byte size of a single vertex structure by multiplying the number of floats by 4 (bytes per float).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/format/prop-vertices.ts#VERTEX_LAYOUT",
+      "label": "Constant",
+      "name": "VERTEX_LAYOUT",
+      "parent": "",
+      "signature": "export const VERTEX_LAYOUT = { position: { offset: 0, size: 3 }, normal: { offset: 3, size: 3 }, uv: { offset: 6, size: 2 }, extra: { offset: 8, size: 4 } } as const;",
+      "description": "Specifies the fixed offsets and sizes for each attribute (position, normal, uv, extra) within the interleaved vertex data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/format/prop-vertices.ts#EXTRA",
+      "label": "Constant",
+      "name": "EXTRA",
+      "parent": "",
+      "signature": "export const EXTRA = { tint: 0, windLevel: 1, windPhase: 2, ao: 3 } as const;",
+      "description": "Provides fixed integer offsets for the individual components (tint, windLevel, windPhase, ao) contained within the 'extra' attribute of a vertex.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/format/prop-vertices.ts#BakedMesh",
+      "label": "Interface",
+      "name": "BakedMesh",
+      "parent": "",
+      "signature": "export interface BakedMesh { vertices: Float32Array; indices: Uint32Array; }",
+      "description": "Represents a baked mesh containing interleaved vertex data and an array of indices used to define the geometry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/format/prop-vertices.ts#PropVertices",
+      "label": "Class",
+      "name": "PropVertices",
+      "parent": "",
+      "signature": "export class PropVertices {",
+      "description": "Utility class providing static methods for querying properties of baked mesh data, such as counting the number of vertices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/format/prop-vertices.ts#PropVertices.count",
+      "label": "Method",
+      "name": "PropVertices.count",
+      "parent": "PropVertices",
+      "signature": "static count(mesh: BakedMesh): number",
+      "description": "Calculates the total number of vertices present in a given baked mesh by dividing the total length of the vertex data array by the fixed number of floats per vertex.",
+      "params": {
+        "mesh": "The BakedMesh instance whose vertex count is to be determined"
+      },
+      "returns": "the total number of vertices",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

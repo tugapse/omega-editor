@@ -1,65 +1,65 @@
 # MonacoService (`src/code-editor/monaco.service.ts`)
 
-This service manages the lifecycle, configuration, and features of the Monaco Editor instance within the application, including custom language support for GLSL.
+This service manages the lifecycle, configuration, and interaction with the Monaco Editor instance, providing features for code editing, language feature registration (GLSL), and TypeScript diagnostics.
 
 ## Look here to
-- initialize the Monaco Editor instance in a specific container element
-- register custom completion items for GLSL, including built-in functions and preprocessor directives
-- load the Monaco Editor dependencies asynchronously using `loader.js`
-- apply dynamic theming based on CSS variables like `--global-background-color`
-- get the current content or set model markers for an open editor
-- check if the editor instance has been successfully initialized
+- How do I initialize the Monaco Editor instance for the main code workspace?
+- Where is the logic for registering custom GLSL language features and built-ins?
+- How can I retrieve the current text content from the active editor model?
+- What is the process for asynchronously checking TypeScript errors across multiple files?
+- How do I dynamically add custom type definitions (extra libraries) for IntelliSense?
+- How should I manage the lifecycle (creation/disposal) of script-specific editor windows?
 
 ## Not here
-- The core logic for saving content is handled by the callback passed to `createEditor`
-- The mechanism for receiving marker updates is handled by the callback passed to `createEditor`
-- The definition of the Monaco Editor instance itself is managed by this service, but its usage context is elsewhere (e.g., [editor/editor.md](/editor/editor.md)).
-- The application URL resolution is handled by [app/app-url.ts](/app/app-url.md).
+- The main application entry point or overall routing logic ([main.md](/main.md)).
+- The core editor component logic ([editor/editor.md](/editor/editor.md)).
+- The mechanism for resolving application URLs ([app/app-url.md](/app/app-url.md)).
+- Internationalization string access ([i18n/i18n.md](/i18n/i18n.md)).
 
 ## How it works
 ### Loading Monaco Dependencies
-1. Check if `(window as any).monaco` exists; if so, call `onReady()` immediately.
-2. If not present, create a script element pointing to `appUrl('assets/monaco/vs/loader.js')`.
-3. On `onload` of the loader script:
-    a. Configure `(window as any).require` paths to include `appUrl('assets/monaco/vs')`.
-    b. Run within `ngZone.run()`: call `(window as any).require(['vs/editor/editor.main'], () => { onReady(); });`
+1. Check if `(window as any).monaco` exists. If so, execute `onReady()`.
+2. If not present, create a `<script>` element pointing to `AppUrl.to('assets/monaco/vs/loader.js')` and append it to `document.body`.
+3. On script load, configure `(window as any).require` paths to include `assets/monaco/vs`.
+4. Within `ngZone.run()`, call `(window as any).require(['vs/editor/editor.main'], () => onReady())` to load the editor core.
 
-### Creating the Editor Instance
-1. Call `registerGlslLanguageFeatures(monaco)` to set up custom GLSL language support.
-2. Configure TypeScript compiler options for the editor defaults.
-3. Determine theme colors (background, foreground, accent, selection) by reading CSS variables from the provided `container`.
-4. Define and apply the `omega-dynamic-theme` using the retrieved CSS values.
-5. Create the editor instance using `monaco.editor.create(container, { ... })`.
-6. Attach a command binding for Ctrl+S to execute the provided `onSave()` callback.
-7. Attach an `onDidChangeMarkers` listener to call `onMarkerChange(errors, warnings)` when markers change.
-8. Return the created `this.editorInstance`.
+### Creating the Main Editor
+1. Call `newEditor()` with the container, `onSave`, and `onMarkerChange` callbacks, passing `{ minimap: true }`.
+2. Inside `newEditor()`, check `glslRegistered` and call `registerGlslLanguageFeatures(monaco)` if necessary.
+3. Configure TypeScript compiler options using `monaco.languages.typescript.typescriptDefaults.setCompilerOptions()` with specific settings (e.g., `target: ESNext`, `strict: true`).
+4. Define a custom theme named `omega-dynamic-theme` based on computed CSS variables from the container.
+5. Create the editor instance using `monaco.editor.create(container, { theme: 'omega-dynamic-theme', ... })`.
+6. Attach the save command (`CtrlCmd | KeyS`) to trigger `onSave()`.
+7. Attach an `onDidChangeMarkers` listener to call `onMarkerChange(errors, warnings)` based on the model's markers.
 
-### Type Checking Errors
-1. Map input `paths` to `monaco.Uri` objects, filtering for models that exist.
-2. Obtain the TypeScript worker using `monaco.languages.typescript.getTypeScriptWorker()`.
-3. Instantiate the worker using the URIs.
-4. Iterate over URIs:
-    a. Get syntactic diagnostics using `worker.getSyntacticDiagnostics(uri.toString())`.
-    b. Get semantic diagnostics using `worker.getSemanticDiagnostics(uri.toString())`.
-    c. Filter diagnostics to only include errors (`d.category !== 1`).
-    d. Map the diagnostic to a structured error object using `model.getPositionAt()` and `flattenMessage()`.
+### Creating a Script Editor
+1. Call `newEditor()` with the container, `onSave`, and `onMarkerChange` callbacks, passing `{ minimap: false }`.
+
+### Model Lifecycle Management (Retaining/Releasing)
+1. Call `retainModel(path, content)`: Increment the count in `retained` map and call `createOrGetModel(path, content, 'typescript')`.
+2. Call `releaseModel(path)`: Decrement the count in `retained` map. If the count reaches zero and `this.editorInstance` is null, call `disposeModel(path)`.
+3. Call `disposeModel(path)`: Check if the path is in `retained`. If not, get the model, call `model.dispose()`, and call `revalidateScripts()`.
 
 ## Changing it
-### Adding a new GLSL built-in function
-1. Add a new entry to the `MonacoService.NATIVE_GLSL_BUILTINS` array, providing `label`, `insert`, `detail`, and `desc`.
-2. Ensure the description (`desc`) correctly references the required internationalization key from `tr('glsl....')`.
-3. No other files need modification as the completion provider dynamically reads this array.
+### Implementing a new GLSL Built-in Function
+1. Add a new entry object to `MonacoService.NATIVE_GLSL_BUILTINS` containing the function's `label`, `insert`, `detail`, and translated `desc`.
+2. Update the `provideCompletionItems` logic within `registerGlslLanguageFeatures` if the new function requires specific completion behavior beyond the default mathematical function path.
 
-### Implementing a custom preprocessor directive
-1. Add a new entry to the `MonacoService.SHADER_FUNCTIONS` map, mapping a token (e.g., `@NEW_FUNC`) to the target file URI (e.g., `ShaderSources.frag.new_func`).
-2. Update the logic within `provideCompletionItems` to handle the new token if necessary, although the current structure suggests it will be picked up automatically if the token matches the pattern.
+### Adding a new Preprocessor Directive
+1. Define the new directive and its target file path in `MonacoService.SHADER_FUNCTIONS`.
+2. Update the logic inside `provideCompletionItems` within `registerGlslLanguageFeatures` to include the new directive in the suggestions map for Path A.
+
+### Modifying Editor Theme Appearance
+1. Update the CSS variable names read in `newEditor` (e.g., change `--global-background-color` to a new variable name).
+2. Update the fallback color values in `newEditor` if the new variable is not present.
+3. Adjust the color definitions within the `omega-dynamic-theme` object in `newEditor`.
 
 ## Contracts & pitfalls
-- The service relies on `(window as any).monaco` being available globally after `loader.js` loads.
-- The theme colors are derived from CSS variables (`--global-background-color`, etc.); if these variables are missing, hardcoded fallbacks are used.
-- The `createEditor` method requires callbacks for `onSave` and `onMarkerChange` to function correctly.
-- `typeErrors` relies on the TypeScript worker being correctly initialized and accessible via `monaco.languages.typescript.getTypeScriptWorker()`.
-- The `flattenMessage` utility assumes diagnostic messages might be nested objects containing a `next` array.
+- The `retained` map tracks script models; if `releaseModel` is called when the count is zero, `disposeModel` is called only if `this.editorInstance` is null (i.e., the main workspace editor is not active).
+- `revalidateScripts()` uses `queueMicrotask` to ensure diagnostics are checked after model changes, preventing race conditions with Monaco's internal state.
+- The `createOrGetModel` function automatically maps file extensions (`.frag`, `.vert`) to the `'glsl'` language ID, which must be respected by callers.
+- The `typeErrors` method relies on the existence of the TypeScript worker obtained via `monaco.languages.typescript.getTypeScriptWorker()`.
+- The custom theme relies on specific CSS variables (`--global-background-color`, etc.) being present on the container element or falling back to hardcoded values.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,90 @@
+{
+  "source_path": "/editor/scene/entities/front-placement.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/front-placement.spec.ts#camera",
+      "label": "Function",
+      "name": "camera",
+      "parent": "",
+      "signature": "function camera(position: [number, number, number], target: [number, number, number]): Camera",
+      "description": "Creates and configures a new Camera instance, setting its local position and orientation to look at a specified target.",
+      "params": {
+        "position": "The [x, y, z] coordinates for the camera's position",
+        "target": "The [x, y, z] coordinates the camera should look at"
+      },
+      "returns": "A configured Camera object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.spec.ts#sceneOf",
+      "label": "Function",
+      "name": "sceneOf",
+      "parent": "",
+      "signature": "const sceneOf = (...objects: SceneEntity[]) => ({ objects }) as unknown as Scene;",
+      "description": "Constructs a Scene object initialized with a provided list of SceneEntity objects.",
+      "params": {
+        "objects": "A variable number of SceneEntity objects to populate the scene with"
+      },
+      "returns": "A Scene object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.spec.ts#cube",
+      "label": "Function",
+      "name": "cube",
+      "parent": "",
+      "signature": "function cube(scale = 1): SceneEntity",
+      "description": "Creates a SceneEntity configured as a cube primitive, setting up its MeshRendererBehaviour with a CubePrimitive and applying a specified scale.",
+      "params": {
+        "scale": "The uniform scale factor applied to the cube (default is 1)"
+      },
+      "returns": "A configured SceneEntity",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.spec.ts#placed",
+      "label": "Function",
+      "name": "placed",
+      "parent": "",
+      "signature": "const placed = (entity: SceneEntity, scene: Scene, c: Camera) => { FrontPlacement.place(entity, scene, c); return [...entity.transform.worldPosition]; };",
+      "description": "Positions an entity using FrontPlacement.place with the given scene and camera, then returns a copy of the entity's resulting world position coordinates.",
+      "params": {
+        "entity": "The SceneEntity to be placed",
+        "scene": "The Scene context in which placement occurs",
+        "c": "The Camera used for placement calculation"
+      },
+      "returns": "An array representing the entity's world position [x, y, z]",
+      "raises": [],
+      "side_effects": "mutates the entity's transform by calling FrontPlacement.place",
+      "calls": [
+        "FrontPlacement.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/front-placement.spec.ts#lowest",
+      "label": "Function",
+      "name": "lowest",
+      "parent": "",
+      "signature": "const lowest = (entity: SceneEntity) => { const m = entity.transform.modelMatrix; const { vertices } = entity.getBehaviour(MeshRendererBehaviour)!.mesh!.meshData; return Math.min(...vertices.map((v) => m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13])); };",
+      "description": "Calculates the lowest Y-coordinate of an entity by transforming all its mesh vertices using the entity's model matrix and finding the minimum resulting Y value.",
+      "params": {
+        "entity": "The SceneEntity whose lowest point is to be calculated"
+      },
+      "returns": "The minimum Y coordinate of the entity's vertices",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

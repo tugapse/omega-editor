@@ -1,0 +1,375 @@
+{
+  "source_path": "/editor/scene/entities/entity-ops.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#Place",
+      "label": "Type",
+      "name": "Place",
+      "parent": "",
+      "signature": "interface Place { uuid: string; parentUuid: string | null; index: number; }",
+      "description": "Represents the location of an entity within the scene, detailing its unique identifier, its parent's identifier, and its sequential index in the scene's object list.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#Removed",
+      "label": "Type",
+      "name": "Removed",
+      "parent": "",
+      "signature": "interface Removed { snapshot: EntitySnapshot; place: Place; }",
+      "description": "Encapsulates the necessary data to reconstruct a deleted entity, including its snapshot state and its original placement information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService",
+      "label": "Class",
+      "name": "EntityOpsService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class EntityOpsService {",
+      "description": "Service that manages all transactional operations on scene entities, handling creation, deletion, duplication, movement, and renaming. It ensures all changes are recorded for undo/redo functionality.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.take",
+      "label": "Method",
+      "name": "EntityOpsService.take",
+      "parent": "EntityOpsService",
+      "signature": "async take(entities: SceneEntity[]): Promise<EntitySnapshot[]>",
+      "description": "Takes snapshots for a provided array of entities. It maps over the top-level entities identified by EntityTree.topLevel and calls the snapshots service to take a snapshot for each.",
+      "params": {
+        "entities": "The array of entities for which snapshots are to be taken"
+      },
+      "returns": "A promise resolving to an array of EntitySnapshot objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityTree.topLevel",
+        "EntitySnapshotService.take"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.remove",
+      "label": "Method",
+      "name": "EntityOpsService.remove",
+      "parent": "EntityOpsService",
+      "signature": "async remove(entities: SceneEntity[], label: string): Promise<number>",
+      "description": "Deletes the specified entities and all their descendants. It first identifies the top-level entities, captures their snapshots and placement data, removes them from the scene using their UUIDs, and then records the operation in the scene history, providing undo and redo functions.",
+      "params": {
+        "entities": "The entities to remove",
+        "label": "A descriptive label for the history entry"
+      },
+      "returns": "A promise resolving to the number of entities deleted.",
+      "raises": [],
+      "side_effects": "Mutates the scene by removing entities; records history entry.",
+      "calls": [
+        "EntityTree.topLevel",
+        "EntitySnapshotService.take",
+        "EntityOpsService.placeOf",
+        "EntityOpsService.removeByUuid",
+        "SceneHistoryService.record"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.insert",
+      "label": "Method",
+      "name": "EntityOpsService.insert",
+      "parent": "EntityOpsService",
+      "signature": "async insert(snapshots: EntitySnapshot[], parent: SceneEntity | null, keepIds: boolean, label: string): Promise<SceneEntity[]>",
+      "description": "Restores entities from a list of snapshots and inserts them into the scene. It iterates through the snapshots, restores each entity using the provided parent and ID keeping flag, and then records the addition of the resulting roots in the scene history.",
+      "params": {
+        "snapshots": "An array of EntitySnapshot objects to restore",
+        "parent": "The parent entity under which to insert the restored entities, or null if top-level",
+        "keepIds": "A boolean indicating whether to keep the original entity IDs during restoration",
+        "label": "A descriptive label for the history entry"
+      },
+      "returns": "A promise resolving to an array of newly created SceneEntity objects.",
+      "raises": [],
+      "side_effects": "Mutates the scene by adding entities; records history entry.",
+      "calls": [
+        "EntitySnapshotService.restore",
+        "EntityOpsService.recordAdded"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.duplicate",
+      "label": "Method",
+      "name": "EntityOpsService.duplicate",
+      "parent": "EntityOpsService",
+      "signature": "async duplicate(entities: SceneEntity[], label: string): Promise<SceneEntity[]>",
+      "description": "Creates copies of the specified entities. It iterates over the top-level entities, takes a snapshot, restores it, generates a unique name for the copy, places it after the original, and records the additions in the scene history.",
+      "params": {
+        "entities": "The entities to duplicate",
+        "label": "A descriptive label for the history entry"
+      },
+      "returns": "A promise resolving to an array of duplicated SceneEntity objects.",
+      "raises": [],
+      "side_effects": "Mutates the scene by adding entities; records history entry.",
+      "calls": [
+        "EntityTree.topLevel",
+        "EntitySnapshotService.take",
+        "EntitySnapshotService.restore",
+        "EntityTree.uniqueName",
+        "EntityTree.placeAfter",
+        "EntityOpsService.recordAdded"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.added",
+      "label": "Method",
+      "name": "EntityOpsService.added",
+      "parent": "EntityOpsService",
+      "signature": "async added(entity: SceneEntity, label: string): Promise<void>",
+      "description": "Records the addition of a single entity to the scene history. It emits a scene update event and then records the addition in the history, which prepares for undo/redo by capturing snapshots.",
+      "params": {
+        "entity": "The entity that was added",
+        "label": "A descriptive label for the history entry"
+      },
+      "returns": "A promise that resolves when the addition is recorded.",
+      "raises": [],
+      "side_effects": "Mutates the scene by adding an entity; records history entry.",
+      "calls": [
+        "EntityOpsService.recordAdded"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.move",
+      "label": "Method",
+      "name": "EntityOpsService.move",
+      "parent": "EntityOpsService",
+      "signature": "move(entities: SceneEntity[], target: SceneEntity | null, position: DropPosition, label: string): number",
+      "description": "Moves a set of entities relative to a target entity or to the top level. It filters entities to move, captures their positions before and after the move, performs the movement using EntityTree.move or by setting the parent to null, and records the operation in history with undo/redo functions that apply the recorded placements.",
+      "params": {
+        "entities": "The entities to move",
+        "target": "The target entity for the move operation, or null for top-level moves",
+        "position": "The drop position ('above', 'below', 'inside')",
+        "label": "A descriptive label for the history entry"
+      },
+      "returns": "The number of entities that were moved.",
+      "raises": [],
+      "side_effects": "Mutates the scene by changing entity parents and indices; records history entry; emits scene update event.",
+      "calls": [
+        "EntityTree.topLevel",
+        "EntityTree.isDescendant",
+        "EntityTree.move",
+        "EntityOpsService.placeOf",
+        "SceneHistoryService.record",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.rename",
+      "label": "Method",
+      "name": "EntityOpsService.rename",
+      "parent": "EntityOpsService",
+      "signature": "rename(entity: SceneEntity, name: string, label: string): void",
+      "description": "Renames a specified entity within the scene. It checks if the name is already the same, updates the entity's name, and records the change in the history service, providing functions to revert to the previous name or set the new name.",
+      "params": {
+        "entity": "The entity to rename",
+        "name": "The new name for the entity",
+        "label": "A descriptive label for the history entry"
+      },
+      "returns": "",
+      "raises": [
+        "Error when the entity cannot be found in the required scene during the rename operation"
+      ],
+      "side_effects": "Mutates the entity's name; records history entry; emits scene update event.",
+      "calls": [
+        "EntityOpsService.requireScene",
+        "SceneHistoryService.record",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.recordAdded",
+      "label": "Method",
+      "name": "EntityOpsService.recordAdded",
+      "parent": "EntityOpsService",
+      "signature": "private async recordAdded(scene: Scene, roots: SceneEntity[], label: string): Promise<void>",
+      "description": "Records the addition of a set of entities to the scene history. It emits a scene update, selects the first added entity, captures snapshots for all added entities, and then records the addition in the history, setting up undo/redo functions.",
+      "params": {
+        "scene": "The scene object to record the addition in",
+        "roots": "An array of newly added SceneEntity objects",
+        "label": "A descriptive label for the history entry"
+      },
+      "returns": "A promise that resolves when the history entry is recorded.",
+      "raises": [],
+      "side_effects": "Mutates the scene by adding entities; records history entry; emits scene update event.",
+      "calls": [
+        "EditorService.onSceneUpdated.emit",
+        "EntityOpsService.placeOf",
+        "EntitySnapshotService.take",
+        "SceneHistoryService.record"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.placeOf",
+      "label": "Method",
+      "name": "EntityOpsService.placeOf",
+      "parent": "EntityOpsService",
+      "signature": "private placeOf(scene: Scene, entity: SceneEntity): Place",
+      "description": "Determines the placement information for a given entity within the scene. It returns a Place object containing the entity's UUID, the UUID of its parent entity (if one exists), and its current index within the scene's objects array.",
+      "params": {
+        "scene": "The scene object",
+        "entity": "The entity whose placement is to be determined"
+      },
+      "returns": "A Place object containing UUID, parent UUID, and index.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.removeByUuid",
+      "label": "Method",
+      "name": "EntityOpsService.removeByUuid",
+      "parent": "EntityOpsService",
+      "signature": "private removeByUuid(scene: Scene, uuids: string[]): void",
+      "description": "Removes entities from the scene based on an array of their unique identifiers. It iterates over the provided UUIDs, finds the corresponding entity in the scene, and removes it using EntityTree.remove.",
+      "params": {
+        "scene": "The scene object",
+        "uuids": "An array of entity UUIDs to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the scene by removing entities; emits scene update event.",
+      "calls": [
+        "Scene.getEntitieByUuid",
+        "EntityTree.remove",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.restore",
+      "label": "Method",
+      "name": "EntityOpsService.restore",
+      "parent": "EntityOpsService",
+      "signature": "private async restore(removed: Removed[]): Promise<void>",
+      "description": "Reconstructs deleted entities back into the scene. It sorts the removed items by their original index, then iterates through them, restoring each snapshot using the appropriate parent and ID keeping flag, and finally places the restored entity at its original index in the scene.",
+      "params": {
+        "removed": "An array of Removed objects containing snapshots and placement data"
+      },
+      "returns": "A promise that resolves when the entities have been restored to the scene.",
+      "raises": [],
+      "side_effects": "Mutates the scene by adding entities; emits scene update event.",
+      "calls": [
+        "EntityOpsService.requireScene",
+        "EntitySnapshotService.restore",
+        "EntityOpsService.moveToIndex",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.applyPlaces",
+      "label": "Method",
+      "name": "EntityOpsService.applyPlaces",
+      "parent": "EntityOpsService",
+      "signature": "private applyPlaces(places: Place[]): void",
+      "description": "Applies a set of recorded placement changes to the scene. It sorts the target placements by index, then iterates through them, updating each entity's parent and index in the scene to match the recorded state. It throws an error if an entity UUID is missing from the scene.",
+      "params": {
+        "places": "An array of Place objects defining the target positions"
+      },
+      "returns": "",
+      "raises": [
+        "Error if an entity UUID in the Place array is no longer present in the scene"
+      ],
+      "side_effects": "Mutates the scene by changing entity parents and indices; emits scene update event.",
+      "calls": [
+        "EntityOpsService.requireScene",
+        "Scene.getEntitieByUuid",
+        "EntityOpsService.moveToIndex",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.select",
+      "label": "Method",
+      "name": "EntityOpsService.select",
+      "parent": "EntityOpsService",
+      "signature": "select(entity: SceneEntity | undefined): void",
+      "description": "Selects a specific entity within the editor's UI components (tree, inspector, viewport). It emits an event via the scene tree service indicating which entity is selected, or deselects all if undefined is passed.",
+      "params": {
+        "entity": "The entity to select, or undefined to deselect all"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits an event via SceneTreeService.",
+      "calls": [
+        "SceneTreeService.onEntitySelected.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.scene",
+      "label": "Method",
+      "name": "EntityOpsService.scene",
+      "parent": "EntityOpsService",
+      "signature": "private scene(): Scene | null",
+      "description": "Retrieves the current scene object from the editor service. It returns the Scene object if it is available, or null otherwise.",
+      "params": {},
+      "returns": "The Scene object or null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.requireScene",
+      "label": "Method",
+      "name": "EntityOpsService.requireScene",
+      "parent": "EntityOpsService",
+      "signature": "private requireScene(): Scene",
+      "description": "Retrieves the currently active scene object. It throws an error if no scene is currently open.",
+      "params": {},
+      "returns": "The Scene object.",
+      "raises": [
+        "Error if no scene is open"
+      ],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/entity-ops.service.ts#EntityOpsService.moveToIndex",
+      "label": "Method",
+      "name": "EntityOpsService.moveToIndex",
+      "parent": "EntityOpsService",
+      "signature": "private static moveToIndex(objects: SceneEntity[], entity: SceneEntity, index: number): void",
+      "description": "Moves a specific entity within the provided array of scene objects to a specified index. It removes the entity from its current position and inserts it at the target index, handling cases where the index is out of bounds.",
+      "params": {
+        "objects": "The array of SceneEntity objects",
+        "entity": "The entity to move",
+        "index": "The target index"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input objects array.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

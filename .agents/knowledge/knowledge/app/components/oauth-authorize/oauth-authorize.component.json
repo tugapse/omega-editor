@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "OAuthAuthorizeComponent",
+    "source_path": "/app/components/oauth-authorize/oauth-authorize.component.ts",
+    "doc_path": "/app/components/oauth-authorize/oauth-authorize.component.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the OAuth 2.1 + PKCE consent page, responsible for validating necessary URL parameters like client_id and code_challenge. It manages the user authentication flow, first checking the session via AuthService before proceeding to fetch client details using TokenService. It provides methods to approve access via token approval or deny access by redirecting with an error state."
+  },
+  "graph_edges": [
+    {
+      "source": "/app/components/oauth-authorize/oauth-authorize.component.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

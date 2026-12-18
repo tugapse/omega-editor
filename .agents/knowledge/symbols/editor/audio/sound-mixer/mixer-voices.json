@@ -1,0 +1,155 @@
+{
+  "source_path": "/editor/audio/sound-mixer/mixer-voices.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/mixer-voices.ts#EnvelopeTiming",
+      "label": "Interface",
+      "name": "EnvelopeTiming",
+      "parent": "",
+      "signature": "export interface EnvelopeTiming { attackEnd: number; sustainEnd: number; noteEnd: number; stopTime: number; }",
+      "description": "Defines the critical timestamps for shaping the amplitude envelope of a sound.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/mixer-voices.ts#ActiveVoice",
+      "label": "Interface",
+      "name": "ActiveVoice",
+      "parent": "",
+      "signature": "export interface ActiveVoice { readonly stopTime: number; fadeOutAndStop(ctx: BaseAudioContext): void; dispose(): void; }",
+      "description": "Represents a currently playing, managed audio voice.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/mixer-voices.ts#noiseBuffers",
+      "label": "Variable",
+      "name": "noiseBuffers",
+      "parent": "",
+      "signature": "const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();",
+      "description": "Stores pre-allocated white noise buffers, keyed by the audio context instance to facilitate reuse.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "maintains state across calls via WeakMap",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/mixer-voices.ts#distortionCurves",
+      "label": "Variable",
+      "name": "distortionCurves",
+      "parent": "",
+      "signature": "const distortionCurves = new Map<number, Float32Array<ArrayBuffer>>();",
+      "description": "Stores pre-calculated distortion curve samples, keyed by a quantized distortion amount.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "maintains state across calls via Map",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/mixer-voices.ts#MixerVoices",
+      "label": "Class",
+      "name": "MixerVoices",
+      "parent": "",
+      "signature": "export class MixerVoices { ... }",
+      "description": "Manages the lifecycle and triggering of individual, click-free audio voices within the sound mixer, handling envelope shaping, synthesis, and effects routing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/mixer-voices.ts#MixerVoices.envelopeTiming",
+      "label": "Method",
+      "name": "MixerVoices.envelopeTiming",
+      "parent": "MixerVoices",
+      "signature": "static envelopeTiming(startTime: number, rawDuration: number, isNoise: boolean): EnvelopeTiming",
+      "description": "Computes click-free attack/sustain/release timestamps that never invert or overlap even for very short notes. It calculates timing based on raw duration and whether the source is noise.",
+      "params": {
+        "startTime": "The time when the note starts.",
+        "rawDuration": "The raw duration of the note.",
+        "isNoise": "Whether the sound source is white noise."
+      },
+      "returns": "The calculated envelope timing structure (EnvelopeTiming).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/mixer-voices.ts#MixerVoices.trigger",
+      "label": "Method",
+      "name": "MixerVoices.trigger",
+      "parent": "MixerVoices",
+      "signature": "static trigger(ctx: BaseAudioContext, destination: AudioNode, reverbBus: AudioNode | undefined, delayBus: AudioNode | undefined, note: Omit<SynthPreset, 'id'>, startTime: number, options: { prevFrequency?: number; gainScale?: number; onEnded?: (voice: ActiveVoice) => void } = {}): ActiveVoice",
+      "description": "Triggers a click-free, leak-free Web Audio voice. It sets up core nodes (gain, filter, panner), applies envelope shaping, conditionally creates parallel FX sends (reverb, delay, distortion), and schedules the sound source (noise or oscillator). It returns an ActiveVoice object responsible for cleanup.",
+      "params": {
+        "ctx": "The audio context.",
+        "destination": "The final audio destination node.",
+        "reverbBus": "The reverb send bus, if applicable.",
+        "delayBus": "The delay send bus, if applicable.",
+        "note": "The synthesizer preset configuration for this voice (excluding ID).",
+        "startTime": "The scheduled start time for the note.",
+        "options": "Configuration options including previous frequency for glide, gain scaling, and an onEnded callback."
+      },
+      "returns": "The managed voice object (ActiveVoice) controlling playback.",
+      "raises": [],
+      "side_effects": "Creates and connects multiple Web Audio nodes (Gain, Filter, Panner, Oscillator, etc.) to the audio graph and manages their state.",
+      "calls": [
+        "MixerVoices.envelopeTiming",
+        "ctx.createGain",
+        "ctx.createBiquadFilter",
+        "ctx.createStereoPanner",
+        "ctx.createWaveShaper",
+        "MixerVoices.distortionCurve",
+        "MixerVoices.whiteNoise"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/mixer-voices.ts#MixerVoices.whiteNoise",
+      "label": "Method",
+      "name": "MixerVoices.whiteNoise",
+      "parent": "MixerVoices",
+      "signature": "private static whiteNoise(ctx: BaseAudioContext): AudioBuffer",
+      "description": "Retrieves or generates a pre-allocated white noise buffer for a given audio context. It uses a WeakMap keyed by the context to ensure the buffer is reused if the same context is used again.",
+      "params": {
+        "ctx": "The audio context."
+      },
+      "returns": "The white noise buffer (AudioBuffer).",
+      "raises": [],
+      "side_effects": "Reads/writes to the internal noiseBuffers WeakMap.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/mixer-voices.ts#MixerVoices.distortionCurve",
+      "label": "Method",
+      "name": "MixerVoices.distortionCurve",
+      "parent": "MixerVoices",
+      "signature": "private static distortionCurve(amount: number): Float32Array<ArrayBuffer>",
+      "description": "Retrieves or generates a distortion curve (WaveShaper data) based on the distortion amount. It caches the curve using a Map keyed by a rounded version of the amount.",
+      "params": {
+        "amount": "The desired distortion amount (0.0 to 1.0)."
+      },
+      "returns": "The pre-calculated distortion curve samples (Float32Array<ArrayBuffer>).",
+      "raises": [],
+      "side_effects": "Reads/writes to the internal distortionCurves Map.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "source_path": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab",
+      "label": "Class",
+      "name": "TerrainCavesTab",
+      "parent": "",
+      "signature": "export class TerrainCavesTab {",
+      "description": "Component that manages the user interface for creating, editing, and manipulating cave structures within the terrain inspector panel. It exposes read-only lists of available cave modes and node types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.tr",
+      "label": "Property",
+      "name": "TerrainCavesTab.tr",
+      "parent": "TerrainCavesTab",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only reference to the translation function, used for localizing labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.maxCaveRadius",
+      "label": "Property",
+      "name": "TerrainCavesTab.maxCaveRadius",
+      "parent": "TerrainCavesTab",
+      "signature": "protected readonly maxCaveRadius = MAX_CAVE_RADIUS;",
+      "description": "A read-only reference to the maximum allowed radius for a cave, imported from terrain-edit.behaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.caveModes",
+      "label": "Property",
+      "name": "TerrainCavesTab.caveModes",
+      "parent": "TerrainCavesTab",
+      "signature": "readonly caveModes: { id: CaveMode; label: string }[] = [",
+      "description": "Exposes a read-only list defining the available modes for cave interaction, including 'create', 'edit', 'pit', and 'fill'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.caveKinds",
+      "label": "Property",
+      "name": "TerrainCavesTab.caveKinds",
+      "parent": "TerrainCavesTab",
+      "signature": "readonly caveKinds: { id: CaveNodeKind; label: string }[] = [",
+      "description": "Exposes a read-only list defining the types of cave nodes that can be created, such as 'entrance', 'tunnel', and 'chamber'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.constructor",
+      "label": "Constructor",
+      "name": "TerrainCavesTab.constructor",
+      "parent": "TerrainCavesTab",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService) {}",
+      "description": "Initializes the component by receiving the TerrainInspectorStateService, which manages the overall terrain inspector state.",
+      "params": {
+        "state": "The service managing the overall terrain inspector state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.cave",
+      "label": "Method",
+      "name": "TerrainCavesTab.cave",
+      "parent": "TerrainCavesTab",
+      "signature": "get cave() { return this.state.cave; }",
+      "description": "Returns the current cave state object managed by the state service.",
+      "params": {},
+      "returns": "the current cave state object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.cave"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.caveNode",
+      "label": "Method",
+      "name": "TerrainCavesTab.caveNode",
+      "parent": "TerrainCavesTab",
+      "signature": "get caveNode(): CaveDraftNode | undefined { return this.cave.draft.nodes[this.cave.draft.selected]; }",
+      "description": "Retrieves the currently selected cave draft node by accessing the node array using the selected index from the draft.",
+      "params": {},
+      "returns": "the currently selected cave draft node, or undefined if no node is selected",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.caveDrawing",
+      "label": "Method",
+      "name": "TerrainCavesTab.caveDrawing",
+      "parent": "TerrainCavesTab",
+      "signature": "get caveDrawing(): boolean { return (this.state.tool === \"cave\" && (this.cave.mode === \"create\" || this.cave.mode === \"edit\")); }",
+      "description": "Determines if the current tool is set to 'cave' and if the active mode is either 'create' or 'edit'.",
+      "params": {},
+      "returns": "true if the tool is 'cave' and the mode is 'create' or 'edit', otherwise false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.tool"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.caveRoofOpens",
+      "label": "Method",
+      "name": "TerrainCavesTab.caveRoofOpens",
+      "parent": "TerrainCavesTab",
+      "signature": "get caveRoofOpens(): boolean { const n = this.caveNode; return !!n && CaveDrafts.roofOpens(n); }",
+      "description": "Checks if the currently selected cave node has an opening roof by calling the static roofOpens method on CaveDrafts.",
+      "params": {},
+      "returns": "true if the selected node exists and has an opening roof, otherwise false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CaveDrafts.roofOpens"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.caveLinks",
+      "label": "Method",
+      "name": "TerrainCavesTab.caveLinks",
+      "parent": "TerrainCavesTab",
+      "signature": "get caveLinks(): number { return this.cave.draft.links.filter((l) => l.to === this.cave.draft.selected).length; }",
+      "description": "Counts the number of links within the cave draft that point to the currently selected cave node index.",
+      "params": {},
+      "returns": "the total count of links pointing to the selected node",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.setCaveMode",
+      "label": "Method",
+      "name": "TerrainCavesTab.setCaveMode",
+      "parent": "TerrainCavesTab",
+      "signature": "setCaveMode(mode: CaveMode): void",
+      "description": "Sets the active cave mode. If the tool was already 'cave' and the mode is unchanged, the tool state is preserved; otherwise, it is set to 'cave' and the draft is reset.",
+      "params": {
+        "mode": "The new cave mode to set."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates the component's cave mode and tool state, and publishes changes via state.publish()",
+      "calls": [
+        "TerrainCavesTab.resetDraft",
+        "TerrainInspectorStateService.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.setCaveKind",
+      "label": "Method",
+      "name": "TerrainCavesTab.setCaveKind",
+      "parent": "TerrainCavesTab",
+      "signature": "setCaveKind(kind: CaveNodeKind): void",
+      "description": "Updates the kind of the currently selected cave node using the provided CaveNodeKind.",
+      "params": {
+        "kind": "The new cave node kind."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CaveDrafts.setNodeKind"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.setCaveNode",
+      "label": "Method",
+      "name": "TerrainCavesTab.setCaveNode",
+      "parent": "TerrainCavesTab",
+      "signature": "setCaveNode(key: \"r\" | \"depth\", e: Event): void",
+      "description": "Updates a specific property ('r' or 'depth') of the cave node. It assumes the event target is an HTMLInputElement and parses its value as a Number.",
+      "params": {
+        "key": "The property key to update ('r' or 'depth').",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the selected cave node's property",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.setCaveRough",
+      "label": "Method",
+      "name": "TerrainCavesTab.setCaveRough",
+      "parent": "TerrainCavesTab",
+      "signature": "setCaveRough(e: Event): void",
+      "description": "Updates the roughness property of the cave draft by taking the value from the input event and dividing it by 100.",
+      "params": {
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the cave draft's roughness property",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.setPitRadius",
+      "label": "Method",
+      "name": "TerrainCavesTab.setPitRadius",
+      "parent": "TerrainCavesTab",
+      "signature": "setPitRadius(e: Event): void",
+      "description": "Sets the brush radius for pit operations by reading the value from the input event and calling state.setBrushValue.",
+      "params": {
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the shared state by setting the brush radius",
+      "calls": [
+        "TerrainInspectorStateService.setBrushValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.setPitDepth",
+      "label": "Method",
+      "name": "TerrainCavesTab.setPitDepth",
+      "parent": "TerrainCavesTab",
+      "signature": "setPitDepth(e: Event): void",
+      "description": "Sets the depth for pit operations by reading the value from the input event and assigning it to the cave's pitDepth property.",
+      "params": {
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the cave's pitDepth property",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.deleteCaveNode",
+      "label": "Method",
+      "name": "TerrainCavesTab.deleteCaveNode",
+      "parent": "TerrainCavesTab",
+      "signature": "deleteCaveNode(): void",
+      "description": "Removes the currently selected cave node from the draft by calling CaveDrafts.removeNode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the cave draft by removing a node",
+      "calls": [
+        "CaveDrafts.removeNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.applyCave",
+      "label": "Method",
+      "name": "TerrainCavesTab.applyCave",
+      "parent": "TerrainCavesTab",
+      "signature": "applyCave(): void",
+      "description": "Commits the current cave draft to the terrain. It first checks if there are nodes; if so, it converts the draft to a cave structure using TerrainEditBehaviour.caveSpace and then applies the resulting cave to the terrain state, finally resetting the draft.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the terrain state by applying the cave, and resets the draft",
+      "calls": [
+        "CaveDrafts.toCave",
+        "TerrainEditBehaviour.caveSpace",
+        "TerrainInspectorStateService.terrain.applyCave",
+        "TerrainCavesTab.resetDraft"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/caves-tab/terrain-caves-tab.ts#TerrainCavesTab.resetDraft",
+      "label": "Method",
+      "name": "TerrainCavesTab.resetDraft",
+      "parent": "TerrainCavesTab",
+      "signature": "resetDraft(): void",
+      "description": "Resets the current cave draft to a new, empty state. It preserves the existing roughness value and generates a new random seed for the new draft.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the component's cave draft state",
+      "calls": [
+        "CaveDrafts.empty"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

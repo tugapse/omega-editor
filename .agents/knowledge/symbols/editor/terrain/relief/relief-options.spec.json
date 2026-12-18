@@ -1,0 +1,186 @@
+{
+  "source_path": "/editor/terrain/relief/relief-options.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/relief-options.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('ReliefOptions', () => {",
+      "description": "Groups related unit tests for the terrain generator module, covering relief calculation, biome manipulation, and terrain preview rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('fills what a terrain saved with the defaults, ignoring junk', () => {",
+      "description": "Executes a specific test case to verify that ReliefOptions.from correctly handles null inputs and parses partial configuration objects, defaulting missing values to RELIEF_DEFAULT.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefOptions.from"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('applies a preset keeping the seed, and recognises it', () => {",
+      "description": "Executes a test case to verify that applying a preset to a relief configuration preserves the seed and that ReliefOptions.matchingPreset correctly identifies the applied preset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefOptions.withPreset",
+        "ReliefOptions.matchingPreset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('has a field for every number but the seed, inside every preset\\'s range', () => {",
+      "description": "Executes a test case to verify that every numeric field defined across all relief groups is present in every preset's settings and that these values adhere to their defined minimum and maximum ranges.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('formats values as their fields show them', () => {",
+      "description": "Executes a test case to verify that ReliefOptions.format displays numerical relief values according to their associated field type (e.g., meters, percentage, fixed decimal).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefOptions.format"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('edits biomes keeping their edges in order and the last one at the top', () => {",
+      "description": "Executes a test case to verify the biome manipulation functions, ensuring correct ordering, adding/removing biomes while maintaining constraints, and checking for deep equality.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BiomeEditor.starting",
+        "BiomeEditor.update",
+        "BiomeEditor.add",
+        "BiomeEditor.remove",
+        "BiomeEditor.same"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('toggles a biome\\'s layers, back to \\\"all\\\" when every one is on', () => {",
+      "description": "Executes a test case to verify BiomeEditor.toggleLayer, ensuring that toggling a layer off and then back on correctly restores the state to 'all' (undefined).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BiomeEditor.starting",
+        "BiomeEditor.toggleLayer",
+        "BiomeEditor.hasLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('tints the preview by biome', () => {",
+      "description": "Executes a test case to verify that ReliefPreviewRenderer.relief correctly tints the resulting preview image based on the biome colors assigned to the biomes structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefPreviewRenderer.relief"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('draws an opaque preview spanning the relief\\'s heights', () => {",
+      "description": "Executes a test case to verify that ReliefPreviewRenderer.relief generates an opaque preview image whose height range correctly spans the amplitude defined in the relief settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefPreviewRenderer.relief"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('resizes the brush with the wheel, at least a metre a notch, within its range', () => {",
+      "description": "Executes a test case to verify that BrushSize.afterWheel correctly calculates the brush size based on the input values and adheres to defined constraints (minimum/maximum).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BrushSize.afterWheel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('finds the free cells beside the chunks at the height of the rim, and the one a ray meets', () => {",
+      "description": "Executes a comprehensive test case to verify FreeCells.of identifies valid, adjacent cells in the terrain grid, and FreeCells.onRay verifies raycasting correctly finds the first intersecting cell at the correct height or correctly misses when obstructed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainBehaviour",
+        "FreeCells.of",
+        "FreeCells.onRay"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

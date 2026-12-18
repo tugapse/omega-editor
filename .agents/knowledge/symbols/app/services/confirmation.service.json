@@ -2,12 +2,12 @@
   "source_path": "/app/services/confirmation.service.ts",
   "symbols": [
     {
-      "id": "app/services/confirmation.service.ts#ConfirmationRequest",
+      "id": "/app/services/confirmation.service.ts#ConfirmationRequest",
       "label": "Type",
       "name": "ConfirmationRequest",
       "parent": "",
       "signature": "export interface ConfirmationRequest { title: string; message: string; confirmText?: string; cancelText?: string; }",
-      "description": "Defines the structure for a confirmation dialog request, containing the title, main message, and optional custom texts for the confirm and cancel buttons.",
+      "description": "Defines the structure for a request sent to the confirmation service, containing dialog metadata.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/services/confirmation.service.ts#ConfirmationService",
+      "id": "/app/services/confirmation.service.ts#ConfirmationService",
       "label": "Class",
       "name": "ConfirmationService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class ConfirmationService {",
-      "description": "Service that manages the lifecycle of displaying and responding to user confirmation dialogs across the application. It handles triggering requests and receiving user responses.",
+      "description": "Manages the lifecycle of displaying and responding to user confirmation dialogs across the application by using RxJS Subjects for communication.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,40 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/services/confirmation.service.ts#ConfirmationService.confirmationRequest$",
+      "id": "/app/services/confirmation.service.ts#ConfirmationService.confirmationRequestSubject",
+      "label": "Property",
+      "name": "ConfirmationService.confirmationRequestSubject",
+      "parent": "ConfirmationService",
+      "signature": "private confirmationRequestSubject = new Subject<ConfirmationRequest>();",
+      "description": "A private Subject used to broadcast the details of confirmation requests to any subscribing components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#ConfirmationService.currentResultSubject",
+      "label": "Property",
+      "name": "ConfirmationService.currentResultSubject",
+      "parent": "ConfirmationService",
+      "signature": "private currentResultSubject: Subject<boolean> | null = null;",
+      "description": "A private Subject that holds and emits the final boolean result of the currently active confirmation request.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/services/confirmation.service.ts#ConfirmationService.confirmationRequest$",
       "label": "Property",
       "name": "ConfirmationService.confirmationRequest$",
       "parent": "ConfirmationService",
       "signature": "public confirmationRequest$ = this.confirmationRequestSubject.asObservable();",
-      "description": "Exposes an Observable stream containing all confirmation requests that have been processed by the service.",
+      "description": "Exposes an Observable stream containing the details of all confirmation requests broadcasted by the service.",
       "params": {},
       "returns": "Observable<ConfirmationRequest>",
       "raises": [],
@@ -44,36 +72,36 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/services/confirmation.service.ts#ConfirmationService.confirm",
+      "id": "/app/services/confirmation.service.ts#ConfirmationService.confirm",
       "label": "Method",
       "name": "ConfirmationService.confirm",
       "parent": "ConfirmationService",
       "signature": "public confirm(request: ConfirmationRequest): Observable<boolean>",
-      "description": "Triggers a new confirmation dialog request. If a previous request is active, it completes the existing result immediately. It initializes a new result subject and pushes the request details to the confirmation request subject, returning an observable for the eventual result.",
+      "description": "Initiates a confirmation dialog request by broadcasting the provided details. It first completes any existing result subject, initializes a new one, and then emits the request details via confirmationRequestSubject.next().",
       "params": {
-        "request": "The confirmation request object containing title, message, and optional button texts."
+        "request": "The ConfirmationRequest object containing dialog details."
       },
-      "returns": "Observable<boolean>",
+      "returns": "An Observable that emits the final boolean result (true for confirm, false for cancel) when the user responds.",
       "raises": [],
-      "side_effects": "mutates the internal state by setting this.currentResultSubject to a new Subject",
+      "side_effects": "mutates the internal state by setting currentResultSubject to a new Subject",
       "calls": [
-        "tr"
+        "this.confirmationRequestSubject.next"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "app/services/confirmation.service.ts#ConfirmationService.respond",
+      "id": "/app/services/confirmation.service.ts#ConfirmationService.respond",
       "label": "Method",
       "name": "ConfirmationService.respond",
       "parent": "ConfirmationService",
       "signature": "public respond(result: boolean): void",
-      "description": "Signals the result of a user interaction with the confirmation dialog. If an active result subject exists, it pushes the provided boolean result to it, completes the subject, and resets the internal state.",
+      "description": "Notifies the service of the user's choice by emitting the boolean result through the active result subject. If the subject is active, it emits the result, completes the subject, and resets the internal state.",
       "params": {
-        "result": "The boolean result (true for confirm, false for cancel) from the user interaction."
+        "result": "True if the user confirmed, false if the user cancelled."
       },
-      "returns": "",
+      "returns": "void",
       "raises": [],
-      "side_effects": "mutates the internal state by completing and resetting this.currentResultSubject",
+      "side_effects": "mutates the internal state by emitting and completing currentResultSubject and setting it to null",
       "calls": [],
       "docstring_drift": ""
     }

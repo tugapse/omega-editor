@@ -1,0 +1,53 @@
+{
+  "source_path": "/editor/props/generators/grass-presets.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/generators/grass-presets.ts#GrassPresets",
+      "label": "Class",
+      "name": "GrassPresets",
+      "parent": "",
+      "signature": "export class GrassPresets {",
+      "description": "A utility class that provides static methods for converting engine-defined GrassKind types into a standardized GrassRecipe structure for terrain generation props.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/generators/grass-presets.ts#GrassPresets.fromKind",
+      "label": "Method",
+      "name": "GrassPresets.fromKind",
+      "parent": "GrassPresets",
+      "signature": "static fromKind(kind: GrassKind): GrassRecipe",
+      "description": "Converts an engine grass kind into a GrassRecipe by extracting properties from the kind's tuft object. It uses defaults from DEFAULT_GRASS_RECIPE if properties are missing and calculates the width based on the kind's dimensions.",
+      "params": {
+        "kind": "The engine grass kind object"
+      },
+      "returns": "The resulting GrassRecipe object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GrassPresets.hex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/generators/grass-presets.ts#GrassPresets.hex",
+      "label": "Method",
+      "name": "GrassPresets.hex",
+      "parent": "GrassPresets",
+      "signature": "private static hex(c: [number, number, number]): string",
+      "description": "Converts an RGB tuple into a hexadecimal color string. It clamps each color component between 0 and 1, scales it to 0-255, rounds the value, and formats it as a two-digit hex string prefixed with '#'.",
+      "params": {
+        "c": "An RGB tuple [number, number, number]"
+      },
+      "returns": "The resulting hexadecimal color string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

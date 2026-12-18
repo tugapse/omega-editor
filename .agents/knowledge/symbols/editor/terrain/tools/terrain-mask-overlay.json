@@ -1,0 +1,63 @@
+{
+  "source_path": "/editor/terrain/tools/terrain-mask-overlay.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/tools/terrain-mask-overlay.ts#MAX_DOTS",
+      "label": "Constant",
+      "name": "MAX_DOTS",
+      "parent": "",
+      "signature": "const MAX_DOTS = 9000;",
+      "description": "Defines the maximum number of dots that can be drawn by the mask overlay across the entire terrain, regardless of terrain size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-mask-overlay.ts#TerrainMaskOverlay",
+      "label": "Class",
+      "name": "TerrainMaskOverlay",
+      "parent": "",
+      "signature": "export class TerrainMaskOverlay {",
+      "description": "Service responsible for rendering a generator mask overlay onto the viewport by sampling opaque dots from the mask across visible terrain chunks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-mask-overlay.ts#TerrainMaskOverlay.draw",
+      "label": "Method",
+      "name": "TerrainMaskOverlay.draw",
+      "parent": "TerrainMaskOverlay",
+      "signature": "static draw(ctx: CanvasRenderingContext2D, overlay: TerrainOverlay, terrain: TerrainBehaviour, mask: ReliefMask, px: number): void",
+      "description": "Draws the mask's dots onto the provided 2D context. It filters terrain chunks based on the mask's inverted state or chunk inclusion, calculates a drawing stride to respect MAX_DOTS, and projects mask vertices to screen coordinates to draw filled rectangles with opacity derived from the mask value.",
+      "params": {
+        "ctx": "The overlay's 2D context.",
+        "overlay": "The overlay object used for projecting points.",
+        "terrain": "The terrain object containing grid and transformation data.",
+        "mask": "The relief mask used to determine dot placement and opacity.",
+        "px": "The overlay's pixel scale."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 2D context by drawing rectangles; reads terrain and mask state.",
+      "calls": [
+        "terrain.grid.all",
+        "mask.inverted",
+        "mask.chunks.has",
+        "mask.side",
+        "mask.atVertex",
+        "overlay.project",
+        "vec3.create",
+        "vec3.set",
+        "vec3.transformMat4"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

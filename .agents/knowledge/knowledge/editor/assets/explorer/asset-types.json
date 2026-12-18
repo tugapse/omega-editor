@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "AssetTypes",
+    "source_path": "/editor/assets/explorer/asset-types.ts",
+    "doc_path": "/editor/assets/explorer/asset-types.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component, AssetTypes, is responsible for deriving metadata about digital assets based on their file names. It acts as a facade, coordinating logic from AssetPaths to determine the asset type from a name, and then using AssetKinds to retrieve localized labels and associated icon classes for that type. Its primary role is to standardize how asset types are identified and presented within the explorer interface."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/explorer/asset-types.ts",
+      "target": "/editor/assets/explorer/asset-kinds.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/asset-types.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/asset-types.ts",
+      "target": "/editor/assets/explorer/asset-paths.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

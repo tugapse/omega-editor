@@ -1,0 +1,77 @@
+{
+  "source_path": "/runtime/scene-hold.ts",
+  "symbols": [
+    {
+      "id": "/src/runtime/scene-hold.ts#SceneHold",
+      "label": "Class",
+      "name": "SceneHold",
+      "parent": "",
+      "signature": "export class SceneHold {",
+      "description": "Manages the state transition between two scenes, allowing the currently running scene to pause and remain visible while a subsequent scene is loading. It holds the state of the current scene and its physics world when freezing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/scene-hold.ts#SceneHold.held",
+      "label": "Property",
+      "name": "SceneHold.held",
+      "parent": "SceneHold",
+      "signature": "private held: { scene: Scene; world: PhysicsWorld | null } | null = null;",
+      "description": "Stores the state of the scene and physics world when the scene is frozen, allowing for later resumption or release.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/scene-hold.ts#SceneHold.freeze",
+      "label": "Method",
+      "name": "SceneHold.freeze",
+      "parent": "SceneHold",
+      "signature": "freeze(scene: Scene | null): void",
+      "description": "Pauses the current scene and saves its state if no scene is currently held. It sets the scene's running status to false, pauses the associated physics world, and nullifies PhysicsWorld.main.",
+      "params": {
+        "scene": "The scene to be frozen, or null if no scene is provided."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates scene.isRunning, sets world.paused, and sets PhysicsWorld.main to null.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/scene-hold.ts#SceneHold.thaw",
+      "label": "Method",
+      "name": "SceneHold.thaw",
+      "parent": "SceneHold",
+      "signature": "thaw(): void",
+      "description": "Resumes the previously held scene if a state exists. It restores the held scene's running status to true, unpauses the physics world, and restores the held world instance as PhysicsWorld.main.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates scene.isRunning, sets world.paused, and sets PhysicsWorld.main.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/scene-hold.ts#SceneHold.release",
+      "label": "Method",
+      "name": "SceneHold.release",
+      "parent": "SceneHold",
+      "signature": "release(): void",
+      "description": "Discards the held scene state completely by setting the internal held state to null, indicating that the scene hold mechanism is being abandoned.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal held state.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

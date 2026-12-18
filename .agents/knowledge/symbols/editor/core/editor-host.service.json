@@ -1,0 +1,61 @@
+{
+  "source_path": "/editor/core/editor-host.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/core/editor-host.service.ts#EditorHost",
+      "label": "Interface",
+      "name": "EditorHost",
+      "parent": "",
+      "signature": "export interface EditorHost { readonly playing: boolean; readonly isPaused: boolean; readonly isFullScreen: boolean; saveSceneToApi(): Promise<void>; toggleFullscreen(): void; }",
+      "description": "Defines the contract for an active editor instance, exposing its current state and methods for interaction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-host.service.ts#EditorHostService",
+      "label": "Class",
+      "name": "EditorHostService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class EditorHostService { host: EditorHost | null = null; readonly building = signal<ProjectResponse | null>(null); }",
+      "description": "Service that provides an interface to interact with the currently active editor instance for other application components like menus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-host.service.ts#EditorHostService.host",
+      "label": "Property",
+      "name": "EditorHostService.host",
+      "parent": "EditorHostService",
+      "signature": "host: EditorHost | null = null;",
+      "description": "Holds a reference to the currently active editor instance; it is null if no editor is open.",
+      "params": {},
+      "returns": "EditorHost | null",
+      "raises": [],
+      "side_effects": "reads/writes the state of the active editor instance",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor-host.service.ts#EditorHostService.building",
+      "label": "Property",
+      "name": "EditorHostService.building",
+      "parent": "EditorHostService",
+      "signature": "readonly building = signal<ProjectResponse | null>(null);",
+      "description": "Tracks the project associated with an open build dialog over the editor, using an Angular signal for reactive state management.",
+      "params": {},
+      "returns": "signal<ProjectResponse | null>",
+      "raises": [],
+      "side_effects": "mutates the internal signal state",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "source_path": "/editor/scene/tree/tree-view.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/tree/tree-view.ts#ListedNode",
+      "label": "Type",
+      "name": "ListedNode",
+      "parent": "",
+      "signature": "export interface ListedNode<T> { node: TreeNode<T>; parentId: string | null; }",
+      "description": "Represents a node as it appears on screen during a tree traversal. It pairs a TreeNode with the ID of its parent.",
+      "params": {
+        "T": "The type of data held by the nodes."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-view.ts#TreeView",
+      "label": "Class",
+      "name": "TreeView",
+      "parent": "",
+      "signature": "export class TreeView {",
+      "description": "A utility class providing static methods for traversing, filtering, and extracting ID ranges from hierarchical node structures for rendering a tree view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-view.ts#TreeView.listed",
+      "label": "Method",
+      "name": "TreeView.listed",
+      "parent": "TreeView",
+      "signature": "static listed<T>(nodes: TreeNode<T>[], isCollapsed: (node: TreeNode<T>) => boolean, parentId: string | null = null, out: ListedNode<T>[] = []): ListedNode<T>[]",
+      "description": "Iterates over an array of nodes to produce a flat list respecting collapse states. It recursively traverses children only if the node is not collapsed by the provided predicate.",
+      "params": {
+        "nodes": "The array of nodes to process.",
+        "isCollapsed": "A function determining if a node is collapsed.",
+        "parentId": "The ID of the parent node (defaults to null).",
+        "out": "The array to accumulate the results into (defaults to empty)."
+      },
+      "returns": "The array containing the listed nodes.",
+      "raises": [],
+      "side_effects": "mutates the 'out' array passed as an argument.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-view.ts#TreeView.filter",
+      "label": "Method",
+      "name": "TreeView.filter",
+      "parent": "TreeView",
+      "signature": "static filter<T>(nodes: TreeNode<T>[], query: string): TreeNode<T>[]",
+      "description": "Filters a tree structure based on a query string, including nodes whose name matches the query or whose descendants match. It modifies the returned nodes by replacing their children property with a filtered subset or undefined.",
+      "params": {
+        "nodes": "The array of nodes to filter.",
+        "query": "The search string used for matching (case ignored)."
+      },
+      "returns": "The array of filtered nodes.",
+      "raises": [],
+      "side_effects": "mutates the structure of the returned nodes by potentially replacing the 'children' property.",
+      "calls": [
+        "TreeView.filter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/tree/tree-view.ts#TreeView.between",
+      "label": "Method",
+      "name": "TreeView.between",
+      "parent": "TreeView",
+      "signature": "static between<T>(listed: ListedNode<T>[], fromId: string, toId: string): string[]",
+      "description": "Extracts a sequential list of node IDs from a pre-listed array, spanning from the node identified by 'fromId' to the node identified by 'toId', inclusive. It returns an empty array if either ID is not found.",
+      "params": {
+        "listed": "The array of nodes listed in screen order.",
+        "fromId": "The ID of the starting node.",
+        "toId": "The ID of the ending node."
+      },
+      "returns": "An array of node IDs between fromId and toId, inclusive.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

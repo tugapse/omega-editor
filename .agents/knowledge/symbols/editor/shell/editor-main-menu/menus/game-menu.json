@@ -1,0 +1,39 @@
+{
+  "source_path": "/editor/shell/editor-main-menu/menus/game-menu.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/editor-main-menu/menus/game-menu.ts#GameMenu",
+      "label": "Class",
+      "name": "GameMenu",
+      "parent": "",
+      "signature": "export class GameMenu {",
+      "description": "Service that generates the list of interactive menu items available in the game control section of the editor interface. It reads the current host state and scene to determine menu item enablement and executes specific commands when items are selected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/menus/game-menu.ts#GameMenu.items",
+      "label": "Method",
+      "name": "GameMenu.items",
+      "parent": "GameMenu",
+      "signature": "items(): MenuNode[]",
+      "description": "Generates and returns an array of MenuNode objects representing the interactive game menu items. It determines the state of each item (enabled/disabled) based on the current host state (playing, isPaused) and the existence of the editor scene.",
+      "params": {},
+      "returns": "An array of MenuNode objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.requestScenePlay",
+        "EditorService.requestScenePause",
+        "EditorService.requestSceneStop",
+        "EditorService.setGameMuted",
+        "GameBuildLauncher.open"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

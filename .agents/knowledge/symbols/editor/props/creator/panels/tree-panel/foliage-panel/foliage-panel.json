@@ -1,0 +1,370 @@
+{
+  "source_path": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#FoliageNumber",
+      "label": "Type",
+      "name": "FoliageNumber",
+      "parent": "",
+      "signature": "type FoliageNumber = { [K in keyof Foliage]: Foliage[K] extends number ? K : never }[keyof Foliage];",
+      "description": "A type alias that restricts keys of the Foliage object to only those keys whose corresponding value in Foliage is a number.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#FoliageSlider",
+      "label": "Interface",
+      "name": "FoliageSlider",
+      "parent": "",
+      "signature": "interface FoliageSlider { key: FoliageNumber; min: number; max: number; step: number; format: 'percent' | 'degrees' | 'count'; twigOnly?: boolean; }",
+      "description": "Defines the structure for a single foliage slider configuration, including its key, numeric range, and display format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#SLIDERS",
+      "label": "Constant",
+      "name": "SLIDERS",
+      "parent": "",
+      "signature": "const SLIDERS: readonly FoliageSlider[] = [...]",
+      "description": "A constant array containing predefined configurations for all available foliage sliders, specifying their ranges and display formats.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#FoliagePanel",
+      "label": "Class",
+      "name": "FoliagePanel",
+      "parent": "",
+      "signature": "export class FoliagePanel { ... }",
+      "description": "Component that renders the UI for configuring foliage properties, allowing adjustments via sliders, presets, and toggles based on the provided Foliage data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#FoliagePanel.tr",
+      "label": "Property",
+      "name": "FoliagePanel.tr",
+      "parent": "FoliagePanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the translation utility function used for generating localized labels within the panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#FoliagePanel.presets",
+      "label": "Property",
+      "name": "FoliagePanel.presets",
+      "parent": "FoliagePanel",
+      "signature": "protected readonly presets = FOLIAGE_PRESETS;",
+      "description": "A reference to the global collection of foliage presets, allowing the panel to apply predefined configurations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#FoliagePanel.forms",
+      "label": "Property",
+      "name": "FoliagePanel.forms",
+      "parent": "FoliagePanel",
+      "signature": "protected readonly forms = LEAF_FORMS;",
+      "description": "A reference to the available leaf forms configuration data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#FoliagePanel.layouts",
+      "label": "Property",
+      "name": "FoliagePanel.layouts",
+      "parent": "FoliagePanel",
+      "signature": "protected readonly layouts = LEAF_LAYOUTS;",
+      "description": "A reference to the available leaf layouts configuration data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#foliage",
+      "label": "Input",
+      "name": "foliage",
+      "parent": "FoliagePanel",
+      "signature": "readonly foliage = input.required<Foliage>();",
+      "description": "The required input object containing the current foliage properties for the component to display and modify.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#cards",
+      "label": "Input",
+      "name": "cards",
+      "parent": "FoliagePanel",
+      "signature": "readonly cards = input(false);",
+      "description": "A boolean input indicating whether the leaves are represented as cards, which affects the visibility of certain sliders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#texture",
+      "label": "Input",
+      "name": "texture",
+      "parent": "FoliagePanel",
+      "signature": "readonly texture = input<ImageData | null>(null);",
+      "description": "The input ImageData object representing the texture, which is used to initialize the internal canvas sample.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#given",
+      "label": "Input",
+      "name": "given",
+      "parent": "FoliagePanel",
+      "signature": "readonly given = input(false);",
+      "description": "A boolean input indicating whether the foliage comes from a project image, which suppresses the display of certain settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#changed",
+      "label": "Output",
+      "name": "changed",
+      "parent": "FoliagePanel",
+      "signature": "readonly changed = output<Foliage>();",
+      "description": "An output event emitter that signals when the foliage properties have been modified, emitting the new state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#drawn",
+      "label": "Property",
+      "name": "drawn",
+      "parent": "FoliagePanel",
+      "signature": "protected readonly drawn = computed(() => this.cards() || this.foliage().onClumps);",
+      "description": "A computed boolean property that determines if the leaves are drawn, based on whether the 'cards' input is true or if the 'onClumps' property in the foliage data is true.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#sliders",
+      "label": "Property",
+      "name": "sliders",
+      "parent": "FoliagePanel",
+      "signature": "protected readonly sliders = computed(() => SLIDERS.filter((s) => this.cards() || !s.twigOnly));",
+      "description": "A computed array of FoliageSlider configurations, filtered to include only those sliders that are visible based on the 'cards' input or if they are not marked as twig-only.",
+      "params": {},
+      "returns": "FoliageSlider[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#sample",
+      "label": "Property",
+      "name": "sample",
+      "parent": "FoliagePanel",
+      "signature": "private readonly sample = viewChild<ElementRef<HTMLCanvasElement>>('sample');",
+      "description": "A private reference to the HTMLCanvasElement element with the local template reference 'sample', used for canvas initialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#constructor",
+      "label": "Constructor",
+      "name": "FoliagePanel",
+      "parent": "FoliagePanel",
+      "signature": "constructor() { ... }",
+      "description": "Initializes the component by setting up an effect that monitors the texture and sample element. If both are present, it sets the canvas dimensions to half the texture width and full height, and draws the texture data onto the canvas context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas element's dimensions and draws image data onto it.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#shown",
+      "label": "Method",
+      "name": "FoliagePanel.shown",
+      "parent": "FoliagePanel",
+      "signature": "protected shown(s: FoliageSlider): string",
+      "description": "Formats the numeric value of a specific foliage property according to the slider's defined format. It returns the value as a percentage string, degrees string, or plain string.",
+      "params": {
+        "s": "The FoliageSlider configuration object"
+      },
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#setNumber",
+      "label": "Method",
+      "name": "FoliagePanel.setNumber",
+      "parent": "FoliagePanel",
+      "signature": "protected setNumber(key: FoliageNumber, e: Event): void",
+      "description": "Parses the value from a numeric input event, checks if it is a finite number, and if so, calls the patch method to update the internal state with the new numeric value for the specified key.",
+      "params": {
+        "key": "The key of the foliage property being changed",
+        "e": "The DOM event from the input element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FoliagePanel.patch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#setChoice",
+      "label": "Method",
+      "name": "FoliagePanel.setChoice",
+      "parent": "FoliagePanel",
+      "signature": "protected setChoice(key: 'form' | 'layout', e: Event): void",
+      "description": "Updates the corresponding foliage property ('form' or 'layout') by reading the selected value from a dropdown element and calling the patch method.",
+      "params": {
+        "key": "The key identifying the property to change ('form' or 'layout')",
+        "e": "The DOM event from the select element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FoliagePanel.patch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#setOnClumps",
+      "label": "Method",
+      "name": "FoliagePanel.setOnClumps",
+      "parent": "FoliagePanel",
+      "signature": "protected setOnClumps(e: Event): void",
+      "description": "Updates the 'onClumps' property in the foliage state by reading the checked status of a checkbox event and calling the patch method.",
+      "params": {
+        "e": "The DOM event from the checkbox element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FoliagePanel.patch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#applyPreset",
+      "label": "Method",
+      "name": "FoliagePanel.applyPreset",
+      "parent": "FoliagePanel",
+      "signature": "protected applyPreset(e: Event): void",
+      "description": "Applies a foliage preset by reading the selected value from a dropdown element, retrieving the corresponding preset from FOLIAGE_PRESETS, and then patching the foliage state with the preset's data. It clears the selection after application.",
+      "params": {
+        "e": "The DOM event from the select element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the value of the preset selection element.",
+      "calls": [
+        "FoliagePanel.patch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#name",
+      "label": "Method",
+      "name": "FoliagePanel.name",
+      "parent": "FoliagePanel",
+      "signature": "protected name(group: 'preset' | 'form' | 'layout' | 'slider', id: string): string",
+      "description": "Generates a localized label string for UI elements by calling the translation utility function with a specific key structure.",
+      "params": {
+        "group": "The category of the label ('preset', 'form', 'layout', or 'slider')",
+        "id": "The unique identifier for the label"
+      },
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/tree-panel/foliage-panel/foliage-panel.ts#patch",
+      "label": "Method",
+      "name": "FoliagePanel.patch",
+      "parent": "FoliagePanel",
+      "signature": "private patch(change: Partial<Foliage>): void",
+      "description": "Merges the provided partial changes into the current foliage state and emits the resulting merged object through the 'changed' output event.",
+      "params": {
+        "change": "A partial object containing the properties to be updated in the foliage state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits an event via 'changed' which signals state change.",
+      "calls": [
+        "this.changed.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

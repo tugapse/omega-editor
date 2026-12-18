@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "TerrainReliefRecipeSection",
+    "source_path": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts",
+    "doc_path": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary UI controller for managing terrain relief recipes, handling the lifecycle from creation to saving and previewing. It subscribes to recipe state changes to trigger debounced canvas redraws, which utilize LayerComposition and ReliefPreviewRenderer to generate heightmap previews. It manages file operations, allowing users to open existing recipes or start new ones, while also providing UI controls for layer visibility and state management."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts",
+      "target": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts",
+      "target": "/app/services/confirmation.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts",
+      "target": "/editor/terrain/relief/layers/layer-composition.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts",
+      "target": "/editor/terrain/relief/layers/layer-types.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-recipe-section/terrain-relief-recipe-section.ts",
+      "target": "/editor/terrain/relief/relief-preview-renderer.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

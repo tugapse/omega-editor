@@ -1,0 +1,111 @@
+{
+  "source_path": "/editor/props/textures/texture-composer.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/textures/texture-composer.spec.ts#halves",
+      "label": "Function",
+      "name": "halves",
+      "signature": "function halves(size: number, top: number[], bottom: number[]): TexturePixels",
+      "description": "Creates a TexturePixels object where the top half of the texture is filled with the 'top' color array and the bottom half is filled with the 'bottom' color array. This is used for creating textures that are split between two distinct colors.",
+      "params": {
+        "size": "The dimension (width and height) of the square texture.",
+        "top": "The color array for the top half of the texture."
+      },
+      "returns": "A TexturePixels object containing the generated pixel data.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.spec.ts#at",
+      "label": "Function",
+      "name": "at",
+      "signature": "const at = (t: TexturePixels, u: number, v: number): number[] => { ... }",
+      "description": "Retrieves the RGBA color array at a specific normalized UV coordinate (u, v) from a given TexturePixels object. It calculates the corresponding pixel index based on the texture's dimensions.",
+      "params": {
+        "t": "The TexturePixels object to sample from.",
+        "u": "The normalized U coordinate (horizontal position, 0 to 1).",
+        "v": "The normalized V coordinate (vertical position, 0 to 1)."
+      },
+      "returns": "An array of four numbers representing the RGBA color at the specified coordinate.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.spec.ts#RED",
+      "label": "Constant",
+      "name": "RED",
+      "signature": "const RED = [255, 0, 0, 255]",
+      "description": "A constant representing the color red in RGBA format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.spec.ts#BLUE",
+      "label": "Constant",
+      "name": "BLUE",
+      "signature": "const BLUE = [0, 0, 255, 255]",
+      "description": "A constant representing the color blue in RGBA format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.spec.ts#CLEAR",
+      "label": "Constant",
+      "name": "CLEAR",
+      "signature": "const CLEAR = [0, 0, 0, 0]",
+      "description": "A constant representing a fully transparent black color in RGBA format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.spec.ts#part",
+      "label": "Function",
+      "name": "part",
+      "signature": "const part = (doc: PropDocument): TexturePart[] => PropGenerators.get(doc.generator).parts(doc.recipe as never, new Map());",
+      "description": "Derives the list of texture parts required for a given PropDocument by querying the appropriate PropGenerators based on the document's generator type. It passes an empty Map for image assets.",
+      "params": {
+        "doc": "The PropDocument containing recipe and generator information."
+      },
+      "returns": "An array of TexturePart objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropGenerators.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/texture-composer.spec.ts#generated",
+      "label": "Function",
+      "name": "generated",
+      "signature": "const generated = (doc: PropDocument) => () => PropGenerators.get(doc.generator).texture(doc.recipe as never, doc.seed, new Map());",
+      "description": "Returns a function that, when called, generates the base texture for a PropDocument. This function uses the PropGenerators to create the texture based on the document's recipe and seed, assuming no external image assets are provided.",
+      "params": {
+        "doc": "The PropDocument used to determine the texture generation parameters."
+      },
+      "returns": "A function that returns the generated TexturePixels.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropGenerators.get"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

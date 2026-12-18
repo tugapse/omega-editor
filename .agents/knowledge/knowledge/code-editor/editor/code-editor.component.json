@@ -6,7 +6,7 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary controller for the entire code editing environment, managing the lifecycle of a project workspace. It handles initialization, loading the workspace tree, and integrating the Monaco editor instance. Its core responsibilities include managing tabs, tracking unsaved changes, and orchestrating the save and compilation workflow for all loaded scripts."
+    "semantic_summary": "This component serves as the primary controller for the entire code editing environment, orchestrating file loading, tab management, and the compilation lifecycle for a project. It integrates Monaco editor functionality, monitors project state changes via EditorStateService, and handles user interactions like opening files and triggering saves. Its core responsibility is to manage the state transition from loading to active editing and subsequent compilation, ensuring data integrity through dirty state tracking."
   },
   "graph_edges": [
     {
@@ -26,12 +26,12 @@
     },
     {
       "source": "/code-editor/editor/code-editor.component.ts",
-      "target": "/editor/components/workspace/workspace.json",
+      "target": "/editor/core/editor-state.service.json",
       "relation": "imports"
     },
     {
       "source": "/code-editor/editor/code-editor.component.ts",
-      "target": "/editor/services/editor-state.service.json",
+      "target": "/editor/shell/workspace/workspace.json",
       "relation": "imports"
     },
     {
@@ -44,8 +44,8 @@
     "environment_variables": [],
     "external_dependencies": [
       "rxjs",
-      "@angular/core",
-      "@angular/router"
+      "@angular/router",
+      "@angular/core"
     ],
     "has_side_effects": true
   }

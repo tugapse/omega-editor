@@ -1,0 +1,262 @@
+{
+  "source_path": "/editor/inspectors/audio-slot/audio-slot.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioChoice",
+      "label": "Type",
+      "name": "AudioChoice",
+      "parent": "",
+      "signature": "export interface AudioChoice { id: string; name: string; }",
+      "description": "Represents a single audio file asset that can be selected or dropped into the slot.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot",
+      "label": "Class",
+      "name": "AudioSlot",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-audio-slot', templateUrl: './audio-slot.html', styleUrl: './audio-slot.scss', changeDetection: ChangeDetectionStrategy.OnPush }) export class AudioSlot { ... }",
+      "description": "A component that provides a UI field for selecting or dropping a single audio file asset into a project slot. It manages the selection state and emits the result upon selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.tr",
+      "label": "Property",
+      "name": "AudioSlot.tr",
+      "parent": "AudioSlot",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the translation function scoped to the audio slot component's namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.explorer",
+      "label": "Property",
+      "name": "AudioSlot.explorer",
+      "parent": "AudioSlot",
+      "signature": "private readonly explorer = inject(AssetsExplorerService);",
+      "description": "Injects and holds a reference to the AssetsExplorerService, used for fetching asset lists and notifications.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.uri",
+      "label": "Property",
+      "name": "AudioSlot.uri",
+      "parent": "AudioSlot",
+      "signature": "readonly uri = input('');",
+      "description": "Receives the file's URI as an input. If empty, it signifies that no asset is currently selected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.emptyLabel",
+      "label": "Property",
+      "name": "AudioSlot.emptyLabel",
+      "parent": "AudioSlot",
+      "signature": "readonly emptyLabel = input('');",
+      "description": "Receives the text label to be displayed when no audio file is selected in the slot.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.picked",
+      "label": "Property",
+      "name": "AudioSlot.picked",
+      "parent": "AudioSlot",
+      "signature": "readonly picked = output<AudioChoice>();",
+      "description": "Emits the selected AudioChoice object when a user successfully picks or drops an audio file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.isOpen",
+      "label": "Property",
+      "name": "AudioSlot.isOpen",
+      "parent": "AudioSlot",
+      "signature": "readonly isOpen = signal(false);",
+      "description": "Manages the visibility state of the selection dropdown component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.isDragOver",
+      "label": "Property",
+      "name": "AudioSlot.isDragOver",
+      "parent": "AudioSlot",
+      "signature": "readonly isDragOver = signal(false);",
+      "description": "Tracks whether a drag operation is currently hovering over the component area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.search",
+      "label": "Property",
+      "name": "AudioSlot.search",
+      "parent": "AudioSlot",
+      "signature": "readonly search = signal('');",
+      "description": "Maintains the current search query string used to filter the displayed asset choices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.name",
+      "label": "Property",
+      "name": "AudioSlot.name",
+      "parent": "AudioSlot",
+      "signature": "readonly name = computed(() => { ... });",
+      "description": "Determines the displayed name for the slot. If the URI is empty, it uses the emptyLabel or a translation fallback. If a URI exists, it attempts to resolve the name using the asset ID derived from the URI; otherwise, it displays an error message.",
+      "params": {},
+      "returns": "the resolved name string, or a fallback/error message",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureRefs.assetId",
+        "AudioSlot.explorer.files"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.choices",
+      "label": "Property",
+      "name": "AudioSlot.choices",
+      "parent": "AudioSlot",
+      "signature": "readonly choices = computed(() => { ... });",
+      "description": "Filters and sorts the list of all available assets to present only audio files that match the current search query. The filtering ensures only audio files are included, and the results are sorted alphabetically by name.",
+      "params": {},
+      "returns": "an array of AudioChoice objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioEntities.isAudioFile",
+        "AudioSlot.explorer.files"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.toggle",
+      "label": "Method",
+      "name": "AudioSlot.toggle",
+      "parent": "AudioSlot",
+      "signature": "toggle(event: MouseEvent): void",
+      "description": "Toggles the open/closed state of the selection dropdown. When called, it stops event propagation, clears the current search signal, and inverts the current open state.",
+      "params": {
+        "event": "The mouse event triggering the toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal isOpen and search signals",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.choose",
+      "label": "Method",
+      "name": "AudioSlot.choose",
+      "parent": "AudioSlot",
+      "signature": "choose(choice: AudioChoice): void",
+      "description": "Selects a specific audio choice, closing the picker and emitting the chosen asset's ID and name via the picked output.",
+      "params": {
+        "choice": "The AudioChoice object representing the selected asset"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal isOpen signal and emits an event",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.close",
+      "label": "Method",
+      "name": "AudioSlot.close",
+      "parent": "AudioSlot",
+      "signature": "@HostListener('document:click') close(): void",
+      "description": "Closes the selection dropdown when a click event occurs anywhere on the document body, provided the component is open.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal isOpen signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.onDragOver",
+      "label": "Method",
+      "name": "AudioSlot.onDragOver",
+      "parent": "AudioSlot",
+      "signature": "onDragOver(event: DragEvent): void",
+      "description": "Handles the drag over event on the component area. It checks if the drag type matches the expected asset drag type; if so, it prevents default behavior and sets the isDragOver state to true.",
+      "params": {
+        "event": "The drag event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal isDragOver signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-slot/audio-slot.ts#AudioSlot.onDrop",
+      "label": "Method",
+      "name": "AudioSlot.onDrop",
+      "parent": "AudioSlot",
+      "signature": "onDrop(event: DragEvent): void",
+      "description": "Handles the file drop event on the component area. It first resets the drag over state, extracts the asset using AssetDrag.asset, and if the asset is an audio file, it calls choose(). Otherwise, it notifies an error via the explorer service.",
+      "params": {
+        "event": "The drag event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal isDragOver signal, calls AssetDrag.asset, and potentially calls explorer.notify",
+      "calls": [
+        "AssetDrag.asset",
+        "AudioEntities.isAudioFile",
+        "AudioSlot.choose",
+        "AudioSlot.explorer.notify"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

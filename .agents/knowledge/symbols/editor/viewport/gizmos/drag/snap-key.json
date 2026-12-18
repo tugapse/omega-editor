@@ -1,0 +1,63 @@
+{
+  "source_path": "/editor/viewport/gizmos/drag/snap-key.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/gizmos/drag/snap-key.ts#KeyState",
+      "label": "Type",
+      "name": "KeyState",
+      "parent": "",
+      "signature": "type KeyState = Pick<KeyboardEvent, 'ctrlKey' | 'metaKey'>;",
+      "description": "Defines a type that selects the 'ctrlKey' and 'metaKey' properties from a KeyboardEvent object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/snap-key.ts#SnapKey",
+      "label": "Class",
+      "name": "SnapKey",
+      "parent": "",
+      "signature": "export class SnapKey {",
+      "description": "Manages a global state indicating whether the Ctrl or Meta key is currently held down. It listens on the window to capture key states even when the viewport gizmo does not have focus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches global event listeners to the window object for key and pointer events, and listens for window blur events.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/snap-key.ts#SnapKey.held",
+      "label": "Property",
+      "name": "SnapKey.held",
+      "parent": "SnapKey",
+      "signature": "static get held(): boolean {",
+      "description": "Returns a boolean indicating if the Ctrl or Meta key is currently held down. It ensures the event listeners are active by calling SnapKey.listen() before checking the state.",
+      "params": {},
+      "returns": "boolean indicating if the key is held",
+      "raises": [],
+      "side_effects": "Calls SnapKey.listen() if not already listening, which attaches global event listeners.",
+      "calls": [
+        "SnapKey.listen"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/snap-key.ts#SnapKey.listen",
+      "label": "Method",
+      "name": "SnapKey.listen",
+      "parent": "SnapKey",
+      "signature": "static listen(): void {",
+      "description": "Starts listening for key and pointer events globally on the window, ensuring it only runs once. It sets internal state to indicate listening is active and attaches listeners to update the 'down' state based on key presses or window focus loss.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches event listeners for 'keydown', 'keyup', 'pointerdown', and 'pointermove' to the window with capture and passive flags. It also attaches a listener for the 'blur' event to reset the state.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -3,40 +3,40 @@
     "name": "EditorInpector",
     "source_path": "/editor/inspectors/inpector-window/inpector.ts",
     "doc_path": "/editor/inspectors/inpector-window/inpector.json",
-    "type": "component"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the display state of the Inspector panel, allowing it to operate either as a floating, movable window or as a docked panel within the editor's right sidebar. It initializes by setting up a watcher via SceneDirtyService to track native element changes and manages layer visibility using WindowService. The core logic involves toggling the floating state via EditorSettingsService, which persists changes and triggers a canvas resize upon docking."
+    "semantic_summary": "This component manages the UI and behavior of the Inspector panel, supporting both docked and floating window modes. It initializes by watching for scene changes and ensures proper window layering when floating. It handles state toggling for floating mode, persisting settings, and triggering canvas layout adjustments upon state change."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/inpector-window/inpector.ts",
-      "target": "/editor/services/scene-dirty.service.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/inspectors/inpector-window/inpector.ts",
-      "target": "/editor/directives/moveable.directive.ts",
+      "target": "/editor/scene/history/scene-dirty.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/inpector-window/inpector.ts",
-      "target": "/editor/services/editor.service.ts",
-      "relation": "depends_on"
+      "target": "/editor/shared/directives/moveable.directive.json",
+      "relation": "imports"
     },
     {
       "source": "/editor/inspectors/inpector-window/inpector.ts",
-      "target": "/editor/services/editor.settings.ts",
-      "relation": "depends_on"
+      "target": "/editor/core/editor.service.json",
+      "relation": "imports"
     },
     {
       "source": "/editor/inspectors/inpector-window/inpector.ts",
-      "target": "/editor/services/window.service.ts",
-      "relation": "depends_on"
+      "target": "/editor/core/editor.settings.json",
+      "relation": "imports"
     },
     {
       "source": "/editor/inspectors/inpector-window/inpector.ts",
-      "target": "/app/components/icon/icon.ts",
+      "target": "/editor/shell/window/window.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/inpector-window/inpector.ts",
+      "target": "/app/components/icon/icon.json",
       "relation": "imports"
     },
     {

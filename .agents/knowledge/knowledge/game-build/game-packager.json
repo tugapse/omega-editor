@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "GamePackager",
+    "source_path": "/game-build/game-packager.ts",
+    "doc_path": "/game-build/game-packager.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for the entire game packaging pipeline, orchestrating the creation of deployable game bundles. It handles asset path resolution, generating the critical game manifest (game.json), and rendering the final HTML wrapper page. It manages the asynchronous creation of the ZIP archive using GameZip, deciding compression based on asset type."
+  },
+  "graph_edges": [
+    {
+      "source": "/game-build/game-packager.ts",
+      "target": "/game-build/game-assets.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-packager.ts",
+      "target": "/game-build/game-format.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "fflate"
+    ],
+    "has_side_effects": true
+  }
+}

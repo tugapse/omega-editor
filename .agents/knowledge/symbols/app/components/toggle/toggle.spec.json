@@ -7,9 +7,9 @@
       "name": "describe",
       "parent": "",
       "signature": "describe('Toggle', () => { ... })",
-      "description": "Groups related unit tests for the Toggle component. It sets up the testing environment before each test case runs.",
+      "description": "Defines a test suite named 'Toggle' which groups related unit tests for the Toggle component.",
       "params": {
-        "Toggle": "The name of the component being tested"
+        "Toggle": "The name of the test suite"
       },
       "returns": "",
       "raises": [],
@@ -23,11 +23,11 @@
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Executes setup logic before each test case. It configures the Angular testing module, compiles components, creates the component fixture, and triggers change detection.",
+      "description": "Executes setup logic before each test within the 'Toggle' suite. It configures the testing module, compiles components, creates the component fixture, and triggers initial change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Configures the testing module and creates component instances.",
+      "side_effects": "configures TestBed, creates ComponentFixture, triggers change detection",
       "calls": [
         "TestBed.configureTestingModule",
         "TestBed.compileComponents",
@@ -42,16 +42,14 @@
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines an individual test case. This specific test asserts that the created component instance is truthy, verifying basic instantiation.",
+      "description": "Defines an individual test case named 'should create' within the 'Toggle' suite. This test asserts that the component instance is truthy after setup.",
       "params": {
-        "should create": "A description of the test case"
+        "should create": "The description of the test case"
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "expect(component).toBeTruthy()"
-      ],
+      "calls": [],
       "docstring_drift": ""
     }
   ]

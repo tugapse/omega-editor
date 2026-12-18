@@ -1,0 +1,763 @@
+{
+  "source_path": "/editor/props/creator/prop-creator.state.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#TEXTURE_DELAY_MS",
+      "label": "Constant",
+      "name": "TEXTURE_DELAY_MS",
+      "parent": "",
+      "signature": "const TEXTURE_DELAY_MS = 180;",
+      "description": "Defines the delay in milliseconds that the generated texture waits after the last change before it is redrawn, controlling preview responsiveness.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState",
+      "label": "Class",
+      "name": "PropCreatorState",
+      "parent": "",
+      "signature": "@Injectable() export class PropCreatorState implements OnDestroy {",
+      "description": "Manages the entire state lifecycle for a single prop being edited within the Prop Creator interface, handling file loading, recipe updates, preview generation, and saving.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.file",
+      "label": "Property",
+      "name": "PropCreatorState.file",
+      "parent": "PropCreatorState",
+      "signature": "readonly file = signal<PropFile | null>(null);",
+      "description": "Holds the currently loaded PropFile object for the prop being edited.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.doc",
+      "label": "Property",
+      "name": "PropCreatorState.doc",
+      "parent": "PropCreatorState",
+      "signature": "readonly doc = signal<PropDocument | null>(null);",
+      "description": "Holds the current PropDocument object representing the prop's state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.saved",
+      "label": "Property",
+      "name": "PropCreatorState.saved",
+      "parent": "PropCreatorState",
+      "signature": "private readonly saved = signal('');",
+      "description": "Stores a string representation of the last successfully saved document state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.dirty",
+      "label": "Property",
+      "name": "PropCreatorState.dirty",
+      "parent": "PropCreatorState",
+      "signature": "readonly dirty = computed(() => !!this.doc() && JSON.stringify(this.doc()) !== this.saved());",
+      "description": "Computes whether the current document state differs from the last saved state, indicating the prop is modified.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.busy",
+      "label": "Property",
+      "name": "PropCreatorState.busy",
+      "parent": "PropCreatorState",
+      "signature": "readonly busy = signal(false);",
+      "description": "Indicates whether an asynchronous operation, such as loading or saving, is currently in progress.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.message",
+      "label": "Property",
+      "name": "PropCreatorState.message",
+      "parent": "PropCreatorState",
+      "signature": "readonly message = signal<{ text: string; error?: boolean } | null>(null);",
+      "description": "Stores a message object containing status text and an optional error flag.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.variant",
+      "label": "Property",
+      "name": "PropCreatorState.variant",
+      "parent": "PropCreatorState",
+      "signature": "readonly variant = signal(0);",
+      "description": "Holds the currently selected variant index for the prop preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.lod",
+      "label": "Property",
+      "name": "PropCreatorState.lod",
+      "parent": "PropCreatorState",
+      "signature": "readonly lod = signal(0);",
+      "description": "Holds the currently selected Level of Detail (LOD) index for the prop preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.sources",
+      "label": "Property",
+      "name": "PropCreatorState.sources",
+      "parent": "PropCreatorState",
+      "signature": "readonly sources = signal<ModelSources>(new Map());",
+      "description": "Tracks the model files that the prop recipe uses, storing them as they finish loading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.modelErrors",
+      "label": "Property",
+      "name": "PropCreatorState.modelErrors",
+      "parent": "PropCreatorState",
+      "signature": "readonly modelErrors = signal<ReadonlyMap<string, string>>(new Map());",
+      "description": "Keeps a record of model files that failed to load, mapping the reference to the reason for failure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.loadingModels",
+      "label": "Property",
+      "name": "PropCreatorState.loadingModels",
+      "parent": "PropCreatorState",
+      "signature": "readonly loadingModels = signal<ReadonlySet<string>>(new Set());",
+      "description": "Maintains a set of model file references that are currently in the process of loading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.modelFiles",
+      "label": "Property",
+      "name": "PropCreatorState.modelFiles",
+      "parent": "PropCreatorState",
+      "signature": "readonly modelFiles = signal<ModelFile[]>([]);",
+      "description": "Stores the complete list of model files available within the current project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.images",
+      "label": "Property",
+      "name": "PropCreatorState.images",
+      "parent": "PropCreatorState",
+      "signature": "private readonly images = signal<ImagePixels>(new Map());",
+      "description": "Stores decoded project images that have been given to the prop's parts, keyed by reference.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.givenSources",
+      "label": "Property",
+      "name": "PropCreatorState.givenSources",
+      "parent": "PropCreatorState",
+      "signature": "private readonly givenSources = computed<ModelSources>(() => {",
+      "description": "Computes the set of model sources, adjusting the sources based on whether the prop generator is 'model' and incorporating images if necessary.",
+      "params": {},
+      "returns": "ModelSources",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.parts",
+      "label": "Property",
+      "name": "PropCreatorState.parts",
+      "parent": "PropCreatorState",
+      "signature": "readonly parts = computed(() => {",
+      "description": "Computes the array of prop parts that the current generator requires, based on the document's generator and recipe.",
+      "params": {},
+      "returns": "Array<any>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropGenerators.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.geometry",
+      "label": "Property",
+      "name": "PropCreatorState.geometry",
+      "parent": "PropCreatorState",
+      "signature": "readonly geometry = computed(() => {",
+      "description": "Computes the geometry data (including meshes) for the prop based on the document and available sources.",
+      "params": {},
+      "returns": "object | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropBake.geometry"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.variantCount",
+      "label": "Property",
+      "name": "PropCreatorState.variantCount",
+      "parent": "PropCreatorState",
+      "signature": "readonly variantCount = computed(() => {",
+      "description": "Computes the total number of variants that the prop is configured to bake.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropBake.variantCount"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.stats",
+      "label": "Property",
+      "name": "PropCreatorState.stats",
+      "parent": "PropCreatorState",
+      "signature": "readonly stats = computed(() => {",
+      "description": "Computes statistical information about the baked geometry, such as triangle counts.",
+      "params": {},
+      "returns": "object | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropBake.stats"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.mesh",
+      "label": "Property",
+      "name": "PropCreatorState.mesh",
+      "parent": "PropCreatorState",
+      "signature": "readonly mesh = computed(() => {",
+      "description": "Returns the specific mesh data corresponding to the currently selected variant and LOD, or the first mesh as a fallback.",
+      "params": {},
+      "returns": "object | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.doubleSided",
+      "label": "Property",
+      "name": "PropCreatorState.doubleSided",
+      "parent": "PropCreatorState",
+      "signature": "readonly doubleSided = computed(() => {",
+      "description": "Determines if the prop's geometry should be rendered as double-sided based on the recipe configuration.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropGenerators.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.alphaCutoff",
+      "label": "Property",
+      "name": "PropCreatorState.alphaCutoff",
+      "parent": "PropCreatorState",
+      "signature": "readonly alphaCutoff = computed(() => {",
+      "description": "Calculates the alpha cutoff value used for clipping out parts of the albedo texture, defaulting to 0 if no document is present.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropBake.alphaCutoff"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.texture",
+      "label": "Property",
+      "name": "PropCreatorState.texture",
+      "parent": "PropCreatorState",
+      "signature": "readonly texture = signal<ImageData | null>(null);",
+      "description": "Holds the generated albedo texture data used for previewing the prop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.normal",
+      "label": "Property",
+      "name": "PropCreatorState.normal",
+      "parent": "PropCreatorState",
+      "signature": "readonly normal = signal<ImageData | null>(null);",
+      "description": "Holds the generated normal map texture data used for previewing the prop, or null if none is generated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.cutout",
+      "label": "Property",
+      "name": "PropCreatorState.cutout",
+      "parent": "PropCreatorState",
+      "signature": "private readonly cutout = signal(false);",
+      "description": "Tracks whether the prop's geometry has an alpha cutout enabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.textureTimer",
+      "label": "Property",
+      "name": "PropCreatorState.textureTimer",
+      "parent": "PropCreatorState",
+      "signature": "private textureTimer: ReturnType<typeof setTimeout> | null = null;",
+      "description": "Stores the timer ID used for debouncing texture redraws.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.textureKey",
+      "label": "Property",
+      "name": "PropCreatorState.textureKey",
+      "parent": "PropCreatorState",
+      "signature": "private textureKey = '';",
+      "description": "Stores a unique key derived from the prop's state (generator, seed, material, loaded images) to prevent redundant texture recalculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.imageLoads",
+      "label": "Property",
+      "name": "PropCreatorState.imageLoads",
+      "parent": "PropCreatorState",
+      "signature": "private imageLoads = new Map<string, Promise<TexturePixels | null>>();",
+      "description": "A map tracking ongoing or completed promises for loading specific project images.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.modelLoads",
+      "label": "Property",
+      "name": "PropCreatorState.modelLoads",
+      "parent": "PropCreatorState",
+      "signature": "private modelLoads = new Map<string, Promise<ModelSource | null>>();",
+      "description": "A map tracking ongoing or completed promises for loading specific model sources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.projectId",
+      "label": "Method",
+      "name": "PropCreatorState.projectId",
+      "parent": "PropCreatorState",
+      "signature": "private get projectId(): string | null {",
+      "description": "Retrieves the ID of the currently active project from the EditorStateService, returning null if no project is active.",
+      "params": {},
+      "returns": "string | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorStateService.activeProject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.open",
+      "label": "Method",
+      "name": "PropCreatorState.open",
+      "parent": "PropCreatorState",
+      "signature": "async open(file: PropFile): Promise<void>",
+      "description": "Opens a specified prop file by fetching the PropDocument using the project ID. It sets the busy state, clears previous image loads, refreshes the texture, and initiates model and image synchronization.",
+      "params": {
+        "file": "The PropFile object to load"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Sets the busy state, updates internal state (file, doc, saved), clears image loads, and triggers texture refresh and asset syncing.",
+      "calls": [
+        "PropFilesService.load",
+        "PropCreatorState.refreshTexture",
+        "PropCreatorState.syncModels",
+        "PropCreatorState.syncImages",
+        "PropFilesService.models"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.update",
+      "label": "Method",
+      "name": "PropCreatorState.update",
+      "parent": "PropCreatorState",
+      "signature": "update(patch: Partial<PropDocument>): void",
+      "description": "Updates the prop's document state by merging a provided patch object into the current document. It then clamps view settings, triggers a texture refresh, and synchronizes models and images.",
+      "params": {
+        "patch": "A partial object containing fields to update in the PropDocument"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal doc signal, triggers texture redraw logic, and initiates asset synchronization.",
+      "calls": [
+        "PropCreatorState.clampView",
+        "PropCreatorState.refreshTexture",
+        "PropCreatorState.syncModels",
+        "PropCreatorState.syncImages"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.setGenerator",
+      "label": "Method",
+      "name": "PropCreatorState.setGenerator",
+      "parent": "PropCreatorState",
+      "signature": "setGenerator(generator: GeneratorId): void",
+      "description": "Changes the prop's generator type to the specified ID. If the generator changes, it updates the document with the new generator and applies defaults from the recipe.",
+      "params": {
+        "generator": "The GeneratorId identifying the new generator"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the document state by updating the generator and recipe.",
+      "calls": [
+        "PropCreatorState.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.updateTree",
+      "label": "Method",
+      "name": "PropCreatorState.updateTree",
+      "parent": "PropCreatorState",
+      "signature": "updateTree(patch: Partial<TreeRecipe>): void",
+      "description": "Updates the fields of the tree recipe within the prop document by merging the provided patch.",
+      "params": {
+        "patch": "A partial object containing fields to update in the TreeRecipe"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal document state.",
+      "calls": [
+        "PropCreatorState.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.updateModel",
+      "label": "Method",
+      "name": "PropCreatorState.updateModel",
+      "parent": "PropCreatorState",
+      "signature": "updateModel(patch: Partial<ModelRecipe>): void",
+      "description": "Updates the fields of the model recipe within the prop document by merging the provided patch.",
+      "params": {
+        "patch": "A partial object containing fields to update in the ModelRecipe"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal document state.",
+      "calls": [
+        "PropCreatorState.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.updateRock",
+      "label": "Method",
+      "name": "PropCreatorState.updateRock",
+      "parent": "PropCreatorState",
+      "signature": "updateRock(patch: Partial<RockRecipe>): void",
+      "description": "Updates the fields of the rock recipe within the prop document by merging the provided patch.",
+      "params": {
+        "patch": "A partial object containing fields to update in the RockRecipe"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal document state.",
+      "calls": [
+        "PropCreatorState.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.updateGrass",
+      "label": "Method",
+      "name": "PropCreatorState.updateGrass",
+      "parent": "PropCreatorState",
+      "signature": "updateGrass(patch: Partial<GrassRecipe>): void",
+      "description": "Updates the fields of the grass recipe within the prop document by merging the provided patch.",
+      "params": {
+        "patch": "A partial object containing fields to update in the GrassRecipe"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal document state.",
+      "calls": [
+        "PropCreatorState.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.randomize",
+      "label": "Method",
+      "name": "PropCreatorState.randomize",
+      "parent": "PropCreatorState",
+      "signature": "randomize(): void",
+      "description": "Resets the prop's seed to a new random integer between 0 and 99999.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the document state by setting a new random seed.",
+      "calls": [
+        "Math.random"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.save",
+      "label": "Method",
+      "name": "PropCreatorState.save",
+      "parent": "PropCreatorState",
+      "signature": "async save(): Promise<boolean>",
+      "description": "Saves the current prop state by performing several steps: checking required state, waiting for models if the generator is 'model', loading all required images, composing textures, encoding them, writing binary data, and persisting the document and bytes.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "Sets the busy state, performs file system writes via PropFilesService.save, and updates the saved state.",
+      "calls": [
+        "PropCreatorState.modelsLoaded",
+        "TextureParts.images",
+        "PropCreatorState.loadImage",
+        "PropCreatorState.compose",
+        "PropCreatorState.encoded",
+        "PropBinWriter.write",
+        "PropBake.binInput",
+        "PropFilesService.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.close",
+      "label": "Method",
+      "name": "PropCreatorState.close",
+      "parent": "PropCreatorState",
+      "signature": "close(): void",
+      "description": "Closes the prop creator view by setting the central view in the editor state back to 'canvas'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the global editor view state.",
+      "calls": [
+        "EditorStateService.setCentralView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.ngOnDestroy",
+      "label": "Method",
+      "name": "PropCreatorState.ngOnDestroy",
+      "parent": "PropCreatorState",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources by clearing the texture redraw timer when the component is destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears the textureTimer.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.compose",
+      "label": "Method",
+      "name": "PropCreatorState.compose",
+      "parent": "PropCreatorState",
+      "signature": "private compose(doc: PropDocument): PropTextures",
+      "description": "Composes the final prop textures by calling the appropriate generator's texture method, using the current parts, material, and loaded images.",
+      "params": {
+        "doc": "The PropDocument whose textures are to be composed"
+      },
+      "returns": "PropTextures",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureComposer.compose",
+        "PropGenerators.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.syncImages",
+      "label": "Method",
+      "name": "PropCreatorState.syncImages",
+      "parent": "PropCreatorState",
+      "signature": "private syncImages(): void",
+      "description": "Synchronizes image assets by iterating over all required image references in the document and initiating loading for any that are not yet loaded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initiates asynchronous image loading via loadImage.",
+      "calls": [
+        "TextureParts.images",
+        "PropCreatorState.loadImage"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.loadImage",
+      "label": "Method",
+      "name": "PropCreatorState.loadImage",
+      "parent": "PropCreatorState",
+      "signature": "private loadImage(ref: string): Promise<TexturePixels | null>",
+      "description": "Loads a specific project image referenced by 'ref'. If a load is already in progress or complete, it returns the existing promise; otherwise, it fetches bytes, decodes them, converts them to pixels, updates the internal image map, and triggers a texture refresh.",
+      "params": {
+        "ref": "The reference string of the image to load"
+      },
+      "returns": "Promise<TexturePixels | null>",
+      "raises": [],
+      "side_effects": "Reads asset bytes from the project, updates the internal images signal, and triggers texture refresh.",
+      "calls": [
+        "PropFilesService.assetBytes",
+        "ImageCodec.decode",
+        "ImageCodec.pixels",
+        "PropCreatorState.refreshTexture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.syncModels",
+      "label": "Method",
+      "name": "PropCreatorState.syncModels",
+      "parent": "PropCreatorState",
+      "signature": "private syncModels(): void",
+      "description": "Synchronizes model assets by iterating over all required model references in the document and initiating loading for any that are not yet loaded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initiates asynchronous model loading via loadModel.",
+      "calls": [
+        "PropCreatorState.loadModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.modelsLoaded",
+      "label": "Method",
+      "name": "PropCreatorState.modelsLoaded",
+      "parent": "PropCreatorState",
+      "signature": "private async modelsLoaded(recipe: ModelRecipe): Promise<void>",
+      "description": "Waits asynchronously for every model referenced in the provided recipe to finish loading, whether they succeed or fail.",
+      "params": {
+        "recipe": "The ModelRecipe containing the list of required models"
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropCreatorState.loadModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/prop-creator.state.ts#PropCreatorState.loadModel",
+      "label": "Method",
+      "name": "PropCreatorState.loadModel",
+      "parent": "PropCreatorState",
+      "signature": "private loadModel(ref: string): Promise<ModelSource | null>",
+      "description": "Loads a specific model reference. It tracks the loading status, calls the ModelLoaderService, updates the sources map on success, or the model errors map on failure, and triggers a texture refresh upon completion.",
+      "params": {
+        "ref": "The reference string of the model to load"
+      },
+      "returns": "Promise<ModelSource | null>",
+      "raises": [],
+      "side_effects": "Updates loadingModels, sources, or modelErrors signals, and triggers texture refresh.",
+      "calls": [
+        "ModelLoaderService.load",
+        "PropCreatorState.refreshTexture"
+      ],
+      "docstring_drift": ""
+    }]}

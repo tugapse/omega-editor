@@ -1,0 +1,179 @@
+{
+  "source_path": "/editor/props/creator/panels/rock-panel/rock-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/creator/panels/rock-panel/rock-panel.ts#RockNumber",
+      "label": "Type",
+      "name": "RockNumber",
+      "parent": "",
+      "signature": "type RockNumber = 'detail' | 'lumps' | 'chips' | 'squash' | 'stretch' | 'moss';",
+      "description": "Defines a set of specific string literals representing rock parameters that can be configured.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/rock-panel/rock-panel.ts#RockColor",
+      "label": "Type",
+      "name": "RockColor",
+      "parent": "",
+      "signature": "type RockColor = 'color' | 'darkColor' | 'mossColor';",
+      "description": "Defines a set of specific string literals representing color parameters that can be configured.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/rock-panel/rock-panel.ts#RockPanel",
+      "label": "Class",
+      "name": "RockPanel",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-prop-rock-panel', imports: [ColorFieldDirective, InpectorTogglePanel, RangeFillDirective], templateUrl: './rock-panel.html', styleUrls: ['../panels.scss'], changeDetection: ChangeDetectionStrategy.OnPush }) export class RockPanel {",
+      "description": "Component that renders the user interface for configuring the shape and colors of a rock property based on a provided RockRecipe. It handles user input and emits partial updates back to the parent.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/rock-panel/rock-panel.ts#RockPanel.tr",
+      "label": "Property",
+      "name": "RockPanel.tr",
+      "parent": "RockPanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to a utility function imported from '../../prop-creator.utils' used within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/rock-panel/rock-panel.ts#RockPanel.recipe",
+      "label": "Property",
+      "name": "RockPanel.recipe",
+      "parent": "RockPanel",
+      "signature": "readonly recipe = input.required<RockRecipe>();",
+      "description": "Receives the required RockRecipe object from the parent component, which holds the current state of the rock properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/rock-panel/rock-panel.ts#RockPanel.changed",
+      "label": "Property",
+      "name": "RockPanel.changed",
+      "parent": "RockPanel",
+      "signature": "readonly changed = output<Partial<RockRecipe>>();",
+      "description": "Emits partial updates of the RockRecipe when user interactions change a property value within the panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/rock-panel/rock-panel.ts#RockPanel.setNumber",
+      "label": "Method",
+      "name": "RockPanel.setNumber",
+      "parent": "RockPanel",
+      "signature": "protected setNumber(key: RockNumber, e: Event): void",
+      "description": "Handles changes from a number input element. It parses the input value to a finite number and emits an update to the parent component using the specified rock parameter key.",
+      "params": {
+        "key": "The RockNumber key corresponding to the parameter being changed",
+        "e": "The DOM event triggered by the input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via output emission",
+      "calls": [
+        "RockPanel.changed.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/rock-panel/rock-panel.ts#RockPanel.setFlat",
+      "label": "Method",
+      "name": "RockPanel.setFlat",
+      "parent": "RockPanel",
+      "signature": "protected setFlat(e: Event): void",
+      "description": "Handles changes from the flatness slider. It parses the input value and emits an update to the parent, storing the inverse of the slider value (1 - v) in the recipe's flatBottom property.",
+      "params": {
+        "e": "The DOM event triggered by the slider change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via output emission",
+      "calls": [
+        "RockPanel.changed.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/rock-panel/rock-panel.ts#RockPanel.setColor",
+      "label": "Method",
+      "name": "RockPanel.setColor",
+      "parent": "RockPanel",
+      "signature": "protected setColor(key: RockColor, e: Event): void",
+      "description": "Handles color input changes. It emits an update to the parent component, setting the specified rock color key to the value from the input element.",
+      "params": {
+        "key": "The RockColor key corresponding to the color parameter",
+        "e": "The DOM event triggered by the color input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via output emission",
+      "calls": [
+        "RockPanel.changed.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/rock-panel/rock-panel.ts#RockPanel.setFaceted",
+      "label": "Method",
+      "name": "RockPanel.setFaceted",
+      "parent": "RockPanel",
+      "signature": "protected setFaceted(e: Event): void",
+      "description": "Handles changes from a faceted toggle input. It emits an update to the parent component, setting the 'faceted' property to the checked state of the input element.",
+      "params": {
+        "e": "The DOM event triggered by the toggle input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via output emission",
+      "calls": [
+        "RockPanel.changed.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/rock-panel/rock-panel.ts#RockPanel.percent",
+      "label": "Method",
+      "name": "RockPanel.percent",
+      "parent": "RockPanel",
+      "signature": "protected percent(v: number): string",
+      "description": "Converts a decimal value (0 to 1) into a percentage string representation by rounding to the nearest whole number.",
+      "params": {
+        "v": "The numerical value to convert"
+      },
+      "returns": "a string representing the percentage (e.g., '50%')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

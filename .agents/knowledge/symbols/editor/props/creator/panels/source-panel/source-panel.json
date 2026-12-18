@@ -1,0 +1,131 @@
+{
+  "source_path": "/editor/props/creator/panels/source-panel/source-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/creator/panels/source-panel/source-panel.ts#SourcePanel",
+      "label": "Class",
+      "name": "SourcePanel",
+      "parent": "",
+      "signature": "export class SourcePanel {",
+      "description": "Component that renders the panel responsible for selecting the specific prop generator based on the prop's category. It computes available generator options using PropGenerators.for() and emits the selected GeneratorId when the selection changes via the pick method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropGenerators.for"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/source-panel/source-panel.ts#SourcePanel.tr",
+      "label": "Property",
+      "name": "SourcePanel.tr",
+      "parent": "SourcePanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds a reference to the translation utility function imported from '../../prop-creator.utils'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/source-panel/source-panel.ts#SourcePanel.category",
+      "label": "Property",
+      "name": "SourcePanel.category",
+      "parent": "SourcePanel",
+      "signature": "readonly category = input.required<PropCategory>();",
+      "description": "Receives the required PropCategory input, which dictates which generators are available for this panel.",
+      "params": {
+        "category": "The required PropCategory for the prop."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/source-panel/source-panel.ts#SourcePanel.generator",
+      "label": "Property",
+      "name": "SourcePanel.generator",
+      "parent": "SourcePanel",
+      "signature": "readonly generator = input.required<GeneratorId>();",
+      "description": "Receives the required GeneratorId input, representing the currently selected generator.",
+      "params": {
+        "generator": "The required GeneratorId for the prop."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/source-panel/source-panel.ts#SourcePanel.changed",
+      "label": "Property",
+      "name": "SourcePanel.changed",
+      "parent": "SourcePanel",
+      "signature": "readonly changed = output<GeneratorId>();",
+      "description": "Emits the selected GeneratorId when the user makes a change in the selection element within the panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/source-panel/source-panel.ts#SourcePanel.options",
+      "label": "Property",
+      "name": "SourcePanel.options",
+      "parent": "SourcePanel",
+      "signature": "protected readonly options = computed(() => PropGenerators.for(this.category()));",
+      "description": "Computes the list of available generator options by calling PropGenerators.for() with the component's current category.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropGenerators.for"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/source-panel/source-panel.ts#SourcePanel.pick",
+      "label": "Method",
+      "name": "SourcePanel.pick",
+      "parent": "SourcePanel",
+      "signature": "protected pick(e: Event): void",
+      "description": "Emits the selected GeneratorId via the 'changed' output after casting the event target to an HTMLSelectElement and extracting its value.",
+      "params": {
+        "e": "The DOM event object from the selection element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/source-panel/source-panel.ts#SourcePanel.label",
+      "label": "Method",
+      "name": "SourcePanel.label",
+      "parent": "SourcePanel",
+      "signature": "protected label(id: GeneratorId): string",
+      "description": "Translates a given GeneratorId into a displayable string label using the component's translation utility.",
+      "params": {
+        "id": "The GeneratorId whose label needs to be retrieved."
+      },
+      "returns": "the translated string label",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

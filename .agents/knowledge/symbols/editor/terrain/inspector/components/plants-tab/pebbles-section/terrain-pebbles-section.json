@@ -1,0 +1,231 @@
+{
+  "source_path": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection",
+      "label": "Class",
+      "name": "TerrainPebblesSection",
+      "parent": "",
+      "signature": "export class TerrainPebblesSection {",
+      "description": "Component that manages the visual and behavioral configuration for pebble/stone terrain features within the terrain inspector panel. It provides methods to toggle the pebble behavior, set its properties, and manage layer visibility.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.tr",
+      "label": "Property",
+      "name": "TerrainPebblesSection.tr",
+      "parent": "TerrainPebblesSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only property holding the translation function imported from '../../../terrain-labels'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.hex",
+      "label": "Property",
+      "name": "TerrainPebblesSection.hex",
+      "parent": "TerrainPebblesSection",
+      "signature": "protected readonly hex = HexColor.from;",
+      "description": "A read-only property holding the 'from' method of HexColor, used for color conversions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.constructor",
+      "label": "Constructor",
+      "name": "TerrainPebblesSection.constructor",
+      "parent": "TerrainPebblesSection",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService) {}",
+      "description": "Initializes the component by accepting the TerrainInspectorStateService, which manages the overall state of the terrain inspector.",
+      "params": {
+        "state": "The service managing the overall terrain inspector state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.pebbles",
+      "label": "Property",
+      "name": "TerrainPebblesSection.pebbles",
+      "parent": "TerrainPebblesSection",
+      "signature": "get pebbles(): TerrainPebblesBehaviour | undefined {",
+      "description": "Retrieves the current TerrainPebblesBehaviour instance from the state service. Returns undefined if no pebble behavior is active on the terrain entity.",
+      "params": {},
+      "returns": "The TerrainPebblesBehaviour object, or undefined if not active.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.togglePebbles",
+      "label": "Method",
+      "name": "TerrainPebblesSection.togglePebbles",
+      "parent": "TerrainPebblesSection",
+      "signature": "togglePebbles(): void",
+      "description": "Toggles the presence of the TerrainPebblesBehaviour on the terrain entity. If the behavior exists, it is removed from the entity; otherwise, a new one is created, initialized with stony layers, and added to the entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the terrain entity by adding or removing a behaviour; notifies the scene of the update.",
+      "calls": [
+        "TerrainPebblesBehaviour",
+        "PebbleTiles.stonyLayers",
+        "this.state.terrain.parent.removeBehaviour",
+        "this.state.terrain.parent.addBehaviour",
+        "this.state.notifySceneUpdated"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.setPebbles",
+      "label": "Method",
+      "name": "TerrainPebblesSection.setPebbles",
+      "parent": "TerrainPebblesSection",
+      "signature": "setPebbles(key: 'density' | 'radius' | 'clusters' | 'maxSlope' | 'variation' | 'seed', e: Event): void",
+      "description": "Sets a specific numerical property of the pebbles behaviour if the behavior exists and the input value is finite. It parses the input element's value to a number before assignment.",
+      "params": {
+        "key": "The property key to modify ('density', 'radius', 'clusters', 'maxSlope', 'variation', 'seed').",
+        "e": "The event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.setPebbleSize",
+      "label": "Method",
+      "name": "TerrainPebblesSection.setPebbleSize",
+      "parent": "TerrainPebblesSection",
+      "signature": "setPebbleSize(end: 0 | 1, e: Event): void",
+      "description": "Sets the size parameters of the pebbles behaviour, adjusting the other size to maintain symmetry if the first size is larger than the second. The input value is divided by 100 before use.",
+      "params": {
+        "end": "Index (0 or 1) corresponding to the size to modify.",
+        "e": "The event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.setPebbleColor",
+      "label": "Method",
+      "name": "TerrainPebblesSection.setPebbleColor",
+      "parent": "TerrainPebblesSection",
+      "signature": "setPebbleColor(e: Event): void",
+      "description": "Sets the color property of the pebbles behaviour by converting the input element's value from hex format to RGB format using HexColor.toRgb().",
+      "params": {
+        "e": "The event object from the color input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HexColor.toRgb"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.layerItems",
+      "label": "Method",
+      "name": "TerrainPebblesSection.layerItems",
+      "parent": "TerrainPebblesSection",
+      "signature": "layerItems(p: TerrainPebblesBehaviour): ChipToggleItem[]",
+      "description": "Generates an array of ChipToggleItem objects representing the terrain layers. It maps the state's layers to items, setting the 'active' status based on whether the layer index is present in the pebble behavior's layers array.",
+      "params": {
+        "p": "The TerrainPebblesBehaviour instance."
+      },
+      "returns": "An array of ChipToggleItem objects for layer selection.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.togglePebbleLayer",
+      "label": "Method",
+      "name": "TerrainPebblesSection.togglePebbleLayer",
+      "parent": "TerrainPebblesSection",
+      "signature": "togglePebbleLayer(i: number): void",
+      "description": "Toggles the activation state of a specific terrain layer index within the pebble behavior. If the index is present in the layers array, it is removed; otherwise, it is added and the array is sorted numerically.",
+      "params": {
+        "i": "The index of the layer to toggle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.onBrushChange",
+      "label": "Method",
+      "name": "TerrainPebblesSection.onBrushChange",
+      "parent": "TerrainPebblesSection",
+      "signature": "onBrushChange(e: BrushChangeEvent): void",
+      "description": "Updates the terrain brush state by passing the key and value from the provided BrushChangeEvent to the state service.",
+      "params": {
+        "e": "The BrushChangeEvent containing the key and value of the change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the shared terrain brush state via the state service.",
+      "calls": [
+        "this.state.setBrushValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.layerNames",
+      "label": "Property",
+      "name": "TerrainPebblesSection.layerNames",
+      "parent": "TerrainPebblesSection",
+      "signature": "get layerNames(): string[] {",
+      "description": "Returns an array containing the names of the terrain layers as managed by the state service.",
+      "params": {},
+      "returns": "An array of strings representing layer names.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/pebbles-section/terrain-pebbles-section.ts#TerrainPebblesSection.setEntries",
+      "label": "Method",
+      "name": "TerrainPebblesSection.setEntries",
+      "parent": "TerrainPebblesSection",
+      "signature": "setEntries(entries: TerrainPropEntry[]): void",
+      "description": "Replaces the existing library of terrain properties on the pebble behavior, causing the behavior to rebuild its chunks. It notifies the scene that an edit has occurred.",
+      "params": {
+        "entries": "The new library of terrain property entries."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the pebble behavior's entries; notifies the scene of the edit.",
+      "calls": [
+        "this.state.notifySceneEdited"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

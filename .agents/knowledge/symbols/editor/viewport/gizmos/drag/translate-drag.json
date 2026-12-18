@@ -1,0 +1,124 @@
+{
+  "source_path": "/editor/viewport/gizmos/drag/translate-drag.ts",
+  "symbols": [
+    {
+      "id": "src/editor/viewport/gizmos/drag/translate-drag.ts#SHORTEST_AXIS",
+      "label": "Constant",
+      "name": "SHORTEST_AXIS",
+      "parent": "",
+      "signature": "const SHORTEST_AXIS = 4;",
+      "description": "A constant defining the threshold in pixels below which an axis is considered the shortest for visualization purposes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/drag/translate-drag.ts#TranslateDrag",
+      "label": "Class",
+      "name": "TranslateDrag",
+      "parent": "GizmoDrag",
+      "signature": "export class TranslateDrag extends GizmoDrag {",
+      "description": "Implements the logic for moving an entity along one or two axes (a plane) while constrained by the mouse position in the viewport. It calculates the target world position based on mouse movement relative to the initial press point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/drag/translate-drag.ts#TranslateDrag.constructor",
+      "label": "Constructor",
+      "name": "TranslateDrag.constructor",
+      "parent": "TranslateDrag",
+      "signature": "constructor(transform: Transform, pressed: ScreenPoint, view: GizmoView, space: TransformSpace, axes: AxisIndex[], private readonly adjust: (position: vec3) => void = () => {})",
+      "description": "Initializes the drag operation by storing the starting world position and calculating the mouse grab offset. It converts the provided AxisIndex array into world-space axis vectors.",
+      "params": {
+        "transform": "The transform being moved.",
+        "pressed": "The pixel location where the handle was pressed.",
+        "view": "The view context when the drag started.",
+        "space": "The transform space the gizmo operates within.",
+        "axes": "An array containing one or two AxisIndex values.",
+        "adjust": "A function that modifies the calculated position before it is finalized, defaulting to a no-op function."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calculates and stores the initial world position (this.start) and the mouse grab offset (this.grab).",
+      "calls": [
+        "vec3.clone",
+        "GizmoAxes.world",
+        "view.toScreen"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/drag/translate-drag.ts#TranslateDrag.moveTo",
+      "label": "Method",
+      "name": "TranslateDrag.moveTo",
+      "parent": "TranslateDrag",
+      "signature": "override moveTo(view: GizmoView, mouse: ScreenPoint, snap?: GizmoSnap | null): void",
+      "description": "Updates the entity's world position based on the current mouse position. It first calculates the target screen point, determines if the drag is constrained to a plane or a single axis, and then updates the transform if the drag is valid (free).",
+      "params": {
+        "view": "The current view context.",
+        "mouse": "The current mouse screen point.",
+        "snap": "An optional GizmoSnap instance used to constrain the position to specific points."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the entity's Transform by setting its world position and refreshing its matrices.",
+      "calls": [
+        "TranslateDrag.onPlane",
+        "TranslateDrag.onAxis",
+        "snap.position",
+        "this.transform.setWorldPosition",
+        "this.transform.updateMatrices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/drag/translate-drag.ts#TranslateDrag.onPlane",
+      "label": "Method",
+      "name": "TranslateDrag.onPlane",
+      "parent": "TranslateDrag",
+      "signature": "private onPlane(view: GizmoView, target: ScreenPoint): vec3 | null",
+      "description": "Calculates the constrained world position when the drag is operating on a plane defined by two axes. It computes the normal vector using the cross product of the two axes and then uses the view's onPlane method to find the resulting world position.",
+      "params": {
+        "view": "The view context.",
+        "target": "The calculated target screen point."
+      },
+      "returns": "The constrained world position (vec3), or null if calculation fails.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.cross",
+        "view.onPlane"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/drag/translate-drag.ts#TranslateDrag.onAxis",
+      "label": "Method",
+      "name": "TranslateDrag.onAxis",
+      "parent": "TranslateDrag",
+      "signature": "private onAxis(view: GizmoView, target: ScreenPoint): vec3 | null",
+      "description": "Calculates the constrained world position when the drag is restricted to a single axis. It determines the direction vector along the axis, projects the target screen point onto the axis line, and converts this projected 2D point back into a 3D world position.",
+      "params": {
+        "view": "The view context.",
+        "target": "The calculated target screen point."
+      },
+      "returns": "The constrained world position (vec3), or null if necessary view information is unavailable.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "view.toScreen",
+        "view.screenDirection",
+        "GizmoDrag.unit",
+        "view.onLine"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

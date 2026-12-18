@@ -1,67 +1,65 @@
 # CodeWorkspaceComponent (`src/code-editor/editor/code-editor.component.ts`)
 
-This component manages the entire code editing environment, handling file loading, tab management, Monaco editor integration, saving changes, and compilation of the project workspace.
+This component manages the entire code editing environment, handling file loading, tab management, Monaco editor integration, and the compilation/saving lifecycle for a project.
 
 ## Look here to
-- How to trigger the loading of the entire project workspace when the component initializes.
-- Where to modify the logic for creating a new script file either at the root or within a selected folder.
-- How to handle user interaction for opening a specific script file from the workspace tree.
-- Where to hook into the process of saving all dirty script content before compilation.
-- How to change the behavior when a user attempts to close a tab that has unsaved changes.
-- Where to configure the initial project ID if the component is loaded directly via a route parameter.
+- How do I trigger a full workspace compilation after changes are made?
+- Where is the logic to load the project structure and initialize Monaco models?
+- How can I handle user interaction like opening/closing folders in the file tree?
+- What happens when the user navigates away from the page with unsaved changes?
+- How is the Monaco editor initialized and linked to the component lifecycle?
 
 ## Not here
-- The definition of the `WorkspaceNode` structure: found in `../asset-code.models`.
-- The logic for compiling code using esbuild-wasm: handled by `BrowserCompilerService` ([../browser-compiler.service.md]).
-- The mechanism for loading engine typings: uses `AssetCodeService` ([../asset-code.service.md]).
-- The logic for managing the overall application state and active project: handled by `EditorStateService` ([@editor/services/editor-state.service.md]).
+- The definition of a single file's content structure: defined in `../asset-code.models`.
+- The core logic for project state management: handled by `EditorStateService` ([editor/core/editor-state.service.md]).
+- The UI component for displaying icons: provided by `Icon` ([app/components/icon/icon.md]).
+- The mechanism for showing transient notifications: provided by `LoadingService` ([app/services/loading.service.md]).
 
 ## How it works
 ### Initialization and Project Loading
-1. The component initializes by calling `ngOnInit()`, which checks the route parameters for a `project` ID and updates `EditorStateService` if necessary.
-2. `ngAfterViewInit()` triggers `monacoService.loadDependencies()`, which upon completion calls `initMonacoInstance()`.
-3. `initMonacoInstance()` creates the Monaco editor instance and, if a `projectId` exists, calls `loadWorkspaceTree()` and `loadIntelliSenseDefinitions()`.
-4. `loadWorkspaceTree()` fetches all scripts for the `projectId` via `codeService.loadWorkspace()`, populates `this.scripts`, creates Monaco models for each script, and calls `refreshTree()` to build the `rootNode`.
-5. If no script is requested and no tabs exist, it attempts to open the `ENTRY_SCRIPT`.
+1. Component initializes, showing loading indicator via `loadingService.show()`.
+2. `ngOnInit` checks route parameters for a `project` ID; if present and different from the active project, it calls `editorState.setActiveProject()`.
+3. `ngAfterViewInit` calls `monacoService.loadDependencies()`, which triggers `initMonacoInstance()` upon completion.
+4. The `effect` hook monitors `editorState.activeProject()`: if a project is active, it calls `loadWorkspaceTree()` and `loadIntelliSenseDefinitions()`. If the project is cleared, it cleans up models and tabs.
 
-### Opening a Script
-1. `handleNodeClick(node)` is called when a node in the workspace tree is clicked. If the node is a script, it calls `openScript()`.
-2. `openScript(script)` checks if a tab for that script already exists; if so, it selects the existing tab. Otherwise, it calls `createNewTab()`.
-3. `createNewTab(fileResult)` creates a new `EditorTab`, initializes the Monaco model via `monacoService.createOrGetModel()`, and sets up a content change listener to mark the tab as dirty.
+### Loading Workspace Structure
+1. `loadWorkspaceTree()` fetches all project scripts via `codeService.loadWorkspace(projectId)`.
+2. For each script, it calls `monacoService.createOrGetModel()` to set up the editor instance.
+3. `refreshTree()` builds the `rootNode` structure using `ScriptPaths.tree()` based on loaded script paths.
+4. If no script was requested via `editorState.requestedScript()`, it attempts to open the `ENTRY_SCRIPT` or the first script found.
+
+### Opening and Managing Tabs
+1. `handleNodeClick()` checks if the clicked node is a directory (calls `toggleFolder`) or a file (calls `openScript`).
+2. `openScript()` checks if a tab for the script exists; if so, it calls `selectTab()`; otherwise, it calls `createNewTab()`.
+3. `createNewTab()` creates the `EditorTab` structure, initializes the Monaco model, and sets up a content change listener that flags the tab as `isDirty`.
+4. `selectTab()` updates `activeTab` and tells `monacoService.setModel()` to display the correct model.
 
 ### Saving and Compilation Flow
-1. `saveCurrentChanges()` is triggered (e.g., by Ctrl+S). It iterates over all dirty tabs, retrieves the current model value, and calls `codeService.saveScript()` for each.
-2. If saving succeeds, it calls `executeWorkspaceCompilation()`.
-3. `executeWorkspaceCompilation()` first runs `monacoService.typeErrors()` across all scripts to check for TypeScript errors. If errors exist, compilation stops, and status is set to "error".
-4. If type checking passes, it bundles the script contents using `compiler.bundle()`.
-5. If bundling succeeds, `codeService.publishBundle()` saves the resulting code, and the status is set to "success".
-
-### Context Menu and File Operations
-1. `onGlobalContextMenu` captures the context menu event to prevent default browser behavior.
-2. `openContextMenu` sets the visibility and coordinates for the context menu based on the clicked `WorkspaceNode`.
-3. `triggerCreateFileAtRoot()` or `triggerCreateFileInFolder()` prompts the user and calls `createScript()`.
-4. `createScript(input)` validates the path, generates template content using `scriptTemplate()`, calls `codeService.createScript()`, adds the script to `this.scripts`, creates the Monaco model, and refreshes the tree.
-5. `triggerDeleteNode()` handles deletion, filtering scripts based on the node (directory or file), confirming deletion, calling `codeService.deleteScript()`, disposing of the model, and refreshing the tree.
+1. `saveCurrentChanges()` is triggered (e.g., on Monaco content change). It iterates over dirty tabs, calls `codeService.saveScript()` for each, and updates the local `tab.file.content`.
+2. After saving, it calls `executeWorkspaceCompilation()`.
+3. `executeWorkspaceCompilation()` first checks for type errors using `monacoService.typeErrors()`. If errors exist, compilation stops, and status is set to "error".
+4. If type checking passes, it bundles all script contents using `compiler.bundle()`.
+5. If bundling succeeds, `codeService.publishBundle()` is called, and `compileStatus` is set to "success".
 
 ## Changing it
-### Modifying the Compilation Target Script
-1. Change the value of `ENTRY_SCRIPT` in `../script-workspace`.
-2. Update the logic in `executeWorkspaceCompilation()` if the entry point needs to be dynamically determined instead of being a constant.
+### Modifying the Compilation Trigger
+1. Update the content change listener within `createNewTab` to call `saveCurrentChanges()` instead of just setting `isDirty = true`.
+2. Ensure `saveCurrentChanges()` correctly handles the asynchronous nature of the save operation before proceeding to compilation.
 
-### Changing Script Template Generation
-1. Modify the `scriptTemplate` function in `../script-templates`.
-2. Update the logic in `createScript()` if the template generation needs to depend on more than just the path.
+### Changing Initial Project Loading Behavior
+1. Modify the `effect` hook monitoring `editorState.activeProject()` to introduce a check for a specific configuration flag before calling `loadWorkspaceTree()`.
+2. Update `ngOnInit` to conditionally call `editorState.setActiveProject()` based on a new parameter read from the route.
 
-### Altering Tab Closing Behavior
-1. Modify the confirmation message logic within `closeTab()` to change the prompt text or behavior.
-2. If the requirement is to *always* save before closing, modify `forceCloseTab()` to ensure `tabToClose.isDirty` is false before proceeding, potentially forcing a save call.
+### Implementing a New Context Menu Action
+1. Add a new public method, e.g., `triggerNewAction()`, to the component.
+2. Update the template to bind a new event handler to this method.
+3. Implement the logic inside `triggerNewAction()` using existing services (`codeService`, `editorState`) to perform the desired operation.
 
 ## Contracts & pitfalls
-- The component relies on `EditorStateService` to correctly provide `projectId` via `editorState.activeProject()`. If this state is inconsistent, loading will fail.
-- The `monacoService` must be fully initialized (`isEditorReady()`) before `loadWorkspaceTree()` is called, otherwise, models will not be created correctly.
-- When closing a tab (`forceCloseTab`), if the tab was dirty, the model's content is reverted to the last saved state (`tabToClose.file.content`), discarding unsaved local edits.
-- The compilation process assumes that all scripts listed in `this.scripts` are valid and importable by the `BrowserCompilerService`.
-- The `unloadNotification` listener prevents browser exit if `hasUnsavedChanges()` is true, which relies on `isDirty` flags being accurate across all tabs.
+- The component relies on `monacoService.isEditorReady()` being true before attempting to load any workspace data (`loadWorkspaceTree`, `initMonacoInstance`).
+- `forceCloseTab` reverts content to the original `tab.file.content` if the tab was dirty, meaning unsaved changes are lost upon closing unless the user confirms.
+- `saveCurrentChanges` relies on `codeService.saveScript` succeeding for *all* dirty tabs before proceeding to compilation; failure in one tab halts the entire save/compile sequence.
+- The component assumes `ScriptPaths.normalize()` provides a valid path string for backend operations.
 
 ## Configuration
 No configuration.

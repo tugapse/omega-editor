@@ -1,0 +1,135 @@
+{
+  "source_path": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts#ConflictChoice",
+      "label": "Type",
+      "name": "ConflictChoice",
+      "parent": "",
+      "signature": "export type ConflictChoice = 'rename' | 'replace' | 'skip';",
+      "description": "Defines the possible actions to take when a file's name conflicts with an existing file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts#RowState",
+      "label": "Type",
+      "name": "RowState",
+      "parent": "",
+      "signature": "export type RowState = 'ready' | 'uploading' | 'done' | 'skipped' | 'error';",
+      "description": "Defines the possible states a file row can be in during the upload process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts#UploadRow",
+      "label": "Interface",
+      "name": "UploadRow",
+      "parent": "",
+      "signature": "export interface UploadRow { id: number; file: File; name: string; folder: string; state: RowState; progress: number; fromTiff: boolean; choice: ConflictChoice; error?: string; }",
+      "description": "Represents a single file entry within the upload dialog, holding its metadata and current state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts#UploadTarget",
+      "label": "Interface",
+      "name": "UploadTarget",
+      "parent": "",
+      "signature": "export interface UploadTarget { folder: string; sortByType: boolean; }",
+      "description": "Defines the target parameters for an upload operation, specifying where files should be placed and how loose files should be sorted.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts#UploadRows",
+      "label": "Class",
+      "name": "UploadRows",
+      "parent": "",
+      "signature": "export class UploadRows { ... }",
+      "description": "Manages the logic for determining file destinations and detecting name conflicts for files within the upload dialog.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts#UploadRows.create",
+      "label": "Method",
+      "name": "UploadRows.create",
+      "parent": "UploadRows",
+      "signature": "static create(id: number, item: UploadItem): UploadRow",
+      "description": "Creates a new UploadRow instance for a given file item. It checks if the file is a TIFF; if so, it derives the name from its PNG equivalent; otherwise, it uses the original file name, setting the initial state to 'ready'.",
+      "params": {
+        "id": "The unique identifier for the row.",
+        "item": "The file object and its folder information."
+      },
+      "returns": "A new UploadRow object, ready for upload.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TiffFiles.matches",
+        "TiffConverter.pngName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts#UploadRows.destination",
+      "label": "Method",
+      "name": "UploadRows.destination",
+      "parent": "UploadRows",
+      "signature": "static destination(row: Pick<UploadRow, 'name' | 'folder'>, target: UploadTarget): string",
+      "description": "Determines the final destination folder path for a file row based on its folder information and the overall upload target settings. If the row has a specific folder, it joins the target folder with the row's folder; otherwise, it uses AssetPaths.uploadFolder, which considers the target's sorting preference.",
+      "params": {
+        "row": "A partial UploadRow containing the file's name and folder.",
+        "target": "The UploadTarget configuration defining the upload location and sorting behavior."
+      },
+      "returns": "The calculated folder path, which is the project root if no specific folder is determined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetPaths.join",
+        "AssetPaths.uploadFolder"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/upload-dialog/upload-rows.ts#UploadRows.conflicting",
+      "label": "Method",
+      "name": "UploadRows.conflicting",
+      "parent": "UploadRows",
+      "signature": "static conflicting(rows: readonly UploadRow[], target: UploadTarget, namesIn: (folder: string) => string[]): Set<number>",
+      "description": "Identifies which rows in a provided list have names that conflict with existing names in their calculated destination folder. It iterates through all rows, determines the folder, retrieves existing names (converted to lowercase), checks for name matches, and adds the row ID to the conflicts set if a match is found. It only adds the row's name to the set of names in use if the row is not in a 'skipped' or 'error' state.",
+      "params": {
+        "rows": "A read-only array of all UploadRow objects in order.",
+        "target": "The UploadTarget configuration for the upload.",
+        "namesIn": "A function that returns an array of names already present in a given folder."
+      },
+      "returns": "A Set containing the IDs of the rows that are in conflict.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UploadRows.destination"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

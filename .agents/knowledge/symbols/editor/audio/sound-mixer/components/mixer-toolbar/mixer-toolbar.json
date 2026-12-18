@@ -1,0 +1,423 @@
+{
+  "source_path": "/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts",
+  "symbols": [
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent",
+      "label": "Class",
+      "name": "MixerToolbarComponent",
+      "parent": "",
+      "signature": "export class MixerToolbarComponent {",
+      "description": "Toolbar component responsible for controlling the sound mixer functionality. It exposes various controls for playback, tempo adjustment, snapping, and volume control.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.tr",
+      "label": "Property",
+      "name": "MixerToolbarComponent.tr",
+      "parent": "MixerToolbarComponent",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the internationalization object scoped to the sound mixer editor context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.state",
+      "label": "Property",
+      "name": "MixerToolbarComponent.state",
+      "parent": "MixerToolbarComponent",
+      "signature": "protected readonly state = inject(SoundMixerStateService);",
+      "description": "Injects and holds the service responsible for managing the overall state of the sound mixer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.playback",
+      "label": "Property",
+      "name": "MixerToolbarComponent.playback",
+      "parent": "MixerToolbarComponent",
+      "signature": "protected readonly playback = inject(SoundMixerPlaybackService);",
+      "description": "Injects and holds the service responsible for controlling the playback mechanisms of the sound mixer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.hasActiveProject",
+      "label": "Property",
+      "name": "MixerToolbarComponent.hasActiveProject",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Input() hasActiveProject = false;",
+      "description": "Indicates whether the current project has active content, which is used to determine UI state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.isSavingAsset",
+      "label": "Property",
+      "name": "MixerToolbarComponent.isSavingAsset",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Input() isSavingAsset = false;",
+      "description": "Indicates whether an asset is currently undergoing a save operation, affecting UI presentation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.play",
+      "label": "Method",
+      "name": "MixerToolbarComponent.play",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() play = new EventEmitter<void>();",
+      "description": "Emits an event signal indicating that the user has requested to start playback of the sound mixer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.pause",
+      "label": "Method",
+      "name": "MixerToolbarComponent.pause",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() pause = new EventEmitter<void>();",
+      "description": "Emits an event signal indicating that the user has requested to pause the sound mixer playback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.stop",
+      "label": "Method",
+      "name": "MixerToolbarComponent.stop",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() stop = new EventEmitter<void>();",
+      "description": "Emits an event signal indicating that the user has requested to stop the sound mixer playback completely.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.bpmChange",
+      "label": "Method",
+      "name": "MixerToolbarComponent.bpmChange",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() bpmChange = new EventEmitter<number>();",
+      "description": "Emits an event signal containing the new BPM value when it changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.copy",
+      "label": "Method",
+      "name": "MixerToolbarComponent.copy",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() copy = new EventEmitter<void>();",
+      "description": "Emits an event signal when the copy action is triggered by the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.paste",
+      "label": "Method",
+      "name": "MixerToolbarComponent.paste",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() paste = new EventEmitter<void>();",
+      "description": "Emits an event signal when the paste action is triggered by the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.duplicate",
+      "label": "Method",
+      "name": "MixerToolbarComponent.duplicate",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() duplicate = new EventEmitter<void>();",
+      "description": "Emits an event signal when the duplicate action is triggered by the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.deleteSelected",
+      "label": "Method",
+      "name": "MixerToolbarComponent.deleteSelected",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() deleteSelected = new EventEmitter<void>();",
+      "description": "Emits an event signal when a selected item is deleted.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.savePattern",
+      "label": "Method",
+      "name": "MixerToolbarComponent.savePattern",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() savePattern = new EventEmitter<void>();",
+      "description": "Emits an event signal when a pattern is saved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.exportWav",
+      "label": "Method",
+      "name": "MixerToolbarComponent.exportWav",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() exportWav = new EventEmitter<void>();",
+      "description": "Emits an event signal when the WAV file is exported.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.saveWavAsset",
+      "label": "Method",
+      "name": "MixerToolbarComponent.saveWavAsset",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() saveWavAsset = new EventEmitter<void>();",
+      "description": "Emits an event signal when a WAV asset is saved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.saveProject",
+      "label": "Method",
+      "name": "MixerToolbarComponent.saveProject",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() saveProject = new EventEmitter<void>();",
+      "description": "Emits an event signal when the entire project is saved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.loadProjectFile",
+      "label": "Method",
+      "name": "MixerToolbarComponent.loadProjectFile",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() loadProjectFile = new EventEmitter<File>();",
+      "description": "Emits an event signal containing the selected File object when a project file is chosen for loading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.loadDemo",
+      "label": "Method",
+      "name": "MixerToolbarComponent.loadDemo",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() loadDemo = new EventEmitter<string>();",
+      "description": "Emits an event signal containing a string identifier when a demo project is selected for loading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.clearAll",
+      "label": "Method",
+      "name": "MixerToolbarComponent.clearAll",
+      "parent": "MixerToolbarComponent",
+      "signature": "@Output() clearAll = new EventEmitter<void>();",
+      "description": "Emits an event signal when the user requests to clear all current data within the mixer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.formatTimecode",
+      "label": "Method",
+      "name": "MixerToolbarComponent.formatTimecode",
+      "parent": "MixerToolbarComponent",
+      "signature": "formatTimecode(seconds: number): string",
+      "description": "Calculates and returns a time string formatted as MM:SS.cc from a total number of seconds.",
+      "params": {
+        "seconds": "The time value provided in seconds."
+      },
+      "returns": "The formatted time string in MM:SS.cc format.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.onBpmInput",
+      "label": "Method",
+      "name": "MixerToolbarComponent.onBpmInput",
+      "parent": "MixerToolbarComponent",
+      "signature": "onBpmInput(e: Event): void",
+      "description": "Validates the BPM input value, ensuring it is a finite number between 40 and 240. If valid, it emits the BPM change event; otherwise, it silently ignores the input.",
+      "params": {
+        "e": "The event object originating from the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MixerToolbarComponent.bpmChange.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.onBpmChange",
+      "label": "Method",
+      "name": "MixerToolbarComponent.onBpmChange",
+      "parent": "MixerToolbarComponent",
+      "signature": "onBpmChange(e: Event): void",
+      "description": "Processes the BPM input change by clamping the value between 40 and 240, synchronously updating the input field's value to the clamped result, and then emitting the change event.",
+      "params": {
+        "e": "The event object originating from the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the value of the HTMLInputElement provided in the event.",
+      "calls": [
+        "MixerToolbarComponent.bpmChange.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.onSnapChange",
+      "label": "Method",
+      "name": "MixerToolbarComponent.onSnapChange",
+      "parent": "MixerToolbarComponent",
+      "signature": "onSnapChange(e: Event): void",
+      "description": "Reads the selected value from the HTMLSelectElement and uses it to update the snap subdivision state within the injected state service.",
+      "params": {
+        "e": "The event object originating from the select element change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.snapSubdivision.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.onZoomInput",
+      "label": "Method",
+      "name": "MixerToolbarComponent.onZoomInput",
+      "parent": "MixerToolbarComponent",
+      "signature": "onZoomInput(e: Event): void",
+      "description": "Reads the input value from the event target and uses it to update the pixels per second state within the injected state service.",
+      "params": {
+        "e": "The event object originating from the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.pixelsPerSecond.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.onMasterInput",
+      "label": "Method",
+      "name": "MixerToolbarComponent.onMasterInput",
+      "parent": "MixerToolbarComponent",
+      "signature": "onMasterInput(e: Event): void",
+      "description": "Reads the input value from the event target and uses it to update the master volume state within the injected state service.",
+      "params": {
+        "e": "The event object originating from the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SoundMixerStateService.masterVolume.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts#MixerToolbarComponent.onProjectFileSelected",
+      "label": "Method",
+      "name": "MixerToolbarComponent.onProjectFileSelected",
+      "parent": "MixerToolbarComponent",
+      "signature": "onProjectFileSelected(e: Event): void",
+      "description": "Retrieves the first file from the input element, clears the input's value, and emits the selected File object via the loadProjectFile event.",
+      "params": {
+        "e": "The event object originating from the file input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the value of the HTMLInputElement provided in the event.",
+      "calls": [
+        "MixerToolbarComponent.loadProjectFile.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

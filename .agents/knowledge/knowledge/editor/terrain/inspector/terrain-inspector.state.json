@@ -1,0 +1,68 @@
+{
+  "component": {
+    "name": "TerrainInspectorStateService",
+    "source_path": "/editor/terrain/inspector/terrain-inspector.state.ts",
+    "doc_path": "/editor/terrain/inspector/terrain-inspector.state.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service acts as the state manager and viewport bridge for the TerrainInspector component, persisting UI memory per terrain instance across sessions using a WeakMap. It handles initialization by loading state from memory or terrain properties, manages long-running terrain jobs via locking mechanisms, and publishes state changes to the editor service. Its primary responsibility is maintaining the inspector's configuration, tool selection, and viewport interaction context for a specific terrain object."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/terrain/tools/terrain-edit.behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/terrain/relief/relief-mask.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/terrain/jobs/frame-job.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/terrain/jobs/terrain-lock.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/terrain/relief/relief-options.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/assets/editor-resource-loader.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/terrain/heightmap/heightmap-terrain.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/terrain/heightmap/heightmap-file.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/shared/hex-color.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "source_path": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection",
+      "label": "Class",
+      "name": "TerrainGrassSection",
+      "parent": "",
+      "signature": "export class TerrainGrassSection {",
+      "description": "Component that manages the configuration and display of grass behavior properties within the terrain inspector's Plants tab. It handles toggling grass behavior, setting properties, and managing grass kinds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.tr",
+      "label": "Property",
+      "name": "TerrainGrassSection.tr",
+      "parent": "TerrainGrassSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only property holding a reference to the translation function from the imported 'tr' module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.hex",
+      "label": "Property",
+      "name": "TerrainGrassSection.hex",
+      "parent": "TerrainGrassSection",
+      "signature": "protected readonly hex = HexColor.from;",
+      "description": "A read-only property holding a reference to the 'from' method of the HexColor utility.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.grassPresets",
+      "label": "Property",
+      "name": "TerrainGrassSection.grassPresets",
+      "parent": "TerrainGrassSection",
+      "signature": "protected readonly grassPresets = GRASS_PRESETS;",
+      "description": "A read-only property holding the collection of predefined grass presets imported from 'omega-game-engine'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.openKind",
+      "label": "Property",
+      "name": "TerrainGrassSection.openKind",
+      "parent": "TerrainGrassSection",
+      "signature": "openKind = -1;",
+      "description": "Tracks the index of the grass kind configuration that is currently open for editing within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.constructor",
+      "label": "Constructor",
+      "name": "TerrainGrassSection.constructor",
+      "parent": "TerrainGrassSection",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService) {}",
+      "description": "Initializes the component by accepting and storing the TerrainInspectorStateService instance for state management.",
+      "params": {
+        "state": "The service managing the inspector state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.grass",
+      "label": "Property",
+      "name": "TerrainGrassSection.grass",
+      "parent": "TerrainGrassSection",
+      "signature": "get grass(): TerrainGrassBehaviour | undefined",
+      "description": "Retrieves the current grass behavior object associated with the terrain from the state service, or undefined if no behavior is applied.",
+      "params": {},
+      "returns": "The grass behaviour object, or undefined if none is applied.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.toggleGrass",
+      "label": "Method",
+      "name": "TerrainGrassSection.toggleGrass",
+      "parent": "TerrainGrassSection",
+      "signature": "toggleGrass(): void",
+      "description": "Toggles the grass behavior on the terrain entity. If grass already exists, it removes the existing behavior and resets the open kind index. If no grass exists, it creates a new TerrainGrassBehaviour instance, initializes its kinds with a clone of the first preset, sets autoFill to false, and adds the new behavior to the entity. In all cases, it notifies the scene of the update.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the parent entity by adding or removing a behaviour; calls state notification.",
+      "calls": [
+        "TerrainInspectorStateService.notifySceneUpdated",
+        "entity.removeBehaviour",
+        "entity.addBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.setGrass",
+      "label": "Method",
+      "name": "TerrainGrassSection.setGrass",
+      "parent": "TerrainGrassSection",
+      "signature": "setGrass(key: 'density' | 'radius' | 'patches', e: Event): void",
+      "description": "Updates a specific numeric property ('density', 'radius', or 'patches') of the current grass behavior object using the numeric value parsed from the input event target.",
+      "params": {
+        "key": "The property key to set ('density', 'radius', or 'patches').",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the grass behavior object held in state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.addGrassKind",
+      "label": "Method",
+      "name": "TerrainGrassSection.addGrassKind",
+      "parent": "TerrainGrassSection",
+      "signature": "addGrassKind(preset: GrassKind): void",
+      "description": "Adds a new grass kind preset to the existing grass behavior's list of kinds. It appends a clone of the provided preset to the kinds array and updates the openKind index to point to the newly added element.",
+      "params": {
+        "preset": "The grass kind preset to add."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the grass behavior object held in state by appending to its kinds array.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.removeGrassKind",
+      "label": "Method",
+      "name": "TerrainGrassSection.removeGrassKind",
+      "parent": "TerrainGrassSection",
+      "signature": "removeGrassKind(i: number): void",
+      "description": "Removes a grass kind from the grass behavior's kinds array at the specified index, provided that at least one grass kind remains. It resets the openKind index to -1 after removal.",
+      "params": {
+        "i": "The index of the grass kind to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the grass behavior object held in state by filtering its kinds array.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.setKindNumber",
+      "label": "Method",
+      "name": "TerrainGrassSection.setKindNumber",
+      "parent": "TerrainGrassSection",
+      "signature": "setKindNumber(i: number, key: 'height' | 'width' | 'weight' | 'tipAmount', e: Event): void",
+      "description": "Updates a specific numerical property ('height', 'width', 'weight', or 'tipAmount') for a grass kind at index 'i'. It creates a new object merging the existing kind data with the new numeric value and reassigns it to the array element, followed by creating a new array instance to trigger change detection.",
+      "params": {
+        "i": "The index of the grass kind to modify.",
+        "key": "The property key to set ('height', 'width', 'weight', or 'tipAmount').",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the grass kind object within the grass behavior's kinds array and forces array mutation for change detection.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.setKindColor",
+      "label": "Method",
+      "name": "TerrainGrassSection.setKindColor",
+      "parent": "TerrainGrassSection",
+      "signature": "setKindColor(i: number, key: 'color' | 'tipColor', e: Event): void",
+      "description": "Updates a color property ('color' or 'tipColor') for a grass kind at index 'i' by converting the hex value from the input event target into an RGB representation. It creates a new object merging the existing kind data with the new RGB value and reassigns it to the array element, followed by creating a new array instance to trigger change detection.",
+      "params": {
+        "i": "The index of the grass kind to modify.",
+        "key": "The property key to set ('color' or 'tipColor').",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the grass kind object within the grass behavior's kinds array and forces array mutation for change detection.",
+      "calls": [
+        "HexColor.toRgb"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.setKindName",
+      "label": "Method",
+      "name": "TerrainGrassSection.setKindName",
+      "parent": "TerrainGrassSection",
+      "signature": "setKindName(i: number, e: Event): void",
+      "description": "Updates the 'name' property of a grass kind at index 'i' using the string value provided by the input event target. It creates a new object merging the existing kind data with the new name.",
+      "params": {
+        "i": "The index of the grass kind to modify.",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the grass kind object within the grass behavior's kinds array.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.onBrushChange",
+      "label": "Method",
+      "name": "TerrainGrassSection.onBrushChange",
+      "parent": "TerrainGrassSection",
+      "signature": "onBrushChange(e: BrushChangeEvent): void",
+      "description": "Delegates the handling of a brush change event to the state service, updating the specific brush value (key and value) within the inspector state.",
+      "params": {
+        "e": "The event containing the brush change details."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the global state managed by TerrainInspectorStateService.",
+      "calls": [
+        "TerrainInspectorStateService.setBrushValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.layerNames",
+      "label": "Property",
+      "name": "TerrainGrassSection.layerNames",
+      "parent": "TerrainGrassSection",
+      "signature": "get layerNames(): string[]",
+      "description": "Returns an array containing the names of all layers currently managed by the terrain state service.",
+      "params": {},
+      "returns": "An array of strings representing layer names.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/grass-section/terrain-grass-section.ts#TerrainGrassSection.setEntries",
+      "label": "Method",
+      "name": "TerrainGrassSection.setEntries",
+      "parent": "TerrainGrassSection",
+      "signature": "setEntries(entries: TerrainPropEntry[]): void",
+      "description": "Replaces the existing terrain property library entries on the grass behavior object with a new array of entries. After updating, it notifies the scene that it has been edited.",
+      "params": {
+        "entries": "The new library of terrain property entries."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the grass behavior object held in state by setting its entries, and notifies the scene state.",
+      "calls": [
+        "TerrainInspectorStateService.notifySceneEdited"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

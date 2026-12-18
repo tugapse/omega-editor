@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "editor-settings",
+    "source_path": "/editor/core/editor-settings.ts",
+    "doc_path": "/editor/core/editor-settings.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the EditorSettings class, which serves as the central repository for all configurable parameters governing the editor environment. It manages aspects such as viewport camera behavior, workspace layout configurations, and rendering quality overrides. The class implements serialization logic to persist these settings, distinguishing between editor-specific preview settings and core configuration data."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/core/editor-settings.ts",
+      "target": "/editor/core/editor-settings.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/editor-settings.ts",
+      "target": "/editor/quality/preview-quality.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/editor-settings.ts",
+      "target": "/editor/viewport/gizmos/drag/gizmo-snap.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

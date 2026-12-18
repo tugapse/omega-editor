@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "ScriptBuildService",
+    "source_path": "/code-editor/script-build.service.ts",
+    "doc_path": "/code-editor/script-build.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for orchestrating the compilation and persistence of project scripts within the code editor environment. It enforces strict sequential execution of build requests using a promise chain to prevent race conditions. It interacts with asset code services to read scripts and a compiler service to bundle them, updating the editor state upon successful compilation for the active project."
+  },
+  "graph_edges": [
+    {
+      "source": "/code-editor/script-build.service.ts",
+      "target": "/code-editor/script-build.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/script-build.service.ts",
+      "target": "/code-editor/asset-code.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/script-build.service.ts",
+      "target": "/code-editor/browser-compiler.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/script-build.service.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "SCRIPTS_DIR"
+    ],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

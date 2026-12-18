@@ -1,0 +1,49 @@
+{
+  "source_path": "/editor/shell/editor-main-menu/menus/window-menu.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/editor-main-menu/menus/window-menu.ts#WindowMenu",
+      "label": "Class",
+      "name": "WindowMenu",
+      "parent": "",
+      "signature": "class WindowMenu {",
+      "description": "Service that defines the list of actions available under the \"Window\" menu in the editor's main interface. It constructs the menu structure by calling methods on injected services.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PanelsService.showAssets",
+        "PanelsService.showConsole",
+        "EditorStateService.setCentralView",
+        "ProjectSoundWindow.open",
+        "WindowService.openOnce",
+        "EngineQualityWindow.open",
+        "WindowService.closeAll"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/menus/window-menu.ts#WindowMenu.items",
+      "label": "Method",
+      "name": "WindowMenu.items",
+      "parent": "WindowMenu",
+      "signature": "items(): MenuNode[]",
+      "description": "Generates and returns an array of MenuNode objects that constitute the Window menu structure. It populates the array with predefined actions, conditionally disabling the 'close-all' item based on the count of open windows.",
+      "params": {},
+      "returns": "An array of MenuNode objects representing the menu items.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PanelsService.showAssets",
+        "PanelsService.showConsole",
+        "EditorStateService.setCentralView",
+        "ProjectSoundWindow.open",
+        "WindowService.openOnce",
+        "EngineQualityWindow.open",
+        "WindowService.closeAll"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -2,21 +2,21 @@
   "source_path": "/editor/quality/quality-model.spec.ts",
   "symbols": [
     {
-      "id": "/editor/quality/quality-model.spec.ts#terrainScene",
+      "id": "/src/editor/quality/quality-model.spec.ts#terrainScene",
       "label": "Function",
       "name": "terrainScene",
       "parent": "",
       "signature": "function terrainScene(): { scene: Scene; terrains: TerrainBehaviour[]; grass: TerrainGrassBehaviour[]; trees: TerrainVegetationBehaviour[] }",
-      "description": "Creates and returns a structured object containing a Scene instance populated with two terrains, each equipped with grass and vegetation behaviours. This setup is used as a standard test fixture for quality model operations.",
+      "description": "Creates a scene containing two terrains, each equipped with grass and tree behaviors. This function initializes the necessary scene structure for quality testing.",
       "params": {},
-      "returns": "An object containing the Scene, arrays of TerrainBehaviour, TerrainGrassBehaviour, and TerrainVegetationBehaviour.",
+      "returns": "An object containing the created Scene, arrays of TerrainBehaviour, TerrainGrassBehaviour, and TerrainVegetationBehaviour.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Creates new instances of SceneEntity, TerrainBehaviour, TerrainGrassBehaviour, and TerrainVegetationBehaviour.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#describe",
+      "id": "/src/editor/quality/quality-model.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "parent": "",
@@ -30,95 +30,95 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('preview presets are shares of High, High itself only choices', () => { ... })",
-      "description": "Executes a specific test case to verify that preview presets are correctly calculated and matched against defined quality levels. It checks specific values for Low and High presets and verifies matching behavior.",
+      "description": "Executes a specific test case verifying that preview presets correctly map to defined quality levels and that deviations from these presets result in a null match.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "previewPreset",
-        "matchingPreview"
+        "PreviewQuality.preset",
+        "PreviewQuality.matching"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('reads one value for all terrains, mixed when they differ, and writes every one', () => { ... })",
-      "description": "Tests the logic for reading scene quality across multiple terrains and writing quality settings back to all terrains and the scene. It asserts that if terrains have differing quality settings, the read quality is reported as 'mixed'.",
+      "description": "Tests the logic for reading quality settings across multiple terrains, specifically checking for 'mixed' state when terrain properties diverge. It also verifies that writing settings updates both terrain and scene properties correctly.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Modifies properties on TerrainBehaviour and Scene objects.",
       "calls": [
-        "readSceneQuality",
-        "writeSceneQuality"
+        "SceneQualityEditor.read",
+        "SceneQualityEditor.write"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('tells which scene preset the values are', () => { ... })",
-      "description": "Verifies that the current quality settings of a scene can be correctly matched against predefined quality presets. It also tests the effect of applying a preset and then modifying the scene to invalidate the match.",
+      "description": "Tests the function that determines which predefined scene preset matches the current quality settings of a scene. It confirms matching against a preset and checks for null matches when settings are manually altered.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "matchingScene",
-        "writeSceneQuality"
+        "SceneQualityEditor.read",
+        "SceneQualityEditor.matching"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('copying the preview multiplies the scene numbers and replaces its choices', () => { ... })",
-      "description": "Tests the process of copying settings from a preview state onto a scene. It asserts that specific scene settings are updated and that density values on terrains and grass are correctly multiplied according to preset definitions.",
+      "description": "Tests the process of copying quality settings from a preview object to a scene. It confirms settings are applied to the scene pipeline and individual components, and that density calculations incorporate preset multipliers.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the Scene object and its associated components.",
       "calls": [
-        "copyPreviewToScene"
+        "SceneQualityEditor.copyPreview"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('migrates the old viewport quality, defaults left out', () => { ... })",
-      "description": "Verifies the behavior of the viewport quality migration function. It confirms that it correctly maps known properties while discarding unknown or irrelevant properties from the input object.",
+      "description": "Tests the migration utility for old viewport quality settings. It ensures that known, supported old values are migrated correctly, while unknown or unsupported values are discarded.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "migrateViewportQuality"
+        "PreviewQuality.migrate"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#describe",
+      "id": "/src/editor/quality/quality-model.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "parent": "",
       "signature": "describe('EditorSettings.preview', () => { ... })",
-      "description": "Groups unit tests specifically for the EditorSettings object's preview handling.",
+      "description": "Groups unit tests specifically for EditorSettings persistence and preview interaction.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -127,45 +127,42 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('survives a reload, and settings from before load into it', () => { ... })",
-      "description": "Tests the persistence and migration logic of EditorSettings. It verifies that preview settings survive serialization/deserialization and that old viewport quality settings can be migrated into the preview upon loading.",
+      "description": "Verifies that preview settings persist across simulated reloads via serialization/deserialization. It also tests that older viewport settings are correctly migrated into the new preview structure.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "toJsonObject",
-        "fromJson"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('reaches the engine host layer, never the scene', () => { ... })",
-      "description": "Confirms that applying preview quality settings via EditorService targets the EngineQuality.host layer rather than directly modifying the Scene object. It also verifies that the scene remains unchanged during this operation.",
+      "description": "Confirms that applying preview quality settings affects the global engine host layer, but explicitly ensures that the underlying scene object itself remains unmodified.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the EngineQuality.host object.",
       "calls": [
-        "applyPreviewQuality"
+        "EditorService.prototype.applyPreviewQuality"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#describe",
+      "id": "/src/editor/quality/quality-model.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "parent": "",
       "signature": "describe('EngineQualityService', () => { ... })",
-      "description": "Groups unit tests for the EngineQualityService, focusing on state management, persistence, and scene interaction.",
+      "description": "Groups unit tests for the EngineQualityService, covering persistence, synchronization, and state resetting.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -174,65 +171,63 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#beforeEach",
+      "id": "/src/editor/quality/quality-model.spec.ts#beforeEach",
       "label": "Function",
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(() => { ... })",
-      "description": "Sets up the necessary environment before each test in the EngineQualityService suite. It clears local storage, initializes a terrain scene, and injects the EngineQualityService and EditorSettingsService.",
+      "description": "Sets up the testing environment before each test case in the EngineQualityService suite. It clears local storage and initializes the scene and service instances.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "modifies global localStorage state",
+      "side_effects": "Clears localStorage and initializes service/settings dependencies.",
       "calls": [
-        "terrainScene",
-        "TestBed.inject"
+        "terrainScene"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#afterEach",
+      "id": "/src/editor/quality/quality-model.spec.ts#afterEach",
       "label": "Function",
       "name": "afterEach",
       "parent": "",
       "signature": "afterEach(() => localStorage.removeItem('omg_settings'));",
-      "description": "Cleans up the global state after each test in the EngineQualityService suite by removing the 'omg_settings' key from local storage.",
+      "description": "Cleans up the testing environment after each test case by removing the 'omg_settings' from local storage.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "modifies global localStorage state",
+      "side_effects": "Clears localStorage.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('keeps the preview in this browser', () => { ... })",
-      "description": "Tests that setting a preview state persists correctly in the browser's local storage. It also verifies that applying a preset based on the stored preview matches the expected quality level.",
+      "description": "Tests that setting a preview value persists correctly in local storage. It also verifies that applying a preset correctly updates the stored preview state.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "modifies global localStorage state",
+      "side_effects": "Mutates localStorage.",
       "calls": [
         "service.setPreview",
-        "service.applyPreviewPreset",
-        "matchingPreview"
+        "PreviewQuality.matching"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('copying to the scene changes the scene and clears the preview', () => { ... })",
-      "description": "Verifies that calling copyPreviewToScene updates the scene's grass radius to a fixed value (30) and subsequently clears the preview settings stored in the EditorSettingsService.",
+      "description": "Tests the synchronization mechanism where copying preview settings to the scene updates the scene components and subsequently clears the local preview state.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates scene components and EditorSettingsService state.",
       "calls": [
         "service.setPreview",
         "service.copyPreviewToScene"
@@ -240,16 +235,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('Reset also brings back terrains made after the scene was opened', () => { ... })",
-      "description": "Tests the scene reset functionality. It confirms that after setting a value and then resetting the scene, any terrains or objects added after the initial scene state are preserved, while the scene's quality settings revert to a default state.",
+      "description": "Tests the 'reset' functionality, ensuring that when resetScene is called, newly added objects (like terrains) are restored to their default values, while existing scene properties revert to a baseline.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates scene objects and service state.",
       "calls": [
         "service.setScene",
         "service.resetScene"
@@ -257,16 +252,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('Reset brings the scene back to its values before the window changed them', () => { ... })",
-      "description": "Validates that calling resetScene reverts the scene's grass radius to its original value (60) and the render scale to a default value (1), effectively undoing changes made by the window interaction.",
+      "description": "Tests that calling resetScene reverts scene properties to the values they held before modification by the quality window, using a preset as the baseline for restoration.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates scene objects and service state.",
       "calls": [
         "service.setScene",
         "service.applyScenePreset",
@@ -275,12 +270,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#describe",
+      "id": "/src/editor/quality/quality-model.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "parent": "",
       "signature": "describe('Engine Quality window', () => { ... })",
-      "description": "Groups unit tests related to the opening and behavior of the Engine Quality window component.",
+      "description": "Groups unit tests for the EngineQualityWindow component, focusing on singleton behavior.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -289,18 +284,18 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/quality-model.spec.ts#it",
+      "id": "/src/editor/quality/quality-model.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
       "signature": "it('opens once', () => { ... })",
-      "description": "Tests the behavior of the window opening mechanism to ensure that the engine quality window is only opened a single time, even if the function is called multiple times.",
+      "description": "Verifies that the engine quality window opening function respects a singleton pattern managed by WindowService, ensuring only one instance is active.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "openEngineQualityWindow"
+        "EngineQualityWindow.open"
       ],
       "docstring_drift": ""
     }

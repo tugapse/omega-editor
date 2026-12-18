@@ -1,0 +1,105 @@
+{
+  "source_path": "/editor/props/creator/model-loader.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/creator/model-loader.service.ts#IMAGE_MAX",
+      "label": "Constant",
+      "name": "IMAGE_MAX",
+      "parent": "",
+      "signature": "const IMAGE_MAX = 1024;",
+      "description": "Defines the maximum size limit (1024) for albedo textures; textures larger than this are scaled down during decoding.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/model-loader.service.ts#ModelLoaderService",
+      "label": "Class",
+      "name": "ModelLoaderService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class ModelLoaderService {",
+      "description": "Service responsible for reading and parsing 3D model files (FBX or COLLADA) from a project, extracting model geometry, and resolving associated texture pixels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/model-loader.service.ts#ModelLoaderService.load",
+      "label": "Method",
+      "name": "ModelLoaderService.load",
+      "parent": "ModelLoaderService",
+      "signature": "async load(projectId: string, ref: string): Promise<ModelSource>",
+      "description": "Reads a model specified by a project ID and asset reference. It fetches raw asset bytes, parses the model data (FBX or COLLADA), extracts geometry parts, and iterates through materials to resolve albedo images into texture pixels. It returns a ModelSource containing the reference, parts, materials with resolved textures, and a list of missing images.",
+      "params": {
+        "projectId": "The project identifier.",
+        "ref": "The asset reference string, typically in the format \"asset://<id>\"."
+      },
+      "returns": "A ModelSource object containing the loaded model data.",
+      "raises": [
+        "Error when the file is not a model the engine can read."
+      ],
+      "side_effects": "Reads asset bytes from the project files service and potentially resolves external project images.",
+      "calls": [
+        "this.files.assetBytes",
+        "ModelLoaderService.parse",
+        "ModelReader.parts",
+        "this.projectPixels",
+        "this.importer.resolveProjectImage",
+        "ModelReader.materials"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/model-loader.service.ts#ModelLoaderService.projectPixels",
+      "label": "Method",
+      "name": "ModelLoaderService.projectPixels",
+      "parent": "ModelLoaderService",
+      "signature": "private async projectPixels(projectId: string, data?: Uint8Array, path?: string): Promise<TexturePixels | null>",
+      "description": "Attempts to retrieve the pixel data for an image. If embedded data is provided, it decodes it directly. If only a path is available, it uses the importer to resolve the project image bytes, which are then decoded. It returns the TexturePixels if successful, or null if the image cannot be found or decoded.",
+      "params": {
+        "projectId": "The project identifier.",
+        "data": "Optional embedded image byte data.",
+        "path": "Optional path to the image asset within the project."
+      },
+      "returns": "The TexturePixels object if decoding succeeds, otherwise null.",
+      "raises": [],
+      "side_effects": "Reads asset bytes from the project files service if the image path is provided.",
+      "calls": [
+        "this.importer.resolveProjectImage",
+        "this.files.assetBytes",
+        "ImageCodec.decode",
+        "ImageCodec.pixels"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/creator/model-loader.service.ts#ModelLoaderService.parse",
+      "label": "Method",
+      "name": "ModelLoaderService.parse",
+      "parent": "ModelLoaderService",
+      "signature": "private static async parse(buffer: ArrayBuffer): Promise<ModelData>",
+      "description": "Parses raw model file bytes to determine the format (FBX or COLLADA) and extract model data. It first checks if the buffer is FBX and uses FbxParser if true; otherwise, it checks for COLLADA, decodes the buffer to text, and uses ColladaParser. If neither format matches, it throws an error.",
+      "params": {
+        "buffer": "The ArrayBuffer containing the raw model file data."
+      },
+      "returns": "A ModelData object containing the parsed model structure.",
+      "raises": [
+        "Error if the buffer is neither FBX nor COLLADA."
+      ],
+      "side_effects": "",
+      "calls": [
+        "FbxReader.isFbx",
+        "FbxParser.parse",
+        "ColladaParser.isCollada",
+        "ColladaParser.parse"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

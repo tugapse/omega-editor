@@ -1,0 +1,124 @@
+{
+  "source_path": "/editor/shell/popup-menu/menu-stack.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shell/popup-menu/menu-stack.ts#MenuStack",
+      "label": "Class",
+      "name": "MenuStack",
+      "parent": "",
+      "signature": "export class MenuStack {",
+      "description": "Component that renders a stack of nested menus, where each level is displayed in its own scrollable panel. It manages the rendering of menu levels based on navigation state and handles mouse events for positioning and closing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Listens for mouseleave and contextmenu events on the host element to trigger navigation state changes and prevent context menus.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-stack.ts#MenuStack.nav",
+      "label": "Property",
+      "name": "MenuStack.nav",
+      "parent": "MenuStack",
+      "signature": "readonly nav = input.required<MenuNavigator>();",
+      "description": "Input required to provide the navigation state management object for the menu stack.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-stack.ts#MenuStack.anchor",
+      "label": "Property",
+      "name": "MenuStack.anchor",
+      "parent": "MenuStack",
+      "signature": "readonly anchor = input.required<MenuAnchor>();",
+      "description": "Input required to specify the initial anchor point from which the first panel opens.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-stack.ts#MenuStack.dragPick",
+      "label": "Property",
+      "name": "MenuStack.dragPick",
+      "parent": "MenuStack",
+      "signature": "readonly dragPick = input(false);",
+      "description": "Input controlling whether drag-and-pick functionality is enabled for the menu stack.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-stack.ts#MenuStack.picked",
+      "label": "Property",
+      "name": "MenuStack.picked",
+      "parent": "MenuStack",
+      "signature": "readonly picked = output<MenuNode>();",
+      "description": "Output event that emits the selected MenuNode when a node is picked from any menu panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-stack.ts#MenuStack.panels",
+      "label": "Property",
+      "name": "MenuStack.panels",
+      "parent": "MenuStack",
+      "signature": "private readonly panels = viewChildren(MenuPanel);",
+      "description": "Internal collection of rendered MenuPanel components, accessed via viewChildren.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-stack.ts#MenuStack.anchorOf",
+      "label": "Method",
+      "name": "MenuStack.anchorOf",
+      "parent": "MenuStack",
+      "signature": "protected anchorOf(level: number): () => MenuAnchor",
+      "description": "Calculates the anchor position for a specific menu level. If the level is null/undefined, it returns the default anchor. Otherwise, it finds the parent panel and calculates the anchor based on the row position of the previous level.",
+      "params": {
+        "level": "The zero-based index of the menu level for which to calculate the anchor."
+      },
+      "returns": "A function that returns a MenuAnchor object.",
+      "raises": [],
+      "side_effects": "Reads the state of the parent panel and the navigation state to determine positioning.",
+      "calls": [
+        "this.panels().find",
+        "this.nav().openRow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-stack.ts#MenuStack.run",
+      "label": "Method",
+      "name": "MenuStack.run",
+      "parent": "",
+      "signature": "static async run(node: MenuNode): Promise<void>",
+      "description": "Executes the action associated with a picked MenuNode. It attempts to call the node's run function and logs an error if the execution fails.",
+      "params": {
+        "node": "The MenuNode that was picked, which must have a callable 'run' property."
+      },
+      "returns": "A Promise that resolves when the execution attempt is complete.",
+      "raises": [],
+      "side_effects": "Logs errors to the console if node execution fails.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "FilterList",
+    "source_path": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts",
+    "doc_path": "/editor/inspectors/audio-inspector/filter-list/filter-list.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the display and manipulation of an ordered list of audio filters applied to an emitter or listener. It handles initialization by caching filter rows, allowing for efficient updates when the underlying filter array changes. Key functionalities include adding new filters via selection, applying saved presets from the project or built-in catalog, and persisting the current filter state as a new preset. It also provides methods for reordering filters and modifying individual filter properties via slider or text inputs."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts",
+      "target": "/editor/audio/project-sound.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts",
+      "target": "/editor/shared/directives/range-fill.directive.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

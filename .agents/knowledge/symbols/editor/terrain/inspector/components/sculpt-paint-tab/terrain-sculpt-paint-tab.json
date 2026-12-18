@@ -1,0 +1,181 @@
+{
+  "source_path": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts#TerrainSculptPaintTab",
+      "label": "Class",
+      "name": "TerrainSculptPaintTab",
+      "parent": "",
+      "signature": "export class TerrainSculptPaintTab {",
+      "description": "Component that manages the UI elements for terrain sculpting and painting operations within the inspector panel, including tool selection, brush controls, and baking actions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts#TerrainSculptPaintTab.tr",
+      "label": "Property",
+      "name": "TerrainSculptPaintTab.tr",
+      "parent": "TerrainSculptPaintTab",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the terrain label translation function, used to localize tool and stamp names in the UI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts#TerrainSculptPaintTab.sculptTools",
+      "label": "Property",
+      "name": "TerrainSculptPaintTab.sculptTools",
+      "parent": "TerrainSculptPaintTab",
+      "signature": "readonly sculptTools: { id: TerrainTool; label: string; icon: string }[] = [",
+      "description": "Defines the array of available sculpting tools that can be selected in the UI, listing their ID, localized label, and icon.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts#TerrainSculptPaintTab.stamps",
+      "label": "Property",
+      "name": "TerrainSculptPaintTab.stamps",
+      "parent": "TerrainSculptPaintTab",
+      "signature": "readonly stamps: { id: StampShape; label: string }[] = [",
+      "description": "Defines the array of available stamp shapes for painting operations, listing their ID and localized label.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts#TerrainSculptPaintTab.constructor",
+      "label": "Constructor",
+      "name": "TerrainSculptPaintTab.constructor",
+      "parent": "TerrainSculptPaintTab",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService) {}",
+      "description": "Initializes the component by receiving the TerrainInspectorStateService instance, which manages the terrain inspector state.",
+      "params": {
+        "state": "The service managing the terrain inspector state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts#TerrainSculptPaintTab.setStep",
+      "label": "Method",
+      "name": "TerrainSculptPaintTab.setStep",
+      "parent": "TerrainSculptPaintTab",
+      "signature": "setStep(e: Event): void",
+      "description": "Reads the value from an input element event, converts it to a number, and updates the state's step value before publishing the change.",
+      "params": {
+        "e": "The event triggered by the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by setting this.state.step and calls this.state.publish()",
+      "calls": [
+        "TerrainInspectorStateService.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts#TerrainSculptPaintTab.setStamp",
+      "label": "Method",
+      "name": "TerrainSculptPaintTab.setStamp",
+      "parent": "TerrainSculptPaintTab",
+      "signature": "setStamp(shape: StampShape): void",
+      "description": "Updates the component's state to reflect the newly selected stamp shape and then publishes the state change.",
+      "params": {
+        "shape": "The stamp shape to be used."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by setting this.state.stampShape and calls this.state.publish()",
+      "calls": [
+        "TerrainInspectorStateService.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts#TerrainSculptPaintTab.onBrushChange",
+      "label": "Method",
+      "name": "TerrainSculptPaintTab.onBrushChange",
+      "parent": "TerrainSculptPaintTab",
+      "signature": "onBrushChange(e: BrushChangeEvent): void",
+      "description": "Updates the terrain state by setting a specific brush value (key/value pair) based on the received brush change event.",
+      "params": {
+        "e": "The event containing brush key and value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state via TerrainInspectorStateService.setBrushValue",
+      "calls": [
+        "TerrainInspectorStateService.setBrushValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts#TerrainSculptPaintTab.pickLayer",
+      "label": "Method",
+      "name": "TerrainSculptPaintTab.pickLayer",
+      "parent": "TerrainSculptPaintTab",
+      "signature": "pickLayer(i: number): void",
+      "description": "Sets the terrain layer to the specified index. It enforces a business rule by explicitly setting the tool to 'paint' if it was not already set to 'paint' before publishing the state.",
+      "params": {
+        "i": "The index of the layer to pick."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by setting this.state.layer and potentially this.state.tool, then calls this.state.publish()",
+      "calls": [
+        "TerrainInspectorStateService.publish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts#TerrainSculptPaintTab.bake",
+      "label": "Method",
+      "name": "TerrainSculptPaintTab.bake",
+      "parent": "TerrainSculptPaintTab",
+      "signature": "bake(): void",
+      "description": "Executes the terrain baking rules defined within the state's terrain object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers terrain baking logic via TerrainInspectorStateService.terrain.bakeRules()",
+      "calls": [
+        "TerrainInspectorStateService.terrain.bakeRules"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/sculpt-paint-tab/terrain-sculpt-paint-tab.ts#TerrainSculptPaintTab.clearPainting",
+      "label": "Method",
+      "name": "TerrainSculptPaintTab.clearPainting",
+      "parent": "TerrainSculptPaintTab",
+      "signature": "clearPainting(): void",
+      "description": "Clears any ongoing painting operations on the terrain by calling the corresponding method on the terrain object within the state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers terrain clearing logic via TerrainInspectorStateService.terrain.clearPainting()",
+      "calls": [
+        "TerrainInspectorStateService.terrain.clearPainting"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

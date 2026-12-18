@@ -1,44 +1,42 @@
 # ProjectThumb (`src/app/components/home/project-thumb.ts`)
 
-This component renders a visual thumbnail representation for a project, displaying either a saved picture or the project's initials on a colored background.
+This component renders a visual thumbnail representation for a given project, displaying either a fetched image or the project's initials on a colored background.
 
 ## Look here to
-- change the aspect ratio or size of the project thumbnail using the `size` input
-- modify how the background color hue is calculated for a project ID
-- change the logic for fetching the project thumbnail image
-- update the visual styling (CSS) of the thumbnail component
-- alter how the initials are derived from the project name
+- How to change the visual styling (size, aspect ratio) of the thumbnail based on the `size` input.
+- Where to modify the logic that determines the color hue based on the project ID.
+- How to trigger the fetching of a project's thumbnail image.
+- What data structure (`ProjectResponse`) is required for this component to function.
 
 ## Not here
-- The definition of `ProjectResponse` is in `../../api/models/omega-api.models`.
-- The `ProjectService` methods, like `getThumbnail`, are defined in `../../api/services/project.service`.
-- The helper functions `projectHue` and `projectInitials` are located in `./home-utils`.
+- The core logic for calculating initials: handled by `ProjectCard.initials`.
+- The service responsible for fetching thumbnails: `ProjectService`.
+- The definition of the `ProjectResponse` model: located in `../../api/models/omega-api.models`.
 
 ## How it works
 ### Rendering the Thumbnail
-1. The component receives a required `project` object via an input.
-2. It calculates the `hue` using `projectHue(this.project().id)`.
-3. It calculates the `initials` using `projectInitials(this.project().name)`.
-4. It determines the image fetching mechanism via the `fetch` function, which calls `this.projects.getThumbnail(this.project().id)`.
-5. The template renders an `<app-picture>` component, passing the calculated `hue`, the `fetch` function, and the `project().id` as a key.
-6. The component applies styling based on the `size` input ('normal', 'small', or 'tiny').
+1. The component receives a `project` object via the `project` input.
+2. It calculates the `hue` using `ProjectCard.hue(this.project().id)` and the `initials` using `ProjectCard.initials(this.project().name)`.
+3. It renders an `<app-picture>` component, passing the calculated `hue`, the project's ID as a key, the thumbnail's `updatedAt` as the version, and a function reference to `fetch` as the fetch handler.
+4. If the thumbnail is not available, the `<span>` element inside the template displays the calculated initials.
+
+### Fetching the Thumbnail
+1. The `fetch` function is called, which executes `this.projects.getThumbnail(this.project().id)` via the injected `ProjectService`.
 
 ## Changing it
-### Adjusting Thumbnail Size
+### Adjusting Thumbnail Size Behavior
 1. Modify the `size` input type or default value in `ProjectThumb`.
-2. Update the CSS rules within the component's `styles` block to reflect new size constraints (e.g., adding a `.medium` class).
-3. Ensure any consuming components correctly pass the new size string to the `size` input.
+2. Adjust the CSS rules within the component's styles block that target `:host(.small)` or `:host(.tiny)` to change dimensions or aspect ratios.
 
-### Changing Thumbnail Image Fetching
-1. Modify the `fetch` property definition in `ProjectThumb` to call a different method on `this.projects`.
-2. If the new method requires different parameters, update the `ProjectResponse` structure or the call signature.
-3. Verify that the `<app-picture>` component correctly handles the return type from the new fetch mechanism.
+### Changing Color Calculation
+1. Modify the `hue` computed property to use a different calculation logic or source.
+2. Ensure that `ProjectCard.hue` (which is external) is updated if the hue logic changes.
 
 ## Contracts & pitfalls
-- The `project` input must always be provided, as it is marked as required.
-- The component relies on `projectHue` and `projectInitials` returning stable values based on the project ID/name.
-- The `fetch` function must return a function compatible with the `<app-picture>` component's expectation for image fetching.
-- The component uses `ChangeDetectionStrategy.OnPush`, meaning changes must be triggered by input changes or observable emissions.
+- The `project` input must always be provided (`input.required`).
+- The component relies on `ProjectCard.hue` and `ProjectCard.initials` to correctly derive visual properties from the `ProjectResponse`.
+- The `fetch` function relies on `ProjectService.getThumbnail` successfully returning a promise that resolves the image data.
+- The CSS styling uses `::ng-deep` which should be noted for potential encapsulation issues.
 
 ## Configuration
 No configuration.

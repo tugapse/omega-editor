@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "ScenePhysics",
+    "source_path": "/runtime/scene-physics.ts",
+    "doc_path": "/runtime/scene-physics.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the lifecycle and initialization of the physics world for a game scene, specifically integrating the Rapier physics backend. It determines if physics is required based on scene objects possessing specific behaviors (RigidBody, Collider, Terrain). If needed, it asynchronously loads the Rapier backend and constructs a PhysicsWorld instance, setting it as the main world for the engine. It handles initialization failures by logging errors and allowing the scene to proceed without physics."
+  },
+  "graph_edges": [
+    {
+      "source": "/runtime/scene-physics.ts",
+      "target": "/runtime/scene-physics.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@dimforge/rapier3d-compat"
+    ],
+    "has_side_effects": true
+  }
+}

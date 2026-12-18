@@ -13,6 +13,12 @@
   display: flex;
   width: 100%;
   height: 100%;
+
+  // What the tools at its side leave.
+  .canvas {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .footer-host {
@@ -150,6 +156,12 @@ editor-prop-creator.code-view {
 
 .scene-view {
   display: contents;
+  // The room for the minimized windows, which a maximized one leaves free too.
+  --window-dock-height: 0px;
+
+  &.has-docked {
+    --window-dock-height: 32px;
+  }
 
   // Hidden but laid out, so the canvas keeps its size.
   &.behind-code {

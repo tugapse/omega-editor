@@ -1,35 +1,36 @@
-# NotFoundComponent (app/components/not-found/not-found.component.ts)
+# NotFoundComponent (`app/components/not-found/not-found.component.ts`)
 
-This component displays a custom "Not Found" page for the application when a requested route does not match any defined path.
+This file defines the `NotFoundComponent`, which is responsible for displaying the user interface when the application attempts to load a route that does not exist (a 404 page).
 
 ## Look here to
-- Change the template or styling of the 404 page.
-- Modify the internationalization keys used on the not-found page.
-- Update the components loaded on the not-found page, such as the background visualization.
-- Adjust the change detection strategy for this component.
+- How do I modify the content or styling of the 404 page?
+- Where is the translation string for the "Not Found" message accessed?
+- How can I change the component's rendering strategy?
+- What components are required for this page to display correctly?
 
 ## Not here
-- Routing logic for determining if a path is missing: handled by the router configuration.
-- The definition of the internationalization scope: found in [i18n/i18n.md](/i18n/i18n.md).
+- Routing logic for handling the 404 state: handled by the router, not this component.
+- Definition of the translation scope: managed by the i18n system ([i18n/i18n.md](/i18n/i18n.md)).
 
 ## How it works
-### Rendering the Not Found Page
-1. The `NotFoundComponent` is instantiated, utilizing the `scoped('app.not_found')` translation object (`tr`).
-2. The component renders its structure defined in `not-found.component.html`, which includes a `RouterLink` for navigation and the `BackgroundVisualizationComponent`.
-3. Change detection runs eagerly due to `ChangeDetectionStrategy.Eager`.
+### Component Initialization
+1. The `NotFoundComponent` is instantiated.
+2. The constructor runs, initializing the component instance.
+3. The component uses the pre-scoped translation object `tr` to access localized strings.
+4. The component renders its template (`./not-found.component.html`), which utilizes `RouterLink` for navigation and includes `BackgroundVisualizationComponent`.
 
 ## Changing it
-### Changing the 404 Visuals
-1. Modify the content within `not-found.component.html`.
-2. Adjust styling rules in `not-found.component.scss`.
+### Updating the 404 Message Text
+1. Modify the string content within the template file `./not-found.component.html`.
+2. If the message needs to be localized, update the corresponding key within the translation scope defined in `app.not_found` (via the i18n system).
 
-### Changing the Translation Keys
-1. Update the string keys referenced by `tr` in `not-found.component.ts` to match new keys in the i18n system.
-2. Ensure the corresponding translations are present in the i18n source files.
+### Changing the Visual Background
+1. Modify the styling or props passed to `BackgroundVisualizationComponent` within the template `./not-found.component.html`.
 
 ## Contracts & pitfalls
-- The component relies on the existence of `BackgroundVisualizationComponent` being available in the imports array.
-- The component uses `ChangeDetectionStrategy.Eager`, meaning changes will be detected immediately, which may impact performance if the component grows complex.
+- The component relies on the existence and correct setup of the `BackgroundVisualizationComponent` within its imports.
+- The component uses `ChangeDetectionStrategy.Eager`, meaning UI updates will be immediate and should not rely on Zone-based change detection timing.
+- The translation string `tr` must be correctly scoped via `scoped('app.not_found')` to function.
 
 ## Configuration
 No configuration.

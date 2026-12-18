@@ -1,0 +1,125 @@
+{
+  "source_path": "/editor/terrain/inspector/components/shared/terrain-brush-controls/terrain-brush-controls.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-brush-controls/terrain-brush-controls.ts#BrushChangeEvent",
+      "label": "Type",
+      "name": "BrushChangeEvent",
+      "parent": "",
+      "signature": "export interface BrushChangeEvent { key: keyof BrushSettings; value: number; }",
+      "description": "Defines the structure for an event emitted when a brush control value changes. It holds the identifier of the changed setting and its new numerical value.",
+      "params": {
+        "key": "The key corresponding to the setting that was changed (e.g., 'radius', 'strength').",
+        "value": "The new numerical value for the specified setting."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-brush-controls/terrain-brush-controls.ts#TerrainBrushControls",
+      "label": "Class",
+      "name": "TerrainBrushControls",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-terrain-brush-controls', imports: [RangeFillDirective], templateUrl: './terrain-brush-controls.html', styleUrl: './terrain-brush-controls.scss', changeDetection: ChangeDetectionStrategy.OnPush }) export class TerrainBrushControls { ... }",
+      "description": "Service that provides shared UI controls (sliders) for managing brush parameters like radius, strength, and hardness. It manages UI inputs for brush parameters and emits structured change events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Renders its template and emits events upon user interaction with sliders.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-brush-controls/terrain-brush-controls.ts#TerrainBrushControls.tr",
+      "label": "Property",
+      "name": "TerrainBrushControls.tr",
+      "parent": "TerrainBrushControls",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds a reference to the terrain labels imported from the terrain-labels module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-brush-controls/terrain-brush-controls.ts#TerrainBrushControls.radius",
+      "label": "Property",
+      "name": "TerrainBrushControls.radius",
+      "parent": "TerrainBrushControls",
+      "signature": "@Input() radius = 10;",
+      "description": "Receives the brush radius value from an external component, defaulting to 10.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-brush-controls/terrain-brush-controls.ts#TerrainBrushControls.strength",
+      "label": "Property",
+      "name": "TerrainBrushControls.strength",
+      "parent": "TerrainBrushControls",
+      "signature": "@Input() strength = 0.5;",
+      "description": "Receives the brush strength value from an external component, defaulting to 0.5.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-brush-controls/terrain-brush-controls.ts#TerrainBrushControls.hardness",
+      "label": "Property",
+      "name": "TerrainBrushControls.hardness",
+      "parent": "TerrainBrushControls",
+      "signature": "@Input() hardness = 0.35;",
+      "description": "Receives the brush hardness value from an external component, defaulting to 0.35.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-brush-controls/terrain-brush-controls.ts#TerrainBrushControls.brushChange",
+      "label": "Property",
+      "name": "TerrainBrushControls.brushChange",
+      "parent": "TerrainBrushControls",
+      "signature": "@Output() brushChange = new EventEmitter<BrushChangeEvent>();",
+      "description": "Emits a BrushChangeEvent whenever any of the brush control values are modified by the user via the sliders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits an event containing the updated brush setting.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/shared/terrain-brush-controls/terrain-brush-controls.ts#TerrainBrushControls.onInput",
+      "label": "Method",
+      "name": "TerrainBrushControls.onInput",
+      "parent": "TerrainBrushControls",
+      "signature": "onInput(key: keyof BrushSettings, e: Event): void",
+      "description": "Handles input events originating from the range sliders. It reads the raw value from the DOM element, applies a specific transformation (scaling by 100 for 'radius', or dividing by 100 for other keys), and emits a BrushChangeEvent.",
+      "params": {
+        "key": "The key of the brush setting being modified.",
+        "e": "The DOM event object from the input element."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the state by emitting a brushChange event.",
+      "calls": [
+        "this.brushChange.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

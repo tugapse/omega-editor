@@ -1,0 +1,65 @@
+{
+  "source_path": "/editor/viewport/gizmos/drag/scale-drag.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/gizmos/drag/scale-drag.ts#ScaleDrag",
+      "label": "Class",
+      "name": "ScaleDrag",
+      "parent": "",
+      "signature": "class ScaleDrag extends GizmoDrag {",
+      "description": "Service that implements the logic for scaling an entity along a specific axis within the editor viewport by tracking mouse movement relative to the viewport.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/scale-drag.ts#ScaleDrag.constructor",
+      "label": "Constructor",
+      "name": "ScaleDrag.constructor",
+      "parent": "ScaleDrag",
+      "signature": "constructor(transform: Transform, pressed: ScreenPoint, view: GizmoView, space: TransformSpace, private readonly axis: AxisIndex):",
+      "description": "Initializes the scale drag operation by storing the entity's starting local scale and calculating the screen direction vector for scaling along the specified axis.",
+      "params": {
+        "transform": "The transform being scaled.",
+        "pressed": "The pixel where the handle was pressed.",
+        "view": "The view when it was pressed.",
+        "space": "The space the gizmo works in.",
+        "axis": "The axis index defining the direction of scaling."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "reads the transform's local scale to initialize state.",
+      "calls": [
+        "GizmoDrag.constructor",
+        "vec3.clone",
+        "view.screenDirection",
+        "GizmoDrag.unit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/scale-drag.ts#ScaleDrag.moveTo",
+      "label": "Method",
+      "name": "ScaleDrag.moveTo",
+      "parent": "ScaleDrag",
+      "signature": "override moveTo(view: GizmoView, mouse: ScreenPoint, snap?: GizmoSnap | null): void",
+      "description": "Updates the entity's local scale based on the current mouse position relative to the viewport. It calculates a scaling factor derived from viewport distance and applies it to the starting scale, potentially modifying it via a snap factor.",
+      "params": {
+        "view": "The current view state.",
+        "mouse": "The current mouse position.",
+        "snap": "Optional snap object used to modify the calculated scaling factor."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the transform's local scale.",
+      "calls": [
+        "vec3.clone",
+        "this.halfViewports"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

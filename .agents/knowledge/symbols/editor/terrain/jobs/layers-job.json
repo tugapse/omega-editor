@@ -1,0 +1,69 @@
+{
+  "source_path": "/editor/terrain/jobs/layers-job.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/jobs/layers-job.ts#ROWS_A_STEP",
+      "label": "Constant",
+      "name": "ROWS_A_STEP",
+      "parent": "",
+      "signature": "const ROWS_A_STEP = 4;",
+      "description": "Defines the number of rows within a chunk that are written between two frame yields during terrain generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/layers-job.ts#LayersJob",
+      "label": "Class",
+      "name": "LayersJob",
+      "parent": "",
+      "signature": "export class LayersJob {",
+      "description": "Service that iterates over every chunk in the terrain grid and rebuilds the heightmap data for each chunk layer by layer based on a provided relief recipe.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/layers-job.ts#LayersJob.constructor",
+      "label": "Constructor",
+      "name": "LayersJob.constructor",
+      "parent": "LayersJob",
+      "signature": "constructor(private readonly grid: TerrainGrid, private readonly recipe: ReliefRecipe, private readonly blobs: ShapeBlobs = {})",
+      "description": "Constructs a LayersJob instance, requiring a terrain grid, a relief recipe, and optionally shape blobs to define the terrain generation process.",
+      "params": {
+        "grid": "The terrain grid structure to operate on",
+        "recipe": "The relief recipe defining how terrain is generated",
+        "blobs": "Optional shape weights for terrain generation, defaults to an empty object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/layers-job.ts#LayersJob.steps",
+      "label": "Method",
+      "name": "LayersJob.steps",
+      "parent": "LayersJob",
+      "signature": " *steps(): JobSteps",
+      "description": "Generates the sequence of steps required to rebuild the terrain layer by layer. It initializes layer composition, iterates through all chunks, calculates heights for each layer, and yields frame pauses as progress is made.",
+      "params": {},
+      "returns": "an iterable sequence of JobSteps",
+      "raises": [],
+      "side_effects": "mutates the heightmaps within the chunks of the terrain grid",
+      "calls": [
+        "LayerComposition",
+        "Heightmaps.areaOf",
+        "StaleNeighbours"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

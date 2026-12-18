@@ -1,0 +1,184 @@
+{
+  "source_path": "/editor/viewport/gizmos/drag/gizmo-snap.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-snap.ts#SnapSettings",
+      "label": "Type",
+      "name": "SnapSettings",
+      "parent": "",
+      "signature": "export interface SnapSettings { move: number; rotate: number; scale: number; }",
+      "description": "Defines the step sizes for gizmo operations when snapping is active. It contains properties for movement grid size, rotation step in degrees, and scale percentage step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-snap.ts#DEFAULT_SNAP",
+      "label": "Constant",
+      "name": "DEFAULT_SNAP",
+      "parent": "",
+      "signature": "export const DEFAULT_SNAP: SnapSettings = { move: 1, rotate: 15, scale: 10 };",
+      "description": "Provides default values for snap settings if specific values are not provided or are invalid during cleaning.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-snap.ts#SNAP_LIMITS",
+      "label": "Constant",
+      "name": "SNAP_LIMITS",
+      "parent": "",
+      "signature": "export const SNAP_LIMITS: Record<keyof SnapSettings, { min: number; max: number }> = { move: { min: 0.01, max: 1000 }, rotate: { min: 0.1, max: 180 }, scale: { min: 1, max: 1000 }};",
+      "description": "Specifies the minimum and maximum allowed bounds for each snapping dimension (move, rotate, scale) to enforce valid input ranges.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-snap.ts#ALIGNED",
+      "label": "Constant",
+      "name": "ALIGNED",
+      "parent": "",
+      "signature": "const ALIGNED = 0.9999;",
+      "description": "A threshold value used to determine if a given axis vector is sufficiently aligned with the world grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-snap.ts#GizmoSnap",
+      "label": "Class",
+      "name": "GizmoSnap",
+      "parent": "",
+      "signature": "export class GizmoSnap { constructor(private readonly steps: Readonly<SnapSettings>) {}}",
+      "description": "Manages the logic for snapping gizmo drag operations to predefined grid steps. It calculates the nearest grid points for position, angle, and scale based on provided step settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-snap.ts#GizmoSnap.constructor",
+      "label": "Constructor",
+      "name": "GizmoSnap.constructor",
+      "parent": "GizmoSnap",
+      "signature": "constructor(private readonly steps: Readonly<SnapSettings>)",
+      "description": "Creates a new GizmoSnap instance, requiring a read-only object containing the desired snap step sizes.",
+      "params": {
+        "steps": "The configuration object defining move, rotate, and scale steps."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-snap.ts#GizmoSnap.clean",
+      "label": "Method",
+      "name": "GizmoSnap.clean",
+      "parent": "GizmoSnap",
+      "signature": "static clean(settings: Partial<Record<keyof SnapSettings, unknown>> | null | undefined): SnapSettings",
+      "description": "Processes input settings, applying defaults for missing or non-finite values, and clamping all provided values within the defined SNAP_LIMITS. It returns a fully validated SnapSettings object.",
+      "params": {
+        "settings": "The settings object, which may be partial, null, or undefined."
+      },
+      "returns": "A new SnapSettings object with validated and clamped values.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-snap.ts#GizmoSnap.position",
+      "label": "Method",
+      "name": "GizmoSnap.position",
+      "parent": "GizmoSnap",
+      "signature": "position(position: vec3, start: vec3, axes: readonly vec3[]): vec3",
+      "description": "Calculates the resulting position after a drag movement, snapping the movement along specified axes to the nearest grid point. It calculates the difference vector, projects movement onto each axis, rounds the projection to the nearest step, and applies the scaled difference to the starting position.",
+      "params": {
+        "position": "The target position vector where the drag ends.",
+        "start": "The starting position vector of the drag operation.",
+        "axes": "An array of unit vectors defining the movement directions along which snapping should occur."
+      },
+      "returns": "A new vec3 representing the snapped position.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.sub",
+        "vec3.clone",
+        "vec3.dot",
+        "vec3.scaleAndAdd",
+        "GizmoSnap.round"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-snap.ts#GizmoSnap.angle",
+      "label": "Method",
+      "name": "GizmoSnap.angle",
+      "parent": "GizmoSnap",
+      "signature": "angle(radians: number): number",
+      "description": "Calculates the nearest whole step for a given angle in radians, based on the rotation step defined in the instance's settings. It converts the rotation step from degrees to radians before rounding.",
+      "params": {
+        "radians": "The angle turned since the drag started, in radians."
+      },
+      "returns": "The nearest whole step, expressed in radians.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GizmoSnap.round"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-snap.ts#GizmoSnap.factor",
+      "label": "Method",
+      "name": "GizmoSnap.factor",
+      "parent": "GizmoSnap",
+      "signature": "factor(factor: number): number",
+      "description": "Calculates the nearest whole step factor for scaling, ensuring the result is never zero. It adjusts the input factor by subtracting one (as the starting size is considered step 1) and then rounds this adjusted value using the scale step.",
+      "params": {
+        "factor": "How many times the size the entity had."
+      },
+      "returns": "The nearest whole step factor, guaranteed to be greater than zero.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GizmoSnap.round"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-snap.ts#GizmoSnap.round",
+      "label": "Method",
+      "name": "GizmoSnap.round",
+      "parent": "GizmoSnap",
+      "signature": "private static round(value: number, step: number): number",
+      "description": "Rounds a given numeric value to the nearest multiple of a specified step size. This is used internally for snapping calculations.",
+      "params": {
+        "value": "The number to be rounded.",
+        "step": "The interval or step size for rounding."
+      },
+      "returns": "The value rounded to the nearest multiple of 'step'.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

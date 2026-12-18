@@ -2,12 +2,12 @@
   "source_path": "/editor/inspectors/inpector-window/inpector.spec.ts",
   "symbols": [
     {
-      "id": "src/editor/inspectors/inpector-window/inpector.spec.ts#describe",
+      "id": "/editor/inspectors/inpector-window/inpector.spec.ts#describe",
       "label": "Function",
       "name": "describe",
       "parent": "",
-      "signature": "describe('Inpector', () => { ... })",
-      "description": "Groups related unit tests for the EditorInpector component. It sets up the testing environment before running individual tests.",
+      "signature": "describe('Inpector', () => {",
+      "description": "Defines a test suite named 'Inpector' that groups related unit tests for the EditorInpector component.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,37 +16,64 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/inpector-window/inpector.spec.ts#beforeEach",
-      "label": "Function",
-      "name": "beforeEach",
+      "id": "/editor/inspectors/inpector-window/inpector.spec.ts#component",
+      "label": "Variable",
+      "name": "component",
       "parent": "",
-      "signature": "beforeEach(async () => { ... })",
-      "description": "Executes setup logic before each test case within the 'Inpector' suite. It configures the Angular testing module, creates the component fixture, and triggers change detection.",
+      "signature": "let component: EditorInpector;",
+      "description": "Holds the instantiated instance of the EditorInpector component that is being tested.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures the testing module, creates component instance and fixture, triggers change detection",
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.spec.ts#fixture",
+      "label": "Variable",
+      "name": "fixture",
+      "parent": "",
+      "signature": "let fixture: ComponentFixture<EditorInpector>;",
+      "description": "Holds the ComponentFixture object, which is used to interact with and test the component instance within the Angular testing environment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/inpector-window/inpector.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "parent": "",
+      "signature": "beforeEach(async () => {",
+      "description": "Configures the testing module before each test runs. It sets up the testing environment by configuring the module with EditorInpector and providing testProviders, then creates and detects changes on the component fixture.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Configures the testing module and creates the component fixture.",
       "calls": [
         "TestBed.configureTestingModule",
+        "TestBed.compileComponents",
         "TestBed.createComponent",
         "fixture.detectChanges"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/inpector-window/inpector.spec.ts#it",
+      "id": "/editor/inspectors/inpector-window/inpector.spec.ts#it",
       "label": "Function",
       "name": "it",
       "parent": "",
-      "signature": "it('should create', () => { ... })",
-      "description": "Defines a single unit test case. This specific test asserts that the created component instance is truthy, confirming successful instantiation.",
+      "signature": "it('should create', () => {",
+      "description": "Executes a single test case within the 'Inpector' suite. It asserts that the component instance, stored in the 'component' variable, is truthy, verifying successful instantiation.",
       "params": {},
-      "returns": "",
+      "returns": "void",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "expect"
-      ],
+      "calls": [],
       "docstring_drift": ""
     }
   ]

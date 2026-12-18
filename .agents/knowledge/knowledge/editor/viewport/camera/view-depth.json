@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "ViewDepth",
+    "source_path": "/editor/viewport/camera/view-depth.ts",
+    "doc_path": "/editor/viewport/camera/view-depth.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component calculates the depth value for a specific pixel within a viewport by performing raycasting against a scene. It determines the distance from the camera to the nearest geometry hit or calculates a fallback distance to the ground. The final depth is projected along the view direction and clamped between defined nearest and farthest limits based on camera height."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/camera/view-depth.ts",
+      "target": "/editor/assets/explorer/scene-raycast.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/camera/view-depth.ts",
+      "target": "/editor/viewport/camera/view-depth.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

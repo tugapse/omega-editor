@@ -1,0 +1,62 @@
+{
+  "source_path": "/editor/audio/sound-mixer/game-demo-songs/kingdom-quest.song.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/kingdom-quest.song.ts#KingdomQuestSong",
+      "label": "Class",
+      "name": "KingdomQuestSong",
+      "parent": "",
+      "signature": "export class KingdomQuestSong {",
+      "description": "Service that generates the complete musical data structure for the \"8-Bit Kingdom Quest\" theme, defining all notes, timings, and track-specific sound parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/kingdom-quest.song.ts#KingdomQuestSong.build",
+      "label": "Method",
+      "name": "KingdomQuestSong.build",
+      "parent": "KingdomQuestSong",
+      "signature": "static build(kick: SynthPreset, snare: SynthPreset, pluck: SynthPreset, bass: SynthPreset, pad: SynthPreset): GameDemoResult",
+      "description": "Builds the song data structure by calculating timing based on a fixed 136 BPM and processing four distinct melodic tracks (Lead, Harmony, Arpeggio, Bass) and a drum track. It iterates over predefined MelodicHit arrays, converts pitches to frequencies, and calculates precise start times and durations before returning the final GameDemoResult object.",
+      "params": {
+        "kick": "The kick drum preset.",
+        "snare": "The snare drum preset.",
+        "pluck": "The pluck sound preset.",
+        "bass": "The bass sound preset.",
+        "pad": "The pad sound preset."
+      },
+      "returns": "the GameDemoResult object containing bpm and notes",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SongPitch.hz"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/game-demo-songs/kingdom-quest.song.ts#pushMelodic",
+      "label": "Method",
+      "name": "KingdomQuestSong.pushMelodic",
+      "parent": "KingdomQuestSong",
+      "signature": "const pushMelodic = (hits: MelodicHit[], trackIndex: number, base: SynthPreset, overrides: Partial<SynthPreset>) => {",
+      "description": "Pushes a series of melodic hits into the main notes array, applying track-specific overrides. It iterates over the provided hits, calculates the frequency using SongPitch.hz, and determines the start time and duration based on the calculated secPerBeat.",
+      "params": {
+        "hits": "Array of melodic hits to process.",
+        "trackIndex": "The track index for the notes.",
+        "base": "The base preset for this track.",
+        "overrides": "Specific overrides for this track instance."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the notes array",
+      "calls": [
+        "SongPitch.hz"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

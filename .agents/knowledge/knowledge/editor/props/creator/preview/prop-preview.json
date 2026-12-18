@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "PropPreview",
+    "source_path": "/editor/props/creator/preview/prop-preview.ts",
+    "doc_path": "/editor/props/creator/preview/prop-preview.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the interactive preview interface for a baked mesh within the prop creator tool. It utilizes WebGL via a PropPreviewRenderer to display the mesh on a canvas, allowing users to manipulate the view through rotation (yaw/pitch) and zooming. It manages rendering lifecycle using requestAnimationFrame and reacts to input property changes (mesh, texture, AO settings) via Angular effects to trigger redraws."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/props/creator/preview/prop-preview.ts",
+      "target": "/editor/props/format/prop-vertices.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/props/creator/preview/prop-preview.ts",
+      "target": "/editor/props/creator/preview/prop-preview-renderer.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/props/creator/preview/prop-preview.ts",
+      "target": "/editor/props/creator/utils/prop-creator.utils.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "source_path": "/app/components/home/project-dialogs/build-dialog/build-options.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-options.ts#BuildOptions",
+      "label": "Class",
+      "name": "BuildOptions",
+      "parent": "",
+      "signature": "export class BuildOptions {",
+      "description": "Component that manages the user interface for configuring build options within a project dialog, including filtering a list of available files. It relies on an external BuildForm instance to provide the source file list.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-options.ts#BuildOptions.tr",
+      "label": "Property",
+      "name": "BuildOptions.tr",
+      "parent": "BuildOptions",
+      "signature": "protected readonly tr = tr;",
+      "description": "Stores the localized string translation object for this component, derived from the global i18n scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-options.ts#BuildOptions.form",
+      "label": "Property",
+      "name": "BuildOptions.form",
+      "parent": "BuildOptions",
+      "signature": "readonly form = input.required<BuildForm>();",
+      "description": "Provides the required instance of the BuildForm, which serves as the source of truth for the file list used by this component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-options.ts#BuildOptions.filter",
+      "label": "Property",
+      "name": "BuildOptions.filter",
+      "parent": "BuildOptions",
+      "signature": "readonly filter = signal('');",
+      "description": "Maintains a signal that tracks the user's text input used for filtering the list of available files.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/build-dialog/build-options.ts#BuildOptions.files",
+      "label": "Property",
+      "name": "BuildOptions.files",
+      "parent": "BuildOptions",
+      "signature": "readonly files = computed(() => {",
+      "description": "Computes and returns a filtered list of files. It takes the current value of the 'filter' signal, trims and lowercases it, and then filters the files from the input 'form' such that the file's path includes the filter text.",
+      "params": {},
+      "returns": "an array of files matching the filter criteria",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.filter",
+        "this.form"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

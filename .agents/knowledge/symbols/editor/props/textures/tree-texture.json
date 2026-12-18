@@ -1,0 +1,96 @@
+{
+  "source_path": "/editor/props/textures/tree-texture.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/textures/tree-texture.ts#TREE_TILE",
+      "label": "Constant",
+      "name": "TREE_TILE",
+      "parent": "",
+      "signature": "export const TREE_TILE = 256;",
+      "description": "Defines the default side length for a texture tile used in tree texture generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/tree-texture.ts#TreeTexture",
+      "label": "Class",
+      "name": "TreeTexture",
+      "parent": "",
+      "signature": "export class TreeTexture {",
+      "description": "Service that generates a combined texture atlas for a tree prop, separating bark (trunk) and foliage (leaves) into distinct halves.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/tree-texture.ts#TreeTexture.draw",
+      "label": "Method",
+      "name": "TreeTexture.draw",
+      "parent": "TreeTexture",
+      "signature": "static draw(recipe: TreeRecipe, seed: number, size = TREE_TILE): TexturePixels",
+      "description": "Generates the tree's atlas by drawing the bark on the left half and foliage on the right. It calculates bark ridges and grooves using noise functions, and then conditionally draws foliage based on the recipe's leaf shape.",
+      "params": {
+        "recipe": "The recipe containing colors and leaf shape settings.",
+        "seed": "The prop's seed used for noise generation.",
+        "size": "Side of one tile, defaults to TREE_TILE."
+      },
+      "returns": "An object containing the width, height, and the pixel data of the generated atlas.",
+      "raises": [],
+      "side_effects": "Creates and populates a Uint8ClampedArray representing the texture pixels.",
+      "calls": [
+        "TextureColor.parse",
+        "TextureNoise.fbm",
+        "TextureNoise.tile",
+        "TreeTexture.put",
+        "TreeTexture.mix",
+        "FoliagePainter.twig",
+        "FoliagePainter.cover"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/tree-texture.ts#TreeTexture.mix",
+      "label": "Method",
+      "name": "TreeTexture.mix",
+      "parent": "TreeTexture",
+      "signature": "private static mix(a: number[], b: number[], t: number): number[]",
+      "description": "Calculates a new color by linearly interpolating between two input colors, 'a' and 'b', using the blending factor 't'.",
+      "params": {
+        "a": "The first color array (RGB).",
+        "b": "The second color array (RGB).",
+        "t": "The blending factor (0.0 to 1.0)."
+      },
+      "returns": "A new color array representing the mix of 'a' and 'b'.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/textures/tree-texture.ts#TreeTexture.put",
+      "label": "Method",
+      "name": "TreeTexture.put",
+      "parent": "TreeTexture",
+      "signature": "private static put(px: Uint8ClampedArray, i: number, rgb: number[], alpha: number): void",
+      "description": "Writes an RGBA color value into a specific index within the provided pixel array.",
+      "params": {
+        "px": "The pixel buffer (Uint8ClampedArray) to write to.",
+        "i": "The starting index in the pixel buffer.",
+        "rgb": "The color components (RGB) to write.",
+        "alpha": "The alpha value (0-255)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided pixel array.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

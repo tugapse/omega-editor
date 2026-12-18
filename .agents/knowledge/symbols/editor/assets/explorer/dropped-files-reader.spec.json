@@ -1,0 +1,93 @@
+{
+  "source_path": "/editor/assets/explorer/dropped-files-reader.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.spec.ts#fileEntry",
+      "label": "Function",
+      "name": "fileEntry",
+      "signature": "function fileEntry(name: string, content = 'x'): FileSystemEntry",
+      "description": "Creates a mock FileSystemEntry object representing a single file. It configures the entry to return a standard File object when its file method is called.",
+      "params": {
+        "name": "The name of the file",
+        "content": "The content of the file (default 'x')"
+      },
+      "returns": "A FileSystemEntry object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.spec.ts#folderEntry",
+      "label": "Function",
+      "name": "folderEntry",
+      "signature": "function folderEntry(name: string, children: FileSystemEntry[]): FileSystemEntry",
+      "description": "Creates a mock FileSystemEntry object representing a directory. It configures the entry to return a batch of its children when its createReader method is invoked.",
+      "params": {
+        "name": "The name of the folder",
+        "children": "An array of FileSystemEntry objects contained within the folder"
+      },
+      "returns": "A FileSystemEntry object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.spec.ts#transfer",
+      "label": "Function",
+      "name": "transfer",
+      "signature": "function transfer(entries: FileSystemEntry[]): DataTransfer",
+      "description": "Constructs a mock DataTransfer object. It populates the items property with entries derived from the input array and sets the files property to an empty array.",
+      "params": {
+        "entries": "An array of FileSystemEntry objects"
+      },
+      "returns": "A DataTransfer object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.spec.ts#paths",
+      "label": "Function",
+      "name": "paths",
+      "signature": "function paths(dropped: DroppedFiles): string[]",
+      "description": "Generates an array of full file paths from a DroppedFiles object. It constructs the path by joining the folder path (if present) and the file name.",
+      "params": {
+        "dropped": "The DroppedFiles object containing items"
+      },
+      "returns": "An array of strings representing file paths",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('dropped-files', () => { ... })",
+      "description": "Defines a test suite named 'dropped-files' to group related unit tests.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/dropped-files-reader.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('keeps the hierarchy of a dropped folder, its own name included', async () => { ... })",
+      "description": "Executes a single test case verifying that the hierarchy of a dropped folder, including its own name, is correctly preserved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

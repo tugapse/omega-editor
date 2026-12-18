@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "EditorSettingsService",
+    "source_path": "/editor/core/editor.settings.ts",
+    "doc_path": "/editor/core/editor.settings.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for managing and persisting the application's editor settings across sessions. It utilizes the browser's localStorage for durable storage, keyed by a specific identifier. It exposes a reactive BehaviorSubject, 'onSettingsChanged', allowing dependent components to subscribe and react immediately to any configuration updates after they are applied and saved."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/core/editor.settings.ts",
+      "target": "/editor/core/editor-settings.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

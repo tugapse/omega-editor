@@ -1,0 +1,83 @@
+{
+  "source_path": "/editor/core/script-registry.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/core/script-registry.service.ts#ScriptRegistryService",
+      "label": "Class",
+      "name": "ScriptRegistryService",
+      "parent": "",
+      "signature": "export class ScriptRegistryService {",
+      "description": "Service that maintains a registry of script classes loaded by the engine, tracking which scripts are currently active and providing a mechanism to check if a registered class belongs to a script that has been removed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/script-registry.service.ts#ScriptRegistryService.factories",
+      "label": "Property",
+      "name": "ScriptRegistryService.factories",
+      "parent": "ScriptRegistryService",
+      "signature": "private readonly factories = new Map<string, Function>();",
+      "description": "Stores how each script was ever loaded, keyed by its name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/script-registry.service.ts#ScriptRegistryService.current",
+      "label": "Property",
+      "name": "ScriptRegistryService.current",
+      "parent": "ScriptRegistryService",
+      "signature": "private current: ReadonlySet<string> = new Set();",
+      "description": "Tracks the set of script names that are currently considered loaded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/script-registry.service.ts#ScriptRegistryService.loaded",
+      "label": "Method",
+      "name": "ScriptRegistryService.loaded",
+      "parent": "ScriptRegistryService",
+      "signature": "loaded(names: readonly string[]): void",
+      "description": "Registers a bundle of scripts by updating the internal state. It sets the current set of loaded scripts to the provided names and populates the factories map by retrieving the dependency for each name via ObjectInstanciator.getDependency.",
+      "params": {
+        "names": "The names of the scripts in the bundle to register"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.current and this.factories",
+      "calls": [
+        "ObjectInstanciator.getDependency"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/script-registry.service.ts#ScriptRegistryService.isGone",
+      "label": "Method",
+      "name": "ScriptRegistryService.isGone",
+      "parent": "ScriptRegistryService",
+      "signature": "isGone(name: string): boolean",
+      "description": "Checks if a registered class belongs to a script that is no longer present. It returns true if the name is not in the current set, but a factory exists in the registry, and the stored factory matches the factory retrieved from ObjectInstanciator.getDependency.",
+      "params": {
+        "name": "The class's registered name"
+      },
+      "returns": "true if the script is considered gone, otherwise false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ObjectInstanciator.getDependency"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

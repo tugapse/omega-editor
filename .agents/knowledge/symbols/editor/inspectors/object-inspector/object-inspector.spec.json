@@ -7,7 +7,7 @@
       "name": "describe",
       "parent": "",
       "signature": "describe('ObjectInspector', () => { ... })",
-      "description": "Groups related unit tests for the ObjectInspector component. It sets up the testing environment before running the individual tests within this block.",
+      "description": "Groups related unit tests for the ObjectInspector component. It sets up the scope for the test suite.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,11 +21,11 @@
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Executes setup logic before each test case within the 'ObjectInspector' describe block. It configures the Angular testing module, creates the component fixture, and triggers change detection.",
+      "description": "Executes setup logic before each test case within the 'ObjectInspector' describe block. It configures the testing module, creates the component fixture, and triggers change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures the testing module, creates a component instance, and triggers change detection",
+      "side_effects": "configures the testing module, creates a component fixture, and triggers change detection",
       "calls": [
         "TestBed.configureTestingModule",
         "TestBed.createComponent",
@@ -39,13 +39,13 @@
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines a single test case to verify that the ObjectInspector component is successfully created. It asserts that the component instance is truthy.",
+      "description": "Defines a single test case within the 'ObjectInspector' suite. This specific test asserts that the created ObjectInspector component instance is truthy.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "expect"
+        "expect(component).toBeTruthy()"
       ],
       "docstring_drift": ""
     }

@@ -1,0 +1,48 @@
+{
+  "component": {
+    "name": "TerrainReliefGenerator",
+    "source_path": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts",
+    "doc_path": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the UI and logic controller for managing terrain relief generation within the inspector panel. It handles user interactions such as setting relief values, applying presets, and triggering generation jobs. It integrates state management via TerrainInspectorStateService to drive preview rendering using requestAnimationFrame and manages complex job chains involving ReliefJob and ErosionJob."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts",
+      "target": "/editor/terrain/relief/relief-options.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts",
+      "target": "/editor/terrain/jobs/frame-job.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts",
+      "target": "/editor/terrain/jobs/relief-job.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts",
+      "target": "/editor/terrain/jobs/erosion-job.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts",
+      "target": "/editor/terrain/relief/relief-preview-renderer.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts",
+      "target": "/editor/shared/directives/range-fill.directive.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

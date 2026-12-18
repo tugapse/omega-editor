@@ -1,0 +1,114 @@
+{
+  "source_path": "/editor/terrain/inspector/relief-recipe/relief-recipe-files.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/terrain/inspector/relief-recipe/relief-recipe-files.service.ts#RecipeFile",
+      "label": "Type",
+      "name": "RecipeFile",
+      "parent": "",
+      "signature": "export interface RecipeFile { id: string; path: string; }",
+      "description": "Represents a relief recipe file within the project structure, containing its unique identifier and its virtual path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/relief-recipe/relief-recipe-files.service.ts#LoadedRecipe",
+      "label": "Type",
+      "name": "LoadedRecipe",
+      "parent": "",
+      "signature": "export interface LoadedRecipe { recipe: ReliefRecipe; arrays: BlobArrays; file: RecipeFile; }",
+      "description": "Holds the complete data structure for a loaded relief recipe, including the recipe content, associated binary arrays, and file metadata.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/relief-recipe/relief-recipe-files.service.ts#ReliefRecipeFilesService",
+      "label": "Class",
+      "name": "ReliefRecipeFilesService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class ReliefRecipeFilesService {",
+      "description": "Service that manages the reading and writing of relief recipe files and their associated binary data using the project's asset API.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/relief-recipe/relief-recipe-files.service.ts#ReliefRecipeFilesService.list",
+      "label": "Method",
+      "name": "ReliefRecipeFilesService.list",
+      "parent": "ReliefRecipeFilesService",
+      "signature": "async list(projectId: string): Promise<RecipeFile[]>",
+      "description": "Retrieves all relief recipe files associated with a given project ID. It fetches all project assets, filters them to include only 'relief' assets or those ending in '.relief', and returns a sorted list of RecipeFile objects.",
+      "params": {
+        "projectId": "The ID of the project for which to list files"
+      },
+      "returns": "a promise resolving to an array of RecipeFile objects",
+      "raises": [],
+      "side_effects": "calls AssetService.listAssets to read project assets",
+      "calls": [
+        "AssetService.listAssets"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/relief-recipe/relief-recipe-files.service.ts#ReliefRecipeFilesService.load",
+      "label": "Method",
+      "name": "ReliefRecipeFilesService.load",
+      "parent": "ReliefRecipeFilesService",
+      "signature": "async load(projectId: string, file: RecipeFile): Promise<LoadedRecipe>",
+      "description": "Loads a specific relief recipe file and its associated binary data. It reads the text content, parses the recipe and blob metadata, and if blobs are present, it locates and unpacks the corresponding binary asset.",
+      "params": {
+        "projectId": "The ID of the project",
+        "file": "The RecipeFile object representing the file to load"
+      },
+      "returns": "a promise resolving to a LoadedRecipe object containing the recipe, arrays, and file metadata",
+      "raises": [
+        "DocumentError when the file is not a recipe this editor can read."
+      ],
+      "side_effects": "calls AssetService.getTextAssetContent and AssetService.listAssets and AssetService.getRawAssetContent",
+      "calls": [
+        "AssetService.getTextAssetContent",
+        "AssetService.listAssets",
+        "AssetService.getRawAssetContent",
+        "RecipeDocument.read",
+        "BlobPack.unpack"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/relief-recipe/relief-recipe-files.service.ts#ReliefRecipeFilesService.save",
+      "label": "Method",
+      "name": "ReliefRecipeFilesService.save",
+      "parent": "ReliefRecipeFilesService",
+      "signature": "async save(projectId: string, recipe: ReliefRecipe, arrays: BlobArrays, target: RecipeFile | string): Promise<RecipeFile>",
+      "description": "Writes a relief recipe, either updating an existing file or creating a new one. If creating a new file, it determines the correct folder via AssetKinds and uploads a placeholder, then writes and uploads the text and binary content.",
+      "params": {
+        "projectId": "The ID of the project",
+        "recipe": "The ReliefRecipe object to save",
+        "arrays": "The BlobArrays containing painted maps",
+        "target": "The RecipeFile to write, or a string name for a new file"
+      },
+      "returns": "a promise resolving to the RecipeFile object that was written or updated",
+      "raises": [],
+      "side_effects": "calls AssetService.uploadAsset and AssetService.updateRawAssetContent, and calls AssetsExplorerService.refresh",
+      "calls": [
+        "AssetService.uploadAsset",
+        "AssetService.updateRawAssetContent",
+        "AssetsExplorerService.refresh",
+        "RecipeDocument.write"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

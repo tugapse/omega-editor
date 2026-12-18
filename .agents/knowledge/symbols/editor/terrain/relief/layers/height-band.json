@@ -1,0 +1,115 @@
+{
+  "source_path": "/editor/terrain/relief/layers/height-band.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/layers/height-band.ts#HeightBand",
+      "label": "Type",
+      "name": "HeightBand",
+      "parent": "",
+      "signature": "export interface HeightBand { from: number | null; to: number | null; fade: number; }",
+      "description": "Defines the structure for a height band, specifying the ground height limits it affects and the fade distance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/height-band.ts#DEFAULT_FADE",
+      "label": "Constant",
+      "name": "DEFAULT_FADE",
+      "parent": "",
+      "signature": "const DEFAULT_FADE = 10;",
+      "description": "Stores the default fade value in metres for a new height band.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/height-band.ts#MAX_HEIGHT_FADE",
+      "label": "Constant",
+      "name": "MAX_HEIGHT_FADE",
+      "parent": "",
+      "signature": "export const MAX_HEIGHT_FADE = 200;",
+      "description": "Defines the maximum allowed fade value in metres for a height band.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/height-band.ts#HeightBands",
+      "label": "Class",
+      "name": "HeightBands",
+      "parent": "",
+      "signature": "export class HeightBands {",
+      "description": "Provides static methods for calculating, modifying, and parsing height bands based on ground height.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/height-band.ts#HeightBands.weight",
+      "label": "Method",
+      "name": "HeightBands.weight",
+      "parent": "HeightBands",
+      "signature": "static weight(band: HeightBand, ground: number): number",
+      "description": "Calculates the weight of a height band at a specific ground height by determining how much the band allows through. It swaps 'from' and 'to' if they are provided in the wrong order.",
+      "params": {
+        "band": "The height band structure to evaluate",
+        "ground": "The ground's height in metres"
+      },
+      "returns": "a number between 0 and 1 representing the band's weight",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeNoise.smoothstep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/height-band.ts#HeightBands.with",
+      "label": "Method",
+      "name": "HeightBands.with",
+      "parent": "HeightBands",
+      "signature": "static with(band: HeightBand | undefined, change: Partial<HeightBand>): HeightBand | undefined",
+      "description": "Creates a new height band by merging an existing band with specified changes. It returns undefined if the resulting band has no defined limits (both 'from' and 'to' are null).",
+      "params": {
+        "band": "The existing height band, or undefined",
+        "change": "An object containing partial fields to change on the band"
+      },
+      "returns": "the new height band, or undefined if it has no limits",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/height-band.ts#HeightBands.read",
+      "label": "Method",
+      "name": "HeightBands.read",
+      "parent": "HeightBands",
+      "signature": "static read(raw: any): HeightBand | undefined",
+      "description": "Parses raw, untrusted data (like JSON) into a HeightBand. It sanitizes input by coercing non-finite numbers to null and clamps the fade value between 0 and MAX_HEIGHT_FADE.",
+      "params": {
+        "raw": "The raw data object to parse"
+      },
+      "returns": "the parsed HeightBand, or undefined if the resulting band has no limits",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HeightBands.with"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

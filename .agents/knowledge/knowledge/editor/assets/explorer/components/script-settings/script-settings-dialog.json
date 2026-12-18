@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "ScriptSettingsDialog",
+    "source_path": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts",
+    "doc_path": "/editor/assets/explorer/components/script-settings/script-settings-dialog.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the UI dialog for editing script asset metadata, managing user input for properties like name and description. It initializes its state from provided settings, validates inputs against uniqueness constraints via a service, and emits the final metadata upon successful submission. It also handles keyboard events, specifically closing the dialog when the Escape key is pressed."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts",
+      "target": "/code-editor/script-metadata-literal.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts",
+      "target": "/editor/assets/explorer/components/script-settings/script-settings.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/script-settings/script-settings-dialog.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

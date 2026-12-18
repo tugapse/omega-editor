@@ -1,0 +1,167 @@
+{
+  "source_path": "/editor/assets/explorer/scene-raycast.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/scene-raycast.ts#DropPoint",
+      "label": "Interface",
+      "name": "DropPoint",
+      "parent": "",
+      "signature": "export interface DropPoint { point: vec3; entity: SceneEntity | null; }",
+      "description": "Defines the coordinates where an asset should land, specifying the world point and the entity it intersected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/scene-raycast.ts#GROUND_MAX",
+      "label": "Constant",
+      "name": "GROUND_MAX",
+      "parent": "",
+      "signature": "const GROUND_MAX = 50;",
+      "description": "Sets the maximum distance along the ray where the system will attempt to find a ground intersection if no scene object is hit.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/scene-raycast.ts#AIR_DISTANCE",
+      "label": "Constant",
+      "name": "AIR_DISTANCE",
+      "parent": "",
+      "signature": "const AIR_DISTANCE = 5;",
+      "description": "Defines the default distance along the ray to return when no scene object is hit and the ray is not pointing downwards.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/scene-raycast.ts#SceneRaycast",
+      "label": "Class",
+      "name": "SceneRaycast",
+      "parent": "",
+      "signature": "export class SceneRaycast {",
+      "description": "Provides static methods for raycasting against scene geometry, determining where an asset should be dropped in the 3D scene by checking terrain and mesh geometry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/scene-raycast.ts#SceneRaycast.dropPoint",
+      "label": "Method",
+      "name": "SceneRaycast.dropPoint",
+      "parent": "SceneRaycast",
+      "signature": "static dropPoint(scene: Scene, origin: vec3, direction: vec3): DropPoint",
+      "description": "Calculates the drop point by first checking for any intersection with scene objects using SceneRaycast.scene. If a hit occurs, that point is returned. If not, it checks if the ray is pointing downwards and within GROUND_MAX to find a ground intersection; otherwise, it returns a point AIR_DISTANCE along the ray.",
+      "params": {
+        "scene": "The scene containing all objects to check against.",
+        "origin": "The starting point of the ray in world space.",
+        "direction": "The direction vector of the ray in world space."
+      },
+      "returns": "The calculated DropPoint.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneRaycast.scene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/scene-raycast.ts#SceneRaycast.scene",
+      "label": "Method",
+      "name": "SceneRaycast.scene",
+      "parent": "SceneRaycast",
+      "signature": "static scene(scene: { readonly objects: readonly SceneEntity[] }, origin: vec3, direction: vec3): DropPoint | null",
+      "description": "Iterates through all scene entities to find the nearest intersection with either terrain or mesh geometry. It checks terrain first; if no terrain hit, it checks for renderer/mesh entities, using SceneRaycast.mesh to find the closest mesh hit. It returns the best DropPoint found, or null if no entity was hit.",
+      "params": {
+        "scene": "The scene object containing the array of objects.",
+        "origin": "The ray origin in world space.",
+        "direction": "The ray direction in world space."
+      },
+      "returns": "The DropPoint if a hit occurs, otherwise null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainBehaviour.raycast",
+        "SceneRaycast.mesh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/scene-raycast.ts#SceneRaycast.mesh",
+      "label": "Method",
+      "name": "SceneRaycast.mesh",
+      "parent": "SceneRaycast",
+      "signature": "static mesh(vertices: ArrayLike<number>[], indices: ArrayLike<number> | undefined, model: mat4, origin: vec3, direction: vec3, maxT = Infinity): number",
+      "description": "Transforms the world-space ray into mesh space using the inverse of the model matrix. It first checks if the ray intersects the mesh's bounding sphere using SceneRaycast.hitsBounds. If so, it iterates over all triangles, calling SceneRaycast.triangle for each to find the minimum positive intersection distance, constrained by maxT.",
+      "params": {
+        "vertices": "The vertex data of the mesh.",
+        "indices": "The index data of the mesh, optional.",
+        "model": "The model matrix transforming mesh space to world space.",
+        "origin": "The ray origin in world space.",
+        "direction": "The ray direction in world space.",
+        "maxT": "The maximum distance to check against, defaults to Infinity."
+      },
+      "returns": "The distance along the ray to the nearest hit, or Infinity.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat4.invert",
+        "vec3.transformMat4",
+        "SceneRaycast.hitsBounds",
+        "SceneRaycast.triangle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/scene-raycast.ts#SceneRaycast.triangle",
+      "label": "Method",
+      "name": "SceneRaycast.triangle",
+      "parent": "SceneRaycast",
+      "signature": "static triangle(o: vec3, d: vec3, a: ArrayLike<number>, b: ArrayLike<number>, c: ArrayLike<number>): number",
+      "description": "Applies the Möller–Trumbore algorithm to determine the intersection distance between a ray (origin o, direction d) and a triangle defined by vertices a, b, and c. It validates that the intersection lies within the triangle boundaries using barycentric coordinates and returns the distance t if valid and positive, otherwise Infinity.",
+      "params": {
+        "o": "The ray origin in mesh space.",
+        "d": "The ray direction in mesh space.",
+        "a": "The first vertex of the triangle.",
+        "b": "The second vertex of the triangle.",
+        "c": "The third vertex of the triangle."
+      },
+      "returns": "The distance t along the ray to the intersection, or Infinity.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/scene-raycast.ts#SceneRaycast.hitsBounds",
+      "label": "Method",
+      "name": "SceneRaycast.hitsBounds",
+      "parent": "SceneRaycast",
+      "signature": "private static hitsBounds(vertices: ArrayLike<number>[], o: vec3, d: vec3, maxT: number): boolean",
+      "description": "Checks if the ray, defined in mesh space, intersects the bounding sphere calculated from the mesh vertices before reaching the distance maxT. It computes the center and radius of the bounding box and performs the sphere intersection test.",
+      "params": {
+        "vertices": "The mesh vertices.",
+        "o": "The ray origin in mesh space.",
+        "d": "The ray direction in mesh space.",
+        "maxT": "The maximum distance to check against."
+      },
+      "returns": "True if the ray intersects the bounding sphere within maxT, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

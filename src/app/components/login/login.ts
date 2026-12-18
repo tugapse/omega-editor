@@ -7,6 +7,7 @@ import {
   Validators,
 } from "@angular/forms";
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
+import { finalize } from "rxjs";
 import { AuthService } from "../../api/services/auth.service";
 import { BackgroundVisualizationComponent } from "../background-visualization/background-visualization.component";
 import { LoadingService } from "src/app/services/loading.service";
@@ -67,7 +68,8 @@ export class LoginComponent {
   public login(): void {
     if (this.loginForm.valid) {
       this.loadingService.show("Authenticating...");
-      this.authService.login(this.loginForm.value).subscribe({
+      // Signed in or not: the page that comes next has a loading state of its own.
+      this.authService.login(this.loginForm.value).pipe(finalize(() => this.loadingService.hide())).subscribe({
         next: () => {
           this.loginError.set(null);
           const returnUrl = this.route.snapshot.queryParamMap.get("returnUrl");
@@ -79,7 +81,6 @@ export class LoginComponent {
         },
         error: (err: any) => {
           this.loginError.set(err.error?.message || tr('error.login_failed'));
-          this.loadingService.hide();
         },
       });
     }

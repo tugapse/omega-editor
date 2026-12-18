@@ -1,0 +1,111 @@
+{
+  "source_path": "/app/components/home/template-picker.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/template-picker.ts#TemplatePicker",
+      "label": "Class",
+      "name": "TemplatePicker",
+      "parent": "",
+      "signature": "export class TemplatePicker {",
+      "description": "Component that renders a collection of project templates, organizing them into groups of starting points and examples. It emits events when a template is selected or confirmed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TemplateGroups.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-picker.ts#TemplatePicker.tr",
+      "label": "Property",
+      "name": "TemplatePicker.tr",
+      "parent": "TemplatePicker",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized string translation function imported from the i18n module, used to display category titles.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-picker.ts#TemplatePicker.templates",
+      "label": "Property",
+      "name": "TemplatePicker.templates",
+      "parent": "TemplatePicker",
+      "signature": "readonly templates = input.required<readonly ProjectTemplate[]>();",
+      "description": "Receives the array of project templates that the component should display. This input is required.",
+      "params": {
+        "templates": "The array of ProjectTemplate objects to render"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-picker.ts#TemplatePicker.selected",
+      "label": "Property",
+      "name": "TemplatePicker.selected",
+      "parent": "TemplatePicker",
+      "signature": "readonly selected = input<string | null>(null);",
+      "description": "Provides the ID of the template that is currently highlighted within the component.",
+      "params": {
+        "selected": "The ID of the highlighted template, or null"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-picker.ts#TemplatePicker.picked",
+      "label": "Property",
+      "name": "TemplatePicker.picked",
+      "parent": "TemplatePicker",
+      "signature": "readonly picked = output<string>();",
+      "description": "Emits the ID of a template when it is clicked once.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-picker.ts#TemplatePicker.confirmed",
+      "label": "Property",
+      "name": "TemplatePicker.confirmed",
+      "parent": "TemplatePicker",
+      "signature": "readonly confirmed = output<string>();",
+      "description": "Emits the ID of a template when it is double-clicked.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-picker.ts#TemplatePicker.groups",
+      "label": "Property",
+      "name": "TemplatePicker.groups",
+      "parent": "TemplatePicker",
+      "signature": "protected readonly groups = computed(() => TemplateGroups.of(this.templates()));",
+      "description": "Computes the grouped structure of the templates by calling TemplateGroups.of with the component's templates input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TemplateGroups.of"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

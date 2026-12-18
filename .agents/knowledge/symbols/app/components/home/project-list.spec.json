@@ -1,0 +1,157 @@
+{
+  "source_path": "/app/components/home/project-list.spec.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/project-list.spec.ts#project",
+      "label": "Function",
+      "name": "project",
+      "parent": "",
+      "signature": "function project(id: string, name: string, updatedAt: string, createdAt = updatedAt, description: string | null = null): ProjectResponse",
+      "description": "Creates a mock ProjectResponse object used for testing purposes. It constructs a standard project object with fixed owner ID and default settings.",
+      "params": {
+        "id": "The unique identifier for the project.",
+        "name": "The display name of the project.",
+        "updatedAt": "The timestamp of the last update.",
+        "createdAt": "The timestamp of creation (defaults to updatedAt).",
+        "description": "A brief description of the project (defaults to null)."
+      },
+      "returns": "A fully constructed ProjectResponse object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-list.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('ProjectList', () => { ... })",
+      "description": "Defines a test suite for the ProjectList component, grouping related tests together.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-list.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('sorts by last activity, counting when a project was opened', () => { ... })",
+      "description": "Defines an individual test case within the ProjectList suite. This specific test verifies sorting logic based on 'recent', 'name', or 'created' criteria, and checks project continuation logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectList.sort",
+        "ProjectList.lastActivity",
+        "ProjectList.toContinue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-list.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('filters by name and description, archived only when asked', () => { ... })",
+      "description": "Defines an individual test case to verify project filtering. It checks if projects are filtered correctly by name and description, and confirms that archived projects are only excluded when explicitly requested.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectList.filter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-list.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('picks the scene to open and sums up a project', () => { ... })",
+      "description": "Defines an individual test case to validate scene selection and project summary generation. It checks which scene should be opened based on update times or explicit settings, and verifies the generated summary string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectList.sceneToOpen",
+        "ProjectList.summary"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-list.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('checks project names', () => { ... })",
+      "description": "Defines an individual test case to validate project names. It asserts that names cannot be empty and that they do not conflict with existing project names in the provided list.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectNames.projectError"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-list.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('names scenes', () => { ... })",
+      "description": "Defines an individual test case to verify scene naming conventions. It tests adding file extensions, extracting display names, checking for name conflicts, and generating unique copies when conflicts arise.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectNames.sceneFile",
+        "ProjectNames.sceneDisplay",
+        "ProjectNames.sceneError",
+        "ProjectNames.freeCopy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-list.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('says how long ago', () => { ... })",
+      "description": "Defines an individual test case to verify the calculation of relative time differences between two timestamps. It checks various time intervals like 'just now', '5 min ago', 'yesterday', etc.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectCard.relativeTime"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-list.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('makes initials', () => { ... })",
+      "description": "Defines an individual test case to verify the generation of initials from a string. It tests standard inputs, hyphenated/underscored inputs, and empty strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectCard.initials"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

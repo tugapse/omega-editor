@@ -1,0 +1,135 @@
+{
+  "source_path": "/editor/inspectors/controls/text-input-inspector/text-input-inspector.ts",
+  "symbols": [
+    {
+      "id": "editor/inspectors/controls/text-input-inspector/text-input-inspector.ts#TextInputInspector",
+      "label": "Class",
+      "name": "TextInputInspector",
+      "parent": "",
+      "signature": "export class TextInputInspector {",
+      "description": "Component responsible for rendering and handling input for a text field within the inspector panel. It supports both standard text input and numeric input, with optional drag-based value adjustment for numbers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/controls/text-input-inspector/text-input-inspector.ts#TextInputInspector.label",
+      "label": "Property",
+      "name": "TextInputInspector.label",
+      "parent": "TextInputInspector",
+      "signature": "@Input() label!: string;",
+      "description": "The descriptive label displayed alongside the input field.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/controls/text-input-inspector/text-input-inspector.ts#TextInputInspector.value",
+      "label": "Property",
+      "name": "TextInputInspector.value",
+      "parent": "TextInputInspector",
+      "signature": "@Input() value!: string | number;",
+      "description": "The current value displayed or edited in the input field. Can be a string or a number.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/controls/text-input-inspector/text-input-inspector.ts#TextInputInspector.isNumber",
+      "label": "Property",
+      "name": "TextInputInspector.isNumber",
+      "parent": "TextInputInspector",
+      "signature": "@Input() isNumber = false;",
+      "description": "Flag to determine if the input should be treated as a numeric value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/controls/text-input-inspector/text-input-inspector.ts#TextInputInspector.dragScale",
+      "label": "Property",
+      "name": "TextInputInspector.dragScale",
+      "parent": "TextInputInspector",
+      "signature": "@Input() dragScale = 1.0;",
+      "description": "Scaling factor applied when adjusting the value via drag events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/controls/text-input-inspector/text-input-inspector.ts#TextInputInspector.numberDecimals",
+      "label": "Property",
+      "name": "TextInputInspector.numberDecimals",
+      "parent": "TextInputInspector",
+      "signature": "@Input() numberDecimals = 6;",
+      "description": "The number of decimal places to maintain when handling numeric input changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/controls/text-input-inspector/text-input-inspector.ts#TextInputInspector.change",
+      "label": "Property",
+      "name": "TextInputInspector.change",
+      "parent": "TextInputInspector",
+      "signature": "@Output() change = new EventEmitter<string | number>();",
+      "description": "Event emitter that fires whenever the input value changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/controls/text-input-inspector/text-input-inspector.ts#TextInputInspector.onChange",
+      "label": "Method",
+      "name": "TextInputInspector.onChange",
+      "parent": "TextInputInspector",
+      "signature": "onChange($event: Event)",
+      "description": "Handles the change event from the underlying HTML input element. It reads the raw value, converts it to a Number if isNumber is true, updates the component's value, and emits the change event.",
+      "params": {
+        "$event": "The DOM event triggered by the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.value, emits change event",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/controls/text-input-inspector/text-input-inspector.ts#TextInputInspector.onDrag",
+      "label": "Method",
+      "name": "TextInputInspector.onDrag",
+      "parent": "TextInputInspector",
+      "signature": "onDrag($event: DragEventData)",
+      "description": "Handles the drag event, which is used for adjusting numeric values. If isNumber is true, it calculates a new value by adding the product of deltaX and dragScale to the current value, fixes it to numberDecimals places, updates the component's value, and emits the change event.",
+      "params": {
+        "$event": "The data object containing drag information, including deltaX."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.value, emits change event",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

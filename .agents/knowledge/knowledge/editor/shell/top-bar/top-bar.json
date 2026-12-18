@@ -1,0 +1,50 @@
+{
+  "component": {
+    "name": "TopBar",
+    "source_path": "/editor/shell/top-bar/top-bar.ts",
+    "doc_path": "/editor/shell/top-bar/top-bar.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary toolbar interface for the editor, providing global controls for scene management and view configuration. It manages playback controls (play, pause, stop) by delegating requests to the EditorService and allows users to switch the central view to the code editor panel via EditorStateService. It is responsible for rendering the top bar UI and handling fullscreen toggling events."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/top-bar/top-bar.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/top-bar/top-bar.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/top-bar/top-bar.ts",
+      "target": "/editor/core/editor-exit.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/top-bar/top-bar.ts",
+      "target": "/app/components/icon/icon.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/top-bar/top-bar.ts",
+      "target": "/editor/viewport/toolbar/viewport-toolbar.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/top-bar/top-bar.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

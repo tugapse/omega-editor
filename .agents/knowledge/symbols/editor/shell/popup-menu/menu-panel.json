@@ -1,0 +1,217 @@
+{
+  "source_path": "/editor/shell/popup-menu/menu-panel.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel",
+      "label": "Class",
+      "name": "MenuPanel",
+      "parent": "",
+      "signature": "export class MenuPanel implements AfterViewInit {",
+      "description": "Component that renders a single panel within a menu structure, which can be the top-level menu or a submenu. It handles display positioning and user interaction logic based on provided nodes and navigation state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.nodes",
+      "label": "Property",
+      "name": "MenuPanel.nodes",
+      "parent": "MenuPanel",
+      "signature": "readonly nodes = input.required<MenuNode[]>()",
+      "description": "Input providing the array of menu nodes that this panel will display.",
+      "params": {},
+      "returns": "MenuNode[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.level",
+      "label": "Property",
+      "name": "MenuPanel.level",
+      "parent": "MenuPanel",
+      "signature": "readonly level = input.required<number>()",
+      "description": "Input indicating the current depth level of the menu panel.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.nav",
+      "label": "Property",
+      "name": "MenuPanel.nav",
+      "parent": "MenuPanel",
+      "signature": "readonly nav = input.required<MenuNavigator>()",
+      "description": "Input providing the MenuNavigator instance used to control submenu navigation.",
+      "params": {},
+      "returns": "MenuNavigator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.anchor",
+      "label": "Property",
+      "name": "MenuPanel.anchor",
+      "parent": "MenuPanel",
+      "signature": "readonly anchor = input.required<() => MenuAnchor>()",
+      "description": "Input providing a function that returns the necessary positioning data for menu placement.",
+      "params": {},
+      "returns": "() => MenuAnchor",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.dragPick",
+      "label": "Property",
+      "name": "MenuPanel.dragPick",
+      "parent": "MenuPanel",
+      "signature": "readonly dragPick = input(false)",
+      "description": "Input flag indicating whether menu item selection should occur upon releasing the mouse while dragging.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.picked",
+      "label": "Property",
+      "name": "MenuPanel.picked",
+      "parent": "MenuPanel",
+      "signature": "readonly picked = output<MenuNode>()",
+      "description": "Output event that emits the selected MenuNode when a terminal action is chosen.",
+      "params": {},
+      "returns": "MenuNode",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.element",
+      "label": "Property",
+      "name": "MenuPanel.element",
+      "parent": "MenuPanel",
+      "signature": "protected readonly place = signal<MenuPosition | null>(null)",
+      "description": "Internal reference to the component's native DOM element, used for size calculation and querying rows.",
+      "params": {},
+      "returns": "HTMLElement",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.constructor",
+      "label": "Constructor",
+      "name": "MenuPanel.constructor",
+      "parent": "MenuPanel",
+      "signature": "constructor() {",
+      "description": "Initializes the component by setting up an effect that monitors changes in nodes or navigation state to automatically scroll the lit menu row into view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "runs an effect that scrolls the corresponding row into view when the lit node changes",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.ngAfterViewInit",
+      "label": "Method",
+      "name": "MenuPanel.ngAfterViewInit",
+      "parent": "MenuPanel",
+      "signature": "ngAfterViewInit(): void {",
+      "description": "Calculates the component's size after the view is initialized and uses the provided anchor function to determine and set the panel's placement using MenuPlacement.place.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets the internal 'place' signal based on element size and anchor data",
+      "calls": [
+        "MenuPlacement.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.row",
+      "label": "Method",
+      "name": "MenuPanel.row",
+      "parent": "MenuPanel",
+      "signature": "row(index: number): HTMLElement | null {",
+      "description": "Queries the component's native DOM element to find the specific HTMLElement corresponding to a given row index.",
+      "params": {
+        "index": "The index of the row to find"
+      },
+      "returns": "HTMLElement | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.shortcut",
+      "label": "Method",
+      "name": "MenuPanel.shortcut",
+      "parent": "MenuPanel",
+      "signature": "protected shortcut(text: string): string {",
+      "description": "Transforms platform-specific modifier keys (Ctrl, Shift) in the input text into their corresponding Unicode symbols (⌘, ⇧) if the platform is detected as macOS.",
+      "params": {
+        "text": "The string containing modifier key notations"
+      },
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.choose",
+      "label": "Method",
+      "name": "MenuPanel.choose",
+      "parent": "MenuPanel",
+      "signature": "protected choose(node: MenuNode, index: number): void {",
+      "description": "Determines the action when a menu node is selected. If the node is disabled, it does nothing; otherwise, it either opens a submenu if the node has children or emits the node if it is a terminal action.",
+      "params": {
+        "node": "The MenuNode being chosen",
+        "index": "The index of the node"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MenuNavigator.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/menu-panel.ts#MenuPanel.release",
+      "label": "Method",
+      "name": "MenuPanel.release",
+      "parent": "MenuPanel",
+      "signature": "protected release(node: MenuNode, event: MouseEvent): void {",
+      "description": "Handles the mouse release event. If dragPick is enabled, the event is a left click, and the node has no children, it calls the choose method to select the node.",
+      "params": {
+        "node": "The MenuNode associated with the release event",
+        "event": "The MouseEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MenuPanel.choose"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

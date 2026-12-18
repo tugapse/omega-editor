@@ -1,0 +1,393 @@
+{
+  "source_path": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor",
+      "label": "Class",
+      "name": "TerrainReliefShapeEditor",
+      "parent": "",
+      "signature": "export class TerrainReliefShapeEditor {",
+      "description": "Component that manages the UI controls for editing the parameters of a selected shape within a terrain relief recipe layer. It reads shape parameters, calculates terrain dimensions, and updates the recipe state based on user input from various controls.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.tr",
+      "label": "Property",
+      "name": "TerrainReliefShapeEditor.tr",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected readonly tr = tr;",
+      "description": "Stores the translation function imported from the terrain labels module for localization purposes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.edges",
+      "label": "Property",
+      "name": "TerrainReliefShapeEditor.edges",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected readonly edges: TerrainEdge[] = [\"near\", \"far\", \"left\", \"right\"];",
+      "description": "A read-only array containing predefined terrain edge types that can be selected for a shape.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.maxRadius",
+      "label": "Property",
+      "name": "TerrainReliefShapeEditor.maxRadius",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected readonly maxRadius = MAX_MASK_RADIUS;",
+      "description": "Stores the maximum allowed radius value for mask operations, sourced from terrain edit behavior constants.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.maxFade",
+      "label": "Property",
+      "name": "TerrainReliefShapeEditor.maxFade",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected readonly maxFade = MAX_HEIGHT_FADE;",
+      "description": "Stores the maximum allowed fade value for height bands, sourced from terrain relief layer constants.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor",
+      "label": "Constructor",
+      "name": "TerrainReliefShapeEditor",
+      "parent": "",
+      "signature": "constructor(protected readonly recipe: ReliefRecipeState, protected readonly state: TerrainInspectorStateService) {}",
+      "description": "Initializes the component by injecting the necessary state services: the recipe state and the terrain inspector state service.",
+      "params": {
+        "recipe": "The current state of the relief recipe.",
+        "state": "The service managing the overall terrain inspector state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.shape",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.shape",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected get shape(): LayerShape { return this.recipe.selectedShape!; }",
+      "description": "Retrieves the currently selected shape object from the recipe state. It assumes the shape is always present.",
+      "params": {},
+      "returns": "the selected LayerShape object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.fields",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.fields",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected get fields(): ShapeField[] { return SHAPE_FIELDS[this.shape.kind]; }",
+      "description": "Determines and returns the array of shape fields relevant to the currently selected shape's kind by looking up the shape's kind in the SHAPE_FIELDS map.",
+      "params": {},
+      "returns": "an array of ShapeField objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.value",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.value",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected value(f: ShapeField): number { return (this.shape as unknown as Record<string, number>)[f.key]; }",
+      "description": "Extracts the numerical value associated with a specific shape field from the selected shape object.",
+      "params": {
+        "f": "The ShapeField whose value is to be retrieved."
+      },
+      "returns": "the numerical value of the field",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.size",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.size",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "private get size(): { len: number; x: number; z: number } { const area = Heightmaps.areaOf(this.state.terrain.grid); return { len: new AreaFrame(area).unit, x: area.x1 - area.x0, z: area.z1 - area.z0 }; }",
+      "description": "Calculates the terrain dimensions (length, width, depth) by querying the area of the terrain grid via Heightmaps. It uses AreaFrame to derive the unit length from the calculated area.",
+      "params": {},
+      "returns": "{ len: number; x: number; z: number }",
+      "raises": [],
+      "side_effects": "reads the terrain grid from the state service to calculate area",
+      "calls": [
+        "Heightmaps.areaOf",
+        "AreaFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.format",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.format",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected format(f: ShapeField): string { return ShapeFields.format(f.unit, this.value(f), this.size); }",
+      "description": "Formats a specific shape field's value into a human-readable string using the unit, the field's value, and the terrain size.",
+      "params": {
+        "f": "The ShapeField to be formatted."
+      },
+      "returns": "the formatted string representation of the field value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeFields.format"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.set",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.set",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected set(f: ShapeField, e: Event): void { const v = Number((e.target as HTMLInputElement).value); if (Number.isFinite(v)) this.recipe.updateShape({ [f.key]: v } as Partial<LayerShape>); }",
+      "description": "Updates a generic shape field value when an input event occurs. It parses the input value to a finite number and then calls recipe.updateShape to modify the corresponding field key in the shape.",
+      "params": {
+        "f": "The ShapeField being modified.",
+        "e": "The input event triggered by the user."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefRecipeState.updateShape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.heights",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.heights",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected get heights(): HeightBand | undefined { return this.shape.kind === \"whole\" ? this.shape.heights : undefined; }",
+      "description": "Retrieves the height limits for the shape, returning the shape's heights if the shape kind is 'whole'; otherwise, it returns undefined.",
+      "params": {},
+      "returns": "the HeightBand object, or undefined if the shape kind is not 'whole'",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.onFlatGround",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.onFlatGround",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected get onFlatGround(): boolean { return this.recipe.layer === 0; }",
+      "description": "Checks if the current recipe layer being edited is the first layer (layer 0), indicating the terrain is on flat ground.",
+      "params": {},
+      "returns": "true if the layer is 0, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.setHeight",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.setHeight",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected setHeight(end: \"from\" | \"to\", e: Event): void { const text = (e.target as HTMLInputElement).value.trim(); this.changeHeights({ [end]: text === \"\" ? null : Number(text) }); }",
+      "description": "Updates one of the height limits ('from' or 'to') for a 'whole' shape. It parses the input text, setting the value to null if the input is empty.",
+      "params": {
+        "end": "Specifies which height limit to change ('from' or 'to').",
+        "e": "The input event triggered by the user."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainReliefShapeEditor.changeHeights"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.setHeightFade",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.setHeightFade",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected setHeightFade(e: Event): void { this.changeHeights({ fade: Number((e.target as HTMLInputElement).value) }); }",
+      "description": "Updates the fade parameter for the height bands by parsing the input event's value to a number and calling changeHeights.",
+      "params": {
+        "e": "The input event triggered by the user."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainReliefShapeEditor.changeHeights"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.changeHeights",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.changeHeights",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "private changeHeights(change: Partial<HeightBand>): void { this.recipe.updateShape({ heights: HeightBands.with(this.heights, change) } as Partial<LayerShape>); }",
+      "description": "Modifies the shape's height bands by applying a set of changes to the current height configuration. It uses HeightBands.with to merge the changes before updating the recipe.",
+      "params": {
+        "change": "A partial object containing height band modifications."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefRecipeState.updateShape",
+        "HeightBands.with"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.setEdge",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.setEdge",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected setEdge(e: Event): void { this.recipe.updateShape({ edge: (e.target as HTMLSelectElement).value as TerrainEdge } as Partial<LayerShape>); }",
+      "description": "Updates the edge selection property of the shape based on the value selected from an HTML select element, updating the recipe state.",
+      "params": {
+        "e": "The event triggered by the selection change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefRecipeState.updateShape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.setSeed",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.setSeed",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected setSeed(e: Event): void { const v = Math.round(Number((e.target as HTMLInputElement).value)); if (Number.isFinite(v)) this.recipe.updateShape({ seed: v } as Partial<LayerShape>); }",
+      "description": "Updates the shape's seed value when an input event occurs. It rounds the input value to the nearest integer before updating the recipe state, provided the value is finite.",
+      "params": {
+        "e": "The input event triggered by the user."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefRecipeState.updateShape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.removeLastPoint",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.removeLastPoint",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected removeLastPoint(): void { const s = this.shape; if (s.kind === \"path\" && s.points.length > 2) this.recipe.updateShape({ points: s.points.slice(0, -1) }); }",
+      "description": "Removes the last point from the shape's points array if the shape kind is 'path' and the shape contains more than two points. It updates the recipe state with the truncated points array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefRecipeState.updateShape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.clearPainted",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.clearPainted",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected clearPainted(): void { const s = this.shape; if (s.kind === \"painted\") this.recipe.setPainted(s.blob, new Uint8Array(s.size * s.size)); }",
+      "description": "Clears painted data for the shape if the shape kind is 'painted'. It sets the painted blob to a new Uint8Array initialized to zeros based on the shape's size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefRecipeState.setPainted"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.setBrush",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.setBrush",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected setBrush(key: \"radius\" | \"strength\", e: Event): void { const v = Number((e.target as HTMLInputElement).value); if (Number.isFinite(v)) this.state.setMaskBrushValue( key, key === \"strength\" ? v / 100 : Math.round(v), ); }",
+      "description": "Updates the brush's radius or strength based on user input. If 'strength' is selected, the value is divided by 100; otherwise, it is rounded to the nearest integer before calling state.setMaskBrushValue.",
+      "params": {
+        "key": "The property being set ('radius' or 'strength').",
+        "e": "The input event triggered by the user."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.setMaskBrushValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.setBrushEdge",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.setBrushEdge",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected setBrushEdge(e: Event): void { const v = Number((e.target as HTMLInputElement).value); if (Number.isFinite(v)) this.state.setMaskBrushValue(\"hardness\", Math.min(1 - v / 100, 0.95)); }",
+      "description": "Updates the brush's edge hardness. It parses the input value, calculates a hardness value clamped between 0 and 0.95, and updates the state via setMaskBrushValue.",
+      "params": {
+        "e": "The input event triggered by the user."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.setMaskBrushValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-shape-editor/terrain-relief-shape-editor.ts#TerrainReliefShapeEditor.hasSeed",
+      "label": "Method",
+      "name": "TerrainReliefShapeEditor.hasSeed",
+      "parent": "TerrainReliefShapeEditor",
+      "signature": "protected get hasSeed(): boolean { return \"seed\" in this.shape; }",
+      "description": "Checks if the selected shape object contains a 'seed' property, indicating if a seed value has been set for procedural generation.",
+      "params": {},
+      "returns": "true if the shape has a seed property, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

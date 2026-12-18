@@ -2,12 +2,12 @@
   "source_path": "/app/components/confirmation-modal/confirmation-modal.component.ts",
   "symbols": [
     {
-      "id": "app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent",
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent",
       "label": "Class",
       "name": "ConfirmationModalComponent",
       "parent": "",
       "signature": "export class ConfirmationModalComponent implements OnInit, OnDestroy",
-      "description": "Component that manages the display and interaction logic for a confirmation modal by subscribing to a global confirmation request stream. It updates its internal state when a request is received and handles user responses.",
+      "description": "Component responsible for displaying a confirmation modal to the user. It subscribes to a confirmation request stream and handles user responses (confirm/cancel).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.request",
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.request",
       "label": "Property",
       "name": "ConfirmationModalComponent.request",
       "parent": "ConfirmationModalComponent",
       "signature": "public request: ConfirmationRequest | null = null;",
-      "description": "Holds the current confirmation request object, which is set when a request is received from the confirmation service.",
+      "description": "Holds the current confirmation request object received from the service, or null if no request is active.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.subscription",
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.subscription",
       "label": "Property",
       "name": "ConfirmationModalComponent.subscription",
       "parent": "ConfirmationModalComponent",
       "signature": "private subscription: Subscription | null = null;",
-      "description": "Stores the RxJS Subscription object used to listen to the confirmation request stream, allowing for later cleanup.",
+      "description": "Stores the RxJS Subscription object used to manage the lifecycle of the stream listener.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,14 +44,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.constructor",
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.constructor",
       "label": "Constructor",
       "name": "ConfirmationModalComponent.constructor",
       "parent": "ConfirmationModalComponent",
-      "signature": "constructor(private confirmationService: ConfirmationService) {}",
-      "description": "Initializes the component by injecting the ConfirmationService, which provides access to the confirmation request stream.",
+      "signature": "constructor(private confirmationService: ConfirmationService)",
+      "description": "Initializes the component by injecting the ConfirmationService, which is necessary for accessing the confirmation request stream and responding to user actions.",
       "params": {
-        "confirmationService": "The service responsible for managing confirmation requests and responses."
+        "confirmationService": "Service responsible for managing confirmation requests and responses."
       },
       "returns": "",
       "raises": [],
@@ -60,82 +60,82 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.ngOnInit",
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.ngOnInit",
       "label": "Method",
       "name": "ConfirmationModalComponent.ngOnInit",
       "parent": "ConfirmationModalComponent",
       "signature": "ngOnInit(): void",
-      "description": "Executes upon component initialization. It subscribes to the confirmationRequest$ stream provided by the confirmationService, updating the component's request property whenever a new request arrives.",
+      "description": "Executes upon component initialization. It subscribes to the confirmationRequest$ stream provided by the confirmationService, setting the internal request property whenever a new request arrives.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "subscribes to confirmationService.confirmationRequest$",
       "calls": [
-        "confirmationService.confirmationRequest$.subscribe"
+        "ConfirmationService.confirmationRequest$.subscribe"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.ngOnDestroy",
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.ngOnDestroy",
       "label": "Method",
       "name": "ConfirmationModalComponent.ngOnDestroy",
       "parent": "ConfirmationModalComponent",
       "signature": "ngOnDestroy(): void",
-      "description": "Executes when the component is destroyed. It checks if the subscription exists and unsubscribes from it to prevent memory leaks.",
+      "description": "Executes before the component is destroyed. It unsubscribes from the confirmation request stream using the stored subscription to prevent memory leaks.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "unsubscribes from the subscription",
+      "side_effects": "unsubscribes from the stream",
       "calls": [
-        "this.subscription.unsubscribe"
+        "Subscription.unsubscribe"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.confirm",
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.confirm",
       "label": "Method",
       "name": "ConfirmationModalComponent.confirm",
       "parent": "ConfirmationModalComponent",
       "signature": "confirm(): void",
-      "description": "Handles the user's affirmative response to a confirmation prompt. It signals 'true' back to the confirmation service and then dismisses the modal.",
+      "description": "Handles the user's positive confirmation action. It notifies the confirmationService that the user agreed by calling respond(true), and subsequently calls close() to dismiss the modal.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "calls confirmationService.respond(true) and calls this.close()",
+      "side_effects": "calls confirmationService.respond(true) and sets request to null",
       "calls": [
-        "confirmationService.respond",
-        "this.close"
+        "ConfirmationService.respond",
+        "ConfirmationModalComponent.close"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.cancel",
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.cancel",
       "label": "Method",
       "name": "ConfirmationModalComponent.cancel",
       "parent": "ConfirmationModalComponent",
       "signature": "cancel(): void",
-      "description": "Handles the user's negative response to a confirmation prompt. It signals 'false' back to the confirmation service and then dismisses the modal.",
+      "description": "Handles the user's cancellation action. It notifies the confirmationService that the user declined by calling respond(false), and subsequently calls close() to dismiss the modal.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "calls confirmationService.respond(false) and calls this.close()",
+      "side_effects": "calls confirmationService.respond(false) and sets request to null",
       "calls": [
-        "confirmationService.respond",
-        "this.close"
+        "ConfirmationService.respond",
+        "ConfirmationModalComponent.close"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.close",
+      "id": "/app/components/confirmation-modal/confirmation-modal.component.ts#ConfirmationModalComponent.close",
       "label": "Method",
       "name": "ConfirmationModalComponent.close",
       "parent": "ConfirmationModalComponent",
       "signature": "close(): void",
-      "description": "Resets the component's internal request state by setting the request property to null, which effectively hides the modal UI.",
+      "description": "Clears the current request state by setting the internal request property to null, which effectively closes the modal view.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.request",
+      "side_effects": "mutates the request property to null",
       "calls": [],
       "docstring_drift": ""
     }

@@ -1,10 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { TransformSpace } from "@editor/viewport/scene-editor/transform-space.enum";
-import { GAME_ASPECTS, GameAspectId, ViewMode } from "@editor/viewport/camera/game-view";
+import { GAME_ASPECTS, GameAspectId } from "@editor/viewport/camera/game-view";
 import { EditorService } from "@editor/core/editor.service";
 import { EditorSettingsService } from "@editor/core/editor.settings";
-import { Icon } from "src/app/components/icon/icon";
 import { SnapSettingsButton } from "./snap-settings/snap-settings";
 import { scoped } from "../../../i18n/i18n";
 import { GizmoMode } from "@editor/viewport/gizmos/gizmo-mode.enum";
@@ -12,16 +11,18 @@ import { GizmoMode } from "@editor/viewport/gizmos/gizmo-mode.enum";
 const tr = scoped("editor.viewport_toolbar");
 
 /**
- * The viewport's tools, in the editor's top bar: Scene | Game, the gizmo
- * modes and space in the Scene view, the screen shape and stats in the Game view.
+ * The viewport's tools, in a bar of their own at its side: the gizmo modes,
+ * axes, steps and 2D in the Scene view, the screen shape, sound and stats in
+ * the Game view.
  * @component
  */
 @Component({
   selector: "editor-viewport-toolbar",
-  imports: [Icon, SnapSettingsButton],
+  imports: [SnapSettingsButton],
   templateUrl: "./viewport-toolbar.html",
   styleUrl: "./viewport-toolbar.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { role: "toolbar", "aria-orientation": "vertical", "[attr.aria-label]": "tr('label.tools')", "(mousedown)": "keepFocus($event)" },
 })
 export class ViewportToolbar {
   protected readonly tr = tr;
@@ -29,10 +30,15 @@ export class ViewportToolbar {
   private readonly editorService = inject(EditorService);
   private readonly settings = inject(EditorSettingsService);
 
-  readonly GizmoMode = GizmoMode;
+  protected readonly tools = [
+    { mode: GizmoMode.Translate, icon: "fa-arrows-up-down-left-right", title: tr("title.gizmo_translate") },
+    { mode: GizmoMode.Rotate, icon: "fa-rotate", title: tr("title.gizmo_rotate") },
+    { mode: GizmoMode.Scale, icon: "fa-up-right-and-down-left-from-center", title: tr("title.gizmo_scale") },
+  ];
   readonly aspects = GAME_ASPECTS;
   readonly viewMode = this.editorService.viewMode;
   readonly aspect = this.editorService.gameAspect;
+  protected readonly aspectLabel = computed(() => GAME_ASPECTS.find((a) => a.id === this.aspect())?.label ?? "");
   readonly gizmoMode = toSignal(this.editorService.gizmoMode, {
     initialValue: GizmoMode.Translate,
   });
@@ -41,6 +47,12 @@ export class ViewportToolbar {
   readonly transformSpace = toSignal(this.editorService.transformSpace, {
     initialValue: TransformSpace.Local,
   });
+  protected readonly isWorld = computed(() => this.transformSpace() === TransformSpace.World);
+
+  /** A press on a button leaves the focus where it is: the viewport keeps its keys. */
+  protected keepFocus(event: MouseEvent): void {
+    if ((event.target as Element).closest("button")) event.preventDefault();
+  }
 
   /**
    * Checks if engine statistics are currently visible in the viewport settings.
@@ -48,14 +60,6 @@ export class ViewportToolbar {
    */
   get statsVisible(): boolean {
     return !!this.settings.settings.viewport.isEngineStatsVisible;
-  }
-
-  /**
-   * Sets the current view mode (Scene or Game).
-   * @param {ViewMode} mode The desired view mode.
-   */
-  setViewMode(mode: ViewMode): void {
-    this.editorService.setViewMode(mode);
   }
 
   /**
@@ -71,9 +75,7 @@ export class ViewportToolbar {
    */
   toggleTransformSpace(): void {
     this.editorService.setTransformSpace(
-      this.transformSpace() === TransformSpace.World
-        ? TransformSpace.Local
-        : TransformSpace.World,
+      this.isWorld() ? TransformSpace.Local : TransformSpace.World,
     );
   }
 

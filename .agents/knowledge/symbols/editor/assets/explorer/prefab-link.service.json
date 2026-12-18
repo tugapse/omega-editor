@@ -1,0 +1,182 @@
+{
+  "source_path": "/editor/assets/explorer/prefab-link.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/prefab-link.service.ts#PrefabLinkService",
+      "label": "Class",
+      "name": "PrefabLinkService",
+      "parent": "",
+      "signature": "export class PrefabLinkService {",
+      "description": "Service that manages the synchronization between instantiated prefab entities within a scene and their original prefab definitions, handling updates, overrides, and linking state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/prefab-link.service.ts#PrefabLinkService.read",
+      "label": "Method",
+      "name": "PrefabLinkService.read",
+      "parent": "PrefabLinkService",
+      "signature": "async read(uri: string): Promise<PrefabData | null>",
+      "description": "Reads a prefab asset by URI, extracting the asset ID from the URI and fetching the raw content using the AssetService. It parses the content as JSON and returns the PrefabData if it matches the expected data structure, otherwise it returns null.",
+      "params": {
+        "uri": "The URI of the prefab asset."
+      },
+      "returns": "A Promise resolving to the PrefabData or null.",
+      "raises": [],
+      "side_effects": "calls AssetService.getTextAssetContent to fetch content from the project's asset store.",
+      "calls": [
+        "TextureRefs.assetId",
+        "EditorStateService.activeProject",
+        "AssetService.getTextAssetContent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/prefab-link.service.ts#PrefabLinkService.refreshScene",
+      "label": "Method",
+      "name": "PrefabLinkService.refreshScene",
+      "parent": "PrefabLinkService",
+      "signature": "async refreshScene(scene: Scene): Promise<number>",
+      "description": "Checks if the editor has a GL context and if the scene contains any prefab instances. If so, it calls PrefabInstances.refreshAll using the service's read method as the data provider to rebuild instances whose source prefab has changed. If any instances are rebuilt, it emits a scene update event.",
+      "params": {
+        "scene": "The scene to refresh."
+      },
+      "returns": "A Promise resolving to the number of rebuilt instances.",
+      "raises": [],
+      "side_effects": "emits editor.onSceneUpdated event if instances are rebuilt.",
+      "calls": [
+        "PrefabInstances.is",
+        "PrefabInstances.refreshAll",
+        "PrefabLinkService.read",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/prefab-link.service.ts#PrefabLinkService.storeOverrides",
+      "label": "Method",
+      "name": "PrefabLinkService.storeOverrides",
+      "parent": "PrefabLinkService",
+      "signature": "async storeOverrides(scene: Scene): Promise<void>",
+      "description": "Filters scene objects to find prefab instances and iterates through them to store each instance's local overrides against its current prefab definition. It uses a Map cache to ensure PrefabData is fetched only once per unique prefab URI.",
+      "params": {
+        "scene": "The scene whose overrides are to be stored."
+      },
+      "returns": "A Promise that resolves when all overrides have been stored.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PrefabInstances.is",
+        "PrefabLinkService.read",
+        "PrefabInstances.updateOverrides"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/prefab-link.service.ts#PrefabLinkService.overrideCount",
+      "label": "Method",
+      "name": "PrefabLinkService.overrideCount",
+      "parent": "PrefabLinkService",
+      "signature": "async overrideCount(root: SceneEntity): Promise<number | null>",
+      "description": "Calculates how many changes an instance has made that are not related to its placement (transform). It reads the prefab data for the instance and compares the instance's overrides against the base prefab data.",
+      "params": {
+        "root": "The scene entity instance to check."
+      },
+      "returns": "A Promise resolving to the count of overrides, or null if the prefab cannot be read.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PrefabLinkService.read",
+        "PrefabInstances.overrides",
+        "PrefabOverrides.count"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/prefab-link.service.ts#PrefabLinkService.revert",
+      "label": "Method",
+      "name": "PrefabLinkService.revert",
+      "parent": "PrefabLinkService",
+      "signature": "async revert(root: SceneEntity): Promise<SceneEntity | null>",
+      "description": "Reverts an instance's local changes back to the state defined by its source prefab. It reads the prefab data, then calls PrefabInstances.refresh with specific options to keep the root transform, and finally notifies the editor of the change.",
+      "params": {
+        "root": "The scene entity instance to revert."
+      },
+      "returns": "A Promise resolving to the reverted SceneEntity, or null on failure.",
+      "raises": [],
+      "side_effects": "calls this.afterChange on the resulting fresh entity.",
+      "calls": [
+        "PrefabLinkService.read",
+        "PrefabInstances.refresh",
+        "PrefabLinkService.afterChange"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/prefab-link.service.ts#PrefabLinkService.applyToPrefab",
+      "label": "Method",
+      "name": "PrefabLinkService.applyToPrefab",
+      "parent": "PrefabLinkService",
+      "signature": "async applyToPrefab(root: SceneEntity): Promise<SceneEntity | null>",
+      "description": "Writes the instance's local changes into the source prefab asset and then updates all other instances of the same prefab in the scene to match the newly updated prefab state. It requires an active GL context and project ID to succeed.",
+      "params": {
+        "root": "The scene entity instance to apply changes to the prefab."
+      },
+      "returns": "A Promise resolving to the updated SceneEntity, or null on failure.",
+      "raises": [],
+      "side_effects": "updates the raw asset content via AssetService.updateRawAssetContent and calls this.afterChange.",
+      "calls": [
+        "TextureRefs.assetId",
+        "EditorStateService.activeProject",
+        "PrefabLinkService.read",
+        "Prefabs.fromInstance",
+        "AssetService.updateRawAssetContent",
+        "PrefabInstances.refresh",
+        "PrefabLinkService.afterChange"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/prefab-link.service.ts#PrefabLinkService.unlink",
+      "label": "Method",
+      "name": "PrefabLinkService.unlink",
+      "parent": "PrefabLinkService",
+      "signature": "unlink(root: SceneEntity): void",
+      "description": "Removes the link between a scene entity and its prefab definition by setting its prefab-related properties (URI, IDs, overrides, hash) to empty or null values. It then notifies the editor of the change.",
+      "params": {
+        "root": "The scene entity instance to unlink from its prefab."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the root entity in place and calls this.afterChange.",
+      "calls": [
+        "PrefabLinkService.afterChange"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/prefab-link.service.ts#PrefabLinkService.afterChange",
+      "label": "Method",
+      "name": "PrefabLinkService.afterChange",
+      "parent": "PrefabLinkService",
+      "signature": "private afterChange(scene: Scene, select: SceneEntity): void",
+      "description": "Notifies the editor and scene tree that a change has occurred on the scene. It emits scene updated events and notifies the entity selection system about the affected entity.",
+      "params": {
+        "scene": "The scene object that was modified.",
+        "select": "The entity that was selected or affected by the change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits editor.onSceneUpdated and sceneTree.onEntitySelected events.",
+      "calls": [
+        "EditorService.onSceneUpdated.emit",
+        "SceneTreeService.onEntitySelected.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

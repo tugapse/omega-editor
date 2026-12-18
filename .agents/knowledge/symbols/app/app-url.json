@@ -2,16 +2,30 @@
   "source_path": "/app/app-url.ts",
   "symbols": [
     {
-      "id": "/app/app-url.ts#appUrl",
-      "label": "Function",
-      "name": "appUrl",
+      "id": "/app/app-url.ts#AppUrl",
+      "label": "Class",
+      "name": "AppUrl",
       "parent": "",
-      "signature": "export function appUrl(path: string): string",
-      "description": "Resolves a relative path within the application against the page's base URL, ensuring correct asset loading even when deployed under a sub-path. It removes any leading slashes from the input path before constructing a new URL object using the document's base URI.",
+      "signature": "export class AppUrl {",
+      "description": "Class that provides a static method to calculate the absolute URL for a given path relative to the document's base URI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app-url.ts#AppUrl.to",
+      "label": "Method",
+      "name": "AppUrl.to",
+      "parent": "AppUrl",
+      "signature": "static to(path: string): string",
+      "description": "Calculates the absolute URL for a given relative path by stripping leading slashes and constructing a new URL object using the document's base URI. It returns the resulting fully qualified absolute URL string.",
       "params": {
-        "path": "The relative path inside the application to resolve"
+        "path": "The relative path to resolve"
       },
-      "returns": "The absolute URL string of the resolved path",
+      "returns": "The fully qualified absolute URL string",
       "raises": [],
       "side_effects": "",
       "calls": [

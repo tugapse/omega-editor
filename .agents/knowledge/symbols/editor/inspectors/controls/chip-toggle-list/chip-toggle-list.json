@@ -1,0 +1,75 @@
+{
+  "source_path": "/editor/inspectors/controls/chip-toggle-list/chip-toggle-list.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/controls/chip-toggle-list/chip-toggle-list.ts#ChipToggleItem",
+      "label": "Type",
+      "name": "ChipToggleItem",
+      "parent": "",
+      "signature": "export interface ChipToggleItem { label: string; active: boolean; disabled?: boolean; title?: string; }",
+      "description": "Defines the structure for an individual item within the chip toggle list. It requires a visible label and an active state, and optionally accepts a disabled flag or a tooltip title.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/controls/chip-toggle-list/chip-toggle-list.ts#ChipToggleList",
+      "label": "Class",
+      "name": "ChipToggleList",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-chip-toggle-list', templateUrl: './chip-toggle-list.html', styleUrls: ['./chip-toggle-list.scss'], changeDetection: ChangeDetectionStrategy.OnPush }) export class ChipToggleList { ... }",
+      "description": "A reusable component that displays a list of toggleable chips, typically used for filtering layers, biomes, or tags within inspector panels. It accepts an array of items and a title, and emits an event when a chip is toggled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/controls/chip-toggle-list/chip-toggle-list.ts#ChipToggleList.items",
+      "label": "Property",
+      "name": "ChipToggleList.items",
+      "parent": "ChipToggleList",
+      "signature": "@Input() items: ChipToggleItem[] = [];",
+      "description": "Receives the list of items that the component will render in the toggle list. This array must conform strictly to the ChipToggleItem interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/controls/chip-toggle-list/chip-toggle-list.ts#ChipToggleList.listTitle",
+      "label": "Property",
+      "name": "ChipToggleList.listTitle",
+      "parent": "ChipToggleList",
+      "signature": "@Input() listTitle = '';",
+      "description": "Accepts the string that will be displayed as the title above the chip list component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/controls/chip-toggle-list/chip-toggle-list.ts#ChipToggleList.toggleIndex",
+      "label": "Property",
+      "name": "ChipToggleList.toggleIndex",
+      "parent": "ChipToggleList",
+      "signature": "@Output() toggleIndex = new EventEmitter<number>();",
+      "description": "Emits an event containing the zero-based index of the item that was toggled by the user. This is used by consuming components to react to selection changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

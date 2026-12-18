@@ -1,0 +1,251 @@
+{
+  "source_path": "/editor/props/generators/tree/tree-grower.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#TRUNK_SEGMENTS",
+      "label": "Constant",
+      "name": "TRUNK_SEGMENTS",
+      "parent": "",
+      "signature": "const TRUNK_SEGMENTS = 24;",
+      "description": "Defines the number of segments used to model the trunk height.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#BRANCH_SEGMENTS_PER_HEIGHT",
+      "label": "Constant",
+      "name": "BRANCH_SEGMENTS_PER_HEIGHT",
+      "parent": "",
+      "signature": "const BRANCH_SEGMENTS_PER_HEIGHT = 14;",
+      "description": "Defines the number of segments used to model the height of branches.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#MAX_BRANCHES",
+      "label": "Constant",
+      "name": "MAX_BRANCHES",
+      "parent": "",
+      "signature": "const MAX_BRANCHES = 4000;",
+      "description": "Sets the maximum allowable number of branches that can be generated during the tree growing process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#MAX_LEAVES",
+      "label": "Constant",
+      "name": "MAX_LEAVES",
+      "parent": "",
+      "signature": "const MAX_LEAVES = 6000;",
+      "description": "Sets the maximum allowable number of leaves that can be generated during the tree growing process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#TreeBranch",
+      "label": "Interface",
+      "name": "TreeBranch",
+      "parent": "",
+      "signature": "export interface TreeBranch { points: V3[]; radii: number[]; wind: number[]; phase: number; length: number; level: number; flare?: { amount: number[]; count: number; turn: number }; }",
+      "description": "Represents a single branch or the trunk as a sequence of points, each having an associated radius, wind sway, and phase.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#TreeLeaf",
+      "label": "Interface",
+      "name": "TreeLeaf",
+      "parent": "",
+      "signature": "export interface TreeLeaf { at: V3; along: V3; size: number; wind: number; phase: number; rank: number; turn: number; }",
+      "description": "Represents a leaf entity placed on a branch, defined by its position, size, and orientation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#TreeSkeleton",
+      "label": "Interface",
+      "name": "TreeSkeleton",
+      "parent": "",
+      "signature": "export interface TreeSkeleton { branches: TreeBranch[]; leaves: TreeLeaf[]; }",
+      "description": "Aggregates the complete geometric structure of a generated tree, containing all its branches and leaves.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#TreeGrower",
+      "label": "Class",
+      "name": "TreeGrower",
+      "parent": "",
+      "signature": "export class TreeGrower { ... }",
+      "description": "Service responsible for calculating the geometric skeleton (branches and leaves) of a tree based on a provided TreeRecipe and a random seed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#TreeGrower.grow",
+      "label": "Method",
+      "name": "TreeGrower.grow",
+      "parent": "TreeGrower",
+      "signature": "static grow(recipe: TreeRecipe, seed: number): TreeSkeleton",
+      "description": "Grows a complete tree skeleton by first generating the trunk, then iteratively growing branches and placing leaves based on the recipe nodes. It returns the combined branches and leaves in a TreeSkeleton.",
+      "params": {
+        "recipe": "The input recipe defining the tree structure.",
+        "seed": "The random seed used to generate this specific tree variant."
+      },
+      "returns": "The resulting TreeSkeleton containing all branches and leaves.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeRandom.seeded",
+        "TreeGrower.trunk",
+        "TreeGrower.branches",
+        "TreeGrower.leaves"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#TreeGrower.branchAt",
+      "label": "Method",
+      "name": "TreeGrower.branchAt",
+      "parent": "TreeGrower",
+      "signature": "static branchAt(b: TreeBranch, t: number): { at: V3; radius: number; wind: number; along: V3 }",
+      "description": "Calculates a specific geometric point on a given branch by interpolating its position, radius, wind, and direction based on the parameter t (0 to 1).",
+      "params": {
+        "b": "The TreeBranch instance to sample from.",
+        "t": "The interpolation parameter, clamped between 0 and 1."
+      },
+      "returns": "An object containing the position (at), radius, wind, and direction (along) at parameter t.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Vec.lerp",
+        "Vec.normalize",
+        "Vec.add",
+        "Vec.scale"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#TreeGrower.trunk",
+      "label": "Method",
+      "name": "TreeGrower.trunk",
+      "parent": "TreeGrower",
+      "signature": "private static trunk(node: TreeTrunkNode, rnd: () => number): TreeBranch",
+      "description": "Generates the initial trunk branch by iterating over TRUNK_SEGMENTS. In each step, it calculates the point, radius, and wind, updating the direction by incorporating jitter and attraction towards the global up vector.",
+      "params": {
+        "node": "The TreeTrunkNode defining trunk properties.",
+        "rnd": "A function providing random numbers."
+      },
+      "returns": "The newly constructed TreeBranch representing the trunk.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeGrower.jitter",
+        "Vec.normalize",
+        "Vec.lerp",
+        "Vec.add",
+        "Vec.scale",
+        "TreeCurves.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#TreeGrower.branches",
+      "label": "Method",
+      "name": "TreeGrower.branches",
+      "parent": "TreeGrower",
+      "signature": "private static branches(node: TreeBranchNode, parents: TreeBranch[], rnd: () => number, room: number): TreeBranch[]",
+      "description": "Generates new branches from a set of parent branches based on the node's parameters. It calculates the number of branches to spawn, determines a starting point on the parent, and then iterates over segments, applying jitter and downward gravity to shape the new branch.",
+      "params": {
+        "node": "The TreeBranchNode defining branching behavior.",
+        "parents": "An array of parent TreeBranch instances.",
+        "rnd": "A function providing random numbers.",
+        "room": "The remaining capacity for branches."
+      },
+      "returns": "An array of newly generated TreeBranch instances.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeGrower.branchAt",
+        "TreeGrower.jitter",
+        "Vec.normalize",
+        "Vec.add",
+        "Vec.scale",
+        "TreeCurves.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#TreeGrower.leaves",
+      "label": "Method",
+      "name": "TreeGrower.leaves",
+      "parent": "TreeGrower",
+      "signature": "private static leaves(node: TreeLeafNode, parents: TreeBranch[], rnd: () => number, room: number): TreeLeaf[]",
+      "description": "Generates new leaves by iterating over all parent branches. For each parent, it calculates the number of leaves to spawn based on its length and places them by sampling a point on the branch and applying a small randomized offset.",
+      "params": {
+        "node": "The TreeLeafNode defining leaf placement behavior.",
+        "parents": "An array of parent TreeBranch instances.",
+        "rnd": "A function providing random numbers.",
+        "room": "The remaining capacity for leaves."
+      },
+      "returns": "An array of newly generated TreeLeaf instances.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeGrower.branchAt",
+        "TreeGrower.jitter",
+        "Vec.add",
+        "Vec.scale"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree-grower.ts#TreeGrower.jitter",
+      "label": "Method",
+      "name": "TreeGrower.jitter",
+      "parent": "TreeGrower",
+      "signature": "private static jitter(rnd: () => number): V3",
+      "description": "Generates a random 3D vector where each component is between -1 and 1, used to introduce randomness into the tree structure.",
+      "params": {
+        "rnd": "A function providing random numbers."
+      },
+      "returns": "A random V3 vector.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

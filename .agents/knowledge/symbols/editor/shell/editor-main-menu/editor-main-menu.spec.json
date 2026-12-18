@@ -1,0 +1,143 @@
+{
+  "source_path": "/editor/shell/editor-main-menu/editor-main-menu.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.spec.ts#flat",
+      "label": "Function",
+      "name": "flat",
+      "parent": "",
+      "signature": "const flat = (nodes: MenuNode[]): MenuNode[] => nodes.flatMap((n) => [n, ...flat(n.children ?? [])]);",
+      "description": "Recursively flattens an array of MenuNode objects into a single-level array, including all nested children.",
+      "params": {
+        "nodes": "An array of MenuNode objects to flatten"
+      },
+      "returns": "A new array containing all MenuNode objects from the input structure.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.spec.ts#items",
+      "label": "Function",
+      "name": "items",
+      "parent": "",
+      "signature": "const items = (id: string) => flat(menu.menus.find((m) => m.id === id)!.items());",
+      "description": "Retrieves all menu items belonging to a specific menu ID by first finding the corresponding menu and then flattening its items.",
+      "params": {
+        "id": "The ID of the menu whose items are to be retrieved"
+      },
+      "returns": "A flattened array of MenuNode objects belonging to the specified menu.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "flat"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.spec.ts#item",
+      "label": "Function",
+      "name": "item",
+      "parent": "",
+      "signature": "const item = (menuId: string, id: string) => items(menuId).find((n) => n.id === id)!;",
+      "description": "Locates and returns a specific MenuNode within a given menu ID by its unique item ID.",
+      "params": {
+        "menuId": "The ID of the menu to search within",
+        "id": "The unique ID of the menu item to find"
+      },
+      "returns": "The MenuNode object matching the provided item ID, asserted to exist.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "items"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "parent": "",
+      "signature": "beforeEach() { TestBed.configureTestingModule({ imports: [EditorMainMenu], providers: testProviders }); menu = TestBed.createComponent(EditorMainMenu).componentInstance; }",
+      "description": "Configures the testing module by importing EditorMainMenu and providing testProviders, then creates an instance of EditorMainMenu to be used in subsequent tests.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets up the testing environment and instantiates EditorMainMenu",
+      "calls": [
+        "TestBed.configureTestingModule",
+        "TestBed.createComponent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.spec.ts#it_has_rows_in_every_menu_each_with_an_id_of_its_own",
+      "label": "Function",
+      "name": "it('has rows in every menu, each with an id of its own', ...)",
+      "parent": "",
+      "signature": "it('has rows in every menu, each with an id of its own', () => { expect(menu.menus.map((m) => m.id)).toEqual(['file', 'edit', 'entity', 'view', 'game', 'window', 'help']); for (const { id } of menu.menus) { const ids = items(id).map((n) => n.id); expect(ids.length).withContext(id).toBeGreaterThan(0); expect(new Set(ids).size).withContext(id).toBe(ids.length); expect(items(id).filter((n) => !n.label).map((n) => n.id)).withContext(id).toEqual([]); } });",
+      "description": "Verifies that the EditorMainMenu contains a predefined set of top-level menus ('file', 'edit', 'entity', 'view', 'game', 'window', 'help'). It then iterates over each menu to assert that every menu contains at least one item, all items within that menu have unique IDs, and no item lacks a label.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "items"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.spec.ts#it_offers_what_acts_on_a_selection_only_with_one",
+      "label": "Function",
+      "name": "it('offers what acts on a selection only with one', ...)",
+      "parent": "",
+      "signature": "it('offers what acts on a selection only with one', () => { expect(item('edit', 'delete').disabled).toBeTrue(); const entity = { uuid: 'a', name: 'A' } as SceneEntity; TestBed.inject(SceneTreeMenuService).tree = { selectedEntities: () => [entity], primaryEntity: () => entity }; expect(item('edit', 'delete').disabled).toBeFalse(); expect(item('edit', 'rename').disabled).toBeFalse(); });",
+      "description": "Tests the conditional enabling of context-sensitive menu items. It first asserts that the 'delete' item in the 'edit' menu is disabled when no selection is present. It then mocks the SceneTreeMenuService to simulate a selection, asserting that 'delete' and 'rename' become enabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the mock state of SceneTreeMenuService",
+      "calls": [
+        "item",
+        "TestBed.inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.spec.ts#it_offers_pause_and_stop_only_in_play",
+      "label": "Function",
+      "name": "it('offers Pause and Stop only in Play', ...)",
+      "parent": "",
+      "signature": "it('offers Pause and Stop only in Play', () => { const host = { playing: false, isPaused: false, isFullScreen: false, saveSceneToApi: async () => undefined, toggleFullscreen: () => undefined }; TestBed.inject(EditorHostService).host = host; expect(item('game', 'stop').disabled).toBeTrue(); expect(item('file', 'save').disabled).toBeFalse(); host.playing = true; expect(item('game', 'pause').disabled).toBeFalse(); expect(item('game', 'stop').disabled).toBeFalse(); expect(item('file', 'save').disabled).toBeTrue(); });",
+      "description": "Verifies that playback controls ('Pause' and 'Stop') are correctly enabled or disabled based on the editor's playback state. It first sets the mock host to not playing, disabling 'stop', and then sets the host to playing, enabling both 'pause' and 'stop', while simultaneously disabling the 'save' action.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the mock state of EditorHostService",
+      "calls": [
+        "item",
+        "TestBed.inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.spec.ts#it_marks_the_view_in_use",
+      "label": "Function",
+      "name": "it('marks the view in use', ...)",
+      "parent": "",
+      "signature": "it('marks the view in use', () => { const editor = TestBed.inject(EditorService); editor.viewMode.set('game'); expect(item('view', 'game-view').checked).toBeTrue(); expect(item('view', 'scene-view').checked).toBeFalse(); expect(item('view', 'view-2d').disabled).toBeTrue(); });",
+      "description": "Tests the view selection mechanism by injecting the EditorService and setting the active view mode to 'game'. It then asserts that the corresponding 'game-view' item is marked as checked, while other views like 'scene-view' are unchecked and 'view-2d' is disabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of EditorService.viewMode",
+      "calls": [
+        "TestBed.inject",
+        "EditorService.viewMode.set",
+        "item"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

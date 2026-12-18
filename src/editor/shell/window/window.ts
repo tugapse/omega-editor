@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, HostListener, Input, Type, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, Input, Type, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 import { MovableDirective } from '@editor/shared/directives/moveable.directive';
 import { WindowService } from '@editor/shell/window/window.service';
 import { Icon } from 'src/app/components/icon/icon';
@@ -40,6 +40,8 @@ export class AssetExplorerWindow {
   @Input() isActive = false;
   /** Determines if the window is in a maximized state. */
   @Input() isMaximized = false;
+  /** In the dock: hidden, but what it shows stays alive. */
+  @Input() isMinimized = false;
   /** Stacking order from WindowService; set on the positioned box so it takes effect. */
   @Input() zIndex?: number;
 
@@ -48,6 +50,15 @@ export class AssetExplorerWindow {
    * @param windowService Service responsible for managing window state (focus, close).
    */
   constructor(private windowService: WindowService) {}
+
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** A click inside a frame never reaches this page: the page losing the focus to it is what tells. */
+  @HostListener('window:blur')
+  onPageBlur() {
+    const active = document.activeElement;
+    if (active instanceof HTMLIFrameElement && this.element.nativeElement.contains(active)) this.onWindowClick();
+  }
 
   /**
    * Handles the mousedown event on the window element.
@@ -58,10 +69,12 @@ export class AssetExplorerWindow {
   onWindowClick() {
     this.windowService.focus(this.windowId);
   }
-  /**
-   * Closes the window instance by calling the window service.
-   * @returns {void}
-   */
+
+  /** Sends the window to the dock. */
+  minimizeWindow() {
+    this.windowService.minimize(this.windowId);
+  }
+
   @ViewChild(NgComponentOutlet) private outlet?: NgComponentOutlet;
 
   /** Closes the window, unless what it shows has a canClose() that says no (unsaved work). */

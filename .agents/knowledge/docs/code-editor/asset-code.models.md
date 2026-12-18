@@ -1,29 +1,28 @@
-# Asset Code Models (`code-editor/asset-code.models.ts`)
+# Asset Code Models (`src/code-editor/asset-code.models.ts`)
 
-This file defines the TypeScript interfaces used to structure data payloads for file creation, content updates, workspace representation, and compilation results within the code editor context.
+This file defines the TypeScript interfaces used to structure data payloads for code editing operations, such as creating/updating files, representing the workspace structure, and handling compilation results.
 
 ## Look here to
-- define the structure for requesting the creation of a new file
-- specify the data format returned when retrieving file content and language
-- model the structure of errors encountered during code compilation
-- represent the hierarchical structure of the entire workspace
-- define the input payload for updating an existing file's content
+- define the structure for requesting the creation of a new code file
+- specify the data format returned when reading a file's content
+- model the structure of the entire workspace tree
+- define the expected output structure for a compilation process
+- structure the input for updating an existing file's content
 
 ## Not here
-- The logic for performing file creation or content updates (handled by service layers).
-- The actual implementation of code compilation (handled by external tools or services).
+- logic for performing file creation or content updates (handled elsewhere)
+- actual implementation of file reading or compilation (handled elsewhere)
 
 ## How it works
-Definitions only: no runtime flow. This file defines data structures used across the system for communication and state representation.
+Definitions only: no runtime flow. This file defines several data structures: `CreateFileRequest` for file creation payloads, `UpdateFileContentRequest` for content modification payloads, `WorkspaceNode` for representing directory/file hierarchy, `FileContentResult` for file reading outcomes, `CompileError` for individual compilation issues, and `CompileResult` for the overall compilation status.
 
 ## Changing it
 No extension points: change the code directly.
 
 ## Contracts & pitfalls
-- `CreateFileRequest` requires both `path` and `template` to be present for file creation.
-- `UpdateFileContentRequest` requires both `path` and `content` to be present for content modification.
-- `WorkspaceNode` structure relies on `relativePath` being accurate for navigation.
-- `CompileResult` must correctly distinguish between `success: true` (with `message`) and `success: false` (with `errors`).
+- `WorkspaceNode` children are optional (`children?: WorkspaceNode[]`).
+- `CompileResult` errors are optional (`errors: CompileError[] | null`).
+- `CompileResult` code is nullable (`code: string | null`).
 
 ## Configuration
 No configuration.

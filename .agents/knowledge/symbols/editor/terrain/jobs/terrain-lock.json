@@ -1,0 +1,68 @@
+{
+  "source_path": "/editor/terrain/jobs/terrain-lock.ts",
+  "symbols": [
+    {
+      "id": "src/editor/terrain/jobs/terrain-lock.ts#TerrainLock",
+      "label": "Class",
+      "name": "TerrainLock",
+      "parent": "",
+      "signature": "export class TerrainLock {",
+      "description": "A static mechanism used to track which TerrainBehaviour instances are currently being modified by a FrameJob, preventing concurrent modifications.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/jobs/terrain-lock.ts#TerrainLock.busy",
+      "label": "Variable",
+      "name": "busy",
+      "parent": "TerrainLock",
+      "signature": "private static readonly busy = new WeakSet<TerrainBehaviour>();",
+      "description": "Stores the set of TerrainBehaviour instances that are currently locked by an active job, relying on object identity for tracking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/jobs/terrain-lock.ts#TerrainLock.isBusy",
+      "label": "Method",
+      "name": "TerrainLock.isBusy",
+      "parent": "TerrainLock",
+      "signature": "static isBusy(terrain: TerrainBehaviour | null | undefined): boolean",
+      "description": "Checks if the provided terrain object is currently present in the static busy WeakSet. It returns false if the terrain is null or undefined.",
+      "params": {
+        "terrain": "The terrain instance to check for lock status"
+      },
+      "returns": "A boolean indicating if the terrain is currently locked",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/jobs/terrain-lock.ts#TerrainLock.hold",
+      "label": "Method",
+      "name": "TerrainLock.hold",
+      "parent": "TerrainLock",
+      "signature": "static async hold(terrain: TerrainBehaviour, job: FrameJob): Promise<boolean>",
+      "description": "Marks a terrain as busy by adding it to the static busy WeakSet, then awaits the completion of the provided job. It guarantees the terrain is released from the busy set in a finally block, even if the job fails.",
+      "params": {
+        "terrain": "The terrain instance to be locked",
+        "job": "The FrameJob instance whose completion is awaited"
+      },
+      "returns": "The boolean result of the job's completion promise",
+      "raises": [],
+      "side_effects": "Mutates the static busy WeakSet by adding and removing the terrain",
+      "calls": [
+        "job.done"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "EntityClipboardService",
+    "source_path": "/editor/scene/entities/entity-clipboard.service.ts",
+    "doc_path": "/editor/scene/entities/entity-clipboard.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the editor's entity clipboard, acting as a centralized repository for entity snapshots that have been copied or cut. It controls the state of the clipboard, allowing entities to be set via a 'set' method, which tracks whether the operation was a 'cut'. The 'take' method retrieves the stored snapshots and determines a 'keepIds' flag, which dictates ID preservation during subsequent pasting operations, resetting the internal 'moving' flag immediately after retrieval."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/scene/entities/entity-clipboard.service.ts",
+      "target": "/editor/scene/entities/entity-snapshot.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

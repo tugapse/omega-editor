@@ -1,0 +1,314 @@
+{
+  "source_path": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#PREVIEW",
+      "label": "Constant",
+      "name": "PREVIEW",
+      "parent": "",
+      "signature": "const PREVIEW = 260;",
+      "description": "Defines the longest side length of the terrain preview in CSS pixels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog",
+      "label": "Class",
+      "name": "HeightmapTerrainDialog",
+      "parent": "",
+      "signature": "export class HeightmapTerrainDialog {",
+      "description": "Manages the user interface for configuring and previewing a terrain based on loaded heightmap data. It handles file selection, option adjustments, and final terrain plan generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.open",
+      "label": "Property",
+      "name": "HeightmapTerrainDialog.open",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "readonly open = computed(() => this.dialog.heightmapRequest() !== null);",
+      "description": "Determines if the heightmap request dialog is currently open by checking the state returned by the TerrainDialogService.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainDialogService.heightmapRequest"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.loaded",
+      "label": "Property",
+      "name": "HeightmapTerrainDialog.loaded",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "readonly loaded = signal<LoadedHeightmap | null>(null);",
+      "description": "Holds the loaded heightmap data structure, or null if no data has been loaded.",
+      "params": {},
+      "returns": "LoadedHeightmap | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.options",
+      "label": "Property",
+      "name": "HeightmapTerrainDialog.options",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "readonly options = signal<HeightmapTerrainOptions>({ width: 512, minHeight: 0, maxHeight: 100, smooth: true });",
+      "description": "Holds the current configuration options for the heightmap terrain, initialized with default values.",
+      "params": {},
+      "returns": "HeightmapTerrainOptions",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.error",
+      "label": "Property",
+      "name": "HeightmapTerrainDialog.error",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "readonly error = signal('');",
+      "description": "Holds any error message encountered during the heightmap loading or processing stages.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.busy",
+      "label": "Property",
+      "name": "HeightmapTerrainDialog.busy",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "readonly busy = signal(false);",
+      "description": "Indicates whether an asynchronous operation, such as file loading, is currently in progress.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.maxChunks",
+      "label": "Property",
+      "name": "HeightmapTerrainDialog.maxChunks",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "readonly maxChunks = MAX_HEIGHTMAP_CHUNKS;",
+      "description": "Stores the maximum number of chunks allowed for the heightmap terrain, sourced from the global constant.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.plan",
+      "label": "Property",
+      "name": "HeightmapTerrainDialog.plan",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "readonly plan = computed(() => { const l = this.loaded(); return l ? HeightmapTerrain.plan(l.map, this.options()) : null; });",
+      "description": "Computes the terrain plan by calling HeightmapTerrain.plan with the currently loaded heightmap data and the current configuration options. Returns null if no heightmap is loaded.",
+      "params": {},
+      "returns": "ReturnType<typeof HeightmapTerrain.plan> | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HeightmapTerrain.plan"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.depth",
+      "label": "Property",
+      "name": "HeightmapTerrainDialog.depth",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "readonly depth = computed(() => { const p = this.plan(); return p ? p.settings.size * p.chunksZ : 0; });",
+      "description": "Computes the total depth of the terrain by multiplying the settings size from the terrain plan by the number of Z chunks.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.constructor",
+      "label": "Constructor",
+      "name": "HeightmapTerrainDialog",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "constructor() { ... }",
+      "description": "Initializes the component by setting up two reactive effects. The first effect monitors the dialog service for heightmap request changes, updating the error, loaded state, and options. The second effect triggers a redraw whenever the loaded data or the terrain plan changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainDialogService.heightmapRequest"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.setNumber",
+      "label": "Method",
+      "name": "HeightmapTerrainDialog.setNumber",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "setNumber(key: 'width' | 'minHeight' | 'maxHeight', e: Event): void",
+      "description": "Updates a specific terrain option (width, minHeight, or maxHeight) based on an input event. It ensures that if 'width' is being updated, the value is clamped to a minimum of 16.",
+      "params": {
+        "key": "The option key to update ('width', 'minHeight', or 'maxHeight')",
+        "e": "The DOM event from the input element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the component's options signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.toggleSmooth",
+      "label": "Method",
+      "name": "HeightmapTerrainDialog.toggleSmooth",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "toggleSmooth(): void",
+      "description": "Flips the boolean value of the 'smooth' option within the component's configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the component's options signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.chooseFile",
+      "label": "Method",
+      "name": "HeightmapTerrainDialog.chooseFile",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "async chooseFile(): Promise<void>",
+      "description": "Prompts the user to select a heightmap file using HeightmapFileService. If a file is selected, it sets the busy state to true, loads the data asynchronously, and updates the component's loaded state and options. On success, it updates the width based on the map's pixel width; on failure, it sets an error message.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "modifies component state (busy, error, loaded, options), interacts with file system via HeightmapFileService",
+      "calls": [
+        "HeightmapFileService.pick",
+        "HeightmapFileService.load"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.formatMetres",
+      "label": "Method",
+      "name": "HeightmapTerrainDialog.formatMetres",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "formatMetres(m: number): string",
+      "description": "Converts a raw meter value into a human-readable string. It formats the output to show kilometers if the value is 1000 meters or greater, otherwise, it displays the value in whole meters.",
+      "params": {
+        "m": "The value in meters"
+      },
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.create",
+      "label": "Method",
+      "name": "HeightmapTerrainDialog.create",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "create(): void",
+      "description": "Finalizes the terrain creation process. It checks if data is loaded and if the component is not busy; if valid, it notifies the TerrainDialogService with the current loaded data and options.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "notifies TerrainDialogService",
+      "calls": [
+        "TerrainDialogService.respondHeightmap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.cancel",
+      "label": "Method",
+      "name": "HeightmapTerrainDialog.cancel",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "cancel(): void",
+      "description": "Cancels the terrain creation process by notifying the TerrainDialogService with a null response.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "notifies TerrainDialogService",
+      "calls": [
+        "TerrainDialogService.respondHeightmap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.onKey",
+      "label": "Method",
+      "name": "HeightmapTerrainDialog.onKey",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "@HostListener('document:keydown', ['$event']) onKey(e: KeyboardEvent): void",
+      "description": "Handles global keyboard events on the document. If the dialog is open, it calls cancel() if 'Escape' is pressed, or create() if 'Enter' is pressed.",
+      "params": {
+        "e": "The keyboard event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls cancel() or create()",
+      "calls": [
+        "HeightmapTerrainDialog.cancel",
+        "HeightmapTerrainDialog.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.setLoaded",
+      "label": "Method",
+      "name": "HeightmapTerrainDialog.setLoaded",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "private setLoaded(loaded: LoadedHeightmap): void",
+      "description": "Sets the loaded heightmap data. It checks if the data is new; if so, it creates an HTMLCanvasElement, draws the heightmap data onto it using ImageData, and stores the canvas reference.",
+      "params": {
+        "loaded": "The heightmap data structure"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the private 'picture' property, updates the 'loaded' signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.ts#HeightmapTerrainDialog.draw",
+      "label": "Method",
+      "name": "HeightmapTerrainDialog.draw",
+      "parent": "HeightmapTerrainDialog",
+      "signature": "private draw(canvas: HTMLCanvasElement | undefined, loaded: LoadedHeightmap | null, plan: ReturnType<typeof HeightmapTerrain.plan> | null): void",
+      "description": "Renders the heightmap preview onto the provided canvas element. It calculates the required canvas dimensions based on the terrain plan's chunk aspect ratio, draws the base image, and then iterates over chunk boundaries to draw grid lines using ctx.stroke().",
+      "params": {
+        "canvas": "The canvas element to draw upon",
+        "loaded": "The loaded heightmap data",
+        "plan": "The calculated terrain plan"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas element's style and content",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

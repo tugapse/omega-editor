@@ -1,0 +1,140 @@
+{
+  "source_path": "/editor/terrain/jobs/height-box.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/jobs/height-box.ts#Span",
+      "label": "Type",
+      "name": "Span",
+      "parent": "",
+      "signature": "interface Span { i0: number; j0: number; i1: number; j1: number }",
+      "description": "Defines the global vertex coordinates that a chunk and a height box share, representing the intersection area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/height-box.ts#HeightBox",
+      "label": "Class",
+      "name": "HeightBox",
+      "parent": "",
+      "signature": "export class HeightBox {",
+      "description": "Encapsulates height data sampled across a rectangular region (a \"box\") of global terrain vertices, optimized for batch processing over many vertices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/height-box.ts#HeightBox.heights",
+      "label": "Property",
+      "name": "HeightBox.heights",
+      "parent": "HeightBox",
+      "signature": "readonly heights: Float32Array;",
+      "description": "Stores the height values sampled within the bounds of the height box.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/height-box.ts#HeightBox.has",
+      "label": "Property",
+      "name": "HeightBox.has",
+      "parent": "HeightBox",
+      "signature": "readonly has: Uint8Array;",
+      "description": "Stores a presence indicator (1 if a chunk holds the vertex) for each vertex within the height box.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/height-box.ts#HeightBox.constructor",
+      "label": "Constructor",
+      "name": "HeightBox.constructor",
+      "parent": "HeightBox",
+      "signature": "constructor(readonly gi0: number, readonly gj0: number, readonly W: number, readonly H: number)",
+      "description": "Initializes a new HeightBox instance by setting its starting global coordinates (gi0, gj0) and its dimensions (W, H). It allocates internal arrays for heights and presence.",
+      "params": {
+        "gi0": "The starting global column index.",
+        "gj0": "The starting global row index.",
+        "W": "The width of the box.",
+        "H": "The height of the box."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "allocates Float32Array and Uint8Array",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/height-box.ts#HeightBox.read",
+      "label": "Method",
+      "name": "HeightBox.read",
+      "parent": "HeightBox",
+      "signature": "static read(grid: TerrainGrid, gi0: number, gj0: number, gi1: number, gj1: number): HeightBox",
+      "description": "Reads height data across a specified global rectangular region by iterating over all terrain chunks. It constructs and populates a new HeightBox instance by calling copy on each chunk.",
+      "params": {
+        "grid": "The TerrainGrid containing all terrain data.",
+        "gi0": "The starting global vertex column.",
+        "gj0": "The starting global vertex row.",
+        "gi1": "The ending global vertex column.",
+        "gj1": "The ending global vertex row."
+      },
+      "returns": "A new HeightBox instance containing the sampled height data.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HeightBox.constructor",
+        "TerrainGrid.all",
+        "HeightBox.copy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/height-box.ts#HeightBox.copy",
+      "label": "Method",
+      "name": "HeightBox.copy",
+      "parent": "HeightBox",
+      "signature": "private copy(c: TerrainChunkData, n: number): void",
+      "description": "Transfers height data from a specific terrain chunk into the HeightBox. It first determines the overlapping region using overlap, and if an overlap exists, it iterates over the overlapping rows and columns to map and store the height and presence values.",
+      "params": {
+        "c": "The TerrainChunkData chunk to copy from.",
+        "n": "The resolution factor (n) used in coordinate calculations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.heights and this.has arrays",
+      "calls": [
+        "HeightBox.overlap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/height-box.ts#HeightBox.overlap",
+      "label": "Method",
+      "name": "HeightBox.overlap",
+      "parent": "HeightBox",
+      "signature": "private overlap(c: TerrainChunkData, n: number): Span | null",
+      "description": "Calculates the intersection area between a given terrain chunk and the height box's defined region. It returns a Span object detailing the overlapping coordinates, or null if no intersection exists.",
+      "params": {
+        "c": "The TerrainChunkData chunk to check against.",
+        "n": "The resolution factor (n) used in coordinate calculations."
+      },
+      "returns": "A Span object representing the intersection, or null if there is no overlap.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

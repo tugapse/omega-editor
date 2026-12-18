@@ -1,0 +1,261 @@
+{
+  "source_path": "/editor/props/creator/panels/model-panel/model-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#ModelRow",
+      "label": "Type",
+      "name": "ModelRow",
+      "parent": "",
+      "signature": "interface ModelRow { ref: string; status: 'loading' | 'error' | 'ready'; error?: string; triangles: number; missingImages: string[]; clamped: boolean; }",
+      "description": "Represents a single model entry displayed in the panel, containing its reference, loading status, and calculated properties like triangle count and UV clamping state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#ModelPanel",
+      "label": "Class",
+      "name": "ModelPanel",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-prop-model-panel', imports: [InpectorTogglePanel, RangeFillDirective], templateUrl: './model-panel.html', styleUrls: ['../panels.scss', './model-panel.scss'], changeDetection: ChangeDetectionStrategy.OnPush }) export class ModelPanel { ... }",
+      "description": "Component panel responsible for displaying and managing the list of models associated with a specific property recipe. It calculates model statuses and handles user interactions for adding or removing models.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits 'changed' output upon model list modification or reduction/doubleSided flag change",
+      "calls": [
+        "ModelGenerator.models",
+        "ModelAtlas.layout",
+        "ModelAtlas.clampsUvs"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#tr",
+      "label": "Property",
+      "name": "tr",
+      "parent": "ModelPanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "A utility function imported from '../../prop-creator.utils' used for translation purposes within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#maxModels",
+      "label": "Property",
+      "name": "maxModels",
+      "parent": "ModelPanel",
+      "signature": "protected readonly maxModels = MAX_VARIANTS;",
+      "description": "Stores the maximum allowed number of models, sourced from the global configuration constant MAX_VARIANTS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#recipe",
+      "label": "Property",
+      "name": "recipe",
+      "parent": "ModelPanel",
+      "signature": "readonly recipe = input.required<ModelRecipe>();",
+      "description": "Input binding providing the ModelRecipe structure that this panel manages.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#files",
+      "label": "Property",
+      "name": "files",
+      "parent": "ModelPanel",
+      "signature": "readonly files = input<ModelFile[]>([]);",
+      "description": "Input binding providing an array of available ModelFile objects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#sources",
+      "label": "Property",
+      "name": "sources",
+      "parent": "ModelPanel",
+      "signature": "readonly sources = input<ModelSources>(new Map());",
+      "description": "Input binding providing a Map containing ModelSources for each model reference.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#errors",
+      "label": "Property",
+      "name": "errors",
+      "parent": "ModelPanel",
+      "signature": "readonly errors = input<ReadonlyMap<string, string>>(new Map());",
+      "description": "Input binding providing a ReadonlyMap of errors associated with specific model references.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#loading",
+      "label": "Property",
+      "name": "loading",
+      "parent": "ModelPanel",
+      "signature": "readonly loading = input<ReadonlySet<string>>(new Set());",
+      "description": "Input binding providing a ReadonlySet of model references currently in a loading state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#changed",
+      "label": "Property",
+      "name": "changed",
+      "parent": "ModelPanel",
+      "signature": "readonly changed = output<Partial<ModelRecipe>>();",
+      "description": "Output event emitter that signals changes to the ModelRecipe, such as adding, removing, or updating model properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits event",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#rows",
+      "label": "Property",
+      "name": "rows",
+      "parent": "ModelPanel",
+      "signature": "protected readonly rows = computed<ModelRow[]>(() => { ... });",
+      "description": "Computes an array of ModelRow objects by iterating over the recipe's models. For each model, it determines its status ('ready', 'error', or 'loading') by checking for associated sources or errors, calculates the triangle count by summing indices from the source parts, and determines if UVs are clamped using ModelAtlas.",
+      "params": {},
+      "returns": "an array of ModelRow objects",
+      "raises": [],
+      "side_effects": "reads state from recipe, sources, and errors inputs",
+      "calls": [
+        "ModelGenerator.models",
+        "ModelAtlas.layout",
+        "ModelAtlas.clampsUvs"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#available",
+      "label": "Property",
+      "name": "available",
+      "parent": "ModelPanel",
+      "signature": "protected readonly available = computed(() => this.files().filter((f) => !this.recipe().models.includes(f.ref)));",
+      "description": "Computes a list of ModelFile objects that are available to be added to the recipe but are not currently present in the recipe's model list.",
+      "params": {},
+      "returns": "an array of available ModelFile objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#pathOf",
+      "label": "Method",
+      "name": "ModelPanel.pathOf",
+      "parent": "ModelPanel",
+      "signature": "protected pathOf(ref: string): string { ... }",
+      "description": "Retrieves the file path associated with a given model reference (ref). If no matching file is found in the input files, it returns a translated string indicating the model is missing.",
+      "params": {
+        "ref": "The reference string of the model"
+      },
+      "returns": "the path string or a missing model label",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#add",
+      "label": "Method",
+      "name": "ModelPanel.add",
+      "parent": "ModelPanel",
+      "signature": "protected add(e: Event): void { ... }",
+      "description": "Handles the addition of a model to the recipe when triggered by an event from a select element. It retrieves the selected reference, clears the selection, and emits a 'changed' event if the reference is valid and the model count is below the defined maximum.",
+      "params": {
+        "e": "The DOM event triggered by the select element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the selection value of the HTMLSelectElement, emits 'changed' output",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#remove",
+      "label": "Method",
+      "name": "ModelPanel.remove",
+      "parent": "ModelPanel",
+      "signature": "protected remove(index: number): void { ... }",
+      "description": "Removes a model from the recipe list based on its index. It emits a 'changed' output containing a new models array that excludes the model at the specified index.",
+      "params": {
+        "index": "The zero-based index of the model to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits 'changed' output",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#setReduction",
+      "label": "Method",
+      "name": "ModelPanel.setReduction",
+      "parent": "ModelPanel",
+      "signature": "protected setReduction(e: Event): void { ... }",
+      "description": "Reads a finite number from an input element triggered by an event. If the parsed value is a finite number, it emits a 'changed' output updating the recipe's reduction property.",
+      "params": {
+        "e": "The DOM event from the input element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits 'changed' output",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/model-panel/model-panel.ts#setDoubleSided",
+      "label": "Method",
+      "name": "ModelPanel.setDoubleSided",
+      "parent": "ModelPanel",
+      "signature": "protected setDoubleSided(e: Event): void { ... }",
+      "description": "Reads the checked state of an input element triggered by an event. It emits a 'changed' output setting the recipe's doubleSided property to the boolean state of the input.",
+      "params": {
+        "e": "The DOM event from the input element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits 'changed' output",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

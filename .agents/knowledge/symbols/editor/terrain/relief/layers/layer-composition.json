@@ -1,0 +1,124 @@
+{
+  "source_path": "/editor/terrain/relief/layers/layer-composition.ts",
+  "symbols": [
+    {
+      "id": "src/editor/terrain/relief/layers/layer-composition.ts#ComposedLayer",
+      "label": "Type",
+      "name": "ComposedLayer",
+      "parent": "",
+      "signature": "interface ComposedLayer { height: (x: number, z: number) => number; weight: (x: number, z: number, ground: number) => number; blend: LayerBlend; }",
+      "description": "A layer made ready to sample, containing its height field and weight function in world meters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/layer-composition.ts#LayerComposition",
+      "label": "Class",
+      "name": "LayerComposition",
+      "parent": "",
+      "signature": "export class LayerComposition {",
+      "description": "Service that manages the composition of terrain relief by stacking and blending multiple visible layers based on a defined recipe. It calculates the final height at a specific world coordinate by iterating through layers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/layer-composition.ts#LayerComposition.constructor",
+      "label": "Constructor",
+      "name": "LayerComposition.constructor",
+      "parent": "LayerComposition",
+      "signature": "constructor(recipe: ReliefRecipe, private readonly area: ReliefArea, private readonly blobs: ShapeBlobs = {})",
+      "description": "Initializes the composition by creating an AreaFrame from the provided area and filtering the recipe's layers. It then maps the filtered layers to create an array of ComposedLayer instances.",
+      "params": {
+        "recipe": "The recipe defining the layers to be composed.",
+        "area": "The terrain's area.",
+        "blobs": "Optional array of painted shapes."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes an AreaFrame and filters/maps layers based on visibility and strength.",
+      "calls": [
+        "AreaFrame.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/layer-composition.ts#LayerComposition.count",
+      "label": "Property",
+      "name": "LayerComposition.count",
+      "parent": "LayerComposition",
+      "signature": "get count(): number",
+      "description": "Returns the total number of layers that have been included in the composition process.",
+      "params": {},
+      "returns": "the number of composed layers",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/layer-composition.ts#LayerComposition.heightAt",
+      "label": "Method",
+      "name": "LayerComposition.heightAt",
+      "parent": "LayerComposition",
+      "signature": "heightAt(x: number, z: number): number",
+      "description": "Calculates the final accumulated height at a specific world coordinate (x, z) starting from a ground height of 0. It iterates through the composed layers, updating the height sequentially based on each layer's weight and blend type.",
+      "params": {
+        "x": "The x-coordinate of the world point.",
+        "z": "The z-coordinate of the world point."
+      },
+      "returns": "the final accumulated height at (x, z)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LayerComposition.blend"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/layer-composition.ts#LayerComposition.blend",
+      "label": "Method",
+      "name": "LayerComposition.blend",
+      "parent": "LayerComposition",
+      "signature": "static blend(ground: number, target: number, weight: number, blend: LayerBlend): number",
+      "description": "Calculates the resulting height when blending a current ground height with a target layer height, modulated by a weight. It returns the ground height unchanged if the weight is zero or less.",
+      "params": {
+        "ground": "The current height of the ground.",
+        "target": "The height provided by the current layer.",
+        "weight": "The layer's weight at the point, ranging from 0 to 1.",
+        "blend": "The blending strategy ('replace', 'add', 'raise', or 'carve')."
+      },
+      "returns": "the new blended height",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/layers/layer-composition.ts#LayerComposition.compose",
+      "label": "Method",
+      "name": "LayerComposition.compose",
+      "parent": "LayerComposition",
+      "signature": "private compose(l: ReliefLayer): ComposedLayer",
+      "description": "Converts an individual ReliefLayer into a ComposedLayer. It calculates the shape weight using the strongest shape function and then generates the height and weight functions for the composed layer.",
+      "params": {
+        "l": "The ReliefLayer to be composed."
+      },
+      "returns": "a ComposedLayer instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeWeights.strongest",
+        "TerrainRelief.heightField"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

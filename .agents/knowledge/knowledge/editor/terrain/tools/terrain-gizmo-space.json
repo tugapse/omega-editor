@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "TerrainGizmoSpace",
+    "source_path": "/editor/terrain/tools/terrain-gizmo-space.ts",
+    "doc_path": "/editor/terrain/tools/terrain-gizmo-space.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, TerrainGizmoSpace, is responsible for translating relative coordinate inputs (U/V) into absolute world-space coordinates on a terrain surface. It initializes by calculating the terrain's bounding area and frame proportions based on heightmap data. Its core function, groundPoint, retrieves the terrain height at the calculated world coordinates and transforms the resulting point using the terrain's model matrix."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/tools/terrain-gizmo-space.ts",
+      "target": "/editor/terrain/relief/layers/shape-weights.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

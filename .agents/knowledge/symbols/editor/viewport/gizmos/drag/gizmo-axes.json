@@ -1,0 +1,87 @@
+{
+  "source_path": "/editor/viewport/gizmos/drag/gizmo-axes.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-axes.ts#AxisIndex",
+      "label": "Type",
+      "name": "AxisIndex",
+      "parent": "",
+      "signature": "export type AxisIndex = 0 | 1 | 2;",
+      "description": "Represents an axis of the gizmo, specifically X, Y, or Z.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-axes.ts#GizmoAxes",
+      "label": "Class",
+      "name": "GizmoAxes",
+      "parent": "",
+      "signature": "export class GizmoAxes {",
+      "description": "Utility class providing methods to calculate directional vectors (axes) used by gizmo handles in the editor viewport.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-axes.ts#GizmoAxes.unit",
+      "label": "Method",
+      "name": "GizmoAxes.unit",
+      "parent": "GizmoAxes",
+      "signature": "static unit(index: AxisIndex): vec3",
+      "description": "Creates a new vector where the component corresponding to the provided index is 1, and all others are 0, representing the unit vector of an axis before rotation.",
+      "params": {
+        "index": "The axis index (0, 1, or 2) to create the unit vector for"
+      },
+      "returns": "A new vector (vec3) representing the unit axis.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-axes.ts#GizmoAxes.world",
+      "label": "Method",
+      "name": "GizmoAxes.world",
+      "parent": "GizmoAxes",
+      "signature": "static world(transform: Transform, space: TransformSpace, index: AxisIndex): vec3",
+      "description": "Calculates the world-space direction vector for a gizmo axis given an entity's transform. It first obtains the unit axis, and if the space is not World, it transforms the unit axis by the world rotation quaternion and normalizes the result.",
+      "params": {
+        "transform": "The entity's transform object",
+        "space": "The space in which the gizmo works (e.g., World)",
+        "index": "The axis index (0, 1, or 2)"
+      },
+      "returns": "A new vector (vec3) representing the normalized axis in world space.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GizmoAxes.unit",
+        "vec3.transformQuat",
+        "vec3.normalize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-axes.ts#GizmoAxes.of",
+      "label": "Method",
+      "name": "GizmoAxes.of",
+      "parent": "GizmoAxes",
+      "signature": "static of(handle: string): AxisIndex[]",
+      "description": "Maps a handle name string to the corresponding axis indices by extracting trailing letters (X, Y, Z) from the handle string and mapping them to their respective indices (0 for X, 1 for Y, 2 for Z).",
+      "params": {
+        "handle": "The handle's name string (e.g., 'translateXZ')"
+      },
+      "returns": "An array of AxisIndex values corresponding to the letters found at the end of the handle string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

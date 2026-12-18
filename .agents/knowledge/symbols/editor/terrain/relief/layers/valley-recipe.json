@@ -1,0 +1,123 @@
+{
+  "source_path": "/editor/terrain/relief/layers/valley-recipe.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/layers/valley-recipe.ts#ValleyRecipe",
+      "label": "Class",
+      "name": "ValleyRecipe",
+      "parent": "",
+      "signature": "export class ValleyRecipe {",
+      "description": "Service that defines the static recipe structure for generating a \"River valley\" terrain profile by composing multiple relief layers. It manages the construction of a predefined set of terrain layers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/valley-recipe.ts#ValleyRecipe.create",
+      "label": "Method",
+      "name": "ValleyRecipe.create",
+      "parent": "ValleyRecipe",
+      "signature": "static create(name: (part: ValleyPart) => string = (part) => part): ReliefRecipe",
+      "description": "Constructs and returns a ReliefRecipe object representing the \"River valley\" starter recipe. It initializes a global counter and builds an array of eight specific terrain layers in a fixed order.",
+      "params": {
+        "name": "A function that maps a ValleyPart to a string name for the layer."
+      },
+      "returns": "A ReliefRecipe object containing the defined layers.",
+      "raises": [],
+      "side_effects": "Mutates the global 'next' counter.",
+      "calls": [
+        "ValleyRecipe.layer",
+        "ValleyRecipe.relief",
+        "ValleyRecipe.blob"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/valley-recipe.ts#ValleyRecipe.relief",
+      "label": "Method",
+      "name": "ValleyRecipe.relief",
+      "parent": "ValleyRecipe",
+      "signature": "private static relief(r: Omit<ReliefSettings, 'island'> & { island?: number }): ReliefSettings",
+      "description": "Wraps provided relief settings into a ReliefSettings object, explicitly setting the 'island' property to 0, regardless of the input.",
+      "params": {
+        "r": "The settings object, excluding 'island', which may optionally include 'island'."
+      },
+      "returns": "A ReliefSettings object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/valley-recipe.ts#ValleyRecipe.blob",
+      "label": "Method",
+      "name": "ValleyRecipe.blob",
+      "parent": "ValleyRecipe",
+      "signature": "private static blob(x: number, z: number, radius: number, edge: number, seed: number, roughness = 0.28): BlobShape",
+      "description": "Constructs a BlobShape object using provided coordinates, size parameters, and a seed. It calculates the 'aspect' based on a fixed ratio.",
+      "params": {
+        "x": "The X coordinate for the blob.",
+        "z": "The Z coordinate for the blob.",
+        "radius": "The radius of the blob.",
+        "edge": "The edge parameter for the blob.",
+        "seed": "The seed used for the blob.",
+        "roughness": "The roughness of the blob (default 0.28)."
+      },
+      "returns": "A BlobShape object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/valley-recipe.ts#ValleyRecipe.layer",
+      "label": "Method",
+      "name": "ValleyRecipe.layer",
+      "parent": "ValleyRecipe",
+      "signature": "private static layer(name: string, r: ReliefSettings, shapes: LayerShape[], blend: LayerBlend = 'replace'): ReliefLayer",
+      "description": "Constructs a ReliefLayer object, assigning it a unique ID based on the current value of the global 'next' counter, and then increments that counter.",
+      "params": {
+        "name": "The name of the layer.",
+        "r": "The relief settings for the layer.",
+        "shapes": "An array of shapes defining the layer's geometry.",
+        "blend": "The blending type for the layer, defaulting to 'replace'."
+      },
+      "returns": "A ReliefLayer object.",
+      "raises": [],
+      "side_effects": "Mutates the global 'next' counter.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/valley-recipe.ts#next",
+      "label": "Variable",
+      "name": "next",
+      "parent": "",
+      "signature": "let next = 0;",
+      "description": "A global mutable counter used to assign unique IDs to layers as they are created within the recipe.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates its own value upon layer creation.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/valley-recipe.ts#ValleyPart",
+      "label": "Type",
+      "name": "ValleyPart",
+      "parent": "",
+      "signature": "export type ValleyPart = 'floor' | 'range' | 'ridge' | 'mesa' | 'bluff' | 'knoll' | 'rocks' | 'river';",
+      "description": "A type alias defining the allowed string names for the different parts or layers that constitute the valley terrain recipe.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

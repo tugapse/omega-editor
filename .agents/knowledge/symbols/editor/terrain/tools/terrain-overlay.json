@@ -1,0 +1,140 @@
+{
+  "source_path": "/editor/terrain/tools/terrain-overlay.ts",
+  "symbols": [
+    {
+      "id": "src/editor/terrain/tools/terrain-overlay.ts#TerrainOverlay",
+      "label": "Class",
+      "name": "TerrainOverlay",
+      "parent": "",
+      "signature": "export class TerrainOverlay {",
+      "description": "Manages a 2D canvas overlay drawn on top of the main scene viewport for visualizing terrain tools. It allows mouse interaction to pass through and projects world points using the main camera's view-projection matrix.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/tools/terrain-overlay.ts#TerrainOverlay.live",
+      "label": "Variable",
+      "name": "live",
+      "parent": "TerrainOverlay",
+      "signature": "private static readonly live = new Set<TerrainOverlay>();",
+      "description": "A static set that tracks every active TerrainOverlay instance, allowing for bulk removal when the code view is opened.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/tools/terrain-overlay.ts#TerrainOverlay.releaseAll",
+      "label": "Method",
+      "name": "TerrainOverlay.releaseAll",
+      "parent": "TerrainOverlay",
+      "signature": "static releaseAll(): void",
+      "description": "Iterates over all active TerrainOverlay instances and calls the release method on each one, effectively removing them from the DOM.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the DOM by removing canvas elements",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/tools/terrain-overlay.ts#TerrainOverlay",
+      "label": "Constructor",
+      "name": "TerrainOverlay",
+      "parent": "",
+      "signature": "constructor(private gl: WebGL2RenderingContext)",
+      "description": "Creates a new instance of TerrainOverlay, associating it with a specific WebGL2 rendering context. Upon creation, it registers itself in the static 'live' set.",
+      "params": {
+        "gl": "The WebGL2 rendering context associated with the viewport."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Adds the instance to TerrainOverlay.live",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/tools/terrain-overlay.ts#TerrainOverlay.begin",
+      "label": "Method",
+      "name": "TerrainOverlay.begin",
+      "parent": "TerrainOverlay",
+      "signature": "begin(): CanvasRenderingContext2D | null",
+      "description": "Initiates a new frame for the overlay by ensuring it is correctly sized and positioned relative to the viewport. It checks if the viewport is connected; if not, it releases the overlay. If the canvas does not exist, it creates and appends it to the document body. It calculates the canvas size based on the viewport's bounding rectangle and device pixel ratio, sets the drawing transform, clears the context, and computes the view-projection matrix using Camera.mainCamera.",
+      "params": {},
+      "returns": "The 2D rendering context, or null if the overlay should be released.",
+      "raises": [],
+      "side_effects": "Mutates the DOM by creating/modifying the canvas element; updates internal state (canvas, ctx, viewProj)",
+      "calls": [
+        "Camera.mainCamera",
+        "mat4.multiply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/tools/terrain-overlay.ts#TerrainOverlay.pixelScale",
+      "label": "Property",
+      "name": "pixelScale",
+      "parent": "TerrainOverlay",
+      "signature": "get pixelScale(): number",
+      "description": "Calculates the scaling factor representing how many canvas pixels correspond to one renderer pixel. This is derived from the ratio of the renderer's width to the canvas's client width.",
+      "params": {},
+      "returns": "The pixel scale factor.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/tools/terrain-overlay.ts#TerrainOverlay.project",
+      "label": "Method",
+      "name": "TerrainOverlay.project",
+      "parent": "TerrainOverlay",
+      "signature": "project(p: ArrayLike<number>): [number, number] | null",
+      "description": "Transforms a given world point into screen pixel coordinates. It first transforms the point using the stored view-projection matrix. It then checks if the resulting point's w component is greater than 0.01 to filter out points behind the camera. If valid, it maps the transformed coordinates to the renderer's pixel dimensions.",
+      "params": {
+        "p": "The world point coordinates [x, y, z, w]."
+      },
+      "returns": "The projected pixel coordinates [x, y], or null if the point is behind the camera.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec4.transformMat4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/tools/terrain-overlay.ts#TerrainOverlay.release",
+      "label": "Method",
+      "name": "TerrainOverlay.release",
+      "parent": "TerrainOverlay",
+      "signature": "release(): void",
+      "description": "Removes the overlay's associated canvas element from the DOM and resets the internal canvas and context references to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the DOM by removing the canvas element",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/tools/terrain-overlay.ts#TerrainOverlay.destroy",
+      "label": "Method",
+      "name": "TerrainOverlay.destroy",
+      "parent": "TerrainOverlay",
+      "signature": "destroy(): void",
+      "description": "Performs a complete cleanup of the overlay by calling release() to remove the canvas and then removes the instance from the static TerrainOverlay.live set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the DOM by removing the canvas element; modifies the static set TerrainOverlay.live",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

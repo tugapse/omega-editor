@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "PaintedMap",
+    "source_path": "/editor/terrain/relief/layers/painted-map.ts",
+    "doc_path": "/editor/terrain/relief/layers/painted-map.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the PaintedMap class, responsible for applying brush strokes onto a weight map represented by a Uint8Array. It calculates the bounding box for a stroke based on relative coordinates and brush radii, then iterates over pixels to modify the map in place. The core logic uses a distance calculation and a smoothstep function to determine the weight of the paint application, handling both painting (increasing values) and erasing (decaying values) based on the stroke parameters."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/relief/layers/painted-map.ts",
+      "target": "/editor/terrain/relief/layers/painted-map.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "ShapeNoise"
+    ],
+    "has_side_effects": true
+  }
+}

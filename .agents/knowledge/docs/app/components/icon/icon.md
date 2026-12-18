@@ -1,33 +1,31 @@
 # Icon (`app/components/icon/icon.ts`)
 
-This component renders an icon element using predefined inputs for the icon name, size, and state.
+This file defines the `Icon` component, which is responsible for rendering a specific icon element based on provided name, size, and state flags.
 
 ## Look here to
-- change the default icon name used by the component
-- adjust the default size of the displayed icon
-- modify the component's behavior when it is used as a button
-- control the component's rendering strategy (e.g., Eager vs. OnPush)
+- How do I change the default icon name displayed by `app-icon`?
+- Where do I set the size of the icon rendered by `app-icon`?
+- How can I make the `app-icon` component behave as a clickable button?
+- How do I control the visual state of the icon using the `isSelected` input?
 
 ## Not here
-- The underlying icon library implementation details (handled in `icon.html` or `icon.scss`).
-- Logic for determining the correct icon name based on application state (this component only accepts a string input).
+- The actual rendering logic or styling of the icon: located in `./icon.html` and `./icon.scss`.
 
 ## How it works
-### Rendering the Icon
-1. The `Icon` component initializes with default values for `iconName` ('fa-file-invoice-dollar'), `iconSize` (12), `isButton` (false), and `isSelected` (false).
-2. It renders its template (`./icon.html`) using these input values.
-3. The component uses `ChangeDetectionStrategy.Eager`, meaning changes are checked immediately.
+### Component Initialization
+1. The `Icon` component is instantiated, receiving default values for `iconName` ('fa-file-invoice-dollar'), `iconSize` (12), `isButton` (false), and `isSelected` (false).
+2. The component renders its template defined in `./icon.html`.
 
 ## Changing it
-### Changing the default icon name
-1. Modify the default value assigned to the `iconName` property in `app/components/icon/icon.ts`.
+### Changing the default icon
+1. Modify the default value for the `iconName` input property in `Icon`.
 
 ### Changing the default icon size
-1. Modify the default value assigned to the `iconSize` property in `app/components/icon/icon.ts`.
+1. Modify the default value for the `iconSize` input property in `Icon`.
 
 ## Contracts & pitfalls
-- The `iconName` input must correspond to a valid icon string recognized by the underlying template/CSS.
-- The component uses `ChangeDetectionStrategy.Eager`, which means performance implications of complex logic inside the component are immediate.
+- The component relies on the `iconName` string matching a valid identifier recognized by the underlying icon library referenced in `./icon.html`.
+- The component uses `ChangeDetectionStrategy.Eager`, meaning input changes will trigger change detection immediately within this component.
 
 ## Configuration
 No configuration.

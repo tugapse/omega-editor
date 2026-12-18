@@ -1,0 +1,83 @@
+{
+  "source_path": "/editor/core/scene-load-watchdog.ts",
+  "symbols": [
+    {
+      "id": "src/editor/core/scene-load-watchdog.ts#SceneLoadWatchdog",
+      "label": "Class",
+      "name": "SceneLoadWatchdog",
+      "parent": "",
+      "signature": "export class SceneLoadWatchdog {",
+      "description": "Manages a timeout mechanism to prevent scene loading processes from hanging indefinitely. It sets a timer that invokes a specified callback if the defined duration elapses.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/core/scene-load-watchdog.ts#SceneLoadWatchdog.constructor",
+      "label": "Constructor",
+      "name": "SceneLoadWatchdog.constructor",
+      "parent": "SceneLoadWatchdog",
+      "signature": "constructor(private readonly timeoutMs: number, private readonly onTimeout: () => void):",
+      "description": "Creates a new instance of SceneLoadWatchdog, configuring it with a specific timeout duration and the callback to execute upon timeout.",
+      "params": {
+        "timeoutMs": "The duration in milliseconds after which the timeout callback will be invoked.",
+        "onTimeout": "The callback function to execute when the timeout is reached."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/core/scene-load-watchdog.ts#SceneLoadWatchdog.armed",
+      "label": "Property",
+      "name": "SceneLoadWatchdog.armed",
+      "parent": "SceneLoadWatchdog",
+      "signature": "get armed(): boolean {",
+      "description": "Checks whether the watchdog is currently active by determining if an internal timer has been set.",
+      "params": {},
+      "returns": "True if the timer is active, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/core/scene-load-watchdog.ts#SceneLoadWatchdog.arm",
+      "label": "Method",
+      "name": "SceneLoadWatchdog.arm",
+      "parent": "SceneLoadWatchdog",
+      "signature": "arm(): void {",
+      "description": "Starts the watchdog timer. Before starting, it first calls disarm() to clear any existing timer, then sets a new timer that executes the onTimeout callback when the configured duration passes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets a timer using setTimeout, potentially calling onTimeout.",
+      "calls": [
+        "SceneLoadWatchdog.disarm",
+        "setTimeout"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/core/scene-load-watchdog.ts#SceneLoadWatchdog.disarm",
+      "label": "Method",
+      "name": "SceneLoadWatchdog.disarm",
+      "parent": "SceneLoadWatchdog",
+      "signature": "disarm(): void {",
+      "description": "Stops the watchdog timer if one is currently running. It clears the active timer using clearTimeout and resets the internal timer reference to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears a timer using clearTimeout.",
+      "calls": [
+        "clearTimeout"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

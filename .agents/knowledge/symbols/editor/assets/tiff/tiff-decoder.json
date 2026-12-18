@@ -1,0 +1,140 @@
+{
+  "source_path": "/editor/assets/tiff/tiff-decoder.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/tiff/tiff-decoder.ts#MAX_PIXELS",
+      "label": "Constant",
+      "name": "MAX_PIXELS",
+      "parent": "",
+      "signature": "const MAX_PIXELS = 16384 * 8192;",
+      "description": "Defines the largest image size that the decoder will support, measured in pixels. This constant is used to prevent decoding excessively large TIFF files.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-decoder.ts#Photometric",
+      "label": "Enum",
+      "name": "Photometric",
+      "parent": "",
+      "signature": "const enum Photometric { WhiteIsZero = 0, BlackIsZero = 1, Rgb = 2 }",
+      "description": "Enumerates the possible photometric interpretations found in TIFF files, such as whether white or black represents zero intensity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-decoder.ts#FORMATS",
+      "label": "Constant",
+      "name": "FORMATS",
+      "parent": "",
+      "signature": "const FORMATS: Record<number, TiffImage['format']> = { 1: 'uint', 2: 'int', 3: 'float' };",
+      "description": "Maps TIFF sample format numbers to their corresponding string representation used in the TiffImage structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-decoder.ts#TiffDecoder",
+      "label": "Class",
+      "name": "TiffDecoder",
+      "parent": "",
+      "signature": "export class TiffDecoder {",
+      "description": "Service that parses and decodes TIFF files, converting them into a structured TiffImage format by utilizing the geotiff library.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-decoder.ts#TiffDecoder.decode",
+      "label": "Method",
+      "name": "TiffDecoder.decode",
+      "parent": "TiffDecoder",
+      "signature": "static async decode(bytes: ArrayBuffer): Promise<TiffImage>",
+      "description": "Asynchronously decodes a TIFF file provided as an ArrayBuffer. It first finds the main page, checks size and format validity, and then reads the image data, potentially repairing byte order before constructing and returning a TiffImage.",
+      "params": {
+        "bytes": "The ArrayBuffer containing the TIFF file data"
+      },
+      "returns": "A TiffImage object containing the decoded image data",
+      "raises": [
+        "Error if the TIFF is too large (width * height > MAX_PIXELS)",
+        "Error if the TIFF sample format is not supported by FORMATS",
+        "Error if the photometric interpretation is not RGB and bits per sample is greater than 8"
+      ],
+      "side_effects": "Asynchronously imports 'geotiff' and reads data from the input ArrayBuffer.",
+      "calls": [
+        "TiffDecoder.mainPage",
+        "TiffDecoder.repairPredictor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-decoder.ts#TiffDecoder.mainPage",
+      "label": "Method",
+      "name": "TiffDecoder.mainPage",
+      "parent": "TiffDecoder",
+      "signature": "private static async mainPage(tiff: GeoTIFF): Promise<GeoTIFFImage>",
+      "description": "Locates the primary image page within a TIFF file object. It iterates through all available images, returning the first page whose NewSubfileType tag indicates it is not a thumbnail or overview.",
+      "params": {
+        "tiff": "The GeoTIFF object representing the entire TIFF file"
+      },
+      "returns": "The GeoTIFFImage object corresponding to the main, full-size page",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-decoder.ts#TiffDecoder.alpha",
+      "label": "Method",
+      "name": "TiffDecoder.alpha",
+      "parent": "TiffDecoder",
+      "signature": "private static alpha(page: GeoTIFFImage): TiffImage['alpha']",
+      "description": "Determines the alpha channel type based on the 'ExtraSamples' tag found in the page's file directory. It returns 'premultiplied', 'straight', or 'none' accordingly.",
+      "params": {
+        "page": "The GeoTIFFImage object to inspect for extra samples"
+      },
+      "returns": "The alpha channel type ('premultiplied' | 'straight' | 'none')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/tiff/tiff-decoder.ts#TiffDecoder.repairPredictor",
+      "label": "Method",
+      "name": "TiffDecoder.repairPredictor",
+      "parent": "TiffDecoder",
+      "signature": "private static async repairPredictor(page: GeoTIFFImage, samples: ArrayLike<number>, width: number, channels: number, bits: number): Promise<void>",
+      "description": "Attempts to correct byte order issues in big-endian TIFF files that might have been written in a 'Macintosh' order. It only runs if specific conditions (littleEndian, bits <= 8, predictor tag == 2) are met, and it uses TiffPredictor.undo if the samples are Uint16Array or Int16Array.",
+      "params": {
+        "page": "The GeoTIFFImage object",
+        "samples": "The array-like structure containing the image samples, which will be repaired in place",
+        "width": "The width of the page",
+        "channels": "The number of samples per pixel",
+        "bits": "The bits per sample"
+      },
+      "returns": "A promise that resolves when the repair operation is complete",
+      "raises": [
+        "Error if the samples are not Uint16Array or Int16Array when conditions are met"
+      ],
+      "side_effects": "Mutates the 'samples' array in place if the repair logic is executed.",
+      "calls": [
+        "TiffPredictor.undo"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

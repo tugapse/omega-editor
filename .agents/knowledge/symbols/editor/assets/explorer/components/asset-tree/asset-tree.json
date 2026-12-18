@@ -1,0 +1,168 @@
+{
+  "source_path": "/editor/assets/explorer/components/asset-tree/asset-tree.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent",
+      "label": "Class",
+      "name": "AssetTreeComponent",
+      "parent": "",
+      "signature": "export class AssetTreeComponent {",
+      "description": "Component that renders the hierarchical structure of project folders and manages user interactions like navigation, expansion, and drag-and-drop operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent.tree",
+      "label": "Property",
+      "name": "AssetTreeComponent.tree",
+      "parent": "AssetTreeComponent",
+      "signature": "tree = input.required<FolderNode>()",
+      "description": "Provides the required folder node structure that dictates the entire asset tree to be displayed by the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent.current",
+      "label": "Property",
+      "name": "AssetTreeComponent.current",
+      "parent": "AssetTreeComponent",
+      "signature": "current = input<string | null>('')",
+      "description": "Receives the currently selected path string, which is used to track the view state of the asset tree.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent.expanded",
+      "label": "Property",
+      "name": "AssetTreeComponent.expanded",
+      "parent": "AssetTreeComponent",
+      "signature": "expanded = input<ReadonlySet<string>>(new Set())",
+      "description": "Accepts a set containing the paths of folders that are currently expanded, controlling the visual state of the tree.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent.open",
+      "label": "Method",
+      "name": "AssetTreeComponent.open",
+      "parent": "AssetTreeComponent",
+      "signature": "open = output<string>()",
+      "description": "Emits a signal when a folder is clicked, providing the path of the folder that was opened.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent.toggle",
+      "label": "Method",
+      "name": "AssetTreeComponent.toggle",
+      "parent": "AssetTreeComponent",
+      "signature": "toggle = output<string>()",
+      "description": "Emits a signal when a folder is toggled (expanded or collapsed), providing the path of the folder being toggled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent.menu",
+      "label": "Method",
+      "name": "AssetTreeComponent.menu",
+      "parent": "AssetTreeComponent",
+      "signature": "menu = output<{ path: string; event: MouseEvent }>()",
+      "description": "Emits an object containing the path and the mouse event when a context menu is requested over an asset entry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent.dropOnFolder",
+      "label": "Method",
+      "name": "AssetTreeComponent.dropOnFolder",
+      "parent": "AssetTreeComponent",
+      "signature": "dropOnFolder = output<{ folder: string; event: DragEvent }>()",
+      "description": "Emits an object containing the target folder path and the drag event when an item is dropped onto a folder.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent.dropTarget",
+      "label": "Property",
+      "name": "AssetTreeComponent.dropTarget",
+      "parent": "AssetTreeComponent",
+      "signature": "readonly dropTarget = signal<string | null>(null)",
+      "description": "Tracks the path of the folder that is currently accepting a drop operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent.onDragOver",
+      "label": "Method",
+      "name": "AssetTreeComponent.onDragOver",
+      "parent": "AssetTreeComponent",
+      "signature": "onDragOver(event: DragEvent, path: string): void",
+      "description": "Handles the dragover event on a folder element by preventing default behavior, stopping propagation, and setting the drop target if the asset drag criteria are met.",
+      "params": {
+        "event": "The DragEvent object",
+        "path": "The path of the folder element being hovered over"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal dropTarget signal",
+      "calls": [
+        "AssetDrag.folderAccepts",
+        "AssetDrag.hasEntries"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/asset-tree/asset-tree.ts#AssetTreeComponent.onDrop",
+      "label": "Method",
+      "name": "AssetTreeComponent.onDrop",
+      "parent": "AssetTreeComponent",
+      "signature": "onDrop(event: DragEvent, path: string): void",
+      "description": "Handles the drop event on a folder element by preventing default behavior, stopping propagation, clearing the drop target signal, and emitting the dropOnFolder event.",
+      "params": {
+        "event": "The DragEvent object",
+        "path": "The path of the folder element where the item was dropped"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal dropTarget signal, emits an output event",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

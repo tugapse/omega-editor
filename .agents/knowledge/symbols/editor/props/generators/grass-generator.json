@@ -1,0 +1,201 @@
+{
+  "source_path": "/editor/props/generators/grass-generator.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#VARIANT_STEP",
+      "label": "Constant",
+      "name": "VARIANT_STEP",
+      "parent": "",
+      "signature": "const VARIANT_STEP = 13;",
+      "description": "A constant used to step the variant value when calculating a seed for grass tuft generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#GrassGenerator",
+      "label": "Class",
+      "name": "GrassGenerator",
+      "parent": "",
+      "signature": "export class GrassGenerator implements PropGenerator<'grass'> {",
+      "description": "PropGenerator responsible for generating the geometry, textures, and per-vertex data for grass tufts based on recipes and Level of Detail (LOD).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#GrassGenerator.id",
+      "label": "Property",
+      "name": "GrassGenerator.id",
+      "parent": "GrassGenerator",
+      "signature": "readonly id = 'grass' as const;",
+      "description": "A constant identifier for this generator, set to 'grass'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#GrassGenerator.categories",
+      "label": "Property",
+      "name": "GrassGenerator.categories",
+      "parent": "GrassGenerator",
+      "signature": "readonly categories: readonly PropCategory[] = ['grass'];",
+      "description": "An array listing the categories this generator handles, which is ['grass'].",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#GrassGenerator.doubleSided",
+      "label": "Method",
+      "name": "GrassGenerator.doubleSided",
+      "parent": "GrassGenerator",
+      "signature": "doubleSided(): boolean",
+      "description": "Returns true, indicating that the generated grass geometry should be rendered on both sides.",
+      "params": {},
+      "returns": "true",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#GrassGenerator.geometry",
+      "label": "Method",
+      "name": "GrassGenerator.geometry",
+      "parent": "GrassGenerator",
+      "signature": "geometry(recipe: GrassRecipe, request: GeometryRequest): RawMesh",
+      "description": "Generates the raw mesh data for the grass tuft by delegating the work to the internal rawTuft method.",
+      "params": {
+        "recipe": "The recipe defining grass properties",
+        "request": "The request containing geometry parameters like LOD and seed"
+      },
+      "returns": "RawMesh containing positions, normals, and UVs",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GrassGenerator.rawTuft"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#GrassGenerator.extra",
+      "label": "Method",
+      "name": "GrassGenerator.extra",
+      "parent": "GrassGenerator",
+      "signature": "extra(recipe: GrassRecipe, request: GeometryRequest): ExtraFn",
+      "description": "Calculates the per-vertex data function. It determines the number of blades based on LOD, derives a seed, and returns a function that calculates tint, windLevel, windPhase, and AO based on UV coordinates.",
+      "params": {
+        "recipe": "The recipe defining grass properties",
+        "request": "The request containing geometry parameters like LOD and seed"
+      },
+      "returns": "ExtraFn function",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GrassGenerator.tuftAt",
+        "TextureNoise.hash"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#GrassGenerator.texture",
+      "label": "Method",
+      "name": "GrassGenerator.texture",
+      "parent": "GrassGenerator",
+      "signature": "texture(recipe: GrassRecipe, seed: number): TexturePixels",
+      "description": "Generates the texture pixels for the grass by calling the GrassTexture.draw method with the provided recipe and seed.",
+      "params": {
+        "recipe": "The recipe defining grass properties",
+        "seed": "The seed used for texture generation"
+      },
+      "returns": "TexturePixels",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GrassTexture.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#GrassGenerator.parts",
+      "label": "Method",
+      "name": "GrassGenerator.parts",
+      "parent": "GrassGenerator",
+      "signature": "parts(): TexturePart[]",
+      "description": "Returns an array containing the texture parts definition for the grass, specifying a single 'blade' part.",
+      "params": {},
+      "returns": "TexturePart[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#GrassGenerator.rooting",
+      "label": "Method",
+      "name": "GrassGenerator.rooting",
+      "parent": "GrassGenerator",
+      "signature": "rooting(_recipe: GrassRecipe, height: number): { trunk: number; sink: number }",
+      "description": "Calculates the trunk and sink values for grass rooting based on the provided recipe and height.",
+      "params": {
+        "_recipe": "The recipe defining grass properties",
+        "height": "The height of the grass tuft"
+      },
+      "returns": "{ trunk: number; sink: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#GrassGenerator.tuftAt",
+      "label": "Method",
+      "name": "GrassGenerator.tuftAt",
+      "parent": "GrassGenerator",
+      "signature": "static tuftAt(recipe: GrassRecipe, lod: number): { blades: number; segments: number }",
+      "description": "Calculates the number of blades and segments for a grass tuft at a specific Level of Detail (LOD). It reduces the blade count using a factor of 0.65 per LOD level and reduces segments by the LOD level, ensuring a minimum of 1 blade and 2 segments.",
+      "params": {
+        "recipe": "The recipe defining grass properties",
+        "lod": "The current Level of Detail"
+      },
+      "returns": "{ blades: number; segments: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/grass-generator.ts#GrassGenerator.rawTuft",
+      "label": "Method",
+      "name": "GrassGenerator.rawTuft",
+      "parent": "GrassGenerator",
+      "signature": "private rawTuft(recipe: GrassRecipe, r: GeometryRequest): RawMesh",
+      "description": "Generates the raw mesh structure by first determining the required blades and segments using tuftAt. It then calls GrassTiles.tuft to create the base mesh, scales the vertices based on recipe width, and collects the positions, normals, and UVs into a RawMesh object.",
+      "params": {
+        "recipe": "The recipe defining grass properties",
+        "r": "The geometry request containing LOD and seed"
+      },
+      "returns": "RawMesh",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GrassGenerator.tuftAt",
+        "GrassTiles.tuft"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

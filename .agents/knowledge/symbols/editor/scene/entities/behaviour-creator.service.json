@@ -1,0 +1,130 @@
+{
+  "source_path": "/editor/scene/entities/behaviour-creator.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/behaviour-creator.service.ts#HIDDEN",
+      "label": "Constant",
+      "name": "HIDDEN",
+      "parent": "",
+      "signature": "const HIDDEN = new Set([ ... ])",
+      "description": "A set containing names of entity behaviours that are intentionally excluded from the available selection list in the editor UI, such as base classes or terrain-specific behaviours.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/behaviour-creator.service.ts#BehaviourCreatorService",
+      "label": "Class",
+      "name": "BehaviourCreatorService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class BehaviourCreatorService { ... }",
+      "description": "Service that manages the addition and removal of entity behaviours within the scene, integrating with the editor's state, script registry, and history tracking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/behaviour-creator.service.ts#BehaviourCreatorService.kinds",
+      "label": "Method",
+      "name": "BehaviourCreatorService.kinds",
+      "parent": "BehaviourCreatorService",
+      "signature": "kinds(): ClassMetadata[]",
+      "description": "Retrieves metadata for all available entity and render behaviours by querying ObjectInstanciator. It filters this list to exclude behaviours present in the HIDDEN set and those marked as gone by the ScriptRegistryService.",
+      "params": {},
+      "returns": "an array of ClassMetadata objects representing available behaviours",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ObjectInstanciator.getMetadata",
+        "ScriptRegistryService.isGone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/behaviour-creator.service.ts#BehaviourCreatorService.add",
+      "label": "Method",
+      "name": "BehaviourCreatorService.add",
+      "parent": "BehaviourCreatorService",
+      "signature": "add(entities: readonly SceneEntity[], kind: ClassMetadata): void",
+      "description": "Adds a specified behaviour kind to a list of entities. If behaviours are successfully added, it records the action in the scene history service to allow for undo and redo operations.",
+      "params": {
+        "entities": "The entities to which the behaviour will be added",
+        "kind": "The metadata of the behaviour to add"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the entities by adding behaviours; records history actions",
+      "calls": [
+        "BehaviourCreatorService.addTo",
+        "BehaviourCreatorService.remove",
+        "SceneHistoryService.record",
+        "BehaviourCreatorService.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/behaviour-creator.service.ts#BehaviourCreatorService.addTo",
+      "label": "Method",
+      "name": "BehaviourCreatorService.addTo",
+      "parent": "BehaviourCreatorService",
+      "signature": "private addTo(entities: readonly SceneEntity[], kind: ClassMetadata): string[]",
+      "description": "Iterates over the provided entities, instantiates the behaviour using ObjectInstanciator. It then adds the instantiated behaviour to each entity and collects the UUIDs of all successfully added behaviours. Finally, it emits a scene updated event.",
+      "params": {
+        "entities": "The list of entities to receive the behaviour",
+        "kind": "The metadata of the behaviour to instantiate"
+      },
+      "returns": "an array of UUID strings corresponding to the added behaviours",
+      "raises": [],
+      "side_effects": "mutates entities by adding behaviours; emits EditorService.onSceneUpdated",
+      "calls": [
+        "ObjectInstanciator.instanciateObjectFromJsonData",
+        "SceneEntity.addBehaviour",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/behaviour-creator.service.ts#BehaviourCreatorService.remove",
+      "label": "Method",
+      "name": "BehaviourCreatorService.remove",
+      "parent": "BehaviourCreatorService",
+      "signature": "private remove(entities: string[], behaviours: string[]): void",
+      "description": "Removes specified behaviours from entities identified by their UUIDs. It iterates through the found entities and removes the matching behaviours, subsequently emitting a scene updated event.",
+      "params": {
+        "entities": "Array of UUIDs identifying the entities to modify",
+        "behaviours": "Array of UUIDs identifying the behaviours to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates entities by removing behaviours; emits EditorService.onSceneUpdated",
+      "calls": [
+        "BehaviourCreatorService.find",
+        "SceneEntity.removeBehaviour",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/behaviour-creator.service.ts#BehaviourCreatorService.find",
+      "label": "Method",
+      "name": "BehaviourCreatorService.find",
+      "parent": "BehaviourCreatorService",
+      "signature": "private find(uuids: string[]): SceneEntity[]",
+      "description": "Locates and returns an array of SceneEntity objects from the editor's scene objects collection whose UUIDs match the provided list.",
+      "params": {
+        "uuids": "An array of UUID strings to search for"
+      },
+      "returns": "an array of SceneEntity objects matching the provided UUIDs",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

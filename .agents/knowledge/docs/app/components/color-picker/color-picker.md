@@ -1,57 +1,47 @@
-# ColorPickerComponent (`src/app/components/color-picker/color-picker.ts`)
+# ColorPickerComponent (`app/components/color-picker/color-picker.ts`)
 
-This component manages the visual representation and manipulation of color values across various color models (RGB, HSV, HSL, CMYK) via interactive sliders and a color area.
+This component provides a visual interface for selecting colors, managing the conversion between RGB, HSV, HSL, Hex, and CMYK color models based on user interaction.
 
 ## Look here to
-- How to change the initial color when the component loads or receives an input color.
-- Where to hook into the mouse events to change the color interactively (color area, hue slider, alpha slider).
-- How to update the component's output when the user modifies any color parameter.
-- How to ensure pointer positions update correctly when the component container resizes.
+- How to set the initial color state using the `color` input property.
+- Where to find the event emitted when a color selection is finalized (`colorChange`).
+- How to modify the component's appearance based on the `showAlpha` input.
+- How to implement custom logic when the user interacts with the color area, hue slider, or alpha slider.
+- Where to hook into the component's lifecycle to manage resizing behavior.
 
 ## Not here
-- Logic for external color state management or persistence (This component only emits changes via `colorChange`).
-- Definitions for color conversion utilities (These are implemented internally within this file).
+- Logic for color conversion between models: These are implemented as private methods within this file.
+- The definition of the color object structure: This is defined internally but used via the `@Input() color` setter.
 
 ## How it works
 ### Initialization Flow
-1. `ngOnInit`: Calls `updateAllColors()` to set initial color values based on defaults.
-2. `ngAfterViewInit`: Calls `updateColorPointerPosition()`, `updateHuePointerPosition()`, and `updateAlphaPointerPosition()` to place initial pointers, and then calls `setupResizeObserver()` to monitor container dimensions.
+1. The component initializes, calling `ngOnInit()` to execute `updateAllColors()` based on initial properties.
+2. `ngAfterViewInit()` runs, setting up the `ResizeObserver` via `setupResizeObserver()` and calling initial pointer position updates (`updateColorPointerPosition`, `updateHuePointerPosition`, `updateAlphaPointerPosition`).
+3. The `ResizeObserver` watches `colorArea` and `hueSlider`; on resize, it triggers pointer position updates within `zone.run()`.
 
-### Color Area Interaction Flow
-1. User clicks on the color area: `onColorAreaMousedown` sets `isColorAreaDragging = true` and calls `updateColorFromColorArea(event)`.
-2. While dragging, `onMouseMove` detects `isColorAreaDragging` is true and calls `updateColorFromColorArea(event)` within `NgZone.run()`.
-3. `updateColorFromColorArea` calculates saturation (X) and value (Y) from mouse coordinates relative to the area's bounds, updates `this.saturation` and `this.value`, and calls `updateAllColors()` and `updateColorPointerPosition()`.
-4. User releases mouse: `onMouseUp` sets all dragging flags to false.
-
-### Hue Slider Interaction Flow
-1. User clicks on the hue slider: `onHueSliderMousedown` sets `isHueSliderDragging = true` and calls `updateHueFromHueSlider(event)`.
-2. While dragging, `onMouseMove` detects `isHueSliderDragging` is true and calls `updateHueFromHueSlider(event)` within `NgZone.run()`.
-3. `updateHueFromHueSlider` calculates hue based on mouse X position relative to the slider's width, updates `this.hue`, and calls `updateAllColors()` and `updateHuePointerPosition()`.
-
-### Alpha Slider Interaction Flow
-1. User clicks on the alpha slider: `onAlphaSliderMousedown` sets `isAlphaSliderDragging = true` and calls `updateAlphaFromAlphaSlider(event)`.
-2. While dragging, `onMouseMove` detects `isAlphaSliderDragging` is true and calls `updateAlphaFromAlphaSlider(event)` within `NgZone.run()`.
-3. `updateAlphaFromAlphaSlider` calculates alpha based on mouse Y position relative to the slider's height, updates `this.alpha`, and calls `updateAllColors()` and `updateAlphaPointerPosition()`.
-
-### Color Update Flow
-1. Any parameter change (via input or interaction) triggers `updateAllColors()`.
-2. `updateAllColors` converts HSV/RGB to RGBA, then calculates RGB255, Hex, CMYK, and HSL.
-3. Finally, it emits the resulting color via `this.colorChange.emit()`.
+### Color Selection Flow (Dragging)
+1. User interaction begins by calling `onColorAreaMousedown`, `onHueSliderMousedown`, or `onAlphaSliderMousedown`, setting the respective dragging flag (`isColorAreaDragging`, etc.) to true.
+2. The global `onMouseMove` listener fires, checking which dragging flag is active.
+3. Based on the active flag, the corresponding update method (`updateColorFromColorArea`, `updateHueFromHueSlider`, or `updateAlphaFromAlphaSlider`) is called within `zone.run()`, which updates the component's HSV/Alpha state.
+4. `updateAllColors()` is called, recalculating all color formats and emitting the `colorChange` event.
+5. The interaction ends when `onMouseUp` is called, setting all dragging flags to false within `zone.run()`.
 
 ## Changing it
-### Adjusting Input Color Handling
-1. Modify the logic inside the setter for `@Input() color` to handle specific edge cases for `null` or `undefined` input if the current `if (!value) return;` is too permissive.
-2. If you need to trigger a specific side effect upon receiving a new color, add logic after `this.updateAllColors()` within the setter.
+### Modifying Color Conversion Logic
+1. Locate the private conversion methods: `hsvToRgb01`, `rgb01ToHsv`, `rgb01ToRgb255`, `rgb255ToHex`, `rgb255ToCmyk`, and `rgb01ToHsl`.
+2. Adjust the mathematical formulas within these methods to change how color spaces map.
+3. Ensure that any changes to the input/output ranges (e.g., changing 0-1 to 0-255) are reflected in the setter/getter logic that calls these methods.
 
-### Modifying Pointer Update Logic
-1. To change how pointer positions are calculated, modify the private methods `updateColorPointerPosition()`, `updateHuePointerPosition()`, or `updateAlphaPointerPosition()`.
-2. Ensure that if you change the calculation, you also verify that the corresponding mouse handlers (`updateColorFromColorArea`, etc.) correctly feed the necessary state variables (`this.saturation`, `this.hue`, `this.alpha`).
+### Changing Dragging Behavior
+1. Modify the event handlers (`onColorAreaMousedown`, etc.) to change the initial state or prevent default behavior.
+2. Adjust the logic inside `onMouseMove` to change which update function is called based on the active dragging state.
+3. Update the corresponding update methods (`updateColorFromColorArea`, etc.) to use different coordinate calculations or state variables.
 
 ## Contracts & pitfalls
-- The component relies on the DOM elements referenced by `@ViewChild` (`colorArea`, `hueSlider`, `alphaSlider`) existing and having measurable dimensions when `ngAfterViewInit` runs.
-- Mouse event handlers (`onColorAreaMousedown`, etc.) explicitly call `event.preventDefault()` to prevent browser default actions.
-- The `NgZone` must be used when handling mouse events (`onMouseMove`, `onMouseUp`) to ensure Angular change detection runs correctly when dragging outside the component's direct event listeners.
-- The `ResizeObserver` setup in `ngAfterViewInit` must be paired with disconnection in `ngOnDestroy` to prevent memory leaks.
+- The `color` setter assumes the input `{ r: number, g: number, b: number, a: number }` uses values normalized between 0 and 1.
+- Pointer position updates rely on the DOM elements (`colorArea`, `hueSlider`, `alphaSlider`) having measurable dimensions; the `ResizeObserver` handles dimension changes, but initial setup relies on `ngAfterViewInit`.
+- The `colorChange` output emits RGBA (0-1 range) and Hex string; consumers must handle this specific structure.
+- The `updateAllColors` method is the central synchronization point; any change to HSV/Alpha must flow through it to ensure all derived formats (Hex, CMYK, HSL) are correct.
 
 ## Configuration
 No configuration.

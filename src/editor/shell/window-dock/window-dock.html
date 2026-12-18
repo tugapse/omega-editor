@@ -1,0 +1,10 @@
+@if (minimized().length) {
+  <nav [attr.aria-label]="tr('label.minimized_windows')">
+    @for (win of minimized(); track win.id) {
+      <button type="button" [title]="tr('title.restore', { title: win.title })" (click)="windows.focus(win.id)">
+        <app-icon [iconName]="win.iconName"></app-icon>
+        <span>{{ win.title }}</span>
+      </button>
+    }
+  </nav>
+}

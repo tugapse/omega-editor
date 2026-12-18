@@ -1,0 +1,766 @@
+{
+  "source_path": "/editor/core/editor.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/core/editor.service.ts#EditorService",
+      "label": "Class",
+      "name": "EditorService",
+      "parent": "",
+      "signature": "export class EditorService {",
+      "description": "Service that manages the core state, rendering context, and interaction logic for the editor environment. It handles scene loading, camera manipulation (3D/2D), engine lifecycle, and synchronization with editor settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onSceneLoaded",
+      "label": "Constant",
+      "name": "onSceneLoaded",
+      "parent": "EditorService",
+      "signature": "public onSceneLoaded = new EventEmitter<Scene>();",
+      "description": "EventEmitter that signals when a scene has been successfully loaded into the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onScenePlay",
+      "label": "Constant",
+      "name": "onScenePlay",
+      "parent": "EditorService",
+      "signature": "public onScenePlay = new EventEmitter<Scene>();",
+      "description": "EventEmitter that signals when the scene is set to play mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onScenePause",
+      "label": "Constant",
+      "name": "onScenePause",
+      "parent": "EditorService",
+      "signature": "public onScenePause = new EventEmitter<Scene>();",
+      "description": "EventEmitter that signals when the scene is set to pause mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onSceneStop",
+      "label": "Constant",
+      "name": "onSceneStop",
+      "parent": "EditorService",
+      "signature": "public onSceneStop = new EventEmitter<Scene>();",
+      "description": "EventEmitter that signals when the scene is set to stop mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onSceneUpdated",
+      "label": "Constant",
+      "name": "onSceneUpdated",
+      "parent": "EditorService",
+      "signature": "public onSceneUpdated = new EventEmitter<Scene>();",
+      "description": "EventEmitter that signals whenever the scene state is updated (e.g., entity added/modified).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.sceneEdited",
+      "label": "Constant",
+      "name": "sceneEdited",
+      "parent": "EditorService",
+      "signature": "public sceneEdited = new EventEmitter<void>();",
+      "description": "EventEmitter that signals when the scene has been edited in place (e.g., gizmo drag, terrain stroke), indicating unsaved changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onEditorSaveStateRequest",
+      "label": "Constant",
+      "name": "onEditorSaveStateRequest",
+      "parent": "EditorService",
+      "signature": "public onEditorSaveStateRequest = new EventEmitter();",
+      "description": "EventEmitter that signals when the user requests the editor to save the current state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.editorRunningState",
+      "label": "Constant",
+      "name": "editorRunningState",
+      "parent": "EditorService",
+      "signature": "public editorRunningState = new EventEmitter<boolean>();",
+      "description": "EventEmitter that signals the current running state of the editor/scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onRenderingContextCreated",
+      "label": "Constant",
+      "name": "onRenderingContextCreated",
+      "parent": "EditorService",
+      "signature": "public onRenderingContextCreated = new EventEmitter<WebGL2RenderingContext>();",
+      "description": "EventEmitter that signals when the WebGL2RenderingContext is successfully created.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onCanvasRequestResize",
+      "label": "Constant",
+      "name": "onCanvasRequestResize",
+      "parent": "EditorService",
+      "signature": "public onCanvasRequestResize = new BehaviorSubject<{ width: number; height: number; }>( { width: 0, height: 0 });",
+      "description": "BehaviorSubject that notifies subscribers of requested canvas resize dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onCanvasRequestReset",
+      "label": "Constant",
+      "name": "onCanvasRequestReset",
+      "parent": "EditorService",
+      "signature": "public onCanvasRequestReset = new EventEmitter();",
+      "description": "EventEmitter that signals when the canvas needs to be reset (e.g., after a resize event).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onRenderFrame",
+      "label": "Constant",
+      "name": "onRenderFrame",
+      "parent": "EditorService",
+      "signature": "public onRenderFrame = new BehaviorSubject<WebGL2RenderingContext | null>(null);",
+      "description": "BehaviorSubject providing the current GL context for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onUpdateFrame",
+      "label": "Constant",
+      "name": "onUpdateFrame",
+      "parent": "EditorService",
+      "signature": "public onUpdateFrame = new BehaviorSubject<number>(0);",
+      "description": "BehaviorSubject providing the current frame count.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onBeforeRender",
+      "label": "Constant",
+      "name": "onBeforeRender",
+      "parent": "EditorService",
+      "signature": "public onBeforeRender = new Subject<WebGL2RenderingContext>();",
+      "description": "Subject that emits the GL context just before a rendering frame begins.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.gizmoMode",
+      "label": "Constant",
+      "name": "gizmoMode",
+      "parent": "EditorService",
+      "signature": "public gizmoMode = new BehaviorSubject<GizmoMode>(GizmoMode.Translate);",
+      "description": "BehaviorSubject controlling the active gizmo mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.terrainTool",
+      "label": "Constant",
+      "name": "terrainTool",
+      "parent": "EditorService",
+      "signature": "public terrainTool = new BehaviorSubject<TerrainToolState | null>(null);",
+      "description": "BehaviorSubject holding the currently selected terrain tool state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.terrainHistoryChanged",
+      "label": "Constant",
+      "name": "terrainHistoryChanged",
+      "parent": "EditorService",
+      "signature": "public terrainHistoryChanged = new EventEmitter<void>();",
+      "description": "EventEmitter that signals when the terrain history (undo/redo) has changed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.transformSpace",
+      "label": "Constant",
+      "name": "transformSpace",
+      "parent": "EditorService",
+      "signature": "public transformSpace = new BehaviorSubject<TransformSpace>(TransformSpace.Local);",
+      "description": "BehaviorSubject controlling the current transformation space (Local/World).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.setCanvas",
+      "label": "Method",
+      "name": "EditorService.setCanvas",
+      "parent": "EditorService",
+      "signature": "public setCanvas(canvas: HTMLCanvasElement): void",
+      "description": "Sets the underlying HTMLCanvasElement used for rendering by storing it in the internal _canvas property.",
+      "params": {
+        "canvas": "The canvas element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal _canvas state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.scene",
+      "label": "Property",
+      "name": "scene",
+      "parent": "EditorService",
+      "signature": "public get scene(): Scene",
+      "description": "Returns the currently loaded Scene object.",
+      "params": {},
+      "returns": "the current Scene object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.camera",
+      "label": "Property",
+      "name": "camera",
+      "parent": "EditorService",
+      "signature": "public get camera(): Camera",
+      "description": "Returns the current editor camera instance.",
+      "params": {},
+      "returns": "the editor Camera instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.gl",
+      "label": "Property",
+      "name": "gl",
+      "parent": "EditorService",
+      "signature": "public get gl(): WebGL2RenderingContext",
+      "description": "Returns the active WebGL2RenderingContext.",
+      "params": {},
+      "returns": "the WebGL2RenderingContext",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.gameEngine",
+      "label": "Property",
+      "name": "gameEngine",
+      "parent": "EditorService",
+      "signature": "public get gameEngine(): Engine | null",
+      "description": "Gets or creates the main Game Engine instance. If it doesn't exist, a new Engine instance is created.",
+      "params": {},
+      "returns": "the game engine instance, or null if it cannot be created",
+      "raises": [],
+      "side_effects": "creates a new Engine instance if null",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.constructor",
+      "label": "Constructor",
+      "name": "EditorService",
+      "parent": "EditorService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by registering core engine dependencies, enabling asset loading, initializing the default editor camera, and setting up subscriptions for settings changes and rendering context availability.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls DependencyManager().registerDependencies(), EditorResourceLoader.register(), initializeEditorCamera(), and subscribes to events from EditorSettingsService and onRenderingContextCreated",
+      "calls": [
+        "DependencyManager.registerDependencies",
+        "EditorResourceLoader.register",
+        "EditorService.initializeEditorCamera",
+        "EditorSettingsService.onSettingsChanged"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.onGlContextCreated",
+      "label": "Method",
+      "name": "EditorService.onGlContextCreated",
+      "parent": "EditorService",
+      "signature": "onGlContextCreated(gl: WebGL2RenderingContext): void",
+      "description": "Callback executed when the rendering context is available; it stores the provided WebGL2RenderingContext in the internal _gl property.",
+      "params": {
+        "gl": "The WebGL2RenderingContext."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal _gl state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.loadScene",
+      "label": "Method",
+      "name": "EditorService.loadScene",
+      "parent": "EditorService",
+      "signature": "loadScene(scene: Scene): void",
+      "description": "Loads a new scene into the editor by setting it as the current scene and instructing the game engine to load it. It then emits the onSceneLoaded event.",
+      "params": {
+        "scene": "The scene object to load."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets the internal currentScene state, calls gameEngine?.loadScene(scene), and emits onSceneLoaded",
+      "calls": [
+        "EditorService.gameEngine.loadScene"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.requestCanvasResize",
+      "label": "Method",
+      "name": "EditorService.requestCanvasResize",
+      "parent": "EditorService",
+      "signature": "requestCanvasResize(): void",
+      "description": "Requests a resize of the rendering canvas by emitting the current renderer width and height through the onCanvasRequestResize BehaviorSubject.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits to onCanvasRequestResize",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.requestScenePlay",
+      "label": "Method",
+      "name": "EditorService.requestScenePlay",
+      "parent": "EditorService",
+      "signature": "requestScenePlay(scene?: Scene): void",
+      "description": "Requests the scene to enter play mode by emitting the onScenePlay event, optionally passing a specific scene.",
+      "params": {
+        "scene": "Optional scene to play."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits onScenePlay",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.requestScenePause",
+      "label": "Method",
+      "name": "EditorService.requestScenePause",
+      "parent": "EditorService",
+      "signature": "requestScenePause(scene?: Scene): void",
+      "description": "Requests the scene to enter pause mode by emitting the onScenePause event, optionally passing a specific scene.",
+      "params": {
+        "scene": "Optional scene to pause."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits onScenePause",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.requestSceneStop",
+      "label": "Method",
+      "name": "EditorService.requestSceneStop",
+      "parent": "EditorService",
+      "signature": "requestSceneStop(scene?: Scene): void",
+      "description": "Requests the scene to stop playback by emitting the onSceneStop event, optionally passing a specific scene.",
+      "params": {
+        "scene": "Optional scene to stop."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits onSceneStop",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.setGizmoMode",
+      "label": "Method",
+      "name": "EditorService.setGizmoMode",
+      "parent": "EditorService",
+      "signature": "public setGizmoMode(mode: GizmoMode): void",
+      "description": "Sets the active gizmo mode for editor interactions by updating the gizmoMode BehaviorSubject.",
+      "params": {
+        "mode": "The desired GizmoMode."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates the gizmoMode BehaviorSubject",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.setTransformSpace",
+      "label": "Method",
+      "name": "EditorService.setTransformSpace",
+      "parent": "EditorService",
+      "signature": "public setTransformSpace(space: TransformSpace): void",
+      "description": "Sets the active transformation space for editor operations by updating the transformSpace BehaviorSubject.",
+      "params": {
+        "space": "The desired TransformSpace."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates the transformSpace BehaviorSubject",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.setToggleWorkspacePanel",
+      "label": "Method",
+      "name": "EditorService.setToggleWorkspacePanel",
+      "parent": "EditorService",
+      "signature": "public setToggleWorkspacePanel(panel: \"left\" | \"right\" | \"footer\", visible: boolean): void",
+      "description": "Toggles the visibility of specific workspace panels based on the provided panel name and visibility boolean.",
+      "params": {
+        "panel": "The panel to toggle (\"left\", \"right\", or \"footer\").",
+        "visible": "Whether the panel should be visible."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.initializeEditorCamera",
+      "label": "Method",
+      "name": "EditorService.initializeEditorCamera",
+      "parent": "EditorService",
+      "signature": "protected initializeEditorCamera(): void",
+      "description": "Initializes the default editor camera by creating a new Camera instance, setting its initial properties (FOV, translation, rotation), adding the EditorCameraBehaviour, and setting it as the main camera.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "creates a Camera instance, modifies its properties, calls Camera.setMainCamera, and adds EditorCameraBehaviour",
+      "calls": [
+        "Camera.setMainCamera",
+        "EditorCameraBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.view2D",
+      "label": "Property",
+      "name": "view2D",
+      "parent": "EditorService",
+      "signature": "private readonly view2D = new Viewport2DController(() => this._camera, (position, forward) => this.placeCamera(position, forward, false));",
+      "description": "An instance of Viewport2DController used to manage the transition between 3D and 2D view modes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.viewport2D",
+      "label": "Property",
+      "name": "viewport2D",
+      "parent": "EditorService",
+      "signature": "public readonly viewport2D = signal(false);",
+      "description": "Signal indicating whether the editor is currently in 2D orthographic view mode.",
+      "params": {},
+      "returns": "a boolean indicating 2D view status",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.setViewport2D",
+      "label": "Method",
+      "name": "EditorService.setViewport2D",
+      "parent": "EditorService",
+      "signature": "public setViewport2D(on: boolean, persist = true): void",
+      "description": "Switches the editor camera between 3D and 2D view modes. If persist is true, it updates and saves the setting in editor settings; otherwise, the change is local.",
+      "params": {
+        "on": "True to switch to 2D view, false to switch to 3D view.",
+        "persist": "If true, updates and saves the setting; otherwise, the change is local."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal viewport2D signal, calls view2D.enter() or view2D.exit(), and potentially calls editorSettings.saveSettings()",
+      "calls": [
+        "EditorService.view2D.enter",
+        "EditorService.view2D.exit",
+        "EditorSettingsService.saveSettings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.viewMode",
+      "label": "Property",
+      "name": "viewMode",
+      "parent": "EditorService",
+      "signature": "public readonly viewMode = signal<ViewMode>(\"scene\");",
+      "description": "Signal indicating the current view mode, which can be either \"scene\" or \"game\".",
+      "params": {},
+      "returns": "the current ViewMode",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.gameCameraMissing",
+      "label": "Property",
+      "name": "gameCameraMissing",
+      "parent": "EditorService",
+      "signature": "public readonly gameCameraMissing = signal(false);",
+      "description": "Signal indicating if the active scene lacks a camera required for the Game view.",
+      "params": {},
+      "returns": "a boolean indicating if the game camera is missing",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.gameAspect",
+      "label": "Property",
+      "name": "gameAspect",
+      "parent": "EditorService",
+      "signature": "public readonly gameAspect = signal<GameAspectId>(GameView.readAspect());",
+      "description": "Signal holding the current aspect ratio ID for the Game view, which is persisted in the browser.",
+      "params": {},
+      "returns": "the current GameAspectId",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GameView.readAspect"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.gameMuted",
+      "label": "Property",
+      "name": "gameMuted",
+      "parent": "EditorService",
+      "signature": "public readonly gameMuted = signal(Sound.muted);",
+      "description": "Signal indicating whether the game audio is currently muted. This state is not saved with the project.",
+      "params": {},
+      "returns": "a boolean indicating if the game is muted",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.setGameMuted",
+      "label": "Method",
+      "name": "EditorService.setGameMuted",
+      "parent": "EditorService",
+      "signature": "public setGameMuted(muted: boolean): void",
+      "description": "Silences the game audio or allows it to be heard again by setting the global Sound.muted state and updating the gameMuted signal.",
+      "params": {
+        "muted": "Boolean indicating whether the game should be muted."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global Sound.muted state and updates the gameMuted signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.setGameAspect",
+      "label": "Method",
+      "name": "EditorService.setGameAspect",
+      "parent": "EditorService",
+      "signature": "public setGameAspect(id: GameAspectId): void",
+      "description": "Sets the active game aspect ID and persists this choice by calling GameView.storeAspect.",
+      "params": {
+        "id": "The GameAspectId to set."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates the gameAspect signal and calls GameView.storeAspect",
+      "calls": [
+        "GameView.storeAspect"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.setViewMode",
+      "label": "Method",
+      "name": "EditorService.setViewMode",
+      "parent": "EditorService",
+      "signature": "public setViewMode(mode: ViewMode): void",
+      "description": "Switches the editor's view mode between \"scene\" and \"game\". If the mode changes, it triggers a call to prepareFrame().",
+      "params": {
+        "mode": "The target ViewMode."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates the viewMode signal and calls prepareFrame()",
+      "calls": [
+        "EditorService.prepareFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.zoomViewport",
+      "label": "Method",
+      "name": "EditorService.zoomViewport",
+      "parent": "EditorService",
+      "signature": "public zoomViewport(event: WheelEvent): void",
+      "description": "Zooms the Scene view to what is under the mouse, but only if the current view mode is \"scene\". It delegates the zoom action to the EditorCameraBehaviour.",
+      "params": {
+        "event": "The wheel event on the viewport's canvas."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService._camera.getBehaviour(EditorCameraBehaviour).zoom.wheel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.prepareFrame",
+      "label": "Method",
+      "name": "EditorService.prepareFrame",
+      "parent": "EditorService",
+      "signature": "public prepareFrame(): void",
+      "description": "Prepares the frame by determining the correct active camera. If the view mode is \"game\" and a scene exists, it attempts to create a GameView instance; otherwise, it uses the default editor camera. It then ensures the correct camera is set as main and adjusts the camera to fit the canvas dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the gameCameraMissing signal and calls Camera.setMainCamera and GameCamera.fit",
+      "calls": [
+        "GameView.camera",
+        "Camera.setMainCamera",
+        "GameCamera.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.addGameCamera",
+      "label": "Method",
+      "name": "EditorService.addGameCamera",
+      "parent": "EditorService",
+      "signature": "public addGameCamera(): Camera | null",
+      "description": "Creates and adds a new Camera entity to the scene, positioning it at the current editor camera's location and orientation. It then sets this new camera as the scene's main camera and emits onSceneUpdated, followed by calling prepareFrame().",
+      "params": {},
+      "returns": "The newly created camera, or null if no scene is loaded",
+      "raises": [],
+      "side_effects": "creates a new Camera instance, adds it to the scene, calls GameView.makeMainCamera, emits onSceneUpdated, and calls prepareFrame()",
+      "calls": [
+        "EditorService.uniqueName",
+        "Camera.setMainCamera",
+        "GameView.makeMainCamera",
+        "EditorService.onSceneUpdated.emit",
+        "EditorService.prepareFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.uniqueName",
+      "label": "Method",
+      "name": "EditorService.uniqueName",
+      "parent": "EditorService",
+      "signature": "private uniqueName(scene: Scene, base: string): string",
+      "description": "Generates a unique name for an entity within a specific scene context by checking existing entity names in the scene's objects against a provided base name.",
+      "params": {
+        "scene": "The scene context.",
+        "base": "The base name string."
+      },
+      "returns": "The unique entity name string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityTree.uniqueName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/editor.service.ts#EditorService.focusEntity",
+      "label": "Method",
+      "name": "EditorService.focusEntity",
+      "parent": "EditorService",
+      "signature": "public focusEntity(entity: SceneEntity | null | undefined): void",
+      "description": "Frames an entity by smoothly moving the camera to center the entity in the view. If in 2D mode, it uses view2D.framePoint; otherwise, it calculates the position using CameraFocus.position and slides the camera.",
+      "params": {
+        "entity": "The entity to focus on, or undefined if none is selected."
+      }}]}

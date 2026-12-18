@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "SceneHistoryService",
+    "source_path": "/editor/scene/history/scene-history.service.ts",
+    "doc_path": "/editor/scene/history/scene-history.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the undo and redo stack for the scene's structure, tracking changes made to entities. It maintains two stacks, 'done' and 'undone', and uses a 'version' signal to notify external systems of state changes. Operations like record, undo, and redo are atomic, ensuring state integrity by managing a 'busy' flag and clearing the entire history upon any execution error."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/scene/history/scene-history.service.ts",
+      "target": "/editor/scene/history/scene-history.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

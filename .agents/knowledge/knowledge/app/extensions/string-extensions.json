@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as a utility layer to augment the native JavaScript String prototype by injecting a custom `capitalize()` method. Its primary architectural role is to provide string manipulation functionality specifically for use within inspector templates. It defensively checks for the method's existence before applying the modification to the global prototype, ensuring idempotency. The function capitalizes the first character of the string while preserving the remainder."
+    "semantic_summary": "This module is responsible for extending the global String prototype in TypeScript to introduce a custom `capitalize` method. Its primary architectural role is to provide a utility function for transforming strings by capitalizing their first character. It ensures idempotency by checking for the method's existence before assignment, making it a foundational string manipulation extension used by other components like inspectors' templates."
   },
   "graph_edges": [
     {

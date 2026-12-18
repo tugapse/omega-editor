@@ -1,0 +1,303 @@
+{
+  "source_path": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#FilterList",
+      "label": "Class",
+      "name": "FilterList",
+      "parent": "",
+      "signature": "export class FilterList {",
+      "description": "Component that manages and displays the ordered list of audio filters applied to an emitter or listener. It provides controls for adding, removing, reordering, and applying presets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FilterFields.toSlider",
+        "ObjectInstanciator.getMetadata",
+        "FilterFields.label",
+        "ObjectInstanciator.instanciateObjectFromJsonData",
+        "this.project.filtersOf",
+        "AudioFilterPresets.create",
+        "this.project.savePreset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#FilterList.toSlider",
+      "label": "Property",
+      "name": "FilterList.toSlider",
+      "parent": "FilterList",
+      "signature": "readonly toSlider = FilterFields.toSlider;",
+      "description": "Provides access to the function used to convert a filter field into a slider representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FilterFields.toSlider"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#FilterList.project",
+      "label": "Property",
+      "name": "FilterList.project",
+      "parent": "FilterList",
+      "signature": "protected readonly project = inject(ProjectSoundService);",
+      "description": "Injects the ProjectSoundService to handle project-specific audio operations, such as saving or retrieving presets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#owner",
+      "label": "Property",
+      "name": "FilterList.owner",
+      "parent": "FilterList",
+      "signature": "@Input({ required: true }) owner!: { filters: AudioFilter[] };",
+      "description": "Input object containing the array of audio filters associated with the emitter or listener.",
+      "params": {
+        "owner": "Object containing the filters array"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#presets",
+      "label": "Property",
+      "name": "FilterList.presets",
+      "parent": "FilterList",
+      "signature": "readonly presets: { id: AudioFilterPreset; label: string }[] = AUDIO_FILTER_PRESETS.map((id) => ({ id, label: tr(`preset.${PRESET_KEYS[id]}`) }));",
+      "description": "A read-only array listing all available built-in audio filter presets, mapping IDs to localized labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#available",
+      "label": "Method",
+      "name": "FilterList.available",
+      "parent": "FilterList",
+      "signature": "get available(): { className: string; label: string }[] {",
+      "description": "Retrieves a list of all available audio filter types by inspecting metadata from the AudioFilter class type.",
+      "params": {},
+      "returns": "An array of objects, each containing the filter's class name and a localized label.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ObjectInstanciator.getMetadata",
+        "FilterFields.label"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#rows",
+      "label": "Method",
+      "name": "FilterList.rows",
+      "parent": "FilterList",
+      "signature": "get rows(): { filter: AudioFilter; label: string; fields: (FilterField & { range: ReturnType<typeof FilterFields.sliderRange> })[]; unknown: boolean }[] {",
+      "description": "Computes and returns the list of rows, where each row represents a filter and its associated editable fields. It rebuilds the cache if the input filters array has changed in length or content.",
+      "params": {},
+      "returns": "An array of row objects, each containing the filter instance, its label, and an array of field objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FilterFields.of",
+        "FilterFields.sliderRange"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#rowCache",
+      "label": "Property",
+      "name": "FilterList.rowCache",
+      "parent": "FilterList",
+      "signature": "private rowCache: { filter: AudioFilter; label: string; fields: (FilterField & { range: ReturnType<typeof FilterFields.sliderRange> })[]; unknown: boolean }[] = [];",
+      "description": "Internal cache storing the computed rows for the filters to prevent recalculation when the list state is stable.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#add",
+      "label": "Method",
+      "name": "FilterList.add",
+      "parent": "FilterList",
+      "signature": "add(event: Event): void {",
+      "description": "Captures a selection event from an HTMLSelectElement, instantiates a new AudioFilter object based on the selected value, and appends it to the owner's filters list.",
+      "params": {
+        "event": "The selection event from the HTMLSelectElement"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the owner's filters array by appending a new filter.",
+      "calls": [
+        "ObjectInstanciator.instanciateObjectFromJsonData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#usePreset",
+      "label": "Method",
+      "name": "FilterList.usePreset",
+      "parent": "FilterList",
+      "signature": "usePreset(event: Event): void {",
+      "description": "Reads the selected value from an HTMLSelectElement. If the value starts with 'project:', it loads the project's saved filters; otherwise, it creates a new set of filters from the preset value and replaces the owner's filters.",
+      "params": {
+        "event": "The selection event from the HTMLSelectElement"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the owner's filters array by replacing it with the selected preset's filters.",
+      "calls": [
+        "this.project.filtersOf",
+        "AudioFilterPresets.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#newPreset",
+      "label": "Property",
+      "name": "FilterList.newPreset",
+      "parent": "FilterList",
+      "signature": "newPreset: string | null = null;",
+      "description": "Holds the name string that is currently being used to define a new preset, or null if no preset is currently being created.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#savePreset",
+      "label": "Method",
+      "name": "FilterList.savePreset",
+      "parent": "FilterList",
+      "signature": "savePreset(): void {",
+      "description": "Persists the current state of the owner's filters as a new project preset, provided a valid, non-empty name has been set in newPreset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls project.savePreset to persist the filter state to the project.",
+      "calls": [
+        "this.project.savePreset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#remove",
+      "label": "Method",
+      "name": "FilterList.remove",
+      "parent": "FilterList",
+      "signature": "remove(filter: AudioFilter): void {",
+      "description": "Removes a specific AudioFilter instance from the owner's filters array.",
+      "params": {
+        "filter": "The AudioFilter instance to be removed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the owner's filters array by filtering out the specified filter.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#move",
+      "label": "Method",
+      "name": "FilterList.move",
+      "parent": "FilterList",
+      "signature": "move(index: number, by: -1 | 1): void {",
+      "description": "Reorders a filter within the owner's list by moving it one position towards the start (-1) or the end (1).",
+      "params": {
+        "index": "The current index of the filter to move",
+        "by": "Direction of movement: -1 for start, 1 for end"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the owner's filters array by reordering its elements.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#slide",
+      "label": "Method",
+      "name": "FilterList.slide",
+      "parent": "FilterList",
+      "signature": "slide(filter: AudioFilter, field: FilterField, event: Event): void {",
+      "description": "Updates a specific property (field) of a filter by reading a numerical value from an input event and converting it using FilterFields.fromSlider.",
+      "params": {
+        "filter": "The AudioFilter instance being modified",
+        "field": "The FilterField defining the property to change",
+        "event": "The input event from the slider"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the filter object by setting its property value.",
+      "calls": [
+        "FilterFields.fromSlider"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#type",
+      "label": "Method",
+      "name": "FilterList.type",
+      "parent": "FilterList",
+      "signature": "type(filter: AudioFilter, field: FilterField, event: Event): void {",
+      "description": "Handles updates for text input fields on a filter. If the field kind is 'text', it sets the value directly; otherwise, it parses the input as a number, clamps it between defined min/max values, and updates the input element's displayed value.",
+      "params": {
+        "filter": "The AudioFilter instance being modified",
+        "field": "The FilterField defining the property to change",
+        "event": "The input event from the text field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the filter object by setting its property value, and updates the input element's value if clamping occurs.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#OWN",
+      "label": "Constant",
+      "name": "OWN",
+      "parent": "",
+      "signature": "const OWN = 'project:';",
+      "description": "A string prefix used to distinguish between project-specific presets and built-in presets when loading presets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/audio-inspector/filter-list/filter-list.ts#PRESET_KEYS",
+      "label": "Constant",
+      "name": "PRESET_KEYS",
+      "parent": "",
+      "signature": "const PRESET_KEYS: Record<AudioFilterPreset, string> = {",
+      "description": "A map that associates specific AudioFilterPreset enum values with their corresponding string keys used in localization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

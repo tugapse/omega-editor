@@ -48,7 +48,7 @@ export class EditorShortcutsService {
     // A terrain tool has strokes of its own to undo.
     if (this.editor.terrainTool.value) return false;
     // With nothing focused, the keys may be meant for a window (the mixer has its own undo).
-    if (target === document.body && this.windows.count) return false;
+    if (target === document.body && this.windows.hasVisible) return false;
     return !(target instanceof Element && target.closest(ELSEWHERE));
   }
 

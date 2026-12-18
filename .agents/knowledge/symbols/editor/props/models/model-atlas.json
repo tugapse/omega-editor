@@ -1,0 +1,246 @@
+{
+  "source_path": "/editor/props/models/model-atlas.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/models/model-atlas.ts#ATLAS_MAX",
+      "label": "Constant",
+      "name": "ATLAS_MAX",
+      "parent": "",
+      "signature": "export const ATLAS_MAX = 2048;",
+      "description": "Defines the largest allowed side dimension for the texture atlas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#CELL_MAX",
+      "label": "Constant",
+      "name": "CELL_MAX",
+      "parent": "",
+      "signature": "export const CELL_MAX = 512;",
+      "description": "Defines the maximum allowed side dimension for an individual cell within the atlas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#COLOUR_CELL",
+      "label": "Constant",
+      "name": "COLOUR_CELL",
+      "parent": "",
+      "signature": "const COLOUR_CELL = 16;",
+      "description": "A constant representing the size of a cell reserved for a plain color material.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#PAD",
+      "label": "Constant",
+      "name": "PAD",
+      "parent": "",
+      "signature": "const PAD = 2;",
+      "description": "Defines the minimum spacing (padding) required between adjacent cells in the atlas to prevent texture bleeding during filtering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#AtlasCell",
+      "label": "Interface",
+      "name": "AtlasCell",
+      "parent": "",
+      "signature": "export interface AtlasCell { x: number; y: number; size: number; }",
+      "description": "Represents the coordinates and dimensions of a single cell within the texture atlas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#AtlasLayout",
+      "label": "Interface",
+      "name": "AtlasLayout",
+      "parent": "",
+      "signature": "export interface AtlasLayout { width: number; height: number; single: boolean; cells: Map<string, AtlasCell>; }",
+      "description": "Describes the final arrangement of materials within the atlas, including overall dimensions and the location of each material cell.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#ModelAtlas",
+      "label": "Class",
+      "name": "ModelAtlas",
+      "parent": "",
+      "signature": "export class ModelAtlas { ... }",
+      "description": "Manages the packing of multiple model materials into a single texture atlas, providing utilities for layout calculation, UV transformation, and pixel generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#ModelAtlas.cellKey",
+      "label": "Method",
+      "name": "ModelAtlas.cellKey",
+      "parent": "ModelAtlas",
+      "signature": "static cellKey(model: number, material: number): string",
+      "description": "Generates a unique string key identifying a specific material cell based on the model index and material index.",
+      "params": {
+        "model": "Index of the model in the list given to the layout.",
+        "material": "The material's index in that model."
+      },
+      "returns": "A string key combining model and material indices.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#ModelAtlas.layout",
+      "label": "Method",
+      "name": "ModelAtlas.layout",
+      "parent": "ModelAtlas",
+      "signature": "static layout(models: readonly ModelSource[]): AtlasLayout",
+      "description": "Calculates the required dimensions and cell map for packing multiple model materials. It first collects all unique material keys and their associated textures. If only one material is present, it creates a single-material layout; otherwise, it calculates grid dimensions based on the number of materials, constrained by ATLAS_MAX and CELL_MAX, and populates the cell map.",
+      "params": {
+        "models": "The array of models to be packed."
+      },
+      "returns": "An AtlasLayout object describing the packing structure.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelAtlas.cellKey",
+        "ModelAtlas.floorPow2",
+        "ModelAtlas.ceilPow2"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#ModelAtlas.uv",
+      "label": "Method",
+      "name": "ModelAtlas.uv",
+      "parent": "ModelAtlas",
+      "signature": "static uv(layout: AtlasLayout, cell: AtlasCell | undefined, u: number, v: number): [number, number]",
+      "description": "Transforms a given UV coordinate (u, v) into the correct normalized coordinate within the atlas cell. If the layout is single, the input UVs are returned unchanged. If no cell is provided, it returns (0, 0). Otherwise, it scales and offsets the UV based on the cell's position and size, applying padding.",
+      "params": {
+        "layout": "The calculated AtlasLayout.",
+        "cell": "The specific AtlasCell coordinates for the material.",
+        "u": "The input U coordinate.",
+        "v": "The input V coordinate."
+      },
+      "returns": "A tuple [number, number] representing the UV coordinate within the atlas.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelAtlas.clamp01"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#ModelAtlas.clampsUvs",
+      "label": "Method",
+      "name": "ModelAtlas.clampsUvs",
+      "parent": "ModelAtlas",
+      "signature": "static clampsUvs(layout: AtlasLayout, model: ModelSource): boolean",
+      "description": "Checks if any material within a given model requires UV clamping during atlas generation. It returns true if the layout is not single and if any part of the model has UV coordinates outside the range [-0.001, 1.001].",
+      "params": {
+        "layout": "The calculated AtlasLayout.",
+        "model": "The ModelSource object to check."
+      },
+      "returns": "A boolean indicating if UV clamping is necessary.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#ModelAtlas.pixels",
+      "label": "Method",
+      "name": "ModelAtlas.pixels",
+      "parent": "ModelAtlas",
+      "signature": "static pixels(layout: AtlasLayout, models: readonly ModelSource[]): TexturePixels",
+      "description": "Generates the final pixel data for the entire texture atlas based on the provided layout and models. If the layout is single, it returns the image directly. For multi-material atlases, it iterates over all cells, scales the material image to fit the cell size using PixelResizer.fit, and writes the resulting RGBA data sequentially into a Uint8ClampedArray.",
+      "params": {
+        "layout": "The calculated AtlasLayout.",
+        "models": "The array of models corresponding to the layout order."
+      },
+      "returns": "A TexturePixels object containing the width, height, and pixel data array.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PixelResizer.fit",
+        "ModelAtlas.clamp01"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#ModelAtlas.clamp01",
+      "label": "Method",
+      "name": "ModelAtlas.clamp01",
+      "parent": "ModelAtlas",
+      "signature": "private static clamp01(x: number): number",
+      "description": "Clamps a given number x to be within the inclusive range of 0 to 1.",
+      "params": {
+        "x": "The number to clamp."
+      },
+      "returns": "The clamped number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#ModelAtlas.floorPow2",
+      "label": "Method",
+      "name": "ModelAtlas.floorPow2",
+      "parent": "ModelAtlas",
+      "signature": "private static floorPow2(x: number): number",
+      "description": "Calculates the largest power of 2 that is less than or equal to the input value x.",
+      "params": {
+        "x": "The input value."
+      },
+      "returns": "The largest power of 2 less than or equal to x.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/models/model-atlas.ts#ModelAtlas.ceilPow2",
+      "label": "Method",
+      "name": "ModelAtlas.ceilPow2",
+      "parent": "ModelAtlas",
+      "signature": "private static ceilPow2(x: number): number",
+      "description": "Calculates the smallest power of 2 that is greater than or equal to the input value x.",
+      "params": {
+        "x": "The input value."
+      },
+      "returns": "The smallest power of 2 greater than or equal to x.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

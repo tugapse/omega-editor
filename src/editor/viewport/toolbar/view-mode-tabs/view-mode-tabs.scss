@@ -1,0 +1,25 @@
+:host {
+  display: inline-flex;
+}
+
+.view-tabs {
+  display: inline-flex;
+  border: var(--editor-panel-border);
+  border-radius: 6px;
+  overflow: hidden;
+  button {
+    border: 0;
+    background: var(--editor-icon-button-background, transparent);
+    color: var(--editor-icon-button-color);
+    font: inherit;
+    font-size: 12px;
+    padding: 3px 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    &:hover { background: var(--editor-icon-button-hover-background); color: var(--editor-icon-button-hover-color); }
+    &.on { background: var(--editor-icon-button-selected-background); color: var(--editor-icon-button-selected-color); }
+    &:focus-visible { outline: none; box-shadow: var(--editor-focus-shadow); }
+  }
+}

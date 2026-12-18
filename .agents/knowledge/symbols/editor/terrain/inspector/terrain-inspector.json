@@ -1,0 +1,110 @@
+{
+  "source_path": "/editor/terrain/inspector/terrain-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.ts#TerrainInspector",
+      "label": "Class",
+      "name": "TerrainInspector",
+      "parent": "",
+      "signature": "export class TerrainInspector implements OnInit, OnDestroy",
+      "description": "The terrain's inspector shell, which owns the tab bar and component-scoped state service. It delegates domain-specific inspection to dedicated tab components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.ts#TerrainInspector.tr",
+      "label": "Property",
+      "name": "TerrainInspector.tr",
+      "parent": "TerrainInspector",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only property holding the translation function imported from 'terrain-labels'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.ts#TerrainInspector.terrain",
+      "label": "Property",
+      "name": "TerrainInspector.terrain",
+      "parent": "TerrainInspector",
+      "signature": "@Input() terrain!: TerrainBehaviour;",
+      "description": "The terrain behaviour object that is being inspected by this component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.ts#TerrainInspector.tabs",
+      "label": "Property",
+      "name": "TerrainInspector.tabs",
+      "parent": "TerrainInspector",
+      "signature": "readonly tabs: { id: TerrainTab; labelKey: string }[] = [ { id: 'sculpt', labelKey: 'button.sculpt' }, { id: 'paint', labelKey: 'button.paint' }, { id: 'layers', labelKey: 'button.layers' }, { id: 'plants', labelKey: 'button.plants' }, { id: 'caves', labelKey: 'button.caves' }, { id: 'chunks', labelKey: 'button.chunks' } ];",
+      "description": "A read-only array defining the available inspection tabs, each containing an ID and a corresponding label key.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.ts#TerrainInspector.constructor",
+      "label": "Constructor",
+      "name": "TerrainInspector.constructor",
+      "parent": "TerrainInspector",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService, private readonly cdr: ChangeDetectorRef)",
+      "description": "Initializes the component by injecting the state service and the change detector reference.",
+      "params": {
+        "state": "The state service managing the inspector's state.",
+        "cdr": "The change detector reference for manual change detection."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.ts#TerrainInspector.ngOnInit",
+      "label": "Method",
+      "name": "TerrainInspector.ngOnInit",
+      "parent": "TerrainInspector",
+      "signature": "ngOnInit(): void",
+      "description": "Initializes the state service using the provided terrain object. It schedules a change detection cycle to reflect the initial state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.init"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/terrain-inspector.ts#TerrainInspector.ngOnDestroy",
+      "label": "Method",
+      "name": "TerrainInspector.ngOnDestroy",
+      "parent": "TerrainInspector",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up the state service when the component is destroyed to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.destroy"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

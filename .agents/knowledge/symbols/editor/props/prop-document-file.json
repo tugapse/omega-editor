@@ -1,0 +1,368 @@
+{
+  "source_path": "/editor/props/prop-document-file.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile",
+      "label": "Class",
+      "name": "PropDocumentFile",
+      "parent": "",
+      "signature": "export class PropDocumentFile {",
+      "description": "Service that handles the serialization and deserialization of .prop documents, acting as the primary interface for reading and writing prop asset data to and from disk.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.from",
+      "label": "Method",
+      "name": "PropDocumentFile.from",
+      "parent": "PropDocumentFile",
+      "signature": "static from(raw: any): PropDocument",
+      "description": "Constructs a validated PropDocument from raw parsed JSON data. It determines the document's category, applies defaults from PropDefaults, clamps numerical values using PropDocumentFile.number, and constructs the recipe based on the generator ID.",
+      "params": {
+        "raw": "The parsed JSON data object."
+      },
+      "returns": "A fully constructed PropDocument object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDefaults.create",
+        "PropDocumentFile.number",
+        "PropDocumentFile.recipe",
+        "PropDocumentFile.material"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.read",
+      "label": "Method",
+      "name": "PropDocumentFile.read",
+      "parent": "PropDocumentFile",
+      "signature": "static read(text: string): PropDocument",
+      "description": "Reads a .prop file provided as a string. It extracts the raw data using EditorDocuments.read with the 'prop' asset kind, and then constructs the PropDocument using PropDocumentFile.from.",
+      "params": {
+        "text": "The string content of the .prop file."
+      },
+      "returns": "The resulting PropDocument.",
+      "raises": [
+        "DocumentError when it is not a prop document this editor can read."
+      ],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.read",
+        "PropDocumentFile.from"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.write",
+      "label": "Method",
+      "name": "PropDocumentFile.write",
+      "parent": "PropDocumentFile",
+      "signature": "static write(prop: PropDocument): string",
+      "description": "Serializes a PropDocument object into its raw JSON string format. It delegates the serialization process to EditorDocuments.write using the 'prop' format.",
+      "params": {
+        "prop": "The PropDocument object to serialize."
+      },
+      "returns": "The serialized JSON string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.bakedName",
+      "label": "Method",
+      "name": "PropDocumentFile.bakedName",
+      "parent": "PropDocumentFile",
+      "signature": "static bakedName(propFile: string): string",
+      "description": "Appends the '.bin' extension to a given prop file name to generate the name used for a baked prop asset.",
+      "params": {
+        "propFile": "The base .prop file name."
+      },
+      "returns": "The file name with the .bin extension appended.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.number",
+      "label": "Method",
+      "name": "PropDocumentFile.number",
+      "parent": "PropDocumentFile",
+      "signature": "private static number(v: unknown, fallback: number, min = -Infinity, max = Infinity): number",
+      "description": "Clamps an input value to ensure it is a finite number within specified bounds. If the input is not a finite number, it returns the provided fallback value.",
+      "params": {
+        "v": "The input value to check and clamp.",
+        "fallback": "The value to use if the input is not a finite number.",
+        "min": "The minimum acceptable value (default: -Infinity).",
+        "max": "The maximum acceptable value (default: Infinity)."
+      },
+      "returns": "The clamped or fallback number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.color",
+      "label": "Method",
+      "name": "PropDocumentFile.color",
+      "parent": "PropDocumentFile",
+      "signature": "private static color(v: unknown, fallback: string): string",
+      "description": "Validates if an input value is a hex color string (e.g., '#RRGGBB'). If it matches the format, it returns the string; otherwise, it returns the provided fallback color.",
+      "params": {
+        "v": "The value to check for hex color format.",
+        "fallback": "The default color string to return if validation fails."
+      },
+      "returns": "The validated or fallback color string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.rock",
+      "label": "Method",
+      "name": "PropDocumentFile.rock",
+      "parent": "PropDocumentFile",
+      "signature": "private static rock(raw: any): RockRecipe",
+      "description": "Parses raw data specific to rock recipes. It applies numerical clamping and color validation to fields like detail, lumps, and color, using DEFAULT_ROCK_RECIPE as the base for fallbacks.",
+      "params": {
+        "raw": "The raw data object containing rock recipe properties."
+      },
+      "returns": "A RockRecipe object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.number",
+        "PropDocumentFile.color"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.grass",
+      "label": "Method",
+      "name": "PropDocumentFile.grass",
+      "parent": "PropDocumentFile",
+      "signature": "private static grass(raw: any): GrassRecipe",
+      "description": "Parses raw data specific to grass recipes. It validates and clamps various parameters such as blade count, segment count, and spread, using DEFAULT_GRASS_RECIPE for missing values.",
+      "params": {
+        "raw": "The raw data object containing grass recipe properties."
+      },
+      "returns": "A GrassRecipe object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.number",
+        "PropDocumentFile.color"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.model",
+      "label": "Method",
+      "name": "PropDocumentFile.model",
+      "parent": "PropDocumentFile",
+      "signature": "private static model(raw: any): ModelRecipe",
+      "description": "Parses raw data for model recipes. It filters and limits the list of model names to a maximum of MAX_VARIANTS, and clamps reduction values.",
+      "params": {
+        "raw": "The raw data object containing model recipe properties."
+      },
+      "returns": "A ModelRecipe object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.number"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.curve",
+      "label": "Method",
+      "name": "PropDocumentFile.curve",
+      "parent": "PropDocumentFile",
+      "signature": "private static curve(raw: unknown, fallback: TreeCurve): TreeCurve",
+      "description": "Processes raw data intended to define a curve (e.g., radius curve). It filters the input to ensure points are valid [number, number] pairs, clamps coordinates using PropDocumentFile.number, sorts the points by the first coordinate, and limits the result to 16 points.",
+      "params": {
+        "raw": "The raw data, expected to be an array of points.",
+        "fallback": "The default curve structure to use if raw data is not an array."
+      },
+      "returns": "A TreeCurve object containing the processed curve points.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.number"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.node",
+      "label": "Method",
+      "name": "PropDocumentFile.node",
+      "parent": "PropDocumentFile",
+      "signature": "private static node(raw: any): TreeNode | null",
+      "description": "Parses raw data to construct a single TreeNode, specifically handling 'trunk', 'branch', and 'leaf' kinds. It applies specific validation and clamping based on the node type, using predefined defaults for each kind.",
+      "params": {
+        "raw": "The raw data object representing a single tree node."
+      },
+      "returns": "A TreeNode object if the kind is recognized, otherwise null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.number",
+        "PropDocumentFile.curve"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.foliage",
+      "label": "Method",
+      "name": "PropDocumentFile.foliage",
+      "parent": "PropDocumentFile",
+      "signature": "private static foliage(raw: any): Foliage",
+      "description": "Parses raw data to construct a Foliage object. It uses the oneOf helper to determine the form and layout, and clamps various parameters like count, length, and spread using PropDocumentFile.number.",
+      "params": {
+        "raw": "The raw data object containing foliage properties."
+      },
+      "returns": "A Foliage object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.number",
+        "oneOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.tree",
+      "label": "Method",
+      "name": "PropDocumentFile.tree",
+      "parent": "PropDocumentFile",
+      "signature": "private static tree(raw: any): TreeRecipe",
+      "description": "Parses raw data to construct a TreeRecipe. It first attempts to parse all nodes using PropDocumentFile.node, then specifically identifies the trunk and the remaining nodes, ensuring the structure adheres to the MAX_TREE_NODES limit.",
+      "params": {
+        "raw": "The raw data object containing tree recipe properties."
+      },
+      "returns": "A TreeRecipe object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.node",
+        "PropDocumentFile.foliage",
+        "PropDocumentFile.color"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.recipe",
+      "label": "Method",
+      "name": "PropDocumentFile.recipe",
+      "parent": "PropDocumentFile",
+      "signature": "private static recipe(generator: GeneratorId, raw: any): GeneratorRecipes[GeneratorId]",
+      "description": "Routes the raw data parsing to the correct recipe parser based on the generator ID. It calls specialized methods like PropDocumentFile.grass, PropDocumentFile.model, or PropDocumentFile.tree, defaulting to PropDocumentFile.rock if the generator is unrecognized.",
+      "params": {
+        "generator": "The GeneratorId determining the recipe type.",
+        "raw": "The raw data object."
+      },
+      "returns": "The appropriate recipe object (e.g., RockRecipe, GrassRecipe).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.grass",
+        "PropDocumentFile.model",
+        "PropDocumentFile.tree",
+        "PropDocumentFile.rock"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.part",
+      "label": "Method",
+      "name": "PropDocumentFile.part",
+      "parent": "PropDocumentFile",
+      "signature": "private static part(raw: any): PartTextures | null",
+      "description": "Parses raw data for a single part texture definition. It extracts albedo and normal maps if present, clamps the strength value, and calculates the repeat factor if provided.",
+      "params": {
+        "raw": "The raw data object for a single part."
+      },
+      "returns": "A PartTextures object, or null if no texture data (albedo or normal) is present.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.number"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#PropDocumentFile.material",
+      "label": "Method",
+      "name": "PropDocumentFile.material",
+      "parent": "PropDocumentFile",
+      "signature": "private static material(raw: any): PropMaterial",
+      "description": "Constructs the PropMaterial object from raw data. It iterates over provided parts, calling PropDocumentFile.part for each, and includes legacy logic to automatically create a WHOLE_PART texture entry if an albedo PNG source exists but no explicit WHOLE_PART part is defined.",
+      "params": {
+        "raw": "The raw data object containing material properties."
+      },
+      "returns": "A PropMaterial object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.part"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#MAX_TREE_NODES",
+      "label": "Constant",
+      "name": "MAX_TREE_NODES",
+      "parent": "",
+      "signature": "export const MAX_TREE_NODES = 8;",
+      "description": "Defines the maximum number of nodes allowed in a tree structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#oneOf",
+      "label": "Function",
+      "name": "oneOf",
+      "parent": "",
+      "signature": "const oneOf = <T extends string>(v: unknown, list: readonly T[], otherwise: T): T => (list.includes(v as T) ? (v as T) : otherwise);",
+      "description": "Selects a value from a provided list if it matches the input value; otherwise, it returns a specified default value.",
+      "params": {
+        "v": "The value to check.",
+        "list": "The array of acceptable values.",
+        "otherwise": "The default value to return if no match is found."
+      },
+      "returns": "The matching value or the otherwise value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/prop-document-file.ts#MAX_PARTS",
+      "label": "Constant",
+      "name": "MAX_PARTS",
+      "parent": "",
+      "signature": "const MAX_PARTS = 64;",
+      "description": "Defines the maximum number of parts a document may contain for material mapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,446 @@
+{
+  "source_path": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#TerrainBiomeEditor",
+      "label": "Class",
+      "name": "TerrainBiomeEditor",
+      "parent": "",
+      "signature": "export class TerrainBiomeEditor implements OnInit, OnDestroy {",
+      "description": "Component that manages the user interface and logic for configuring terrain biomes within the relief generator inspector. It subscribes to state changes to trigger preview redraws and handles biome property modifications.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to state changes and triggers canvas rendering.",
+      "calls": [
+        "TerrainInspectorStateService.previewChanged$",
+        "BiomeEditor.starting",
+        "this.state.requestPreview()",
+        "ReliefPreviewRenderer.relief",
+        "ReliefPreviewRenderer.biomeBar",
+        "this.cdr.detectChanges()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#biomeBarCanvas",
+      "label": "Property",
+      "name": "biomeBarCanvas",
+      "parent": "TerrainBiomeEditor",
+      "signature": "@ViewChild('biomeBar') set biomeBarCanvas(ref: ElementRef<HTMLCanvasElement> | undefined)",
+      "description": "Sets the reference to the biome bar canvas element when it is available in the template. If the element is found, it immediately schedules a preview redraw.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Schedules a preview redraw upon element detection.",
+      "calls": [
+        "this.schedulePreview()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#biomeMapCanvas",
+      "label": "Property",
+      "name": "biomeMapCanvas",
+      "parent": "TerrainBiomeEditor",
+      "signature": "@ViewChild('biomeMap') set biomeMapCanvas(ref: ElementRef<HTMLCanvasElement> | undefined)",
+      "description": "Sets the reference to the biome map canvas element when it is available in the template. If the element is found, it immediately schedules a preview redraw.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Schedules a preview redraw upon element detection.",
+      "calls": [
+        "this.schedulePreview()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#constructor",
+      "label": "Constructor",
+      "name": "constructor",
+      "parent": "TerrainBiomeEditor",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService, private readonly cdr: ChangeDetectorRef)",
+      "description": "Initializes the component by receiving the state service and change detector reference.",
+      "params": {
+        "state": "The service managing the terrain inspector state.",
+        "cdr": "The ChangeDetectorRef used to manually trigger change detection."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "parent": "TerrainBiomeEditor",
+      "signature": "ngOnInit(): void",
+      "description": "Subscribes to the state's previewChanged observable upon component initialization. When a state change occurs, it queues a preview redraw.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to state changes.",
+      "calls": [
+        "this.state.previewChanged$.subscribe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "parent": "TerrainBiomeEditor",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources when the component is destroyed by unsubscribing from the state change observable and canceling any pending animation frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Unsubscribes from state and cancels animation frame.",
+      "calls": [
+        "this.previewSub?.unsubscribe",
+        "cancelAnimationFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#biomes",
+      "label": "Property",
+      "name": "biomes",
+      "parent": "TerrainBiomeEditor",
+      "signature": "get biomes() { return this.state.biomes; }",
+      "description": "Returns the current state of biomes held by the terrain inspector state service.",
+      "params": {},
+      "returns": "TerrainBiome[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#biomeListOpen",
+      "label": "Property",
+      "name": "biomeListOpen",
+      "parent": "TerrainBiomeEditor",
+      "signature": "get biomeListOpen(): boolean { return !this.state.isFolded('biomes'); }",
+      "description": "Determines if the biome configuration panel is currently expanded and visible.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.state.isFolded"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#toggleBiomes",
+      "label": "Method",
+      "name": "toggleBiomes",
+      "parent": "TerrainBiomeEditor",
+      "signature": "toggleBiomes(): void",
+      "description": "Toggles the visibility of the biome configuration panel. If it is currently visible, it sets the state to null; otherwise, it initializes the biome editor state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by setting biomes to null or initializing it, and requests a preview update.",
+      "calls": [
+        "BiomeEditor.starting",
+        "this.state.requestPreview()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#setBiomeField",
+      "label": "Method",
+      "name": "setBiomeField",
+      "parent": "TerrainBiomeEditor",
+      "signature": "setBiomeField(f: BiomeField, e: Event): void",
+      "description": "Updates a specific biome field value based on an input event. It parses the input value, ensures it is a finite number, and updates the state before requesting a preview.",
+      "params": {
+        "f": "The BiomeField structure to modify.",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by updating the specific biome field, and requests a preview update.",
+      "calls": [
+        "Biomes.clone",
+        "this.state.requestPreview()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#formatBiomeField",
+      "label": "Method",
+      "name": "formatBiomeField",
+      "parent": "TerrainBiomeEditor",
+      "signature": "formatBiomeField(f: BiomeField, v: number): string",
+      "description": "Formats a numeric biome field value into a readable string representation using the ReliefOptions formatting utility.",
+      "params": {
+        "f": "The BiomeField structure.",
+        "v": "The numeric value to format."
+      },
+      "returns": "The formatted string representation of the value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReliefOptions.format"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#toggleBiomeList",
+      "label": "Method",
+      "name": "toggleBiomeList",
+      "parent": "TerrainBiomeEditor",
+      "signature": "toggleBiomeList(): void",
+      "description": "Toggles the fold state associated with the 'biomes' section within the state service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by toggling the fold state.",
+      "calls": [
+        "this.state.toggleFold"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#isBiomeOpen",
+      "label": "Method",
+      "name": "isBiomeOpen",
+      "parent": "TerrainBiomeEditor",
+      "signature": "isBiomeOpen(k: number): boolean",
+      "description": "Checks if a specific biome index is currently marked as open in the state's openBiomes set.",
+      "params": {
+        "k": "The index of the biome."
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#toggleBiome",
+      "label": "Method",
+      "name": "toggleBiome",
+      "parent": "TerrainBiomeEditor",
+      "signature": "toggleBiome(k: number): void",
+      "description": "Toggles the open state for a given biome index. If the index is not currently open, it is added; otherwise, it is removed from the open set.",
+      "params": {
+        "k": "The index of the biome to toggle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by adding or removing the index from the openBiomes set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#openBiome",
+      "label": "Method",
+      "name": "openBiome",
+      "parent": "TerrainBiomeEditor",
+      "signature": "openBiome(k: number): void",
+      "description": "Opens a specific biome index. It first ensures the main biome list is open, and then adds the index to the set of open biomes.",
+      "params": {
+        "k": "The index of the biome to open."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by opening the biome list and adding the index to openBiomes.",
+      "calls": [
+        "this.toggleBiomeList",
+        "this.state.openBiomes = new Set([...this.state.openBiomes, k])"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#biomeFrom",
+      "label": "Method",
+      "name": "biomeFrom",
+      "parent": "TerrainBiomeEditor",
+      "signature": "biomeFrom(k: number): number",
+      "description": "Retrieves the 'upTo' value of the biome immediately preceding the given index k. It defaults to 0 if the index is 0 or if the biomes state is unavailable.",
+      "params": {
+        "k": "The index of the biome."
+      },
+      "returns": "The calculated 'upTo' value, defaulting to 0 if invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#biomeSummary",
+      "label": "Method",
+      "name": "biomeSummary",
+      "parent": "TerrainBiomeEditor",
+      "signature": "biomeSummary(k: number): string",
+      "description": "Generates a descriptive summary string for a biome at index k. It calculates the range based on the preceding biome's 'upTo' value and the current biome's properties.",
+      "params": {
+        "k": "The index of the biome to summarize."
+      },
+      "returns": "The formatted summary string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.biomeFrom",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#addBiome",
+      "label": "Method",
+      "name": "addBiome",
+      "parent": "TerrainBiomeEditor",
+      "signature": "addBiome(): void",
+      "description": "Adds a new biome to the existing biome configuration. It updates the state, adds the new biome's index to the open set, and requests a preview update.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by adding a new biome and updating openBiomes.",
+      "calls": [
+        "BiomeEditor.add",
+        "this.state.requestPreview()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#removeBiome",
+      "label": "Method",
+      "name": "removeBiome",
+      "parent": "TerrainBiomeEditor",
+      "signature": "removeBiome(k: number): void",
+      "description": "Removes a biome at the specified index k. It adjusts the indices of all subsequent biomes in the openBiomes set and updates the state, ensuring the biomeBrush remains valid.",
+      "params": {
+        "k": "The index of the biome to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by removing a biome and remapping indices in openBiomes.",
+      "calls": [
+        "BiomeEditor.remove",
+        "this.state.requestPreview()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#editBiome",
+      "label": "Method",
+      "name": "editBiome",
+      "parent": "TerrainBiomeEditor",
+      "signature": "editBiome(k: number, change: Partial<TerrainBiome>): void",
+      "description": "Applies partial updates to the properties of a biome at index k. It updates the state using BiomeEditor.update and subsequently requests a preview redraw.",
+      "params": {
+        "k": "The index of the biome to edit.",
+        "change": "A partial object containing the fields to change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by updating the biome properties, and requests a preview update.",
+      "calls": [
+        "BiomeEditor.update",
+        "this.state.requestPreview()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#setBiomeNumber",
+      "label": "Method",
+      "name": "setBiomeNumber",
+      "parent": "TerrainBiomeEditor",
+      "signature": "setBiomeNumber(k: number, key: 'upTo' | 'trees' | 'grass', e: Event): void",
+      "description": "Sets a specific numeric field ('upTo', 'trees', or 'grass') for a biome at index k. It parses the input value, divides it by 100, and calls editBiome to apply the change.",
+      "params": {
+        "k": "The index of the biome.",
+        "key": "The field key ('upTo', 'trees', or 'grass').",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by updating the biome field, and requests a preview update.",
+      "calls": [
+        "this.editBiome"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#biomeLayerItems",
+      "label": "Method",
+      "name": "biomeLayerItems",
+      "parent": "TerrainBiomeEditor",
+      "signature": "biomeLayerItems(b: TerrainBiome): ChipToggleItem[]",
+      "description": "Generates an array of ChipToggleItem objects representing the layers associated with a given biome. It checks the biome's layer activation status against the global layers.",
+      "params": {
+        "b": "The TerrainBiome object for which to generate layer items."
+      },
+      "returns": "ChipToggleItem[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BiomeEditor.hasLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#toggleBiomeLayer",
+      "label": "Method",
+      "name": "toggleBiomeLayer",
+      "parent": "TerrainBiomeEditor",
+      "signature": "toggleBiomeLayer(k: number, layer: number): void",
+      "description": "Toggles the activation state of a specific layer within a biome. It updates the biome's layer configuration within the state.",
+      "params": {
+        "k": "The index of the biome.",
+        "layer": "The index of the layer to toggle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by toggling a layer's activation status.",
+      "calls": [
+        "BiomeEditor.toggleLayer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#schedulePreview",
+      "label": "Method",
+      "name": "schedulePreview",
+      "parent": "TerrainBiomeEditor",
+      "signature": "private schedulePreview(): void",
+      "description": "Cancels any previously scheduled frame and schedules a new preview redraw using requestAnimationFrame. This ensures only the latest state change triggers a render.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Schedules a rendering frame.",
+      "calls": [
+        "cancelAnimationFrame",
+        "requestAnimationFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/biome-editor/terrain-biome-editor.ts#drawPreview",
+      "label": "Method",
+      "name": "drawPreview",
+      "parent": "TerrainBiomeEditor",
+      "signature": "private drawPreview(): void",
+      "description": "Executes the actual rendering of the biome map and biome bar previews. It first checks for valid state data, calculates the area, retrieves biome overrides, and then calls the ReliefPreviewRenderer to generate and draw image data onto the respective canvases.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas elements by drawing image data, and triggers Angular change detection.",
+      "calls": [
+        "Heightmaps.areaOf",
+        "this.state.terrain.grid.biomeOverrides",
+        "ReliefPreviewRenderer.relief",
+        "ReliefPreviewRenderer.biomeBar",
+        "this.cdr.detectChanges()"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

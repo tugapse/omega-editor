@@ -1,0 +1,183 @@
+{
+  "source_path": "/editor/props/generators/tree/tree.spec.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/props/generators/tree/tree.spec.ts#treeDoc",
+      "label": "Function",
+      "name": "treeDoc",
+      "parent": "",
+      "signature": "function treeDoc(recipe: TreeRecipe = structuredClone(DEFAULT_TREE_RECIPE)): PropDocument",
+      "description": "Creates a default tree document by merging PropDefaults for 'tree' with a provided recipe, and then explicitly setting variants to 2 and defining LOD levels.",
+      "params": {
+        "recipe": "The tree recipe to use, defaults to a clone of DEFAULT_TREE_RECIPE"
+      },
+      "returns": "A PropDocument object representing the tree configuration.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDefaults.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('tree generator', () => { ... })",
+      "description": "Groups related tests for the tree generator functionality.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('is the default for new trees', () => { ... })",
+      "description": "Executes a single test case to verify the default structure of a newly created tree document.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('reads curves and seeds the same way every time', () => { ... })",
+      "description": "Executes a test case to confirm that TreeCurves calculations and TreeRandom seeding produce deterministic results.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeCurves.at",
+        "TreeRandom.seeded"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('grows each function on the branches of the one before', () => { ... })",
+      "description": "Executes a test to simulate tree growth using TreeGrower.grow() and verifies the resulting level progression and leaf count against expected bounds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeGrower.grow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('bakes a tree about 1 high, lighter at every level, with wind and AO', () => { ... })",
+      "description": "Executes a test to bake tree geometry using PropBake.geometry() and asserts properties like mesh count, footprint height, and the presence of wind and AO data across vertices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropBake.geometry",
+        "PropBake.stats"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('cuts out leaf cards and draws them on both sides', () => { ... })",
+      "description": "Executes a test to verify leaf card rendering by generating input data using PropBake.binInput() and checking the resulting texture's double-sided property and pixel alpha values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropBake.binInput",
+        "PropBake.geometry",
+        "TreeTexture.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('round-trips and repairs tree recipes', () => { ... })",
+      "description": "Executes a test to confirm that tree recipes can be successfully written to and read back from a file format, and also tests parsing from a raw object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropDocumentFile.read",
+        "PropDocumentFile.write",
+        "PropDocumentFile.from"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('bakes every preset', () => { ... })",
+      "description": "Iterates over all defined tree presets in TREE_PRESETS and runs PropBake.geometry() on each to ensure all presets generate meshes with indices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropBake.geometry"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('tree clumps', () => { ... })",
+      "description": "Groups related tests for tree clump geometry validation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/generators/tree/tree.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it(`${coarseClumps ? 'far' : 'near'}: every face looks out and has its share of the texture`, () => { ... })",
+      "description": "Executes a test case to validate that every face generated by TreeMeshBuilder.build() points outwards (normal check) and that the UV area for each triangle is greater than a specified threshold.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TreeMeshBuilder.build"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

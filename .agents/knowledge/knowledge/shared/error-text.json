@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "ErrorText",
+    "source_path": "/shared/error-text.ts",
+    "doc_path": "/shared/error-text.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides the static utility class ErrorText, designed to synthesize user-friendly error messages. Its primary function, ErrorText.of, analyzes an input error object, specifically checking if it is an HttpErrorResponse to extract detailed messages. If parsing fails or the status is 0, it utilizes a translation service for a default server unreachable message, otherwise returning a provided fallback string."
+  },
+  "graph_edges": [
+    {
+      "source": "/shared/error-text.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/common/http"
+    ],
+    "has_side_effects": false
+  }
+}

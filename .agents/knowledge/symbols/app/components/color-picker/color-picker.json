@@ -7,7 +7,7 @@
       "name": "ColorPickerComponent",
       "parent": "",
       "signature": "export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy",
-      "description": "Component that manages the visual representation and manipulation of color values across various color models (RGB, HSV, HSL, CMYK) via interactive sliders and a color area. It handles initialization, user interaction via mouse events, and emits color changes.",
+      "description": "Component that provides a visual color picker interface, allowing users to select colors by interacting with a color area, hue slider, and alpha slider. It manages the conversion between RGB, HSV, HSL, Hex, and CMYK color models.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,14 +20,14 @@
       "label": "Property",
       "name": "ColorPickerComponent.color",
       "parent": "ColorPickerComponent",
-      "signature": "set color(value: { r: number, g: number, b: number, a: number })",
-      "description": "Sets the initial color of the component. When a new color object is provided, it converts the RGB values to HSV, updates the component's internal color state (hue, saturation, value, alpha), and recalculates all derived color representations before updating the UI pointers.",
+      "signature": "@Input() set color(value: { r: number, g: number, b: number, a: number })",
+      "description": "Sets the initial color state of the component. When set, it converts the input RGB values to HSV, updates internal state, and recalculates all derived color formats.",
       "params": {
-        "value": "The color object containing r, g, b, and a values"
+        "value": "The color object containing R, G, B, and A values (0-1 range)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Updates internal state (hue, saturation, value, alpha) and triggers UI updates.",
+      "side_effects": "updates internal state (hue, saturation, value, alpha), calls updateAllColors, and updates pointer positions.",
       "calls": [
         "ColorPickerComponent.rgb01ToHsv",
         "ColorPickerComponent.updateAllColors",
@@ -38,16 +38,30 @@
       "docstring_drift": ""
     },
     {
+      "id": "/app/components/color-picker/color-picker.ts#ColorPickerComponent.showAlpha",
+      "label": "Property",
+      "name": "ColorPickerComponent.showAlpha",
+      "parent": "ColorPickerComponent",
+      "signature": "@Input() showAlpha = true",
+      "description": "Determines whether the alpha (opacity) slider is visible on the component interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
       "id": "/app/components/color-picker/color-picker.ts#ColorPickerComponent.colorChange",
       "label": "Property",
       "name": "ColorPickerComponent.colorChange",
       "parent": "ColorPickerComponent",
-      "signature": "public colorChange = new EventEmitter<{ rgba: { r: number, g: number, b: number, a: number }, hex: string }>()",
-      "description": "An output event emitter that broadcasts the current color state whenever it changes due to user interaction or input. It emits an object containing the RGBA representation and the hexadecimal string.",
+      "signature": "@Output() colorChange = new EventEmitter<{ rgba: { r: number, g: number, b: number, a: number }, hex: string }>()",
+      "description": "Emits an event containing the current RGBA values and the Hex string whenever the selected color changes.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Emits an event containing the current color data.",
+      "side_effects": "emits an event containing the current color state.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -57,7 +71,7 @@
       "name": "ColorPickerComponent.hue",
       "parent": "ColorPickerComponent",
       "signature": "public hue: number = 286",
-      "description": "Stores the hue component of the color, represented as an angle in degrees (0-360). This value is derived from the input RGB color or user interaction.",
+      "description": "Stores the current hue value, represented in degrees (0-360).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -71,7 +85,7 @@
       "name": "ColorPickerComponent.saturation",
       "parent": "ColorPickerComponent",
       "signature": "public saturation: number = 0.41",
-      "description": "Stores the saturation component of the color, represented as a ratio (0-1). This value is derived from the input RGB color or user interaction.",
+      "description": "Stores the current saturation value, normalized between 0 and 1.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -85,7 +99,7 @@
       "name": "ColorPickerComponent.value",
       "parent": "ColorPickerComponent",
       "signature": "public value: number = 0.50",
-      "description": "Stores the value (brightness) component of the color, represented as a ratio (0-1). This value is derived from the input RGB color or user interaction.",
+      "description": "Stores the current value or brightness level, normalized between 0 and 1.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -99,7 +113,7 @@
       "name": "ColorPickerComponent.alpha",
       "parent": "ColorPickerComponent",
       "signature": "public alpha: number = 1",
-      "description": "Stores the alpha (opacity) component of the color, represented as a ratio (0-1). This value is derived from the input RGB color or user interaction.",
+      "description": "Stores the current alpha or opacity value, normalized between 0 and 1.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -113,14 +127,12 @@
       "name": "ColorPickerComponent.rgba",
       "parent": "ColorPickerComponent",
       "signature": "public rgba: { r: number, g: number, b: number, a: number } = { r: 0, g: 0, b: 0, a: 1 }",
-      "description": "Holds the current color in RGBA format. This state is updated whenever the hue, saturation, value, or alpha parameters change.",
+      "description": "Holds the current color representation in RGBA format, where components are normalized between 0 and 1.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "ColorPickerComponent.hsvToRgb01"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -129,14 +141,12 @@
       "name": "ColorPickerComponent.rgb255",
       "parent": "ColorPickerComponent",
       "signature": "public rgb255: { r: number, g: number, b: number } = { r: 0, g: 0, b: 0 }",
-      "description": "Holds the current color in RGB format, scaled to the 0-255 range. This is derived from the RGBA values.",
+      "description": "Holds the current color representation in RGB format, where components are scaled to the 0-255 range.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "ColorPickerComponent.rgb01ToRgb255"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -145,14 +155,12 @@
       "name": "ColorPickerComponent.hex",
       "parent": "ColorPickerComponent",
       "signature": "public hex: string = '#000000'",
-      "description": "Stores the current color representation as a hexadecimal string (e.g., '#RRGGBB').",
+      "description": "Stores the current color as a hexadecimal string, formatted as '#RRGGBB'.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "ColorPickerComponent.rgb255ToHex"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -161,14 +169,12 @@
       "name": "ColorPickerComponent.cmyk",
       "parent": "ColorPickerComponent",
       "signature": "public cmyk: { c: number, m: number, y: number, k: number } = { c: 0, m: 0, y: 0, k: 1 }",
-      "description": "Holds the current color in CMYK format, where values are represented as percentages (0-100).",
+      "description": "Holds the current color representation in CMYK format, where components are represented as percentages (0-100).",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "ColorPickerComponent.rgb255ToCmyk"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -177,14 +183,12 @@
       "name": "ColorPickerComponent.hsl",
       "parent": "ColorPickerComponent",
       "signature": "public hsl: { h: number, s: number, l: number } = { h: 0, s: 0, l: 0 }",
-      "description": "Stores the current color in HSL format. Note that the saturation (s) and lightness (l) values here are scaled differently than the HSV representation.",
+      "description": "Stores the current color representation in HSL format, where Hue is in degrees and Saturation/Lightness are percentages.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "ColorPickerComponent.rgb01ToHsl"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -193,7 +197,7 @@
       "name": "ColorPickerComponent.isColorAreaDragging",
       "parent": "ColorPickerComponent",
       "signature": "public isColorAreaDragging: boolean = false",
-      "description": "A flag indicating whether the user is currently dragging the color selection point within the color area.",
+      "description": "A flag indicating whether the user is currently interacting with the color area to select a color.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -207,7 +211,7 @@
       "name": "ColorPickerComponent.isHueSliderDragging",
       "parent": "ColorPickerComponent",
       "signature": "public isHueSliderDragging: boolean = false",
-      "description": "A flag indicating whether the user is currently dragging the hue slider.",
+      "description": "A flag indicating whether the user is currently interacting with the hue slider to select a hue.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -221,7 +225,7 @@
       "name": "ColorPickerComponent.isAlphaSliderDragging",
       "parent": "ColorPickerComponent",
       "signature": "public isAlphaSliderDragging: boolean = false",
-      "description": "A flag indicating whether the user is currently dragging the alpha slider.",
+      "description": "A flag indicating whether the user is currently interacting with the alpha slider to select opacity.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -235,7 +239,7 @@
       "name": "ColorPickerComponent.resizeObserver",
       "parent": "ColorPickerComponent",
       "signature": "private resizeObserver: ResizeObserver | null = null",
-      "description": "Holds the instance of the ResizeObserver used to track dimension changes of the color area and hue slider, ensuring pointer positions remain accurate upon resizing.",
+      "description": "Holds the instance of the ResizeObserver used to monitor dimension changes of the color area and hue slider.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -249,9 +253,9 @@
       "name": "ColorPickerComponent",
       "parent": "",
       "signature": "constructor(private zone: NgZone)",
-      "description": "Initializes the component, injecting NgZone to ensure that mouse event handlers correctly trigger Angular change detection when dragging occurs outside the component's direct event listeners.",
+      "description": "Constructs the component, injecting the NgZone instance which is used to wrap state updates and event handling logic within Angular's change detection zone.",
       "params": {
-        "zone": "The Angular NgZone instance"
+        "zone": "The NgZone instance used for running change detection tasks."
       },
       "returns": "",
       "raises": [],
@@ -265,7 +269,7 @@
       "name": "ColorPickerComponent.ngOnInit",
       "parent": "ColorPickerComponent",
       "signature": "ngOnInit(): void",
-      "description": "Executes upon component initialization. It calls updateAllColors() to set the initial color values based on the component's default state.",
+      "description": "Executes upon component initialization. It calls updateAllColors() to ensure the initial color state reflects the properties set before view rendering.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -281,11 +285,11 @@
       "name": "ColorPickerComponent.ngAfterViewInit",
       "parent": "ColorPickerComponent",
       "signature": "ngAfterViewInit(): void",
-      "description": "Executes after the component's view has been initialized. It sets the initial positions for the color, hue, and alpha pointers, and then sets up the ResizeObserver to monitor container dimensions.",
+      "description": "Runs after the component's view is initialized. It sets up the ResizeObserver to track dimension changes of the color area and hue slider, and initializes the pointer positions.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Sets up the ResizeObserver.",
+      "side_effects": "sets up the ResizeObserver and calls pointer position update methods.",
       "calls": [
         "ColorPickerComponent.updateColorPointerPosition",
         "ColorPickerComponent.updateHuePointerPosition",
@@ -300,11 +304,11 @@
       "name": "ColorPickerComponent.ngOnDestroy",
       "parent": "ColorPickerComponent",
       "signature": "ngOnDestroy(): void",
-      "description": "Executes when the component is destroyed. It disconnects the ResizeObserver to prevent memory leaks.",
+      "description": "Cleans up resources when the component is destroyed by disconnecting the ResizeObserver to prevent memory leaks.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Disconnects the ResizeObserver.",
+      "side_effects": "disconnects the resizeObserver.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -314,13 +318,13 @@
       "name": "ColorPickerComponent.onColorAreaMousedown",
       "parent": "ColorPickerComponent",
       "signature": "onColorAreaMousedown(event: MouseEvent): void",
-      "description": "Handles the mouse down event on the color area. It prevents default browser actions, sets the dragging state to true, and immediately calls updateColorFromColorArea to establish the initial color selection.",
+      "description": "Initiates color selection when the mouse is pressed down on the color area. It prevents default browser actions and sets the dragging flag to true, then updates the color based on the initial click coordinates.",
       "params": {
-        "event": "The MouseEvent object"
+        "event": "The MouseEvent object."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Sets isColorAreaDragging to true.",
+      "side_effects": "sets isColorAreaDragging to true and calls updateColorFromColorArea.",
       "calls": [
         "ColorPickerComponent.updateColorFromColorArea"
       ],
@@ -332,13 +336,13 @@
       "name": "ColorPickerComponent.onHueSliderMousedown",
       "parent": "ColorPickerComponent",
       "signature": "onHueSliderMousedown(event: MouseEvent): void",
-      "description": "Handles the mouse down event on the hue slider. It prevents default browser actions, sets the hue dragging state to true, and calls updateHueFromHueSlider to set the initial hue value.",
+      "description": "Initiates hue selection when the mouse is pressed down on the hue slider. It prevents default browser actions and sets the hue dragging flag to true, then updates the hue based on the initial click coordinates.",
       "params": {
-        "event": "The MouseEvent object"
+        "event": "The MouseEvent object."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Sets isHueSliderDragging to true.",
+      "side_effects": "sets isHueSliderDragging to true and calls updateHueFromHueSlider.",
       "calls": [
         "ColorPickerComponent.updateHueFromHueSlider"
       ],
@@ -350,13 +354,13 @@
       "name": "ColorPickerComponent.onAlphaSliderMousedown",
       "parent": "ColorPickerComponent",
       "signature": "onAlphaSliderMousedown(event: MouseEvent): void",
-      "description": "Handles the mouse down event on the alpha slider. It prevents default browser actions, sets the alpha dragging state to true, and calls updateAlphaFromAlphaSlider to set the initial alpha value.",
+      "description": "Initiates alpha selection when the mouse is pressed down on the alpha slider. It prevents default browser actions and sets the alpha dragging flag to true, then updates the alpha based on the initial click coordinates.",
       "params": {
-        "event": "The MouseEvent object"
+        "event": "The MouseEvent object."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Sets isAlphaSliderDragging to true.",
+      "side_effects": "sets isAlphaSliderDragging to true and calls updateAlphaFromAlphaSlider.",
       "calls": [
         "ColorPickerComponent.updateAlphaFromAlphaSlider"
       ],
@@ -368,13 +372,13 @@
       "name": "ColorPickerComponent.onMouseMove",
       "parent": "ColorPickerComponent",
       "signature": "@HostListener('document:mousemove', ['$event']) onMouseMove(event: MouseEvent): void",
-      "description": "Listens for mouse movement events across the entire document. It checks which dragging state is active (color, hue, or alpha) and, if active, runs the corresponding update function within NgZone to recalculate the color based on the current pointer position.",
+      "description": "Acts as a global listener for mouse movement across the document. It checks which dragging state is active and calls the corresponding update function within the NgZone to recalculate color based on the current mouse position.",
       "params": {
-        "event": "The MouseEvent object"
+        "event": "The MouseEvent object."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates dragging state flags and updates internal color parameters.",
+      "side_effects": "mutates the state based on active dragging flags and calls updateAllColors.",
       "calls": [
         "ColorPickerComponent.updateColorFromColorArea",
         "ColorPickerComponent.updateHueFromHueSlider",
@@ -388,13 +392,13 @@
       "name": "ColorPickerComponent.onMouseUp",
       "parent": "ColorPickerComponent",
       "signature": "@HostListener('document:mouseup', ['$event']) onMouseUp(event: MouseEvent): void",
-      "description": "Listens for mouse up events across the entire document. When triggered, it runs within NgZone to reset all dragging state flags (color, hue, and alpha) to false, ending any active drag operation.",
+      "description": "Acts as a global listener for mouse release across the document. It resets all dragging flags (color area, hue slider, alpha slider) within the NgZone, ending the selection process.",
       "params": {
-        "event": "The MouseEvent object"
+        "event": "The MouseEvent object."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Resets all dragging state flags.",
+      "side_effects": "resets isColorAreaDragging, isHueSliderDragging, and isAlphaSliderDragging to false.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -404,11 +408,11 @@
       "name": "ColorPickerComponent.setupResizeObserver",
       "parent": "ColorPickerComponent",
       "signature": "private setupResizeObserver(): void",
-      "description": "Initializes a ResizeObserver instance. This observer is configured to watch the colorArea and hueSlider elements, and upon detecting a dimension change, it triggers updates to all pointer positions within NgZone.",
+      "description": "Initializes a ResizeObserver instance to monitor changes in the dimensions of the colorArea and hueSlider. When a resize occurs, it triggers pointer position updates within the NgZone.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Creates and observes DOM elements for size changes.",
+      "side_effects": "creates and observes the ResizeObserver on the specified DOM elements.",
       "calls": [
         "ColorPickerComponent.updateColorPointerPosition",
         "ColorPickerComponent.updateHuePointerPosition",
@@ -422,13 +426,13 @@
       "name": "ColorPickerComponent.updateColorFromColorArea",
       "parent": "ColorPickerComponent",
       "signature": "private updateColorFromColorArea(event: MouseEvent): void",
-      "description": "Calculates the saturation (X) and value (Y) based on the mouse coordinates relative to the color area's bounds. It clamps the coordinates to ensure they stay within the element's boundaries, updates the component's saturation and value properties, and then recalculates the full color model and pointer position.",
+      "description": "Calculates the saturation and value (brightness) based on the mouse coordinates relative to the color area's bounds. It updates the component's saturation and value properties and then recalculates all color formats.",
       "params": {
-        "event": "The MouseEvent object from the color area"
+        "event": "The MouseEvent object providing coordinates."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.saturation and this.value.",
+      "side_effects": "mutates saturation and value properties, calls updateAllColors, and updates the color pointer position.",
       "calls": [
         "ColorPickerComponent.updateAllColors",
         "ColorPickerComponent.updateColorPointerPosition"
@@ -441,13 +445,13 @@
       "name": "ColorPickerComponent.updateHueFromHueSlider",
       "parent": "ColorPickerComponent",
       "signature": "private updateHueFromHueSlider(event: MouseEvent): void",
-      "description": "Calculates the hue based on the mouse X position relative to the hue slider's width. It updates the component's hue property, recalculates the full color model, and updates the hue pointer position.",
+      "description": "Calculates the hue value based on the mouse position relative to the hue slider's bounds. It updates the hue property and then recalculates all color formats.",
       "params": {
-        "event": "The MouseEvent object from the hue slider"
+        "event": "The MouseEvent object providing coordinates."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.hue.",
+      "side_effects": "mutates the hue property, calls updateAllColors, and updates the hue pointer position.",
       "calls": [
         "ColorPickerComponent.updateAllColors",
         "ColorPickerComponent.updateHuePointerPosition"
@@ -460,13 +464,13 @@
       "name": "ColorPickerComponent.updateAlphaFromAlphaSlider",
       "parent": "ColorPickerComponent",
       "signature": "private updateAlphaFromAlphaSlider(event: MouseEvent): void",
-      "description": "Calculates the alpha value based on the mouse Y position relative to the alpha slider's height. It updates the component's alpha property, recalculates the full color model, and updates the alpha pointer position.",
+      "description": "Calculates the alpha value based on the mouse position relative to the alpha slider's bounds. It updates the alpha property and then recalculates all color formats.",
       "params": {
-        "event": "The MouseEvent object from the alpha slider"
+        "event": "The MouseEvent object providing coordinates."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.alpha.",
+      "side_effects": "mutates the alpha property, calls updateAllColors, and updates the alpha pointer position.",
       "calls": [
         "ColorPickerComponent.updateAllColors",
         "ColorPickerComponent.updateAlphaPointerPosition"
@@ -479,11 +483,11 @@
       "name": "ColorPickerComponent.updateColorPointerPosition",
       "parent": "ColorPickerComponent",
       "signature": "private updateColorPointerPosition(): void",
-      "description": "Calculates and sets the CSS positioning (left/top) for the color pointer element based on the current saturation and value values relative to the color area's dimensions.",
+      "description": "Updates the visual position of the color pointer element within the color area based on the current saturation and value properties.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the style properties of colorPointer.nativeElement.",
+      "side_effects": "mutates the style properties of the colorPointer element.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -493,11 +497,11 @@
       "name": "ColorPickerComponent.updateHuePointerPosition",
       "parent": "ColorPickerComponent",
       "signature": "private updateHuePointerPosition(): void",
-      "description": "Calculates and sets the CSS positioning (left) for the hue pointer element based on the current hue value relative to the hue slider's width.",
+      "description": "Updates the visual position of the hue pointer element within the hue slider based on the current hue value.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the style properties of huePointer.nativeElement.",
+      "side_effects": "mutates the style properties of the huePointer element.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -507,11 +511,11 @@
       "name": "ColorPickerComponent.updateAlphaPointerPosition",
       "parent": "ColorPickerComponent",
       "signature": "private updateAlphaPointerPosition(): void",
-      "description": "Calculates and sets the CSS positioning (top) for the alpha pointer element based on the current alpha value relative to the alpha slider's height.",
+      "description": "Updates the visual position of the alpha pointer element within the alpha slider based on the current alpha value.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the style properties of alphaPointer.nativeElement.",
+      "side_effects": "mutates the style properties of the alphaPointer element.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -521,11 +525,11 @@
       "name": "ColorPickerComponent.updateAllColors",
       "parent": "ColorPickerComponent",
       "signature": "private updateAllColors(): void",
-      "description": "Recalculates all color representations (RGBA, RGB255, Hex, CMYK, HSL) based on the current HSV parameters (hue, saturation, value, alpha). It then emits the resulting RGBA and Hex values via the colorChange output.",
+      "description": "Recalculates all derived color representations (RGBA, RGB255, Hex, CMYK, HSL) using the current HSV/Alpha state. It then emits the colorChange event with the resulting RGBA and Hex values.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates rgba, rgb255, hex, cmyk, and hsl properties, and emits colorChange.",
+      "side_effects": "mutates rgba, rgb255, hex, cmyk, and hsl properties, and emits the colorChange event.",
       "calls": [
         "ColorPickerComponent.hsvToRgb01",
         "ColorPickerComponent.rgb01ToRgb255",
@@ -541,14 +545,14 @@
       "name": "ColorPickerComponent.hsvToRgb01",
       "parent": "ColorPickerComponent",
       "signature": "private hsvToRgb01(h: number, s: number, v: number, a: number): { r: number, g: number, b: number, a: number }",
-      "description": "Converts color from HSV (Hue, Saturation, Value) to normalized RGB (0-1). It calculates intermediate values (C, X, m) based on the hue angle and applies them to determine the final R, G, and B components.",
+      "description": "Converts color from HSV space (where S and V are 0-1) to RGB space (where components are 0-1). It calculates intermediate values based on the hue angle.",
       "params": {
-        "h": "Hue in degrees (0-360)",
-        "s": "Saturation (0-1)",
-        "v": "Value/Brightness (0-1)",
-        "a": "Alpha (0-1)"
+        "h": "Hue in degrees (0-360).",
+        "s": "Saturation (0-1).",
+        "v": "Value/Brightness (0-1).",
+        "a": "Alpha (0-1)."
       },
-      "returns": "The resulting color object in normalized RGBA format",
+      "returns": "An object containing R, G, B, and A values (0-1 range).",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -560,13 +564,13 @@
       "name": "ColorPickerComponent.rgb01ToHsv",
       "parent": "ColorPickerComponent",
       "signature": "private rgb01ToHsv(r: number, g: number, b: number): { h: number, s: number, v: number }",
-      "description": "Converts normalized RGB (0-1) values to HSV (Hue, Saturation, Value). It determines the maximum and minimum components to calculate the delta, which is used to derive saturation and value. Hue is calculated based on which component is the maximum.",
+      "description": "Converts color from RGB space (0-1) to HSV space. It determines the maximum and minimum component values to calculate hue, saturation, and value.",
       "params": {
-        "r": "Normalized Red component (0-1)",
-        "g": "Normalized Green component (0-1)",
-        "b": "Normalized Blue component (0-1)"
+        "r": "Red component (0-1).",
+        "g": "Green component (0-1).",
+        "b": "Blue component (0-1)."
       },
-      "returns": "An object containing the calculated hue, saturation, and value",
+      "returns": "An object containing H (degrees), S (0-1), and V (0-1).",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -578,13 +582,13 @@
       "name": "ColorPickerComponent.rgb01ToRgb255",
       "parent": "ColorPickerComponent",
       "signature": "private rgb01ToRgb255(r: number, g: number, b: number): { r: number, g: number, b: number }",
-      "description": "Scales normalized RGB values (0-1) to their integer representation in the 0-255 range by multiplying by 255 and rounding.",
+      "description": "Scales color components from the normalized 0-1 range to the 0-255 integer range.",
       "params": {
-        "r": "Normalized Red component (0-1)",
-        "g": "Normalized Green component (0-1)",
-        "b": "Normalized Blue component (0-1)"
+        "r": "Red component (0-1).",
+        "g": "Green component (0-1).",
+        "b": "Blue component (0-1)."
       },
-      "returns": "An object containing the RGB components scaled to 0-255",
+      "returns": "An object containing R, G, B values (0-255 range).",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -596,13 +600,13 @@
       "name": "ColorPickerComponent.rgb255ToHex",
       "parent": "ColorPickerComponent",
       "signature": "private rgb255ToHex(r: number, g: number, b: number): string",
-      "description": "Converts an RGB triplet (0-255) into its corresponding hexadecimal color string format (e.g., '#RRGGBB').",
+      "description": "Converts RGB values (0-255) into their corresponding hexadecimal string representation (e.g., '#RRGGBB').",
       "params": {
-        "r": "Red component (0-255)",
-        "g": "Green component (0-255)",
-        "b": "Blue component (0-255)"
+        "r": "Red component (0-255).",
+        "g": "Green component (0-255).",
+        "b": "Blue component (0-255)."
       },
-      "returns": "The hexadecimal color string",
+      "returns": "The hexadecimal color string.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -614,13 +618,13 @@
       "name": "ColorPickerComponent.rgb255ToCmyk",
       "parent": "ColorPickerComponent",
       "signature": "private rgb255ToCmyk(r: number, g: number, b: number): { c: number, m: number, y: number, k: number }",
-      "description": "Converts an RGB triplet (0-255) to CMYK percentages (0-100). It first normalizes RGB to 0-1, calculates K (black), and then derives C, M, and Y.",
+      "description": "Converts RGB values (0-255) to CMYK color space. It calculates the percentage values for Cyan, Magenta, Yellow, and Black.",
       "params": {
-        "r": "Red component (0-255)",
-        "g": "Green component (0-255)",
-        "b": "Blue component (0-255)"
+        "r": "Red component (0-255).",
+        "g": "Green component (0-255).",
+        "b": "Blue component (0-255)."
       },
-      "returns": "An object containing the CMYK components as percentages",
+      "returns": "An object containing C, M, Y, and K values (0-100).",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -632,13 +636,13 @@
       "name": "ColorPickerComponent.rgb01ToHsl",
       "parent": "ColorPickerComponent",
       "signature": "private rgb01ToHsl(r: number, g: number, b: number): { h: number, s: number, l: number }",
-      "description": "Converts normalized RGB (0-1) to HSL (Hue, Saturation, Lightness). It calculates lightness as the average of max and min components. Saturation and Hue are derived based on the relationship between max and min components.",
+      "description": "Converts color from RGB space (0-1) to HSL space. It calculates the Hue, Saturation, and Lightness percentages.",
       "params": {
-        "r": "Normalized Red component (0-1)",
-        "g": "Normalized Green component (0-1)",
-        "b": "Normalized Blue component (0-1)"
+        "r": "Red component (0-1).",
+        "g": "Green component (0-1).",
+        "b": "Blue component (0-1)."
       },
-      "returns": "An object containing the calculated hue, saturation, and lightness",
+      "returns": "An object containing H (degrees), S (percentage), and L (percentage).",
       "raises": [],
       "side_effects": "",
       "calls": [],

@@ -1,61 +1,55 @@
-# MaterialInspector (`src/editor/inspectors/material-inspector/material-inspector.ts`)
+# MaterialInspector (`editor/inspectors/material-inspector/material-inspector.ts`)
 
-This component manages the properties and texture assignments for a `ColorMaterial` instance within the editor interface.
+This component is responsible for inspecting and editing the properties of a `ColorMaterial` instance, managing both standard material properties and specialized texture slot assignments.
 
 ## Look here to
-- How to update the material properties when a standard field changes?
-- Where is the logic for determining which texture slots are available on a material?
-- How to handle the selection of a new texture for a specific material slot?
-- What is the mechanism for tracking and releasing held texture resources?
-- How does the inspector initialize its properties when a material is assigned?
+- How do I update the properties of a `ColorMaterial` instance being inspected?
+- Where is the logic for loading and separating standard properties from texture properties?
+- How should I handle assigning a new texture to a specific texture slot key?
+- What is the mechanism for tracking and releasing held texture resources for a material?
+- How does the component react when the `material` input property changes?
 
 ## Not here
-- The definition of `ColorMaterial` or `ITargetProperty`: these are imported types.
-- The rendering logic for the inspector UI: handled by `material-inspector.html`.
-- The core texture resource loading mechanism: handled by `Resources.for(this.editorService.gl).textures.acquire(uri)`.
+- The definition of `ColorMaterial` or `ITargetProperty`: These are defined in other parts of the engine.
+- The implementation details of texture loading: Handled by `Resources.for(this.editorService.gl).textures.acquire(uri)`.
+- The UI structure: Defined in `./material-inspector.html`.
 
 ## How it works
-### Initializing Material Properties
-1. The `material` input setter is called when a `ColorMaterial` is provided.
-2. `this._selectedObject` is set to track the material as a 'material' type property.
-3. `this._material` stores the provided `ColorMaterial`.
-4. `loadProperties()` is called to populate `this._properties` and `this.textureKeys`.
+### Material Input Change Flow
+1. The `material` input setter is triggered when a `ColorMaterial` is provided.
+2. It sets `this._selectedObject` and `this._material` to the new material.
+3. `loadProperties()` is called to populate the inspector's state based on the new material.
 
-### Loading Properties
-1. `loadProperties()` checks if `this._selectedObject?.property` exists; if not, it exits.
-2. It iterates over `Object.keys(object)` of the material, filtering for valid keys using `this.isPropertyValid(key)`.
-3. Valid keys are mapped to `super.createPropertyViewModel` and filtered to ensure they have a key.
-4. It reads saved keys from `(object as ColorMaterial).toJsonObject?.()`.
-5. `texKeys` is constructed by combining keys ending in "Tex" from saved data and keys identified as 'texture' type from the properties.
-6. `this.textureKeys` is set to the combined list, and `this._properties` is set to properties that are not of type 'texture'.
+### Property Loading Flow
+1. `loadProperties()` checks if `this._selectedObject?.property` exists; if not, it clears properties and exits.
+2. It iterates over object keys, filtering for valid properties using `isPropertyValid(key)`, and creates property view models via `super.createPropertyViewModel()`.
+3. It reads saved keys from `(object as ColorMaterial).toJsonObject?.()`.
+4. It constructs `textureKeys` by combining keys ending in "Tex" from saved data and keys identified as 'texture' type from the generated properties.
+5. It sets `this.textureKeys` and filters `this._properties` to exclude texture types.
 
-### Assigning a Texture
-1. `onTextureSelected` is called with a `key` and a `TextureChoice`.
-2. The URI is determined from `choice?.uri` or defaults to `MISSING_TEXTURE_URI`.
-3. `Resources.for(this.editorService.gl).textures.acquire(uri)` is called to get a texture handle.
-4. A `WeakMap` (`MaterialInspector.held`) is used to retrieve or create a map of held resources for the current material.
-5. The previously held texture for that slot (`slots.get(key)`) is released.
-6. The new handle is stored in the map, and the material property is updated: `(this._material as any)[key] = handle.value`.
+### Texture Assignment Flow
+1. `onTextureSelected(key, choice)` is called when a texture is chosen for a slot.
+2. It determines the URI from `choice` or defaults to `MISSING_TEXTURE_URI`.
+3. It acquires the texture handle using `Resources.for(this.editorService.gl).textures.acquire(uri)`.
+4. It retrieves or initializes the `WeakMap` entry for `this._material`.
+5. It releases any previously held texture for that `key` using `slots.get(key)?.release()`.
+6. It stores the new handle in the map and updates the material instance: `(this._material as any)[key] = handle.value`.
 7. `loadProperties()` and `updateScene()` are called to reflect the change.
 
-### Updating Material Value
-1. `onDefaultChanged` receives an `ITargetProperty` and a value.
-2. If the value is not an `Event`, the material property is updated directly: `this._material[item.key] = value`.
-
 ## Changing it
-### Changing how texture slots are determined
-1. Modify the filtering logic within `loadProperties()` to change how `texKeys` are derived from saved data or property types.
-2. Ensure that any changes to the regex `/Tex$/` are documented in the component's description.
+### Modifying how non-texture properties are updated
+1. Modify the logic inside `onDefaultChanged` if input validation or side effects are needed before assignment.
+2. Ensure the `value` passed to `onDefaultChanged` conforms to `string | number | boolean | NumberRange | Color`.
 
-### Modifying texture assignment behavior
-1. Adjust the logic inside `onTextureSelected` to change how the previous texture is released (e.g., skip release, or use a different resource manager).
-2. If changing resource acquisition, ensure the `try...catch` block handles the new error types appropriately.
+### Changing texture key detection
+1. Modify the filtering logic within `loadProperties()` to change how texture keys are identified from saved data (e.g., changing `/Tex$/` regex).
+2. Update the logic that filters properties to determine which keys are considered 'texture' type.
 
 ## Contracts & pitfalls
-- The `WeakMap` (`MaterialInspector.held`) relies on the `ColorMaterial` instance being stable for its keying.
-- `onTextureSelected` assumes that `this.editorService.gl` is available when acquiring resources.
-- `loadProperties` relies on `(object as ColorMaterial).toJsonObject?.()` returning a valid object structure for saved keys.
-- `onTextureSelected` uses `(this._material as any)[key] = handle.value;` which bypasses strict typing; this must be maintained if the material structure is dynamic.
+- The `WeakMap` (`MaterialInspector.held`) must be used correctly to track resources per material instance to prevent memory leaks.
+- `onTextureSelected` relies on `this.editorService.gl` being available and functional for texture acquisition.
+- `loadProperties` assumes that `(object as ColorMaterial).toJsonObject?.()` returns a structure where keys ending in "Tex" represent texture slots.
+- `onDefaultChanged` assumes that any `Event` object passed as a value should be ignored (`if (value instanceof Event) return;`).
 
 ## Configuration
 No configuration.

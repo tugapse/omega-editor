@@ -1,0 +1,178 @@
+{
+  "source_path": "/editor/shell/window/window.service.spec.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/window/window.service.ts#DummyComponent",
+      "label": "Class",
+      "name": "DummyComponent",
+      "parent": "",
+      "signature": "class DummyComponent {}",
+      "description": "A placeholder component used specifically for testing purposes within the test suite.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.service.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('WindowService layers', () => { ... })",
+      "description": "Defines a test suite named 'WindowService layers' to group related tests for the WindowService.",
+      "params": {
+        "WindowService layers": "The name of the test suite"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.service.spec.ts#open",
+      "label": "Function",
+      "name": "open",
+      "parent": "",
+      "signature": "const open = () => service.open({ title: 't', iconName: 'i', footer: '', component: DummyComponent });",
+      "description": "Opens a new window instance using the service's open method, providing a fixed set of test parameters.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "calls service.open to create a new window instance",
+      "calls": [
+        "WindowService.open"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.service.spec.ts#windows",
+      "label": "Function",
+      "name": "windows",
+      "parent": "",
+      "signature": "const windows = () => { ... }",
+      "description": "Retrieves the current list of windows managed by the service by subscribing to the service's windows observable and returning the last received state.",
+      "params": {},
+      "returns": "Array<{id: string; zIndex: number}>",
+      "raises": [],
+      "side_effects": "subscribes to and unsubscribes from service.windows$",
+      "calls": [
+        "WindowService.windows$"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.service.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "parent": "",
+      "signature": "beforeEach(() => (service = new WindowService()));",
+      "description": "Sets up a fresh instance of WindowService before each test execution by instantiating a new WindowService.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the 'service' variable to hold a new WindowService instance",
+      "calls": [
+        "WindowService"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.service.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('stacks a raised layer above the open windows', () => { ... })",
+      "description": "Executes a single test case to verify that a layer raised via service.raiseLayer is placed above all currently open windows based on Z-index.",
+      "params": {
+        "stacks a raised layer above the open windows": "The description of the test case"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.raiseLayer",
+        "WindowService.layerZIndex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.service.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('puts a focused window back above the layer', () => { ... })",
+      "description": "Executes a single test case to verify that calling service.focus on a window moves that window's Z-index above any existing raised layer's Z-index.",
+      "params": {
+        "puts a focused window back above the layer": "The description of the test case"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.raiseLayer",
+        "WindowService.focus",
+        "WindowService.layerZIndex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.service.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('forgets a removed layer', () => { ... })",
+      "description": "Executes a single test case to confirm that after calling service.removeLayer, the service reports undefined for that layer's Z-index.",
+      "params": {
+        "forgets a removed layer": "The description of the test case"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.raiseLayer",
+        "WindowService.removeLayer",
+        "WindowService.layerZIndex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.service.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('opens one window per thing shown and brings it to the front', () => { ... })",
+      "description": "Executes a single test case to verify that service.openOnceWhere correctly creates one window per unique path provided, and that the resulting windows are ordered by Z-index.",
+      "params": {
+        "opens one window per thing shown and brings it to the front": "The description of the test case"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.openOnceWhere"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.service.spec.ts#script",
+      "label": "Function",
+      "name": "script",
+      "parent": "",
+      "signature": "const script = (path: string) => service.openOnceWhere({ title: path, iconName: 'i', footer: '', component: DummyComponent, inputs: { path } }, (w) => w.inputs?.['path'] === path);",
+      "description": "Wraps service.openOnceWhere to simplify calling it with a file path, passing the path as the title and using a predicate to match the path in the window's inputs.",
+      "params": {
+        "path": "The file path string to be used for opening the window"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "calls service.openOnceWhere to manage window creation based on the path",
+      "calls": [
+        "WindowService.openOnceWhere"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

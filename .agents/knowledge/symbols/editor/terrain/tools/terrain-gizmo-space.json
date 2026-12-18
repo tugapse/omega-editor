@@ -1,0 +1,59 @@
+{
+  "source_path": "/editor/terrain/tools/terrain-gizmo-space.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/tools/terrain-gizmo-space.ts#TerrainGizmoSpace",
+      "label": "Class",
+      "name": "TerrainGizmoSpace",
+      "parent": "",
+      "signature": "export class TerrainGizmoSpace {",
+      "description": "Service that calculates and stores the spatial properties (area and frame) of a terrain, enabling conversion from relative coordinates to world space points on the terrain's surface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-gizmo-space.ts#TerrainGizmoSpace.constructor",
+      "label": "Constructor",
+      "name": "TerrainGizmoSpace.constructor",
+      "parent": "TerrainGizmoSpace",
+      "signature": "constructor(private readonly terrain: TerrainBehaviour) {",
+      "description": "Initializes the spatial properties of the terrain by calculating its bounding area and deriving the frame dimensions.",
+      "params": {
+        "terrain": "The terrain behaviour object used to access grid and transformation data."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Heightmaps.areaOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-gizmo-space.ts#TerrainGizmoSpace.groundPoint",
+      "label": "Method",
+      "name": "TerrainGizmoSpace.groundPoint",
+      "parent": "TerrainGizmoSpace",
+      "signature": "groundPoint(u: number, v: number, out = vec3.create()): vec3",
+      "description": "Calculates a relative point on the ground and transforms it into world space coordinates. It determines the world X and Z coordinates based on relative inputs (u, v), finds the terrain height at that location, and applies a fixed offset of 0.5 to the height before transforming the resulting vec3 into world space.",
+      "params": {
+        "u": "Relative x coordinate.",
+        "v": "Relative z coordinate.",
+        "out": "The vec3 object where the resulting point will be written."
+      },
+      "returns": "The resulting vec3 point in world space.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.set",
+        "terrain.grid.heightAt",
+        "vec3.transformMat4"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

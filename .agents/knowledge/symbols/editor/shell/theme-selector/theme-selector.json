@@ -1,0 +1,135 @@
+{
+  "source_path": "/editor/shell/theme-selector/theme-selector.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shell/theme-selector/theme-selector.ts#ThemeSelector",
+      "label": "Class",
+      "name": "ThemeSelector",
+      "parent": "",
+      "signature": "export class ThemeSelector {",
+      "description": "Service that manages, displays, and applies a selected theme class to the document body, persisting the choice in local storage. It initializes theme items from static data and loads a saved theme upon construction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates document.body.className and interacts with localStorage.",
+      "calls": [
+        "this.setTheme",
+        "localStorage.getItem",
+        "localStorage.setItem"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/theme-selector/theme-selector.ts#ThemeSelector.tr",
+      "label": "Property",
+      "name": "ThemeSelector.tr",
+      "parent": "ThemeSelector",
+      "signature": "protected readonly tr = tr;",
+      "description": "A translation function scoped specifically for strings used within the theme selector component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/theme-selector/theme-selector.ts#ThemeSelector.items",
+      "label": "Property",
+      "name": "ThemeSelector.items",
+      "parent": "ThemeSelector",
+      "signature": "protected items: DropdownItem[] = [];",
+      "description": "Stores the array of available theme items, mapped from the static data configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/theme-selector/theme-selector.ts#ThemeSelector.selectedItem",
+      "label": "Property",
+      "name": "ThemeSelector.selectedItem",
+      "parent": "ThemeSelector",
+      "signature": "protected selectedItem!: DropdownItem;",
+      "description": "Holds the currently selected theme item object after initialization or user interaction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/theme-selector/theme-selector.ts#ThemeSelector.data",
+      "label": "Property",
+      "name": "ThemeSelector.data",
+      "parent": "ThemeSelector",
+      "signature": "protected data = [{code: '', title: tr('theme_selector.default'), descri: tr('theme_selector.default_desc')}, {code: 'theme-dark-classic', title: tr('theme_selector.classic_dark'), descri: tr('theme_selector.classic_dark_desc')}, {code: 'theme-arctic-night', title: tr('theme_selector.arctic_night'), descri: tr('theme_selector.arctic_night_desc')}, {code: 'theme-arctic-light', title: tr('theme_selector.arctic_light'), descri: 'fesfsdf'}, {code: 'theme-twilight-coral', title: tr('theme_selector.twilight_coral'), descri: tr('theme_selector.twilight_coral_desc')}, {code: 'theme-autumn-rust', title: tr('theme_selector.autumn_rust'), descri: tr('theme_selector.autumn_rust_desc')}, {code: 'theme-cyber-pulse', title: tr('theme_selector.cyber_pulse'), descri: tr('theme_selector.cyber_pulse_desc')}];",
+      "description": "A static array containing the configuration for all available themes, including their unique codes and translated titles/descriptions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/theme-selector/theme-selector.ts#ThemeSelector.setTheme",
+      "label": "Method",
+      "name": "ThemeSelector.setTheme",
+      "parent": "ThemeSelector",
+      "signature": "setTheme(newThemeClass: string): void",
+      "description": "Applies the specified CSS class name to the document body element. This directly manipulates the body's class attribute to change the active theme.",
+      "params": {
+        "newThemeClass": "The CSS class name representing the theme to apply"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates document.body.className",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/theme-selector/theme-selector.ts#ThemeSelector.onItemSetected",
+      "label": "Method",
+      "name": "ThemeSelector.onItemSetected",
+      "parent": "ThemeSelector",
+      "signature": "onItemSetected($event: DropdownItem): void",
+      "description": "Handles the event when a user selects a theme from the dropdown. It first applies the theme class to the body, then updates the internal state, and finally persists the selection in local storage.",
+      "params": {
+        "$event": "The selected dropdown item containing theme information"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates document.body.className, updates internal state (this.selectedItem), and writes to localStorage.",
+      "calls": [
+        "this.setTheme",
+        "localStorage.setItem"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/theme-selector/theme-selector.ts#ThemeSelector",
+      "label": "Constructor",
+      "name": "ThemeSelector",
+      "parent": "ThemeSelector",
+      "signature": "constructor(@Inject(DOCUMENT) private document: Document)",
+      "description": "Constructs the ThemeSelector by injecting the Document object. It initializes the theme items from the static data, retrieves the previously saved theme from localStorage, and applies that initial theme to the document body.",
+      "params": {
+        "document": "The global Document object injected by Angular"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads from localStorage and mutates document.body.className.",
+      "calls": [
+        "this.data.map",
+        "localStorage.getItem",
+        "this.items.find",
+        "this.setTheme"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

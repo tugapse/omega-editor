@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "MixerDefaults",
+    "source_path": "/editor/audio/sound-mixer/mixer-defaults.ts",
+    "doc_path": "/editor/audio/sound-mixer/mixer-defaults.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a centralized configuration module, defining the static default parameters for sound presets and mixer tracks upon initialization. It provides static methods to retrieve a hardcoded array of SynthPreset objects and generate a specified number of default MixerTrack instances. It relies on external services for color mapping and localization to populate these defaults."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/audio/sound-mixer/mixer-defaults.ts",
+      "target": "/editor/audio/sound-mixer/synth.types.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/sound-mixer/mixer-defaults.ts",
+      "target": "/editor/audio/sound-mixer/sound-mixer-state.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/sound-mixer/mixer-defaults.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

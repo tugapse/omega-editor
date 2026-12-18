@@ -1,0 +1,325 @@
+{
+  "source_path": "/editor/assets/explorer/asset-paths.ts",
+  "symbols": [
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#FileEntry",
+      "label": "Interface",
+      "name": "FileEntry",
+      "parent": "",
+      "signature": "export interface FileEntry {",
+      "description": "Represents a file as displayed in the asset explorer. It contains metadata such as its kind, ID, name, and full virtual path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#FolderEntry",
+      "label": "Interface",
+      "name": "FolderEntry",
+      "parent": "",
+      "signature": "export interface FolderEntry {",
+      "description": "Represents a folder entry within the asset explorer structure. It holds the folder's name and path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetEntry",
+      "label": "Type",
+      "name": "AssetEntry",
+      "parent": "",
+      "signature": "export type AssetEntry = FileEntry | FolderEntry;",
+      "description": "A union type that represents any entry, which can be either a FileEntry or a FolderEntry, within the asset explorer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#FolderNode",
+      "label": "Interface",
+      "name": "FolderNode",
+      "parent": "",
+      "signature": "export interface FolderNode {",
+      "description": "Defines the structure for a node within the hierarchical folder tree, containing its name, path, and an array of child nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetLike",
+      "label": "Interface",
+      "name": "AssetLike",
+      "parent": "",
+      "signature": "export interface AssetLike {",
+      "description": "Provides a minimal shape of the API's AssetResponse that the explorer component requires for its operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#SortKey",
+      "label": "Type",
+      "name": "SortKey",
+      "parent": "",
+      "signature": "export type SortKey = 'name' | 'type' | 'size' | 'modified';",
+      "description": "Defines the possible keys that can be used for sorting asset entries.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#GENERATED_FOLDER",
+      "label": "Constant",
+      "name": "GENERATED_FOLDER",
+      "parent": "",
+      "signature": "export const GENERATED_FOLDER = 'Build';",
+      "description": "A constant string representing the folder name where the editor generates its compiled assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#INVALID_NAME",
+      "label": "Variable",
+      "name": "INVALID_NAME",
+      "parent": "",
+      "signature": "const INVALID_NAME = /[<>:\"|?*\\/\\x00-\\x1F]/;",
+      "description": "A regular expression used to match characters that the API explicitly forbids within an asset name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths",
+      "label": "Class",
+      "name": "AssetPaths",
+      "parent": "",
+      "signature": "export class AssetPaths {",
+      "description": "A utility class providing pure, testable functions for manipulating and validating asset paths, names, and folder structures used by the Asset Explorer component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths.extension",
+      "label": "Method",
+      "name": "AssetPaths.extension",
+      "parent": "AssetPaths",
+      "signature": "static extension(name: string): string",
+      "description": "Extracts the file extension from a given name by finding the last dot. It returns the extension including the dot, or an empty string if no dot is found after the first character.",
+      "params": {
+        "name": "The file name string."
+      },
+      "returns": "The extension (including the dot, or an empty string if none found).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths.split",
+      "label": "Method",
+      "name": "AssetPaths.split",
+      "parent": "AssetPaths",
+      "signature": "static split(name: string): { base: string; ext: string }",
+      "description": "Splits a full file name into its base name and its extension. If no dot is found or it's the first character, the entire name is treated as the base name with an empty extension.",
+      "params": {
+        "name": "The full file name."
+      },
+      "returns": "An object containing the base name and the extension (including the dot).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths.join",
+      "label": "Method",
+      "name": "AssetPaths.join",
+      "parent": "AssetPaths",
+      "signature": "static join(folder: string, name: string): string",
+      "description": "Combines a parent folder path and an item name to create a full path. If the provided folder path is empty, it returns only the name.",
+      "params": {
+        "folder": "The parent folder path (can be empty for root).",
+        "name": "The name of the item."
+      },
+      "returns": "The combined path string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths.parent",
+      "label": "Method",
+      "name": "AssetPaths.parent",
+      "parent": "AssetPaths",
+      "signature": "static parent(path: string): string",
+      "description": "Derives the parent directory path from a given full path by finding the last path separator ('/'). It returns an empty string if the path is at the root.",
+      "params": {
+        "path": "The full path."
+      },
+      "returns": "The parent path, or an empty string if the path is at the root.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths.baseName",
+      "label": "Method",
+      "name": "AssetPaths.baseName",
+      "parent": "AssetPaths",
+      "signature": "static baseName(path: string): string",
+      "description": "Extracts the final component (file or folder name) from a full path by slicing the string after the last path separator.",
+      "params": {
+        "path": "The full path."
+      },
+      "returns": "The name of the file or folder at the end of the path.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths.isInside",
+      "label": "Method",
+      "name": "AssetPaths.isInside",
+      "parent": "AssetPaths",
+      "signature": "static isInside(path: string, folder: string): boolean",
+      "description": "Checks if a given path is either identical to the specified folder path or starts with the folder path followed by a separator, or if the folder path is empty.",
+      "params": {
+        "path": "The path to check.",
+        "folder": "The folder path to check against."
+      },
+      "returns": "True if the path is inside or is the folder, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths.isGenerated",
+      "label": "Method",
+      "name": "AssetPaths.isGenerated",
+      "parent": "AssetPaths",
+      "signature": "static isGenerated(path: string): boolean",
+      "description": "Checks if a path resides within the editor's designated generated content folder ('Build'). It returns true only if the path is inside this folder and is not the root path.",
+      "params": {
+        "path": "The path to check."
+      },
+      "returns": "True if the path is inside the GENERATED_FOLDER and is not the root path.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetPaths.isInside"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths.nameError",
+      "label": "Method",
+      "name": "AssetPaths.nameError",
+      "parent": "AssetPaths",
+      "signature": "static nameError(name: string): string | null",
+      "description": "Validates a name string against editor naming conventions. It checks for emptiness, leading/trailing spaces, use of '..' or '.', invalid characters defined by INVALID_NAME, and reserved names like '.trash'. It returns a localized error message if invalid, or null if valid.",
+      "params": {
+        "name": "The name to validate."
+      },
+      "returns": "A localized error message string if invalid, or null if valid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths.renamed",
+      "label": "Method",
+      "name": "AssetPaths.renamed",
+      "parent": "AssetPaths",
+      "signature": "static renamed(oldName: string, newBase: string, isFolder: boolean): string",
+      "description": "Generates the resulting name after a rename operation. If the item is a folder, it returns the new base name directly. If it is a file, it appends the original file extension to the new base name.",
+      "params": {
+        "oldName": "The original name.",
+        "newBase": "The new base name provided by the user.",
+        "isFolder": "True if the item being renamed is a folder."
+      },
+      "returns": "The new, fully qualified name.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetPaths.split"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths.free",
+      "label": "Method",
+      "name": "AssetPaths.free",
+      "parent": "AssetPaths",
+      "signature": "static free(name: string, taken: Iterable<string>): string",
+      "description": "Finds the next available, unique name for an asset by checking against a set of already taken names. If the initial name is taken, it iteratively appends '(i)' to the base name (stripping any existing '(N)' patterns) until a unique name is found.",
+      "params": {
+        "name": "The initial name to check.",
+        "taken": "An iterable collection of names already in use."
+      },
+      "returns": "A unique name that is not present in the `taken` set.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetPaths.split"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-paths.ts#AssetPaths.uploadFolder",
+      "label": "Method",
+      "name": "AssetPaths.uploadFolder",
+      "parent": "AssetPaths",
+      "signature": "static uploadFolder(currentFolder: string, fileName: string, sortAtRoot = true): string",
+      "description": "Determines the appropriate folder for a new asset upload. If a current folder is provided or sorting at the root is disabled, it returns the current folder immediately. Otherwise, it consults AssetKinds to find the folder associated with the file's extension.",
+      "params": {
+        "currentFolder": "The folder where the upload is currently being performed.",
+        "fileName": "The name of the file being uploaded.",
+        "sortAtRoot": "If true, uses default type folders if uploading at the root (default true)."
+      },
+      "returns": "The target folder path.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetPaths.extension",
+        "AssetKinds.ofExtension"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

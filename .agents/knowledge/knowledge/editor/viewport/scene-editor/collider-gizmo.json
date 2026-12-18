@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "ColliderGizmo",
+    "source_path": "/editor/viewport/scene-editor/collider-gizmo.ts",
+    "doc_path": "/editor/viewport/scene-editor/collider-gizmo.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, ColliderGizmo, is responsible for visualizing the wireframe representations of colliders associated with a target SceneEntity and all its descendants within the viewport. It utilizes a WebGL2RenderingContext via a TerrainOverlay to perform world-to-screen coordinate projection. The core logic involves recursively collecting all ColliderBehaviour instances and then iterating over their associated shapes to draw colored wireframes, distinguishing between sensor and active colliders."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/scene-editor/collider-gizmo.ts",
+      "target": "/editor/terrain/tools/terrain-overlay.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/scene-editor/collider-gizmo.ts",
+      "target": "/editor/viewport/scene-editor/collider-lines.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

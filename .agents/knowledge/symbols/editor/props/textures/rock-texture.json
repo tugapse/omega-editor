@@ -1,0 +1,74 @@
+{
+  "source_path": "/editor/props/textures/rock-texture.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/props/textures/rock-texture.ts#ROCK_TILE",
+      "label": "Constant",
+      "name": "ROCK_TILE",
+      "parent": "",
+      "signature": "export const ROCK_TILE = 256;",
+      "description": "Defines the side length of a single rock tile in pixels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/rock-texture.ts#RockTexture",
+      "label": "Class",
+      "name": "RockTexture",
+      "parent": "",
+      "signature": "export class RockTexture {",
+      "description": "Service that generates the pixel data for rock textures, supporting both plain rock and rock covered in moss based on recipe parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/rock-texture.ts#RockTexture.draw",
+      "label": "Method",
+      "name": "RockTexture.draw",
+      "parent": "RockTexture",
+      "signature": "static draw(recipe: RockRecipe, seed: number, size = ROCK_TILE): TexturePixels",
+      "description": "Generates the rock texture pixels based on the provided recipe and seed. It determines if one or two tiles are needed based on the moss presence in the recipe, calculates base rock color using noise functions, and optionally generates a mossed second tile adjacent to the first.",
+      "params": {
+        "recipe": "The rock recipe containing color and moss information",
+        "seed": "The seed used for deterministic texture generation",
+        "size": "The side length of one tile in pixels (defaults to ROCK_TILE)"
+      },
+      "returns": "A TexturePixels object containing the generated pixel data, width, and height.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureColor.parse",
+        "TextureNoise.fbm",
+        "TextureNoise.tile",
+        "RockTexture.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/props/textures/rock-texture.ts#RockTexture.write",
+      "label": "Method",
+      "name": "RockTexture.write",
+      "parent": "RockTexture",
+      "signature": "private static write(px: Uint8ClampedArray, i: number, rgb: number[]): void",
+      "description": "Writes an RGB color array into the specified position within the pixel buffer, fixing the alpha channel to 255.",
+      "params": {
+        "px": "The pixel array buffer",
+        "i": "The starting index in the pixel array",
+        "rgb": "An array containing the red, green, and blue color components"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the provided pixel array buffer",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

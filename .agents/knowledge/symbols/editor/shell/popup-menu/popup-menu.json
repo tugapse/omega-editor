@@ -1,0 +1,178 @@
+{
+  "source_path": "/editor/shell/popup-menu/popup-menu.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shell/popup-menu/popup-menu.ts#PopupMenu",
+      "label": "Class",
+      "name": "PopupMenu",
+      "parent": "",
+      "signature": "export class PopupMenu implements OnInit, OnDestroy {",
+      "description": "Component that renders a context menu, managing its visibility, keyboard navigation, and closing behavior. It initializes navigation state upon startup and cleans up listeners upon destruction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches and removes global keyboard event listeners to the document.",
+      "calls": [
+        "MenuNavigator.reset",
+        "MenuNavigator.key",
+        "MenuStack.run"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/popup-menu.ts#PopupMenu.x",
+      "label": "Property",
+      "name": "PopupMenu.x",
+      "parent": "PopupMenu",
+      "signature": "readonly x = input.required<number>()",
+      "description": "Defines the required X coordinate where the popup menu should open, specified in viewport pixels.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/popup-menu.ts#PopupMenu.y",
+      "label": "Property",
+      "name": "PopupMenu.y",
+      "parent": "PopupMenu",
+      "signature": "readonly y = input.required<number>()",
+      "description": "Defines the required Y coordinate where the popup menu should open, specified in viewport pixels.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/popup-menu.ts#PopupMenu.items",
+      "label": "Property",
+      "name": "PopupMenu.items",
+      "parent": "PopupMenu",
+      "signature": "readonly items = input.required<MenuNode[]>()",
+      "description": "Accepts an array of MenuNode objects that define the structure and content of the menu to be displayed.",
+      "params": {},
+      "returns": "MenuNode[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/popup-menu.ts#PopupMenu.closed",
+      "label": "Property",
+      "name": "PopupMenu.closed",
+      "parent": "PopupMenu",
+      "signature": "readonly closed = output<void>()",
+      "description": "Emits a signal when the popup menu is closed, which is used by external components to react to the menu's dismissal.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/popup-menu.ts#PopupMenu.ngOnInit",
+      "label": "Method",
+      "name": "PopupMenu.ngOnInit",
+      "parent": "PopupMenu",
+      "signature": "ngOnInit(): void",
+      "description": "Initializes the component by resetting the navigation state with the provided menu items and attaching a global keydown listener to the document.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches a global 'keydown' event listener to the document.",
+      "calls": [
+        "MenuNavigator.reset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/popup-menu.ts#PopupMenu.ngOnDestroy",
+      "label": "Method",
+      "name": "PopupMenu.ngOnDestroy",
+      "parent": "PopupMenu",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up the component by removing the global keydown listener and instructing the navigation system to leave the current state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes the global 'keydown' event listener from the document.",
+      "calls": [
+        "MenuNavigator.leave"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/popup-menu.ts#PopupMenu.pick",
+      "label": "Method",
+      "name": "PopupMenu.pick",
+      "parent": "PopupMenu",
+      "signature": "protected pick(node: MenuNode): void",
+      "description": "Handles the selection of a menu item node. It emits the closed event and executes the associated action defined by the node.",
+      "params": {
+        "node": "The MenuNode that was selected"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the 'closed' event and executes the action via MenuStack.run.",
+      "calls": [
+        "MenuStack.run"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/popup-menu.ts#PopupMenu.onKey",
+      "label": "Method",
+      "name": "PopupMenu.onKey",
+      "parent": "PopupMenu",
+      "signature": "private readonly onKey = (event: KeyboardEvent): void => {",
+      "description": "Processes keyboard events captured globally. It attempts to process the key via the navigator; if a 'pick' result is found, it calls pick; otherwise, if a 'close' result is found, it emits the closed event.",
+      "params": {
+        "event": "The KeyboardEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default and stop propagation of the key event.",
+      "calls": [
+        "MenuNavigator.key",
+        "PopupMenu.pick"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/popup-menu.ts#PopupMenu.onOutside",
+      "label": "Method",
+      "name": "PopupMenu.onOutside",
+      "parent": "PopupMenu",
+      "signature": "@HostListener('document:mousedown', ['$event']) onOutside(event: MouseEvent): void",
+      "description": "Detects when a mouse click occurs outside the component's native element. If the target element is not contained within the component, it emits the closed event.",
+      "params": {
+        "event": "The MouseEvent triggered by the click"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the 'closed' event if the click target is outside the component.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/popup-menu/popup-menu.ts#PopupMenu.onBlur",
+      "label": "Method",
+      "name": "PopupMenu.onBlur",
+      "parent": "PopupMenu",
+      "signature": "@HostListener('window:blur') onBlur(): void",
+      "description": "Handles window blur events by emitting the closed event, signaling that the menu should dismiss because the window lost focus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the 'closed' event.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

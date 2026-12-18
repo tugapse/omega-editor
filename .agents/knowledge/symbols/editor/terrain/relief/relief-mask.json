@@ -1,0 +1,230 @@
+{
+  "source_path": "/editor/terrain/relief/relief-mask.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask",
+      "label": "Class",
+      "name": "ReliefMask",
+      "parent": "",
+      "signature": "export class ReliefMask {",
+      "description": "Manages the spatial mask used by the terrain relief generator, tracking where brush strokes have been applied across terrain chunks. It stores weights (0 to 1) at every vertex of every chunk, and can toggle whether weights are interpreted as active (1) or inactive (0).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.chunks",
+      "label": "Property",
+      "name": "ReliefMask.chunks",
+      "parent": "ReliefMask",
+      "signature": "readonly chunks = new Map<string, Float32Array>();",
+      "description": "Stores the weights for all terrain chunks, keyed by a string identifier combining chunk x and z indices. The weights are stored as a Float32Array for each chunk.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.inverted",
+      "label": "Property",
+      "name": "ReliefMask.inverted",
+      "parent": "ReliefMask",
+      "signature": "inverted = false;",
+      "description": "A boolean flag that determines how the stored weights are interpreted; if true, weights are read as 1 - weight.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.side",
+      "label": "Property",
+      "name": "ReliefMask.side",
+      "parent": "ReliefMask",
+      "signature": "side: number;",
+      "description": "Stores the number of vertices along one side of a chunk, which is derived from the terrain's resolution plus one.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.constructor",
+      "label": "Constructor",
+      "name": "ReliefMask.constructor",
+      "parent": "ReliefMask",
+      "signature": "constructor(resolution: number)",
+      "description": "Initializes the ReliefMask by setting its internal side length based on the provided terrain resolution.",
+      "params": {
+        "resolution": "The terrain's cells a chunk side."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.key",
+      "label": "Method",
+      "name": "ReliefMask.key",
+      "parent": "ReliefMask",
+      "signature": "static key(cx: number, cz: number): string",
+      "description": "Generates a unique string key used to identify a specific terrain chunk based on its x and z indices.",
+      "params": {
+        "cx": "The chunk's x index.",
+        "cz": "The chunk's z index."
+      },
+      "returns": "The unique key string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.falloff",
+      "label": "Method",
+      "name": "ReliefMask.falloff",
+      "parent": "ReliefMask",
+      "signature": "static falloff(d: number, radius: number, hardness: number): number",
+      "description": "Calculates the brush's weight at a specific distance from its center. The weight is 1 inside the hardness boundary of the radius and eases smoothly to 0 at the edge.",
+      "params": {
+        "d": "The distance (m).",
+        "radius": "The brush radius (m).",
+        "hardness": "A value between 0 and 0.95 controlling the sharpness of the edge."
+      },
+      "returns": "The falloff factor (a number between 0 and 1).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.isPainted",
+      "label": "Method",
+      "name": "ReliefMask.isPainted",
+      "parent": "ReliefMask",
+      "signature": "isPainted(): boolean",
+      "description": "Checks if any weight within the mask is greater than zero across all stored chunks. It returns true if any part of the mask has been painted.",
+      "params": {},
+      "returns": "True if any weight is greater than 0, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.atVertex",
+      "label": "Method",
+      "name": "ReliefMask.atVertex",
+      "parent": "ReliefMask",
+      "signature": "atVertex(cx: number, cz: number, k: number): number",
+      "description": "Retrieves the weight stored at a specific vertex index within a given terrain chunk. It adjusts the returned weight based on the mask's inverted state.",
+      "params": {
+        "cx": "The chunk's x index.",
+        "cz": "The chunk's z index.",
+        "k": "The vertex index within the chunk."
+      },
+      "returns": "The weight (a number between 0 and 1).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.at",
+      "label": "Method",
+      "name": "ReliefMask.at",
+      "parent": "ReliefMask",
+      "signature": "at(grid: TerrainGrid, x: number, z: number): number",
+      "description": "Calculates the weight at a continuous point in terrain space by performing bilinear interpolation across the four surrounding vertices of the containing chunk. The result is adjusted based on the inverted flag.",
+      "params": {
+        "grid": "The grid the mask covers.",
+        "x": "Terrain-space x coordinate.",
+        "z": "Terrain-space z coordinate."
+      },
+      "returns": "The interpolated weight (a number between 0 and 1); returns 0 if the point is outside any stored chunks.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.paint",
+      "label": "Method",
+      "name": "ReliefMask.paint",
+      "parent": "ReliefMask",
+      "signature": "paint(grid: TerrainGrid, x: number, z: number, brush: BrushSettings, dt: number, erase = false): boolean",
+      "description": "Applies a brush stroke, either painting towards 1 or erasing towards 0, across all terrain chunks overlapping the brush radius. It calculates the influence factor for each vertex based on distance and updates the weight based on the brush strength and time delta.",
+      "params": {
+        "grid": "The grid the mask covers.",
+        "x": "Brush center, terrain-space x.",
+        "z": "Brush center, terrain-space z.",
+        "brush": "Brush settings including radius, strength, and hardness.",
+        "dt": "Seconds since the last frame of the stroke.",
+        "erase": "If true, the stroke erases weight from the mask."
+      },
+      "returns": "True if any weight was changed during the stroke, otherwise false.",
+      "raises": [],
+      "side_effects": "Mutates the internal `chunks` map by updating or creating Float32Arrays for affected chunks.",
+      "calls": [
+        "ReliefMask.key",
+        "ReliefMask.falloff"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.invert",
+      "label": "Method",
+      "name": "ReliefMask.invert",
+      "parent": "ReliefMask",
+      "signature": "invert(): void",
+      "description": "Toggles the internal `inverted` flag, which switches the interpretation of stored weights from active (1) to inactive (0) and vice versa.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.clear",
+      "label": "Method",
+      "name": "ReliefMask.clear",
+      "parent": "ReliefMask",
+      "signature": "clear(): void",
+      "description": "Clears all stored weights in the mask by emptying the internal chunks map and resetting the inverted state to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears the internal `chunks` map.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-mask.ts#ReliefMask.fit",
+      "label": "Method",
+      "name": "ReliefMask.fit",
+      "parent": "ReliefMask",
+      "signature": "fit(resolution: number): void",
+      "description": "Resizes the mask to match a new terrain resolution. If the resolution has changed, it updates the internal side length and clears all existing painted data.",
+      "params": {
+        "resolution": "The terrain's cells a chunk side."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets the internal side length and clears the `chunks` map if the resolution differs from the current side.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

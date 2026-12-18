@@ -1,0 +1,38 @@
+@if (!quality.ready()) {
+  <p class="note">{{ tr('note.not_ready') }}</p>
+} @else if (!quality.path()) {
+  <p class="note">{{ tr('note.none') }}</p>
+  <div class="row">
+    <button (click)="create()"><i class="fa-solid fa-plus"></i>{{ tr('button.create') }}</button>
+  </div>
+} @else {
+  <p class="note">{{ tr('note.about', { path: quality.path() ?? '' }) }}</p>
+  <div class="row" role="tablist">
+    @for (p of quality.set().profiles; track p.name) {
+      <button role="tab" [class.on]="p === quality.selected()" (click)="quality.select(p.name)">{{ p.name }}</button>
+    }
+    <button (click)="add()" [title]="tr('title.add')"><i class="fa-solid fa-plus only"></i></button>
+  </div>
+  @if (quality.selected(); as p) {
+    <div class="row">
+      <label class="name">
+        {{ tr('label.name') }}
+        <input type="text" [value]="p.name" (change)="rename($event)" />
+      </label>
+      <button (click)="remove()" [title]="tr('title.delete')"><i class="fa-solid fa-trash only"></i></button>
+    </div>
+  }
+  <div class="row" [title]="tr('title.start')">
+    @for (d of devices; track d.id) {
+      <label class="start">
+        <i class="fa-solid {{ d.icon }}"></i>{{ d.label }}
+        <select (change)="startWith(d.id, $event)">
+          <option value="" [selected]="!quality.set()[d.id]">{{ tr('label.no_profile') }}</option>
+          @for (p of quality.set().profiles; track p.name) {
+            <option [value]="p.name" [selected]="quality.set()[d.id] === p.name">{{ p.name }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+}

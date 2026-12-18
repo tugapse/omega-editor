@@ -1,0 +1,210 @@
+{
+  "source_path": "/editor/shell/window/window.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow",
+      "label": "Class",
+      "name": "AssetExplorerWindow",
+      "parent": "",
+      "signature": "export class AssetExplorerWindow {",
+      "description": "Component that renders a draggable and configurable window instance within the editor interface. It manages the window's display and interaction by utilizing the WindowService to handle focus and closing actions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.tr",
+      "label": "Property",
+      "name": "AssetExplorerWindow.tr",
+      "parent": "AssetExplorerWindow",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the translation object specifically for window-related strings, obtained via the scoped i18n function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.windowId",
+      "label": "Property",
+      "name": "AssetExplorerWindow.windowId",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() windowId!: string;",
+      "description": "A unique string identifier assigned to this specific window instance, which must be consistent with the WindowService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.windowtitle",
+      "label": "Property",
+      "name": "AssetExplorerWindow.windowtitle",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() windowtitle = '';",
+      "description": "Sets the text displayed on the window bar, controlling the window's title.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.windowIconName",
+      "label": "Property",
+      "name": "AssetExplorerWindow.windowIconName",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() windowIconName = '';",
+      "description": "Specifies the name of the icon that should be displayed on the window bar.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.windowFooter",
+      "label": "Property",
+      "name": "AssetExplorerWindow.windowFooter",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() windowFooter = '';",
+      "description": "Provides content to be displayed in the footer area of the window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.childComponentType",
+      "label": "Property",
+      "name": "AssetExplorerWindow.childComponentType",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() childComponentType!: Type<any>;",
+      "description": "Defines the Angular component type that will be rendered inside the main body of the window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.childInputs",
+      "label": "Property",
+      "name": "AssetExplorerWindow.childInputs",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() childInputs?: Record<string, unknown>;",
+      "description": "An object containing input properties that are passed down to the child component rendered within the window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.isActive",
+      "label": "Property",
+      "name": "AssetExplorerWindow.isActive",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() isActive = false;",
+      "description": "A boolean flag that determines if the window should be visually active or focused.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.isMaximized",
+      "label": "Property",
+      "name": "AssetExplorerWindow.isMaximized",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() isMaximized = false;",
+      "description": "A boolean flag indicating whether the window should be rendered in a maximized state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.zIndex",
+      "label": "Property",
+      "name": "AssetExplorerWindow.zIndex",
+      "parent": "AssetExplorerWindow",
+      "signature": "@Input() zIndex?: number;",
+      "description": "Sets the stacking order for the window, which is applied to the positioned box element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.constructor",
+      "label": "Constructor",
+      "name": "AssetExplorerWindow.constructor",
+      "parent": "AssetExplorerWindow",
+      "signature": "constructor(private windowService: WindowService) {}",
+      "description": "Initializes the component by injecting the WindowService, which is responsible for managing the overall state of the window.",
+      "params": {
+        "windowService": "The service responsible for managing window state (focus, close)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.focus",
+        "WindowService.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.onWindowClick",
+      "label": "Method",
+      "name": "AssetExplorerWindow.onWindowClick",
+      "parent": "AssetExplorerWindow",
+      "signature": "onWindowClick()",
+      "description": "Handles the mousedown event on the window element. When triggered, it calls the WindowService to explicitly bring this window instance into the foreground.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.focus"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window.ts#AssetExplorerWindow.closeWindow",
+      "label": "Method",
+      "name": "AssetExplorerWindow.closeWindow",
+      "parent": "AssetExplorerWindow",
+      "signature": "closeWindow()",
+      "description": "Attempts to close the window instance. It first checks the component instance rendered inside the window via NgComponentOutlet; if that component has a canClose method and it returns false, the closing action is blocked. Otherwise, it calls the WindowService to close the window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.close"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

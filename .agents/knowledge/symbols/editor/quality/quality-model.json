@@ -2,40 +2,42 @@
   "source_path": "/editor/quality/quality-model.ts",
   "symbols": [
     {
-      "id": "src/editor/quality/quality-model.ts#QUALITIES",
+      "id": "/editor/quality/quality-model.ts#QUALITIES",
       "label": "Variable",
       "name": "QUALITIES",
       "parent": "",
-      "signature": "export const QUALITIES: { id: RenderQuality; label: string }[] = [...]",
-      "description": "An array listing all available rendering quality presets, mapping a RenderQuality enum ID to a display label.",
+      "signature": "export const QUALITIES: { id: RenderQuality; label: string }[] = [ { id: RenderQuality.Low, label: 'Low' }, { id: RenderQuality.Medium, get label() { return tr('quality.preset_medium'); } }, { id: RenderQuality.High, get label() { return tr('quality.preset_high'); } }, { id: RenderQuality.Ultra, get label() { return tr('quality.preset_ultra'); } } ];",
+      "description": "Defines the available quality presets for rendering. Each entry maps a specific RenderQuality ID to a human-readable label, which might be retrieved dynamically via translation.",
       "params": {},
-      "returns": "",
+      "returns": "An array of objects, each containing a RenderQuality ID and a string label.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "tr"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/quality/quality-model.ts#MULTIPLIER_KEYS",
+      "id": "/editor/quality/quality-model.ts#MULTIPLIER_KEYS",
       "label": "Variable",
       "name": "MULTIPLIER_KEYS",
       "parent": "",
       "signature": "export const MULTIPLIER_KEYS = ['renderScale', 'shadowDistance', 'terrainLodBias', 'grassRadius', 'grassDensity', 'treeDensity'] as const;",
-      "description": "A constant array containing keys that correspond to values that should be multiplied when applying quality overrides to a scene.",
+      "description": "Lists the specific keys from scene settings that are eligible to receive numerical multipliers for scaling purposes.",
       "params": {},
-      "returns": "",
+      "returns": "A tuple of strings representing the keys.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/quality/quality-model.ts#MultiplierKey",
+      "id": "/editor/quality/quality-model.ts#MultiplierKey",
       "label": "Type",
       "name": "MultiplierKey",
       "parent": "",
       "signature": "export type MultiplierKey = (typeof MULTIPLIER_KEYS)[number];",
-      "description": "A type alias representing any of the keys defined in MULTIPLIER_KEYS.",
+      "description": "A type alias derived from MULTIPLIER_KEYS, ensuring type safety when referencing settings that can be scaled by a multiplier.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +46,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/quality/quality-model.ts#SceneQuality",
+      "id": "/editor/quality/quality-model.ts#SceneQuality",
       "label": "Interface",
       "name": "SceneQuality",
       "parent": "",
       "signature": "export interface SceneQuality { renderScale: number; dynamicResolution: boolean; targetFrameRate: number; shadowsEnabled: boolean; shadowDistance: number; shadowMapSize: number; shadowFilter: number; maxSpotShadows: number; maxPointShadows: number; terrainDetailDistance: number; lodBias?: number | 'mixed'; triplanar?: boolean | 'mixed'; grassRadius?: number | 'mixed'; grassDensity?: number | 'mixed'; treeDensity?: number | 'mixed'; treeShadows?: boolean | 'mixed'; }",
-      "description": "Represents the aggregated quality state of a scene, including pipeline settings and terrain/vegetation behaviors. Values can be specific numbers, booleans, or 'mixed' if components differ.",
+      "description": "Defines the complete set of configurable parameters for a scene, covering both render pipeline settings and terrain-specific behaviours. Properties can optionally be set to 'mixed' or undefined for granular control.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +60,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/quality/quality-model.ts#SceneQualityKey",
+      "id": "/editor/quality/quality-model.ts#SceneQualityKey",
       "label": "Type",
       "name": "SceneQualityKey",
       "parent": "",
       "signature": "export type SceneQualityKey = keyof SceneQuality;",
-      "description": "A type alias representing any key present in the SceneQuality interface.",
+      "description": "A type alias representing any valid key name present within the SceneQuality interface.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,351 +74,17 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/quality/quality-model.ts#SceneValue",
+      "id": "/editor/quality/quality-model.ts#SceneValue",
       "label": "Type",
       "name": "SceneValue",
       "parent": "",
       "signature": "export type SceneValue = number | boolean | 'mixed' | undefined;",
-      "description": "A type alias for values that can represent a scene quality setting, including specific values, 'mixed', or undefined.",
+      "description": "Defines the union of all possible data types that a value within the SceneQuality interface can hold.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#round",
-      "label": "Function",
-      "name": "round",
-      "parent": "",
-      "signature": "const round = (v: number) => Math.round(v * 1000) / 1000;",
-      "description": "Rounds a given number to three decimal places.",
-      "params": {
-        "v": "The number to be rounded"
-      },
-      "returns": "the rounded number",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#previewPreset",
-      "label": "Function",
-      "name": "previewPreset",
-      "parent": "",
-      "signature": "export function previewPreset(q: RenderQuality): QualityOverrides",
-      "description": "Calculates the QualityOverrides object for a given RenderQuality preset. It determines ratios between the preset's values and the 'High' preset's values, returning undefined if the ratio is effectively 1. The resulting overrides are then cleaned to remove null or undefined entries.",
-      "params": {
-        "q": "The RenderQuality preset to generate overrides for"
-      },
-      "returns": "a QualityOverrides object containing the calculated ratios and fixed values",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "ratio"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#clean",
-      "label": "Function",
-      "name": "clean",
-      "parent": "",
-      "signature": "export function clean(o: QualityOverrides): QualityOverrides",
-      "description": "Filters an input QualityOverrides object, removing any keys whose corresponding value is either undefined or null.",
-      "params": {
-        "o": "The QualityOverrides object to clean"
-      },
-      "returns": "a new QualityOverrides object containing only non-null and non-undefined values",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#same",
-      "label": "Function",
-      "name": "same",
-      "parent": "",
-      "signature": "function same(a: unknown, b: unknown): boolean",
-      "description": "Compares two values for equality. For numbers, it checks if the absolute difference is less than 1e-6; otherwise, it uses strict equality.",
-      "params": {
-        "a": "The first value to compare",
-        "b": "The second value to compare"
-      },
-      "returns": "true if the values are considered equal, false otherwise",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#matchingPreview",
-      "label": "Function",
-      "name": "matchingPreview",
-      "parent": "",
-      "signature": "export function matchingPreview(o: QualityOverrides): RenderQuality | null",
-      "description": "Determines which RenderQuality preset corresponds to a given set of QualityOverrides. It iterates through all presets and checks if every key in the input overrides matches the corresponding key in the preset using the 'same' comparison function.",
-      "params": {
-        "o": "The QualityOverrides object to match against presets"
-      },
-      "returns": "the RenderQuality ID that matches the overrides, or null if no match is found",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "previewPreset",
-        "clean",
-        "same"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#presetSceneValue",
-      "label": "Function",
-      "name": "presetSceneValue",
-      "parent": "",
-      "signature": "export function presetSceneValue(q: RenderQuality, key: SceneQualityKey): SceneValue",
-      "description": "Retrieves the specific SceneValue associated with a given RenderQuality preset (q) and a specific SceneQualityKey. It handles terrain-specific properties differently from pipeline properties.",
-      "params": {
-        "q": "The RenderQuality preset to query",
-        "key": "The specific SceneQuality key whose value is sought"
-      },
-      "returns": "the SceneValue derived from the preset, or undefined if the key is not applicable to the preset",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#matchingScene",
-      "label": "Function",
-      "name": "matchingScene",
-      "parent": "",
-      "signature": "export function matchingScene(s: SceneQuality): RenderQuality | null",
-      "description": "Determines which RenderQuality preset best matches the current SceneQuality state (s). It checks every preset to see if all values in the scene quality either match the preset value or are undefined in the scene quality, allowing for partial matches.",
-      "params": {
-        "s": "The SceneQuality object representing the current scene state"
-      },
-      "returns": "the RenderQuality ID that matches the scene state, or null if no preset matches",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "presetSceneValue",
-        "same"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#TerrainParts",
-      "label": "Interface",
-      "name": "TerrainParts",
-      "parent": "",
-      "signature": "interface TerrainParts { terrains: TerrainBehaviour[]; grass: TerrainGrassBehaviour[]; trees: TerrainVegetationBehaviour[]; }",
-      "description": "A structure holding arrays of all terrain, grass, and tree behaviour components found within a scene.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#terrainParts",
-      "label": "Function",
-      "name": "terrainParts",
-      "parent": "",
-      "signature": "export function terrainParts(scene: Scene): TerrainParts",
-      "description": "Scans a given Scene object to extract all instances of TerrainBehaviour, TerrainGrassBehaviour, and TerrainVegetationBehaviour from all objects and their behaviours, returning them grouped in a TerrainParts structure.",
-      "params": {
-        "scene": "The Scene object to scan"
-      },
-      "returns": "a TerrainParts object containing arrays of found behaviour instances",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#common",
-      "label": "Function",
-      "name": "common",
-      "parent": "",
-      "signature": "function common<T extends number | boolean>(list: T[]): T | 'mixed' | undefined",
-      "description": "Aggregates a list of values (T). It returns the value if all elements in the list are identical (checked using 'same'), otherwise it returns the string 'mixed'. If the list is empty, it returns undefined.",
-      "params": {
-        "list": "An array of values (numbers or booleans) to aggregate"
-      },
-      "returns": "the common value, 'mixed', or undefined if the list is empty",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "same"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#readSceneQuality",
-      "label": "Function",
-      "name": "readSceneQuality",
-      "parent": "",
-      "signature": "export function readSceneQuality(scene: Scene): SceneQuality",
-      "description": "Reads the current quality state from a Scene object. It extracts pipeline settings, target frame rate, and aggregates values from all terrain, grass, and tree components to construct and return a complete SceneQuality object.",
-      "params": {
-        "scene": "The Scene object from which to read quality settings"
-      },
-      "returns": "a SceneQuality object reflecting the current state of the scene",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "terrainParts",
-        "common"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#writeSceneQuality",
-      "label": "Function",
-      "name": "writeSceneQuality",
-      "parent": "",
-      "signature": "export function writeSceneQuality(scene: Scene, key: SceneQualityKey, value: number | boolean): void",
-      "description": "Applies a specific quality setting to a Scene. If the key pertains to pipeline settings, it updates the scene's render pipeline directly. If the key pertains to terrain, grass, or tree components, it iterates over all relevant components to set the value and triggers necessary updates (like applyLod).",
-      "params": {
-        "scene": "The Scene object to modify",
-        "key": "The SceneQualityKey specifying which setting to change",
-        "value": "The numerical or boolean value to set"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "mutates the Scene object's pipeline settings and component properties",
-      "calls": [
-        "terrainParts"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#applyScenePreset",
-      "label": "Function",
-      "name": "applyScenePreset",
-      "parent": "",
-      "signature": "export function applyScenePreset(scene: Scene, q: RenderQuality): void",
-      "description": "Applies a specific RenderQuality preset directly to the scene by calling the scene's internal applyQuality method.",
-      "params": {
-        "scene": "The Scene object to receive the preset",
-        "q": "The RenderQuality preset to apply"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "mutates the Scene object's quality settings",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#copyPreviewToScene",
-      "label": "Function",
-      "name": "copyPreviewToScene",
-      "parent": "",
-      "signature": "export function copyPreviewToScene(scene: Scene, o: QualityOverrides): void",
-      "description": "Applies the values from a QualityOverrides object (preview) onto a Scene. Multiplier keys multiply the scene's existing values, while other keys directly replace them. Values are clamped where necessary (e.g., renderScale between 0.25 and 2).",
-      "params": {
-        "scene": "The Scene object to modify",
-        "o": "The QualityOverrides object containing the preview settings"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "mutates the Scene object's pipeline settings and component properties",
-      "calls": [
-        "terrainParts"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#SceneQualitySnapshot",
-      "label": "Interface",
-      "name": "SceneQualitySnapshot",
-      "parent": "",
-      "signature": "export interface SceneQualitySnapshot { pipeline: Record<string, unknown>; terrains: [TerrainBehaviour, number, boolean][]; grass: [TerrainGrassBehaviour, number, number][]; trees: [TerrainVegetationBehaviour, number, boolean][]; }",
-      "description": "A snapshot structure used to record the state of a scene's quality settings at a specific point in time, allowing for later restoration.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#snapshotSceneQuality",
-      "label": "Function",
-      "name": "snapshotSceneQuality",
-      "parent": "",
-      "signature": "export function snapshotSceneQuality(scene: Scene): SceneQualitySnapshot",
-      "description": "Captures the current quality state of a Scene into a SceneQualitySnapshot. It records pipeline settings, along with the current lodBias, triplanar state, radius, density, and shadow states for all terrain, grass, and tree components.",
-      "params": {
-        "scene": "The Scene object to capture the state of"
-      },
-      "returns": "a SceneQualitySnapshot containing the recorded state",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "terrainParts"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#extendSnapshot",
-      "label": "Function",
-      "name": "extendSnapshot",
-      "parent": "",
-      "signature": "export function extendSnapshot(snap: SceneQualitySnapshot, scene: Scene): void",
-      "description": "Adds the current state of a scene to an existing SceneQualitySnapshot, but only for components (terrains, grass, trees) that have not been recorded in the snapshot already, preventing duplicate entries.",
-      "params": {
-        "snap": "The existing SceneQualitySnapshot to extend",
-        "scene": "The Scene object whose current state should be added"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "mutates the provided snapshot object by adding new entries",
-      "calls": [
-        "snapshotSceneQuality"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#restoreSceneQuality",
-      "label": "Function",
-      "name": "restoreSceneQuality",
-      "parent": "",
-      "signature": "export function restoreSceneQuality(scene: Scene, snap: SceneQualitySnapshot): void",
-      "description": "Restores a Scene's quality settings from a SceneQualitySnapshot. It updates pipeline settings via writeSceneQuality and directly sets the recorded properties (lodBias, radius, density, etc.) on the corresponding terrain, grass, and tree components, then calls necessary update methods.",
-      "params": {
-        "scene": "The Scene object to restore the state onto",
-        "snap": "The SceneQualitySnapshot containing the saved state"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "mutates the Scene object based on the snapshot data",
-      "calls": [
-        "writeSceneQuality"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/quality-model.ts#migrateViewportQuality",
-      "label": "Function",
-      "name": "migrateViewportQuality",
-      "parent": "",
-      "signature": "export function migrateViewportQuality(old: { renderScale?: number; dynamicResolution?: boolean; terrainDetailDistance?: number } | undefined): QualityOverrides",
-      "description": "Converts an old viewport quality configuration object into a modern QualityOverrides object. It excludes defaults (like renderScale=1 or terrainDetailDistance=150) from the resulting overrides.",
-      "params": {
-        "old": "The legacy viewport quality object"
-      },
-      "returns": "a QualityOverrides object containing only non-default values from the old configuration",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "clean"
-      ],
       "docstring_drift": ""
     }
   ]

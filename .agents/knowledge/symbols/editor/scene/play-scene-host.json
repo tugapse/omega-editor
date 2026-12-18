@@ -1,0 +1,108 @@
+{
+  "source_path": "/editor/scene/play-scene-host.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneSource",
+      "label": "Interface",
+      "name": "PlaySceneSource",
+      "parent": "",
+      "signature": "export interface PlaySceneSource { gl: WebGL2RenderingContext; scenes: readonly GameScene[]; loadScene(id: string): Promise<JsonSerializedData>; loadPrefab(uri: string): Promise<PrefabData | null>; sound(): SoundSettings; current(): Scene; show(scene: Scene, physics: PhysicsWorld | null): void; }",
+      "description": "Defines the interface provided by the editor environment to the PlaySceneHost, containing necessary resources like the rendering context, scene data, and loading methods.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost",
+      "label": "Class",
+      "name": "PlaySceneHost",
+      "parent": "",
+      "signature": "export class PlaySceneHost implements SceneHost {",
+      "description": "Manages the lifecycle of scenes when playing a project within the editor environment, handling loading, physics initialization, and sound setup.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost.names",
+      "label": "Property",
+      "name": "PlaySceneHost.names",
+      "parent": "PlaySceneHost",
+      "signature": "get names(): readonly string[] {",
+      "description": "Returns an array containing the names of all scenes available in the project source.",
+      "params": {},
+      "returns": "an array of scene names",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost.prepare",
+      "label": "Method",
+      "name": "PlaySceneHost.prepare",
+      "parent": "PlaySceneHost",
+      "signature": "async prepare(name: string): Promise<Scene>",
+      "description": "Prepares a specific scene for playback by freezing the current state, loading the serialized scene data, refreshing prefab instances, and initializing physics and sound systems.",
+      "params": {
+        "name": "The name of the scene to prepare"
+      },
+      "returns": "the fully prepared Scene object",
+      "raises": [],
+      "side_effects": "mutates this.physics, calls SceneHold.freeze",
+      "calls": [
+        "SceneHold.freeze",
+        "SceneManager.loadScene",
+        "PrefabInstances.refreshAll",
+        "ScenePhysics.start",
+        "GameSound.start"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost.activate",
+      "label": "Method",
+      "name": "PlaySceneHost.activate",
+      "parent": "PlaySceneHost",
+      "signature": "activate(_name: string, scene: Scene): void",
+      "description": "Activates the prepared scene by releasing the scene hold and displaying the scene in the viewport using the provided physics world.",
+      "params": {
+        "_name": "The name of the scene (unused)",
+        "scene": "The Scene object to activate"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls SceneHold.release, calls PlaySceneSource.show",
+      "calls": [
+        "SceneHold.release",
+        "PlaySceneSource.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost.failed",
+      "label": "Method",
+      "name": "PlaySceneHost.failed",
+      "parent": "PlaySceneHost",
+      "signature": "failed(name: string, error: unknown): void",
+      "description": "Handles scene loading failures by logging the error to the console and releasing the scene hold.",
+      "params": {
+        "name": "The name of the scene that failed to load",
+        "error": "The error object associated with the failure"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "logs to console, calls SceneHold.thaw",
+      "calls": [
+        "SceneHold.thaw"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

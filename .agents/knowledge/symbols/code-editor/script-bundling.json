@@ -1,0 +1,159 @@
+{
+  "source_path": "/code-editor/script-bundling.ts",
+  "symbols": [
+    {
+      "id": "src/code-editor/script-bundling.ts#ENGINE_MODULE",
+      "label": "Constant",
+      "name": "ENGINE_MODULE",
+      "parent": "",
+      "signature": "const ENGINE_MODULE = 'omega-game-engine';",
+      "description": "A string constant identifying the global module name used for the game engine object on the window scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-bundling.ts#NS_SCRIPTS",
+      "label": "Constant",
+      "name": "NS_SCRIPTS",
+      "parent": "",
+      "signature": "export const NS_SCRIPTS = 'omega-scripts';",
+      "description": "A string constant used as the namespace prefix for scripts loaded via the script bundling plugin.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-bundling.ts#NS_ENGINE",
+      "label": "Constant",
+      "name": "NS_ENGINE",
+      "parent": "",
+      "signature": "export const NS_ENGINE = 'omega-engine-global';",
+      "description": "A string constant used as the namespace prefix for modules that mock the global game engine.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-bundling.ts#ScriptBundling",
+      "label": "Class",
+      "name": "ScriptBundling",
+      "parent": "",
+      "signature": "export class ScriptBundling {",
+      "description": "Manages the integration of custom script loading and engine mocking into the esbuild compilation process by providing static methods for creating necessary plugins.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-bundling.ts#ScriptBundling.engineExportNames",
+      "label": "Method",
+      "name": "ScriptBundling.engineExportNames",
+      "parent": "ScriptBundling",
+      "signature": "static engineExportNames(): string[]",
+      "description": "Determines the names of exports available on the global game engine object by inspecting the window scope. It filters out the 'default' export and only includes names matching standard identifier patterns.",
+      "params": {},
+      "returns": "An array of strings representing the names of exported functions/variables from the game engine.",
+      "raises": [],
+      "side_effects": "reads the global window object state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-bundling.ts#ScriptBundling.resolve",
+      "label": "Method",
+      "name": "ScriptBundling.resolve",
+      "parent": "ScriptBundling",
+      "signature": "static resolve(files: Map<string, string>, importer: string, spec: string): string | null",
+      "description": "Resolves a script path relative to an importer by traversing the import structure. It checks for candidates in the order: path, path.ts, path.js, and path/index.ts, returning the first match found in the provided file contents map.",
+      "params": {
+        "files": "A Map containing all available script contents.",
+        "importer": "The path of the file performing the import.",
+        "spec": "The requested module specifier (e.g., './Player')."
+      },
+      "returns": "The fully resolved path string if found, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-bundling.ts#ScriptBundling.scriptsPlugin",
+      "label": "Method",
+      "name": "ScriptBundling.scriptsPlugin",
+      "parent": "ScriptBundling",
+      "signature": "static scriptsPlugin(files: Map<string, string>): Plugin",
+      "description": "Creates and returns an esbuild Plugin configured to handle script resolution and loading. It intercepts imports to either resolve local scripts from the provided file map or report errors if the entry point is missing or the import is unsupported.",
+      "params": {
+        "files": "A Map containing all script contents."
+      },
+      "returns": "An esbuild Plugin object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptBundling.resolve"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-bundling.ts#ScriptBundling.enginePlugin",
+      "label": "Method",
+      "name": "ScriptBundling.enginePlugin",
+      "parent": "ScriptBundling",
+      "signature": "static enginePlugin(exportNames: string[]): Plugin",
+      "description": "Creates and returns an esbuild Plugin designed to mock imports matching 'omega-game-engine'. This plugin intercepts these imports and loads content that reads the actual engine object from the global window scope.",
+      "params": {
+        "exportNames": "An array of names of exports available on the global engine object."
+      },
+      "returns": "An esbuild Plugin object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-bundling.ts#ScriptBundling.problem",
+      "label": "Method",
+      "name": "ScriptBundling.problem",
+      "parent": "ScriptBundling",
+      "signature": "static problem(message: Message): BundleProblem",
+      "description": "Converts an esbuild Message object into the standardized BundleProblem interface. It extracts location details from the message object to populate the resulting problem structure.",
+      "params": {
+        "message": "The message object from esbuild."
+      },
+      "returns": "A BundleProblem object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/script-bundling.ts#ScriptBundling.scriptPath",
+      "label": "Method",
+      "name": "ScriptBundling.scriptPath",
+      "parent": "ScriptBundling",
+      "signature": "private static scriptPath(file: string | undefined): string | null",
+      "description": "Transforms an esbuild file path by stripping the script bundling namespace prefix ('omega-scripts:'). This is used to get the script's own path.",
+      "params": {
+        "file": "The file path provided by esbuild."
+      },
+      "returns": "The path string without the namespace prefix, or null if the input is undefined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

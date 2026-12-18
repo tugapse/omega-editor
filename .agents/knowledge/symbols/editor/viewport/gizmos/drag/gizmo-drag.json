@@ -1,0 +1,89 @@
+{
+  "source_path": "/editor/viewport/gizmos/drag/gizmo-drag.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-drag.ts#GizmoDrag",
+      "label": "Class",
+      "name": "GizmoDrag",
+      "parent": "",
+      "signature": "export abstract class GizmoDrag {",
+      "description": "Abstract class that defines the contract for any handle being dragged within the viewport. It manages transformation updates based on mouse movement relative to a starting point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-drag.ts#GizmoDrag.constructor",
+      "label": "Constructor",
+      "name": "GizmoDrag.constructor",
+      "parent": "GizmoDrag",
+      "signature": "constructor(protected readonly transform: Transform, protected readonly pressed: Readonly<ScreenPoint>)",
+      "description": "Initializes a GizmoDrag instance, setting the target transform to be modified and recording the initial screen point where the drag operation began.",
+      "params": {
+        "transform": "The transform object that will be modified during the drag.",
+        "pressed": "The pixel coordinates where the handle was initially pressed."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-drag.ts#GizmoDrag.moveTo",
+      "label": "Method",
+      "name": "GizmoDrag.moveTo",
+      "parent": "GizmoDrag",
+      "signature": "abstract moveTo(view: GizmoView, mouse: ScreenPoint, snap?: GizmoSnap | null): void",
+      "description": "Abstract method that changes the transform based on the current mouse position relative to the initial press point. Concrete subclasses must implement this to define specific drag behaviors.",
+      "params": {
+        "view": "The current view state, which may change during the drag.",
+        "mouse": "The current pixel coordinates of the mouse.",
+        "snap": "Optional snapping steps to apply during the drag operation."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-drag.ts#GizmoDrag.halfViewports",
+      "label": "Method",
+      "name": "GizmoDrag.halfViewports",
+      "parent": "GizmoDrag",
+      "signature": "protected halfViewports(view: GizmoView, mouse: ScreenPoint, direction: ScreenPoint): number",
+      "description": "Calculates how many half-viewport units the mouse has moved along a specified direction vector. It uses the distance between the current mouse position and the initial pressed position.",
+      "params": {
+        "view": "The current view state.",
+        "mouse": "The current mouse pixel position.",
+        "direction": "The screen direction vector, expected to have a length of 1."
+      },
+      "returns": "A number representing the movement in half-viewport units (1 or -1).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/gizmos/drag/gizmo-drag.ts#GizmoDrag.unit",
+      "label": "Method",
+      "name": "GizmoDrag.unit",
+      "parent": "GizmoDrag",
+      "signature": "protected static unit(v: ScreenPoint | null, shortest: number): ScreenPoint | null",
+      "description": "Normalizes a pixel vector into a unit direction vector. It returns the normalized vector only if the input vector's length meets or exceeds a specified minimum threshold.",
+      "params": {
+        "v": "The input vector in pixels, which may be null.",
+        "shortest": "The minimum length required for the vector to be considered valid."
+      },
+      "returns": "The unit direction vector, or null if the input vector is too short or null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

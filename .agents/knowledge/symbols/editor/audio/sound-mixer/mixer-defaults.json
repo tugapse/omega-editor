@@ -1,0 +1,51 @@
+{
+  "source_path": "/editor/audio/sound-mixer/mixer-defaults.ts",
+  "symbols": [
+    {
+      "id": "/editor/audio/sound-mixer/mixer-defaults.ts#MixerDefaults",
+      "label": "Class",
+      "name": "MixerDefaults",
+      "parent": "",
+      "signature": "export class MixerDefaults {",
+      "description": "Service that holds and provides static defaults for sound presets and mixer tracks when initializing a new sound mixer instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/mixer-defaults.ts#MixerDefaults.presets",
+      "label": "Method",
+      "name": "MixerDefaults.presets",
+      "parent": "MixerDefaults",
+      "signature": "static presets(): SynthPreset[]",
+      "description": "Creates and returns a predefined array of standard sound presets for the mixer. Each preset is constructed with specific values for parameters like waveform, frequency, duration, and mixing levels, sourcing color classes from PRESET_COLORS.",
+      "params": {},
+      "returns": "An array of default SynthPreset objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/audio/sound-mixer/mixer-defaults.ts#MixerDefaults.tracks",
+      "label": "Method",
+      "name": "MixerDefaults.tracks",
+      "parent": "MixerDefaults",
+      "signature": "static tracks(count = 5): MixerTrack[]",
+      "description": "Creates a specified number of default mixer tracks. It iterates the count times, assigning each track a unique ID and a localized name using the tr function, initializing all tracks as not muted, not soloed, and with a volume of 1.",
+      "params": {
+        "count": "The number of tracks to create (defaults to 5)"
+      },
+      "returns": "An array of default MixerTrack objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

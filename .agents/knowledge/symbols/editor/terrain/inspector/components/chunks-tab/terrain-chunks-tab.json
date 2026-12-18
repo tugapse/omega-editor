@@ -1,0 +1,126 @@
+{
+  "source_path": "/editor/terrain/inspector/components/chunks-tab/terrain-chunks-tab.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/chunks-tab/terrain-chunks-tab.ts#ChunkGridCell",
+      "label": "Type",
+      "name": "ChunkGridCell",
+      "parent": "",
+      "signature": "interface ChunkGridCell { cx: number; cz: number; state: 'chunk' | 'free' | 'empty'; }",
+      "description": "Defines the structure for a single cell within the terrain chunk grid visualization, holding its coordinates and current state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/chunks-tab/terrain-chunks-tab.ts#TerrainChunksTab",
+      "label": "Class",
+      "name": "TerrainChunksTab",
+      "parent": "",
+      "signature": "export class TerrainChunksTab { ... }",
+      "description": "Component that visualizes terrain chunks in a grid format, enabling user interaction for chunk placement, growth, deletion, and biome painting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/chunks-tab/terrain-chunks-tab.ts#TerrainChunksTab.constructor",
+      "label": "Constructor",
+      "name": "TerrainChunksTab.constructor",
+      "parent": "TerrainChunksTab",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService, private readonly confirmation: ConfirmationService)",
+      "description": "Initializes the component by injecting the state management service and the confirmation service.",
+      "params": {
+        "state": "The service managing the overall terrain inspection state.",
+        "confirmation": "The service used to display confirmation dialogs to the user."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/chunks-tab/terrain-chunks-tab.ts#TerrainChunksTab.cellBiomeColor",
+      "label": "Method",
+      "name": "TerrainChunksTab.cellBiomeColor",
+      "parent": "TerrainChunksTab",
+      "signature": "cellBiomeColor(cx: number, cz: number): string",
+      "description": "Retrieves the CSS color string associated with a specific chunk cell's biome ID by looking up the biome in the state.",
+      "params": {
+        "cx": "The X coordinate of the chunk.",
+        "cz": "The Z coordinate of the chunk."
+      },
+      "returns": "The CSS color string for the biome, or an empty string if no biome is assigned.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.terrain.grid.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/chunks-tab/terrain-chunks-tab.ts#TerrainChunksTab.hoverCell",
+      "label": "Method",
+      "name": "TerrainChunksTab.hoverCell",
+      "parent": "TerrainChunksTab",
+      "signature": "hoverCell(c: ChunkGridCell | null): void",
+      "description": "Updates the state to track the currently hovered cell, specifically setting the hover state only if the cell is 'free'.",
+      "params": {
+        "c": "The cell being hovered over, or null if no cell is hovered."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.chunkTool.hover"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/chunks-tab/terrain-chunks-tab.ts#TerrainChunksTab.cells",
+      "label": "Property",
+      "name": "TerrainChunksTab.cells",
+      "parent": "TerrainChunksTab",
+      "signature": "get cells(): ChunkGridCell[][]",
+      "description": "Calculates and returns a 2D array representing the grid of cells surrounding and under existing chunks. The grid boundaries are expanded by one unit in all directions from the existing chunk layout.",
+      "params": {},
+      "returns": "An array of arrays of ChunkGridCell objects representing the grid view.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.terrain.grid.all",
+        "TerrainInspectorStateService.terrain.grid.freeNeighbours"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/chunks-tab/terrain-chunks-tab.ts#TerrainChunksTab.cellClicked",
+      "label": "Method",
+      "name": "TerrainChunksTab.cellClicked",
+      "parent": "TerrainChunksTab",
+      "signature": "cellClicked(cell: ChunkGridCell): void",
+      "description": "Handles the click event on a grid cell. If a biome brush is active and the cell is a 'chunk', it paints the biome. Otherwise, if the cell is 'free', it attempts to add or grow a chunk. If the cell is a chunk and more than one exists, it prompts for deletion.",
+      "params": {
+        "cell": "The ChunkGridCell that was clicked."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the terrain state by painting biomes, adding/growing chunks, or removing chunks upon user confirmation.",
+      "calls": [
+        "TerrainInspectorStateService.paintChunkBiome",
+        "TerrainInspectorStateService.addOrGrowChunk",
+        "ConfirmationService.confirm",
+        "TerrainInspectorStateService.terrain.history.clear",
+        "TerrainInspectorStateService.terrain.removeChunk"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

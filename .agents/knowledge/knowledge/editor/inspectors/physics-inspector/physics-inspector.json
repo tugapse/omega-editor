@@ -6,27 +6,22 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the UI inspector for configuring physics properties of an entity, managing both ColliderBehaviour and RigidBodyBehaviour. It handles complex logic for modifying collider shapes, including fitting the shape precisely to an entity's mesh bounding box. It also manages rigid body properties like mass and body type, coordinating scene updates via the EditorService upon changes."
+    "semantic_summary": "This component serves as the inspector UI and logic handler for physics behaviours, managing both ColliderBehaviour and RigidBodyBehaviour instances. It provides specialized methods for editing collider properties like shape, size, and offset, and for fitting a collider precisely to an entity's mesh bounding box. It also manages rigid body properties such as mass and body type, coordinating scene updates via EditorService upon modifications or additions."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
-      "target": "/editor/components/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
-      "target": "/editor/services/editor.service.ts",
+      "target": "/editor/core/editor.service.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
       "target": "/app/services/confirmation.service.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
-      "target": "/app/components/icon/icon.ts",
       "relation": "imports"
     },
     {

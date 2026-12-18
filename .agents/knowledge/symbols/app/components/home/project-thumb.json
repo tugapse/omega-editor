@@ -2,12 +2,12 @@
   "source_path": "/app/components/home/project-thumb.ts",
   "symbols": [
     {
-      "id": "app/components/home/project-thumb.ts#ProjectThumb",
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb",
       "label": "Class",
       "name": "ProjectThumb",
       "parent": "",
       "signature": "export class ProjectThumb {",
-      "description": "Component that renders a visual thumbnail for a project. It displays either a saved picture or the project's initials on a colored background, adapting its size and appearance based on input properties.",
+      "description": "Component that renders a visual thumbnail for a project, displaying either a fetched image or the project's initials on a colored background. It uses injected services to handle thumbnail fetching and computed properties to derive visual styles from project data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -18,44 +18,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/components/home/project-thumb.ts#ProjectThumb.projects",
-      "label": "Property",
-      "name": "ProjectThumb.projects",
-      "parent": "ProjectThumb",
-      "signature": "private projects = inject(ProjectService);",
-      "description": "Injects an instance of ProjectService, which is used to fetch project-related data, such as the thumbnail image.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "app/components/home/project-thumb.ts#ProjectThumb.project",
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb.project",
       "label": "Property",
       "name": "ProjectThumb.project",
       "parent": "ProjectThumb",
-      "signature": "readonly project = input.required<ProjectResponse>();",
-      "description": "Receives the required project object that this component will render the thumbnail for. This object contains necessary details like ID and name.",
-      "params": {
-        "project": "The required ProjectResponse object"
-      },
-      "returns": "",
+      "signature": "readonly project = input.required<ProjectResponse>()",
+      "description": "Provides the project data object that the component uses to render the thumbnail. This input is required for the component to function.",
+      "params": {},
+      "returns": "ProjectResponse",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "app/components/home/project-thumb.ts#ProjectThumb.fetch",
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb.fetch",
       "label": "Property",
       "name": "ProjectThumb.fetch",
       "parent": "ProjectThumb",
-      "signature": "readonly fetch = () => this.projects.getThumbnail(this.project().id);",
-      "description": "Returns a function that fetches the project's thumbnail image by calling the ProjectService.getThumbnail method using the project's ID.",
+      "signature": "readonly fetch = () => this.projects.getThumbnail(this.project().id)",
+      "description": "Returns a function that, when called, initiates the fetching of the project's thumbnail image using the injected ProjectService.",
       "params": {},
-      "returns": "a function compatible with the <app-picture> component's expectation for image fetching",
+      "returns": "Promise<void>",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -64,50 +48,48 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/components/home/project-thumb.ts#ProjectThumb.size",
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb.size",
       "label": "Property",
       "name": "ProjectThumb.size",
       "parent": "ProjectThumb",
-      "signature": "readonly size = input<'normal' | 'small' | 'tiny'>('normal');",
-      "description": "Accepts a string input ('normal', 'small', or 'tiny') that dictates the visual size and aspect ratio of the rendered thumbnail.",
-      "params": {
-        "size": "The size string, defaulting to 'normal'"
-      },
-      "returns": "",
+      "signature": "readonly size = input<'normal' | 'small' | 'tiny'>('normal')",
+      "description": "Defines the display size of the thumbnail, which controls its dimensions and aspect ratio via host class application. It defaults to 'normal'.",
+      "params": {},
+      "returns": "'normal' | 'small' | 'tiny'",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "app/components/home/project-thumb.ts#ProjectThumb.hue",
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb.hue",
       "label": "Property",
       "name": "ProjectThumb.hue",
       "parent": "ProjectThumb",
-      "signature": "readonly hue = computed(() => projectHue(this.project().id));",
-      "description": "Computes the hue value for the thumbnail's background color by calling the external projectHue utility function with the project's ID.",
+      "signature": "readonly hue = computed(() => ProjectCard.hue(this.project().id))",
+      "description": "Computes the hue value used for coloring the thumbnail background based on the project's unique ID. This value is derived from the ProjectCard utility.",
       "params": {},
-      "returns": "the calculated hue value",
+      "returns": "number",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "projectHue"
+        "ProjectCard.hue"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "app/components/home/project-thumb.ts#ProjectThumb.initials",
+      "id": "/app/components/home/project-thumb.ts#ProjectThumb.initials",
       "label": "Property",
       "name": "ProjectThumb.initials",
       "parent": "ProjectThumb",
-      "signature": "readonly initials = computed(() => projectInitials(this.project().name));",
-      "description": "Computes the initials to be displayed on the thumbnail's background by calling the external projectInitials utility function with the project's name.",
+      "signature": "readonly initials = computed(() => ProjectCard.initials(this.project().name))",
+      "description": "Computes the initials of the project name to display on the thumbnail if an image is unavailable. This calculation relies on the ProjectCard utility.",
       "params": {},
-      "returns": "the calculated initials string",
+      "returns": "string",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "projectInitials"
+        "ProjectCard.initials"
       ],
       "docstring_drift": ""
     }

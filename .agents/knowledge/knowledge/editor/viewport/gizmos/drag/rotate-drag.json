@@ -1,0 +1,41 @@
+{
+  "component": {
+    "name": "RotateDrag",
+    "source_path": "/editor/viewport/gizmos/drag/rotate-drag.ts",
+    "doc_path": "/editor/viewport/gizmos/drag/rotate-drag.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the rotational gizmo logic for an entity within the viewport, managing the transformation of an object around a specified local axis. It calculates the initial drag direction by sampling points on a ring in world space and determining the closest point to the initial press location. During a drag event, it updates the entity's local rotation by calculating the angle based on the mouse position and applying the rotation quaternion relative to the starting state."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/gizmos/drag/rotate-drag.ts",
+      "target": "/editor/viewport/gizmos/drag/gizmo-drag.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/gizmos/drag/rotate-drag.ts",
+      "target": "/editor/viewport/gizmos/drag/gizmo-axes.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/gizmos/drag/rotate-drag.ts",
+      "target": "/editor/viewport/gizmos/drag/gizmo-snap.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/gizmos/drag/rotate-drag.ts",
+      "target": "/editor/viewport/gizmos/drag/gizmo-view.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

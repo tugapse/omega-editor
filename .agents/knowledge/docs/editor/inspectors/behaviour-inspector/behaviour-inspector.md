@@ -1,53 +1,46 @@
 # BehaviourInspector (`src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts`)
 
-This component is responsible for displaying and allowing modification of specific properties related to an `EntityBehaviour` instance within the editor interface.
+This component is responsible for displaying and allowing modification of properties associated with an `EntityBehaviour` instance by dynamically rendering specialized inspectors for different property types.
 
 ## Look here to
-- How to display properties derived from `RenderLayer`, `CullFace`, `DephFunction`, `FaceWinding`, or `NumberRange`?
-- Where to find the list of boolean properties that can be toggled on an `EntityBehaviour`?
-- How to trigger the removal of the `EntityBehaviour` instance from its parent?
-- How to update the `EntityBehaviour` properties when a user interacts with the inspector fields?
+- How to modify the properties displayed when an `EntityBehaviour` is selected for inspection.
+- Where to find the list of properties that are explicitly excluded from rendering in the inspector.
+- How to trigger the removal of a behaviour instance from its parent entity.
+- How to customize the mapping of rendering enums like `RenderLayer` or `CullFace`.
 
 ## Not here
-- The definition of `EntityBehaviour` or its properties: defined in `omega-game-engine`.
-- The generic logic for property inspection: handled by `ObjectInspector` ([../object-inspector/object-inspector.md]).
-- The UI components used for input: `BooleanInspector` ([../components/inspector-components/boolean-inspector/boolean-inspector.md]) and `TextInputInspector` ([../components/inspector-components/text-input-inspector/text-input-inspector.md]).
+- The definition or structure of `EntityBehaviour` itself (it is passed in via the `behaviour` input).
+- The implementation details of the specific control components like `BooleanInspector` ([editor/inspectors/controls/boolean-inspector/boolean-inspector.md]).
+- The logic for entity removal, which relies on the parent entity having a `removeBehaviour` method.
 
 ## How it works
-### Loading Behaviour Properties
-1. The component receives an `EntityBehaviour` via the `behaviour` `@Input()`.
-2. The `behaviour` setter calls `loadProperties()`.
-3. `loadProperties()` first calls `super.loadProperties()`.
-4. It iterates over keys in `this.drawingEnums` (derived from `RenderLayer`, `CullFace`, etc.).
-5. For each enum key, it checks if the property exists on `this._selectedObject?.property`.
-6. If present, it constructs an `ITargetProperty` of type 'enum' and pushes it to `this._renderProperties`.
-7. It then iterates over `this.renderBooleans`.
-8. For each boolean name, it checks if the property exists on `this._selectedObject?.property`.
-9. If present, it constructs an `ITargetProperty` of type 'boolean' and pushes it to `this._renderEnable`.
+### Initializing Inspection
+1. The component receives an `EntityBehaviour` via the `@Input() set behaviour(value: EntityBehaviour)` setter.
+2. Upon receiving the behaviour, it sets the internal `_selectedObject` and calls `loadProperties()`.
+3. `loadProperties()` calls `super.loadProperties()`, then iterates over `drawingEnums` (derived from `RenderLayer`, `CullFace`, etc.) to populate `_renderProperties` by creating `ITargetProperty` objects for enum types.
+4. It then iterates over `renderBooleans` to populate `_renderEnable` with properties marked as boolean.
 
-### Handling Property Updates
-1. When an enum selection changes, `onEnumChanged` updates the property directly on `this._selectedObject!.property`.
-2. When a default value changes, `onDefaultChanged` updates the property on `this.behaviour[item.key]`.
-3. When removal is requested, `onRemoveBehaviourRequested` uses `confirmationService` to prompt the user; if confirmed, it calls `this.behaviour.parent.removeBehaviour(this.behaviour)`.
+### Handling Property Changes
+1. When an enum value changes, `onEnumChanged` updates the property directly on the selected behaviour object (`this._selectedObject!.property[item.key] = $event.value`).
+2. When a default property changes, `onDefaultChanged` updates the property on the behaviour object via the getter/setter (`this.behaviour[item.key] = value`).
+
+### Removing Behaviour
+1. `onRemoveBehaviourRequested` calls `confirmationService.confirm` to prompt the user.
+2. If confirmed, it executes `this.behaviour.parent.removeBehaviour(this.behaviour)`.
 
 ## Changing it
-### Adding a new enum property type
-1. Add the new enum type to `omega-game-engine` if it's not already defined.
-2. Update `this.drawingEnums` in `BehaviourInspector` to map the new enum keys (e.g., `newEnumName`) to its corresponding values from the engine types.
-3. Ensure the new enum type is correctly castable in the mapping logic.
+### Adding a new property type to be inspected
+1. Add the new property name to the `renderBooleans` array if it is a boolean toggle.
+2. If the property is an enum, add it to the `drawingEnums` object, mapping the enum keys to the required `{ key: string; value: number }[]` structure.
+3. Ensure the new property is not listed in `denyProperties`.
 
-### Adding a new boolean property to inspect
-1. Add the property name to the `this.renderBooleans` array.
-2. Ensure the property exists on the `EntityBehaviour` object in `omega-game-engine`.
-
-### Changing the removal confirmation message
-1. Update the translation key used in `onRemoveBehaviourRequested` within `tr('question.confirm_remove_behaviour', ...)`.
+### Excluding a property from rendering
+1. Add the property name to the `denyProperties` array.
 
 ## Contracts & pitfalls
-- The component relies on `this._selectedObject` being populated correctly upon receiving the `behaviour` input.
-- `onDefaultChanged` explicitly checks for `instanceof Event` and returns early; inputs that are events will not modify the behaviour.
-- `denyProperties` explicitly excludes several properties (`active`, `parent`, `mesh`, etc.) from inspection, which must remain consistent with the engine's structure.
-- The logic for populating `this.drawingEnums` relies on filtering keys where `Number.isNaN(+k)` is true for the respective engine enums.
+- The `behaviour` input setter relies on the incoming `EntityBehaviour` having a `parent` property that exposes a `removeBehaviour(behaviour: EntityBehaviour)` method.
+- The `loadProperties` method relies on the structure of `RenderLayer`, `CullFace`, `DephFunction`, and `FaceWinding` being accessible via `Object.keys()` and having non-numeric keys to be processed.
+- `onDefaultChanged` explicitly checks for `instanceof Event` to prevent accidental assignment of DOM events to properties.
 
 ## Configuration
 No configuration.

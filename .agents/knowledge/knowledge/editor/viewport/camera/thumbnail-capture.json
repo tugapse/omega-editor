@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "thumbnail-capture",
+    "source_path": "/editor/viewport/camera/thumbnail-capture.ts",
+    "doc_path": "/editor/viewport/camera/thumbnail-capture.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides utility functions for programmatically capturing and generating fixed-size JPEG thumbnail representations from HTMLCanvasElement or OffscreenCanvas objects. It implements a 'cover' cropping logic via `coverRect` to ensure the target area is fully covered by the source image, cropping excess content as necessary. The main `capture` method handles canvas setup, drawing the calculated region, and encoding the result into a JPEG Blob with a fixed quality of 0.85."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/camera/thumbnail-capture.ts",
+      "target": "/editor/viewport/camera/thumbnail-capture.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "HTMLCanvasElement",
+      "OffscreenCanvas",
+      "document"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "source_path": "/editor/shell/editor-main-menu/game-build-launcher.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/editor-main-menu/game-build-launcher.ts#GameBuildLauncher",
+      "label": "Class",
+      "name": "GameBuildLauncher",
+      "parent": "",
+      "signature": "class GameBuildLauncher {",
+      "description": "Service that initiates the game build process for the currently active project, managing checks for unsaved changes and handling project loading errors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/game-build-launcher.ts#GameBuildLauncher.open",
+      "label": "Method",
+      "name": "GameBuildLauncher.open",
+      "parent": "GameBuildLauncher",
+      "signature": "async open(): Promise<void>",
+      "description": "Initiates the build flow by first retrieving the active project ID. If an ID exists, it checks if the scene is dirty; if so, it prompts the user. It then attempts to retrieve the project object by ID and sets the building state in the host service; it catches errors during retrieval to log the error and display a 'project not loaded' notification.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Mutates the host service's building state; calls toast service on failure.",
+      "calls": [
+        "EditorStateService.activeProject",
+        "AssetsExplorerService.ask",
+        "ProjectService.getProjectById",
+        "EditorHostService.building.set",
+        "ToastService.show"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

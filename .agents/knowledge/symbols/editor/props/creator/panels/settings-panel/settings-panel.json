@@ -1,0 +1,278 @@
+{
+  "source_path": "/editor/props/creator/panels/settings-panel/settings-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel",
+      "label": "Class",
+      "name": "SettingsPanel",
+      "parent": "",
+      "signature": "export class SettingsPanel {",
+      "description": "Component that manages and emits changes for all configurable properties of a PropDocument, including variants, seed, collision type, levels of detail (LOD), and shadows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.tr",
+      "label": "Property",
+      "name": "SettingsPanel.tr",
+      "parent": "SettingsPanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the translation utility function imported from '../../prop-creator.utils'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.maxVariants",
+      "label": "Property",
+      "name": "SettingsPanel.maxVariants",
+      "parent": "SettingsPanel",
+      "signature": "protected readonly maxVariants = MAX_VARIANTS;",
+      "description": "A read-only property holding the maximum allowed number of variants, sourced from MAX_VARIANTS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.maxLevels",
+      "label": "Property",
+      "name": "SettingsPanel.maxLevels",
+      "parent": "SettingsPanel",
+      "signature": "protected readonly maxLevels = MAX_LEVELS;",
+      "description": "A read-only property holding the maximum allowed levels of detail, sourced from MAX_LEVELS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.collisions",
+      "label": "Property",
+      "name": "SettingsPanel.collisions",
+      "parent": "SettingsPanel",
+      "signature": "protected readonly collisions: PropCollisionKind[] = ['none', 'trunk', 'sphere'];",
+      "description": "A read-only array defining the available collision kinds for the prop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.prop",
+      "label": "Property",
+      "name": "SettingsPanel.prop",
+      "parent": "SettingsPanel",
+      "signature": "readonly prop = input.required<PropDocument>();",
+      "description": "Input property that provides the PropDocument instance the panel is configured to manage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.changed",
+      "label": "Property",
+      "name": "SettingsPanel.changed",
+      "parent": "SettingsPanel",
+      "signature": "readonly changed = output<Partial<PropDocument>>();",
+      "description": "Output event that emits a partial update object whenever a configurable property is modified by the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.randomize",
+      "label": "Property",
+      "name": "SettingsPanel.randomize",
+      "parent": "SettingsPanel",
+      "signature": "readonly randomize = output<void>();",
+      "description": "Output event that can be triggered externally to initiate a randomization of the prop's properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.generated",
+      "label": "Method",
+      "name": "SettingsPanel.generated",
+      "parent": "SettingsPanel",
+      "signature": "protected generated(): boolean {",
+      "description": "Checks if the prop is a generated shape by inspecting the 'generator' property of the input PropDocument. Returns true if the generator is not 'model'.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.value",
+      "label": "Method",
+      "name": "SettingsPanel.value",
+      "parent": "SettingsPanel",
+      "signature": "protected value(e: Event): number {",
+      "description": "Extracts and converts the value from an HTML event target into a number.",
+      "params": {
+        "e": "The DOM event object from an input element."
+      },
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.setVariants",
+      "label": "Method",
+      "name": "SettingsPanel.setVariants",
+      "parent": "SettingsPanel",
+      "signature": "protected setVariants(e: Event): void {",
+      "description": "Validates the input value from an event, and if it is a finite number, emits a partial update to the 'changed' output containing the new 'variants' value.",
+      "params": {
+        "e": "The DOM event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.setSeed",
+      "label": "Method",
+      "name": "SettingsPanel.setSeed",
+      "parent": "SettingsPanel",
+      "signature": "protected setSeed(e: Event): void {",
+      "description": "Extracts the value from an event, rounds it, and if it is a finite, non-negative number, emits a partial update to the 'changed' output with the new 'seed' value.",
+      "params": {
+        "e": "The DOM event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.setCollision",
+      "label": "Method",
+      "name": "SettingsPanel.setCollision",
+      "parent": "SettingsPanel",
+      "signature": "protected setCollision(e: Event): void {",
+      "description": "Reads the selected collision kind from an HTML select element and emits a partial update to the 'changed' output, merging the new kind into the existing collision object of the prop.",
+      "params": {
+        "e": "The DOM event object from the select element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.setMinSize",
+      "label": "Method",
+      "name": "SettingsPanel.setMinSize",
+      "parent": "SettingsPanel",
+      "signature": "protected setMinSize(e: Event): void {",
+      "description": "Extracts the value from an event, and if it is a finite, non-negative number, emits a partial update to the 'changed' output, updating the 'minSize' within the prop's collision object.",
+      "params": {
+        "e": "The DOM event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.setLevels",
+      "label": "Method",
+      "name": "SettingsPanel.setLevels",
+      "parent": "SettingsPanel",
+      "signature": "protected setLevels(e: Event): void {",
+      "description": "Reads the target level count from an event. If the count is finite, it pads the existing distances array if necessary using a doubling logic (defaulting to 20 if the last distance is undefined), and then emits a partial update containing the updated LOD structure, ensuring the distances array is trimmed to levels - 1.",
+      "params": {
+        "e": "The DOM event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.setDistance",
+      "label": "Method",
+      "name": "SettingsPanel.setDistance",
+      "parent": "SettingsPanel",
+      "signature": "protected setDistance(i: number, e: Event): void {",
+      "description": "Updates a specific distance index within the prop's LOD distances array if the provided value is a finite positive number. It then emits a partial update containing the modified LOD structure.",
+      "params": {
+        "i": "The index of the distance to modify.",
+        "e": "The DOM event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.setShadows",
+      "label": "Method",
+      "name": "SettingsPanel.setShadows",
+      "parent": "SettingsPanel",
+      "signature": "protected setShadows(e: Event): void {",
+      "description": "Reads the checked state of a shadow toggle input event and emits a partial update to the 'changed' output reflecting the new shadow state.",
+      "params": {
+        "e": "The DOM event object from the checkbox element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/creator/panels/settings-panel/settings-panel.ts#SettingsPanel.collisionLabel",
+      "label": "Method",
+      "name": "SettingsPanel.collisionLabel",
+      "parent": "SettingsPanel",
+      "signature": "protected collisionLabel(kind: PropCollisionKind): string {",
+      "description": "Retrieves the localized display name for a given PropCollisionKind using the translation utility.",
+      "params": {
+        "kind": "The PropCollisionKind to translate."
+      },
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

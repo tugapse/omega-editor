@@ -1,0 +1,49 @@
+{
+  "source_path": "/app/components/home/template-groups.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/template-groups.ts#TemplateGroup",
+      "label": "Type",
+      "name": "TemplateGroup",
+      "parent": "",
+      "signature": "export interface TemplateGroup { category: 'template' | 'example'; templates: ProjectTemplate[]; }",
+      "description": "Defines the structure for a group of project templates, categorizing them either as a 'template' or an 'example'. It holds an array of ProjectTemplate objects belonging to that category.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-groups.ts#TemplateGroups",
+      "label": "Class",
+      "name": "TemplateGroups",
+      "parent": "",
+      "signature": "export class TemplateGroups {",
+      "description": "A utility class that provides static methods for organizing a list of ProjectTemplate objects into distinct 'template' and 'example' groups.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-groups.ts#TemplateGroups.of",
+      "label": "Method",
+      "name": "TemplateGroups.of",
+      "parent": "TemplateGroups",
+      "signature": "static of(templates: readonly ProjectTemplate[]): TemplateGroup[]",
+      "description": "Organizes an array of ProjectTemplate objects into two groups: 'template' (non-examples) and 'example' (examples). It returns an array containing only those groups that have at least one template.",
+      "params": {
+        "templates": "The array of ProjectTemplate objects to be sorted."
+      },
+      "returns": "An array of TemplateGroup objects, containing only groups that are not empty.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": "The documentation states that templates without a category are treated as starting points and placed in the 'template' group, which is consistent with the filtering logic (t.category === 'example' is false for them)."
+    }
+  ]
+}

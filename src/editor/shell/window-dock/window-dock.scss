@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  flex: none;
+  // Set by the editor: zero while no window is minimized.
+  height: var(--window-dock-height);
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: var(--editor-panel-background);
+  border-top: var(--editor-panel-border);
+}
+
+button {
+  display: flex;
+  flex: 0 1 180px;
+  align-items: center;
+  gap: 6px;
+  min-width: 80px;
+  height: 24px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--editor-panel-color);
+  background: var(--editor-panel-text-input-background);
+  border: var(--editor-panel-text-input-border);
+
+  &:hover {
+    color: var(--editor-icon-button-hover-color);
+  }
+}
+
+span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

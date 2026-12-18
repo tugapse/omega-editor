@@ -1,0 +1,44 @@
+:host {
+  display: flex;
+  gap: 2px;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--editor-icon-button-color);
+  cursor: pointer;
+
+  &:hover { background: var(--editor-icon-button-hover-background); color: var(--editor-icon-button-hover-color); }
+  &:focus-visible { outline: none; box-shadow: var(--editor-focus-shadow); }
+}
+
+svg {
+  width: 16px;
+  height: 16px;
+}
+
+rect {
+  fill: none;
+  stroke: currentColor;
+}
+
+// The panel's place is filled while it shows.
+path {
+  fill: currentColor;
+  opacity: 0.15;
+}
+
+.on {
+  color: var(--editor-panel-H-color);
+
+  path {
+    opacity: 1;
+  }
+}

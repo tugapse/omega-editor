@@ -1,0 +1,91 @@
+{
+  "source_path": "/editor/quality/preview-quality.ts",
+  "symbols": [
+    {
+      "id": "/editor/quality/preview-quality.ts#PreviewQuality",
+      "label": "Class",
+      "name": "PreviewQuality",
+      "parent": "",
+      "signature": "export class PreviewQuality {",
+      "description": "Service that manages the logic for generating, cleaning, matching, and migrating quality settings overrides used for editor previews based on defined quality presets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/preview-quality.ts#PreviewQuality.preset",
+      "label": "Method",
+      "name": "PreviewQuality.preset",
+      "parent": "PreviewQuality",
+      "signature": "static preset(q: RenderQuality): QualityOverrides",
+      "description": "Calculates a set of preview overrides based on a specific RenderQuality preset. It computes ratios between the provided preset and the High preset for various values, constructs a raw overrides object, and then cleans it to remove undefined or null entries.",
+      "params": {
+        "q": "The RenderQuality preset to base the overrides on"
+      },
+      "returns": "The calculated QualityOverrides object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "QualityValue.round"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/preview-quality.ts#PreviewQuality.clean",
+      "label": "Method",
+      "name": "PreviewQuality.clean",
+      "parent": "PreviewQuality",
+      "signature": "static clean(o: QualityOverrides): QualityOverrides",
+      "description": "Cleans up an overrides object by iterating over its entries and creating a new object that excludes any keys whose corresponding values are strictly undefined or null.",
+      "params": {
+        "o": "The QualityOverrides object to clean"
+      },
+      "returns": "A new QualityOverrides object containing only defined and non-null values",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/preview-quality.ts#PreviewQuality.matching",
+      "label": "Method",
+      "name": "PreviewQuality.matching",
+      "parent": "PreviewQuality",
+      "signature": "static matching(o: QualityOverrides): RenderQuality | null",
+      "description": "Determines which RenderQuality preset matches the given set of overrides. It first cleans the input overrides, then iterates through all defined qualities, generating and comparing the input against each preset's derived overrides using QualityValue.same.",
+      "params": {
+        "o": "The QualityOverrides object to check against presets"
+      },
+      "returns": "The matching RenderQuality ID, or null if no match is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PreviewQuality.clean",
+        "PreviewQuality.preset",
+        "QualityValue.same"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/preview-quality.ts#PreviewQuality.migrate",
+      "label": "Method",
+      "name": "PreviewQuality.migrate",
+      "parent": "PreviewQuality",
+      "signature": "static migrate(old: { renderScale?: number; dynamicResolution?: boolean; terrainDetailDistance?: number } | undefined): QualityOverrides",
+      "description": "Migrates quality settings from an older viewport quality structure to the current QualityOverrides format. It returns an empty object if no old object is provided, otherwise, it constructs a raw object applying specific default checks (omitting values if they match defaults like 1 or 150) before cleaning the result.",
+      "params": {
+        "old": "The old viewport quality object, which may be undefined"
+      },
+      "returns": "The migrated QualityOverrides object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PreviewQuality.clean"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

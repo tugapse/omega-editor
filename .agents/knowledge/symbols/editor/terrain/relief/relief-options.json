@@ -1,0 +1,219 @@
+{
+  "source_path": "/editor/terrain/relief/relief-options.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#ReliefSettings",
+      "label": "Interface",
+      "name": "ReliefSettings",
+      "parent": "",
+      "signature": "export interface ReliefSettings { seed: number; scale: number; amplitude: number; base: number; octaves: number; persistence: number; ridges: number; sharpness: number; warp: number; island: number; }",
+      "description": "Defines all numerical parameters that the terrain relief generator can modify. These settings control various aspects of the generated terrain relief.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#ReliefKey",
+      "label": "Type",
+      "name": "ReliefKey",
+      "parent": "",
+      "signature": "export type ReliefKey = keyof ReliefSettings;",
+      "description": "A type alias representing any key within the ReliefSettings interface, excluding 'seed'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#RELIEF_DEFAULT",
+      "label": "Constant",
+      "name": "RELIEF_DEFAULT",
+      "parent": "",
+      "signature": "export const RELIEF_DEFAULT: ReliefSettings = { seed: 1, scale: 256, amplitude: 60, base: 0, octaves: 5, persistence: 0.5, ridges: 0.3, sharpness: 1.4, warp: 0, island: 0, };",
+      "description": "Provides the default configuration values for the relief generator, used as a baseline for all settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#ReliefPreset",
+      "label": "Interface",
+      "name": "ReliefPreset",
+      "parent": "",
+      "signature": "export interface ReliefPreset { id: string; label: string; settings: Omit<ReliefSettings, 'seed'> }",
+      "description": "Defines a predefined set of relief settings, consisting of an ID, a display label, and the settings values (excluding the seed).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#RELIEF_PRESETS",
+      "label": "Constant",
+      "name": "RELIEF_PRESETS",
+      "parent": "",
+      "signature": "export const RELIEF_PRESETS: ReliefPreset[] = [ { id: 'default', get label() { return tr('preset.default'); }, settings: { ...RELIEF_DEFAULT } }, { id: 'hills', get label() { return tr('preset.hills'); }, settings: { scale: 300, amplitude: 55, base: 10, octaves: 4, persistence: 0.45, ridges: 0, sharpness: 1, warp: 0.25, island: 0 } }, { id: 'mountains', get label() { return tr('preset.mountains'); }, settings: { scale: 420, amplitude: 180, base: -4, octaves: 6, persistence: 0.48, ridges: 0.8, sharpness: 1.7, warp: 0.3, island: 0 } }, { id: 'island', get label() { return tr('preset.island'); }, settings: { scale: 220, amplitude: 110, base: 22, octaves: 5, persistence: 0.47, ridges: 0.25, sharpness: 1.25, warp: 0.35, island: 0.9 } }, { id: 'plains', get label() { return tr('preset.plains'); }, settings: { scale: 640, amplitude: 34, base: 14, octaves: 3, persistence: 0.4, ridges: 0, sharpness: 2.2, warp: 0.1, island: 0 } }, { id: 'canyons', get label() { return tr('preset.canyons'); }, settings: { scale: 260, amplitude: 80, base: -10, octaves: 5, persistence: 0.42, ridges: 1, sharpness: 0.6, warp: 0.55, island: 0 } }, { id: 'dunes', get label() { return tr('preset.dunes'); }, settings: { scale: 120, amplitude: 14, base: 4, octaves: 2, persistence: 0.35, ridges: 0.6, sharpness: 0.8, warp: 0.6, island: 0 } ]",
+      "description": "A collection of predefined relief presets, allowing users to quickly apply standard configurations like 'mountains' or 'hills' to the terrain generator.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#ReliefShapeKey",
+      "label": "Type",
+      "name": "ReliefShapeKey",
+      "parent": "",
+      "signature": "export type ReliefShapeKey = Exclude<ReliefKey, 'seed'>;",
+      "description": "A type alias representing any key within the ReliefSettings interface, explicitly excluding the 'seed' property.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#ReliefField",
+      "label": "Interface",
+      "name": "ReliefField",
+      "parent": "",
+      "signature": "export interface ReliefField { key: ReliefShapeKey; label: string; hint: string; min: number; max: number; step: number; unit?: string; percent?: boolean; }",
+      "description": "Defines a specific adjustable field parameter exposed to the user interface, including its constraints and display properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#ReliefGroup",
+      "label": "Interface",
+      "name": "ReliefGroup",
+      "parent": "",
+      "signature": "export interface ReliefGroup { label: string; fields: ReliefField[] }",
+      "description": "Groups related relief fields together, providing organizational structure for the editor interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#RELIEF_GROUPS",
+      "label": "Constant",
+      "name": "RELIEF_GROUPS",
+      "parent": "",
+      "signature": "export const RELIEF_GROUPS: ReliefGroup[] = [ { get label() { return tr('group.size'); }, fields: [ { key: 'scale', get label() { return tr('label.feature_size'); }, get hint() { return tr('hint.feature_size'); }, min: 40, max: 1000, step: 10, unit: 'm' }, { key: 'amplitude', get label() { return tr('label.height'); }, get hint() { return tr('hint.height'); }, min: 0, max: 300, step: 1, unit: 'm' }, { key: 'base', get label() { return tr('label.base'); }, get hint() { return tr('hint.base'); }, min: -100, max: 100, step: 1, unit: 'm' }, ] }, { get label() { return tr('group.features'); }, fields: [ { key: 'octaves', get label() { return tr('label.detail'); }, get hint() { return tr('hint.detail'); }, min: 1, max: 8, step: 1 }, { key: 'persistence', get label() { return tr('label.roughness'); }, get hint() { return tr('hint.roughness'); }, min: 0.2, max: 0.75, step: 0.01, percent: true }, { key: 'ridges', get label() { return tr('label.ridges'); }, get hint() { return tr('hint.ridges'); }, min: 0, max: 1, step: 0.01, percent: true }, ] }, { get label() { return tr('group.easing'); }, fields: [ { key: 'sharpness', get label() { return tr('label.height_curve'); }, get hint() { return tr('hint.height_curve'); }, min: 0.4, max: 3, step: 0.05 } ] }, { get label() { return tr('group.shape'); }, fields: [ { key: 'warp', get label() { return tr('label.twist'); }, get hint() { return tr('hint.twist'); }, min: 0, max: 1, step: 0.01, percent: true }, { key: 'island', get label() { return tr('preset.island'); }, get hint() { return tr('label.island'); }, min: 0, max: 1, step: 0.01, percent: true } ] ]",
+      "description": "An array defining all adjustable parameters for the terrain generator, organized into logical groups for the editor interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#ReliefOptions",
+      "label": "Class",
+      "name": "ReliefOptions",
+      "parent": "",
+      "signature": "export class ReliefOptions {",
+      "description": "Utility class providing static methods to manage, load, compare, and format terrain relief settings based on predefined structures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#ReliefOptions.from",
+      "label": "Method",
+      "name": "ReliefOptions.from",
+      "parent": "ReliefOptions",
+      "signature": "static from(saved?: ReliefFieldOptions | null): ReliefSettings",
+      "description": "Constructs a complete ReliefSettings object by initializing with RELIEF_DEFAULT and selectively overriding values from the provided saved data. It only accepts finite numeric values from the saved data.",
+      "params": {
+        "saved": "The saved settings data, which may be null."
+      },
+      "returns": "the fully constructed ReliefSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#ReliefOptions.withPreset",
+      "label": "Method",
+      "name": "ReliefOptions.withPreset",
+      "parent": "ReliefOptions",
+      "signature": "static withPreset(settings: ReliefSettings, id: string): ReliefSettings",
+      "description": "Merges the settings from a specified preset into a base settings object, ensuring the original seed value from the base settings object is preserved.",
+      "params": {
+        "settings": "The base settings object.",
+        "id": "The ID of the preset to apply."
+      },
+      "returns": "the new settings object with preset values applied",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RELIEF_PRESETS.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#ReliefOptions.matchingPreset",
+      "label": "Method",
+      "name": "ReliefOptions.matchingPreset",
+      "parent": "ReliefOptions",
+      "signature": "static matchingPreset(settings: ReliefSettings): string | null",
+      "description": "Determines which predefined preset matches the input settings by comparing all non-seed parameters. It uses a strict floating-point comparison (absolute difference less than 1e-6).",
+      "params": {
+        "settings": "The settings object to check against presets."
+      },
+      "returns": "the ID of the matching preset, or null if no preset matches",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RELIEF_PRESETS.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/relief-options.ts#ReliefOptions.format",
+      "label": "Method",
+      "name": "ReliefOptions.format",
+      "parent": "ReliefOptions",
+      "signature": "static format(f: ReliefField, v: number): string",
+      "description": "Formats a raw numerical value into a string based on the field's configuration. If the field has a 'percent' flag, it returns a rounded percentage string; if the step is >= 1, it returns a rounded integer with an optional unit; otherwise, it returns the value formatted to two decimal places.",
+      "params": {
+        "f": "The field definition containing formatting rules.",
+        "v": "The raw numerical value."
+      },
+      "returns": "the formatted string representation of the value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

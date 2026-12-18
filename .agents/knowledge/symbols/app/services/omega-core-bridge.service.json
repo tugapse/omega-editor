@@ -7,7 +7,7 @@
       "name": "OmegaEngineExports",
       "parent": "",
       "signature": "export interface OmegaEngineExports { OmegaCore?: { EngineMath?: { CalculateTransform: (x: number, y: number, scale: number) => number; Ping: () => string; }; }; [key: string]: any; }",
-      "description": "Defines the structure of the exports object retrieved from the .NET WebAssembly runtime, containing optional core engine functionalities.",
+      "description": "Defines the structure for the exports provided by the Omega Engine Core, including potential access to mathematical functions.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "OmegaCoreBridgeService",
       "parent": "",
       "signature": "@Injectable({ providedIn: \"root\" }) export class OmegaCoreBridgeService { private dotNetExports: OmegaEngineExports | null = null; private isInitialized = false; }",
-      "description": "Service that manages the lifecycle and interface to the .NET WebAssembly runtime, providing access to core engine functionalities like mathematical transformations.",
+      "description": "Service responsible for bridging the Angular application environment with the underlying .NET WebAssembly engine core. It handles the initialization and exposure of engine functionalities.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,16 +35,21 @@
       "name": "OmegaCoreBridgeService.initializeEngine",
       "parent": "OmegaCoreBridgeService",
       "signature": "async initializeEngine(): Promise<OmegaEngineExports>",
-      "description": "Initializes the .NET WebAssembly Runtime, returning cached exports if already initialized. It dynamically imports the dotnet script, configures the runtime with necessary DLLs and resource loaders, and attempts to retrieve assembly exports, falling back from .dll to base name if the first attempt fails.",
+      "description": "Initializes the .NET WebAssembly runtime and retrieves the assembly exports. If already initialized, it returns the existing exports immediately. It constructs the runtime by dynamically importing a script, configuring it with assembly and resource mappings, and then attempting to retrieve exports, falling back if the primary DLL name fails.",
       "params": {},
-      "returns": "the OmegaEngineExports object",
+      "returns": "A Promise that resolves to the OmegaEngineExports object.",
       "raises": [
-        "Error when initialization fails"
+        "Error if the .NET WebAssembly runtime fails to initialize."
       ],
-      "side_effects": "Mutates internal state (dotNetExports, isInitialized); performs network/file system operations via dynamic import and runtime creation.",
+      "side_effects": "Mutates internal state (this.isInitialized, this.dotNetExports); performs network/file system operations via dynamic import and runtime creation.",
       "calls": [
-        "appUrl",
-        "import"
+        "AppUrl.to",
+        "import",
+        "dotnetModule.dotnet.withDiagnosticTracing",
+        "dotnetModule.dotnet.withConfig",
+        "dotnetModule.dotnet.withResourceLoader",
+        "dotnetModule.dotnet.create",
+        "runtime.getAssemblyExports"
       ],
       "docstring_drift": ""
     },
@@ -54,11 +59,11 @@
       "name": "OmegaCoreBridgeService.runTestCalculation",
       "parent": "OmegaCoreBridgeService",
       "signature": "async runTestCalculation(): Promise<any>",
-      "description": "Ensures the engine is initialized, then checks for the presence of EngineMath exports. If found, it executes CalculateTransform with hardcoded values (10, 20, 2) and returns the result; otherwise, it returns the raw exports object.",
+      "description": "Executes a test calculation by first ensuring the engine runtime is initialized via initializeEngine(). If the necessary EngineMath interface exists within the exports, it calls CalculateTransform with hardcoded values (10, 20, 2) and returns the result; otherwise, it returns the exports object.",
       "params": {},
-      "returns": "the result of the calculation or the raw exports object",
+      "returns": "A Promise resolving to the result of the calculation or the exports object.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Calls initializeEngine(), which performs runtime setup.",
       "calls": [
         "OmegaCoreBridgeService.initializeEngine"
       ],
@@ -70,17 +75,17 @@
       "name": "OmegaCoreBridgeService.calculateTransform",
       "parent": "OmegaCoreBridgeService",
       "signature": "async calculateTransform(x: number, y: number, scale: number): Promise<number>",
-      "description": "Ensures the runtime is initialized, then attempts to call CalculateTransform on the EngineMath object. If the required object is missing, it throws an error using a translated message.",
+      "description": "Calculates a transformation value by first ensuring the engine runtime is initialized. It checks for the presence of the EngineMath interface; if found, it calls CalculateTransform with the provided coordinates and scale; otherwise, it throws an error indicating the math functionality is unavailable.",
       "params": {
-        "x": "The first number argument for the transformation",
-        "y": "The second number argument for the transformation",
-        "scale": "The scaling factor for the transformation"
+        "x": "The x-coordinate for the calculation.",
+        "y": "The y-coordinate for the calculation.",
+        "scale": "The scale factor for the calculation."
       },
-      "returns": "the numerical result of the transformation",
+      "returns": "A Promise resolving to the calculated transformation number.",
       "raises": [
-        "Error when EngineMath is not available"
+        "Error if the engine is initialized but the EngineMath functionality is not available."
       ],
-      "side_effects": "",
+      "side_effects": "Calls initializeEngine(), which performs runtime setup.",
       "calls": [
         "OmegaCoreBridgeService.initializeEngine"
       ],

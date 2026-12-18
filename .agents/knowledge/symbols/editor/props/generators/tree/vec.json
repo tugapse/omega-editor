@@ -1,0 +1,198 @@
+{
+  "source_path": "/editor/props/generators/tree/vec.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/generators/tree/vec.ts#Vec",
+      "label": "Class",
+      "name": "Vec",
+      "parent": "",
+      "signature": "export class Vec {",
+      "description": "Utility class that provides static methods for performing standard vector mathematics operations on 3D vectors represented as plain tuples (V3). It handles arithmetic, geometric calculations, and rotations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/vec.ts#Vec.add",
+      "label": "Method",
+      "name": "Vec.add",
+      "parent": "Vec",
+      "signature": "static add(a: V3, b: V3): V3",
+      "description": "Computes the element-wise sum of two input vectors a and b. This operation is used for vector addition.",
+      "params": {
+        "a": "The first 3D vector (V3)",
+        "b": "The second 3D vector (V3)"
+      },
+      "returns": "A new V3 tuple representing the sum of a and b",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/vec.ts#Vec.sub",
+      "label": "Method",
+      "name": "Vec.sub",
+      "parent": "Vec",
+      "signature": "static sub(a: V3, b: V3): V3",
+      "description": "Computes the element-wise difference between two input vectors a and b. This operation is used for vector subtraction.",
+      "params": {
+        "a": "The first 3D vector (V3)",
+        "b": "The second 3D vector (V3)"
+      },
+      "returns": "A new V3 tuple representing the difference between a and b",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/vec.ts#Vec.scale",
+      "label": "Method",
+      "name": "Vec.scale",
+      "parent": "Vec",
+      "signature": "static scale(a: V3, k: number): V3",
+      "description": "Multiplies each component of vector a by the scalar k. This performs scalar multiplication on the vector.",
+      "params": {
+        "a": "The 3D vector to scale (V3)",
+        "k": "The scalar multiplier"
+      },
+      "returns": "A new V3 tuple with scaled components",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/vec.ts#Vec.dot",
+      "label": "Method",
+      "name": "Vec.dot",
+      "parent": "Vec",
+      "signature": "static dot(a: V3, b: V3): number",
+      "description": "Calculates the scalar dot product of two vectors a and b. This yields a single scalar value representing the projection relationship between the two vectors.",
+      "params": {
+        "a": "The first 3D vector (V3)",
+        "b": "The second 3D vector (V3)"
+      },
+      "returns": "The scalar dot product",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/vec.ts#Vec.cross",
+      "label": "Method",
+      "name": "Vec.cross",
+      "parent": "Vec",
+      "signature": "static cross(a: V3, b: V3): V3",
+      "description": "Computes the cross product of two vectors a and b. The resulting vector is perpendicular to both input vectors.",
+      "params": {
+        "a": "The first 3D vector (V3)",
+        "b": "The second 3D vector (V3)"
+      },
+      "returns": "A new V3 tuple representing the cross product",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/vec.ts#Vec.magnitude",
+      "label": "Method",
+      "name": "Vec.magnitude",
+      "parent": "Vec",
+      "signature": "static magnitude(a: V3): number",
+      "description": "Calculates the Euclidean length (magnitude) of vector a using Math.hypot. This determines the vector's length in 3D space.",
+      "params": {
+        "a": "The 3D vector (V3)"
+      },
+      "returns": "The scalar magnitude of the vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/vec.ts#Vec.normalize",
+      "label": "Method",
+      "name": "Vec.normalize",
+      "parent": "Vec",
+      "signature": "static normalize(a: V3): V3",
+      "description": "Calculates the normalized version of vector a. If the magnitude is zero, it uses a fallback value of 1 to prevent division by zero, and then divides each component by this magnitude.",
+      "params": {
+        "a": "The 3D vector to normalize (V3)"
+      },
+      "returns": "A new V3 tuple representing the unit vector, or a vector derived from the fallback if the input was zero",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Vec.magnitude"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/vec.ts#Vec.lerp",
+      "label": "Method",
+      "name": "Vec.lerp",
+      "parent": "Vec",
+      "signature": "static lerp(a: V3, b: V3, t: number): V3",
+      "description": "Linearly interpolates between vector a and vector b using the factor t. The resulting vector is a weighted average between the two input vectors.",
+      "params": {
+        "a": "The starting 3D vector (V3)",
+        "b": "The ending 3D vector (V3)",
+        "t": "The interpolation factor (0 to 1)"
+      },
+      "returns": "A new V3 tuple representing the interpolated vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/vec.ts#Vec.basis",
+      "label": "Method",
+      "name": "Vec.basis",
+      "parent": "Vec",
+      "signature": "static basis(t: V3): [V3, V3]",
+      "description": "Determines an orthonormal basis relative to the input direction vector t. It first selects an 'up' vector based on t's second component relative to a threshold of 0.95, then calculates a perpendicular vector u using the cross product, and returns [u, cross(t, u)].",
+      "params": {
+        "t": "The unit direction vector used to define the basis (V3)"
+      },
+      "returns": "A tuple containing two orthogonal unit vectors [V3, V3]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Vec.normalize",
+        "Vec.cross"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/vec.ts#Vec.rotate",
+      "label": "Method",
+      "name": "Vec.rotate",
+      "parent": "Vec",
+      "signature": "static rotate(v: V3, k: V3, angle: number): V3",
+      "description": "Implements Rodrigues' rotation formula to turn vector v around the unit axis k by a specified angle. It combines scaled versions of v, the cross product of k and v, and k itself.",
+      "params": {
+        "v": "The vector to be rotated (V3)",
+        "k": "The rotation axis (V3)",
+        "angle": "The angle of rotation in radians"
+      },
+      "returns": "A new V3 tuple representing the rotated vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Vec.add",
+        "Vec.scale",
+        "Vec.cross",
+        "Vec.dot"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

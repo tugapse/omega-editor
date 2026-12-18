@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "PropBake",
+    "source_path": "/editor/props/bake/prop-bake.ts",
+    "doc_path": "/editor/props/bake/prop-bake.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, PropBake, is the core service responsible for transforming a prop's recipe (PropDocument) into finalized, usable geometric and binary data structures. It orchestrates the entire baking pipeline, handling geometry generation, LOD calculation, footprint determination, and preparing the final input structure for binary serialization. It manages the complex interplay between document definitions and generator outputs to produce BakedGeometry and PropBinInput."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/props/bake/prop-bake.ts",
+      "target": "/editor/props/bake/prop-bake.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "../format/prop-bin-writer",
+      "../format/prop-vertices",
+      "../generators/prop-generators",
+      "../generators/generator",
+      "../models/model-reader",
+      "../prop-types",
+      "../prop-defaults"
+    ],
+    "has_side_effects": false
+  }
+}

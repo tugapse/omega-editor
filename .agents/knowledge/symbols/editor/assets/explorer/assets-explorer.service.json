@@ -1,0 +1,751 @@
+{
+  "source_path": "/editor/assets/explorer/assets-explorer.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#ViewMode",
+      "label": "Type",
+      "name": "ViewMode",
+      "parent": "",
+      "signature": "export type ViewMode = 'grid' | 'list';",
+      "description": "Defines the possible display modes for the Asset Explorer panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#Notice",
+      "label": "Interface",
+      "name": "Notice",
+      "parent": "",
+      "signature": "export interface Notice {\n  text: string;\n  type: 'info' | 'error';\n}",
+      "description": "Defines the structure for a notification message displayed to the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#PREFS_KEY",
+      "label": "Constant",
+      "name": "PREFS_KEY",
+      "parent": "",
+      "signature": "const PREFS_KEY = 'omega.assetExplorer';",
+      "description": "The key used for storing Asset Explorer preferences in localStorage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService",
+      "label": "Class",
+      "name": "AssetsExplorerService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class AssetsExplorerService {",
+      "description": "Service that manages the state, data fetching, and user interactions for the Asset Explorer panel, providing a unified view of project assets, folders, and trash.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.projectId",
+      "label": "Property",
+      "name": "AssetsExplorerService.projectId",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly projectId = signal<string | null>(null);",
+      "description": "Holds the ID of the currently loaded project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.projectName",
+      "label": "Property",
+      "name": "AssetsExplorerService.projectName",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly projectName = signal(tr('label.project_name'));",
+      "description": "Holds the name of the current project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.files",
+      "label": "Property",
+      "name": "AssetsExplorerService.files",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly files = signal<FileEntry[]>([]);",
+      "description": "Holds the list of all assets (files and folders) in the project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.explicitFolders",
+      "label": "Property",
+      "name": "AssetsExplorerService.explicitFolders",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly explicitFolders = signal<string[]>([]);",
+      "description": "Holds a list of explicitly defined folders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.trash",
+      "label": "Property",
+      "name": "AssetsExplorerService.trash",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly trash = signal<FileEntry[]>([]);",
+      "description": "Holds the list of assets currently in the trash.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.loading",
+      "label": "Property",
+      "name": "AssetsExplorerService.loading",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly loading = signal(false);",
+      "description": "Indicates if the asset explorer is currently loading data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.loadError",
+      "label": "Property",
+      "name": "AssetsExplorerService.loadError",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly loadError = signal<string | null>(null);",
+      "description": "Holds any error message encountered during loading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.currentFolder",
+      "label": "Property",
+      "name": "AssetsExplorerService.currentFolder",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly currentFolder = signal('');",
+      "description": "Holds the path of the folder currently displayed in the explorer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.selection",
+      "label": "Property",
+      "name": "AssetsExplorerService.selection",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly selection = signal<ReadonlySet<string>>(new Set());",
+      "description": "Holds a set of keys representing the currently selected assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.anchor",
+      "label": "Property",
+      "name": "AssetsExplorerService.anchor",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly anchor = signal<string | null>(null);",
+      "description": "Holds the key of the last item clicked without Shift, used as the starting point for range selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.expanded",
+      "label": "Property",
+      "name": "AssetsExplorerService.expanded",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly expanded = signal<ReadonlySet<string>>(new Set(['']));",
+      "description": "Holds a set of paths that are currently expanded in the folder tree view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.query",
+      "label": "Property",
+      "name": "AssetsExplorerService.query",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly query = signal('');",
+      "description": "Holds the text query used for filtering assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.showTrash",
+      "label": "Property",
+      "name": "AssetsExplorerService.showTrash",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly showTrash = signal(false);",
+      "description": "Indicates whether the trash view is currently active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.viewMode",
+      "label": "Property",
+      "name": "AssetsExplorerService.viewMode",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly viewMode = signal<ViewMode>(AssetsExplorerService.readPrefs().view ?? 'grid');",
+      "description": "Holds the current view mode ('grid' or 'list'), defaulting based on stored preferences.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.sortKey",
+      "label": "Property",
+      "name": "AssetsExplorerService.sortKey",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly sortKey = signal<SortKey>(AssetsExplorerService.readPrefs().sort ?? 'name');",
+      "description": "Holds the key used for sorting assets (e.g., 'name', 'date'), defaulting based on stored preferences.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.sortDesc",
+      "label": "Property",
+      "name": "AssetsExplorerService.sortDesc",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly sortDesc = signal<boolean>(AssetsExplorerService.readPrefs().desc ?? false);",
+      "description": "Indicates whether the assets are sorted in descending order, defaulting based on stored preferences.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.renaming",
+      "label": "Property",
+      "name": "AssetsExplorerService.renaming",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly renaming = signal<string | null>(null);",
+      "description": "Holds the key of the entry currently being renamed inline.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.uploadAsked",
+      "label": "Property",
+      "name": "AssetsExplorerService.uploadAsked",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly uploadAsked = signal(false);",
+      "description": "Indicates if the upload dialog was asked for outside the panel, triggering the panel's display.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.notice",
+      "label": "Property",
+      "name": "AssetsExplorerService.notice",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly notice = signal<Notice | null>(null);",
+      "description": "Holds the current notification message displayed to the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.usages",
+      "label": "Property",
+      "name": "AssetsExplorerService.usages",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly usages = signal<ReadonlyMap<string, FileEntry[]>>(new Map());",
+      "description": "Holds a map where keys are asset IDs and values are arrays of FileEntry objects that reference that asset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.freshScripts",
+      "label": "Property",
+      "name": "AssetsExplorerService.freshScripts",
+      "parent": "AssetsExplorerService",
+      "signature": "private freshScripts = new Set<string>();",
+      "description": "Tracks scripts created from the explorer that have not yet been renamed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.unbuiltScripts",
+      "label": "Property",
+      "name": "AssetsExplorerService.unbuiltScripts",
+      "parent": "AssetsExplorerService",
+      "signature": "private unbuiltScripts = new Set<string>();",
+      "description": "Tracks scripts created from the explorer that have not been compiled yet.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.noticeTimer",
+      "label": "Property",
+      "name": "AssetsExplorerService.noticeTimer",
+      "parent": "AssetsExplorerService",
+      "signature": "private noticeTimer: ReturnType<typeof setTimeout> | null = null;",
+      "description": "Holds the timer handle used for clearing the notice message.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.folderPaths",
+      "label": "Property",
+      "name": "AssetsExplorerService.folderPaths",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly folderPaths = computed(() => AssetTree.folderPaths(this.files(), this.explicitFolders()));",
+      "description": "Computes all possible folder paths from the current files and explicit folders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetTree.folderPaths"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.tree",
+      "label": "Property",
+      "name": "AssetsExplorerService.tree",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly tree = computed(() => AssetTree.build(this.files(), this.explicitFolders(), this.projectName()));",
+      "description": "Computes the hierarchical tree structure of the assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetTree.build"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.crumbs",
+      "label": "Property",
+      "name": "AssetsExplorerService.crumbs",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly crumbs = computed(() => AssetTree.breadcrumb(this.currentFolder(), this.projectName()));",
+      "description": "Computes the breadcrumb navigation path based on the current folder.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetTree.breadcrumb"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.searching",
+      "label": "Property",
+      "name": "AssetsExplorerService.searching",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly searching = computed(() => this.query().trim().length > 0);",
+      "description": "Determines if the search query is non-empty.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.entries",
+      "label": "Property",
+      "name": "AssetsExplorerService.entries",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly entries = computed<AssetEntry[]>(() => {\n    const raw = this.showTrash()\n      ? this.trash()\n      : this.searching()\n        ? AssetTree.search(this.query(), this.files(), this.folderPaths())\n        : AssetTree.entriesIn(this.currentFolder(), this.files(), this.folderPaths());\n    return AssetTree.sort(raw, this.sortKey(), this.sortDesc());\n});",
+      "description": "Computes the final list of entries displayed in the main area, considering trash view, search results, or the current folder contents. It returns the list after sorting by the current sort key and direction.",
+      "params": {},
+      "returns": "An array of sorted AssetEntry objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetTree.search",
+        "AssetTree.entriesIn",
+        "AssetTree.sort"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.selectedEntries",
+      "label": "Property",
+      "name": "AssetsExplorerService.selectedEntries",
+      "parent": "AssetsExplorerService",
+      "signature": "readonly selectedEntries = computed(() => {\n    const keys = this.selection();\n    return this.entries().filter((e) => keys.has(AssetTree.key(e)));\n});",
+      "description": "Computes the subset of entries that match the currently selected keys by filtering the main entries list.",
+      "params": {},
+      "returns": "An array of selected AssetEntry objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetTree.key"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.constructor",
+      "label": "Constructor",
+      "name": "AssetsExplorerService.constructor",
+      "parent": "AssetsExplorerService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by setting up two effects: one synchronizes the project ID from EditorStateService, and another persists the current view preferences (mode, sort key, sort direction) to localStorage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads and writes to localStorage based on view preferences.",
+      "calls": [
+        "AssetsExplorerService.readPrefs"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.setProject",
+      "label": "Method",
+      "name": "AssetsExplorerService.setProject",
+      "parent": "AssetsExplorerService",
+      "signature": "private setProject(id: string | null): void {",
+      "description": "Sets the active project ID, which triggers a full reset of the asset explorer state (files, trash, folder, etc.). If an ID is provided, it fetches project details and then calls refresh().",
+      "params": {
+        "id": "The ID of the project to load, or null to clear the state."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Resets internal state signals; calls ProjectService to fetch project details.",
+      "calls": [
+        "ProjectService.getProjectById",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.refresh",
+      "label": "Method",
+      "name": "AssetsExplorerService.refresh",
+      "parent": "AssetsExplorerService",
+      "signature": "async refresh(): Promise<void> {",
+      "description": "Reloads the file list and trash contents concurrently by calling API methods. It updates the internal files and trash signals, clears any previous load errors, and checks if the current folder path is still valid in the new project structure. It also filters the selection to only include visible entries.",
+      "params": {},
+      "returns": "A promise that resolves when the refresh operation is complete.",
+      "raises": [],
+      "side_effects": "Performs network calls via AssetService to fetch assets and trash.",
+      "calls": [
+        "AssetService.listAssets",
+        "AssetService.listTrash",
+        "AssetTree.toFile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.navigate",
+      "label": "Method",
+      "name": "AssetsExplorerService.navigate",
+      "parent": "AssetsExplorerService",
+      "signature": "navigate(folder: string): void {",
+      "description": "Changes the currently viewed folder path in the explorer. It resets the search query and clears the selection, and updates the expanded set to include all parent paths up to the root.",
+      "params": {
+        "folder": "The path of the folder to navigate to."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetPaths.parent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.up",
+      "label": "Method",
+      "name": "AssetsExplorerService.up",
+      "parent": "AssetsExplorerService",
+      "signature": "up(): void {",
+      "description": "Navigates up to the parent directory of the current folder, provided that the trash view is not active and no search query is present. It calls navigate with the parent path and selects the parent folder.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetPaths.parent",
+        "AssetsExplorerService.navigate",
+        "AssetsExplorerService.select"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.toggleExpanded",
+      "label": "Method",
+      "name": "AssetsExplorerService.toggleExpanded",
+      "parent": "AssetsExplorerService",
+      "signature": "toggleExpanded(path: string): void {",
+      "description": "Toggles the expanded state of a specific folder path within the tree view by adding or removing it from the expanded set.",
+      "params": {
+        "path": "The path of the folder to toggle."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.setTrashView",
+      "label": "Method",
+      "name": "AssetsExplorerService.setTrashView",
+      "parent": "AssetsExplorerService",
+      "signature": "setTrashView(on: boolean): void {",
+      "description": "Switches the view mode to show trash contents if 'on' is true, or returns to the normal asset view if 'on' is false. It clears the search query and selection, and triggers a refresh if entering trash view.",
+      "params": {
+        "on": "If true, shows trash; if false, returns to normal view."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.setSort",
+      "label": "Method",
+      "name": "AssetsExplorerService.setSort",
+      "parent": "AssetsExplorerService",
+      "signature": "setSort(key: SortKey): void {",
+      "description": "Changes the sorting criteria for the asset list. If the key is the same as the current one, it toggles the sort direction; otherwise, it sets the new key and resets the direction to ascending.",
+      "params": {
+        "key": "The new sort key to apply."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.clearSelection",
+      "label": "Method",
+      "name": "AssetsExplorerService.clearSelection",
+      "parent": "AssetsExplorerService",
+      "signature": "clearSelection(): void {",
+      "description": "Clears all current selections by resetting the selection set and the anchor point.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.select",
+      "label": "Method",
+      "name": "AssetsExplorerService.select",
+      "parent": "AssetsExplorerService",
+      "signature": "select(key: string): void {",
+      "description": "Selects a single asset identified by its unique key and sets that key as the new anchor point for subsequent range selections.",
+      "params": {
+        "key": "The unique key of the asset to select."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.clickSelect",
+      "label": "Method",
+      "name": "AssetsExplorerService.clickSelect",
+      "parent": "AssetsExplorerService",
+      "signature": "clickSelect(entry: AssetEntry, ctrl: boolean, shift: boolean): void {",
+      "description": "Handles asset selection based on modifier keys. If Shift is held, it selects a range between the anchor and the clicked entry. If Ctrl is held, it toggles the selection state of the clicked entry. Otherwise, it selects the single entry and sets it as the anchor.",
+      "params": {
+        "entry": "The asset entry clicked.",
+        "ctrl": "True if Ctrl key was held.",
+        "shift": "True if Shift key was held."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetTree.key"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.selectAll",
+      "label": "Method",
+      "name": "AssetsExplorerService.selectAll",
+      "parent": "AssetsExplorerService",
+      "signature": "selectAll(): void {",
+      "description": "Selects all visible entries currently displayed in the explorer view.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.entries"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.moveSelection",
+      "label": "Method",
+      "name": "AssetsExplorerService.moveSelection",
+      "parent": "AssetsExplorerService",
+      "signature": "moveSelection(delta: number, extend: boolean): void {",
+      "description": "Moves the selection by a specified delta within the visible entries list. If 'extend' is true, the new item is added to the selection; otherwise, the selection is replaced by the new item.",
+      "params": {
+        "delta": "The number of positions to move.",
+        "extend": "If true, adds the new item to the selection instead of replacing it."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.entries"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.notify",
+      "label": "Method",
+      "name": "AssetsExplorerService.notify",
+      "parent": "AssetsExplorerService",
+      "signature": "notify(text: string, type: Notice['type'] = 'info'): void {",
+      "description": "Displays a temporary notification message to the user. It clears any existing timer and sets a new timeout based on the notification type ('error' shows for 7000ms, 'info' for 4000ms).",
+      "params": {
+        "text": "The message content.",
+        "type": "The type of notification ('info' or 'error')."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Sets a timeout to clear the notice.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.fail",
+      "label": "Method",
+      "name": "AssetsExplorerService.fail",
+      "parent": "AssetsExplorerService",
+      "signature": "private fail(err: unknown, fallback: string): void {",
+      "description": "Logs an error to the console and displays a user-facing notification using the provided fallback message.",
+      "params": {
+        "err": "The error object.",
+        "fallback": "The fallback message for the notification."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Logs to console; calls notify.",
+      "calls": [
+        "shared/error-text.ts#ErrorText.of",
+        "AssetsExplorerService.notify"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/assets-explorer.service.ts#AssetsExplorerService.isLocked",
+      "label": "Method",
+      "name": "AssetsExplorerService.isLocked",
+      "parent": "AssetsExplorerService",
+      "signature": "isLocked(entry: AssetEntry): boolean {",
+      "description": "Checks if an asset is generated by the system (e.g., in a 'Build/' folder) and thus cannot be modified.",
+      "params": {
+        "entry": "The asset entry to check."
+      }
+    }
+  ]
+}

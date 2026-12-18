@@ -1,0 +1,73 @@
+{
+  "source_path": "/editor/viewport/scene-editor/collider-lines.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/collider-lines.ts#Line",
+      "label": "Type",
+      "name": "Line",
+      "parent": "",
+      "signature": "export type Line = [number, number, number][];",
+      "description": "A sequence of 3D points defining a line or wireframe segment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/collider-lines.ts#ColliderLines",
+      "label": "Class",
+      "name": "ColliderLines",
+      "parent": "",
+      "signature": "export class ColliderLines {",
+      "description": "Utility class responsible for generating the wireframe representation (lines) for various 3D collider shapes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/collider-lines.ts#ColliderLines.of",
+      "label": "Method",
+      "name": "ColliderLines.of",
+      "parent": "ColliderLines",
+      "signature": "static of(shape: ColliderShape): Line[]",
+      "description": "Generates the wireframe lines for a given ColliderShape by inspecting its type. It calculates specific line segments for 'box', calls circle approximation for 'sphere', and constructs mixed segments for 'capsule' and 'cylinder'. It returns an empty array if the shape type is unrecognized.",
+      "params": {
+        "shape": "The shape definition provided by ColliderShape"
+      },
+      "returns": "An array of lines (Line[]) representing the shape's wireframe.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ColliderLines.circle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/collider-lines.ts#ColliderLines.circle",
+      "label": "Method",
+      "name": "ColliderLines.circle",
+      "parent": "ColliderLines",
+      "signature": "private static circle(c: [number, number, number], a: number, b: number, r: number, from = 0, to = Math.PI * 2, n = 32): Line",
+      "description": "Approximates a circle in 3D space defined by a center point and two axes. It iterates 'n' times, calculating a point at each step by offsetting the center along the specified axes using sine and cosine of an angle 't' derived from the 'from' and 'to' bounds.",
+      "params": {
+        "c": "The center point of the circle",
+        "a": "The index of the first axis (0, 1, or 2)",
+        "b": "The index of the second axis (0, 1, or 2)",
+        "r": "The radius of the circle",
+        "from": "The starting angle in radians (default 0)",
+        "to": "The ending angle in radians (default 2*PI)",
+        "n": "The number of segments to approximate the circle (default 32)"
+      },
+      "returns": "An array of points (Line) defining the circle approximation.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

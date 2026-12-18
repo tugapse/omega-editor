@@ -1,0 +1,297 @@
+{
+  "source_path": "/editor/shared/curve-editor/curve-editor.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurvePoint",
+      "label": "Type",
+      "name": "CurvePoint",
+      "parent": "",
+      "signature": "export type CurvePoint = [number, number];",
+      "description": "Represents a single point on the curve, defined by its x and y coordinates, both normalized between 0 and 1.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#W",
+      "label": "Constant",
+      "name": "W",
+      "parent": "",
+      "signature": "const W = 200, H = 64, PAD = 5;",
+      "description": "Defines the width of the drawing area in its own units.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#H",
+      "label": "Constant",
+      "name": "H",
+      "parent": "",
+      "signature": "const W = 200, H = 64, PAD = 5;",
+      "description": "Defines the height of the drawing area in its own units.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#PAD",
+      "label": "Constant",
+      "name": "PAD",
+      "parent": "",
+      "signature": "const W = 200, H = 64, PAD = 5;",
+      "description": "Defines the padding used in coordinate scaling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor",
+      "label": "Class",
+      "name": "CurveEditor",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-curve-editor', templateUrl: './curve-editor.html', styleUrl: './curve-editor.scss', changeDetection: ChangeDetectionStrategy.OnPush, }) export class CurveEditor {",
+      "description": "Component that renders and allows interactive editing of a curve defined by a series of points, spanning from x=0 to x=1. It handles point dragging, addition via double-click, and removal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (dragging, live points) and emits changes via the 'changed' output.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.points",
+      "label": "Property",
+      "name": "CurveEditor.points",
+      "parent": "CurveEditor",
+      "signature": "readonly points = input.required<CurvePoint[]>();",
+      "description": "Receives the initial array of curve points that the editor should display and modify.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.label",
+      "label": "Property",
+      "name": "CurveEditor.label",
+      "parent": "CurveEditor",
+      "signature": "readonly label = input('');",
+      "description": "Accepts an optional label string to be displayed above the curve.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.title",
+      "label": "Property",
+      "name": "CurveEditor.title",
+      "parent": "CurveEditor",
+      "signature": "readonly title = input('');",
+      "description": "Accepts an optional title string for the curve editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.changed",
+      "label": "Property",
+      "name": "CurveEditor.changed",
+      "parent": "CurveEditor",
+      "signature": "readonly changed = output<CurvePoint[]>();",
+      "description": "Emits the updated array of curve points whenever a modification (drag, add, remove) occurs.",
+      "params": {},
+      "returns": "The new array of curve points.",
+      "raises": [],
+      "side_effects": "Notifies external listeners of state changes.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.px",
+      "label": "Method",
+      "name": "CurveEditor.px",
+      "parent": "CurveEditor",
+      "signature": "protected px(x: number): number",
+      "description": "Transforms a normalized x-coordinate (0-1) into a pixel coordinate within the drawing bounds, accounting for padding.",
+      "params": {
+        "x": "The normalized x-coordinate (0 to 1)"
+      },
+      "returns": "The calculated pixel x-coordinate.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.py",
+      "label": "Method",
+      "name": "CurveEditor.py",
+      "parent": "CurveEditor",
+      "signature": "protected py(y: number): number",
+      "description": "Transforms a normalized y-coordinate (0-1) into a pixel coordinate within the drawing bounds, accounting for padding and inverting the y-axis.",
+      "params": {
+        "y": "The normalized y-coordinate (0 to 1)"
+      },
+      "returns": "The calculated pixel y-coordinate.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.at",
+      "label": "Method",
+      "name": "CurveEditor.at",
+      "parent": "CurveEditor",
+      "signature": "private at(e: PointerEvent | MouseEvent): CurvePoint",
+      "description": "Calculates the normalized curve coordinates (x, y) corresponding to a given pointer or mouse event position relative to the SVG element.",
+      "params": {
+        "e": "The PointerEvent or MouseEvent object"
+      },
+      "returns": "The point in normalized curve coordinates [x, y].",
+      "raises": [],
+      "side_effects": "Reads the bounding rectangle of the SVG element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.grab",
+      "label": "Method",
+      "name": "CurveEditor.grab",
+      "parent": "CurveEditor",
+      "signature": "protected grab(index: number, e: PointerEvent): void",
+      "description": "Initiates the drag operation on a specific curve point. It sets the internal dragging state and initializes the live point set to a copy of the current points.",
+      "params": {
+        "index": "The index of the point being grabbed",
+        "e": "The PointerEvent initiating the drag"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal 'dragging' state and initializes the 'live' signal.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.move",
+      "label": "Method",
+      "name": "CurveEditor.move",
+      "parent": "CurveEditor",
+      "signature": "protected move(e: PointerEvent): void",
+      "description": "Updates the position of the currently dragged point based on the current pointer event location. It enforces constraints ensuring the first and last points remain fixed at x=0 and x=1, and intermediate points are constrained between their neighbors.",
+      "params": {
+        "e": "The PointerEvent representing the current mouse movement"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the internal 'live' signal and emits the new point set via 'changed'.",
+      "calls": [
+        "CurveEditor.at",
+        "CurveEditor.round"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.release",
+      "label": "Method",
+      "name": "CurveEditor.release",
+      "parent": "CurveEditor",
+      "signature": "protected release(): void",
+      "description": "Terminates the drag operation by resetting the internal dragging index and clearing the transient 'live' point set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets the internal 'dragging' state and sets 'live' to null.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.addAt",
+      "label": "Method",
+      "name": "CurveEditor.addAt",
+      "parent": "CurveEditor",
+      "signature": "protected addAt(e: MouseEvent): void",
+      "description": "Attempts to add a new point at the location specified by the mouse event. It converts the event coordinates to curve coordinates and only adds the point if the resulting x-coordinate is strictly between 0 and 1, ensuring the new set is sorted by x-coordinate.",
+      "params": {
+        "e": "The MouseEvent triggering the addition"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the point set by adding a new point and emits the new set via 'changed'.",
+      "calls": [
+        "CurveEditor.at",
+        "CurveEditor.round"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#CurveEditor.remove",
+      "label": "Method",
+      "name": "CurveEditor.remove",
+      "parent": "CurveEditor",
+      "signature": "protected remove(index: number, e: MouseEvent): void",
+      "description": "Removes a specified curve point from the set if it is not the first or last point, and if the total number of points is greater than two. If validation passes, it emits the filtered list of points.",
+      "params": {
+        "index": "The index of the point to remove",
+        "e": "The MouseEvent triggering the removal"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the point set by filtering out the specified point and emits the resulting set via 'changed'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#clamp01",
+      "label": "Method",
+      "name": "CurveEditor.clamp01",
+      "parent": "CurveEditor",
+      "signature": "private static clamp01(v: number): number",
+      "description": "Constrains a given numerical value to be within the range of 0 to 1, ensuring it does not exceed these bounds.",
+      "params": {
+        "v": "The value to clamp"
+      },
+      "returns": "The clamped value (0 to 1).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/curve-editor/curve-editor.ts#round",
+      "label": "Method",
+      "name": "CurveEditor.round",
+      "parent": "CurveEditor",
+      "signature": "private static round(v: number): number",
+      "description": "Rounds a numerical value to three decimal places by multiplying by 1000, rounding, and then dividing by 1000.",
+      "params": {
+        "v": "The value to round"
+      },
+      "returns": "The rounded value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

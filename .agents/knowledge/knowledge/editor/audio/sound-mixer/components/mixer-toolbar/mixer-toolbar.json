@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "MixerToolbarComponent",
+    "source_path": "/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts",
+    "doc_path": "/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary UI controller for the sound mixer, managing user interactions related to playback, tempo (BPM), snapping, and volume. It injects state and playback services to handle UI state updates and emits numerous events for external consumption. It enforces strict validation on BPM inputs (40-240) and manages file loading operations."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts",
+      "target": "/editor/audio/sound-mixer/synth.types.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.ts",
+      "target": "/editor/audio/sound-mixer/components/mixer-toolbar/mixer-toolbar.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

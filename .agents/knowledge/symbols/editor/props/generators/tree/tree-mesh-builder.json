@@ -1,0 +1,350 @@
+{
+  "source_path": "/editor/props/generators/tree/tree-mesh-builder.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeDetail",
+      "label": "Type",
+      "name": "TreeDetail",
+      "parent": "",
+      "signature": "export interface TreeDetail { pointStep: number; trunkSides: number; branchSides: number; minRadius: number; leafKeep: number; coarseClumps: boolean; }",
+      "description": "Defines the level of detail for tree mesh generation, controlling sampling frequency, mesh complexity, and which branches/leaves are included.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TREE_DETAIL",
+      "label": "Constant",
+      "name": "TREE_DETAIL",
+      "parent": "",
+      "signature": "export const TREE_DETAIL: readonly TreeDetail[] = [ ... ]",
+      "description": "An array containing predefined configurations for different levels of tree detail.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeMesh",
+      "label": "Type",
+      "name": "TreeMesh",
+      "parent": "",
+      "signature": "export interface TreeMesh { mesh: RawMesh; extra: Float32Array; }",
+      "description": "Represents the final generated tree mesh, containing the raw geometric data and per-vertex auxiliary data like wind and ambient occlusion.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#BARK_U0",
+      "label": "Constant",
+      "name": "BARK_U0",
+      "parent": "",
+      "signature": "const BARK_U0 = 2 / 512",
+      "description": "Defines the starting U coordinate for the bark texture atlas region.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#BARK_U1",
+      "label": "Constant",
+      "name": "BARK_U1",
+      "parent": "",
+      "signature": "const BARK_U1 = 0.5 - 2 / 512",
+      "description": "Defines the ending U coordinate for the bark texture atlas region.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#LEAF_U0",
+      "label": "Constant",
+      "name": "LEAF_U0",
+      "parent": "",
+      "signature": "const LEAF_U0 = 0.5 + 2 / 512",
+      "description": "Defines the starting U coordinate for the leaf texture atlas region.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#LEAF_U1",
+      "label": "Constant",
+      "name": "LEAF_U1",
+      "parent": "",
+      "signature": "const LEAF_U1 = 1 - 2 / 512",
+      "description": "Defines the ending U coordinate for the leaf texture atlas region.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#LEAF_V0",
+      "label": "Constant",
+      "name": "LEAF_V0",
+      "parent": "",
+      "signature": "const LEAF_V0 = 2 / 256",
+      "description": "Defines the starting V coordinate for the leaf texture atlas region.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#LEAF_V1",
+      "label": "Constant",
+      "name": "LEAF_V1",
+      "parent": "",
+      "signature": "const LEAF_V1 = 1 - 2 / 256",
+      "description": "Defines the ending V coordinate for the leaf texture atlas region.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeMeshBuilder",
+      "label": "Class",
+      "name": "TreeMeshBuilder",
+      "parent": "",
+      "signature": "export class TreeMeshBuilder { ... }",
+      "description": "Service that builds the geometric meshes of a tree, generating bark tubes and leaf clumps or cards based on a specified level of detail.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeMeshBuilder.build",
+      "label": "Method",
+      "name": "TreeMeshBuilder.build",
+      "parent": "TreeMeshBuilder",
+      "signature": "static build(skeleton: TreeSkeleton, shape: TreeLeafShape, detail: TreeDetail): TreeMesh",
+      "description": "Builds the mesh of a skeleton at one level of detail by iterating over branches to create bark tubes and over leaves to create clumps or cards. It first calculates the crown to aid in leaf shading.",
+      "params": {
+        "skeleton": "The tree skeleton structure.",
+        "shape": "Determines whether leaves are represented as 'cards' or clumps.",
+        "detail": "The level of detail configuration to use for generation."
+      },
+      "returns": "The populated TreeMesh containing the RawMesh and extra vertex data.",
+      "raises": [],
+      "side_effects": "Mutates the internal RawMesh and extra array by pushing vertex data.",
+      "calls": [
+        "TreeMeshBuilder.crown",
+        "TreeMeshBuilder.tube",
+        "TreeMeshBuilder.card",
+        "TreeMeshBuilder.clump"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeMeshBuilder.crown",
+      "label": "Method",
+      "name": "TreeMeshBuilder.crown",
+      "parent": "TreeMeshBuilder",
+      "signature": "private static crown(leaves: TreeLeaf[]): { center: V3; radius: number }",
+      "description": "Calculates the center and maximum radius of the leaves to define the tree's crown, which is used for leaf shading and ambient occlusion calculations.",
+      "params": {
+        "leaves": "An array of TreeLeaf objects."
+      },
+      "returns": "An object containing the center (V3) and radius (number) of the crown.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeMeshBuilder.kept",
+      "label": "Method",
+      "name": "TreeMeshBuilder.kept",
+      "parent": "TreeMeshBuilder",
+      "signature": "private static kept(count: number, step: number): number[]",
+      "description": "Generates an array of indices that represent points to keep along a sequence, sampling every 'step' count and always including the final point.",
+      "params": {
+        "count": "The total number of points available.",
+        "step": "The sampling interval."
+      },
+      "returns": "An array of indices corresponding to the kept points.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeMeshBuilder.tube",
+      "label": "Method",
+      "name": "TreeMeshBuilder.tube",
+      "parent": "TreeMeshBuilder",
+      "signature": "private static tube(b: TreeBranch, sides: number, step: number, mesh: RawMesh, extra: number[]): void",
+      "description": "Generates the bark mesh for a single branch by sampling points along its length and constructing tube geometry. It calculates tangents and normals using parallel transport to prevent twisting, and populates wind and AO data.",
+      "params": {
+        "b": "The TreeBranch to generate the tube for.",
+        "sides": "The number of sides (cross-section segments) for the tube.",
+        "step": "The sampling step determined by TreeDetail.pointStep.",
+        "mesh": "The RawMesh object to populate with geometry.",
+        "extra": "The array to accumulate per-vertex extra data (wind, phase, ao)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided RawMesh and extra array by adding vertex and index data.",
+      "calls": [
+        "TreeMeshBuilder.kept"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeMeshBuilder.leafNormal",
+      "label": "Method",
+      "name": "TreeMeshBuilder.leafNormal",
+      "parent": "TreeMeshBuilder",
+      "signature": "private static leafNormal(p: V3, own: V3, crown: { center: V3 }): V3",
+      "description": "Calculates the normal vector for a leaf point, blending the direction away from the crown's center with the leaf's own orientation vector.",
+      "params": {
+        "p": "The position of the leaf point.",
+        "own": "The leaf's orientation vector.",
+        "crown": "The crown object containing the center point."
+      },
+      "returns": "The calculated normal vector (V3).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeMeshBuilder.leafAo",
+      "label": "Method",
+      "name": "TreeMeshBuilder.leafAo",
+      "parent": "TreeMeshBuilder",
+      "signature": "private static leafAo(p: V3, crown: { center: V3; radius: number }): number",
+      "description": "Determines the ambient occlusion factor for a leaf point based on its distance to the crown's center and its vertical position relative to the crown.",
+      "params": {
+        "p": "The position of the leaf point.",
+        "crown": "The crown object containing center and radius."
+      },
+      "returns": "The ambient occlusion factor (number).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeMeshBuilder.clumpUv",
+      "label": "Method",
+      "name": "TreeMeshBuilder.clumpUv",
+      "parent": "TreeMeshBuilder",
+      "signature": "private static clumpUv(v: V3): [number, number]",
+      "description": "Converts a 3D vertex coordinate from a clump shape into 2D UV coordinates suitable for the leaf texture atlas.",
+      "params": {
+        "v": "A 3D vertex coordinate from the clump shape."
+      },
+      "returns": "A tuple containing the U and V coordinates.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeMeshBuilder.clump",
+      "label": "Method",
+      "name": "TreeMeshBuilder.clump",
+      "parent": "TreeMeshBuilder",
+      "signature": "private static clump(leaf: TreeLeaf, size: number, crown: { center: V3; radius: number }, coarse: boolean, mesh: RawMesh, extra: number[]): void",
+      "description": "Generates the mesh geometry for a single leaf clump. It iterates over the vertices of the chosen shape (ICO or OCTA), calculates position and normal, and maps UVs and AO data.",
+      "params": {
+        "leaf": "The TreeLeaf object to mesh.",
+        "size": "The scaling factor for the clump.",
+        "crown": "The crown object used for shading calculations.",
+        "coarse": "A boolean indicating if the coarse clump shape should be used.",
+        "mesh": "The RawMesh object to populate.",
+        "extra": "The array to accumulate per-vertex extra data."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided RawMesh and extra array by adding vertex and index data.",
+      "calls": [
+        "TreeMeshBuilder.leafNormal",
+        "TreeMeshBuilder.clumpUv",
+        "TreeMeshBuilder.leafAo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#TreeMeshBuilder.card",
+      "label": "Method",
+      "name": "TreeMeshBuilder.card",
+      "parent": "TreeMeshBuilder",
+      "signature": "private static card(leaf: TreeLeaf, size: number, crown: { center: V3; radius: number }, mesh: RawMesh, extra: number[]): void",
+      "description": "Generates the mesh geometry for a single leaf represented as two crossed cards. It calculates positions and normals based on the leaf's orientation and uses a fixed vertical offset for shading.",
+      "params": {
+        "leaf": "The TreeLeaf object to mesh.",
+        "size": "The scaling factor for the card.",
+        "crown": "The crown object used for shading calculations.",
+        "mesh": "The RawMesh object to populate.",
+        "extra": "The array to accumulate per-vertex extra data."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided RawMesh and extra array by adding vertex and index data.",
+      "calls": [
+        "TreeMeshBuilder.leafNormal",
+        "TreeMeshBuilder.leafAo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#ICO",
+      "label": "Constant",
+      "name": "ICO",
+      "parent": "",
+      "signature": "const ICO = (() => { ... })()",
+      "description": "A constant object defining the vertices (v) and faces (f) for an Icosahedron shape, used for leaf clumps.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/generators/tree/tree-mesh-builder.ts#OCTA",
+      "label": "Constant",
+      "name": "OCTA",
+      "parent": "",
+      "signature": "const OCTA = (() => { ... })()",
+      "description": "A constant object defining the vertices (v) and faces (f) for an Octahedron shape, used for leaf clumps.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

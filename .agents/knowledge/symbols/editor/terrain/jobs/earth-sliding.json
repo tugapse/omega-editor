@@ -1,0 +1,53 @@
+{
+  "source_path": "/editor/terrain/jobs/earth-sliding.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/jobs/earth-sliding.ts#SLIDE_A_STEP",
+      "label": "Constant",
+      "name": "SLIDE_A_STEP",
+      "parent": "",
+      "signature": "const SLIDE_A_STEP = 60000;",
+      "description": "A constant defining the batch size for yielding progress updates during the earth sliding simulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/earth-sliding.ts#EarthSliding",
+      "label": "Class",
+      "name": "EarthSliding",
+      "parent": "",
+      "signature": "export class EarthSliding {",
+      "description": "Class that simulates terrain erosion by moving height from steeper vertices to their lowest neighbors over several rounds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/earth-sliding.ts#EarthSliding.steps",
+      "label": "Method",
+      "name": "EarthSliding.steps",
+      "parent": "EarthSliding",
+      "signature": "static *steps(box: HeightBox, rounds: number, talus: number, spacing: number, region = { i0: 0, j0: 0, i1: box.W - 1, j1: box.H - 1 }): Generator<number, void, void>",
+      "description": "Generates steps yielding progress as earth slides down slopes steeper than the defined talus. It iterates through specified rounds, checking neighbors to transfer height from steeper vertices to lower ones, modifying the input HeightBox in place.",
+      "params": {
+        "box": "The HeightBox instance containing heights, which is modified in place.",
+        "rounds": "The total number of sliding rounds to perform.",
+        "talus": "The steepest slope (in degrees) that the earth can maintain.",
+        "spacing": "The distance in meters between terrain vertices.",
+        "region": "An object defining the inclusive column (i0, i1) and row (j0, j1) boundaries for the simulation."
+      },
+      "returns": "A generator yielding a progress value between 0 and 1 for each batch of processed rows.",
+      "raises": [],
+      "side_effects": "Modifies the heights array (hs) within the provided HeightBox.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

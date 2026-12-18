@@ -1,0 +1,79 @@
+{
+  "source_path": "/editor/shell/shortcuts-window/shortcuts-window.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/shortcuts-window/shortcuts-window.ts#Shortcut",
+      "label": "Type",
+      "name": "Shortcut",
+      "parent": "",
+      "signature": "interface Shortcut { label: string; keys: string[][]; }",
+      "description": "Defines a single keyboard shortcut mapping. It holds a human-readable label and an array of key combinations that trigger the action.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/shortcuts-window/shortcuts-window.ts#ShortcutGroup",
+      "label": "Type",
+      "name": "ShortcutGroup",
+      "parent": "",
+      "signature": "interface ShortcutGroup { title: string; shortcuts: Shortcut[]; }",
+      "description": "Groups related keyboard shortcuts together under a specific title. It contains a title string and an array of Shortcut objects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/shortcuts-window/shortcuts-window.ts#tr",
+      "label": "Function",
+      "name": "tr",
+      "parent": "",
+      "signature": "tr: (key: string) => string",
+      "description": "Resolves a localized string key using the scoped function provided by the i18n module. This function is used throughout the component to fetch localized titles and labels.",
+      "params": {
+        "key": "The localization key string"
+      },
+      "returns": "the localized string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped.tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/shortcuts-window/shortcuts-window.ts#ShortcutsWindow",
+      "label": "Class",
+      "name": "ShortcutsWindow",
+      "parent": "",
+      "signature": "export class ShortcutsWindow { protected readonly groups: ShortcutGroup[] = [...] }",
+      "description": "Component that defines and holds the static configuration data for various keyboard shortcuts used within the editor shell interface. It manages the structure of shortcut groups and their associated key bindings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/shortcuts-window/shortcuts-window.ts#ShortcutsWindow.groups",
+      "label": "Property",
+      "name": "ShortcutsWindow.groups",
+      "parent": "ShortcutsWindow",
+      "signature": "protected readonly groups: ShortcutGroup[]",
+      "description": "Holds the complete, static array of ShortcutGroup objects that define all available keyboard shortcuts in the editor shell. This array is initialized with predefined groups for general, selection, viewport, scene tree, and menus.",
+      "params": {},
+      "returns": "an array of ShortcutGroup objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

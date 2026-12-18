@@ -1,0 +1,72 @@
+{
+  "source_path": "/editor/terrain/inspector/components/relief-mask-section/terrain-relief-mask-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/components/relief-mask-section/terrain-relief-mask-section.ts#TerrainReliefMaskSection",
+      "label": "Class",
+      "name": "TerrainReliefMaskSection",
+      "parent": "",
+      "signature": "export class TerrainReliefMaskSection {",
+      "description": "Component that renders the user interface section for controlling the relief mask brush settings within the terrain inspector. It manages brush radius and strength, as well as edge softness.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-mask-section/terrain-relief-mask-section.ts#TerrainReliefMaskSection.constructor",
+      "label": "Constructor",
+      "name": "TerrainReliefMaskSection.constructor",
+      "parent": "TerrainReliefMaskSection",
+      "signature": "constructor(protected readonly state: TerrainInspectorStateService) {}",
+      "description": "Initializes the component by accepting the terrain inspector's state service to manage state changes.",
+      "params": {
+        "state": "The terrain inspector's state service."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-mask-section/terrain-relief-mask-section.ts#TerrainReliefMaskSection.setBrush",
+      "label": "Method",
+      "name": "TerrainReliefMaskSection.setBrush",
+      "parent": "TerrainReliefMaskSection",
+      "signature": "setBrush(key: \"radius\" | \"strength\", e: Event): void",
+      "description": "Updates the mask brush value based on the provided key and input event. If the key is \"strength\", the input value is divided by 100; otherwise, it is rounded to the nearest integer before updating the state.",
+      "params": {
+        "key": "Which setting to modify (\"radius\" or \"strength\")",
+        "e": "The slider's input event."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.setMaskBrushValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/relief-mask-section/terrain-relief-mask-section.ts#TerrainReliefMaskSection.setEdge",
+      "label": "Method",
+      "name": "TerrainReliefMaskSection.setEdge",
+      "parent": "TerrainReliefMaskSection",
+      "signature": "setEdge(e: Event): void",
+      "description": "Sets the brush edge hardness by processing the input event value. The resulting hardness value is clamped strictly between 0 and 0.95 before being passed to the state setter.",
+      "params": {
+        "e": "The slider's input event."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainInspectorStateService.setMaskBrushValue"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

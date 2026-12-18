@@ -1,0 +1,9 @@
+@if (loading()) {
+  <p class="loading" role="status">{{ tr('status.loading') }}</p>
+}
+<iframe
+  src="assets/knowledge/index.html"
+  [title]="tr('title.window')"
+  [class.passive]="dragging()"
+  (load)="loading.set(false)"
+></iframe>

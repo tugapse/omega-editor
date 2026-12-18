@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "MenuStack",
+    "source_path": "/editor/shell/popup-menu/menu-stack.ts",
+    "doc_path": "/editor/shell/popup-menu/menu-stack.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for rendering a stack of nested, scrollable menus, managing the visual hierarchy of menu levels. It coordinates the display of individual menu panels by iterating over navigation levels and calculating precise anchor positions for each panel. It handles user interactions like mouse leaving the stack and preventing context menus, while also providing a static method to execute actions associated with picked menu nodes."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/popup-menu/menu-stack.ts",
+      "target": "/editor/shell/context-menu/context-menu.model.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/popup-menu/menu-stack.ts",
+      "target": "/editor/shell/popup-menu/menu-navigator.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/popup-menu/menu-stack.ts",
+      "target": "/editor/shell/popup-menu/menu-panel.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/popup-menu/menu-stack.ts",
+      "target": "/editor/shell/popup-menu/menu-placement.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

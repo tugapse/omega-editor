@@ -1,0 +1,56 @@
+{
+  "component": {
+    "name": "game-build.service.ts",
+    "source_path": "/game-build/game-build.service.ts",
+    "doc_path": "/game-build/game-build.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service orchestrates the entire process of compiling a project into a deployable web game package (ZIP). It manages script compilation, asset collection, sound settings loading, and packaging using GameZip and GamePackager. Its primary role is to transform raw project files and scripts into a single, runnable artifact suitable for web serving, handling dependencies on asset retrieval and code compilation services."
+  },
+  "graph_edges": [
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/app/api/services/asset.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/code-editor/asset-code.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/code-editor/browser-compiler.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/code-editor/script-paths.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/runtime/sound-settings-reader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/app/app-url.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/common/http",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

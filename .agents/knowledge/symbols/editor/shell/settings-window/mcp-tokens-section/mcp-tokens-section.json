@@ -1,0 +1,139 @@
+{
+  "source_path": "/editor/shell/settings-window/mcp-tokens-section/mcp-tokens-section.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shell/settings-window/mcp-tokens-section/mcp-tokens-section.ts#McpTokensSection",
+      "label": "Class",
+      "name": "McpTokensSection",
+      "parent": "",
+      "signature": "export class McpTokensSection implements OnInit {",
+      "description": "Component that manages the display, creation, and revocation of Personal Access and OAuth tokens associated with the MCP endpoint URL. It handles initial loading, token creation workflows, and token revocation actions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TokenService.listTokens",
+        "TokenService.createToken",
+        "TokenService.revokeToken"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/settings-window/mcp-tokens-section/mcp-tokens-section.ts#McpTokensSection.ngOnInit",
+      "label": "Method",
+      "name": "McpTokensSection.ngOnInit",
+      "parent": "McpTokensSection",
+      "signature": "async ngOnInit(): Promise<void>",
+      "description": "Initializes the component by asynchronously calling the refresh method to load the current list of tokens upon component initialization.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "McpTokensSection.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/settings-window/mcp-tokens-section/mcp-tokens-section.ts#McpTokensSection.refresh",
+      "label": "Method",
+      "name": "McpTokensSection.refresh",
+      "parent": "McpTokensSection",
+      "signature": "async refresh(): Promise<void>",
+      "description": "Refreshes the token list by setting loading state to true, clearing errors, and calling tokenService.listTokens(). It updates the tokens signal with the results or sets an error if the call fails, finally setting loading to false.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TokenService.listTokens"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/settings-window/mcp-tokens-section/mcp-tokens-section.ts#McpTokensSection.onNameInput",
+      "label": "Method",
+      "name": "McpTokensSection.onNameInput",
+      "parent": "McpTokensSection",
+      "signature": "onNameInput(event: Event): void",
+      "description": "Updates the internal newName signal by extracting the value from the provided HTML input event target.",
+      "params": {
+        "event": "The DOM event triggered by input change"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/settings-window/mcp-tokens-section/mcp-tokens-section.ts#McpTokensSection.onDaysChange",
+      "label": "Method",
+      "name": "McpTokensSection.onDaysChange",
+      "parent": "McpTokensSection",
+      "signature": "onDaysChange(event: Event): void",
+      "description": "Updates the expiresInDays signal based on the selected value from an HTML select element. If the value is not a finite number, it defaults to 90.",
+      "params": {
+        "event": "The DOM event triggered by selection change"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/settings-window/mcp-tokens-section/mcp-tokens-section.ts#McpTokensSection.createToken",
+      "label": "Method",
+      "name": "McpTokensSection.createToken",
+      "parent": "McpTokensSection",
+      "signature": "async createToken(): Promise<void>",
+      "description": "Attempts to create a new token if a name is provided and creation is not already in progress. It calls tokenService.createToken(), sets the created secret, clears the name input, and refreshes the token list upon success, or sets an error on failure.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TokenService.createToken",
+        "McpTokensSection.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/settings-window/mcp-tokens-section/mcp-tokens-section.ts#McpTokensSection.revoke",
+      "label": "Method",
+      "name": "McpTokensSection.revoke",
+      "parent": "McpTokensSection",
+      "signature": "async revoke(token: ApiTokenSummary): Promise<void>",
+      "description": "Revokes a specific token by calling tokenService.revokeToken(token.id). If successful, it removes the token from the local tokens signal array; otherwise, it sets an error state.",
+      "params": {
+        "token": "The ApiTokenSummary object representing the token to be revoked"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TokenService.revokeToken"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/settings-window/mcp-tokens-section/mcp-tokens-section.ts#McpTokensSection.copyText",
+      "label": "Method",
+      "name": "McpTokensSection.copyText",
+      "parent": "McpTokensSection",
+      "signature": "async copyText(text: string, kind: 'url' | 'token'): Promise<void>",
+      "description": "Copies the provided text to the system clipboard using the Clipboard API. If successful, it sets the copied state for 2000ms before automatically resetting it; it fails silently if the Clipboard API is unavailable.",
+      "params": {
+        "text": "The string content to be copied",
+        "kind": "The type of content copied ('url' or 'token')"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the internal 'copied' signal and interacts with the global Clipboard API",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

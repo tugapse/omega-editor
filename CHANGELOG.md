@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.19.0 (2026-12-18)
+
+### Added
+
+- Help → Knowledge Viewer: the editor's code as an interactive 3D graph, in a window over the scene.
+- Windows can be minimized: they go to a strip at the bottom of the editor, which has room of its own, and keep what they were doing. A click brings one back.
+- Top bar: a button for each panel (Scene Tree, bottom panel, Inspector) shows or hides it.
+- Terrain trees: round light (each tree lit as a ball, from the centre of its crown), flat trees far away, and a draw distance.
+- Engine Stats: what the last frame drew (draw calls and triangles) by kind: ground, plants, grass, rocks, objects, shadows.
+- Quality profiles: Engine Quality → Profiles keeps the project's own levels (Low, Medium, High, Ultra to begin with) in a `.quality` file, with the one the game starts with on computers and on phones. Play uses them, the build puts them in the exported game, and scripts change them with `QualityProfiles.use(name)`.
+
+### Changed
+
+- Uses omega-game-engine 8.0.0: terrains with trees draw in about half the GPU time and a quarter of the CPU time, far trees and rocks are flat pictures of themselves, and the sun's shadows fade out at their edge.
+- The viewport's tools (move, rotate, scale, axes, steps, 2D; screen shape, sound and stats in the Game view) are in a bar at its side, and the top bar is grouped: menus, Scene | Game with the playback, then the panels and preferences.
+
+### Fixed
+
+- Login: the loading overlay stayed over the projects page after signing in, until a reload.
+- Picking in the viewport: a terrain's trees, grass and rocks no longer leave a stray invisible mesh at its origin that caught clicks.
+- Windows: the maximize button's tooltip said "Close window"; it now says what the button does.
+
 ## 0.18.0 (2026-12-18)
 
 ### Changed

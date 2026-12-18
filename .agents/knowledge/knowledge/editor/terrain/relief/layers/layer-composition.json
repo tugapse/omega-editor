@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "LayerComposition",
+    "source_path": "/editor/terrain/relief/layers/layer-composition.ts",
+    "doc_path": "/editor/terrain/relief/layers/layer-composition.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component orchestrates the final terrain relief calculation by stacking and blending multiple individual relief layers according to a defined recipe. It initializes by filtering active layers and composing them into sampleable units that contain height functions and weight calculation methods. The core logic iterates through these composed layers, sequentially calculating the resulting height at any given world coordinate by applying a specific blending function based on the layer's weight and blend type."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/relief/layers/layer-composition.ts",
+      "target": "/editor/terrain/relief/layers/layer-composition.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

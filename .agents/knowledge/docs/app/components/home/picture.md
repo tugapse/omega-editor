@@ -1,39 +1,41 @@
-# Picture (`app/components/home/picture.ts`)
+# Picture (`src/app/components/home/picture.ts`)
 
-This component displays an image either from a provided URL or renders its content via `<ng-content>` if no URL is available or loading.
+This component is responsible for displaying an image either from a provided URL or rendering custom content, managing the fetching and caching of picture data based on a unique key and version.
 
 ## Look here to
-- How to trigger the image loading process for a specific picture key and version.
-- Where to modify the image display logic when a URL is present versus when it is absent.
-- How to change the picture identification key format ("scene:<id>").
-- Where to inject and use the `PictureCache` service.
+- How to change the image display logic when `url()` is undefined?
+- Where is the logic to trigger fetching the picture data when inputs change?
+- How to modify the caching mechanism used by `PictureCache`?
+- What are the required inputs (`key`, `version`, `fetch`) for this component to function?
 
 ## Not here
-- The definition of the `PictureCache` service itself ([../../services/picture-cache.service.md]).
-- The implementation details of the `fetch` function provided as an input.
+- The definition of the caching service itself: `PictureCache` ([../../services/picture-cache.service.md]).
+- The specific implementation of the data fetching observable: provided via the `fetch` input.
 
 ## How it works
-### Initializing Picture Loading
-1. The component initializes by injecting `PictureCache`.
-2. The `constructor` runs an `effect` that monitors `this.key()`, `this.version()`, and `this.fetch()`.
-3. If `this.version()` is truthy, the effect calls `this.cache.load(key, version, fetch)` within an `untracked` block to initiate the loading process.
-4. The `url` computed property determines the displayed source by checking `this.cache.urls().get(this.key())` only if `this.version()` is set.
-5. The template renders an `<img>` tag using `url()` if a URL is available, otherwise it renders `<ng-content>`.
+### Initializing Picture Display
+1. The component renders an `<img>` tag if `url()` resolves to a string (`src`).
+2. If `url()` is falsy, it renders the content provided via `<ng-content>`.
+
+### Data Loading Flow
+1. The `constructor` initializes an `effect` that monitors changes to `key()`, `version()`, and `fetch()`.
+2. If `version()` has a value, the effect calls `this.cache.load(key, version, fetch)` within an `untracked` block to initiate data loading into the cache.
+3. The `url` computed property checks if `version()` is present; if so, it retrieves the URL from `this.cache.urls().get(this.key())`.
 
 ## Changing it
-### Modifying the image display fallback
-1. Change the template to alter the content rendered when `url()` is undefined.
-2. Ensure the `Picture` component is still used with required `key` and `fetch` inputs.
+### Modifying the Image Display Logic
+1. Adjust the template logic within the `@Component` decorator to change the fallback rendering when `url()` is not available.
+2. If the fallback needs to use specific content, ensure the component consuming `app-picture` provides content via `<ng-content>`.
 
-### Changing the caching/loading mechanism
-1. Modify the `constructor`'s `effect` logic to change when `this.cache.load` is called (e.g., based on a new input).
-2. If changing the loading trigger, ensure the `PictureCache` service ([../../services/picture-cache.service.md]) supports the new trigger condition.
+### Changing the Data Loading Trigger
+1. Modify the `effect` block in the `constructor` to change the conditions under which `this.cache.load` is called (e.g., adding checks for other inputs).
+2. Ensure that the `key`, `version`, and `fetch` inputs are correctly wired up by the parent component.
 
 ## Contracts & pitfalls
-- The `key` input must be provided and must conform to the expected format (e.g., "scene:<id>").
-- The `fetch` input must be a function returning an `Observable<Blob>`.
-- The component relies on `PictureCache` to manage URL retrieval and loading state; changes to the cache's internal state management will affect this component's display.
-- The component uses `ChangeDetectionStrategy.OnPush`, meaning external state changes must trigger Angular change detection for the view to update correctly.
+- The `key` input must be provided (`input.required<string>()`) to identify the picture.
+- The `fetch` input must be a function returning an `Observable<Blob>` and must be provided.
+- The `effect` relies on `version()` being truthy to trigger the cache loading sequence.
+- The component uses `ChangeDetectionStrategy.OnPush`, meaning changes must be driven by input changes or observable emissions.
 
 ## Configuration
 No configuration.

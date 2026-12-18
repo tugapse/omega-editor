@@ -2,7 +2,7 @@
   "source_path": "/app/components/login/login.ts",
   "symbols": [
     {
-      "id": "/app/components/login/login.ts#LoginComponent",
+      "id": "app/components/login/login.ts#LoginComponent",
       "label": "Class",
       "name": "LoginComponent",
       "parent": "",
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/app/components/login/login.ts#LoginComponent.tr",
+      "id": "app/components/login/login.ts#LoginComponent.tr",
       "label": "Property",
       "name": "LoginComponent.tr",
       "parent": "LoginComponent",
       "signature": "protected readonly tr = tr;",
-      "description": "A reference to the scoped translation function for the 'app.login' namespace.",
+      "description": "A reference to the scoped translation function for the 'app.login' namespace, used for displaying localized error messages.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/app/components/login/login.ts#LoginComponent.loginForm",
+      "id": "app/components/login/login.ts#LoginComponent.loginForm",
       "label": "Property",
       "name": "LoginComponent.loginForm",
       "parent": "LoginComponent",
       "signature": "public loginForm: FormGroup;",
-      "description": "The reactive form group used to hold and manage the username and password input values.",
+      "description": "The reactive form group that holds the username and password fields for collecting login credentials.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/app/components/login/login.ts#LoginComponent.loginError",
+      "id": "app/components/login/login.ts#LoginComponent.loginError",
       "label": "Property",
       "name": "LoginComponent.loginError",
       "parent": "LoginComponent",
       "signature": "public loginError = signal<string | null>(null);",
-      "description": "A signal that holds the error message displayed to the user if the authentication process fails.",
+      "description": "A signal that stores any error message encountered during the login process, which is displayed to the user upon failure.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/app/components/login/login.ts#LoginComponent.constructor",
+      "id": "app/components/login/login.ts#LoginComponent.constructor",
       "label": "Constructor",
       "name": "LoginComponent.constructor",
       "parent": "LoginComponent",
       "signature": "constructor() {",
-      "description": "Initializes the LoginComponent by creating and setting up the loginForm FormGroup with required validators for username and password.",
+      "description": "Initializes the LoginComponent by creating and populating the reactive form group with required fields for username and password.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,20 +72,21 @@
       "docstring_drift": ""
     },
     {
-      "id": "/app/components/login/login.ts#LoginComponent.login",
+      "id": "app/components/login/login.ts#LoginComponent.login",
       "label": "Method",
       "name": "LoginComponent.login",
       "parent": "LoginComponent",
       "signature": "public login(): void {",
-      "description": "Submits the login form data for authentication. If the form is valid, it shows a loading state, calls the authentication service, and upon success, navigates to '/home'; otherwise, it sets an error message and hides the loading state.",
+      "description": "Submits the login form data for authentication. It first validates the form; if valid, it shows a loading indicator, calls the authentication service, and handles redirection on success or sets an error message on failure.",
       "params": {},
-      "returns": "",
+      "returns": "void",
       "raises": [],
-      "side_effects": "mutates this.loginError, calls LoadingService.show/hide, calls Router.navigate",
+      "side_effects": "mutates this.loginError, calls LoadingService.show/hide, calls Router.navigateByUrl/navigate",
       "calls": [
         "LoadingService.show",
         "AuthService.login",
         "LoadingService.hide",
+        "Router.navigateByUrl",
         "Router.navigate"
       ],
       "docstring_drift": ""

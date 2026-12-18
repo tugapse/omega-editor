@@ -1,0 +1,123 @@
+{
+  "source_path": "/editor/viewport/scene-editor/raycast.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/raycast.ts#Raycast",
+      "label": "Class",
+      "name": "Raycast",
+      "parent": "",
+      "signature": "export class Raycast {",
+      "description": "Utility class that provides static methods for performing raycasting calculations, such as converting screen coordinates to world-space rays and calculating intersections with geometric planes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/raycast.ts#Raycast.screenPointToRay",
+      "label": "Method",
+      "name": "Raycast.screenPointToRay",
+      "parent": "Raycast",
+      "signature": "public static screenPointToRay(camera: Camera, position: { x: number; y: number } = Mouse.mousePosition): vec3",
+      "description": "Calculates the direction of a ray originating from a screen point in world space. If the camera is orthographic, it returns the view direction; otherwise, it transforms screen coordinates through the inverse projection and view matrices to derive the direction.",
+      "params": {
+        "camera": "The camera object defining the view",
+        "position": "The screen coordinates to cast the ray from, defaults to Mouse.mousePosition"
+      },
+      "returns": "The normalized direction vector of the ray in world space (vec3)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Raycast.toNdc",
+        "mat4.invert",
+        "vec4.transformMat4",
+        "vec3.normalize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/raycast.ts#Raycast.screenPointToRayOrigin",
+      "label": "Method",
+      "name": "Raycast.screenPointToRayOrigin",
+      "parent": "Raycast",
+      "signature": "public static screenPointToRayOrigin(camera: Camera, position: { x: number; y: number } = Mouse.mousePosition): vec3",
+      "description": "Determines the world-space starting point of a ray corresponding to a screen point. For non-orthographic cameras, it returns the camera's world position; for orthographic cameras, it transforms the NDC point using the inverse projection and view matrices.",
+      "params": {
+        "camera": "The camera object defining the view",
+        "position": "The screen coordinates to determine the ray origin from, defaults to Mouse.mousePosition"
+      },
+      "returns": "The starting point of the ray in world space (vec3)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Raycast.toNdc",
+        "mat4.multiply",
+        "mat4.invert",
+        "vec4.transformMat4",
+        "vec3.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/raycast.ts#Raycast.viewDirection",
+      "label": "Method",
+      "name": "Raycast.viewDirection",
+      "parent": "Raycast",
+      "signature": "public static viewDirection(camera: Camera): vec3",
+      "description": "Calculates the camera's forward direction in world space by transforming the vector (0, 0, -1, 0) using the inverse of the camera's view matrix and normalizing the result.",
+      "params": {
+        "camera": "The camera object"
+      },
+      "returns": "The normalized direction vector the camera is facing in world space (vec3)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat4.invert",
+        "vec4.transformMat4",
+        "vec3.normalize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/raycast.ts#Raycast.toNdc",
+      "label": "Method",
+      "name": "Raycast.toNdc",
+      "parent": "Raycast",
+      "signature": "private static toNdc(position: { x: number; y: number }): { x: number; y: number }",
+      "description": "Converts screen pixel coordinates into Normalized Device Coordinates (NDC), mapping the input coordinates to the range of -1 to 1.",
+      "params": {
+        "position": "The screen coordinates"
+      },
+      "returns": "The coordinates in NDC space ({ x: number; y: number })",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/raycast.ts#Raycast.intersectRayWithPlane",
+      "label": "Method",
+      "name": "Raycast.intersectRayWithPlane",
+      "parent": "Raycast",
+      "signature": "public static intersectRayWithPlane(rayOrigin: vec3, rayDirection: vec3, planeOrigin: vec3, planeNormal: vec3): vec3 | null",
+      "description": "Calculates the intersection point between a given ray and an infinite plane. It computes the parameter t, and if the ray is not parallel to the plane (denominator is not near zero), it returns the resulting intersection point.",
+      "params": {
+        "rayOrigin": "The starting point of the ray",
+        "rayDirection": "The direction vector of the ray",
+        "planeOrigin": "A point lying on the plane",
+        "planeNormal": "The normal vector defining the plane's orientation"
+      },
+      "returns": "The intersection point (vec3) if it exists, otherwise null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.dot",
+        "vec3.subtract",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

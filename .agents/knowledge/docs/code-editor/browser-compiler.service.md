@@ -1,57 +1,51 @@
 # BrowserCompilerService (`src/code-editor/browser-compiler.service.ts`)
 
-This file is responsible for bundling project scripts into a single output using esbuild-wasm, specifically handling the integration of custom scripts and the global `omega-game-engine` object within the browser environment.
+This service manages the loading and execution of esbuild-wasm to compile project scripts into a single browser bundle.
 
 ## Look here to
-- How to trigger a script bundle compilation using `BrowserCompilerService.bundle`.
-- Where to find the logic for loading the esbuild-wasm engine asynchronously.
-- How to customize which exports from `omega-game-engine` are exposed to the bundled code via `engineExportNames`.
-- How to resolve script paths (`.ts`, `.js`, `/index.ts`) relative to an importer using `resolveScript`.
-- What to check for when esbuild throws an error during the build process.
+- How do I trigger a script compilation using `BrowserCompilerService`?
+- Where is the logic for loading the `esbuild-wasm` instance?
+- How can I pass production-specific options (like minification) to the bundler?
+- What is the structure of the `BundleResult` returned after compilation?
+- How are script files mapped and registered before bundling?
 
 ## Not here
-- The definition of `BundleProblem` or `BundleResult` structures.
-- The actual content of the scripts being bundled; this service only processes the `Map<string, string>` provided.
-- The initialization of the global `omega-game-engine` object, which must happen elsewhere (e.g., in [main.md](/main.md)).
+- The definition of `ScriptRegistration` or `REGISTRATION_SCRIPT` is in the same file but is referenced via `ScriptBundling` ([code-editor/browser-compiler.service.ts](/code-editor/browser-compiler.service.md)).
+- The specific implementation of the plugins used (`ScriptBundling.scriptsPlugin`, `ScriptBundling.enginePlugin`) is in `ScriptBundling` ([code-editor/browser-compiler.service.ts](/code-editor/browser-compiler.service.md)).
+- The URL resolution logic for the WASM file is handled by `AppUrl` ([app/app-url.md](/app/app-url.md)).
 
 ## How it works
-### Initializing the Compiler Engine
-1. The `BrowserCompilerService` checks if `this.esbuild` is set.
-2. If not set, `this.esbuild` is set to a Promise that imports `esbuild-wasm`.
-3. The promise awaits `esbuild.initialize` using the `wasmURL` derived from [app/app-url.md](/app/app-url.md) and sets `worker: true`.
-4. The promise handles errors by setting `this.esbuild = null` upon failure.
+### Initializing esbuild-wasm
+1. The `load()` method is called to retrieve the `esbuild` instance.
+2. If `this.esbuild` is null, a Promise is created to import `esbuild-wasm`.
+3. The imported module is initialized using `esbuild.initialize()`, pointing to `AppUrl.to('assets/esbuild/esbuild.wasm')` and setting `worker: true`.
+4. The Promise resolves with the initialized `Esbuild` instance.
 
-### Bundling Scripts
-1. The `bundle` method first awaits `this.load()` to ensure the esbuild instance is ready.
-2. It calls `esbuild.build` with configuration: `entryPoints` set to the provided `entry`, `bundle: true`, `format: 'esm'`, and specific plugins.
-3. The `scriptsPlugin` is used to map script paths from the input `files` map, while `engineGlobalPlugin` injects the global engine context.
-4. If successful, the output code and parsed errors/warnings are returned in a `BundleResult`.
-5. If `esbuild` throws, the code checks if the error contains an array of errors; if so, it maps these to `BundleProblem` and returns them, otherwise, it re-throws the error.
-
-### Resolving Script Imports
-1. `resolveScript` takes the script map, the importer path, and the requested specifier.
-2. It calculates the base directory from the importer.
-3. It iterates through path segments, handling `..` to navigate up the directory structure.
-4. It attempts to find a match in the `files` map for the constructed path, or its `.ts`, `.js`, or `/index.ts` variants.
+### Bundling scripts
+1. The `bundle()` method is called with script `files` (a Map), an `entry` string, and optional `options`.
+2. `this.load()` is called to ensure `esbuild` is ready.
+3. `esbuild.build()` is executed with configuration:
+    - `entryPoints` is set to `REGISTRATION_SCRIPT`.
+    - `bundle: true`, `write: false`, `format: 'esm'`, `target: 'es2022'`.
+    - Minification settings (`minifyWhitespace`, `minifySyntax`, `minifyIdentifiers`, `keepNames`) are conditionally set based on `options.production`.
+    - Plugins are applied: `ScriptBundling.scriptsPlugin` (using `ScriptRegistration.withEntry(files, entry)`) and `ScriptBundling.enginePlugin`.
+4. If successful, the `BundleResult` is constructed using the output text and mapping errors/warnings via `ScriptBundling.problem`.
+5. If `esbuild` throws an error, the code checks if the error contains an array of errors; if so, it maps these to a `BundleResult` with `code: null`. Otherwise, the error is re-thrown.
 
 ## Changing it
-### Changing the Target ECMAScript Version
-1. Modify the `target` property within the `esbuild.build` call inside `BrowserCompilerService.bundle`.
-2. Ensure any consuming code is aware of the resulting JavaScript standard.
+### Adjusting production build behavior
+1. Modify the `options.production` check within `bundle()` to change which minification flags are applied to `esbuild.build()`.
+2. If changing minification affects how identifiers are kept, ensure that the corresponding logic in `ScriptBundling` ([code-editor/browser-compiler.service.ts](/code-editor/browser-compiler.service.md)) is consistent.
 
-### Including/Excluding Engine Exports
-1. Modify the logic within `engineExportNames` to filter or include different keys from the `window['omega-game-engine']` object.
-2. If changing the exposed names, ensure the `engineGlobalPlugin` receives the updated list when calling `bundle`.
-
-### Modifying Script Resolution Logic
-1. Adjust the path manipulation logic inside `resolveScript` to change how relative paths are calculated (e.g., changing how `..` is handled).
-2. If changing the supported extensions, update the candidate array in `resolveScript` (`[path, `${path}.ts`, `${path}.js`, `${path}/index.ts`]`).
+### Changing the entry point for compilation
+1. Update the `entry` string passed into the `bundle()` method call.
+2. Verify that the script referenced by the new entry point is correctly registered via `ScriptRegistration.withEntry(files, entry)`.
 
 ## Contracts & pitfalls
-- The `omega-game-engine` object must exist on `window` before `bundle` is called, as `engineExportNames` relies on its presence.
-- The `scriptsPlugin` assumes that any path not starting with `.` is an external import and will fail unless it matches `omega-game-engine`.
-- `esbuild` throws an error object containing an array of errors when compilation fails; the `bundle` method must handle this specific structure to extract `BundleProblem`s correctly.
-- The `resolveScript` function relies on the `files` map containing all possible script contents for resolution to succeed.
+- The `bundle()` method relies on `esbuild-wasm` being successfully initialized via `load()`; failure to initialize will result in a thrown error or a null `esbuild` state.
+- The `omega-game-engine` is expected to be present on `window['omega-game-engine']` outside of the bundling process.
+- When `options.production` is true, `keepNames: true` is set, which is necessary for scenes to save class names correctly.
+- If `esbuild` throws an error, the service attempts to parse it as an array of errors; if this structure is unexpected, the original error will propagate.
 
 ## Configuration
 No configuration.

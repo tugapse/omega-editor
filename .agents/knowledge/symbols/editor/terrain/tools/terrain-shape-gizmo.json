@@ -1,0 +1,99 @@
+{
+  "source_path": "/editor/terrain/tools/terrain-shape-gizmo.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/tools/terrain-shape-gizmo.ts#MAX_DOTS",
+      "label": "Constant",
+      "name": "MAX_DOTS",
+      "parent": "",
+      "signature": "const MAX_DOTS = 6000;",
+      "description": "Defines the maximum number of dots that a painted map gizmo will render.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-shape-gizmo.ts#TerrainShapeGizmo",
+      "label": "Class",
+      "name": "TerrainShapeGizmo",
+      "parent": "",
+      "signature": "export class TerrainShapeGizmo {",
+      "description": "Manages the visual representation (gizmo) of selected relief shapes, including drawing the shape's outline, handles, and painted map data over the viewport.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-shape-gizmo.ts#TerrainShapeGizmo.handleAt",
+      "label": "Method",
+      "name": "TerrainShapeGizmo.handleAt",
+      "parent": "TerrainShapeGizmo",
+      "signature": "static handleAt(handles: ShapeHandle[], project: (h: ShapeHandle) => [number, number] | null, mouse: { x: number; y: number }, pick: number): ShapeHandle | null",
+      "description": "Determines which shape handle is closest to the mouse coordinates by projecting the handles to screen space and calculating the distance.",
+      "params": {
+        "handles": "The array of shape handles to check",
+        "project": "A function that projects a handle to screen coordinates",
+        "mouse": "The mouse position in the overlay's pixel coordinates",
+        "pick": "The maximum distance (in pixels) for a handle to be considered selected"
+      },
+      "returns": "The closest ShapeHandle, or null if no handle is within the pick distance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-shape-gizmo.ts#TerrainShapeGizmo.draw",
+      "label": "Method",
+      "name": "TerrainShapeGizmo.draw",
+      "parent": "TerrainShapeGizmo",
+      "signature": "static draw(ctx: CanvasRenderingContext2D, overlay: TerrainOverlay, terrain: TerrainBehaviour, shape: LayerShape, map: Uint8Array | Float32Array | null, hover: string | null, px: number): void",
+      "description": "Draws the complete gizmo for a selected shape, first rendering the painted map if present, then drawing the shape's outline, and finally rendering its interactive handles.",
+      "params": {
+        "ctx": "The 2D rendering context of the overlay",
+        "overlay": "The terrain overlay used for coordinate projection",
+        "terrain": "The terrain behavior object",
+        "shape": "The LayerShape object being visualized",
+        "map": "The painted map data (Uint8Array or Float32Array), or null if not painted",
+        "hover": "The ID of the handle currently under the mouse or being dragged",
+        "px": "The pixel scale factor of the overlay"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas context (ctx) by drawing shapes and lines",
+      "calls": [
+        "TerrainGizmoSpace.new",
+        "TerrainShapeGizmo.drawMap",
+        "ShapeHandles.outline",
+        "ShapeHandles.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-shape-gizmo.ts#TerrainShapeGizmo.drawMap",
+      "label": "Method",
+      "name": "TerrainShapeGizmo.drawMap",
+      "parent": "TerrainShapeGizmo",
+      "signature": "private static drawMap(ctx: CanvasRenderingContext2D, size: number, map: Uint8Array | Float32Array, project: (u: number, v: number) => [number, number] | null, px: number): void",
+      "description": "Renders the painted map data as a collection of dots onto the canvas, scaling the intensity based on the map's data type.",
+      "params": {
+        "ctx": "The 2D rendering context",
+        "size": "The dimension size of the map data",
+        "map": "The map data array (Uint8Array or Float32Array)",
+        "project": "A function to project normalized coordinates to screen space",
+        "px": "The pixel scale factor"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas context (ctx) by drawing filled rectangles",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

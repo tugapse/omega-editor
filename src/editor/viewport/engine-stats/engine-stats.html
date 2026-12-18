@@ -72,6 +72,15 @@
             <span class="value">{{ s.terrainChunks }}</span>
           </div>
         }
+        @if (s.drawn.length) {
+          <div class="stat-section" [title]="tr('title.drawn')">{{ tr('label.drawn') }}</div>
+        }
+        @for (kind of s.drawn; track kind.name) {
+          <div class="stat-row">
+            <span class="label" [title]="tr('title.drawn')">{{ drawnLabel(kind.name) }}</span>
+            <span class="value">{{ kind.draws }} <span class="dim">/ {{ compact(kind.triangles) }}</span></span>
+          </div>
+        }
       }
     </div>
   }

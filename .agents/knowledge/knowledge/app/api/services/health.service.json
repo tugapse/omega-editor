@@ -6,23 +6,13 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is responsible for querying the operational status of the backend system via a dedicated health endpoint. It utilizes an injected HttpClient to perform a GET request against a base API URL concatenated with the '/health' path. It returns the system status encapsulated within a HealthStatusResponse observable, serving as the primary interface for health monitoring within the application."
+    "semantic_summary": "This service is responsible for querying the operational status of the backend API endpoint. It utilizes an injected HttpClient to perform a GET request against a configured API URL, specifically targeting the '/health' path. The primary function, checkHealth(), returns an Observable containing the structured HealthStatusResponse. It acts as the dedicated interface for external health monitoring checks within the application."
   },
   "graph_edges": [
     {
       "source": "/app/api/services/health.service.ts",
       "target": "/app/api/services/health.service.json",
       "relation": "imports"
-    },
-    {
-      "source": "/app/api/services/health.service.ts",
-      "target": "/app/api/services/api-url.token.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/app/api/services/health.service.ts",
-      "target": "/app/api/models/omega-api.models.ts",
-      "relation": "depends_on"
     }
   ],
   "metadata": {

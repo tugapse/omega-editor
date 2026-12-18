@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "OscilloscopeComponent",
+    "source_path": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts",
+    "doc_path": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for visualizing real-time audio input by rendering a waveform onto an HTML Canvas element. It integrates with an injected AudioService to obtain an AnalyserNode, which provides time-domain audio data. The visualization loop is managed using requestAnimationFrame, dynamically adjusting the canvas size via a ResizeObserver to match its parent container."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts",
+      "target": "/editor/audio/audio.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/sound-mixer/components/oscilloscope/oscilloscope.component.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "ResizeObserver"
+    ],
+    "has_side_effects": true
+  }
+}

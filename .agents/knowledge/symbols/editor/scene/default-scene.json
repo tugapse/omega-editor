@@ -3,39 +3,53 @@
   "symbols": [
     {
       "id": "src/editor/scene/default-scene.ts#tr",
-      "label": "Variable",
+      "label": "Function",
       "name": "tr",
       "parent": "",
-      "signature": "const tr = scoped('editor.scene.default_scene');",
-      "description": "A translation function scoped to the 'editor.scene.default_scene' scope, used to retrieve localized strings.",
+      "signature": "tr: (key: string) => string",
+      "description": "Provides a scoped translation function for the 'editor.scene.default_scene' scope, allowing retrieval of localized strings.",
+      "params": {
+        "key": "The translation key to look up"
+      },
+      "returns": "the translated string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/default-scene.ts#DefaultScene",
+      "label": "Class",
+      "name": "DefaultScene",
+      "parent": "",
+      "signature": "export class DefaultScene {",
+      "description": "Service that constructs and returns a standard, pre-configured Scene object for a new project, ensuring the scene is lit by default.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "scoped"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/scene/default-scene.ts#createDefaultScene",
-      "label": "Function",
-      "name": "createDefaultScene",
-      "parent": "",
-      "signature": "export function createDefaultScene(name: string): Scene",
-      "description": "Constructs and returns a new Scene object, pre-populated with default lighting elements like an ambient light and a directional light (sun). It sets the scene's name upon creation.",
+      "id": "src/editor/scene/default-scene.ts#DefaultScene.create",
+      "label": "Method",
+      "name": "DefaultScene.create",
+      "parent": "DefaultScene",
+      "signature": "static create(name: string): Scene",
+      "description": "Constructs a new Scene instance, sets its name, and populates it with default lighting elements: an ambient light and a directional light (sun).",
       "params": {
-        "name": "The desired name for the new scene"
+        "name": "The name to assign to the newly created scene"
       },
-      "returns": "A fully configured Scene object",
+      "returns": "the fully configured Scene instance",
       "raises": [],
-      "side_effects": "Creates and configures new Scene and Light entities, adding them to the scene structure.",
+      "side_effects": "",
       "calls": [
-        "new Scene()",
-        "new Light(tr('label.ambient_light'))",
-        "scene.addEntity(ambient)",
-        "new DirectionalLight(tr('label.directional_light'))",
-        "scene.addEntity(sun)"
+        "Scene.new",
+        "Light.new",
+        "DirectionalLight.new",
+        "scene.addEntity",
+        "scene.addEntity"
       ],
       "docstring_drift": ""
     }

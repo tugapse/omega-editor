@@ -1,0 +1,226 @@
+{
+  "source_path": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector",
+      "label": "Class",
+      "name": "NumberRangeInspector",
+      "parent": "",
+      "signature": "export class NumberRangeInspector implements OnDestroy {",
+      "description": "Component responsible for displaying and editing a numerical range inspector. It supports input via a native slider, a text input box, and a custom drag-and-drop mechanism on the label area to adjust the range value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.label",
+      "label": "Property",
+      "name": "NumberRangeInspector.label",
+      "parent": "NumberRangeInspector",
+      "signature": "@Input() label: string = '';",
+      "description": "The descriptive label displayed next to the range inspector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.range",
+      "label": "Property",
+      "name": "NumberRangeInspector.range",
+      "parent": "NumberRangeInspector",
+      "signature": "@Input() range!: NumberRange;",
+      "description": "The immutable range object that this inspector controls.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.rangeChange",
+      "label": "Property",
+      "name": "NumberRangeInspector.rangeChange",
+      "parent": "NumberRangeInspector",
+      "signature": "@Output() rangeChange = new EventEmitter<NumberRange>();",
+      "description": "Emits the controlled range value when it is successfully changed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.sliderInput",
+      "label": "Property",
+      "name": "NumberRangeInspector.sliderInput",
+      "parent": "NumberRangeInspector",
+      "signature": "@ViewChild('sliderInput') sliderInput!: ElementRef<HTMLInputElement>;",
+      "description": "Reference to the native HTML input element used for slider interaction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.startLabelDrag",
+      "label": "Method",
+      "name": "NumberRangeInspector.startLabelDrag",
+      "parent": "NumberRangeInspector",
+      "signature": "startLabelDrag(event: MouseEvent): void",
+      "description": "Initiates the drag operation when the label area is clicked. It sets the internal dragging state, records the starting X position, and attaches global mouse listeners for movement and release.",
+      "params": {
+        "event": "The mouse event initiating the drag."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies document body cursor and adds 'no-select' class; attaches global window listeners.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.handleLabelMove",
+      "label": "Method",
+      "name": "NumberRangeInspector.handleLabelMove",
+      "parent": "NumberRangeInspector",
+      "signature": "private handleLabelMove(event: MouseEvent): void",
+      "description": "Calculates the new range value based on the horizontal distance moved during a drag operation. It computes the offset relative to a fixed pixel range and updates the value if it changes.",
+      "params": {
+        "event": "The current mouse movement event."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls updateValue if the calculated value differs from the current range value.",
+      "calls": [
+        "NumberRangeInspector.clampAndRound",
+        "NumberRangeInspector.updateValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.stopLabelDrag",
+      "label": "Method",
+      "name": "NumberRangeInspector.stopLabelDrag",
+      "parent": "NumberRangeInspector",
+      "signature": "private stopLabelDrag(): void",
+      "description": "Terminates the drag operation. It resets the dragging state, restores the body's cursor style, and removes the global mouse listeners attached during the drag.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Restores document body cursor and removes global window listeners.",
+      "calls": [
+        "NumberRangeInspector.destroyListeners"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.onSliderChange",
+      "label": "Method",
+      "name": "NumberRangeInspector.onSliderChange",
+      "parent": "NumberRangeInspector",
+      "signature": "onSliderChange(event: Event): void",
+      "description": "Handles the change event originating from the native slider input. It parses the input value and passes it to the core update logic.",
+      "params": {
+        "event": "The change event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NumberRangeInspector.updateValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.onInputChange",
+      "label": "Method",
+      "name": "NumberRangeInspector.onInputChange",
+      "parent": "NumberRangeInspector",
+      "signature": "onInputChange(event: Event): void",
+      "description": "Handles the input event originating from the native text input element. It parses the input value and passes it to the core update logic.",
+      "params": {
+        "event": "The input event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NumberRangeInspector.updateValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.updateValue",
+      "label": "Method",
+      "name": "NumberRangeInspector.updateValue",
+      "parent": "NumberRangeInspector",
+      "signature": "private updateValue(value: number): void",
+      "description": "Updates the internal range value only if the provided value is a valid number and differs from the current value. If updated, it emits the rangeChange event and ensures the native slider UI element reflects the new value.",
+      "params": {
+        "value": "The new numerical value to set."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.range.value; emits rangeChange event; updates native slider element value; triggers change detection.",
+      "calls": [
+        "NumberRangeInspector.cdr.detectChanges"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.clampAndRound",
+      "label": "Method",
+      "name": "NumberRangeInspector.clampAndRound",
+      "parent": "NumberRangeInspector",
+      "signature": "private clampAndRound(val: number): number",
+      "description": "Processes a raw value by first rounding it according to the range step if a step is defined. It then constrains the value to be within the defined minimum and maximum boundaries of the range.",
+      "params": {
+        "val": "The raw value to clamp and round."
+      },
+      "returns": "The processed, clamped, and rounded value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.destroyListeners",
+      "label": "Method",
+      "name": "NumberRangeInspector.destroyListeners",
+      "parent": "NumberRangeInspector",
+      "signature": "private destroyListeners(): void",
+      "description": "Clears any active global mouse listeners that were set up during the label dragging process, preventing memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.ts#NumberRangeInspector.ngOnDestroy",
+      "label": "Method",
+      "name": "NumberRangeInspector.ngOnDestroy",
+      "parent": "NumberRangeInspector",
+      "signature": "ngOnDestroy(): void",
+      "description": "Executes cleanup logic when the component is destroyed, specifically ensuring that any active global mouse listeners are terminated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NumberRangeInspector.stopLabelDrag"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

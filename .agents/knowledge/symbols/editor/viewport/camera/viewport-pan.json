@@ -1,0 +1,95 @@
+{
+  "source_path": "/editor/viewport/camera/viewport-pan.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/camera/viewport-pan.ts#ViewportPan",
+      "label": "Class",
+      "name": "ViewportPan",
+      "parent": "",
+      "signature": "export class ViewportPan {",
+      "description": "Manages the camera panning behavior by fixing the point under the mouse when panning starts. It tracks the previous mouse position to calculate the necessary camera movement.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-pan.ts#ViewportPan.constructor",
+      "label": "Constructor",
+      "name": "ViewportPan.constructor",
+      "parent": "ViewportPan",
+      "signature": "constructor(private readonly depth: ViewDepth)",
+      "description": "Initializes the ViewportPan instance by accepting a ViewDepth object which is used to determine the depth when panning is initiated.",
+      "params": {
+        "depth": "The ViewDepth object used to determine the depth at a given pixel."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-pan.ts#ViewportPan.end",
+      "label": "Method",
+      "name": "ViewportPan.end",
+      "parent": "ViewportPan",
+      "signature": "end(): void",
+      "description": "Resets the internal state by setting the last recorded mouse position to null, effectively stopping the panning operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-pan.ts#ViewportPan.update",
+      "label": "Method",
+      "name": "ViewportPan.update",
+      "parent": "ViewportPan",
+      "signature": "update(camera: Camera, mouse: Readonly<ViewPixel>): void",
+      "description": "Updates the camera position based on the current mouse position. If this is the first call, it initiates the pan by setting a depth factor. If subsequent calls occur and the mouse has moved, it calculates the new camera world position by finding the 3D points corresponding to the previous and current mouse positions on the plane.",
+      "params": {
+        "camera": "The Camera object whose position is to be updated.",
+        "mouse": "The mouse's pixel coordinates in the viewport."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates camera.transform.worldPosition if panning is active and the mouse has moved.",
+      "calls": [
+        "Camera.refreshMatrices",
+        "ViewportPan.onPlane",
+        "vec3.add",
+        "vec3.sub",
+        "Camera.transform.setWorldPosition"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-pan.ts#ViewportPan.onPlane",
+      "label": "Method",
+      "name": "ViewportPan.onPlane",
+      "parent": "ViewportPan",
+      "signature": "private onPlane(camera: Camera, pixel: Readonly<ViewPixel>): vec3 | null",
+      "description": "Calculates the 3D point corresponding to a given pixel on the plane defined by the camera's current position and the depth factor. It uses raycasting utilities to find the intersection of a ray from the pixel with the calculated plane.",
+      "params": {
+        "camera": "The Camera object.",
+        "pixel": "The pixel coordinates to project onto the plane."
+      },
+      "returns": "The 3D point on the plane, or null if no intersection is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Raycast.viewDirection",
+        "vec3.scaleAndAdd",
+        "Raycast.screenPointToRayOrigin",
+        "Raycast.screenPointToRay",
+        "Raycast.intersectRayWithPlane"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

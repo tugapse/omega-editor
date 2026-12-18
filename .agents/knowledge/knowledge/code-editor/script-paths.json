@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "script-paths",
+    "source_path": "/code-editor/script-paths.ts",
+    "doc_path": "/code-editor/script-paths.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component, ScriptPaths, manages all path-related logic for user scripts within the code editor environment. It provides methods to validate if an asset is a script, transform virtual paths into relative script paths, and normalize user input into a standardized `.ts` format. Furthermore, it constructs a hierarchical workspace tree from script paths and derives PascalCase class names from file paths for code generation purposes."
+  },
+  "graph_edges": [
+    {
+      "source": "/code-editor/script-paths.ts",
+      "target": "/app/api/models/omega-api.models.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/script-paths.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/script-paths.ts",
+      "target": "/code-editor/script-paths.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "component": {
+    "name": "CrystalCavernSong",
+    "source_path": "/editor/audio/sound-mixer/game-demo-songs/crystal-cavern.song.ts",
+    "doc_path": "/editor/audio/sound-mixer/game-demo-songs/crystal-cavern.song.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the static method `build` to construct the complete musical data structure for the 'Crystal Cavern' theme. It orchestrates multiple musical tracks—Bell Chime, Pad, Coin Sparkles, Sub Bass, and a rhythmic Pulse—by iterating over predefined note sequences. The logic calculates precise timing based on a fixed BPM of 112, generating `SynthNote` objects for playback.",
+    "semantic_summary": "The component's primary role is data generation, translating musical composition rules (like specific melodies and rhythmic patterns) into structured, time-sequenced audio data. It relies heavily on external `SynthPreset` objects provided in a `kit` parameter to define the sonic character of each track."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/audio/sound-mixer/game-demo-songs/crystal-cavern.song.ts",
+      "target": "/editor/audio/sound-mixer/synth.types.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/sound-mixer/game-demo-songs/crystal-cavern.song.ts",
+      "target": "/editor/audio/sound-mixer/song.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "SynthNote",
+      "SynthPreset",
+      "SongPitch",
+      "GameDemoResult"
+    ],
+    "has_side_effects": false
+  }
+}

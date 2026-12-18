@@ -1,0 +1,245 @@
+{
+  "source_path": "/editor/viewport/camera/viewport-zoom.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#NOTCH_FACTOR",
+      "label": "Constant",
+      "name": "NOTCH_FACTOR",
+      "parent": "",
+      "signature": "const NOTCH_FACTOR = 0.85;",
+      "description": "Determines the rate of change per notch during zooming. A higher value results in a slower zoom progression per wheel notch.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#NOTCH_SIZE",
+      "label": "Constant",
+      "name": "NOTCH_SIZE",
+      "parent": "",
+      "signature": "const NOTCH_SIZE = [100, 3, 1];",
+      "description": "Defines the pixel or unit scale for wheel events across different delta modes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#SMOOTH_TIME",
+      "label": "Constant",
+      "name": "SMOOTH_TIME",
+      "parent": "",
+      "signature": "const SMOOTH_TIME = 0.06;",
+      "description": "Sets the time constant used for smoothing the zoom decay after a wheel event, controlling how quickly the zoom settles.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#NEAREST",
+      "label": "Constant",
+      "name": "NEAREST",
+      "parent": "",
+      "signature": "const NEAREST = 0.5;",
+      "description": "Defines the minimum distance used in perspective zoom calculations to ensure the camera moves at a discernible step size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#GESTURE_TIME",
+      "label": "Constant",
+      "name": "GESTURE_TIME",
+      "parent": "",
+      "signature": "const GESTURE_TIME = 400;",
+      "description": "Specifies the time threshold (in ms) that must pass without wheel input before the current aiming target is cleared.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#GESTURE_MOVE",
+      "label": "Constant",
+      "name": "GESTURE_MOVE",
+      "parent": "",
+      "signature": "const GESTURE_MOVE = 4;",
+      "description": "Defines the minimum pixel movement required for the mouse to prevent the aim from being cleared during minor movements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#SMALLEST_ORTHO",
+      "label": "Constant",
+      "name": "SMALLEST_ORTHO",
+      "parent": "",
+      "signature": "const SMALLEST_ORTHO = 0.1;",
+      "description": "Sets the hard lower bound for the orthographic camera's size, preventing it from zooming in indefinitely.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#Aim",
+      "label": "Type",
+      "name": "Aim",
+      "parent": "",
+      "signature": "interface Aim { pixel: ViewPixel; direction: vec3; distance: number; }",
+      "description": "Represents the target point for camera zooming, storing the pixel coordinates, the direction vector from the camera to the target, and the distance to that target.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#ViewportZoom",
+      "label": "Class",
+      "name": "ViewportZoom",
+      "parent": "",
+      "signature": "export class ViewportZoom {",
+      "description": "Manages the camera zoom behavior for the editor viewport, handling both mouse wheel input and frame-by-frame updates to smoothly adjust the camera's view based on the mouse position.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#ViewportZoom.constructor",
+      "label": "Constructor",
+      "name": "ViewportZoom.constructor",
+      "parent": "ViewportZoom",
+      "signature": "constructor(private readonly depth: ViewDepth) {}",
+      "description": "Initializes the ViewportZoom instance, requiring a ViewDepth object to determine how far the mouse points at objects in the scene.",
+      "params": {
+        "depth": "The ViewDepth object used to query depth information for aiming."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#ViewportZoom.wheel",
+      "label": "Method",
+      "name": "ViewportZoom.wheel",
+      "parent": "ViewportZoom",
+      "signature": "wheel(event: Pick<WheelEvent, 'deltaY' | 'deltaMode'>, pixel: ViewPixel, now = performance.now()): void",
+      "description": "Processes a wheel event to adjust the pending zoom notches. It first checks if the gesture time or movement thresholds have been exceeded; if so, the current aim is cleared. It then updates the last wheel time and pixel position, and finally adjusts the pending notch count based on the event's deltaY and deltaMode.",
+      "params": {
+        "event": "The wheel event containing deltaY and deltaMode.",
+        "pixel": "The mouse's pixel coordinates in the viewport.",
+        "now": "The current time in milliseconds, defaulting to performance.now()."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state: `this.aim`, `this.lastWheel`, `this.pixel`, and `this.pending`.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#ViewportZoom.update",
+      "label": "Method",
+      "name": "ViewportZoom.update",
+      "parent": "ViewportZoom",
+      "signature": "update(camera: Camera, elapsed: number, speed: number): void",
+      "description": "Applies the accumulated zoom notches to the camera state during a frame update. It exits immediately if no notches are pending. If pending is near zero, it calculates a smooth decay factor; otherwise, it uses the full pending value modulated by an exponential decay. It then reduces the pending notches, calculates the zoom factor, refreshes the camera matrices, and calls either `zoomFlat` (for orthographic) or `approach` (for perspective).",
+      "params": {
+        "camera": "The Camera instance to be modified.",
+        "elapsed": "The time elapsed since the last frame in seconds.",
+        "speed": "A multiplier applied to the notch calculation."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the Camera object's matrices and position; mutates internal state: `this.pending`.",
+      "calls": [
+        "ViewportZoom.zoomFlat",
+        "ViewportZoom.approach"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#ViewportZoom.approach",
+      "label": "Method",
+      "name": "ViewportZoom.approach",
+      "parent": "ViewportZoom",
+      "signature": "private approach(camera: Camera, factor: number): void",
+      "description": "Moves the camera along the aimed direction to keep the target point under the mouse stationary. It ensures an aim target exists by calling `aimAt` if necessary. It calculates a step size based on the target distance or NEAREST, scaled by (1 - factor), moves the camera's world position along the aim direction, reduces the aim distance, and clears the aim if the distance reaches zero or less.",
+      "params": {
+        "camera": "The Camera instance being moved.",
+        "factor": "The zoom factor derived from wheel input."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the Camera object's world position and internal aim distance.",
+      "calls": [
+        "ViewportZoom.aimAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#ViewportZoom.aimAt",
+      "label": "Method",
+      "name": "ViewportZoom.aimAt",
+      "parent": "ViewportZoom",
+      "signature": "private aimAt(camera: Camera): Aim",
+      "description": "Calculates the target Aim structure based on the current pixel position under the mouse. It determines the ray direction using `Raycast.screenPointToRay` and queries the depth information for the distance, which is then used to calculate the final distance along the view direction.",
+      "params": {
+        "camera": "The Camera instance used for raycasting and view direction calculation."
+      },
+      "returns": "An Aim object containing the pixel, direction, and distance to the target.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Raycast.screenPointToRay",
+        "ViewDepth.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-zoom.ts#ViewportZoom.zoomFlat",
+      "label": "Method",
+      "name": "ViewportZoom.zoomFlat",
+      "parent": "ViewportZoom",
+      "signature": "private zoomFlat(camera: Camera, factor: number): void",
+      "description": "Adjusts the orthographic camera size and slides the camera position to keep the point under the mouse stationary during a zoom. It first calculates the ray origin before the zoom. It then scales the camera's orthoSize by the factor, clamped by SMALLEST_ORTHO, refreshes matrices, and finally calculates a slide offset to adjust the world position.",
+      "params": {
+        "camera": "The Camera instance whose orthoSize is being modified.",
+        "factor": "The zoom factor derived from wheel input."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the Camera object's orthoSize and world position.",
+      "calls": [
+        "Raycast.screenPointToRayOrigin",
+        "vec3.sub",
+        "vec3.add"
+      ],
+      "docstring_drift": "The implementation uses `vec3.sub(before, before, Raycast.screenPointToRayOrigin(camera, this.pixel))` which appears to be a placeholder/error in the provided code, as subtracting a vector from itself results in a zero vector, which is not the intended slide calculation."
+    }
+  ]
+}

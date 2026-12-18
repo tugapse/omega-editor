@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { MenuNode } from '@editor/shell/context-menu/context-menu.model';
 import { WindowService } from '@editor/shell/window/window.service';
 import { scoped } from '../../../../i18n/i18n';
+import { KnowledgeWindow } from '../../knowledge-window/knowledge-window';
 import { ShortcutsWindow } from '../../shortcuts-window/shortcuts-window';
 
 const tr = scoped('editor.editor_main_menu');
@@ -25,6 +26,7 @@ export class HelpMenu {
       },
       { id: 'engine-docs', label: tr('menu.engine_docs'), icon: 'fa-book', separatorBefore: true, run: page(DOCS.engine) },
       { id: 'editor-docs', label: tr('menu.editor_docs'), icon: 'fa-book-open', run: page(DOCS.editor) },
+      { id: 'knowledge', label: tr('menu.knowledge'), icon: 'fa-diagram-project', run: () => KnowledgeWindow.open(this.windows) },
     ];
   }
 }

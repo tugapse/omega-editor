@@ -1,0 +1,441 @@
+{
+  "source_path": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary",
+      "label": "Class",
+      "name": "TerrainPropLibrary",
+      "parent": "",
+      "signature": "export class TerrainPropLibrary {",
+      "description": "Component that manages the list of terrain properties (props) for a terrain behavior. It allows configuration of which props are active, their parameters, and their layer assignments, emitting the entire modified list upon changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainPropCatalogService.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.tr",
+      "label": "Property",
+      "name": "TerrainPropLibrary.tr",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the translation function used throughout the component for displaying localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.max",
+      "label": "Property",
+      "name": "TerrainPropLibrary.max",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected readonly max = MAX_ENTRIES;",
+      "description": "A read-only property storing the maximum number of entries allowed in the prop library, derived from MAX_ENTRIES.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.catalog",
+      "label": "Property",
+      "name": "TerrainPropLibrary.catalog",
+      "parent": "TerrainPropLibrary",
+      "signature": "private readonly catalog = inject(TerrainPropCatalogService);",
+      "description": "Injected service used to access definitions of terrain properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.category$",
+      "label": "Property",
+      "name": "TerrainPropLibrary.category$",
+      "parent": "TerrainPropLibrary",
+      "signature": "private readonly category$ = signal<PropCategory>('tree');",
+      "description": "A signal holding the currently selected terrain property category, defaulting to 'tree'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.props",
+      "label": "Property",
+      "name": "TerrainPropLibrary.props",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected readonly props = computed(() => this.catalog.of(this.category$())());",
+      "description": "A computed signal that fetches the available terrain properties from the catalog based on the current category signal.",
+      "params": {},
+      "returns": "the array of props determined by the current category",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainPropCatalogService.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.category",
+      "label": "Property",
+      "name": "TerrainPropLibrary.category",
+      "parent": "TerrainPropLibrary",
+      "signature": "@Input({ required: true }) set category(value: PropCategory) { this.category$.set(value); }",
+      "description": "The terrain behavior's category, which dictates which set of properties is available in the library. It must be provided.",
+      "params": {
+        "value": "The category of the terrain behavior"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates the internal category signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.category",
+      "label": "Property",
+      "name": "TerrainPropLibrary.category",
+      "parent": "TerrainPropLibrary",
+      "signature": "get category(): PropCategory { return this.category$(); }",
+      "description": "Returns the currently active terrain property category.",
+      "params": {},
+      "returns": "the current PropCategory",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.entries",
+      "label": "Property",
+      "name": "TerrainPropLibrary.entries",
+      "parent": "TerrainPropLibrary",
+      "signature": "@Input() entries: TerrainPropEntry[] = [];",
+      "description": "The initial list of terrain property entries managed by the library. Defaults to an empty array.",
+      "params": {
+        "entries": "The array of terrain property entries"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.layers",
+      "label": "Property",
+      "name": "TerrainPropLibrary.layers",
+      "parent": "TerrainPropLibrary",
+      "signature": "@Input() layers: string[] = [];",
+      "description": "An array of strings representing the terrain's layer names, used for rendering layer selection chips.",
+      "params": {
+        "layers": "The terrain's layer names"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.entriesChange",
+      "label": "Property",
+      "name": "TerrainPropLibrary.entriesChange",
+      "parent": "TerrainPropLibrary",
+      "signature": "@Output() entriesChange = new EventEmitter<TerrainPropEntry[]>();",
+      "description": "An event emitter that signals the parent component whenever the list of terrain entries is modified.",
+      "params": {},
+      "returns": "TerrainPropEntry[]",
+      "raises": [],
+      "side_effects": "emits an event to the parent component",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.open",
+      "label": "Property",
+      "name": "TerrainPropLibrary.open",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected open = -1;",
+      "description": "Internal state tracking the index of the entry currently open or focused; defaults to -1.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal open state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.choices",
+      "label": "Method",
+      "name": "TerrainPropLibrary.choices",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected choices(entry: TerrainPropEntry): PropChoice[]",
+      "description": "Generates the list of available choices for a specific entry's prop list. It uses the current category and the entry's asset to determine the options.",
+      "params": {
+        "entry": "The specific TerrainPropEntry for which choices are being generated"
+      },
+      "returns": "PropChoice[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PropLibrary.choices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.label",
+      "label": "Method",
+      "name": "TerrainPropLibrary.label",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected label(c: PropChoice): string",
+      "description": "Determines the display label for a given PropChoice. It uses the translation function if a labelKey is present, otherwise falls back to the label or the asset.",
+      "params": {
+        "c": "The PropChoice object"
+      },
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.layerItems",
+      "label": "Method",
+      "name": "TerrainPropLibrary.layerItems",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected layerItems(entry: TerrainPropEntry): ChipToggleItem[]",
+      "description": "Maps the terrain's layer names against the entry's assigned layers to create an array of ChipToggleItem objects, indicating which layers are active.",
+      "params": {
+        "entry": "The TerrainPropEntry whose layers are being checked"
+      },
+      "returns": "ChipToggleItem[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.add",
+      "label": "Method",
+      "name": "TerrainPropLibrary.add",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected add(): void",
+      "description": "Adds a new terrain prop entry to the library if the current number of entries is less than the maximum allowed. It sets the open state to the new index and emits the updated array containing the new entry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal open state and emits an update to the parent",
+      "calls": [
+        "PropLibrary.newEntry"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.remove",
+      "label": "Method",
+      "name": "TerrainPropLibrary.remove",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected remove(index: number): void",
+      "description": "Removes an entry at the specified index from the library. It resets the open state to -1 and emits the resulting array of entries.",
+      "params": {
+        "index": "The index of the entry to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal open state and emits an update to the parent",
+      "calls": [
+        "PropLibrary.remove"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.set",
+      "label": "Method",
+      "name": "TerrainPropLibrary.set",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected set(index: number, change: Partial<TerrainPropEntry>): void",
+      "description": "Updates an existing entry at a given index with specified changes. It emits the resulting array after the update.",
+      "params": {
+        "index": "The index of the entry to modify",
+        "change": "A partial object containing the properties to change in the entry"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits an update to the parent",
+      "calls": [
+        "PropLibrary.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.setAsset",
+      "label": "Method",
+      "name": "TerrainPropLibrary.setAsset",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected setAsset(index: number, e: Event): void",
+      "description": "Updates an entry's asset property by reading the selected value from an HTMLSelectElement event target and calling the general set method.",
+      "params": {
+        "index": "The index of the entry to update",
+        "e": "The DOM event triggered by the selection change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the entry's asset property and emits an update",
+      "calls": [
+        "TerrainPropLibrary.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.setNumber",
+      "label": "Method",
+      "name": "TerrainPropLibrary.setNumber",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected setNumber(index: number, key: 'weight' | 'slope', e: Event): void",
+      "description": "Updates a numeric property ('weight' or 'slope') of an entry if the value read from the HTMLInputElement is a finite number. It calls the general set method upon successful validation.",
+      "params": {
+        "index": "The index of the entry to update",
+        "key": "The property key to update ('weight' or 'slope')",
+        "e": "The DOM event triggered by the input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the entry's numeric property and emits an update",
+      "calls": [
+        "TerrainPropLibrary.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.setSize",
+      "label": "Method",
+      "name": "TerrainPropLibrary.setSize",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected setSize(index: number, end: 0 | 1, e: Event): void",
+      "description": "Updates the size property of an entry by reading a numeric value from an HTMLInputElement and using PropLibrary.setSizeEnd to calculate the new size before calling the general set method.",
+      "params": {
+        "index": "The index of the entry to update",
+        "end": "A flag (0 or 1) indicating the size end point",
+        "e": "The DOM event triggered by the input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the entry's size property and emits an update",
+      "calls": [
+        "PropLibrary.setSizeEnd",
+        "TerrainPropLibrary.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.toggleSlope",
+      "label": "Method",
+      "name": "TerrainPropLibrary.toggleSlope",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected toggleSlope(index: number): void",
+      "description": "Toggles the 'slope' property of an entry between the value 35 and undefined. It calls the general set method with the determined new value.",
+      "params": {
+        "index": "The index of the entry to modify"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the entry's slope property and emits an update",
+      "calls": [
+        "TerrainPropLibrary.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.toggleHeights",
+      "label": "Method",
+      "name": "TerrainPropLibrary.toggleHeights",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected toggleHeights(index: number): void",
+      "description": "Toggles the 'heights' property of an entry between having a defined value and an array range [-1000, 1000]. It calls the general set method with the determined new value.",
+      "params": {
+        "index": "The index of the entry to modify"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the entry's heights property and emits an update",
+      "calls": [
+        "TerrainPropLibrary.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.setHeight",
+      "label": "Method",
+      "name": "TerrainPropLibrary.setHeight",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected setHeight(index: number, end: 0 | 1, e: Event): void",
+      "description": "Updates the 'heights' property of an entry if it currently has a defined value and the input value is finite. It uses PropLibrary.setSizeEnd to calculate the new heights array before calling the general set method.",
+      "params": {
+        "index": "The index of the entry to update",
+        "end": "A flag (0 or 1) indicating the height end point",
+        "e": "The DOM event triggered by the input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the entry's heights property and emits an update",
+      "calls": [
+        "PropLibrary.setSizeEnd",
+        "TerrainPropLibrary.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.toggleLayer",
+      "label": "Method",
+      "name": "TerrainPropLibrary.toggleLayer",
+      "parent": "TerrainPropLibrary",
+      "signature": "protected toggleLayer(index: number, layer: number): void",
+      "description": "Toggles the inclusion of a specific layer index in an entry's layers array. It calls the general set method with the result from PropLibrary.toggleLayer.",
+      "params": {
+        "index": "The index of the entry to modify",
+        "layer": "The index of the layer to toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the entry's layers property and emits an update",
+      "calls": [
+        "PropLibrary.toggleLayer",
+        "TerrainPropLibrary.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/prop-library/terrain-prop-library.ts#TerrainPropLibrary.emit",
+      "label": "Method",
+      "name": "TerrainPropLibrary.emit",
+      "parent": "TerrainPropLibrary",
+      "signature": "private emit(next: TerrainPropEntry[]): void",
+      "description": "Internal helper method that emits the provided array of terrain entries via the entriesChange output event.",
+      "params": {
+        "next": "The new array of TerrainPropEntry objects"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits an event to the parent component",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

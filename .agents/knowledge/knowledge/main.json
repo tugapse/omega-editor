@@ -6,7 +6,7 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This script serves as the primary entry point for the application bootstrap process. Its core responsibility is to orchestrate the initialization sequence: first loading locale data based on a provided URL, and subsequently bootstrapping the main Angular application component using defined configuration. It manages the asynchronous flow, ensuring the application only renders after locale data is successfully loaded, while also setting up a global dependency on the 'omega-game-engine' object immediately upon module load."
+    "semantic_summary": "This script serves as the primary entry point for the Omega Editor application. Its core responsibility is to orchestrate the application startup sequence: first, asynchronously loading the required locale based on the application URL, and subsequently bootstrapping the main Angular application instance. It manages error handling for both locale loading and application bootstrapping, ensuring the global 'omega-game-engine' is available before initialization proceeds."
   },
   "graph_edges": [
     {
@@ -38,7 +38,7 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/platform-browser"
+      "omega-game-engine"
     ],
     "has_side_effects": true
   }

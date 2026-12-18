@@ -1,0 +1,227 @@
+{
+  "source_path": "/editor/terrain/jobs/frame-job.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#JobPause",
+      "label": "Type",
+      "name": "JobPause",
+      "parent": "",
+      "signature": "export interface JobPause { progress: number; pause: true }",
+      "description": "Represents a step that signals the end of the current frame's slice, indicating work that needs to be done again in a subsequent frame.",
+      "params": {
+        "progress": "The progress fraction achieved up to this pause point."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#JobStep",
+      "label": "Type",
+      "name": "JobStep",
+      "parent": "",
+      "signature": "export type JobStep = number | JobPause;",
+      "description": "Defines what a single step in a job yields: either a number representing the progress fraction, or a JobPause object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#JobSteps",
+      "label": "Type",
+      "name": "JobSteps",
+      "parent": "",
+      "signature": "export type JobSteps = Iterator<JobStep, void, void>;",
+      "description": "Represents an iterator that yields JobStep values, allowing the job's work to be processed step-by-step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#TerrainJob",
+      "label": "Interface",
+      "name": "TerrainJob",
+      "parent": "",
+      "signature": "export interface TerrainJob { steps(): JobSteps; }",
+      "description": "Defines an object that encapsulates a long-running terrain generation or erosion task by providing a method to yield its steps.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#JobPart",
+      "label": "Interface",
+      "name": "JobPart",
+      "parent": "",
+      "signature": "export interface JobPart { weight: number; steps: () => JobSteps; }",
+      "description": "Represents a component job within a chain, defining its relative weight and providing a function to generate its sequence of steps.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#FrameJobOptions",
+      "label": "Interface",
+      "name": "FrameJobOptions",
+      "parent": "",
+      "signature": "export interface FrameJobOptions { budget?: number; progress?: (fraction: number) => void; schedule?: (next: () => void) => void; now?: () => number; }",
+      "description": "Configures how a FrameJob paces its execution, allowing customization of time budget, progress reporting, scheduling mechanism, and time source.",
+      "params": {
+        "budget": "Maximum time in milliseconds allowed per frame slice (default 14ms).",
+        "progress": "A callback function executed after each slice to report the current progress fraction.",
+        "schedule": "A function responsible for scheduling the next slice execution (default uses requestAnimationFrame or setTimeout).",
+        "now": "A function that returns the current time in milliseconds."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#FrameJob",
+      "label": "Class",
+      "name": "FrameJob",
+      "parent": "",
+      "signature": "export class FrameJob { ... }",
+      "description": "Manages the execution of long-running terrain tasks by breaking them into small, frame-based slices to maintain UI responsiveness. It resolves upon completion or rejects if an error occurs during execution.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#FrameJob.constructor",
+      "label": "Constructor",
+      "name": "FrameJob.constructor",
+      "parent": "FrameJob",
+      "signature": "constructor(private readonly steps: JobSteps, private readonly options: FrameJobOptions = {})",
+      "description": "Initializes a FrameJob with the steps iterator and configuration options. It sets up the promise for completion and schedules the first slice execution.",
+      "params": {
+        "steps": "The iterator containing the job's steps.",
+        "options": "The configuration object for pacing and behavior."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the done Promise and schedules the first slice execution.",
+      "calls": [
+        "FrameJob.nextFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#FrameJob.cancel",
+      "label": "Method",
+      "name": "FrameJob.cancel",
+      "parent": "FrameJob",
+      "signature": "cancel(): void",
+      "description": "Sets an internal flag to indicate that the job should stop processing immediately after it completes its current step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'cancelled' state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#FrameJob.pauseAt",
+      "label": "Method",
+      "name": "FrameJob.pauseAt",
+      "parent": "FrameJob",
+      "signature": "static pauseAt(progress: number): JobPause",
+      "description": "Creates a JobPause object, which signals that the job should pause at a specified progress point, requiring further work in a later frame.",
+      "params": {
+        "progress": "The progress fraction achieved (0 to 1) at the point of pause."
+      },
+      "returns": "A JobPause object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#FrameJob.progressOf",
+      "label": "Method",
+      "name": "FrameJob.progressOf",
+      "parent": "FrameJob",
+      "signature": "static progressOf(step: JobStep): number",
+      "description": "Extracts the progress fraction from a yielded JobStep. It returns the number if the step is a number, or the progress property if the step is a JobPause.",
+      "params": {
+        "step": "The JobStep yielded by the job's iterator."
+      },
+      "returns": "The progress fraction (number).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#FrameJob.chain",
+      "label": "Method",
+      "name": "FrameJob.chain",
+      "parent": "FrameJob",
+      "signature": "static *chain(parts: JobPart[]): JobSteps",
+      "description": "Chains multiple JobParts together sequentially, calculating a weighted progress fraction for each step across all parts. It yields either the calculated fraction or a JobPause object.",
+      "params": {
+        "parts": "An array of JobPart objects to be chained."
+      },
+      "returns": "A generator yielding JobStep values.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FrameJob.progressOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#FrameJob.nextFrame",
+      "label": "Method",
+      "name": "FrameJob.nextFrame",
+      "parent": "FrameJob",
+      "signature": "private static nextFrame(next: () => void): void",
+      "description": "Schedules the next slice execution using the browser's requestAnimationFrame if available, otherwise falls back to setTimeout(0).",
+      "params": {
+        "next": "A callback function to execute when the next frame is ready."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls requestAnimationFrame or setTimeout.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/jobs/frame-job.ts#FrameJob.slice",
+      "label": "Method",
+      "name": "FrameJob.slice",
+      "parent": "FrameJob",
+      "signature": "private readonly slice = (): void => { ... }",
+      "description": "Executes a single frame slice of the job. It iterates through steps until the job is complete, the time budget is exceeded, or a pause is encountered. If cancelled, it resolves as false; if an error occurs, it rejects the job's promise.",
+      "params": {},
+      "returns": "",
+      "raises": [
+        "Error if any step throws an error"
+      ],
+      "side_effects": "Mutates the internal state by calling progress callbacks and scheduling the next slice.",
+      "calls": [
+        "FrameJob.progressOf"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

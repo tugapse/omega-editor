@@ -5,12 +5,10 @@
         <app-icon iconName="fa-arrow-left"></app-icon> {{ tr('label.back_to_project') }}</span
       >
       <ng-content></ng-content>
-      @if (editorState.centralView() === "canvas") {
-        <span class="toolbar-divider"></span>
-        <editor-viewport-toolbar></editor-viewport-toolbar>
-      }
     </div>
     <div class="center-menu">
+      <editor-view-mode-tabs></editor-view-mode-tabs>
+      <span class="divider"></span>
       <app-icon
         class="icon"
         iconName="fa-play"
@@ -35,9 +33,8 @@
         [isSelected]="scene && !scene.isRunning && !isEditorPaused"
         [title]="tr('title.stop_scene')"
       ></app-icon>
-      <span class="item separator"></span>
-      <span class="separator"></span>
-      <span class="separator"></span>
+    </div>
+    <div class="right-menu">
       <app-icon
         class="icon"
         iconName="fa-code"
@@ -45,8 +42,8 @@
         [isButton]="true"
         [title]="tr('title.code_editor')"
       ></app-icon>
-    </div>
-    <div class="right-menu">
+      <span class="divider"></span>
+      <editor-panel-toggles></editor-panel-toggles>
       <app-icon
         [iconName]="fullscreen ? 'fa-compress' : 'fa-maximize'"
         [isButton]="true"
@@ -55,7 +52,7 @@
         (click)="toggleFullscreen.emit()"
         [title]="fullscreen ? tr('title.fullscreen_panels') : tr('title.viewport_only')"
       ></app-icon>
-
+      <span class="divider"></span>
       <editor-language-selector></editor-language-selector>
       <editor-theme-selector></editor-theme-selector>
     </div>

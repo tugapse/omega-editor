@@ -7,10 +7,8 @@
       "name": "describe",
       "parent": "",
       "signature": "describe('Icon', () => { ... })",
-      "description": "Groups related tests for the Icon component. It sets up the testing environment before running the specific test cases within this block.",
-      "params": {
-        "Icon": "The name of the suite being described"
-      },
+      "description": "Defines a test suite named 'Icon' that groups related unit tests for the Icon component.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -23,15 +21,16 @@
       "name": "beforeEach",
       "parent": "",
       "signature": "beforeEach(async () => { ... })",
-      "description": "Executes setup logic before each test case within the 'Icon' describe block. It configures the Angular testing module, compiles components, and creates an instance of the Icon component.",
+      "description": "Executes setup logic before each test within the 'Icon' suite. It configures the testing module to include the Icon component, compiles components, creates the component fixture, and triggers initial change detection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "configures the testing module and creates a component instance",
+      "side_effects": "sets up the testing environment and creates component instances",
       "calls": [
         "TestBed.configureTestingModule",
         "TestBed.compileComponents",
-        "TestBed.createComponent"
+        "TestBed.createComponent",
+        "fixture.detectChanges"
       ],
       "docstring_drift": ""
     },
@@ -41,10 +40,8 @@
       "name": "it",
       "parent": "",
       "signature": "it('should create', () => { ... })",
-      "description": "Defines an individual test case within the 'Icon' describe block. This specific test asserts that the created component instance is truthy, verifying basic instantiation.",
-      "params": {
-        "should create": "A descriptive name for the test case"
-      },
+      "description": "Defines an individual test case named 'should create' within the 'Icon' suite. It asserts that the component instance is truthy after setup.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",

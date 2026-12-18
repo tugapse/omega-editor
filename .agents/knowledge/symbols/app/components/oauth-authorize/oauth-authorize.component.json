@@ -1,0 +1,83 @@
+{
+  "source_path": "/app/components/oauth-authorize/oauth-authorize.component.ts",
+  "symbols": [
+    {
+      "id": "/app/components/oauth-authorize/oauth-authorize.component.ts#OAuthAuthorizeComponent",
+      "label": "Class",
+      "name": "OAuthAuthorizeComponent",
+      "parent": "",
+      "signature": "export class OAuthAuthorizeComponent implements OnInit {",
+      "description": "Component that handles the OAuth 2.1 + PKCE consent page. It validates incoming parameters from the URL query, checks the user's authentication status, and manages the user approval or denial flow for OAuth access.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/oauth-authorize/oauth-authorize.component.ts#OAuthAuthorizeComponent.ngOnInit",
+      "label": "Method",
+      "name": "OAuthAuthorizeComponent.ngOnInit",
+      "parent": "OAuthAuthorizeComponent",
+      "signature": "async ngOnInit(): Promise<void>",
+      "description": "Initializes the component by reading necessary OAuth parameters (client_id, redirect_uri, code_challenge, etc.) from the ActivatedRoute query parameters. It then validates the presence of these parameters and checks if the user is logged in. If authenticated, it fetches the OAuth client information using TokenService and sets the component's state accordingly.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "reads query parameters from ActivatedRoute; sets internal signals (loading, error, clientName, scopes)",
+      "calls": [
+        "TokenService.getOAuthClient"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/oauth-authorize/oauth-authorize.component.ts#OAuthAuthorizeComponent.goToLogin",
+      "label": "Method",
+      "name": "OAuthAuthorizeComponent.goToLogin",
+      "parent": "OAuthAuthorizeComponent",
+      "signature": "goToLogin(): void",
+      "description": "Navigates the user to the login page, preserving the current URL as a return destination in the query parameters.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "navigates the router to the login path",
+      "calls": [
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/oauth-authorize/oauth-authorize.component.ts#OAuthAuthorizeComponent.approve",
+      "label": "Method",
+      "name": "OAuthAuthorizeComponent.approve",
+      "parent": "OAuthAuthorizeComponent",
+      "signature": "async approve(): Promise<void>",
+      "description": "Attempts to approve the OAuth access using the stored parameters. It first checks if a submission is already in progress to prevent race conditions. If successful, it redirects the browser using the URL provided in the response; otherwise, it sets an error state.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the submitting state; redirects the browser via window.location.assign on success",
+      "calls": [
+        "TokenService.approveOAuth"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/oauth-authorize/oauth-authorize.component.ts#OAuthAuthorizeComponent.deny",
+      "label": "Method",
+      "name": "OAuthAuthorizeComponent.deny",
+      "parent": "OAuthAuthorizeComponent",
+      "signature": "deny(): void",
+      "description": "Handles the denial of OAuth access. If a redirect URI is provided, it constructs a URL appending an 'access_denied' error parameter and the state, then redirects the browser to this constructed URL; otherwise, it navigates to the home page.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the router state or redirects the browser via window.location.assign",
+      "calls": [
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

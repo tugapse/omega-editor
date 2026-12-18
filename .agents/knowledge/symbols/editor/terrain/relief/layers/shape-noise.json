@@ -1,0 +1,96 @@
+{
+  "source_path": "/editor/terrain/relief/layers/shape-noise.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/relief/layers/shape-noise.ts#ShapeNoise",
+      "label": "Class",
+      "name": "ShapeNoise",
+      "parent": "",
+      "signature": "export class ShapeNoise {",
+      "description": "Class that provides mathematical functions for generating smooth, seeded noise patterns, specifically used for creating wandering outlines in terrain relief layers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-noise.ts#ShapeNoise.value",
+      "label": "Method",
+      "name": "ShapeNoise.value",
+      "parent": "ShapeNoise",
+      "signature": "static value(x: number, z: number, s: number): number",
+      "description": "Calculates the noise value by determining the floor coordinates and fractional parts of the input coordinates. It retrieves four hashed values corresponding to the cell's corners and applies a bilinear interpolation formula to return a value between -1 and 1.",
+      "params": {
+        "x": "input x coordinate",
+        "z": "input z coordinate",
+        "s": "seed"
+      },
+      "returns": "a noise value between -1 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeNoise.hash"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-noise.ts#ShapeNoise.fbm",
+      "label": "Method",
+      "name": "ShapeNoise.fbm",
+      "parent": "ShapeNoise",
+      "signature": "static fbm(x: number, z: number, s: number, scale: number): number",
+      "description": "Calculates noise by summing two octaves of value noise. It calls ShapeNoise.value twice: once at the original coordinates scaled by k, and a second time at coordinates scaled by k * 2.1 with a modified seed (s + 9). The results are weighted (0.65 and 0.35) and summed.",
+      "params": {
+        "x": "input x coordinate",
+        "z": "input z coordinate",
+        "s": "seed",
+        "scale": "the scale across which the waves are generated"
+      },
+      "returns": "a noise value approximately between -1 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeNoise.value"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-noise.ts#ShapeNoise.smoothstep",
+      "label": "Method",
+      "name": "ShapeNoise.smoothstep",
+      "parent": "ShapeNoise",
+      "signature": "static smoothstep(a: number, b: number, x: number): number",
+      "description": "Returns a smoothed value between 0 and 1 based on the input x relative to points a and b. If a equals b, it returns 0 or 1 based on x. Otherwise, it clamps the ratio (x - a) / (b - a) between 0 and 1 to get t, and returns the smoothed value using the formula t^2(3 - 2t).",
+      "params": {
+        "a": "the first point",
+        "b": "the second point",
+        "x": "the value to interpolate"
+      },
+      "returns": "a smoothed value between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/relief/layers/shape-noise.ts#ShapeNoise._hash",
+      "label": "Method",
+      "name": "ShapeNoise._hash",
+      "parent": "ShapeNoise",
+      "signature": "private static hash(i: number, j: number, s: number): number",
+      "description": "Generates a pseudo-random hash value based on the integer coordinates (i, j) and the seed (s). It uses a sine function combined with specific constants to produce a value, which is then floored to return the fractional part of the result.",
+      "params": {
+        "i": "integer coordinate i",
+        "j": "integer coordinate j",
+        "s": "seed"
+      },
+      "returns": "a fractional hash value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

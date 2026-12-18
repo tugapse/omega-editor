@@ -1,0 +1,111 @@
+{
+  "source_path": "/editor/props/textures/texture-noise.ts",
+  "symbols": [
+    {
+      "id": "src/editor/props/textures/texture-noise.ts#TextureNoise",
+      "label": "Class",
+      "name": "TextureNoise",
+      "parent": "",
+      "signature": "export class TextureNoise {",
+      "description": "A utility class providing static methods for generating various types of tiled noise patterns, including basic hashing, tiling, and Fractal Brownian Motion (FBM). It is designed to generate noise values suitable for texture generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/textures/texture-noise.ts#TextureNoise.hash",
+      "label": "Method",
+      "name": "TextureNoise.hash",
+      "parent": "TextureNoise",
+      "signature": "static hash(x: number, y: number, seed: number): number",
+      "description": "Calculates a deterministic integer hash value based on input coordinates (x, y) and a seed. It mixes the bits of the initial hash using bitwise operations and normalizes the final integer result to a float between 0 and 1.",
+      "params": {
+        "x": "The first coordinate input",
+        "y": "The second coordinate input",
+        "seed": "The seed used for hashing"
+      },
+      "returns": "A normalized float value between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/textures/texture-noise.ts#TextureNoise.tile",
+      "label": "Method",
+      "name": "TextureNoise.tile",
+      "parent": "TextureNoise",
+      "signature": "static tile(u: number, v: number, period: number, seed: number): number",
+      "description": "Generates a noise value at normalized coordinates (u, v) that repeats every 'period' cells. It achieves this by scaling the coordinates, smoothing the fractional parts, and performing bilinear interpolation using four corner hashes.",
+      "params": {
+        "u": "The normalized U coordinate",
+        "v": "The normalized V coordinate",
+        "period": "The number of cells the noise repeats every",
+        "seed": "The seed used for hashing"
+      },
+      "returns": "The resulting noise value between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureNoise.smooth",
+        "TextureNoise.hash"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/textures/texture-noise.ts#TextureNoise.fbm",
+      "label": "Method",
+      "name": "TextureNoise.fbm",
+      "parent": "TextureNoise",
+      "signature": "static fbm(u: number, v: number, period: number, octaves: number, seed: number): number",
+      "description": "Generates Fractal Brownian Motion (FBM) noise by summing multiple layers (octaves) of tiled noise. Each subsequent octave uses double the period and halves the amplitude, resulting in a more complex, detailed noise pattern.",
+      "params": {
+        "u": "The normalized U coordinate",
+        "v": "The normalized V coordinate",
+        "period": "The base period for the noise",
+        "octaves": "The number of noise layers to combine",
+        "seed": "The seed used for noise generation"
+      },
+      "returns": "The final aggregated noise value between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureNoise.tile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/textures/texture-noise.ts#TextureNoise.smooth",
+      "label": "Method",
+      "name": "TextureNoise.smooth",
+      "parent": "TextureNoise",
+      "signature": "private static smooth(t: number): number",
+      "description": "Applies a cubic smoothing function to a fractional value 't'. This function is used during bilinear interpolation in the tiling process to create smoother transitions between grid points.",
+      "params": {
+        "t": "The fractional part of the coordinate"
+      },
+      "returns": "The smoothed value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/props/textures/texture-noise.ts#TexturePixels",
+      "label": "Interface",
+      "name": "TexturePixels",
+      "parent": "",
+      "signature": "export interface TexturePixels {",
+      "description": "Defines the structure for holding texture data, specifically for RGBA pixel arrays. It requires an array buffer for the pixel data along with the dimensions of the texture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

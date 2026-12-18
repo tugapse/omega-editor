@@ -2,12 +2,12 @@
   "source_path": "/app/services/loading.service.ts",
   "symbols": [
     {
-      "id": "app/services/loading.service.ts#tr",
+      "id": "/app/services/loading.service.ts#tr",
       "label": "Variable",
       "name": "tr",
       "parent": "",
       "signature": "const tr = scoped('app.services.loading');",
-      "description": "A localized function obtained via the scoped helper, used to retrieve translated strings for the loading service.",
+      "description": "A scoped function reference obtained from the i18n module, used to retrieve localized strings specific to the loading service context.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -18,12 +18,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/services/loading.service.ts#LoadingService",
+      "id": "/app/services/loading.service.ts#LoadingService",
       "label": "Class",
       "name": "LoadingService",
       "parent": "",
       "signature": "export class LoadingService {",
-      "description": "Service that manages the global visibility and associated message of a loading indicator across the application. It exposes signals to control the loading state.",
+      "description": "Service responsible for managing the global loading state across the application. It provides signals to track visibility and the associated status message.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -32,28 +32,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/services/loading.service.ts#LoadingService.visible",
+      "id": "/app/services/loading.service.ts#LoadingService.visible",
       "label": "Property",
       "name": "LoadingService.visible",
       "parent": "LoadingService",
       "signature": "readonly visible = signal<boolean>(false);",
-      "description": "A signal that tracks whether the global loading indicator is currently displayed. It defaults to false.",
+      "description": "Indicates whether the global loading screen is currently displayed. This signal is set to true when loading begins and false when it ends.",
       "params": {},
-      "returns": "",
+      "returns": "boolean",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "app/services/loading.service.ts#LoadingService.message",
+      "id": "/app/services/loading.service.ts#LoadingService.message",
       "label": "Property",
       "name": "LoadingService.message",
       "parent": "LoadingService",
       "signature": "readonly message = signal<string>(tr('status.loading_default'));",
-      "description": "A signal holding the current message displayed by the loading indicator. It defaults to the application's default loading status message.",
+      "description": "Holds the current status message displayed on the loading screen. It defaults to the translation key 'status.loading_default' if not explicitly set.",
       "params": {},
-      "returns": "",
+      "returns": "string",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -62,32 +62,34 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/services/loading.service.ts#LoadingService.show",
+      "id": "/app/services/loading.service.ts#LoadingService.show",
       "label": "Method",
       "name": "LoadingService.show",
       "parent": "LoadingService",
       "signature": "show(displayMessage: string = tr('status.loading_default')): void",
-      "description": "Activates the global loading screen, setting the visibility to true and updating the message signal. If no custom message is provided, it uses the default translated message.",
+      "description": "Activates the global loading screen, setting its visibility to true. It updates the message signal with the provided custom text, or uses the default localized message if none is supplied.",
       "params": {
-        "displayMessage": "Custom text to present below the spinner, defaults to the translated default."
+        "displayMessage": "Custom text to present below the spinner, defaulting to the service's default message."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal 'visible' and 'message' signals",
-      "calls": [],
+      "side_effects": "mutates the internal state of the LoadingService by setting the 'message' and 'visible' signals.",
+      "calls": [
+        "tr"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "app/services/loading.service.ts#LoadingService.hide",
+      "id": "/app/services/loading.service.ts#LoadingService.hide",
       "label": "Method",
       "name": "LoadingService.hide",
       "parent": "LoadingService",
       "signature": "hide(): void",
-      "description": "Hides the global loading screen by setting the visibility signal to false, thereby restoring input accessibility.",
+      "description": "Hides the loading screen by setting the visibility signal to false, thereby restoring user interaction capabilities.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal 'visible' signal",
+      "side_effects": "mutates the internal state of the LoadingService by setting the 'visible' signal to false.",
       "calls": [],
       "docstring_drift": ""
     }

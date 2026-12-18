@@ -6,22 +6,22 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service acts as the primary interface for managing user-defined scripts and compiled code bundles within a project context, abstracting interactions with the underlying asset API. It handles the loading of all script assets for a given project, ensuring a default entry script exists if missing. Furthermore, it provides functionality to publish a compiled code bundle to a specific path and retrieve its corresponding asset ID. It relies heavily on external asset services and configuration constants for path resolution."
+    "semantic_summary": "This service acts as the primary interface for managing user-defined script assets within a project context, abstracting interactions with the underlying asset management API. It handles the lifecycle of script files, including loading all scripts from a project, saving updates, and publishing compiled bundles. It ensures the existence of a default entry script upon workspace loading and provides utility methods to interact with engine typings and find specific asset IDs."
   },
   "graph_edges": [
     {
       "source": "/code-editor/asset-code.service.ts",
-      "target": "/app/api/services/asset.service.json",
+      "target": "/app/api/services/asset.service.ts",
       "relation": "depends_on"
     },
     {
       "source": "/code-editor/asset-code.service.ts",
-      "target": "/app/api/models/omega-api.models.json",
+      "target": "/app/api/models/omega-api.models.ts",
       "relation": "depends_on"
     },
     {
       "source": "/code-editor/asset-code.service.ts",
-      "target": "/app/app-url.json",
+      "target": "/app/app-url.ts",
       "relation": "depends_on"
     }
   ],

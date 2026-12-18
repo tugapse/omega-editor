@@ -1,0 +1,293 @@
+{
+  "source_path": "/editor/scene/entities/entity-creator.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityGroup",
+      "label": "Type",
+      "name": "EntityGroup",
+      "parent": "",
+      "signature": "export type EntityGroup = 'empty' | 'primitive' | 'sound' | 'terrain' | 'light' | 'camera' | 'other';",
+      "description": "Defines the categorization for entities, which is used for grouping them within editor menus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityKind",
+      "label": "Interface",
+      "name": "EntityKind",
+      "parent": "",
+      "signature": "export interface EntityKind { group: EntityGroup; metadata: ClassMetadata; create: () => SceneEntity | null | Promise<SceneEntity | null>; }",
+      "description": "Represents a blueprint for an entity that can be added to a scene, containing metadata and a creation function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#HIDDEN",
+      "label": "Variable",
+      "name": "HIDDEN",
+      "parent": "",
+      "signature": "const HIDDEN = new Set(['SceneEntity', 'Scene']);",
+      "description": "A set containing names of classes that are considered internal or hidden and should not be registered as available entity types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.scene_tree');",
+      "description": "A translation function initialized using the scoped i18n service for the 'editor.scene_tree' context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService",
+      "label": "Class",
+      "name": "EntityCreatorService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class EntityCreatorService {",
+      "description": "Service that manages the registration and creation logic for all types of entities that can be added to a scene, including primitives, audio emitters, and various terrain types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.editor",
+      "label": "Property",
+      "name": "EntityCreatorService.editor",
+      "parent": "EntityCreatorService",
+      "signature": "private readonly editor = inject(EditorService);",
+      "description": "Holds an injected instance of the EditorService, providing access to core editor state like the scene and camera.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.ops",
+      "label": "Property",
+      "name": "EntityCreatorService.ops",
+      "parent": "EntityCreatorService",
+      "signature": "private readonly ops = inject(EntityOpsService);",
+      "description": "Holds an injected instance of the EntityOpsService, used for recording creation events in the history.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.terrainDialog",
+      "label": "Property",
+      "name": "EntityCreatorService.terrainDialog",
+      "parent": "EntityCreatorService",
+      "signature": "private readonly terrainDialog = inject(TerrainDialogService);",
+      "description": "Holds an injected instance of the TerrainDialogService, used to prompt the user for terrain creation options.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.files",
+      "label": "Property",
+      "name": "EntityCreatorService.files",
+      "parent": "EntityCreatorService",
+      "signature": "private readonly files = inject(HeightmapFileService);",
+      "description": "Holds an injected instance of the HeightmapFileService, used for file picking and loading required for heightmap terrain creation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.builtIn",
+      "label": "Property",
+      "name": "EntityCreatorService.builtIn",
+      "parent": "EntityCreatorService",
+      "signature": "private readonly builtIn: EntityKind[] = [",
+      "description": "A private array containing predefined EntityKind objects for built-in entity types like empty objects, primitives, sound emitters, and terrain types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.kind"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.kinds",
+      "label": "Method",
+      "name": "EntityCreatorService.kinds",
+      "parent": "EntityCreatorService",
+      "signature": "kinds(): EntityKind[]",
+      "description": "Returns a comprehensive list of all available entity kinds, combining built-in types with those dynamically registered from the engine and project.",
+      "params": {},
+      "returns": "an array of EntityKind objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ObjectInstanciator.getMetadata",
+        "ObjectInstanciator.instanciateObjectFromJsonData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.add",
+      "label": "Method",
+      "name": "EntityCreatorService.add",
+      "parent": "EntityCreatorService",
+      "signature": "async add(kind: EntityKind, parent: SceneEntity | null = null): Promise<void>",
+      "description": "Adds a new entity to the open scene, placing it in front of the camera by default, and selecting it. It checks for scene validity before proceeding and sets the entity's parent transform if one is provided.",
+      "params": {
+        "kind": "The blueprint defining the entity type to add",
+        "parent": "The entity under which the new entity should be placed, or null for top-level placement"
+      },
+      "returns": "a promise that resolves when the entity has been added to the scene",
+      "raises": [],
+      "side_effects": "mutates the scene by adding an entity; records the creation event in history",
+      "calls": [
+        "this.editor.scene.addEntity",
+        "this.ops.added",
+        "FrontPlacement.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.kind",
+      "label": "Method",
+      "name": "EntityCreatorService.kind",
+      "parent": "EntityCreatorService",
+      "signature": "private kind(group: EntityGroup, name: string, path: string, description: string, make: (name: string) => ReturnType<EntityKind['create']>): EntityKind",
+      "description": "Creates a standardized EntityKind object by wrapping a provided creation function and metadata.",
+      "params": {
+        "group": "The entity group identifier",
+        "name": "The display name of the entity",
+        "path": "The path associated with the entity's metadata",
+        "description": "A textual description of the entity",
+        "make": "A function that generates the entity instance"
+      },
+      "returns": "a configured EntityKind object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.freeName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.freeName",
+      "label": "Method",
+      "name": "EntityCreatorService.freeName",
+      "parent": "EntityCreatorService",
+      "signature": "private freeName(base: string): string",
+      "description": "Generates a unique name for an entity by checking the current scene's objects against a base name to prevent naming collisions.",
+      "params": {
+        "base": "The base name provided for the entity"
+      },
+      "returns": "a unique string name",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityTree.uniqueName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.flatTerrain",
+      "label": "Method",
+      "name": "EntityCreatorService.flatTerrain",
+      "parent": "EntityCreatorService",
+      "signature": "private async flatTerrain(): Promise<SceneEntity | null>",
+      "description": "Asks the user for options for a flat terrain entity and, if provided, creates and places the resulting entity beside existing terrain.",
+      "params": {},
+      "returns": "the created SceneEntity, or null if the user cancels the dialog",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.terrainDialog.ask",
+        "this.besideOthers",
+        "TerrainFactory.createEntity",
+        "TerrainFactory.flatGrid"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.heightmapTerrain",
+      "label": "Method",
+      "name": "EntityCreatorService.heightmapTerrain",
+      "parent": "EntityCreatorService",
+      "signature": "private async heightmapTerrain(): Promise<SceneEntity | null>",
+      "description": "Guides the user through creating a heightmap terrain entity by first prompting for a file, loading its data, asking for configuration, and finally creating and placing the entity.",
+      "params": {},
+      "returns": "the created SceneEntity, or null if any step (file picking, dialog confirmation) fails",
+      "raises": [],
+      "side_effects": "reads data from a selected file; modifies the heightmapSources map",
+      "calls": [
+        "this.files.pick",
+        "this.files.load",
+        "this.terrainDialog.askHeightmap",
+        "this.besideOthers",
+        "TerrainFactory.createEntity",
+        "HeightmapTerrain.grid"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/entity-creator.service.ts#EntityCreatorService.besideOthers",
+      "label": "Method",
+      "name": "EntityCreatorService.besideOthers",
+      "parent": "EntityCreatorService",
+      "signature": "private besideOthers(entity: SceneEntity): SceneEntity",
+      "description": "Ensures a new terrain entity is placed adjacent to existing terrain entities rather than overriding them, by calling TerrainPlacement.placeNew.",
+      "params": {
+        "entity": "The SceneEntity that is terrain"
+      },
+      "returns": "the modified SceneEntity",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainPlacement.placeNew"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

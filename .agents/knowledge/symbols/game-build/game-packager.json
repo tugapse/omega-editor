@@ -1,0 +1,214 @@
+{
+  "source_path": "/game-build/game-packager.ts",
+  "symbols": [
+    {
+      "id": "/game-build/game-packager.ts#PACKED",
+      "label": "Constant",
+      "name": "PACKED",
+      "parent": "",
+      "signature": "const PACKED = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'mp3', 'ogg', 'm4a', 'flac', 'woff', 'woff2']);",
+      "description": "A set containing file extensions that are considered already compressed. These files bypass further compression during the packaging process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#JSON_FILES",
+      "label": "Constant",
+      "name": "JSON_FILES",
+      "parent": "",
+      "signature": "const JSON_FILES = new Set(['scene', 'prefab', 'mat']);",
+      "description": "A set listing file extensions that are treated as JSON files during asset path generation, ensuring they are output with a '.json' extension.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#GamePackager",
+      "label": "Class",
+      "name": "GamePackager",
+      "parent": "",
+      "signature": "export class GamePackager {",
+      "description": "Service that handles the entire process of packaging game assets into a deployable format, including manifest generation and HTML page creation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#GamePackager.assetFile",
+      "label": "Method",
+      "name": "GamePackager.assetFile",
+      "parent": "GamePackager",
+      "signature": "static assetFile(asset: BuildAsset): string",
+      "description": "Determines the final output path for a given asset. It checks if the asset's extension is in JSON_FILES; if so, it uses 'json' as the extension; otherwise, it uses the asset's natural extension. The path is constructed using ASSETS_DIR, a 16-character SHA256 prefix or asset ID, and the determined extension.",
+      "params": {
+        "asset": "The asset object containing file information."
+      },
+      "returns": "The full relative path where the asset will be placed in the package.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GameAssets.extension"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#GamePackager.manifest",
+      "label": "Method",
+      "name": "GamePackager.manifest",
+      "parent": "GamePackager",
+      "signature": "static manifest(info: Omit<GameManifest, 'format' | 'version' | 'assets'>, assets: readonly BuildAsset[]): GameManifest",
+      "description": "Constructs the final GameManifest object for a build. It sets the format and version constants, converts the startScene and all scene IDs to lowercase, and maps each provided asset to its final file path using GamePackager.assetFile.",
+      "params": {
+        "info": "Build information excluding format, version, and assets.",
+        "assets": "A readonly array of BuildAsset objects present in the game."
+      },
+      "returns": "The fully constructed GameManifest object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GamePackager.assetFile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#GamePackager.page",
+      "label": "Method",
+      "name": "GamePackager.page",
+      "parent": "GamePackager",
+      "signature": "static page(template: string, manifest: GameManifest): string",
+      "description": "Renders the final HTML page wrapper using a provided template and the generated manifest. It constructs a values object containing HTML-escaped versions of the manifest's name and background, and a URI-encoded build string. It then replaces specific placeholders in the template string with these values.",
+      "params": {
+        "template": "The HTML template string.",
+        "manifest": "The GameManifest containing build data."
+      },
+      "returns": "The rendered HTML page string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GamePackager.escapeHtml"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#GamePackager.escapeHtml",
+      "label": "Method",
+      "name": "GamePackager.escapeHtml",
+      "parent": "GamePackager",
+      "signature": "private static escapeHtml(text: string): string",
+      "description": "Escapes specific HTML characters (&, <, >, \") within a given text string to prevent injection issues when embedding data into HTML.",
+      "params": {
+        "text": "The string content to be escaped."
+      },
+      "returns": "The HTML-escaped string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#GameZip",
+      "label": "Class",
+      "name": "GameZip",
+      "parent": "",
+      "signature": "export class GameZip {",
+      "description": "Class that manages the asynchronous creation of a ZIP archive file as its contents are being added. It uses an internal Zip stream to accumulate parts and resolves a promise upon completion.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#GameZip.size",
+      "label": "Property",
+      "name": "GameZip.size",
+      "parent": "GameZip",
+      "signature": "get size(): number",
+      "description": "Returns the current count of files that have been added to the zip archive.",
+      "params": {},
+      "returns": "The number of files currently in the zip.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#GameZip.has",
+      "label": "Method",
+      "name": "GameZip.has",
+      "parent": "GameZip",
+      "signature": "has(name: string): boolean",
+      "description": "Checks if a specific file name has already been added to the zip archive, preventing duplicates.",
+      "params": {
+        "name": "The name of the file to check for existence."
+      },
+      "returns": "True if the file name is already present in the archive, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#GameZip.add",
+      "label": "Method",
+      "name": "GameZip.add",
+      "parent": "GameZip",
+      "signature": "add(name: string, content: string | Uint8Array): void",
+      "description": "Adds a file to the zip stream. It first checks if the file name already exists; if so, the operation is skipped. It determines whether to use ZipPassThrough (for packed extensions) or AsyncZipDeflate (for others) based on the asset extension. It then pushes the content into the stream.",
+      "params": {
+        "name": "The name of the file to add to the zip.",
+        "content": "The content of the file, either as a string or a Uint8Array."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal names set and pushes data to the zip stream.",
+      "calls": [
+        "GameAssets.extension"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#GameZip.finish",
+      "label": "Method",
+      "name": "GameZip.finish",
+      "parent": "GameZip",
+      "signature": "finish(manifest: GameManifest): Promise<Blob>",
+      "description": "Adds the game.json manifest file to the zip archive using the specified path and then signals the end of the zip stream. It returns the promise that resolves with the final Blob once the stream is complete.",
+      "params": {
+        "manifest": "The GameManifest object containing build metadata."
+      },
+      "returns": "A Promise that resolves with the final Blob containing the ZIP archive.",
+      "raises": [],
+      "side_effects": "Calls zip.end() to finalize the archive stream.",
+      "calls": [
+        "JSON.stringify"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/game-build/game-packager.ts#GameZip.abort",
+      "label": "Method",
+      "name": "GameZip.abort",
+      "parent": "GameZip",
+      "signature": "abort(): void",
+      "description": "Stops any ongoing work within the zip creation process, typically used when the build process is cancelled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Terminates the underlying zip stream.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

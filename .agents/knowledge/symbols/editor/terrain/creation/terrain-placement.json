@@ -1,0 +1,146 @@
+{
+  "source_path": "/editor/terrain/creation/terrain-placement.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/creation/terrain-placement.ts#Footprint",
+      "label": "Type",
+      "name": "Footprint",
+      "parent": "",
+      "signature": "export interface Footprint { x0: number; z0: number; x1: number; z1: number; }",
+      "description": "Represents a bounding box on the ground plane defined by its minimum (x0, z0) and maximum (x1, z1) coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-placement.ts#TerrainPlacement",
+      "label": "Class",
+      "name": "TerrainPlacement",
+      "parent": "",
+      "signature": "export class TerrainPlacement {",
+      "description": "Provides static utility methods for calculating the spatial footprint, positioning, and snapping of terrain entities within a scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-placement.ts#TerrainPlacement.footprint",
+      "label": "Method",
+      "name": "TerrainPlacement.footprint",
+      "parent": "TerrainPlacement",
+      "signature": "static footprint(terrain: TerrainBehaviour, at?: { x: number; z: number }): Footprint",
+      "description": "Calculates the bounding box footprint of a terrain on the ground plane. It uses the terrain's grid area and local scale, referencing a specified world position or the terrain's own world position.",
+      "params": {
+        "terrain": "The terrain behaviour instance.",
+        "at": "Optional world position to use as the reference point (defaults to terrain's world position)."
+      },
+      "returns": "The Footprint defining the terrain's area on the ground.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Heightmaps.areaOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-placement.ts#TerrainPlacement.others",
+      "label": "Method",
+      "name": "TerrainPlacement.others",
+      "parent": "TerrainPlacement",
+      "signature": "static others(objects: SceneEntity[], except?: TerrainBehaviour): TerrainBehaviour[]",
+      "description": "Retrieves all terrain behaviours from a list of scene entities, excluding any that are marked as transient or matching the specified excluded terrain.",
+      "params": {
+        "objects": "An array of all scene entities.",
+        "except": "Optional TerrainBehaviour to exclude from the results."
+      },
+      "returns": "An array of TerrainBehaviour instances that are not transient and are not the excluded terrain.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-placement.ts#TerrainPlacement.beside",
+      "label": "Method",
+      "name": "TerrainPlacement.beside",
+      "parent": "TerrainPlacement",
+      "signature": "static beside(own: Footprint, others: Footprint[]): { x: number; z: number; beside: number }",
+      "description": "Calculates the required positional offset for a new terrain to be placed adjacent to a set of existing terrains. It identifies the neighbour with the furthest eastern edge and calculates the offset relative to that edge.",
+      "params": {
+        "own": "The footprint of the terrain being placed.",
+        "others": "An array of footprints of the existing terrains."
+      },
+      "returns": "An object containing the required x and z offset, and an index indicating which neighbour it is beside.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-placement.ts#TerrainPlacement.centred",
+      "label": "Method",
+      "name": "TerrainPlacement.centred",
+      "parent": "TerrainPlacement",
+      "signature": "static centred(terrain: TerrainBehaviour): { x: number; z: number }",
+      "description": "Calculates the world position necessary to center a terrain on the origin based on its grid area dimensions. It uses a helper function to find the midpoint coordinates.",
+      "params": {
+        "terrain": "The terrain behaviour instance."
+      },
+      "returns": "An object containing the centered x and z coordinates.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Heightmaps.areaOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-placement.ts#TerrainPlacement.placeNew",
+      "label": "Method",
+      "name": "TerrainPlacement.placeNew",
+      "parent": "TerrainPlacement",
+      "signature": "static placeNew(entity: SceneEntity, objects: SceneEntity[]): void",
+      "description": "Places a new terrain entity into the scene. If no other terrains exist, it centers the terrain at the origin. Otherwise, it calculates an adjacent position based on existing terrains, sets the height from the neighbour, and finalizes the connection using TerrainStitcher.",
+      "params": {
+        "entity": "The SceneEntity representing the new terrain.",
+        "objects": "An array of all existing scene entities."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the transform of the entity by setting its local position and updating matrices; calls TerrainStitcher.stitch.",
+      "calls": [
+        "TerrainPlacement.others",
+        "TerrainPlacement.centred",
+        "TerrainPlacement.footprint",
+        "TerrainPlacement.beside",
+        "TerrainStitcher.stitch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/creation/terrain-placement.ts#TerrainPlacement.snap",
+      "label": "Method",
+      "name": "TerrainPlacement.snap",
+      "parent": "TerrainPlacement",
+      "signature": "static snap(own: Footprint, pos: { x: number; z: number }, others: Footprint[], threshold: number): { x: number; z: number; snapped: boolean }",
+      "description": "Adjusts a proposed position to align its edges with the edges of nearby terrains within a specified tolerance. It uses internal helper functions to determine the best alignment distances (dx, dz) against close neighbours.",
+      "params": {
+        "own": "The footprint of the terrain being moved.",
+        "pos": "The proposed world position {x, z}.",
+        "others": "An array of footprints of the surrounding terrains.",
+        "threshold": "The maximum distance allowed for snapping to occur."
+      },
+      "returns": "An object containing the snapped {x, z} position and a boolean indicating if any snapping occurred.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,581 @@
+{
+  "source_path": "/editor/terrain/tools/terrain-edit.behaviour.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainTool",
+      "label": "Type",
+      "name": "TerrainTool",
+      "parent": "",
+      "signature": "export type TerrainTool = | SculptTool | \"paint\" | \"erase\" | \"ramp\" | \"terrace\" | \"stamp\" | \"erode\" | \"cave\" | \"plants\" | \"chunks\" | \"mask\" | \"shape\";",
+      "description": "Defines the various tools available for terrain editing, including sculpting, painting, ramping, and cave editing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#MaskToolState",
+      "label": "Interface",
+      "name": "MaskToolState",
+      "parent": "",
+      "signature": "export interface MaskToolState { erase: boolean; brush: () => BrushSettings; paint: (x: number, z: number, dt: number) => void; mask: () => ReliefMask; }",
+      "description": "State management for the terrain mask brush tool, providing methods to erase, paint, and retrieve the mask object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#ShapeToolState",
+      "label": "Interface",
+      "name": "ShapeToolState",
+      "parent": "",
+      "signature": "export interface ShapeToolState { shape: () => LayerShape | null; map: () => Uint8Array | Float32Array | null; update: (change: Partial<LayerShape>) => void; paint: (u: number, v: number, dt: number, erase: boolean) => void; brush: () => BrushSettings; done: () => void; }",
+      "description": "Manages the state for the shape editing tool, allowing selection, painting, and modification of a shape layer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#MAX_MASK_RADIUS",
+      "label": "Constant",
+      "name": "MAX_MASK_RADIUS",
+      "parent": "",
+      "signature": "export const MAX_MASK_RADIUS = 400;",
+      "description": "The maximum allowed radius for the mask brush operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#ChunkToolState",
+      "label": "Interface",
+      "name": "ChunkToolState",
+      "parent": "",
+      "signature": "export interface ChunkToolState { hover: { cx: number; cz: number } | null; add: (cx: number, cz: number) => void; paintBiome: ((cx: number, cz: number) => void) | null; }",
+      "description": "Manages the state for the chunk placement tool, tracking the hovered cell and providing functions to add or paint biomes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#PlantToolState",
+      "label": "Interface",
+      "name": "PlantToolState",
+      "parent": "",
+      "signature": "export interface PlantToolState { channel: PlantChannel; mode: PlantPaintMode; }",
+      "description": "Holds the state for the plant placement tool, specifying which channel to paint and the painting mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#CaveMode",
+      "label": "Type",
+      "name": "CaveMode",
+      "parent": "",
+      "signature": "export type CaveMode = \"create\" | \"edit\" | \"pit\" | \"fill\";",
+      "description": "Defines the action the cave tool performs on a click, such as creating, editing, digging a pit, or filling a cave.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#CaveToolState",
+      "label": "Interface",
+      "name": "CaveToolState",
+      "parent": "",
+      "signature": "export interface CaveToolState { mode: CaveMode; draft: CaveDraft; pitDepth: number; changed: () => void; }",
+      "description": "Manages the state for the cave editing tool, including the current mode, the active draft, and callbacks for state changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainToolState",
+      "label": "Interface",
+      "name": "TerrainToolState",
+      "parent": "",
+      "signature": "export interface TerrainToolState { terrain: TerrainBehaviour; tool: TerrainTool; layer: number; brush: BrushSettings; step: number; stampShape: StampShape; cave: CaveToolState; plants: PlantToolState; chunks: ChunkToolState; mask: MaskToolState; shape: ShapeToolState; }",
+      "description": "Aggregates all necessary state information required for executing various terrain editing operations, including tool-specific states.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#MAX_CAVE_RADIUS",
+      "label": "Constant",
+      "name": "MAX_CAVE_RADIUS",
+      "parent": "",
+      "signature": "export const MAX_CAVE_RADIUS = 20;",
+      "description": "The maximum radius allowed for cave digging operations in meters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#KIND_COLORS",
+      "label": "Constant",
+      "name": "KIND_COLORS",
+      "parent": "",
+      "signature": "const KIND_COLORS: Record<string, string> = { entrance: \"#3ee08f\", tunnel: \"#ffaa3c\", chamber: \"#c77dff\" };",
+      "description": "A map defining specific hexadecimal color codes for different types of cave nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#PICK",
+      "label": "Constant",
+      "name": "PICK",
+      "parent": "",
+      "signature": "const PICK = 14;",
+      "description": "The pixel distance threshold used to determine if the mouse is close enough to a node handle for picking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour",
+      "label": "Class",
+      "name": "TerrainEditBehaviour",
+      "parent": "",
+      "signature": "export class TerrainEditBehaviour { ... }",
+      "description": "Manages the visual feedback and interaction logic for all terrain editing modes within the viewport, handling input, tool application, and overlay drawing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.constructor",
+      "label": "Constructor",
+      "name": "TerrainEditBehaviour.constructor",
+      "parent": "TerrainEditBehaviour",
+      "signature": "constructor(private gl: WebGL2RenderingContext, private editorService: EditorService)",
+      "description": "Creates a new instance of TerrainEditBehaviour, setting up the terrain overlay and attaching the wheel event listener to the canvas.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "editorService": "The service providing access to the editor state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches a wheel event listener to the canvas element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.onWheel",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.onWheel",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private readonly onWheel = (e: WheelEvent): void => { ... }",
+      "description": "Handles the wheel event to dynamically resize the brush when a terrain tool is active, specifically for 'mask' or 'shape' tools.",
+      "params": {
+        "e": "The wheel event object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default browser wheel behavior and stops immediate propagation.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.updateEditor",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.updateEditor",
+      "parent": "TerrainEditBehaviour",
+      "signature": "updateEditor(dt: number): void",
+      "description": "Updates the editor state by refreshing terrains, checking for terrain locks, performing raycasting, and dispatching to the appropriate tool handler based on the current tool.",
+      "params": {
+        "dt": "Delta time since the last frame."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state variables like mouseClaimed, last, ramp, and dragNode; calls drawOverlay.",
+      "calls": [
+        "TerrainLock.isBusy",
+        "Raycast.screenPointToRay",
+        "Raycast.screenPointToRayOrigin",
+        "s.terrain.raycast",
+        "this.chunkTool",
+        "this.caveTool",
+        "this.rampTool",
+        "s.terrain.stampAt",
+        "this.shapeTool",
+        "s.mask.paint",
+        "this.brushTool",
+        "this.drawOverlay"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.brushTool",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.brushTool",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private brushTool(s: TerrainToolState, p: vec3 | undefined, down: boolean, dt: number): void",
+      "description": "Handles continuous brush operations such as sculpting, painting, terracing, erosion, and planting based on the active tool state.",
+      "params": {
+        "s": "The current terrain tool state.",
+        "p": "The world position where the mouse is pointing.",
+        "down": "Whether the mouse button is currently held down.",
+        "dt": "Delta time."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (this.stroking); calls terrain methods like beginStroke, paintAt, sculptAt.",
+      "calls": [
+        "s.terrain.showBrush",
+        "s.terrain.beginStroke",
+        "s.terrain.paintAt",
+        "s.terrain.paintPlantsAt",
+        "s.terrain.terraceAt",
+        "s.terrain.erodeAt",
+        "s.terrain.sculptAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.rampTool",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.rampTool",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private rampTool(s: TerrainToolState, p: vec3 | undefined, down: boolean): void",
+      "description": "Handles the ramp tool by tracking the start and end points of a drag operation and applying a slope modification when the mouse is released.",
+      "params": {
+        "s": "The current terrain tool state.",
+        "p": "The world position where the mouse is pointing.",
+        "down": "Whether the mouse button is currently held down."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (this.ramp); calls terrain.rampAt upon release.",
+      "calls": [
+        "s.terrain.showBrush"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.chunkTool",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.chunkTool",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private chunkTool(s: TerrainToolState, origin: vec3, dir: vec3, ground: vec3 | undefined, pressed: boolean): void",
+      "description": "Executes the chunk placement logic, either painting a biome if configured, or calculating and adding free cells based on raycast intersection.",
+      "params": {
+        "s": "The current terrain tool state.",
+        "origin": "Ray origin in world space.",
+        "dir": "Ray direction in world space.",
+        "ground": "The ground hit point from raycasting.",
+        "pressed": "Whether the mouse button was just pressed down."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (this.cells, this.hoverCell, this.claimUntil); calls FreeCells.of and FreeCells.onRay.",
+      "calls": [
+        "s.terrain.showBrush",
+        "terrain.toLocal",
+        "terrain.grid.cellAt",
+        "s.chunks.paintBiome",
+        "FreeCells.of",
+        "FreeCells.onRay",
+        "this.editorService.terrainHistoryChanged.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.drawCells",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.drawCells",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private drawCells(ctx: CanvasRenderingContext2D, s: TerrainToolState, px: number): void",
+      "description": "Draws the visual representation of free cells in the viewport, rendering outlines and centers based on camera projection and hover state.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "s": "The current terrain tool state.",
+        "px": "The pixel scale factor."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws shapes onto the provided 2D context.",
+      "calls": [
+        "this.overlay.project",
+        "vec3.transformMat4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.caveSpace",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.caveSpace",
+      "parent": "TerrainEditBehaviour",
+      "signature": "static caveSpace(terrain: TerrainBehaviour): CaveDraftSpace",
+      "description": "Defines the coordinate system and transformation helpers necessary for cave drafting relative to a specific terrain instance.",
+      "params": {
+        "terrain": "The terrain instance providing the coordinate system."
+      },
+      "returns": "CaveDraftSpace",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.caveTool",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.caveTool",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private caveTool(s: TerrainToolState, p: vec3 | undefined, pressed: boolean, down: boolean): void",
+      "description": "Handles cave tool interactions, managing node creation, linking between caves, digging pits, and filling existing caves based on mouse input.",
+      "params": {
+        "s": "The current terrain tool state.",
+        "p": "The world position where the mouse is pointing.",
+        "pressed": "Whether the mouse button was just pressed down.",
+        "down": "Whether the mouse button is currently held down (used for drag)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (this.dragNode); calls terrain methods like addPit, removeCave, and CaveDrafts.addNode.",
+      "calls": [
+        "TerrainEditBehaviour.caveSpace",
+        "this.draftNodeAt",
+        "this.otherNodeAt",
+        "CaveDrafts.link",
+        "CaveDrafts.fromCave",
+        "terrain.addPit",
+        "terrain.removeCave",
+        "CaveDrafts.addNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.draftNodeAt",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.draftNodeAt",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private draftNodeAt(d: CaveDraft, space: CaveDraftSpace, m: { x: number; y: number }): number",
+      "description": "Checks which node within the provided cave draft is closest to the mouse position, considering the picking distance.",
+      "params": {
+        "d": "The cave draft.",
+        "space": "The coordinate space.",
+        "m": "The mouse screen coordinates."
+      },
+      "returns": "The index of the closest node, or -1 if none is close enough.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.overlay.project",
+        "CaveDrafts.nodeWorld"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.otherNodeAt",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.otherNodeAt",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private otherNodeAt(terrain: TerrainBehaviour, d: CaveDraft, space: CaveDraftSpace, m: { x: number; y: number }): { cave: TerrainCave; node: number } | undefined",
+      "description": "Finds the closest node belonging to any other cave in the scene that is within the picking distance of the mouse.",
+      "params": {
+        "terrain": "The terrain instance.",
+        "d": "The current draft.",
+        "space": "The coordinate space.",
+        "m": "The mouse screen coordinates."
+      },
+      "returns": "The closest cave and node index, or undefined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.overlay.project",
+        "space.toWorld"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.shapeTool",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.shapeTool",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private shapeTool(s: TerrainToolState, p: vec3 | undefined, pressed: boolean, down: boolean, dt: number): void",
+      "description": "Manages the shape tool, allowing users to drag handles on existing shapes, paint painted shapes, or add new path points via double-click.",
+      "params": {
+        "s": "The tool state.",
+        "p": "The ground under the mouse (world).",
+        "pressed": "The button went down this frame.",
+        "down": "The button is held.",
+        "dt": "Delta time."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (this.dragHandle, this.hoverHandle, this.shapeStroke); calls s.shape.update or s.shape.paint.",
+      "calls": [
+        "TerrainGizmoSpace",
+        "ShapeHandles.drag",
+        "ShapeHandles.of",
+        "TerrainShapeGizmo.handleAt",
+        "this.overlay.project",
+        "s.shape.paint",
+        "s.shape.update",
+        "s.shape.done"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.drawOverlay",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.drawOverlay",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private drawOverlay(s: TerrainToolState | null): void",
+      "description": "Determines which overlays are active based on the current tool state and draws the corresponding visual feedback (ramp, cave draft, cells, mask, or shape) onto the viewport.",
+      "params": {
+        "s": "The current terrain tool state, or null if no tool is active."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws graphics onto the overlay context.",
+      "calls": [
+        "this.drawRamp",
+        "this.drawDraft",
+        "this.drawCells",
+        "TerrainMaskOverlay.draw",
+        "TerrainShapeGizmo.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.drawRamp",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.drawRamp",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private drawRamp(ctx: CanvasRenderingContext2D, a: vec3, b: vec3, half: number, px: number): void",
+      "description": "Draws the visual representation of a ramp in the viewport, calculating the width based on the brush radius and projecting the corners.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "a": "The starting point of the ramp.",
+        "b": "The ending point of the ramp.",
+        "half": "The brush radius used for scaling the ramp width.",
+        "px": "The pixel scale factor."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws a filled and stroked polygon onto the 2D context.",
+      "calls": [
+        "this.overlay.project"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.drawDraft",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.drawDraft",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private drawDraft(ctx: CanvasRenderingContext2D, s: TerrainToolState, px: number): void",
+      "description": "Draws the cave draft and existing cave nodes and links in the viewport, showing potential connection points from other caves.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "s": "The current terrain tool state.",
+        "px": "The pixel scale factor."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws circles and lines representing nodes and links onto the 2D context.",
+      "calls": [
+        "this.overlay.project",
+        "Camera.mainCamera.viewMatrix"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.refreshTerrains",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.refreshTerrains",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private refreshTerrains(): void",
+      "description": "Refreshes all terrain components (biomes, caves, textures, vegetation) across all terrains in the scene when the editor is active to maintain visual consistency.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls refresh methods on various terrain and object behaviours.",
+      "calls": [
+        "e.getBehaviour(TerrainBehaviour).refreshBiomes",
+        "e.getBehaviour(TerrainBehaviour).refreshCaves",
+        "e.getBehaviour(TerrainVegetationBehaviour).refresh",
+        "e.getBehaviour(TerrainGrassBehaviour).refresh",
+        "e.getBehaviour(TerrainPebblesBehaviour).refresh",
+        "e.getBehaviour(TerrainOutcropsBehaviour).refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.stop",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.stop",
+      "parent": "TerrainEditBehaviour",
+      "signature": "private stop(terrain?: TerrainBehaviour): void",
+      "description": "Stops the current stroke operation on the specified terrain, ensuring cleanup and emitting necessary change events.",
+      "params": {
+        "terrain": "The terrain whose stroke should be ended."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits terrainHistoryChanged and sceneEdited events.",
+      "calls": [
+        "terrain.endStroke",
+        "this.editorService.terrainHistoryChanged.emit",
+        "this.editorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/tools/terrain-edit.behaviour.ts#TerrainEditBehaviour.destroy",
+      "label": "Method",
+      "name": "TerrainEditBehaviour.destroy",
+      "parent": "TerrainEditBehaviour",
+      "signature": "destroy(): void",
+      "description": "Cleans up resources associated with the behaviour, specifically removing the wheel event listener and destroying the terrain overlay.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes event listeners and destroys the overlay instance.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

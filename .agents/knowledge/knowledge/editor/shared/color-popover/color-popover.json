@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "ColorPopover",
+    "source_path": "/editor/shared/color-popover/color-popover.ts",
+    "doc_path": "/editor/shared/color-popover/color-popover.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the UI lifecycle and interaction logic for a color picker popover, responsible for displaying the picker adjacent to a specific anchor element. It handles color updates either through direct interaction with an embedded ColorPickerComponent or via screen color picking using the EyeDropper API. It emits events upon color selection and final settlement, coordinating state changes based on user input and external API availability."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shared/color-popover/color-popover.ts",
+      "target": "/app/components/color-picker/color-picker.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shared/color-popover/color-popover.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "EyeDropper"
+    ],
+    "has_side_effects": true
+  }
+}

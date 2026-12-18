@@ -1,0 +1,322 @@
+{
+  "source_path": "/editor/viewport/toolbar/viewport-toolbar.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar",
+      "label": "Class",
+      "name": "ViewportToolbar",
+      "parent": "",
+      "signature": "export class ViewportToolbar {",
+      "description": "Component that manages the UI elements in the editor's top bar, controlling view modes, gizmo settings, and viewport display options like aspect ratio and statistics visibility.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.tr",
+      "label": "Property",
+      "name": "ViewportToolbar.tr",
+      "parent": "ViewportToolbar",
+      "signature": "protected readonly tr = tr;",
+      "description": "A localized string resource used for UI text within the toolbar.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.editorService",
+      "label": "Property",
+      "name": "ViewportToolbar.editorService",
+      "parent": "ViewportToolbar",
+      "signature": "private readonly editorService = inject(EditorService);",
+      "description": "Injected service providing authoritative state management for the editor, including view mode and gizmo settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.settings",
+      "label": "Property",
+      "name": "ViewportToolbar.settings",
+      "parent": "ViewportToolbar",
+      "signature": "private readonly settings = inject(EditorSettingsService);",
+      "description": "Injected service responsible for reading and persisting editor settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.GizmoMode",
+      "label": "Property",
+      "name": "ViewportToolbar.GizmoMode",
+      "parent": "ViewportToolbar",
+      "signature": "readonly GizmoMode = GizmoMode;",
+      "description": "Exposes the GizmoMode enum for use within the component's template.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.aspects",
+      "label": "Property",
+      "name": "ViewportToolbar.aspects",
+      "parent": "ViewportToolbar",
+      "signature": "readonly aspects = GAME_ASPECTS;",
+      "description": "Exposes the available game aspect ratios defined in GAME_ASPECTS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.viewMode",
+      "label": "Property",
+      "name": "ViewportToolbar.viewMode",
+      "parent": "ViewportToolbar",
+      "signature": "readonly viewMode = this.editorService.viewMode;",
+      "description": "Reads the current view mode (Scene or Game) from the EditorService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.viewMode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.aspect",
+      "label": "Property",
+      "name": "ViewportToolbar.aspect",
+      "parent": "ViewportToolbar",
+      "signature": "readonly aspect = this.editorService.gameAspect;",
+      "description": "Reads the current game aspect ratio from the EditorService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.gameAspect"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.gizmoMode",
+      "label": "Property",
+      "name": "ViewportToolbar.gizmoMode",
+      "parent": "ViewportToolbar",
+      "signature": "readonly gizmoMode = toSignal(this.editorService.gizmoMode, { initialValue: GizmoMode.Translate, });",
+      "description": "Provides a signal representing the current gizmo mode, initialized to Translate. It reacts to changes in the EditorService's gizmoMode stream.",
+      "params": {},
+      "returns": "a signal representing the current GizmoMode",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "toSignal",
+        "EditorService.gizmoMode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.is2D",
+      "label": "Property",
+      "name": "ViewportToolbar.is2D",
+      "parent": "ViewportToolbar",
+      "signature": "readonly is2D = this.editorService.viewport2D;",
+      "description": "Reads the current 2D viewport state from the EditorService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.viewport2D"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.transformSpace",
+      "label": "Property",
+      "name": "ViewportToolbar.transformSpace",
+      "parent": "ViewportToolbar",
+      "signature": "readonly transformSpace = toSignal(this.editorService.transformSpace, { initialValue: TransformSpace.Local, });",
+      "description": "Provides a signal representing the current transformation space, initialized to Local. It reacts to changes in the EditorService's transformSpace stream.",
+      "params": {},
+      "returns": "a signal representing the current TransformSpace",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "toSignal",
+        "EditorService.transformSpace"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.statsVisible",
+      "label": "Property",
+      "name": "ViewportToolbar.statsVisible",
+      "parent": "ViewportToolbar",
+      "signature": "get statsVisible(): boolean {",
+      "description": "Checks if engine statistics are currently visible by reading the state from the settings service.",
+      "params": {},
+      "returns": "True if stats are visible, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorSettingsService.settings.viewport.isEngineStatsVisible"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.setViewMode",
+      "label": "Method",
+      "name": "ViewportToolbar.setViewMode",
+      "parent": "ViewportToolbar",
+      "signature": "setViewMode(mode: ViewMode): void",
+      "description": "Delegates the request to change the view mode (Scene or Game) to the EditorService.",
+      "params": {
+        "mode": "The desired view mode."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.setViewMode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.setGizmoMode",
+      "label": "Method",
+      "name": "ViewportToolbar.setGizmoMode",
+      "parent": "ViewportToolbar",
+      "signature": "setGizmoMode(mode: GizmoMode): void",
+      "description": "Delegates the request to set the active gizmo mode for transformations to the EditorService.",
+      "params": {
+        "mode": "The desired gizmo mode."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.setGizmoMode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.toggleTransformSpace",
+      "label": "Method",
+      "name": "ViewportToolbar.toggleTransformSpace",
+      "parent": "ViewportToolbar",
+      "signature": "toggleTransformSpace(): void",
+      "description": "Toggles the current transformation space between World and Local by calling the EditorService with the opposite space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.setTransformSpace"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.toggle2D",
+      "label": "Method",
+      "name": "ViewportToolbar.toggle2D",
+      "parent": "ViewportToolbar",
+      "signature": "toggle2D(): void",
+      "description": "Toggles the viewport between 3D and 2D mode by calling the EditorService with the inverse of the current 2D state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.setViewport2D"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.setAspect",
+      "label": "Method",
+      "name": "ViewportToolbar.setAspect",
+      "parent": "ViewportToolbar",
+      "signature": "setAspect(id: GameAspectId): void",
+      "description": "Sets the game aspect ratio for the viewport by calling the EditorService.",
+      "params": {
+        "id": "The ID of the desired game aspect."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.setGameAspect"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.muted",
+      "label": "Property",
+      "name": "ViewportToolbar.muted",
+      "parent": "ViewportToolbar",
+      "signature": "readonly muted = this.editorService.gameMuted;",
+      "description": "Reads the current muted state of the game from the EditorService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.gameMuted"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.toggleMuted",
+      "label": "Method",
+      "name": "ViewportToolbar.toggleMuted",
+      "parent": "ViewportToolbar",
+      "signature": "toggleMuted(): void",
+      "description": "Toggles the game's muted state by calling the EditorService with the inverse of the current muted state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.setGameMuted"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/toolbar/viewport-toolbar.ts#ViewportToolbar.toggleStats",
+      "label": "Method",
+      "name": "ViewportToolbar.toggleStats",
+      "parent": "ViewportToolbar",
+      "signature": "toggleStats(): void",
+      "description": "Flips the visibility of engine statistics by updating the setting in the settings service and then persisting the change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the settings object and calls settings.saveSettings() to persist the change.",
+      "calls": [
+        "EditorSettingsService.settings.viewport.isEngineStatsVisible",
+        "EditorSettingsService.saveSettings"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

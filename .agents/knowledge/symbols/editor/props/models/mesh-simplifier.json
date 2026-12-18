@@ -1,0 +1,101 @@
+{
+  "source_path": "/editor/props/models/mesh-simplifier.ts",
+  "symbols": [
+    {
+      "id": "/editor/props/models/mesh-simplifier.ts#MAX_GRID",
+      "label": "Constant",
+      "name": "MAX_GRID",
+      "parent": "",
+      "signature": "const MAX_GRID = 256;",
+      "description": "Defines the maximum grid size used during the triangle reduction process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/models/mesh-simplifier.ts#MIN_GRID",
+      "label": "Constant",
+      "name": "MIN_GRID",
+      "parent": "",
+      "signature": "const MIN_GRID = 2;",
+      "description": "Defines the minimum grid size used during the triangle reduction process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/models/mesh-simplifier.ts#MeshSimplifier",
+      "label": "Class",
+      "name": "MeshSimplifier",
+      "parent": "",
+      "signature": "export class MeshSimplifier {",
+      "description": "A utility class that provides static methods to reduce the triangle count of a RawMesh by clustering vertices on a grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/models/mesh-simplifier.ts#MeshSimplifier.simplify",
+      "label": "Method",
+      "name": "MeshSimplifier.simplify",
+      "parent": "MeshSimplifier",
+      "signature": "static simplify(raw: RawMesh, target: number): RawMesh",
+      "description": "Reduces the triangle count of the input mesh to meet a specified triangle budget by performing a binary search over grid sizes. It returns the best simplified mesh found, or the original mesh if it already meets the budget.",
+      "params": {
+        "raw": "The input mesh to be simplified",
+        "target": "The desired maximum triangle count (must be at least 1)"
+      },
+      "returns": "The simplified RawMesh, or the original mesh if no simplification is necessary",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshSimplifier.cluster"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/models/mesh-simplifier.ts#MeshSimplifier.cluster",
+      "label": "Method",
+      "name": "MeshSimplifier.cluster",
+      "parent": "MeshSimplifier",
+      "signature": "static cluster(raw: RawMesh, grid: number): RawMesh",
+      "description": "Clusters the mesh's vertices onto a grid defined by the 'grid' parameter along its longest dimension. It calculates cell centers by averaging vertex data within each cell and then reconstructs the mesh, finally compacting the result.",
+      "params": {
+        "raw": "The input mesh",
+        "grid": "The number of cells along the longest side of the mesh bounding box"
+      },
+      "returns": "A new RawMesh containing the clustered and compacted vertices and triangles",
+      "raises": [],
+      "side_effects": "Calculates bounding box, creates new vertex/index data, calls MeshSimplifier.compact",
+      "calls": [
+        "MeshSimplifier.compact"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/props/models/mesh-simplifier.ts#MeshSimplifier.compact",
+      "label": "Method",
+      "name": "MeshSimplifier.compact",
+      "parent": "MeshSimplifier",
+      "signature": "private static compact(m: RawMesh): RawMesh",
+      "description": "Removes redundant vertices from a mesh by mapping old vertex indices to new, compacted indices. It iterates through the input mesh's indices, creating a new vertex entry only if the index has not been seen before.",
+      "params": {
+        "m": "The mesh to be compacted"
+      },
+      "returns": "A new RawMesh with compacted vertex data",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

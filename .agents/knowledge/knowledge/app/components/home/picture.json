@@ -6,7 +6,7 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This Angular component, Picture, is responsible for displaying an image either from a cached URL or rendering fallback content via ng-content. It initializes by injecting PictureCache and uses an effect to monitor inputs (key, version, fetch). If a version is provided, it triggers the cache to load the image URL, which is then used to render an <img> tag if available."
+    "semantic_summary": "This component, Picture, is a display unit responsible for rendering an image either from a resolved URL or by displaying custom content provided via ng-content. It manages the lifecycle of picture data by monitoring input changes (key, version, fetch) to trigger data loading into the PictureCache. The component utilizes Angular's reactive primitives like computed and effect to ensure data fetching is initiated only when necessary, adhering to OnPush change detection."
   },
   "graph_edges": [
     {

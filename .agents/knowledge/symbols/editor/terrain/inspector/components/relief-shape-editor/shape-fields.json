@@ -1,0 +1,101 @@
+{
+  "source_path": "/editor/terrain/inspector/components/relief-shape-editor/shape-fields.ts",
+  "symbols": [
+    {
+      "id": "src/editor/terrain/inspector/components/relief-shape-editor/shape-fields.ts#ShapeUnit",
+      "label": "Type",
+      "name": "ShapeUnit",
+      "parent": "",
+      "signature": "export type ShapeUnit = 'len' | 'x' | 'z' | 'pct' | 'deg' | 'n';",
+      "description": "Defines the unit used to represent a relative shape value, which can be length (len, x, z), percentage (pct), degrees (deg), or a plain number (n).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/relief-shape-editor/shape-fields.ts#ShapeField",
+      "label": "Interface",
+      "name": "ShapeField",
+      "parent": "",
+      "signature": "export interface ShapeField { key: string; labelKey: string; unit: ShapeUnit; min: number; max: number; step: number; }",
+      "description": "Represents a single configurable slider for a shape, containing its key, label, unit, and range constraints.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/relief-shape-editor/shape-fields.ts#f",
+      "label": "Function",
+      "name": "f",
+      "parent": "",
+      "signature": "const f = (key: string, unit: ShapeUnit, min: number, max: number, step = 0.001): ShapeField => ({ key, labelKey: `label.shape_${key.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase())}`, unit, min, max, step });",
+      "description": "Constructs a ShapeField object, automatically generating a labelKey by converting the input key's uppercase letters to underscore-prefixed lowercase letters.",
+      "params": {
+        "key": "The unique key for the shape field.",
+        "unit": "The unit of measurement for the field value.",
+        "min": "The minimum allowed value for the field.",
+        "max": "The maximum allowed value for the field.",
+        "step": "The increment step for the field (defaults to 0.001)."
+      },
+      "returns": "A fully constructed ShapeField object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/relief-shape-editor/shape-fields.ts#SHAPE_FIELDS",
+      "label": "Constant",
+      "name": "SHAPE_FIELDS",
+      "parent": "",
+      "signature": "export const SHAPE_FIELDS: Record<ShapeKind, ShapeField[]> = { whole: [], band: [f('full', 'len', 0, 0.6), f('reach', 'len', 0, 0.9), f('from', 'pct', 0, 1, 0.01), f('to', 'pct', 0, 1, 0.01), f('fade', 'pct', 0, 0.5, 0.01), f('wobble', 'len', 0, 0.2), f('wobbleScale', 'len', 0.01, 0.5)], blob: [f('x', 'x', 0, 1), f('z', 'z', 0, 1), f('radius', 'len', 0.005, 0.5), f('edge', 'len', 0, 0.5), f('aspect', 'pct', 0.1, 1, 0.01), f('rotation', 'deg', -180, 180, 1), f('roughness', 'pct', 0, 0.6, 0.01)], path: [f('width', 'len', 0, 0.06, 0.0005), f('edge', 'len', 0, 0.12, 0.0005), f('wobble', 'len', 0, 0.03, 0.0005)], painted: [] };",
+      "description": "Maps each defined ShapeKind to an array of ShapeField objects, defining the specific sliders and their default ranges for that shape type. It holds the configuration for terrain shape editors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "f"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/relief-shape-editor/shape-fields.ts#ShapeFields",
+      "label": "Class",
+      "name": "ShapeFields",
+      "parent": "",
+      "signature": "export class ShapeFields { static format(unit: ShapeUnit, v: number, size: { len: number; x: number; z: number }): string { ... } }",
+      "description": "Provides static utility methods for formatting relative shape values into human-readable strings based on the specified unit and dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/inspector/components/relief-shape-editor/shape-fields.ts#ShapeFields.format",
+      "label": "Method",
+      "name": "ShapeFields.format",
+      "parent": "ShapeFields",
+      "signature": "static format(unit: ShapeUnit, v: number, size: { len: number; x: number; z: number }): string",
+      "description": "Converts a relative value into a formatted string representation. It scales the value based on the provided size dimensions and formats it according to the unit: length units ('len', 'x', 'z') are formatted with 1 or 0 decimal places and append ' m'; percentage ('pct') is formatted to 0 decimal places and appends '%'; degrees ('deg') are formatted to 0 decimal places and appends '°'; and plain numbers ('n') are converted directly to a string.",
+      "params": {
+        "unit": "The unit of measurement ('len', 'x', 'z', 'pct', 'deg', or 'n').",
+        "v": "The relative value to be formatted.",
+        "size": "An object containing the physical dimensions of the shape: length (len), width (x), and depth (z)."
+      },
+      "returns": "A string representing the formatted value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "source_path": "/editor/shared/color-popover/popover-position.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shared/color-popover/popover-position.ts#Size",
+      "label": "Type",
+      "name": "Size",
+      "parent": "",
+      "signature": "export interface Size { width: number; height: number }",
+      "description": "A data carrier structure defining the dimensions of a popover.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/color-popover/popover-position.ts#Anchor",
+      "label": "Type",
+      "name": "Anchor",
+      "parent": "",
+      "signature": "export interface Anchor { left: number; top: number; right: number; bottom: number }",
+      "description": "A data carrier structure defining the bounding box coordinates of a control.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/color-popover/popover-position.ts#EDGE",
+      "label": "Constant",
+      "name": "EDGE",
+      "parent": "",
+      "signature": "const EDGE = 8",
+      "description": "Defines the minimum padding (in pixels) required between the popover/control and the window edges.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/color-popover/popover-position.ts#GAP",
+      "label": "Constant",
+      "name": "GAP",
+      "parent": "",
+      "signature": "const GAP = 4",
+      "description": "Defines the gap (in pixels) used between the control and the popover when positioning beside it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/color-popover/popover-position.ts#PopoverPosition",
+      "label": "Class",
+      "name": "PopoverPosition",
+      "parent": "",
+      "signature": "export class PopoverPosition {",
+      "description": "A class containing static methods to calculate the precise screen coordinates for positioning a popover relative to its anchor control.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/color-popover/popover-position.ts#PopoverPosition.beside",
+      "label": "Method",
+      "name": "PopoverPosition.beside",
+      "parent": "PopoverPosition",
+      "signature": "static beside(anchor: Anchor, size: Size, view: Size): { left: number; top: number }",
+      "description": "Calculates the position where a popover should be placed next to its control. It prioritizes placing the popover below the control if there is sufficient vertical space, otherwise, it places it above, ensuring the final coordinates respect the window's edge constraints.",
+      "params": {
+        "anchor": "The control's bounding box coordinates.",
+        "size": "The dimensions of the popover.",
+        "view": "The dimensions of the window area."
+      },
+      "returns": "{ left: number; top: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PopoverPosition.inside"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/color-popover/popover-position.ts#PopoverPosition.inside",
+      "label": "Method",
+      "name": "PopoverPosition.inside",
+      "parent": "PopoverPosition",
+      "signature": "private static inside(at: number, size: number, room: number): number",
+      "description": "Clamps a given coordinate ('at') to ensure it remains within the valid bounds of a given room, respecting the defined EDGE padding on both sides.",
+      "params": {
+        "at": "The coordinate to be clamped.",
+        "size": "The size of the element being positioned.",
+        "room": "The total available dimension (e.g., window width or height)."
+      },
+      "returns": "The clamped coordinate.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

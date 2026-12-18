@@ -26,6 +26,8 @@ export interface SceneStats {
   instances: number;
   lights: number;
   terrainChunks: number;
+  /** Draws and triangles of the last frame, after culling, by kind. */
+  drawn: { name: string; draws: number; triangles: number }[];
 }
 
 /** WebGL's TRIANGLES. */
@@ -39,8 +41,9 @@ export class SceneStatistics {
    * @returns An object conforming to SceneStats containing the scene's metrics.
    */
   static of(scene: Scene | null | undefined): SceneStats {
-    const out: SceneStats = { entities: 0, allEntities: 0, meshes: 0, triangles: 0, instances: 0, lights: 0, terrainChunks: 0 };
+    const out: SceneStats = { entities: 0, allEntities: 0, meshes: 0, triangles: 0, instances: 0, lights: 0, terrainChunks: 0, drawn: [] };
     if (!scene) return out;
+    out.drawn = scene.renderPipeline?.stats?.groups ?? [];
     for (const e of scene.objects ?? []) {
       out.allEntities++;
       if (!e.transient) out.entities++;

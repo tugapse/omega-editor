@@ -1,0 +1,201 @@
+{
+  "source_path": "/editor/terrain/relief/biome-editor.ts",
+  "symbols": [
+    {
+      "id": "src/editor/terrain/relief/biome-editor.ts#BIOME_COLORS",
+      "label": "Constant",
+      "name": "BIOME_COLORS",
+      "parent": "",
+      "signature": "[number, number, number][]",
+      "description": "Provides a default color palette (ranging from 0 to 1) used for biomes that do not have specific color definitions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/biome-editor.ts#BiomeField",
+      "label": "Interface",
+      "name": "BiomeField",
+      "parent": "",
+      "signature": "interface BiomeField { key: 'scale' | 'height' | 'offset' | 'blend' | 'spread'; label: string; hint: string; min: number; max: number; step: number; unit?: string; percent?: boolean; }",
+      "description": "Defines a specific field that can be controlled within the biome system, specifying its key, display labels, and numerical constraints.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/biome-editor.ts#BIOME_FIELDS",
+      "label": "Constant",
+      "name": "BIOME_FIELDS",
+      "parent": "",
+      "signature": "BiomeField[]",
+      "description": "Holds the set of base parameters available for controlling biome generation, each parameter having defined constraints like min, max, and step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr('hint.island')",
+        "tr('hint.region_size')",
+        "tr('label.noise_height')",
+        "tr('hint.noise_height')",
+        "tr('label.offset')",
+        "tr('hint.offset')",
+        "tr('label.biome_fade')",
+        "tr('hint.biome_fade')",
+        "tr('label.chunk_fade')",
+        "tr('hint.chunk_fade')"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/biome-editor.ts#BiomeEditor",
+      "label": "Class",
+      "name": "BiomeEditor",
+      "parent": "",
+      "signature": "export class BiomeEditor {",
+      "description": "Provides static utilities for creating, modifying, and comparing configurations of terrain biomes within the editor context. It manages boundary adjustments and layer toggling for biome options.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/biome-editor.ts#BiomeEditor.starting",
+      "label": "Method",
+      "name": "BiomeEditor.starting",
+      "parent": "BiomeEditor",
+      "signature": "static starting(): BiomeOptions",
+      "description": "Creates and returns the initial biome configuration by calling Biomes.defaults(), providing a default starting point for biome options.",
+      "params": {},
+      "returns": "BiomeOptions",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Biomes.defaults"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/biome-editor.ts#BiomeEditor.add",
+      "label": "Method",
+      "name": "BiomeEditor.add",
+      "parent": "BiomeEditor",
+      "signature": "static add(o: BiomeOptions): BiomeOptions",
+      "description": "Adds a new biome layer to an existing biome configuration, provided the maximum biome limit has not been reached. It calculates the starting boundary for the new biome based on the preceding biome's 'upTo' value and pushes a new biome created via Biomes.make.",
+      "params": {
+        "o": "The current biome options."
+      },
+      "returns": "The biome options with the new biome added, or the original options if the limit is reached.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Biomes.clone",
+        "Biomes.make"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/biome-editor.ts#BiomeEditor.remove",
+      "label": "Method",
+      "name": "BiomeEditor.remove",
+      "parent": "BiomeEditor",
+      "signature": "static remove(o: BiomeOptions, k: number): BiomeOptions",
+      "description": "Removes a biome layer at the specified index 'k' from the configuration. It ensures that if any biomes remain, the last biome's 'upTo' value is set to 1.",
+      "params": {
+        "o": "The current biome options.",
+        "k": "The index of the biome to remove."
+      },
+      "returns": "The biome options with the specified biome removed.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Biomes.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/biome-editor.ts#BiomeEditor.update",
+      "label": "Method",
+      "name": "BiomeEditor.update",
+      "parent": "BiomeEditor",
+      "signature": "static update(o: BiomeOptions, k: number, change: Partial<TerrainBiome>): BiomeOptions",
+      "description": "Modifies a specific biome's properties by applying a partial change object. It then iterates through all biomes to recalculate and enforce sequential 'upTo' boundaries, ensuring the last biome's 'upTo' is 1.",
+      "params": {
+        "o": "The current biome options.",
+        "k": "The index of the biome to modify.",
+        "change": "The partial changes to apply to the biome."
+      },
+      "returns": "The biome options with the updated biome and recalculated boundaries.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Biomes.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/biome-editor.ts#BiomeEditor.hasLayer",
+      "label": "Method",
+      "name": "BiomeEditor.hasLayer",
+      "parent": "BiomeEditor",
+      "signature": "static hasLayer(b: TerrainBiome, layer: number): boolean",
+      "description": "Checks whether a given biome configuration is configured to allow a specific terrain generation layer. It returns true if the biome has no layer list defined, or if the layer is present in its list.",
+      "params": {
+        "b": "The biome to check.",
+        "layer": "The layer number to check for."
+      },
+      "returns": "True if the biome allows the layer, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/biome-editor.ts#BiomeEditor.toggleLayer",
+      "label": "Method",
+      "name": "BiomeEditor.toggleLayer",
+      "parent": "BiomeEditor",
+      "signature": "static toggleLayer(o: BiomeOptions, k: number, layer: number, layerCount: number): BiomeOptions",
+      "description": "Toggles the inclusion of a specific layer for a biome at index 'k'. If the biome lacks a layer list, it defaults to including all available layers. The resulting list is sorted, and the biome's layer property is set to undefined if all layers are included.",
+      "params": {
+        "o": "The current biome options.",
+        "k": "The index of the biome to modify.",
+        "layer": "The layer number to toggle.",
+        "layerCount": "The total number of layers available in the system."
+      },
+      "returns": "The biome options with the layer setting updated.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Biomes.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/terrain/relief/biome-editor.ts#BiomeEditor.same",
+      "label": "Method",
+      "name": "BiomeEditor.same",
+      "parent": "BiomeEditor",
+      "signature": "static same(a: BiomeOptions | null | undefined, b: BiomeOptions | null | undefined): boolean",
+      "description": "Compares two biome configurations to determine if they are structurally identical by serializing both to JSON strings and comparing them. It handles null or undefined inputs by treating them as null.",
+      "params": {
+        "a": "The first biome configuration.",
+        "b": "The second biome configuration."
+      },
+      "returns": "True if both configurations are structurally identical.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}
