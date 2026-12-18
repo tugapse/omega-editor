@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.18.0 (2026-12-18)
 
 ### Changed
 
 - Uses omega-game-engine 7.1.0: lit materials keep their maps and shine, renderers keep their layer, shadows, blending and depth settings when saved, and fog is measured per pixel.
 
 ### Added
+
+- MCP & API Tokens: OAuth 2.1 + PKCE consent screen (`/oauth/authorize` with `returnUrl` sign-in redirect), a new **MCP & API Tokens** section in Settings to copy the MCP endpoint URL and create/revoke tokens, and lightweight conditional `/revision` polling (`ETag`/`304`) that refreshes assets and automatically recompiles `Build/scripts.js` on external script updates.
 
 - New scripts register themselves: a script has a `static metadata` (name, type, folder and description), and every script with one is registered through the `Game` of `main.ts`, in the editor and in an exported game. There is no need to import it in `main.ts` or to write `addDependency` any more. Scripts registered by hand keep working.
 - A script created in the Asset Explorer is compiled as soon as it is named, and its behaviour is then in "Add behaviour". Scripts that are uploaded, trashed or restored are compiled too. While the scene plays, the new scripts load on Stop.
