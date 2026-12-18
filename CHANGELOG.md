@@ -5,6 +5,7 @@
 ### Added
 
 - Help → Knowledge Viewer: the editor's code as an interactive 3D graph, in a window over the scene.
+- Windows can be minimized: they go to a strip at the bottom of the editor, which has room of its own, and keep what they were doing. A click brings one back.
 
 ### Fixed
 

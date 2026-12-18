@@ -150,6 +150,12 @@ editor-prop-creator.code-view {
 
 .scene-view {
   display: contents;
+  // The room for the minimized windows, which a maximized one leaves free too.
+  --window-dock-height: 0px;
+
+  &.has-docked {
+    --window-dock-height: 32px;
+  }
 
   // Hidden but laid out, so the canvas keeps its size.
   &.behind-code {

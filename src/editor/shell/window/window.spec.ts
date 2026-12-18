@@ -12,9 +12,9 @@ describe('AssetExplorerWindow', () => {
     fixture.detectChanges();
     const buttons = [...fixture.nativeElement.querySelectorAll('.header .click-icon')] as HTMLElement[];
     const titles = () => buttons.map((b) => b.title);
-    expect(titles()).toEqual(['Maximize window', 'Close window']);
-    buttons[0].click();
+    expect(titles()).toEqual(['Minimize window', 'Maximize window', 'Close window']);
+    buttons[1].click();
     fixture.detectChanges();
-    expect(titles()).toEqual(['Restore window', 'Close window']);
+    expect(titles()).toEqual(['Minimize window', 'Restore window', 'Close window']);
   });
 });
