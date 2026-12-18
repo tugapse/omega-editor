@@ -1,17 +1,7 @@
+@use '../tool-button' as *;
+
 .open {
-  border: 0;
-  background: transparent;
-  color: var(--editor-icon-button-color);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  padding: 4px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-  &:hover { background: var(--editor-icon-button-hover-background); color: var(--editor-icon-button-hover-color); }
-  &:focus-visible { outline: none; box-shadow: var(--editor-focus-shadow); }
-  &.on { background: var(--editor-icon-button-selected-background); color: var(--editor-icon-button-selected-color); }
+  @include tool-button;
 }
 
 .panel {
