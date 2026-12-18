@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api-url.token';
 import {
@@ -7,6 +7,7 @@ import {
   MessageResponse,
   ProjectAssetIndexResponse,
   ProjectResponse,
+  ProjectRevisionResponse,
   ProjectTemplate,
   UpdateProjectRequest,
 } from '../models/omega-api.models';
@@ -120,6 +121,15 @@ export class ProjectService {
   /** Tells the API the editor opened this scene of the project ("Last opened", "Continue"). */
   markOpened(projectId: string, sceneId: string): Observable<ProjectResponse> {
     return this.http.post<ProjectResponse>(`${this.projectsUrl}/${projectId}/opened`, { sceneId });
+  }
+
+  /** Lightweight revision check supporting conditional ETag / 304 Not Modified. */
+  getRevision(projectId: string, etag?: string): Observable<HttpResponse<ProjectRevisionResponse>> {
+    const headers = etag ? new HttpHeaders({ 'If-None-Match': etag }) : undefined;
+    return this.http.get<ProjectRevisionResponse>(`${this.projectsUrl}/${projectId}/revision`, {
+      observe: 'response',
+      headers,
+    });
   }
 
   /**

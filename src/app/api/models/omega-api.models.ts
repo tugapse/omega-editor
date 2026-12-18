@@ -327,3 +327,64 @@ export interface HealthStatusResponse {
 export interface MessageResponse {
   message: string;
 }
+
+/** Lightweight project revision stamp for conditional polling (ETag / 304). */
+export interface ProjectRevisionResponse {
+  projectId: string;
+  projectUpdatedAt: string;
+  latestAssetUpdatedAt: string | null;
+  revision: string;
+}
+
+/** Summary of a Personal Access Token or OAuth token owned by the current user. */
+export interface ApiTokenSummary {
+  id: string;
+  name: string;
+  source: 'manual' | 'oauth';
+  clientId: string | null;
+  prefix: string;
+  scopes: string[];
+  projectIds: string[] | null;
+  expiresAt: string | null;
+  lastUsedAt: string | null;
+  createdAt: string;
+}
+
+export interface ApiTokenListResponse {
+  tokens: ApiTokenSummary[];
+  availableScopes: string[];
+}
+
+export interface CreateApiTokenRequest {
+  name: string;
+  scopes?: string[];
+  projectIds?: string[];
+  expiresInDays?: number;
+}
+
+export interface CreatedApiTokenResponse extends ApiTokenSummary {
+  token: string;
+}
+
+export interface OAuthClientInfoResponse {
+  clientId: string;
+  clientName: string;
+  redirectUris: string[];
+  availableScopes: string[];
+}
+
+export interface OAuthAuthorizeRequest {
+  client_id: string;
+  redirect_uri: string;
+  code_challenge: string;
+  code_challenge_method: string;
+  state?: string;
+  scopes?: string[];
+  projectIds?: string[];
+}
+
+export interface OAuthAuthorizeResponse {
+  code: string;
+  state: string | null;
+  redirectTo: string;
+}

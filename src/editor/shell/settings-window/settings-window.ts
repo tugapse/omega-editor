@@ -5,6 +5,7 @@ import { WindowService } from '@editor/shell/window/window.service';
 import { EditorSettingsService } from '@editor/core/editor.settings';
 import { scoped } from '../../../i18n/i18n';
 import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engine-quality-window';
+import { McpTokensSection } from './mcp-tokens-section/mcp-tokens-section';
 
 const tr = scoped('editor.settings_window');
 
@@ -12,7 +13,7 @@ const tr = scoped('editor.settings_window');
  * Defines the possible sections available in the settings window.
  * @type {('viewportCamera'|string)}
  */
-type Section = 'viewportCamera';
+type Section = 'viewportCamera' | 'mcpTokens';
 /**
  * A type utility to extract keys from ViewportCameraSettings that correspond to numeric values.
  * @type {Record<keyof ViewportCameraSettings, ViewportCameraSettings[keyof ViewportCameraSettings] extends number ? keyof ViewportCameraSettings : never>}
@@ -39,7 +40,7 @@ interface NumberField {
  */
 @Component({
   selector: 'editor-settings-window',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, McpTokensSection],
   templateUrl: './settings-window.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './settings-window.scss',
@@ -56,6 +57,7 @@ export class SettingsWindow {
    */
   readonly sections: { id: Section; label: string; icon: string }[] = [
     { id: 'viewportCamera', label: tr('section.viewport_camera'), icon: 'fa-video' },
+    { id: 'mcpTokens', label: tr('section.mcp_tokens'), icon: 'fa-key' },
   ];
 
   /**

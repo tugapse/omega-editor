@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from "@angular/forms";
-import { Router, RouterModule } from "@angular/router";
+import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { AuthService } from "../../api/services/auth.service";
 import { BackgroundVisualizationComponent } from "../background-visualization/background-visualization.component";
 import { LoadingService } from "src/app/services/loading.service";
@@ -36,6 +36,7 @@ export class LoginComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly loadingService = inject(LoadingService);
 
   /**
@@ -69,7 +70,12 @@ export class LoginComponent {
       this.authService.login(this.loginForm.value).subscribe({
         next: () => {
           this.loginError.set(null);
-          this.router.navigate(["/home"]);
+          const returnUrl = this.route.snapshot.queryParamMap.get("returnUrl");
+          if (returnUrl && returnUrl.startsWith("/") && !returnUrl.startsWith("//")) {
+            this.router.navigateByUrl(returnUrl);
+          } else {
+            this.router.navigate(["/home"]);
+          }
         },
         error: (err: any) => {
           this.loginError.set(err.error?.message || tr('error.login_failed'));
