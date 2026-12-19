@@ -33,7 +33,7 @@ export class EntityMenu {
     return [
       ...add('empty', 'fa-object-group'),
       ...group('add-primitive', tr('menu.primitives'), 'fa-cube', add('primitive', 'fa-cube')),
-      ...group('add-light', tr('menu.lights'), 'fa-lightbulb', add('light', 'fa-lightbulb')),
+      ...group('add-light', tr('menu.lights'), 'fa-lightbulb', [...add('light', 'fa-lightbulb'), ...add('probe', 'fa-globe')]),
       ...add('camera', 'fa-camera'),
       ...add('sound', 'fa-volume-high'),
       ...group('add-terrain', tr('menu.terrain'), 'fa-mountain', add('terrain', 'fa-mountain')),
