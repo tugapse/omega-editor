@@ -27,6 +27,8 @@ import {
   AudioEmitterBehaviour,
   AudioListenerBehaviour,
   ReflectionProbe,
+  SkyboxRenderer,
+  SunBehaviour,
   WaterBehaviour,
 } from 'omega-game-engine';
 
@@ -44,6 +46,8 @@ import { TerrainInspector } from '@editor/terrain/inspector/terrain-inspector';
 import { PhysicsInspector } from '../physics-inspector/physics-inspector';
 import { AudioInspector } from '../audio-inspector/audio-inspector';
 import { ReflectionProbeInspector } from '@editor/inspectors/reflection-probe-inspector/reflection-probe-inspector';
+import { DayCycleInspector } from '@editor/inspectors/day-cycle-inspector/day-cycle-inspector';
+import { SkyInspector } from '@editor/inspectors/sky-inspector/sky-inspector';
 import { WaterInspector } from '@editor/inspectors/water-inspector/water-inspector';
 import { UiInspector } from '@editor/inspectors/ui-inspector/ui-inspector';
 import { scoped } from '../../../i18n/i18n';
@@ -74,7 +78,7 @@ const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, Terrai
     TextInputInspector,
     TerrainInspector,
     PhysicsInspector,
-    AudioInspector, WaterInspector, ReflectionProbeInspector, UiInspector,
+    AudioInspector, WaterInspector, SkyInspector, DayCycleInspector, ReflectionProbeInspector, UiInspector,
   ],
   templateUrl: './entity-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -391,6 +395,16 @@ export class EntityInspector extends ObjectInspector {
   /** Whether a behaviour is a sheet of water, which has its own inspector. */
   isWater(behaviour: EntityBehaviour): boolean {
     return behaviour instanceof WaterBehaviour;
+  }
+
+  /** Whether a behaviour is the sky, which has its own inspector. */
+  isSky(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof SkyboxRenderer;
+  }
+
+  /** Whether a behaviour is the day cycle, which has its own inspector. */
+  isDayCycle(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof SunBehaviour;
   }
 
   /** Whether a behaviour is a reflection probe, which has its own inspector. */

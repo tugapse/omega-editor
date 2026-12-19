@@ -151,6 +151,8 @@ export class ColorPickerComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   @HostListener('document:mousemove', ['$event'])
   onMouseMove(event: MouseEvent): void {
+    // Not its own drag: cancelling the move would stop the page's sliders from being dragged.
+    if (!this.isColorAreaDragging && !this.isHueSliderDragging && !this.isAlphaSliderDragging) return;
     event.preventDefault(); // Prevents the default browser action, like text selection
     this.zone.run(() => {
       if (this.isColorAreaDragging) {

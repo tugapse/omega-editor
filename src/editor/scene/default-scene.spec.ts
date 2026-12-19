@@ -8,6 +8,7 @@ describe('DefaultScene', () => {
     const [sky] = objects[1].behaviours;
     expect([sky.className, sky.lightsScene, sky.shader.className, sky.shader.material.className])
       .toEqual(['SkyboxRenderer', true, 'SkyboxShader', 'SkyboxMaterial']);
+    expect(sky.shader.material.atmosphere).toBe(true);
   });
 
   it('prefabs are edited in an even light, with no sky', () => {
