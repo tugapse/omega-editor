@@ -404,8 +404,7 @@ export class HomeService {
     const base = ProjectNames.sceneDisplay(ProjectNames.sceneFile(name));
     const free = ProjectNames.freeCopy(base, existing.filter((s) => HomeService.folderOf(s.virtualPath) === SCENES_FOLDER).map((s) => ProjectNames.sceneDisplay(s.filename)));
     const file = ProjectNames.sceneFile(free);
-    const scene = DefaultScene.create(free);
-    const blob = new File([JSON.stringify(scene.toJsonObject())], file, { type: 'application/json' });
+    const blob = new File([JSON.stringify(DefaultScene.file(free))], file, { type: 'application/json' });
     return firstValueFrom(this.assets.uploadAsset(project.id, blob, `${SCENES_FOLDER}/${file}`, EngineAssetType.Scene, 'rename'));
   }
 

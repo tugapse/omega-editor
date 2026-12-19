@@ -5,6 +5,12 @@
 ### Added
 
 - The versions of the editor and of the engine, at the top of the home page and in the Help menu.
+- New water mirrors the scene's sky: its colours and clouds, as they change with the time of day. It also mirrors what stands around it. In the water's inspector, "Mirrors" switches between the sky and the scene, the sky alone, and one colour; water made before keeps its colour.
+- Entity → Lights → Reflection probe: photographs the scene around it, and materials and water inside its box reflect that. Its inspector says when it photographs (when the scene loads, every so many frames, or when a script asks), and its box shows in the Scene view while it is selected.
+- Materials have Reflection and Metallic.
+- Under water: with the camera below the surface everything takes the water's colour with the distance and sways, with light from the waves on the bottom and sun rays. Its settings are in the water's inspector, "Under water".
+- New scenes have a sky, which gives the light from all around with its own colours, in place of the ambient light.
+- Engine Quality: what is reflected (the sky, the probes, the scene in water), in the scene, the preview and the profiles.
 
 ## 0.20.0 (2026-12-19)
 

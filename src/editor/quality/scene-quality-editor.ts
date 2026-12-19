@@ -115,6 +115,7 @@ export class SceneQualityEditor {
       case 'shadowFilter': s.shadowFilter = n; break;
       case 'maxSpotShadows': s.maxSpotShadows.value = n; break;
       case 'maxPointShadows': s.maxPointShadows.value = n; break;
+      case 'reflections': s.reflections = n; break;
       case 'terrainDetailDistance': s.terrainDetailDistance.value = n; break;
       case 'lodBias': for (const t of terrains) { t.lodBias = n; t.applyLod(); } break;
       case 'triplanar': for (const t of terrains) t.material.triplanar = b; break;
@@ -154,6 +155,7 @@ export class SceneQualityEditor {
     if (o.shadowFilter !== undefined) s.shadowFilter = o.shadowFilter;
     if (o.maxSpotShadows !== undefined) s.maxSpotShadows.value = o.maxSpotShadows;
     if (o.maxPointShadows !== undefined) s.maxPointShadows.value = o.maxPointShadows;
+    if (o.reflections !== undefined) s.reflections = o.reflections;
     if (o.terrainDetailDistance !== undefined) s.terrainDetailDistance.value = o.terrainDetailDistance;
     for (const t of terrains) {
       if (o.terrainLodBias !== undefined) { t.lodBias = QualityValue.round(t.lodBias * o.terrainLodBias); t.applyLod(); }

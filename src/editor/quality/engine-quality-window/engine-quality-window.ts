@@ -1,7 +1,7 @@
 import {
   effect, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnDestroy, untracked, ViewChild,
 } from '@angular/core';
-import { QualityOverrides, RenderQuality, ShadowFilter, ShadowMapSize } from 'omega-game-engine';
+import { QualityOverrides, RenderQuality, ReflectionQuality, ShadowFilter, ShadowMapSize } from 'omega-game-engine';
 import { FrameStatsService } from '@editor/viewport/engine-stats/frame-stats.service';
 import { EngineQualityService, QualityMode } from '@editor/quality/engine-quality.service';
 import { ProjectQualityService } from '@editor/quality/project-quality.service';
@@ -64,6 +64,13 @@ const FILTERS: Option[] = [
   { value: ShadowFilter.Softer, get label() { return tr('group.shadow_filter_softer'); } },
 ];
 
+const REFLECTIONS: Option[] = [
+  { value: ReflectionQuality.Sky, get label() { return tr('group.reflections_sky'); } },
+  { value: ReflectionQuality.Probes, get label() { return tr('group.reflections_probes'); } },
+  { value: ReflectionQuality.Screen, get label() { return tr('group.reflections_screen'); } },
+  { value: ReflectionQuality.Fine, get label() { return tr('group.reflections_fine'); } },
+];
+
 /**
  * Defines all predefined groups of quality settings available in the editor.
  * @type {QualityGroup[]}
@@ -121,6 +128,15 @@ export const QUALITY_GROUPS: QualityGroup[] = [
         get label() { return tr('group.point_shadows'); }, cost: 'GPU', kind: 'range',
         get hint() { return tr('group.point_shadows_hint'); },
         scene: { key: 'maxPointShadows', min: 0, max: 2, step: 1 }, preview: { key: 'maxPointShadows', min: 0, max: 2, step: 1 },
+      },
+    ],
+  },
+  {
+    id: 'reflections', get label() { return tr('group.reflections'); }, fields: [
+      {
+        get label() { return tr('group.reflected'); }, cost: 'GPU', kind: 'select', options: REFLECTIONS,
+        get hint() { return tr('group.reflected_hint'); },
+        scene: { key: 'reflections' }, preview: { key: 'reflections' },
       },
     ],
   },
