@@ -124,6 +124,8 @@
           <editor-water-inspector [water]="$any(behaviour)"></editor-water-inspector>
         } @else if (isSky(behaviour)) {
           <editor-sky-inspector [sky]="$any(behaviour)"></editor-sky-inspector>
+        } @else if (isDayCycle(behaviour)) {
+          <editor-day-cycle-inspector [sun]="$any(behaviour)"></editor-day-cycle-inspector>
         } @else if (isProbe(behaviour)) {
           <editor-reflection-probe-inspector [probe]="$any(behaviour)"></editor-reflection-probe-inspector>
         } @else if (isUi(behaviour)) {

@@ -34,18 +34,11 @@ export class SkyPresets {
     material.atmosphere = true;
     material.turbidity.value = preset.turbidity;
     material.skyBrightness.value = preset.brightness;
-    const sun = target.sun;
-    if (!sun) {
-      Object.assign(clouds, { useClouds: preset.clouds, wheatherCondition: preset.weather, thickness: preset.thickness, cirrus: preset.cirrus });
-      SkyPresets.placeLights(target, preset);
-      return;
-    }
+    Object.assign(clouds, { useClouds: preset.clouds, wheatherCondition: preset.weather, thickness: preset.thickness, cirrus: preset.cirrus });
+    const { sun, shader } = target;
+    if (!sun) return SkyPresets.placeLights(target, preset);
     sun.dayCycleSettings.timeOfDay.value = preset.hour;
-    sun.clouds.show = preset.clouds;
-    sun.clouds.weather.value = preset.weather;
-    sun.clouds.thickness.value = preset.thickness;
-    sun.clouds.cirrus.value = preset.cirrus;
-    sun.sun.show = sun.moon.show = sun.stars.show = true;
+    shader.sun.useSun = shader.moon.useMoon = shader.stars.useStars = true;
     target.apply();
   }
 

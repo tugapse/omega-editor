@@ -5,7 +5,8 @@
 ### Added
 
 - New scenes have a sky with an atmosphere: its colours come from the sun's height, through air like the Earth's.
-- The sky has its own inspector: one click for a clear, cloudy, stormy, sunset or night sky; colours from an atmosphere, chosen by hand or from a picture; and the sun, moon, clouds and stars, also when a day cycle sets them.
+- The sky has its own inspector: one click for a clear, cloudy, stormy, sunset or night sky; colours from an atmosphere, chosen by hand or from a picture; and how its sun, moon, clouds and stars look.
+- The day cycle has its own inspector: the time, the ways of the sun and the moon, their light and the shadows. It shows only what counts in the scene's kind of sky.
 - The clouds shade the terrain, the water and the objects under them: "Shadow on the scene" in the sky's inspector sets how dark.
 - A picture of the whole sky, an `.hdr` or an image twice as wide as high, as the scene's sky, with its turn and exposure.
 

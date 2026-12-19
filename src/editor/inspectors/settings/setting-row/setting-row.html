@@ -1,0 +1,10 @@
+@let f = field;
+<label class="row" [title]="f.hint ? tr(f.hint) : ''">{{ tr(f.label) }}
+  @if (f.kind === 'number') {
+    <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="fields.number(target, f)" (input)="setNumber(f, $event)"><span>{{ fields.text(target, f) }}</span>
+  } @else if (f.kind === 'color') {
+    <input type="color" [value]="fields.hex(target, f)" (input)="setColor(f, $event)">
+  } @else {
+    <input type="checkbox" [checked]="target.get(f.at)" (change)="target.set(f.at, !target.get(f.at))">
+  }
+</label>

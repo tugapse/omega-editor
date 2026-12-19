@@ -4,7 +4,9 @@ import { TextureRefs } from '@editor/assets/texture-refs';
 import { testProviders } from '../../../testing/test-providers';
 import { PanoramaSlot } from './panorama-slot/panorama-slot';
 import { SkyInspector } from './sky-inspector';
+import { SKY_FIELDS, SKY_SECTIONS } from './sky-fields';
 import { SKY_PRESETS } from './sky-presets';
+import { SkyTarget } from './sky-target';
 
 /** A context that takes every call and draws nothing: the tests' browser has no WebGL. */
 const fakeGl = () => new Proxy({}, { get: (_, name) => (/^[A-Z0-9_]+$/.test(String(name)) ? 1 : name === 'checkFramebufferStatus' ? () => 1 : () => ({})) }) as WebGL2RenderingContext;
@@ -55,7 +57,7 @@ describe('SkyInspector', () => {
 
   it('with no day cycle, a preset places the light and the sky keeps its settings', () => {
     open();
-    expect(titles()).not.toContain('Day');
+    expect(titles()).toEqual(['Sun', 'Moon', 'Clouds', 'Stars', 'Light']);
     preset('sunset');
     expect(light.direction[1]).toBeLessThan(0);
     expect(light.direction[1]).toBeGreaterThan(-0.1);
@@ -69,16 +71,23 @@ describe('SkyInspector', () => {
     expect(shader().moon.moonDirection.y).toBeGreaterThan(0);
   });
 
-  it('with a day cycle, it sets that', () => {
+  it('with a day cycle, a preset sets the time there and the rest in the sky', () => {
     const sun = new SunBehaviour();
     light.addBehaviour(sun);
     open();
-    expect(titles()).toContain('Day');
+    expect(el.textContent).toContain('"Light"');
     preset('night');
     expect(sun.dayCycleSettings.timeOfDay.value).toBe(22);
     preset('storm');
-    expect([sun.clouds.show, sun.clouds.weather.value]).toEqual([true, 0.95]);
-    expect(shader().clouds.wheatherCondition).toBe(0.95);
+    expect([shader().clouds.useClouds, shader().clouds.wheatherCondition, shader().stars.useStars]).toEqual([true, 0.95, true]);
+  });
+
+  it('finds every setting it shows in the sky, and keeps the kind of its value', () => {
+    open();
+    const target = new SkyTarget(sky), fields = [...SKY_FIELDS, ...SKY_SECTIONS.flatMap((s) => s.fields)];
+    for (const { at } of fields) expect(target.has(at)).withContext(at).toBeTrue();
+    target.set('moon.moonEnableRotation', false);
+    expect(shader().moon.moonEnableRotation).toBe(0); // a number, or it would not be read back
   });
 
   it('a picture is chosen, left for another kind and found again', () => {
