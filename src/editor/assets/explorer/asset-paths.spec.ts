@@ -18,6 +18,12 @@ function file(path: string, extra: Partial<AssetLike> = {}): FileEntry {
  * @type {describe}
  */
 describe('asset-paths', () => {
+  it('knows which files are shown by a picture', () => {
+    const shown = [file('Textures/a.png'), file('Fonts/b.otf'), file('Scenes/c.scene', { thumbnailAt: '2026-01-01' })];
+    expect(shown.map((f) => AssetTree.hasPicture(f))).toEqual([true, true, true]);
+    expect([file('Scenes/c.scene'), file('Scripts/d.ts')].some((f) => AssetTree.hasPicture(f))).toBe(false);
+  });
+
   /**
    * @description Tests the AssetTypes.ofName function to ensure correct type derivation from file extensions.
    */

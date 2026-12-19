@@ -3,6 +3,11 @@ import { FileEntry, FolderEntry, AssetEntry, FolderNode, AssetLike, SortKey, Ass
 
 /** The folders and files of the explorer. */
 export class AssetTree {
+  /** A file shown by a picture: images and fonts are drawn here, scenes and prefabs have one taken when saved. */
+  static hasPicture(file: FileEntry): boolean {
+    return file.type === 'image' || file.type === 'font' || !!file.thumbnailAt;
+  }
+
   /**
    * Converts an AssetLike object (from the API) into a FileEntry object used by the explorer UI.
    * @param asset The raw asset data from the API.
