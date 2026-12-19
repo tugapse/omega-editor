@@ -9,6 +9,10 @@
 - The clouds shade the terrain, the water and the objects under them: "Shadow on the scene" in the sky's inspector sets how dark.
 - A picture of the whole sky, an `.hdr` or an image twice as wide as high, as the scene's sky, with its turn and exposure.
 
+### Fixed
+
+- Sliders could not be dragged, only clicked, while a colour field was in the inspector, as with lights.
+
 ## 0.21.0 (2026-12-19)
 
 ### Added
