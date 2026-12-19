@@ -4,7 +4,8 @@ import { WaterBehaviour, WaterReflection } from 'omega-game-engine';
 export interface WaterNumber {
   kind: 'number';
   key: 'waveHeight' | 'waveLength' | 'waveDirection' | 'waveSpeed' | 'choppiness' | 'ripples' | 'colorDepth' | 'clarity' | 'refraction'
-    | 'reflection' | 'glint' | 'foam' | 'foamDepth' | 'foamSize' | 'foamSpeed' | 'crestFoam';
+    | 'reflection' | 'glint' | 'foam' | 'foamDepth' | 'foamSize' | 'foamSpeed' | 'crestFoam'
+    | 'underwater' | 'underwaterSight' | 'underwaterSway' | 'caustics' | 'sunRays';
   label: string;
   hint?: string;
   min: number;
@@ -85,6 +86,16 @@ export const WATER_SECTIONS: readonly WaterSection[] = [
       color('reflectionColor', 'label.reflection_color'),
       number('reflection', 'label.reflection', '%', 0, 1, 0.01, 'info.reflection'),
       number('glint', 'label.glint', '%', 0, 3, 0.01),
+    ],
+  },
+  {
+    title: 'title.underwater',
+    fields: [
+      number('underwater', 'label.underwater', '%', 0, 1, 0.01, 'info.underwater'),
+      number('underwaterSight', 'label.underwater_sight', 'm', 1, 150, 1, 'info.underwater_sight'),
+      number('underwaterSway', 'label.underwater_sway', '%', 0, 2, 0.01, 'info.underwater_sway'),
+      number('caustics', 'label.caustics', '%', 0, 2, 0.01, 'info.caustics'),
+      number('sunRays', 'label.sun_rays', '%', 0, 2, 0.01, 'info.sun_rays'),
     ],
   },
 ];
