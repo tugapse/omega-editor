@@ -1,0 +1,12 @@
+<editor-inpector-toggle-panel [title]="tr('title.day_cycle')" [rightAlign]="true" [collapsed]="false">
+  <div class="header-content" header-content>
+    <input type="checkbox" [checked]="sun.active" (change)="sun.active = !sun.active" [title]="tr('label.active')" [attr.aria-label]="tr('label.active')">
+    <app-icon class="icon" iconName="fa-trash" (click)="remove()"></app-icon>
+  </div>
+
+  <p class="hint">{{ tr('info.look') }}</p>
+  @for (section of sections; track section.title) {
+    <h5>{{ tr(section.title) }}</h5>
+    @for (f of section.fields; track f.at) { <editor-setting-row [field]="f" [target]="day" [tr]="tr"></editor-setting-row> }
+  }
+</editor-inpector-toggle-panel>

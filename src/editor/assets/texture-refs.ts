@@ -80,6 +80,8 @@ export class TextureRefs {
    * @returns {boolean} True if the asset is recognized as a texture, false otherwise.
    */
   static isTexture(asset: { type?: string; assetType?: string; name?: string; filename?: string; mimeType?: string }): boolean {
+    // Pictures of skies: the browser cannot read them.
+    if (/\.hdr$/i.test(asset.filename ?? asset.name ?? '')) return false;
     const type = asset.assetType ?? asset.type;
     if (type === 'image' || type === 'texture') return true;
     if (asset.mimeType?.startsWith('image/')) return true;

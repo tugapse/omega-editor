@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.22.0 (2026-12-19)
+
+### Added
+
+- New scenes have a sky with an atmosphere: its colours come from the sun's height, through air like the Earth's.
+- The sky has its own inspector: one click for a clear, cloudy, stormy, sunset or night sky; colours from an atmosphere, chosen by hand or from a picture; and how its sun, moon, clouds and stars look.
+- The day cycle has its own inspector: the time, the ways of the sun and the moon, their light and the shadows. It shows only what counts in the scene's kind of sky.
+- The clouds shade the terrain, the water and the objects under them: "Shadow on the scene" in the sky's inspector sets how dark.
+- Clouds can have a volume, with height and relief: "Volume" and "Height" in the sky's inspector. New scenes have it set for when clouds are turned on. The quality window chooses flat, with a volume or finer.
+- Rays of the sun between clouds, trees and hills: "Rays" in the sky's inspector.
+- A picture of the whole sky, an `.hdr` or an image twice as wide as high, as the scene's sky, with its turn and exposure.
+
+### Fixed
+
+- Sliders could not be dragged, only clicked, while a colour field was in the inspector, as with lights.
+
 ## 0.21.0 (2026-12-19)
 
 ### Added
