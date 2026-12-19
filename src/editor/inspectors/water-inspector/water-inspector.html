@@ -10,6 +10,8 @@
     @for (f of section.fields; track f.key) {
       @if (f.kind === 'number') {
         <label class="row" [title]="f.hint ? tr(f.hint) : ''">{{ tr(f.label) }} <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="water[f.key]" (input)="setNumber(f, $event)"><span>{{ fields.text(water, f) }}</span></label>
+      } @else if (f.kind === 'choice') {
+        <label class="row" [title]="f.hint ? tr(f.hint) : ''">{{ tr(f.label) }} <select (change)="setReflection($event)">@for (o of f.options; track o.value) { <option [value]="o.value" [selected]="o.value === water[f.key]">{{ tr(o.label) }}</option> }</select></label>
       } @else {
         <label class="row">{{ tr(f.label) }} <input type="color" [value]="fields.hex(water, f)" (input)="setColor(f, $event)"></label>
       }

@@ -1,4 +1,4 @@
-import { WaterBehaviour } from 'omega-game-engine';
+import { WaterBehaviour, WaterReflection } from 'omega-game-engine';
 
 /** A number of the water and the range its slider covers. */
 export interface WaterNumber {
@@ -20,7 +20,16 @@ export interface WaterColor {
   label: string;
 }
 
-export type WaterField = WaterNumber | WaterColor;
+/** What the water mirrors. */
+export interface WaterChoice {
+  kind: 'choice';
+  key: 'reflectionSource';
+  label: string;
+  hint?: string;
+  options: { value: WaterReflection; label: string }[];
+}
+
+export type WaterField = WaterNumber | WaterColor | WaterChoice;
 
 export interface WaterSection {
   title: string;
@@ -69,12 +78,19 @@ export const WATER_SECTIONS: readonly WaterSection[] = [
   {
     title: 'title.light',
     fields: [
+      {
+        kind: 'choice', key: 'reflectionSource', label: 'label.reflection_source', hint: 'info.reflection_source',
+        options: [{ value: 'sky', label: 'option.reflection_sky' }, { value: 'color', label: 'option.reflection_color' }],
+      },
       color('reflectionColor', 'label.reflection_color'),
       number('reflection', 'label.reflection', '%', 0, 1, 0.01, 'info.reflection'),
       number('glint', 'label.glint', '%', 0, 3, 0.01),
     ],
   },
 ];
+
+/** The reflection's colour a water starts with: the sky is not tinted, and a single colour is a sky's. */
+const REFLECTION_COLORS: Record<WaterReflection, [number, number, number]> = { sky: [1, 1, 1], color: [0.66, 0.8, 0.92] };
 
 /** Reads and writes the fields of a water, as the inspector's inputs take them. */
 export class WaterFields {
@@ -88,6 +104,13 @@ export class WaterFields {
 
   static setNumber(water: WaterBehaviour, field: WaterNumber, value: number): void {
     if (Number.isFinite(value)) water[field.key] = Math.max(field.min, value);
+  }
+
+  /** Changes what the water mirrors; a reflection colour nobody chose becomes the other's. */
+  static setReflection(water: WaterBehaviour, to: WaterReflection): void {
+    const color = water.reflectionColor, before = REFLECTION_COLORS[water.reflectionSource], after = REFLECTION_COLORS[to];
+    if ([color.r, color.g, color.b].every((v, i) => Math.abs(v - before[i]) < 0.005)) color.set(...after, 1);
+    water.reflectionSource = to;
   }
 
   /** A colour as #rrggbb. */

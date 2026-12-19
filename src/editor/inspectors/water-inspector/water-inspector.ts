@@ -3,7 +3,7 @@ import { EditorService } from '@editor/core/editor.service';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
-import { WaterBehaviour } from 'omega-game-engine';
+import { WaterBehaviour, WaterReflection } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { scoped } from '../../../i18n/i18n';
@@ -34,6 +34,10 @@ export class WaterInspector {
 
   setColor(field: WaterColor, event: Event): void {
     WaterFields.setHex(this.water, field, (event.target as HTMLInputElement).value);
+  }
+
+  setReflection(event: Event): void {
+    WaterFields.setReflection(this.water, (event.target as HTMLSelectElement).value as WaterReflection);
   }
 
   /** Whether the waves move while the scene is edited. */

@@ -5,6 +5,7 @@
 ### Added
 
 - The versions of the editor and of the engine, at the top of the home page and in the Help menu.
+- New water mirrors the scene's sky: its colours and clouds, as they change with the time of day. In the water's inspector, "Mirrors" switches between the sky and one colour; water made before keeps its colour.
 
 ## 0.20.0 (2026-12-19)
 

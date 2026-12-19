@@ -43,6 +43,24 @@ describe('WaterInspector', () => {
     expect(water.shallowColor.g).toBeCloseTo(0.502, 2);
   });
 
+  it('mirrors the sky or a colour, and keeps a colour that was chosen', () => {
+    const select = el.querySelector('select')!;
+    const pick = (value: string) => {
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+    };
+    const color = () => [water.reflectionColor.r, water.reflectionColor.b].map((v) => Number(v.toFixed(2)));
+    expect(select.value).toBe('sky');
+    pick('color');
+    expect(water.reflectionSource).toBe('color');
+    expect(color()).toEqual([0.66, 0.92]);
+    pick('sky');
+    expect(color()).toEqual([1, 1]);
+    water.reflectionColor.set(1, 0, 0, 1);
+    pick('color');
+    expect(color()).toEqual([1, 0]);
+  });
+
   it('a new water is a level sheet, saved with its settings', () => {
     expect(entity.transform.localScale[0]).toBe(100);
     expect(water.toJsonObject()['foamDepth']).toBe(water.foamDepth);
