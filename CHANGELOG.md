@@ -5,6 +5,10 @@
 ### Added
 
 - Water: Entity → Water adds a sheet of water with waves, a colour that changes with the depth, and foam at the shore and around what stands in it. Its inspector has the waves, colours, foam and light; its size is the entity's scale.
+- UI view, between Scene and Game: the game's interface on the screen of your choice (the canvas's own size, Full HD, wide, tablet, phone). Elements are selected, moved and resized there, stick to their parent's and neighbours' sides and middles (Ctrl: not), and go with the arrows; moves can be undone.
+- Entity → Interface adds canvases, panels, text, images, buttons, toggles, sliders, progress bars, text fields, layouts and scroll lists, on a canvas made when there is none. Their inspectors have the anchors to click on and every setting.
+- Entity → 3D text adds text that stands in the world, with the fonts of the project, outline and shadow.
+- Asset Explorer: fonts show their letters.
 
 ## 0.19.0 (2026-12-18)
 

@@ -14,6 +14,19 @@
   <div class="group">
     <button type="button" class="mode-2d" [class.on]="is2D()" [attr.aria-pressed]="is2D()" (click)="toggle2D()" [title]="is2D() ? tr('title.view_3d') : tr('title.view_2d')">2D</button>
   </div>
+} @else if (viewMode() === "ui") {
+  <div class="group">
+    <label class="aspect" [title]="tr('title.ui_screen')">
+      <i class="fa-solid fa-display"></i>
+      <small>{{ uiScreen().size ? uiScreen().size!.x + '×' + uiScreen().size!.y : uiTr(uiScreen().labelKey) }}</small>
+      <select (change)="stage.setScreen($any($event.target).value)" [attr.aria-label]="tr('title.ui_screen')">
+        @for (s of uiScreens; track s.id) {
+          <option [value]="s.id" [selected]="s.id === uiScreen().id">{{ uiTr(s.labelKey) }}{{ s.size ? ' (' + s.size.x + '×' + s.size.y + ')' : '' }}</option>
+        }
+      </select>
+    </label>
+    <button type="button" (click)="stage.view.fit()" [title]="tr('title.ui_fit')" [attr.aria-label]="tr('title.ui_fit')"><i class="fa-solid fa-expand"></i></button>
+  </div>
 } @else {
   <div class="group">
     <!-- The select lies over its icon, unseen: the list is the browser's own. -->

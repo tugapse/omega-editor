@@ -635,7 +635,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   async onViewportDrop(event: DragEvent): Promise<void> {
     const asset = AssetDrag.asset(event);
     if (!asset) return;
-    if (this.inGameView) {
+    if (this.outOfSceneView) {
       event.preventDefault();
       this.explorer.notify(tr("error.switch_to_scene_view"), "error");
       return;
@@ -668,7 +668,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   onViewportDoubleClick(event: MouseEvent): void {
     if (
       event.button !== 0 ||
-      this.inGameView ||
+      this.outOfSceneView ||
       this.terrainEditBehaviour?.mouseClaimed ||
       !this.scene
     )
@@ -1120,7 +1120,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     // The selected camera's picture (not in the thumbnail, taken just before).
     this.cameraPreview?.end();
     // The Game view shows the game alone.
-    if (this.inGameView) return;
+    if (this.outOfSceneView) return;
     if (!this.terrainEditBehaviour?.mouseClaimed) {
       this.gizmosBehaviour?.draw();
       this.editorPickerBehaviour?.draw();
@@ -1134,9 +1134,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * @param {number} ellapsed - The time elapsed since the last frame in milliseconds.
    */
   private onUpdateFrame(ellapsed: number): void {
-    if (this.inGameView !== this.wasGameView)
-      this.onViewModeChanged(this.inGameView);
-    if (this.inGameView) return;
+    if (this.outOfSceneView !== this.wasOutOfSceneView)
+      this.onViewModeChanged(this.outOfSceneView);
+    if (this.outOfSceneView) return;
     this.terrainEditBehaviour?.updateEditor(ellapsed);
     if (!this.terrainEditBehaviour?.mouseClaimed)
       this.gizmosBehaviour?.updateEditor(ellapsed);
@@ -1303,7 +1303,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       return;
     if (
       !this.inspectorSelectedEntity ||
-      this.inGameView ||
+      this.outOfSceneView ||
       this.editorState.centralView() === "code" ||
       this.editorState.centralView() === "prop"
     )
@@ -1451,7 +1451,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * @description Executes logic just before rendering, primarily used to start the camera preview for the selected entity.
    */
   private onBeforeRender(): void {
-    if (this.inGameView || !this.cameraPreview || !this.gl) return;
+    if (this.outOfSceneView || !this.cameraPreview || !this.gl) return;
     const ratio =
       GAME_ASPECTS.find((a) => a.id === this.editorService.gameAspect())
         ?.ratio ||
@@ -1460,13 +1460,13 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   }
 
   /**
-   * @property {boolean} inGameView
-   * @description Getter indicating if the current view mode is "game" (i.e., no editor tools are visible).
+   * @property {boolean} outOfSceneView
+   * @description Getter indicating if the Scene view is not the one shown: the Game and UI views have none of its tools.
    */
-  get inGameView(): boolean {
-    return this.editorService.viewMode() === "game";
+  get outOfSceneView(): boolean {
+    return this.editorService.viewMode() !== "scene";
   }
-  private wasGameView = false;
+  private wasOutOfSceneView = false;
   /**
    * @property {ViewMode | null} viewBeforePlay
    * @description Stores the view mode active before the user enters game mode, used for returning after stopping playback.
@@ -1479,7 +1479,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * @param {boolean} game - True if the view is now in game mode.
    */
   private onViewModeChanged(game: boolean): void {
-    this.wasGameView = game;
+    this.wasOutOfSceneView = game;
     if (game) {
       if (this.editorService.terrainTool.value)
         this.editorService.terrainTool.next(null);

@@ -1,4 +1,5 @@
 <div class="view-tabs" role="tablist" [attr.aria-label]="tr('label.viewport')">
   <button type="button" role="tab" [class.on]="viewMode() === 'scene'" [attr.aria-selected]="viewMode() === 'scene'" (click)="editor.setViewMode('scene')" [title]="tr('title.scene_view')"><i class="fa fa-border-all"></i> {{ tr('label.scene') }}</button>
+  <button type="button" role="tab" [class.on]="viewMode() === 'ui'" [attr.aria-selected]="viewMode() === 'ui'" (click)="editor.setViewMode('ui')" [title]="tr('title.ui_view')"><i class="fa fa-table-columns"></i> {{ tr('label.ui') }}</button>
   <button type="button" role="tab" [class.on]="viewMode() === 'game'" [attr.aria-selected]="viewMode() === 'game'" (click)="editor.setViewMode('game')" [title]="tr('title.game_view')"><i class="fa fa-gamepad"></i> {{ tr('label.game') }}</button>
 </div>

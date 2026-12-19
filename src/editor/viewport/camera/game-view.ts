@@ -4,8 +4,8 @@ import { GameCamera } from '../../../runtime/game-camera';
 
 const tr = scoped('editor.scene.game_view');
 
-/** What the viewport shows: the editor's view with its tools, or the game's camera. */
-export type ViewMode = 'scene' | 'game';
+/** What the viewport shows: the editor's view with its tools, the interface to be edited, or the game's camera. */
+export type ViewMode = 'scene' | 'ui' | 'game';
 
 /** The Game view: its camera and shape. */
 export class GameView {

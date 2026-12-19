@@ -1,0 +1,72 @@
+@use '../../shared/styles/inspector-controls' as controls;
+
+:host {
+  display: block;
+  color: var(--editor-panel-color);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon {
+  padding: 4px;
+  cursor: pointer;
+  color: var(--editor-panel-text-input-color);
+}
+
+h5 {
+  margin: 8px 4px 2px;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.row {
+  @include controls.row;
+
+  > span:first-child { flex: 0 0 controls.$label-width; }
+  editor-font-slot { flex: 1; }
+}
+
+.parts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+
+  label { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  small { opacity: 0.6; }
+}
+
+input[type='number'], input[type='text'], textarea, select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border: var(--editor-panel-text-input-border);
+  background: var(--editor-panel-text-input-background);
+  color: var(--editor-panel-text-input-color);
+  font: inherit;
+}
+textarea { resize: vertical; }
+
+input[type='range'] { @include controls.range-input; }
+input[type='checkbox'] { @include controls.switch-checkbox; }
+input[type='color'] {
+  width: 48px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+output { min-width: 34px; text-align: right; }
+
+.hint {
+  margin: 0 4px 4px;
+  font-size: 12px;
+  opacity: 0.7;
+}

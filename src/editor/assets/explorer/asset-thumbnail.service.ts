@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
+import { FontSample } from './font-sample';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.asset_thumbnail');
@@ -25,6 +26,8 @@ interface ThumbRequest {
   sha: string;
   /** A scene's or prefab's saved picture instead of the file itself. */
   picture: boolean;
+  /** A font: its letters are drawn. */
+  font?: boolean;
 }
 
 /**
@@ -58,12 +61,13 @@ export class AssetThumbnailService {
    * @param sha The content hash or picture timestamp.
    * @param size The size parameter for scaling (though not explicitly used in scaling logic here, it's part of the signature).
    * @param picture If true, requests a saved picture instead of raw content.
+   * @param font The file is a font.
    */
-  request(projectId: string, id: string, sha: string, size: number, picture = false): void {
+  request(projectId: string, id: string, sha: string, size: number, picture = false, font = false): void {
     const key = `${id}:${sha}`;
     if (this.known.get(id) === sha || this.failed.has(key) || size > MAX_BYTES) return;
     if (this.queue.some((r) => r.id === id && r.sha === sha)) return;
-    this.queue.push({ projectId, id, sha, picture });
+    this.queue.push({ projectId, id, sha, picture, font });
     this.pump();
   }
 
@@ -116,7 +120,7 @@ export class AssetThumbnailService {
       const blob = await firstValueFrom(
         req.picture ? this.assets.getThumbnail(req.projectId, req.id) : this.assets.getRawAssetContent(req.projectId, req.id),
       );
-      const url = await this.scale(blob);
+      const url = req.font ? await FontSample.draw(blob, THUMB_SIZE) : await this.scale(blob);
       const map = new Map(this.thumbs());
       const old = map.get(req.id);
       if (old) URL.revokeObjectURL(old);
