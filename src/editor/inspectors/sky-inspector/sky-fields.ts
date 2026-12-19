@@ -88,6 +88,7 @@ export const SKY_SECTIONS: readonly SkySection[] = [
       number('weather', { sun: 'clouds.weather', shader: 'clouds.wheatherCondition' }, '%', 0, 1, 0.01, { hint: 'info.weather' }),
       number('thickness', { sun: 'clouds.thickness', shader: 'clouds.thickness' }, '×', 0, 3, 0.05, { ...AIR, hint: 'info.thickness' }),
       number('cirrus', { sun: 'clouds.cirrus', shader: 'clouds.cirrus' }, '%', 0, 1, 0.01, { ...AIR, hint: 'info.cirrus' }),
+      number('shadows', { sun: 'clouds.shadows', shader: 'clouds.shadows' }, '%', 0, 1, 0.01, { ...AIR, hint: 'info.shadows' }),
       number('tiling', { sun: 'clouds.tiling', shader: 'clouds.cloudTiling' }, '', 0.01, 2, 0.01, { hint: 'info.tiling' }),
       number('wind', { sun: 'clouds.speed', shader: 'clouds.cloudSpeed' }, '', 0, 0.5, 0.001),
       number('wind_direction', { sun: 'clouds.windDirection', shader: 'clouds.windDirection' }, '°', 0, 360, 1),
