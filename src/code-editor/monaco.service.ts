@@ -38,6 +38,7 @@ export class MonacoService {
     '@INCLUDE_FOG_FUNC': 'ShaderSources.frag.fog',
     '@INCLUDE_LIGHT_FUNC': 'ShaderSources.frag.light',
     '@INCLUDE_UTIL_FUNC': 'ShaderSources.frag.functions',
+    '@INCLUDE_REFLECTION_FUNC': 'ShaderSources.frag.reflections',
   };
 
   // 🎯 Core Native GLSL Built-in Function Signatures & Documentation Map

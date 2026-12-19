@@ -80,7 +80,7 @@ export const WATER_SECTIONS: readonly WaterSection[] = [
     fields: [
       {
         kind: 'choice', key: 'reflectionSource', label: 'label.reflection_source', hint: 'info.reflection_source',
-        options: [{ value: 'sky', label: 'option.reflection_sky' }, { value: 'color', label: 'option.reflection_color' }],
+        options: [{ value: 'scene', label: 'option.reflection_scene' }, { value: 'sky', label: 'option.reflection_sky' }, { value: 'color', label: 'option.reflection_color' }],
       },
       color('reflectionColor', 'label.reflection_color'),
       number('reflection', 'label.reflection', '%', 0, 1, 0.01, 'info.reflection'),
@@ -90,7 +90,7 @@ export const WATER_SECTIONS: readonly WaterSection[] = [
 ];
 
 /** The reflection's colour a water starts with: the sky is not tinted, and a single colour is a sky's. */
-const REFLECTION_COLORS: Record<WaterReflection, [number, number, number]> = { sky: [1, 1, 1], color: [0.66, 0.8, 0.92] };
+const REFLECTION_COLORS: Record<WaterReflection, [number, number, number]> = { scene: [1, 1, 1], sky: [1, 1, 1], color: [0.66, 0.8, 0.92] };
 
 /** Reads and writes the fields of a water, as the inspector's inputs take them. */
 export class WaterFields {

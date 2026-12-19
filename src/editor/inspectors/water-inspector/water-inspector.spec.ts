@@ -50,7 +50,7 @@ describe('WaterInspector', () => {
       select.dispatchEvent(new Event('change'));
     };
     const color = () => [water.reflectionColor.r, water.reflectionColor.b].map((v) => Number(v.toFixed(2)));
-    expect(select.value).toBe('sky');
+    expect(select.value).toBe('scene');
     pick('color');
     expect(water.reflectionSource).toBe('color');
     expect(color()).toEqual([0.66, 0.92]);

@@ -12,6 +12,7 @@ import { TerrainPlacement } from '@editor/terrain/creation/terrain-placement';
 import { AudioEntities } from '@editor/scene/entities/audio-entities';
 import { UiEntitiesService } from '@editor/ui/entities/ui-entities.service';
 import { UI_KINDS } from '@editor/ui/entities/ui-kinds';
+import { ProbeEntities } from '@editor/scene/entities/probe-entities';
 import { WaterEntities } from '@editor/scene/entities/water-entities';
 import { FrontPlacement } from '@editor/scene/entities/front-placement';
 import { EntityTree } from '@editor/scene/entities/entity-tree';
@@ -20,7 +21,7 @@ const tr = scoped('editor.scene_tree');
 const uiTr = scoped('editor.ui_kinds');
 
 /** What kind of thing an entity is, for grouping them in menus. */
-export type EntityGroup = 'empty' | 'primitive' | 'sound' | 'terrain' | 'water' | 'text' | 'ui' | 'light' | 'camera' | 'other';
+export type EntityGroup = 'empty' | 'primitive' | 'sound' | 'terrain' | 'water' | 'text' | 'ui' | 'light' | 'probe' | 'camera' | 'other';
 
 /** Something that can be added to a scene. */
 export interface EntityKind {
@@ -55,6 +56,7 @@ export class EntityCreatorService {
     this.kind('terrain', tr('label.terrain'), tr('label.terrain'), tr('label.terrain_description'), () => this.flatTerrain()),
     this.kind('terrain', tr('label.terrain_heightmap'), tr('label.terrain'), tr('label.terrain_heightmap_description'), () => this.heightmapTerrain()),
     this.kind('water', tr('label.water'), tr('label.terrain'), tr('label.water_description'), (name) => WaterEntities.create(this.editor.gl, name)),
+    this.kind('probe', tr('label.reflection_probe'), tr('label.light'), tr('label.reflection_probe_description'), (name) => ProbeEntities.create(name)),
     this.kind('text', uiTr('label.text_world'), uiTr('label.group'), uiTr('info.text_world'), (name) => UiEntitiesService.text(this.editor.gl, name)),
     this.uiKind('canvas', 'fa-table-columns', () => this.ui.addCanvas('screen')),
     this.uiKind('canvas_world', 'fa-panorama', () => this.ui.addCanvas('world')),

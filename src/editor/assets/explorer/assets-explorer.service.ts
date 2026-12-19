@@ -631,8 +631,7 @@ export class AssetsExplorerService {
   async newScene(): Promise<void> {
     const folder = this.currentFolder() || AssetKinds.ofType('scene').folder || '';
     const name = AssetPaths.free(tr('button.new_scene'), this.namesIn(folder));
-    const scene = DefaultScene.create(name.replace(/\.scene$/, ''));
-    const file = new File([JSON.stringify(scene.toJsonObject())], name, { type: 'application/json' });
+    const file = new File([JSON.stringify(DefaultScene.file(name.replace(/\.scene$/, '')))], name, { type: 'application/json' });
     await this.createFile(file, folder, 'scene');
   }
 
