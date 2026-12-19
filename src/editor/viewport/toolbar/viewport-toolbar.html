@@ -18,7 +18,6 @@
   <div class="group">
     <label class="aspect" [title]="tr('title.ui_screen')">
       <i class="fa-solid fa-display"></i>
-      <small>{{ uiScreen().size ? uiScreen().size!.x + '×' + uiScreen().size!.y : uiTr(uiScreen().labelKey) }}</small>
       <select (change)="stage.setScreen($any($event.target).value)" [attr.aria-label]="tr('title.ui_screen')">
         @for (s of uiScreens; track s.id) {
           <option [value]="s.id" [selected]="s.id === uiScreen().id">{{ uiTr(s.labelKey) }}{{ s.size ? ' (' + s.size.x + '×' + s.size.y + ')' : '' }}</option>

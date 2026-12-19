@@ -1,3 +1,4 @@
+import { GizmoTarget } from './gizmo-target';
 import {
   BoundingBox,
   Camera,
@@ -5,7 +6,6 @@ import {
   Color,
   ColorMaterial,
   Colors,
-  CubePrimitive,
   DephFunction,
   SceneEntity,
   Keybord,
@@ -205,20 +205,13 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
    * @param {SceneEntity | null} entity The entity to select, or null to deselect.
    */
   public setTargetEntity(entity: SceneEntity | null) {
-    if (entity == null) {
+    if (entity == null || !GizmoTarget.isInWorld(entity)) {
       this.selectedBoundingBox = null;
       this.selectedEntity = null as any;
       this.activeHandle = null;
       return;
     }
-    const renderer = entity.getBehaviour(RendererBehaviour);
-    let vertices: vec3[] = [];
-    if (!renderer) {
-      vertices = new CubePrimitive().vertices;
-    } else {
-      vertices = renderer.mesh.meshData.vertices;
-    }
-    const box = MeshData.getBoundingBox(vertices);
+    const box = MeshData.getBoundingBox(GizmoTarget.vertices(entity));
     this.selectedBoundingBox = box;
     this.selectedEntity = entity;
   }
@@ -235,15 +228,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       this.hoveredHandle = null;
       return;
     }
-    const renderer = entity.getBehaviour(RendererBehaviour);
-
-    let vertices: vec3[] = [];
-    if (!renderer) {
-      vertices = new CubePrimitive().vertices;
-    } else {
-      vertices = renderer.mesh.meshData.vertices;
-    }
-    const box = MeshData.getBoundingBox(vertices);
+    const box = MeshData.getBoundingBox(GizmoTarget.vertices(entity));
     this.hoveredBoundingBox = box;
     this.hoveredEntity = entity;
   }

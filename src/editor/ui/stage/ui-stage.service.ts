@@ -7,7 +7,7 @@ import { StageView } from './stage-view';
 
 /** Around the screen, and the screen itself (a part of one each). */
 const AROUND = [0.07, 0.08, 0.1] as const;
-const SCREEN = [0.19, 0.21, 0.26] as const;
+const SCREEN = [0.33, 0.35, 0.4] as const;
 
 /** The UI view: one screen with the scene's interface on it, drawn instead of the world. */
 @Injectable({ providedIn: 'root' })
