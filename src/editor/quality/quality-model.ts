@@ -43,6 +43,7 @@ export interface SceneQuality {
   maxSpotShadows: number;
   maxPointShadows: number;
   reflections: number;
+  clouds: number;
   terrainDetailDistance: number;
   lodBias?: number | 'mixed';
   triplanar?: boolean | 'mixed';

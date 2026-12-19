@@ -1,7 +1,7 @@
 import {
   effect, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnDestroy, untracked, ViewChild,
 } from '@angular/core';
-import { QualityOverrides, RenderQuality, ReflectionQuality, ShadowFilter, ShadowMapSize } from 'omega-game-engine';
+import { CloudQuality, QualityOverrides, RenderQuality, ReflectionQuality, ShadowFilter, ShadowMapSize } from 'omega-game-engine';
 import { FrameStatsService } from '@editor/viewport/engine-stats/frame-stats.service';
 import { EngineQualityService, QualityMode } from '@editor/quality/engine-quality.service';
 import { ProjectQualityService } from '@editor/quality/project-quality.service';
@@ -71,6 +71,12 @@ const REFLECTIONS: Option[] = [
   { value: ReflectionQuality.Fine, get label() { return tr('group.reflections_fine'); } },
 ];
 
+const CLOUDS: Option[] = [
+  { value: CloudQuality.Flat, get label() { return tr('group.clouds_flat'); } },
+  { value: CloudQuality.Volume, get label() { return tr('group.clouds_volume'); } },
+  { value: CloudQuality.Fine, get label() { return tr('group.clouds_fine'); } },
+];
+
 /**
  * Defines all predefined groups of quality settings available in the editor.
  * @type {QualityGroup[]}
@@ -137,6 +143,15 @@ export const QUALITY_GROUPS: QualityGroup[] = [
         get label() { return tr('group.reflected'); }, cost: 'GPU', kind: 'select', options: REFLECTIONS,
         get hint() { return tr('group.reflected_hint'); },
         scene: { key: 'reflections' }, preview: { key: 'reflections' },
+      },
+    ],
+  },
+  {
+    id: 'sky', get label() { return tr('group.sky'); }, fields: [
+      {
+        get label() { return tr('group.clouds'); }, cost: 'GPU', kind: 'select', options: CLOUDS,
+        get hint() { return tr('group.clouds_hint'); },
+        scene: { key: 'clouds' }, preview: { key: 'clouds' },
       },
     ],
   },

@@ -7,7 +7,7 @@ export class DefaultSky {
     air.atmosphere = true;
     const material = air.toJsonObject();
     // They show when their time comes: the stars at night, and the moon once a day cycle takes it up.
-    const sky = { sun: { useSun: true }, moon: { useMoon: true }, stars: { useStars: true } };
+    const sky = { sun: { useSun: true }, moon: { useMoon: true }, stars: { useStars: true }, clouds: { volumetric: true } };
     return {
       ...SceneEntity.instanciate(name).toJsonObject(),
       behaviours: [{ className: 'SkyboxRenderer', active: true, lightsScene: true, shader: { className: 'SkyboxShader', material }, sky }],

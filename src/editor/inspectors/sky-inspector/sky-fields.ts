@@ -34,6 +34,7 @@ export const SKY_SECTIONS: readonly SkySection[] = [
     shows: 'sun.useSun',
     fields: [
       number('size', 'sun.size', '°', 0.2, 20, 0.1, AIR),
+      number('rays', 'sun.rays', '%', 0, 1, 0.01, { ...AIR, hint: 'info.rays' }),
       number('disc', 'sun.sunSize', '', 0.9, 1, 0.0001, { ...NO_AIR, hint: 'info.disc' }),
       number('edge', 'sun.sunFalloff', '', 0.0001, 0.2, 0.0001, NO_AIR),
     ],
@@ -56,6 +57,8 @@ export const SKY_SECTIONS: readonly SkySection[] = [
     shows: 'clouds.useClouds',
     fields: [
       number('weather', 'clouds.wheatherCondition', '%', 0, 1, 0.01, { hint: 'info.weather' }),
+      toggle('volumetric', 'clouds.volumetric', { ...AIR, hint: 'info.volumetric' }),
+      number('height', 'clouds.height', 'km', 0.4, 4, 0.1, { ...AIR, hint: 'info.height' }),
       number('thickness', 'clouds.thickness', '×', 0, 3, 0.05, { ...AIR, hint: 'info.thickness' }),
       number('cirrus', 'clouds.cirrus', '%', 0, 1, 0.01, { ...AIR, hint: 'info.cirrus' }),
       number('shadows', 'clouds.shadows', '%', 0, 1, 0.01, { ...AIR, hint: 'info.shadows' }),

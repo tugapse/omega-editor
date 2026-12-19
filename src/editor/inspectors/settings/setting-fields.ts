@@ -17,7 +17,7 @@ export interface SettingNumber extends SettingFieldBase {
   min: number;
   max: number;
   step: number;
-  unit: '' | 'm' | 'h' | '°' | '%' | '×';
+  unit: '' | 'm' | 'km' | 'h' | '°' | '%' | '×';
 }
 
 export interface SettingColor extends SettingFieldBase { kind: 'color' }
@@ -50,7 +50,7 @@ export class SettingFields {
       return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
     }
     const digits = [1, 0.1, 0.01, 0.001].findIndex((s) => field.step >= s);
-    return `${value.toFixed(digits < 0 ? 4 : digits)}${field.unit === 'm' ? ' m' : field.unit}`;
+    return `${value.toFixed(digits < 0 ? 4 : digits)}${field.unit === 'm' || field.unit === 'km' ? ` ${field.unit}` : field.unit}`;
   }
 
   /** A colour as #rrggbb. */
