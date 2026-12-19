@@ -120,6 +120,10 @@
           <editor-physics-inspector [behaviour]="$any(behaviour)"></editor-physics-inspector>
         } @else if (isAudio(behaviour)) {
           <editor-audio-inspector [behaviour]="$any(behaviour)"></editor-audio-inspector>
+        } @else if (isWater(behaviour)) {
+          <editor-water-inspector [water]="$any(behaviour)"></editor-water-inspector>
+        } @else if (isUi(behaviour)) {
+          <editor-ui-inspector [behaviour]="behaviour"></editor-ui-inspector>
         } @else {
           <editor-behaviour-inspector
           [behaviour]="behaviour"

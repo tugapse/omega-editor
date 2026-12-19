@@ -26,6 +26,7 @@ import {
   RigidBodyBehaviour,
   AudioEmitterBehaviour,
   AudioListenerBehaviour,
+  WaterBehaviour,
 } from 'omega-game-engine';
 
 import { DropdownItem } from 'src/app/components/dropdown/dropdown';
@@ -41,6 +42,8 @@ import { TextInputInspector } from '@editor/inspectors/controls/text-input-inspe
 import { TerrainInspector } from '@editor/terrain/inspector/terrain-inspector';
 import { PhysicsInspector } from '../physics-inspector/physics-inspector';
 import { AudioInspector } from '../audio-inspector/audio-inspector';
+import { WaterInspector } from '@editor/inspectors/water-inspector/water-inspector';
+import { UiInspector } from '@editor/inspectors/ui-inspector/ui-inspector';
 import { scoped } from '../../../i18n/i18n';
 import { GameView } from '@editor/viewport/camera/game-view';
 
@@ -69,7 +72,7 @@ const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, Terrai
     TextInputInspector,
     TerrainInspector,
     PhysicsInspector,
-    AudioInspector,
+    AudioInspector, WaterInspector, UiInspector,
   ],
   templateUrl: './entity-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -382,6 +385,14 @@ export class EntityInspector extends ObjectInspector {
   isPhysics(behaviour: EntityBehaviour): boolean {
     return behaviour instanceof ColliderBehaviour || behaviour instanceof RigidBodyBehaviour;
   }
+
+  /** Whether a behaviour is a sheet of water, which has its own inspector. */
+  isWater(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof WaterBehaviour;
+  }
+
+  /** Whether a behaviour is of the interface, or text, and has the interface's inspector. */
+  readonly isUi = UiInspector.shows;
 
   /** Whether a behaviour emits sound or listens, and has the audio inspector. */
   isAudio(behaviour: EntityBehaviour): boolean {

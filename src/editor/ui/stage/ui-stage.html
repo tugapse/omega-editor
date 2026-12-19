@@ -1,0 +1,31 @@
+<svg>
+  @let m = marks();
+  @if (!empty()) {
+    <rect class="screen" [attr.x]="m.screen.x" [attr.y]="m.screen.y" [attr.width]="m.screen.width" [attr.height]="m.screen.height"></rect>
+  }
+  @for (g of m.guides; track $index) {
+    <line class="guide" [attr.x1]="g[0]" [attr.y1]="g[1]" [attr.x2]="g[2]" [attr.y2]="g[3]"></line>
+  }
+  @if (m.hovered) {
+    <polygon class="hovered" [attr.points]="m.hovered"></polygon>
+  }
+  @if (m.selected) {
+    <polygon class="selected" [attr.points]="m.selected"></polygon>
+  }
+  @for (a of m.anchors; track $index) {
+    <path class="anchor" d="M0 -5 L5 0 L0 5 L-5 0 Z" [attr.transform]="'translate(' + a.x + ',' + a.y + ')'"></path>
+  }
+  @for (h of m.handles; track h.id) {
+    <rect class="handle" [class]="h.id" [attr.data-handle]="h.id" [attr.x]="h.x - 4" [attr.y]="h.y - 4" width="8" height="8"></rect>
+  }
+</svg>
+@if (empty()) {
+  <div class="empty">
+    <i class="fa-solid fa-table-columns"></i>
+    <strong>{{ tr('title.no_canvas') }}</strong>
+    <span>{{ tr('info.no_canvas') }}</span>
+    <button type="button" (click)="addCanvas()">{{ tr('button.add_canvas') }}</button>
+  </div>
+} @else if (inLayout()) {
+  <p class="note">{{ tr('info.in_layout') }}</p>
+}

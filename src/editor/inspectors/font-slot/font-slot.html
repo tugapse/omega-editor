@@ -1,0 +1,34 @@
+<button
+  type="button"
+  class="slot-field"
+  [class.empty]="!uri()"
+  [class.drag-over]="isDragOver()"
+  [title]="tr('title.slot')"
+  (click)="toggle($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="isDragOver.set(false)"
+  (drop)="onDrop($event)"
+>
+  <i class="fa-solid fa-font"></i>
+  <span class="slot-name">{{ name() }}</span>
+</button>
+
+@if (isOpen()) {
+  <div class="picker" (click)="$event.stopPropagation()">
+    <input
+      class="picker-search"
+      type="text"
+      [placeholder]="tr('placeholder.search')"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+    <div class="picker-list">
+      <button type="button" class="picker-item" (click)="choose(null)">{{ tr('label.system') }}</button>
+      @for (file of choices(); track file.id) {
+        <button type="button" class="picker-item" [title]="file.path" (click)="choose(file.id)">{{ file.name }}</button>
+      } @empty {
+        <div class="picker-empty">{{ tr('info.no_fonts') }}</div>
+      }
+    </div>
+  </div>
+}

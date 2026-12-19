@@ -22,6 +22,8 @@ import { GpuTimer } from "./gpu-timer";
 import { FrameStatsService } from "@editor/viewport/engine-stats/frame-stats.service";
 import { SceneStats, SceneStatistics } from "@editor/scene/scene-statistics";
 import { GAME_ASPECTS, GameView } from "@editor/viewport/camera/game-view";
+import { UiStage } from "@editor/ui/stage/ui-stage";
+import { UiStageService } from "@editor/ui/stage/ui-stage.service";
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.canvas');
@@ -57,7 +59,7 @@ export interface EngineStats {
  */
 @Component({
   selector: "editor-canvas",
-  imports: [],
+  imports: [UiStage, ],
   templateUrl: "./canvas.html",
   styleUrl: "./canvas.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -128,6 +130,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
     private renderer: Renderer2,
     private frameStats: FrameStatsService,
     private cdr: ChangeDetectorRef,
+    private uiStage: UiStageService,
   ) {
     // Play switches to the Game view from elsewhere: the screen shape follows any switch.
     effect(() => {
@@ -324,7 +327,9 @@ export class Canvas implements OnDestroy, AfterViewInit {
       this.gl.clear(this.gl.COLOR_BUFFER_BIT | this.gl.DEPTH_BUFFER_BIT);
       try {
         // Behind the Game view's "no camera" notice there is nothing to draw.
-        if (!this.gameCameraMissing()) {
+        if (this.viewMode() === "ui") {
+          this.uiStage.draw(this.gl);
+        } else if (!this.gameCameraMissing()) {
           this.editorService.onBeforeRender.next(this.gl);
           this.editorService.gameEngine?.render();
         }

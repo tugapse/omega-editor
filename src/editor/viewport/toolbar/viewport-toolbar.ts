@@ -6,14 +6,17 @@ import { EditorService } from "@editor/core/editor.service";
 import { EditorSettingsService } from "@editor/core/editor.settings";
 import { SnapSettingsButton } from "./snap-settings/snap-settings";
 import { scoped } from "../../../i18n/i18n";
+import { STAGE_SCREENS } from "@editor/ui/stage/stage-screens";
+import { UiStageService } from "@editor/ui/stage/ui-stage.service";
 import { GizmoMode } from "@editor/viewport/gizmos/gizmo-mode.enum";
 
 const tr = scoped("editor.viewport_toolbar");
+const uiTr = scoped("editor.ui_stage");
 
 /**
  * The viewport's tools, in a bar of their own at its side: the gizmo modes,
- * axes, steps and 2D in the Scene view, the screen shape, sound and stats in
- * the Game view.
+ * axes, steps and 2D in the Scene view, the screen it is seen on in the UI view,
+ * the screen shape, sound and stats in the Game view.
  * @component
  */
 @Component({
@@ -35,6 +38,11 @@ export class ViewportToolbar {
     { mode: GizmoMode.Rotate, icon: "fa-rotate", title: tr("title.gizmo_rotate") },
     { mode: GizmoMode.Scale, icon: "fa-up-right-and-down-left-from-center", title: tr("title.gizmo_scale") },
   ];
+  /** The screen the UI view shows. */
+  protected readonly stage = inject(UiStageService);
+  protected readonly uiTr = uiTr;
+  protected readonly uiScreens = STAGE_SCREENS;
+  protected readonly uiScreen = this.stage.screen;
   readonly aspects = GAME_ASPECTS;
   readonly viewMode = this.editorService.viewMode;
   readonly aspect = this.editorService.gameAspect;

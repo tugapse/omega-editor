@@ -1,0 +1,71 @@
+<editor-inpector-toggle-panel [title]="title" [rightAlign]="true" [collapsed]="false">
+  <div class="header-content" header-content>
+    <input type="checkbox" [checked]="behaviour.active" (change)="behaviour.active = !behaviour.active" [title]="tr('label.active')" [attr.aria-label]="tr('label.active')">
+    <app-icon class="icon" iconName="fa-trash" (click)="remove()"></app-icon>
+  </div>
+
+  @if (rect; as r) {
+    <editor-ui-anchors [rect]="r"></editor-ui-anchors>
+  }
+  @for (section of sections; track $index) {
+    @if (section.title) {
+      <h5>{{ tr(section.title) }}</h5>
+    }
+    @for (f of section.fields; track f.key) {
+      @switch (f.kind) {
+        @case ('font') {
+          <div class="row"><span>{{ tr(f.label) }}</span> <editor-font-slot [uri]="value(f)" (picked)="set(f, $event)"></editor-font-slot></div>
+          @if (!value(f) && f.hint) {
+            <p class="hint">{{ tr(f.hint) }}</p>
+          }
+        }
+        @case ('image') {
+          <editor-texture-slot [label]="tr(f.label)" [textureUri]="value(f)" (textureSelected)="setImage(f, $event)"></editor-texture-slot>
+        }
+        @case ('group') {
+          <div class="row" [title]="f.hint ? tr(f.hint) : ''">
+            <span>{{ tr(f.label) }}</span>
+            <div class="parts">
+              @for (part of f.parts; track part) {
+                <label [title]="tr('part.' + part)"><small>{{ tr('part.' + part + '_short') }}</small><input type="number" [step]="f.step" [value]="fields.round(value(f)[part])" (change)="setPart(f, part, $event)"></label>
+              }
+            </div>
+          </div>
+        }
+        @default {
+          <label class="row" [title]="f.hint ? tr(f.hint) : ''">
+            <span>{{ tr(f.label) }}</span>
+            @switch (f.kind) {
+              @case ('number') {
+                <input type="number" [step]="f.step" [value]="fields.round(value(f))" (change)="setNumber(f, $event)">
+              }
+              @case ('slider') {
+                <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="value(f)" (input)="setNumber(f, $event)"><output>{{ fields.round(value(f)) }}</output>
+              }
+              @case ('switch') {
+                <input type="checkbox" [checked]="value(f)" (change)="set(f, !value(f))">
+              }
+              @case ('color') {
+                <input type="color" [value]="fields.hex(value(f))" (input)="setColor(f, $event)">
+                <input type="range" min="0" max="1" step="0.01" [value]="value(f).a" (input)="setAlpha(f, $event)" [title]="tr('label.alpha')" [attr.aria-label]="tr('label.alpha')">
+              }
+              @case ('choice') {
+                <select (change)="setChoice(f, $event)">
+                  @for (o of f.options; track o.value) {
+                    <option [value]="o.value" [selected]="o.value === value(f)">{{ tr(o.label) }}</option>
+                  }
+                </select>
+              }
+              @case ('line') {
+                <input type="text" [value]="value(f)" (input)="set(f, $any($event.target).value)">
+              }
+              @case ('lines') {
+                <textarea rows="2" [value]="value(f)" (input)="set(f, $any($event.target).value)"></textarea>
+              }
+            }
+          </label>
+        }
+      }
+    }
+  }
+</editor-inpector-toggle-panel>

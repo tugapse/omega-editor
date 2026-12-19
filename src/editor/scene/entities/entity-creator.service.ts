@@ -10,13 +10,17 @@ import { HeightmapFileService } from '@editor/terrain/heightmap/heightmap-file.s
 import { TerrainFactory } from '@editor/terrain/creation/terrain-factory';
 import { TerrainPlacement } from '@editor/terrain/creation/terrain-placement';
 import { AudioEntities } from '@editor/scene/entities/audio-entities';
+import { UiEntitiesService } from '@editor/ui/entities/ui-entities.service';
+import { UI_KINDS } from '@editor/ui/entities/ui-kinds';
+import { WaterEntities } from '@editor/scene/entities/water-entities';
 import { FrontPlacement } from '@editor/scene/entities/front-placement';
 import { EntityTree } from '@editor/scene/entities/entity-tree';
 
 const tr = scoped('editor.scene_tree');
+const uiTr = scoped('editor.ui_kinds');
 
 /** What kind of thing an entity is, for grouping them in menus. */
-export type EntityGroup = 'empty' | 'primitive' | 'sound' | 'terrain' | 'light' | 'camera' | 'other';
+export type EntityGroup = 'empty' | 'primitive' | 'sound' | 'terrain' | 'water' | 'text' | 'ui' | 'light' | 'camera' | 'other';
 
 /** Something that can be added to a scene. */
 export interface EntityKind {
@@ -24,6 +28,9 @@ export interface EntityKind {
   metadata: ClassMetadata;
   /** Null when the user gives up (e.g. cancels a file picker). */
   create: () => SceneEntity | null | Promise<SceneEntity | null>;
+  /** It finds its own place in the scene, in place of `create`. */
+  add?: (parent: SceneEntity | null) => Promise<void>;
+  icon?: string;
 }
 
 /** Registered classes that are not offered. */
@@ -36,6 +43,7 @@ export class EntityCreatorService {
   private readonly ops = inject(EntityOpsService);
   private readonly terrainDialog = inject(TerrainDialogService);
   private readonly files = inject(HeightmapFileService);
+  private readonly ui = inject(UiEntitiesService);
 
   /** What the editor makes itself. */
   private readonly builtIn: EntityKind[] = [
@@ -46,6 +54,11 @@ export class EntityCreatorService {
     this.kind('sound', tr('label.sound_emitter'), tr('label.sound'), tr('label.sound_emitter_description'), (name) => AudioEntities.createEmitter(name)),
     this.kind('terrain', tr('label.terrain'), tr('label.terrain'), tr('label.terrain_description'), () => this.flatTerrain()),
     this.kind('terrain', tr('label.terrain_heightmap'), tr('label.terrain'), tr('label.terrain_heightmap_description'), () => this.heightmapTerrain()),
+    this.kind('water', tr('label.water'), tr('label.terrain'), tr('label.water_description'), (name) => WaterEntities.create(this.editor.gl, name)),
+    this.kind('text', uiTr('label.text_world'), uiTr('label.group'), uiTr('info.text_world'), (name) => UiEntitiesService.text(this.editor.gl, name)),
+    this.uiKind('canvas', 'fa-table-columns', () => this.ui.addCanvas('screen')),
+    this.uiKind('canvas_world', 'fa-panorama', () => this.ui.addCanvas('world')),
+    ...UI_KINDS.map((k) => this.uiKind(k.kind, k.icon, (parent) => this.ui.add(k.kind, parent))),
   ];
 
   /** Everything that can be added now: the editor's own, then the engine's and the project's registered classes. */
@@ -67,6 +80,7 @@ export class EntityCreatorService {
    * @param parent The entity it goes under; null: the top of the scene.
    */
   async add(kind: EntityKind, parent: SceneEntity | null = null): Promise<void> {
+    if (kind.add) return kind.add(parent);
     const scene = this.editor.scene;
     const entity = scene ? await kind.create() : null;
     // Another scene may have opened while a dialog waited.
@@ -81,6 +95,11 @@ export class EntityCreatorService {
 
   private kind(group: EntityGroup, name: string, path: string, description: string, make: (name: string) => ReturnType<EntityKind['create']>): EntityKind {
     return { group, metadata: { name, type: ClassType.Entity, path, description }, create: () => make(this.freeName(name)) };
+  }
+
+  private uiKind(key: string, icon: string, add: NonNullable<EntityKind['add']>): EntityKind {
+    const metadata = { name: uiTr(`label.${key}`), type: ClassType.Entity, path: uiTr('label.group'), description: uiTr(`info.${key}`) };
+    return { group: 'ui', icon, metadata, add, create: () => null };
   }
 
   private freeName(base: string): string {

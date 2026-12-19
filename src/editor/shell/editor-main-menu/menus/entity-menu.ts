@@ -37,6 +37,9 @@ export class EntityMenu {
       ...add('camera', 'fa-camera'),
       ...add('sound', 'fa-volume-high'),
       ...group('add-terrain', tr('menu.terrain'), 'fa-mountain', add('terrain', 'fa-mountain')),
+      ...add('water', 'fa-water'),
+      ...add('text', 'fa-font'),
+      ...group('add-ui', tr('menu.ui'), 'fa-table-columns', kinds.filter((k) => k.group === 'ui').map((k) => this.row(k, k.icon ?? 'fa-square'))),
       ...group('add-other', tr('menu.project_entities'), 'fa-puzzle-piece', add('other', 'fa-puzzle-piece')),
       ...this.selection(),
     ];
@@ -54,7 +57,7 @@ export class EntityMenu {
     return [
       {
         id: 'focus', label: tr('menu.focus'), icon: 'fa-crosshairs', shortcut: 'F', separatorBefore: true,
-        disabled: !entity || this.editor.viewMode() === 'game', run: () => this.editor.focusEntity(entity),
+        disabled: !entity || this.editor.viewMode() !== 'scene', run: () => this.editor.focusEntity(entity),
       },
       ...shared.map((n) => ({ ...n, separatorBefore: false })),
     ];

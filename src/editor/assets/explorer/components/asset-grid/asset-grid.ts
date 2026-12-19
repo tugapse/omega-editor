@@ -214,8 +214,7 @@ export class AssetGridComponent implements AfterViewChecked {
    */
   thumb(entry: AssetEntry): string | undefined {
     if (entry.kind !== 'file') return undefined;
-    // Images are scaled down here; scenes and prefabs have a picture taken when saved.
-    if (entry.type !== 'image' && !entry.thumbnailAt) return undefined;
+    if (!AssetTree.hasPicture(entry)) return undefined;
     const url = this.thumbs().get(entry.id);
     if (!url && !entry.deletedAt) this.visible.emit(entry);
     return url;

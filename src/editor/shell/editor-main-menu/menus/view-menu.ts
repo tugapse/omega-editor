@@ -21,9 +21,10 @@ export class ViewMenu {
     const mode = this.editor.viewMode();
     return [
       { id: 'scene-view', label: tr('menu.scene_view'), checked: mode === 'scene', radio: true, run: () => this.editor.setViewMode('scene') },
+      { id: 'ui-view', label: tr('menu.ui_view'), checked: mode === 'ui', radio: true, run: () => this.editor.setViewMode('ui') },
       { id: 'game-view', label: tr('menu.game_view'), checked: mode === 'game', radio: true, run: () => this.editor.setViewMode('game') },
-      { id: 'view-2d', label: tr('menu.view_2d'), checked: this.editor.viewport2D(), separatorBefore: true, disabled: mode === 'game', run: () => this.editor.setViewport2D(!this.editor.viewport2D()) },
-      { id: 'tool', label: tr('menu.tool'), icon: 'fa-arrows-up-down-left-right', disabled: mode === 'game', children: this.tools() },
+      { id: 'view-2d', label: tr('menu.view_2d'), checked: this.editor.viewport2D(), separatorBefore: true, disabled: mode !== 'scene', run: () => this.editor.setViewport2D(!this.editor.viewport2D()) },
+      { id: 'tool', label: tr('menu.tool'), icon: 'fa-arrows-up-down-left-right', disabled: mode !== 'scene', children: this.tools() },
       {
         id: 'aspect', label: tr('menu.game_shape'), icon: 'fa-tv',
         children: GAME_ASPECTS.map((a) => ({
