@@ -1160,7 +1160,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.inspectors.sky_inspector.info.cirrus": "Thin ice clouds, over the others",
   "editor.inspectors.sky_inspector.info.rays": "Light that comes through between clouds, trees and hills",
   "editor.inspectors.sky_inspector.info.volumetric": "Clouds with height and relief, lit through themselves. They are seen from below.",
-  "editor.inspectors.sky_inspector.info.height": "From the base of the clouds to the tops of the highest, when they have a volume",
+  "editor.inspectors.sky_inspector.info.height": "From the base of the clouds to the tops of the highest, when they have a volume. Smaller clouds (more Detail) are as much lower",
   "editor.inspectors.sky_inspector.info.shadows": "How dark the shadow of the clouds is on the terrain, water and objects. 0% for none.",
   "editor.inspectors.sky_inspector.info.tiling": "More makes the clouds smaller",
   "editor.inspectors.sky_inspector.info.seed": "Other clouds for each number",
