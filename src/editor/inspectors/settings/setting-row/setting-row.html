@@ -1,10 +1,33 @@
 @let f = field;
-<label class="row" [title]="f.hint ? tr(f.hint) : ''">{{ tr(f.label) }}
-  @if (f.kind === 'number') {
-    <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="fields.number(target, f)" (input)="setNumber(f, $event)"><span>{{ fields.text(target, f) }}</span>
-  } @else if (f.kind === 'color') {
-    <input type="color" [value]="fields.hex(target, f)" (input)="setColor(f, $event)">
-  } @else {
-    <input type="checkbox" [checked]="target.get(f.at)" (change)="target.set(f.at, !target.get(f.at))">
-  }
-</label>
+@if (f.kind === 'vector') {
+  <div class="row" [title]="f.hint ? tr(f.hint) : ''">{{ tr(f.label) }}
+    <div class="parts">
+      @for (p of f.parts; track p) {
+        <label><small>{{ p.toUpperCase() }}</small><input type="number" [step]="f.step" [value]="part(f, p)" (change)="setPart(f, p, $event)"></label>
+      }
+    </div>
+  </div>
+} @else {
+  <label class="row" [title]="f.hint ? tr(f.hint) : ''">{{ tr(f.label) }}
+    @switch (f.kind) {
+      @case ('number') {
+        <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="fields.number(target, f)" (input)="setNumber(f, $event)"><span>{{ fields.text(target, f) }}</span>
+      }
+      @case ('amount') {
+        <div class="amount"><input type="number" [min]="f.min ?? ''" [step]="f.step" [value]="fields.round(target.get(f.at))" (change)="setAmount(f, $event)">@if (f.unit) { <small>{{ f.unit }}</small> }</div>
+      }
+      @case ('choice') {
+        <select (change)="setChoice(f, $event)">@for (o of f.options(target); track o.value) { <option [value]="o.value" [selected]="o.value === target.get(f.at)">{{ name(o) }}</option> }</select>
+      }
+      @case ('color') {
+        <input type="color" [value]="fields.hex(target, f)" (input)="setColor(f, $event)">
+      }
+      @case ('text') {
+        <input type="text" [value]="target.get(f.at)" (change)="target.set(f.at, $any($event.target).value)" spellcheck="false">
+      }
+      @default {
+        <input type="checkbox" [checked]="target.get(f.at)" (change)="target.set(f.at, !target.get(f.at))">
+      }
+    }
+  </label>
+}

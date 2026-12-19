@@ -1,0 +1,9 @@
+@for (section of sections; track $index) {
+  @let fields = fieldsOf(section);
+  @if (fields.length) {
+    @if (section.title) {
+      <h5>{{ tr(section.title) }}</h5>
+    }
+    @for (f of fields; track f.at) { <editor-setting-row [field]="f" [target]="target" [tr]="tr"></editor-setting-row> }
+  }
+}

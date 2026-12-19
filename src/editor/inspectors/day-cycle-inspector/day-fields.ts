@@ -1,11 +1,9 @@
-import { color, number, SettingField, toggle } from '../settings/setting-fields';
+import { color, number, SettingSection, toggle } from '../settings/setting-fields';
 import { DayTarget } from './day-target';
 
-export interface DaySection {
-  title: string;
+export interface DaySection extends SettingSection {
   /** Whether it counts for this day; absent: always. */
   when?: (day: DayTarget) => boolean;
-  fields: SettingField[];
 }
 
 const AIR = { modes: ['atmosphere'] }, COLORS = { modes: ['colors'] }, NO_AIR = { modes: ['colors', 'picture'] };

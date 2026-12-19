@@ -1,22 +1,5 @@
 @if (behaviour) {
-  <editor-inpector-toggle-panel
-    [title]="label"
-    [rightAlign]="true"
-    [collapsed]="true"
-  >
-    <div class="header-content" header-content>
-      <app-boolean-inspector
-        align="right"
-        [active]="behaviour.active"
-        (change)="behaviour.active = !behaviour.active"
-      ></app-boolean-inspector>
-      <app-icon
-        class="icon"
-        iconName="fa-trash"
-        (click)="onRemoveBehaviourRequested()"
-      ></app-icon>
-    </div>
-
+  <editor-behaviour-panel [behaviour]="behaviour" [heading]="label" [collapsed]="true">
     @for (item of _properties; track $index) {
       @switch (item.type) {
         @case ("entity") {
@@ -78,5 +61,5 @@
         }
       </editor-inpector-toggle-panel>
     }
-  </editor-inpector-toggle-panel>
+  </editor-behaviour-panel>
 }

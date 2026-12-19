@@ -1,9 +1,4 @@
-<editor-inpector-toggle-panel [title]="title" [rightAlign]="true" [collapsed]="false">
-  <div class="header-content" header-content>
-    <input type="checkbox" [checked]="behaviour.active" (change)="behaviour.active = !behaviour.active" [title]="tr('label.active')" [attr.aria-label]="tr('label.active')">
-    <app-icon class="icon" iconName="fa-trash" (click)="remove()"></app-icon>
-  </div>
-
+<editor-behaviour-panel [behaviour]="behaviour" [heading]="title">
   @if (emitter; as e) {
     <h5>{{ tr('title.sound') }}</h5>
     <editor-clip-list [emitter]="e"></editor-clip-list>
@@ -49,4 +44,4 @@
 
   <h5>{{ tr('title.filters') }}</h5>
   <editor-filter-list [owner]="behaviour"></editor-filter-list>
-</editor-inpector-toggle-panel>
+</editor-behaviour-panel>

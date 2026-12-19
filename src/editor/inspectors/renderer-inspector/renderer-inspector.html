@@ -1,0 +1,14 @@
+<editor-behaviour-panel [behaviour]="renderer" [heading]="title">
+  @if (renderer.shader; as shader) {
+    @if (hasKnownMaterial) {
+      <editor-material-settings [material]="shader.material"></editor-material-settings>
+    } @else {
+      <editor-shader-inspector [isChild]="true" [label]="tr('title.shader')" [shader]="shader"></editor-shader-inspector>
+    }
+  }
+  <h5>{{ tr('title.shadows') }}</h5>
+  <editor-setting-sections [sections]="shadows" [target]="target" [tr]="tr"></editor-setting-sections>
+  <editor-inpector-toggle-panel [title]="tr('title.drawing')" [isChild]="true" [collapsed]="true">
+    <editor-setting-sections [sections]="drawing" [target]="target" [tr]="tr"></editor-setting-sections>
+  </editor-inpector-toggle-panel>
+</editor-behaviour-panel>

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Cameras, lights, the scene, mesh renderers with the engine's materials, Rotation, Flying camera and Animator have inspectors of their own: named settings with units and explanations, and only the ones that count. Behaviours and materials of a project keep the general inspector.
+- Every behaviour's inspector but physics has the same header, to turn it on or off and to remove it.
+
+### Fixed
+
+- Choosing a colour in the sky's and the day cycle's inspectors no longer changes its alpha.
+- A texture filter with smaller copies was also set for seeing it up close, which WebGL does not take.
+
 ## 0.22.0 (2026-12-19)
 
 ### Added

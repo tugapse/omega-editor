@@ -1,9 +1,4 @@
-<editor-inpector-toggle-panel [title]="title" [rightAlign]="true" [collapsed]="false">
-  <div class="header-content" header-content>
-    <input type="checkbox" [checked]="behaviour.active" (change)="behaviour.active = !behaviour.active" [title]="tr('label.active')" [attr.aria-label]="tr('label.active')">
-    <app-icon class="icon" iconName="fa-trash" (click)="remove()"></app-icon>
-  </div>
-
+<editor-behaviour-panel [behaviour]="behaviour" [heading]="title">
   @if (rect; as r) {
     <editor-ui-anchors [rect]="r"></editor-ui-anchors>
   }
@@ -68,4 +63,4 @@
       }
     }
   }
-</editor-inpector-toggle-panel>
+</editor-behaviour-panel>

@@ -1,0 +1,7 @@
+<editor-inpector-toggle-panel [title]="heading" [rightAlign]="true" [collapsed]="collapsed">
+  <div class="header-content" header-content>
+    <input type="checkbox" [checked]="behaviour.active" (change)="behaviour.active = !behaviour.active" [title]="tr('label.active')" [attr.aria-label]="tr('label.active')">
+    <app-icon class="icon" iconName="fa-trash" [title]="tr('button.remove')" (click)="remove()"></app-icon>
+  </div>
+  <ng-content></ng-content>
+</editor-inpector-toggle-panel>
