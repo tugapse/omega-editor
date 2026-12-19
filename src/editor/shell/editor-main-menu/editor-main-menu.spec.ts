@@ -4,6 +4,7 @@ import { MenuNode } from '@editor/shell/context-menu/context-menu.model';
 import { EditorHostService } from '@editor/core/editor-host.service';
 import { EditorService } from '@editor/core/editor.service';
 import { SceneTreeMenuService } from '@editor/scene/tree/scene-tree-menu.service';
+import { VERSIONS } from '../../../app/versions';
 import { testProviders } from '../../../testing/test-providers';
 import { EditorMainMenu } from './editor-main-menu';
 
@@ -27,6 +28,13 @@ describe('EditorMainMenu', () => {
       expect(new Set(ids).size).withContext(id).toBe(ids.length);
       expect(items(id).filter((n) => !n.label).map((n) => n.id)).withContext(id).toEqual([]);
     }
+  });
+
+  it('shows the versions of the editor and of the engine in Help', () => {
+    expect(item('help', 'editor-version').label).toContain(VERSIONS.editor);
+    expect(item('help', 'engine-version').label).toContain(VERSIONS.engine);
+    expect(VERSIONS.editor).toMatch(/^\d+\.\d+\.\d+/);
+    expect(VERSIONS.engine).toMatch(/^\d+\.\d+\.\d+/);
   });
 
   it('offers what acts on a selection only with one', () => {

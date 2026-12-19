@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The versions of the editor and of the engine, at the top of the home page and in the Help menu.
+
 ## 0.20.0 (2026-12-19)
 
 ### Added
