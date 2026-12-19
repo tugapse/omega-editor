@@ -1,5 +1,5 @@
 import { vec3 } from 'gl-matrix';
-import { Camera, CameraType, Light, RendererBehaviour, Scene, SceneEntity, TerrainBehaviour } from 'omega-game-engine';
+import { Camera, CameraType, Light, RendererBehaviour, Scene, SceneEntity, TerrainBehaviour, TextBehaviour, UiCanvas, WaterBehaviour } from 'omega-game-engine';
 import { SceneRaycast } from '@editor/assets/explorer/scene-raycast';
 import { Viewport2D } from '@editor/viewport/camera/viewport-2d';
 
@@ -8,8 +8,10 @@ const REACH = 30;
 const REACH_HEIGHTS = 2;
 /** With nothing there, they go this far in front of the camera (m). */
 const AIR_DISTANCE = 8;
-/** Lights and cameras stand this far above the ground, not in it (m). */
+/** Lights, cameras and what is to be read stand this far above the ground, not in it (m). */
 const STAND_HEIGHT = 2;
+/** Water covers what the camera looks at by this much (m). */
+const WATER_DEPTH = 0.5;
 
 interface Spot {
   point: vec3;
@@ -30,6 +32,10 @@ export class FrontPlacement {
     const { point, onGround } = FrontPlacement.spot(others, camera);
     const lift = onGround ? FrontPlacement.lift(entity) : 0;
     entity.transform.setWorldPosition(point[0], point[1] + lift, point[2]);
+    if (FrontPlacement.isRead(entity)) {
+      const eye = camera.transform.worldPosition;
+      entity.transform.setLocalRotation(0, (Math.atan2(eye[0] - point[0], eye[2] - point[2]) * 180) / Math.PI, 0);
+    }
     entity.transform.updateMatrices();
   }
 
@@ -75,13 +81,19 @@ export class FrontPlacement {
 
   /** How far above the ground the entity's origin goes, so it stands on it. */
   private static lift(entity: SceneEntity): number {
-    if (entity instanceof Camera || entity instanceof Light) return STAND_HEIGHT;
+    if (entity instanceof Camera || entity instanceof Light || FrontPlacement.isRead(entity)) return STAND_HEIGHT;
+    if (entity.getBehaviour(WaterBehaviour)) return WATER_DEPTH;
     const vertices = entity.getBehaviour(RendererBehaviour)?.mesh?.meshData?.vertices;
     if (!vertices?.length) return 0;
     const m = entity.transform.modelMatrix;
     let lowest = Infinity;
     for (const v of vertices) lowest = Math.min(lowest, m[1] * v[0] + m[5] * v[1] + m[9] * v[2]);
     return -lowest;
+  }
+
+  /** Text and screens of the world: they face who puts them there. */
+  private static isRead(entity: SceneEntity): boolean {
+    return !!entity.getBehaviour(TextBehaviour) || !!entity.getBehaviour(UiCanvas);
   }
 
   private static isPartOf(entity: SceneEntity, root: SceneEntity): boolean {

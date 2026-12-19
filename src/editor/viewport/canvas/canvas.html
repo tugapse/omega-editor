@@ -2,6 +2,10 @@
   <canvas #glCanvas [style.width.px]="canvasSize?.width" [style.height.px]="canvasSize?.height"></canvas>
 </div>
 
+@if (viewMode() === "ui") {
+  <editor-ui-stage></editor-ui-stage>
+}
+
 @if (viewMode() === "game" && gameCameraMissing()) {
   <div class="no-camera">
     <i class="fa fa-video-slash"></i>

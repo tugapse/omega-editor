@@ -1,0 +1,40 @@
+<div class="anchors">
+  <div class="grid" role="group" [attr.aria-label]="tr('label.anchor')">
+    @for (a of places; track a) {
+      <button type="button" [class.on]="current === a" [attr.aria-pressed]="current === a" (click)="anchor(a, $event)" [title]="tr('anchor.' + a.replace('-', '_'))"><span class="spot" [class]="a"></span></button>
+    }
+  </div>
+  <div class="stretches">
+    @for (a of stretches; track a) {
+      <button type="button" [class.on]="current === a" [attr.aria-pressed]="current === a" (click)="anchor(a, $event)" [title]="tr('anchor.' + a.replace('-', '_'))"><span class="spot" [class]="a"></span></button>
+    }
+  </div>
+  <p class="hint">{{ tr('info.anchor') }}</p>
+</div>
+
+@for (a of axes; track a.axis) {
+  <div class="row">
+    <span>{{ tr(rect.stretches(a.axis) ? 'label.margins_' + a.axis : 'label.place_' + a.axis) }}</span>
+    <div class="parts">
+      @if (rect.stretches(a.axis)) {
+        <label><small>{{ tr('part.' + a.start + '_short') }}</small><input type="number" [title]="tr('part.' + a.start)" [value]="round(margins(rect, a.axis).start)" (change)="setMargin(a.axis, 'start', $event)"></label>
+        <label><small>{{ tr('part.' + a.end + '_short') }}</small><input type="number" [title]="tr('part.' + a.end)" [value]="round(margins(rect, a.axis).end)" (change)="setMargin(a.axis, 'end', $event)"></label>
+      } @else {
+        <label><small>{{ tr('part.' + a.axis + '_short') }}</small><input type="number" [title]="tr('label.position')" [value]="round(rect.position[a.axis])" (change)="setPoint('position', a.axis, $event)"></label>
+        <label><small>{{ tr('part.size_' + a.axis + '_short') }}</small><input type="number" min="0" [title]="tr('part.size_' + a.axis)" [value]="round(rect.size[a.axis])" (change)="setPoint('size', a.axis, $event)"></label>
+      }
+    </div>
+  </div>
+}
+<div class="row" [title]="tr('info.pivot')">
+  <span>{{ tr('label.pivot') }}</span>
+  <div class="parts">
+    @for (a of axes; track a.axis) {
+      <label><small>{{ tr('part.' + a.axis + '_short') }}</small><input type="number" step="0.1" [value]="round(rect.pivot[a.axis])" (change)="setPoint('pivot', a.axis, $event)"></label>
+    }
+  </div>
+</div>
+<label class="row">
+  <span>{{ tr('label.opacity') }}</span>
+  <input type="range" min="0" max="1" step="0.01" [value]="rect.opacity" (input)="rect.opacity = +$any($event.target).value"><output>{{ round(rect.opacity) }}</output>
+</label>

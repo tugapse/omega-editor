@@ -1,0 +1,49 @@
+.anchors {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 4px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 24px);
+  gap: 2px;
+}
+.stretches {
+  display: grid;
+  grid-template-columns: repeat(2, 24px);
+  gap: 2px;
+}
+
+button {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  background: var(--editor-panel-text-input-background);
+  cursor: pointer;
+
+  &:hover { border-color: var(--editor-icon-button-hover-color); }
+  &.on { background: var(--editor-icon-button-selected-background); }
+  &:focus-visible { outline: none; box-shadow: var(--editor-focus-shadow); }
+}
+
+// A small picture of the element in its space.
+.spot {
+  position: absolute;
+  width: 8px;
+  height: 6px;
+  inset: 0;
+  margin: auto;
+  background: var(--editor-panel-text-input-color);
+
+  &.left, &.top-left, &.bottom-left, &.stretch-left { margin-left: 3px; }
+  &.right, &.top-right, &.bottom-right, &.stretch-right { margin-right: 3px; }
+  &.top, &.top-left, &.top-right, &.stretch-top { margin-top: 3px; }
+  &.bottom, &.bottom-left, &.bottom-right, &.stretch-bottom { margin-bottom: 3px; }
+  &.stretch-top, &.stretch-bottom, &.stretch { width: 16px; }
+  &.stretch-left, &.stretch-right, &.stretch { height: 16px; }
+}

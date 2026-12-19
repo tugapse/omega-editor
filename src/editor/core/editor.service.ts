@@ -288,7 +288,7 @@ export class EditorService {
   }
 
   /**
-   * Signal indicating the current view mode ("scene" or "game").
+   * Signal indicating the current view mode ("scene", "ui" or "game").
    */
   public readonly viewMode = signal<ViewMode>("scene");
   /**
@@ -362,6 +362,8 @@ export class EditorService {
     if (this.gameCameraMissing() !== missing)
       this.gameCameraMissing.set(missing);
     if (Camera.mainCamera !== camera) Camera.setMainCamera(camera);
+    // The interface lies over the game, not over the editor's view of the world.
+    if (scene) scene.renderPipeline.ui.enabled = this.viewMode() === "game";
     GameCamera.fit(camera, CanvasViewport.rendererWidth, CanvasViewport.rendererHeight);
   }
 

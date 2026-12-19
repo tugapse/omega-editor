@@ -413,6 +413,7 @@ export class AssetsExplorerComponent implements OnDestroy {
     const id = this.svc.projectId();
     if (!id) return;
     if (file.type === 'image') this.thumbs.request(id, file.id, file.sha256, file.size);
+    else if (file.type === 'font') this.thumbs.request(id, file.id, file.sha256, file.size, false, true);
     else if (file.thumbnailAt) this.thumbs.request(id, file.id, file.thumbnailAt, 0, true);
   }
 
