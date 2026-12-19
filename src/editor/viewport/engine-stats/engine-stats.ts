@@ -16,7 +16,7 @@ const tr = scoped('editor.engine_stats');
 /** The engine's kinds of draws (RenderPipeline.stats). */
 const DRAWN_LABELS: Record<string, string> = {
   ground: 'label.drawn_ground', plants: 'label.drawn_plants', grass: 'label.drawn_grass', rocks: 'label.drawn_rocks',
-  pebbles: 'label.drawn_pebbles', objects: 'label.drawn_objects', shadows: 'label.drawn_shadows',
+  pebbles: 'label.drawn_pebbles', water: 'label.drawn_water', objects: 'label.drawn_objects', shadows: 'label.drawn_shadows',
 };
 
 /**

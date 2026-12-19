@@ -10,13 +10,14 @@ import { HeightmapFileService } from '@editor/terrain/heightmap/heightmap-file.s
 import { TerrainFactory } from '@editor/terrain/creation/terrain-factory';
 import { TerrainPlacement } from '@editor/terrain/creation/terrain-placement';
 import { AudioEntities } from '@editor/scene/entities/audio-entities';
+import { WaterEntities } from '@editor/scene/entities/water-entities';
 import { FrontPlacement } from '@editor/scene/entities/front-placement';
 import { EntityTree } from '@editor/scene/entities/entity-tree';
 
 const tr = scoped('editor.scene_tree');
 
 /** What kind of thing an entity is, for grouping them in menus. */
-export type EntityGroup = 'empty' | 'primitive' | 'sound' | 'terrain' | 'light' | 'camera' | 'other';
+export type EntityGroup = 'empty' | 'primitive' | 'sound' | 'terrain' | 'water' | 'light' | 'camera' | 'other';
 
 /** Something that can be added to a scene. */
 export interface EntityKind {
@@ -46,6 +47,7 @@ export class EntityCreatorService {
     this.kind('sound', tr('label.sound_emitter'), tr('label.sound'), tr('label.sound_emitter_description'), (name) => AudioEntities.createEmitter(name)),
     this.kind('terrain', tr('label.terrain'), tr('label.terrain'), tr('label.terrain_description'), () => this.flatTerrain()),
     this.kind('terrain', tr('label.terrain_heightmap'), tr('label.terrain'), tr('label.terrain_heightmap_description'), () => this.heightmapTerrain()),
+    this.kind('water', tr('label.water'), tr('label.terrain'), tr('label.water_description'), (name) => WaterEntities.create(this.editor.gl, name)),
   ];
 
   /** Everything that can be added now: the editor's own, then the engine's and the project's registered classes. */

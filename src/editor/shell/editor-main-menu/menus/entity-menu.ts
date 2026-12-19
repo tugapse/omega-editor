@@ -37,6 +37,7 @@ export class EntityMenu {
       ...add('camera', 'fa-camera'),
       ...add('sound', 'fa-volume-high'),
       ...group('add-terrain', tr('menu.terrain'), 'fa-mountain', add('terrain', 'fa-mountain')),
+      ...add('water', 'fa-water'),
       ...group('add-other', tr('menu.project_entities'), 'fa-puzzle-piece', add('other', 'fa-puzzle-piece')),
       ...this.selection(),
     ];

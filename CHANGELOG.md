@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Water: Entity → Water adds a sheet of water with waves, a colour that changes with the depth, and foam at the shore and around what stands in it. Its inspector has the waves, colours, foam and light; its size is the entity's scale.
+
 ## 0.19.0 (2026-12-18)
 
 ### Added
