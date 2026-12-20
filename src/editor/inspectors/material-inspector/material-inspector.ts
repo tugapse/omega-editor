@@ -5,7 +5,8 @@ import {
   ITargetProperty,
   ObjectInspector,
 } from '../object-inspector/object-inspector';
-import { Color, ColorMaterial, NumberRange, ResourceHandle, Resources, Texture } from 'omega-game-engine';
+import { Color, ColorMaterial, GraphMaterial, NumberRange, ResourceHandle, Resources, Texture } from 'omega-game-engine';
+import { GraphMaterialFields } from '@editor/shader-graph/material/graph-material-fields';
 import { TextureSlot } from '../texture-slot/texture-slot';
 import { MISSING_TEXTURE_URI, TextureChoice } from '@editor/assets/texture-refs';
 import { TextureInspector } from '../texture-inspector/texture-inspector';
@@ -27,6 +28,7 @@ const tr = scoped('editor.inspectors.material_inspector');
     ObjectInspector,
     TextureInspector,
     TextureSlot,
+    GraphMaterialFields,
   ],
   templateUrl: './material-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -57,6 +59,14 @@ export class MaterialInspector extends ObjectInspector {
    */
   _material!: ColorMaterial;
 
+  /** The material, when a shader graph draws it. */
+  get graphMaterial(): GraphMaterial | null {
+    return this._material instanceof GraphMaterial ? this._material : null;
+  }
+
+  /** A graph material's fields the graph does not use, or shows its own way. */
+  private static readonly GRAPH_HIDDEN = ['graph', 'graphUri', 'values', 'textures', 'uvScale', 'uvOffset', 'normalMapStrength'];
+
   /**
    * @property {string[]} textureKeys - An array of keys corresponding to texture properties in the material.
    */
@@ -74,8 +84,9 @@ export class MaterialInspector extends ObjectInspector {
     }
 
     const object = this._selectedObject.property;
+    const graph = object instanceof GraphMaterial;
     const properties = Object.keys(object)
-      .filter((key) => this.isPropertyValid(key))
+      .filter((key) => this.isPropertyValid(key) && !(graph && MaterialInspector.GRAPH_HIDDEN.includes(key)))
       .map((key) => super.createPropertyViewModel(key, object[key]))
       .filter((p) => !!p.key);
     // Empty slots are not own properties, so read the keys the material saves.
@@ -84,7 +95,7 @@ export class MaterialInspector extends ObjectInspector {
       ...saved.filter((k) => /Tex$/.test(k)),
       ...properties.filter((p) => p.type === 'texture').map((p) => p.key),
     ]);
-    this.textureKeys = [...texKeys];
+    this.textureKeys = graph ? [] : [...texKeys];
     this._properties = properties.filter((p) => p.type !== 'texture');
   }
 

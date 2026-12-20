@@ -3,6 +3,8 @@ import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/in
 import {
   Color,
   NumberRange,
+  GraphShader,
+  GraphUnlitShader,
   Shader,
   ShaderSources,
 } from 'omega-game-engine';
@@ -51,6 +53,11 @@ export class ShaderInspector extends ObjectInspector {
    */
   _shader!: Shader;
 
+  /** A shader graph's shader takes its sources from the graph: no source to pick. */
+  get isGraph(): boolean {
+    return this._shader instanceof GraphShader || this._shader instanceof GraphUnlitShader;
+  }
+
   /**
    * @private
    * @description List of available fragment shader source files for selection.
@@ -89,6 +96,8 @@ export class ShaderInspector extends ObjectInspector {
       type: 'shader',
       property: value,
     };
+    // A graph shader's binding is its own working state, not a setting.
+    if (this.isGraph && !this.denyProperties.includes('binding')) this.denyProperties = [...this.denyProperties, 'binding'];
     this.loadProperties();
     const ignored = ['handle', 'entity', 'entity_picker', 'retro'];
     const debug = false;

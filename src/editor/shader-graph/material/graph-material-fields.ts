@@ -1,0 +1,133 @@
+import { ChangeDetectionStrategy, Component, OnChanges, inject, input, signal } from '@angular/core';
+import { GraphMaterial, GraphProperty, ResourceHandle, Resources, Texture } from 'omega-game-engine';
+import { EditorService } from '@editor/core/editor.service';
+import { WindowService } from '@editor/shell/window/window.service';
+import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
+import { MISSING_TEXTURE_URI, TextureChoice } from '@editor/assets/texture-refs';
+import { TextureSlot } from '@editor/inspectors/texture-slot/texture-slot';
+import { ShaderGraphWindow } from '../window/shader-graph-window';
+import { ShaderGraphDocumentFile } from '../document/shader-graph-document-file';
+import { colorToHex, hexToColor } from '../properties/value-format';
+import { tr } from '../shader-graph.i18n';
+
+/**
+ * A graph material in the inspector: its graph (with a button to edit it)
+ * and its values for the graph's properties.
+ */
+@Component({
+  selector: 'editor-graph-material-fields',
+  imports: [TextureSlot],
+  templateUrl: './graph-material-fields.html',
+  styleUrl: './graph-material-fields.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class GraphMaterialFields implements OnChanges {
+  protected readonly tr = tr;
+  private readonly editor = inject(EditorService);
+  private readonly windows = inject(WindowService);
+  private readonly explorer = inject(AssetsExplorerService);
+
+  readonly material = input.required<GraphMaterial>();
+
+  protected readonly properties = signal<GraphProperty[]>([]);
+  protected readonly failed = signal(false);
+  /** Bumped when a value changes, to read the material again. */
+  protected readonly version = signal(0);
+
+  /** The textures this inspector holds for each material slot, released when replaced. */
+  private static held = new WeakMap<GraphMaterial, Map<string, ResourceHandle<Texture>>>();
+
+  ngOnChanges(): void {
+    this.failed.set(false);
+    this.material().loadGraph().then(
+      (graph) => this.properties.set(graph.properties),
+      () => this.failed.set(true),
+    );
+  }
+
+  /** The .shadergraph file beside the material's compiled graph, if the project has it. */
+  protected graphFile(): { id: string; path: string } | null {
+    const id = this.material().graphUri.replace(/^asset:\/\//, '');
+    const compiled = id ? this.explorer.findFile(id) : undefined;
+    if (!compiled) return null;
+    const path = compiled.path.replace(/\.shader\.json$/i, '.shadergraph');
+    const file = this.explorer.files().find((f) => f.path === path);
+    return file ? { id: file.id, path: file.path } : null;
+  }
+
+  protected graphName(): string {
+    return this.graphFile()?.path.split('/').pop() ?? tr('label.graph_in_material');
+  }
+
+  protected openGraph(): void {
+    const file = this.graphFile(), project = this.explorer.projectId();
+    if (file && project) ShaderGraphWindow.open(this.windows, project, file);
+  }
+
+  protected numbers(p: GraphProperty): number[] {
+    this.version();
+    return this.material().numbersOf(p);
+  }
+
+  protected hex(p: GraphProperty): string {
+    return colorToHex(this.numbers(p));
+  }
+
+  protected setNumber(p: GraphProperty, index: number, raw: string): void {
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return;
+    const next = [...this.numbers(p)];
+    next[index] = n;
+    this.set(p, next);
+  }
+
+  protected setHex(p: GraphProperty, hex: string): void {
+    this.set(p, hexToColor(hex, this.numbers(p)[3] ?? 1));
+  }
+
+  protected reset(p: GraphProperty): void {
+    delete this.material().values[p.name];
+    this.changed();
+  }
+
+  protected hasOwn(p: GraphProperty): boolean {
+    this.version();
+    return p.type === 'texture' ? !!this.material().textures[p.name] : !!this.material().values[p.name];
+  }
+
+  protected textureOf(p: GraphProperty): Texture | null {
+    this.version();
+    return this.material().textures[p.name] ?? null;
+  }
+
+  protected async setTexture(p: GraphProperty, choice: TextureChoice | null): Promise<void> {
+    const material = this.material();
+    let slots = GraphMaterialFields.held.get(material);
+    if (!slots) GraphMaterialFields.held.set(material, (slots = new Map()));
+    slots.get(p.name)?.release();
+    slots.delete(p.name);
+    if (!choice) {
+      delete material.textures[p.name];
+      this.changed();
+      return;
+    }
+    try {
+      const handle = await Resources.for(this.editor.gl).textures.acquire(choice.uri ?? MISSING_TEXTURE_URI);
+      slots.set(p.name, handle);
+      material.textures[p.name] = handle.value;
+      this.changed();
+    } catch (error) {
+      console.error(`[GraphMaterialFields] Could not load texture ${choice.uri}`, error);
+    }
+  }
+
+  private set(p: GraphProperty, numbers: number[]): void {
+    this.material().values[p.name] = numbers;
+    this.changed();
+  }
+
+  private changed(): void {
+    this.version.update((v) => v + 1);
+    this.editor.onSceneUpdated.emit(this.editor.scene);
+  }
+}

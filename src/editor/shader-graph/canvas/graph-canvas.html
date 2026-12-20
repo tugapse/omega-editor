@@ -1,0 +1,27 @@
+<div class="world" [style.transform]="transform()">
+  <svg class="links">
+    @for (link of links(); track link.id) {
+      <path [attr.d]="link.path" [attr.stroke]="link.color"></path>
+    }
+    @if (loose(); as l) {
+      <path class="loose" [attr.d]="l.path" [attr.stroke]="l.color"></path>
+    }
+  </svg>
+  @for (node of state.graph().nodes; track node.id) {
+    <editor-graph-node-view
+      [node]="node"
+      [selected]="state.selection().has(node.id)"
+      [problem]="problems().get(node.id) ?? null"
+      [linkedInputs]="linkedInputs().get(node.id) ?? noLinks"
+      [portTypes]="state.result().portTypes"
+      (grab)="onGrab(node.id, $event)"
+      (portPress)="onPortPress($event)"
+    ></editor-graph-node-view>
+  }
+</div>
+@if (palette(); as p) {
+  <editor-node-palette [x]="p.x" [y]="p.y" [unavailable]="unavailable()" (pick)="addFromPalette($event)" (close)="closePalette()"></editor-node-palette>
+}
+@if (!state.graph().nodes.length) {
+  <p class="empty">{{ tr('status.empty_graph') }}</p>
+}

@@ -1,0 +1,273 @@
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, output, signal } from '@angular/core';
+import { PortRef } from '../model/graph-types';
+import { NodeRegistry } from '../nodes/node-registry';
+import { ShaderGraphState } from '../state/shader-graph.state';
+import { tr } from '../shader-graph.i18n';
+import { NodePalette } from '../palette/node-palette';
+import { GraphNodeView, PortPress } from './graph-node-view';
+import { graphBounds, linkPath, portPosition } from './node-layout';
+import { PORT_COLORS } from './port-colors';
+
+/** The view onto the canvas: an offset in pixels and a zoom. */
+interface View {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+/** What the pointer is doing. */
+type Gesture =
+  | { kind: 'pan'; id: number; x: number; y: number; moved: boolean }
+  | { kind: 'move'; id: number; x: number; y: number; drag: string }
+  | { kind: 'link'; id: number; from: PortRef };
+
+let drags = 0;
+
+/**
+ * The graph's canvas: nodes, links, panning (drag the background or the
+ * middle button), zoom (wheel), moving nodes, linking ports (drag from an
+ * output; drag a linked input away to unlink it) and the palette (right click
+ * or Space).
+ */
+@Component({
+  selector: 'editor-graph-canvas',
+  imports: [GraphNodeView, NodePalette],
+  templateUrl: './graph-canvas.html',
+  styleUrl: './graph-canvas.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    tabindex: '0',
+    '(pointerdown)': 'onBackgroundDown($event)',
+    '(pointermove)': 'onMove($event)',
+    '(pointerup)': 'onUp($event)',
+    '(pointercancel)': 'onUp($event)',
+    '(wheel)': 'onWheel($event)',
+    '(contextmenu)': 'onContextMenu($event)',
+    '(keydown)': 'onKey($event)',
+  },
+})
+export class GraphCanvas {
+  protected readonly tr = tr;
+  protected readonly state = inject(ShaderGraphState);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** A short message for the window to show (a link refused). */
+  readonly notice = output<string>();
+
+  protected readonly view = signal<View>({ x: 0, y: 0, zoom: 1 });
+  protected readonly palette = signal<{ x: number; y: number; at: { x: number; y: number } } | null>(null);
+  /** The link being dragged, from its output to the pointer (canvas units). */
+  protected readonly loose = signal<{ path: string; color: string } | null>(null);
+  private gesture: Gesture | null = null;
+  private pointer = { x: 0, y: 0 };
+
+  protected readonly transform = computed(() => {
+    const v = this.view();
+    return `translate(${v.x}px, ${v.y}px) scale(${v.zoom})`;
+  });
+
+  protected readonly links = computed(() => {
+    const graph = this.state.graph();
+    const types = this.state.result().portTypes;
+    return graph.links.flatMap((l) => {
+      const a = portPosition(graph, l.from, 'out'), b = portPosition(graph, l.to, 'in');
+      if (!a || !b) return [];
+      const type = types.get(`${l.from.node}:${l.from.port}`) ?? 'float';
+      return [{ id: l.id, path: linkPath(a, b), color: PORT_COLORS[type] }];
+    });
+  });
+
+  /** Linked inputs of each node. */
+  protected readonly linkedInputs = computed(() => {
+    const map = new Map<string, Set<string>>();
+    for (const l of this.state.graph().links) {
+      if (!map.has(l.to.node)) map.set(l.to.node, new Set());
+      map.get(l.to.node)!.add(l.to.port);
+    }
+    return map;
+  });
+
+  /** Each node's problem, in words. */
+  protected readonly problems = computed(() => {
+    const map = new Map<string, string>();
+    for (const p of this.state.result().problems) if (p.nodeId && !map.has(p.nodeId)) map.set(p.nodeId, tr(`error.${p.code}`, p.args));
+    return map;
+  });
+
+  protected readonly unavailable = computed(() => new Set(
+    NodeRegistry.all().filter((d) => d.single && this.state.graph().nodes.some((n) => n.type === d.type)).map((d) => d.type),
+  ));
+
+  protected readonly noLinks: ReadonlySet<string> = new Set();
+
+  /** Shows every node, centred. */
+  frame(): void {
+    const bounds = graphBounds(this.state.graph());
+    const rect = this.host.nativeElement.getBoundingClientRect();
+    if (!bounds || !rect.width) return;
+    const zoom = Math.min(Math.max(Math.min((rect.width - 80) / bounds.width, (rect.height - 80) / bounds.height), 0.25), 1.25);
+    this.view.set({
+      zoom,
+      x: rect.width / 2 - (bounds.x + bounds.width / 2) * zoom,
+      y: rect.height / 2 - (bounds.y + bounds.height / 2) * zoom,
+    });
+  }
+
+  /** Opens the palette in the middle of the canvas. */
+  openPaletteAtCentre(): void {
+    const rect = this.host.nativeElement.getBoundingClientRect();
+    this.openPalette(rect.left + rect.width / 2 - 110, rect.top + rect.height / 3);
+  }
+
+  /** The canvas point under a screen point. */
+  private toCanvas(clientX: number, clientY: number): { x: number; y: number } {
+    const rect = this.host.nativeElement.getBoundingClientRect(), v = this.view();
+    return { x: (clientX - rect.left - v.x) / v.zoom, y: (clientY - rect.top - v.y) / v.zoom };
+  }
+
+  private openPalette(clientX: number, clientY: number): void {
+    const rect = this.host.nativeElement.getBoundingClientRect();
+    this.palette.set({ x: clientX - rect.left, y: clientY - rect.top, at: this.toCanvas(clientX, clientY) });
+  }
+
+  protected addFromPalette(type: string): void {
+    const at = this.palette()?.at ?? { x: 0, y: 0 };
+    this.state.addNode(type, at.x, at.y);
+    this.palette.set(null);
+    this.host.nativeElement.focus();
+  }
+
+  protected closePalette(): void {
+    this.palette.set(null);
+    this.host.nativeElement.focus();
+  }
+
+  protected onBackgroundDown(event: PointerEvent): void {
+    this.host.nativeElement.focus();
+    if (this.palette()) this.palette.set(null);
+    if (event.button !== 0 && event.button !== 1) return;
+    this.capture(event);
+    this.gesture = { kind: 'pan', id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+  }
+
+  protected onGrab(nodeId: string, event: PointerEvent): void {
+    this.host.nativeElement.focus();
+    this.palette.set(null);
+    const selected = this.state.selection().has(nodeId);
+    if (event.shiftKey || event.ctrlKey || event.metaKey) this.state.select(nodeId, true);
+    else if (!selected) this.state.select(nodeId, false);
+    this.capture(event);
+    this.gesture = { kind: 'move', id: event.pointerId, x: event.clientX, y: event.clientY, drag: `d${++drags}` };
+  }
+
+  protected onPortPress(press: PortPress): void {
+    this.host.nativeElement.focus();
+    this.palette.set(null);
+    let from: PortRef = { node: press.node, port: press.port };
+    if (press.side === 'in') {
+      // Dragging a linked input picks its link up from the output it comes from.
+      const link = this.state.graph().links.find((l) => l.to.node === press.node && l.to.port === press.port);
+      if (!link) return;
+      from = link.from;
+      this.state.disconnect(link.to);
+    }
+    this.capture(press.event);
+    this.gesture = { kind: 'link', id: press.event.pointerId, from };
+    this.updateLoose(press.event);
+  }
+
+  protected onMove(event: PointerEvent): void {
+    this.pointer = { x: event.clientX, y: event.clientY };
+    const g = this.gesture;
+    if (!g || g.id !== event.pointerId) return;
+    if (g.kind === 'pan') {
+      const dx = event.clientX - g.x, dy = event.clientY - g.y;
+      if (Math.abs(dx) + Math.abs(dy) > 2) g.moved = true;
+      this.view.update((v) => ({ ...v, x: v.x + dx, y: v.y + dy }));
+      g.x = event.clientX;
+      g.y = event.clientY;
+    } else if (g.kind === 'move') {
+      const zoom = this.view().zoom;
+      this.state.moveNodes(this.state.selection(), (event.clientX - g.x) / zoom, (event.clientY - g.y) / zoom, g.drag);
+      g.x = event.clientX;
+      g.y = event.clientY;
+    } else {
+      this.updateLoose(event);
+    }
+  }
+
+  protected onUp(event: PointerEvent): void {
+    const g = this.gesture;
+    if (!g || g.id !== event.pointerId) return;
+    this.gesture = null;
+    if (g.kind === 'pan' && !g.moved && event.button === 0) this.state.selectNone();
+    if (g.kind === 'link') {
+      this.loose.set(null);
+      const target = this.portAt(event.clientX, event.clientY);
+      if (target?.side === 'in') {
+        const refused = this.state.connect(g.from, { node: target.node, port: target.port });
+        if (refused) this.notice.emit(tr(`status.link_refused_${refused}`));
+      }
+    }
+  }
+
+  protected onWheel(event: WheelEvent): void {
+    event.preventDefault();
+    const rect = this.host.nativeElement.getBoundingClientRect();
+    const px = event.clientX - rect.left, py = event.clientY - rect.top;
+    this.view.update((v) => {
+      const zoom = Math.min(Math.max(v.zoom * Math.exp(-event.deltaY * 0.0015), 0.25), 2);
+      const k = zoom / v.zoom;
+      return { zoom, x: px - (px - v.x) * k, y: py - (py - v.y) * k };
+    });
+  }
+
+  protected onContextMenu(event: MouseEvent): void {
+    event.preventDefault();
+    this.openPalette(event.clientX, event.clientY);
+  }
+
+  protected onKey(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return;
+    const mod = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
+    if (event.key === 'Delete' || event.key === 'Backspace') this.state.removeSelected();
+    else if (mod && key === 'z' && event.shiftKey) this.state.redo();
+    else if (mod && key === 'z') this.state.undo();
+    else if (mod && key === 'y') this.state.redo();
+    else if (mod && key === 'c') this.state.copy();
+    else if (mod && key === 'v') this.state.paste();
+    else if (mod && key === 'd') this.state.duplicate();
+    else if (mod && key === 'a') this.state.selectAll();
+    else if (event.key === ' ') this.openPalette(this.pointer.x || 0, this.pointer.y || 0);
+    else if (key === 'f' && !mod) this.frame();
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  private updateLoose(event: PointerEvent): void {
+    const g = this.gesture;
+    if (g?.kind !== 'link') return;
+    const graph = this.state.graph();
+    const a = portPosition(graph, g.from, 'out');
+    if (!a) return;
+    const type = this.state.result().portTypes.get(`${g.from.node}:${g.from.port}`) ?? 'float';
+    this.loose.set({ path: linkPath(a, this.toCanvas(event.clientX, event.clientY)), color: PORT_COLORS[type] });
+  }
+
+  /** The port dot under a screen point. */
+  private portAt(clientX: number, clientY: number): { node: string; port: string; side: string } | null {
+    const el = (document.elementFromPoint(clientX, clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-port]');
+    if (!el) return null;
+    return { node: el.dataset['node']!, port: el.dataset['port']!, side: el.dataset['side']! };
+  }
+
+  private capture(event: PointerEvent): void {
+    try {
+      this.host.nativeElement.setPointerCapture(event.pointerId);
+    } catch {
+      // A pointer that is gone cannot be captured.
+    }
+  }
+}

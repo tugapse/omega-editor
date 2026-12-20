@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Shader graphs: "New → Shader graph" in the assets makes a `.shadergraph` file, and opening it shows the graph editor. Nodes come from a palette (right click or Space): inputs, properties, constants, math, vectors, textures, fresnel, noise, tiling and panning, with one surface output, lit or unlit. Links are checked as they are drawn, problems show on their nodes, and a ball, cube or plane previews the graph as it changes. Undo, redo, copy, paste and duplicate.
+- Saving a graph (Ctrl+S) also compiles it into a `.shader.json` beside it: that file is what the game gets. Objects that use the graph are drawn again with it at once.
+- Drop a shader graph on an object in the viewport to draw its mesh with the graph (undoable). Its material in the inspector shows the graph, a button to edit it and the values of the graph's properties, each of which can go back to the graph's default.
+
 ## 0.22.0 (2026-12-19)
 
 ### Added

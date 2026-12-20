@@ -1,0 +1,89 @@
+/**
+ * @fileoverview What a kind of node is: its ports, its settings and the GLSL
+ * it writes. The registry lists them; the compiler calls `emit`.
+ */
+import { NodeValue, PortType } from '../model/graph-types';
+
+/** Where a node is listed in the palette. */
+export type NodeCategory = 'input' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'output';
+
+/** A port's type: fixed, or 'dynamic' (as wide as the widest dynamic input). */
+export type PortDefType = PortType | 'dynamic';
+
+/** A port of a kind of node. */
+export interface PortDef {
+  id: string;
+  /** Key of its label (shader_graph catalog). */
+  labelKey: string;
+  type: PortDefType;
+  /** Inputs: the value used when nothing is linked (editable on the node). */
+  default?: number[];
+  /** Inputs: GLSL used when nothing is linked, not editable (e.g. `i.uv`). */
+  implicit?: string;
+  /** Inputs: shown only in these modes of the output node. */
+  modes?: readonly string[];
+}
+
+/** A choice of a select setting. */
+export interface SettingOption {
+  value: string;
+  labelKey: string;
+}
+
+/** A setting of a node, edited in the properties panel or on the node. */
+export interface SettingDef {
+  id: string;
+  labelKey: string;
+  kind: 'text' | 'number' | 'vector' | 'color' | 'select' | 'texture';
+  default: NodeValue;
+  /** For 'select'. */
+  options?: readonly SettingOption[];
+}
+
+/** An error a node found while compiling, as a key of the catalog's `error.*` and its values. */
+export interface NodeProblem {
+  code: string;
+  args?: Record<string, string | number>;
+}
+
+/** What a node's `emit` may use. */
+export interface EmitContext {
+  /** An input as GLSL of its resolved type: the link's value, the implicit GLSL or the node's value. */
+  input(port: string): string;
+  /** The resolved type of an input. */
+  inputType(port: string): PortType;
+  /** Whether an input has a link. */
+  linked(port: string): boolean;
+  /** The type of the node's dynamic outputs. */
+  readonly dynamicType: PortType;
+  /** A setting's value, or its default. */
+  setting(id: string): NodeValue;
+  /** Adds GLSL at file scope once (functions), by key. */
+  declare(key: string, glsl: string): void;
+  /**
+   * A uniform for a property, shared by every property node of that name.
+   * @returns The uniform's name, or null when the name is taken by another type (reported).
+   */
+  property(name: string, type: PortType | 'color', defaultValue: NodeValue): string | null;
+  /** Keeps a value in a local variable; returns its name. */
+  temp(type: PortType, expr: string): string;
+  /** Adds a statement to the graph's body. */
+  line(statement: string): void;
+  /** Reports a problem on this node. */
+  problem(problem: NodeProblem): void;
+}
+
+/** A kind of node. */
+export interface NodeDef {
+  /** "category.name", saved in documents: never rename one. */
+  type: string;
+  category: NodeCategory;
+  labelKey: string;
+  inputs: readonly PortDef[];
+  outputs: readonly PortDef[];
+  settings?: readonly SettingDef[];
+  /** Only one in a graph (the output). */
+  single?: boolean;
+  /** Writes the node's GLSL; returns each output's expression by port id. */
+  emit(ctx: EmitContext): Record<string, string>;
+}

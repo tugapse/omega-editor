@@ -1,0 +1,45 @@
+/**
+ * The surface the graph makes: each linked input sets a field of the
+ * engine's GraphOutput; the others keep the material's values.
+ */
+import { NodeDef, PortDef } from './node-definition';
+
+const LIT = ['lit'] as const;
+
+/** The output's inputs, by the GraphOutput field each one sets. */
+export const OUTPUT_FIELDS: readonly (PortDef & { field: string })[] = [
+  { id: 'base_color', field: 'baseColor', labelKey: 'port.base_color', type: 'vec3' },
+  { id: 'alpha', field: 'alpha', labelKey: 'port.alpha', type: 'float' },
+  { id: 'emissive', field: 'emissive', labelKey: 'port.emissive', type: 'vec3' },
+  { id: 'normal', field: 'normal', labelKey: 'port.normal', type: 'vec3', modes: LIT },
+  { id: 'roughness', field: 'roughness', labelKey: 'port.roughness', type: 'float', modes: LIT },
+  { id: 'specular', field: 'specular', labelKey: 'port.specular', type: 'float', modes: LIT },
+  { id: 'metallic', field: 'metallic', labelKey: 'port.metallic', type: 'float', modes: LIT },
+  { id: 'reflection', field: 'reflection', labelKey: 'port.reflection', type: 'float', modes: LIT },
+  { id: 'ao', field: 'ao', labelKey: 'port.ao', type: 'float', modes: LIT },
+  { id: 'alpha_clip', field: 'alphaClip', labelKey: 'port.alpha_clip', type: 'float' },
+];
+
+export const OUTPUT_NODE: NodeDef = {
+  type: 'output.surface',
+  category: 'output',
+  labelKey: 'node.output_surface',
+  single: true,
+  inputs: OUTPUT_FIELDS,
+  outputs: [],
+  settings: [{
+    id: 'mode',
+    labelKey: 'setting.mode',
+    kind: 'select',
+    default: 'lit',
+    options: [{ value: 'lit', labelKey: 'option.lit' }, { value: 'unlit', labelKey: 'option.unlit' }],
+  }],
+  emit: (ctx) => {
+    const mode = String(ctx.setting('mode'));
+    for (const f of OUTPUT_FIELDS) {
+      if (!ctx.linked(f.id) || (f.modes && !f.modes.includes(mode))) continue;
+      ctx.line(`o.${f.field} = ${ctx.input(f.id)};`);
+    }
+    return {};
+  },
+};

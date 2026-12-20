@@ -1,0 +1,14 @@
+<div class="shapes">
+  @for (s of shapes; track s) {
+    <button type="button" [class.on]="shape() === s" (click)="setShape(s)">{{ tr('option.shape_' + s) }}</button>
+  }
+</div>
+<canvas #canvas (pointerdown)="onDown($event)" (pointermove)="onMove($event)" (pointerup)="onUp($event)"
+  (pointercancel)="onUp($event)" (wheel)="onWheel($event)"></canvas>
+@if (failed()) {
+  <p class="message">{{ tr('error.no_webgl') }}</p>
+} @else if (!compiled()) {
+  <p class="message">{{ tr('status.preview_waits') }}</p>
+} @else if (glError()) {
+  <p class="message error" [attr.title]="glError()">{{ tr('error.preview_compile') }}</p>
+}

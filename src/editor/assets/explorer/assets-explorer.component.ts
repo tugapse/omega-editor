@@ -16,6 +16,7 @@ import { EditorService } from '@editor/core/editor.service';
 import { EngineQualityService } from '@editor/quality/engine-quality.service';
 import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engine-quality-window';
 import { WindowService } from '@editor/shell/window/window.service';
+import { ShaderGraphWindow } from '@editor/shader-graph/window/shader-graph-window';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { PropCategory } from '@editor/props/prop-types';
 import { AssetContextMenuComponent, MenuAction } from './components/asset-context-menu/asset-context-menu';
@@ -272,12 +273,21 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'quality':
         this.openQualityProfiles();
         return;
+      case 'shadergraph':
+        this.openShaderGraph({ id: entry.id, path: entry.path });
+        return;
     }
     if (AssetPlacementService.isPlaceable(entry)) {
       await this.placeInScene(entry);
       return;
     }
     await this.svc.download(entry);
+  }
+
+  /** Opens a shader graph in its window. */
+  openShaderGraph(file: { id: string; path: string }): void {
+    const project = this.svc.projectId();
+    if (project) ShaderGraphWindow.open(this.windows, project, file);
   }
 
   /** Opens the project's quality profiles: they are made there when it has none. */
@@ -612,6 +622,7 @@ export class AssetsExplorerComponent implements OnDestroy {
           { id: 'newPropRock', label: tr('menu.new_prop_rock'), icon: 'fa-mountain' },
         ],
       },
+      { id: 'newShaderGraph', label: tr('menu.new_shader_graph'), icon: 'fa-diagram-project' },
       { id: 'qualityProfiles', label: tr('menu.quality_profiles'), icon: 'fa-gauge-high' },
       { id: 'upload', label: tr('menu.upload_files'), icon: 'fa-upload', separator: true },
       { id: 'importAll', label: tr('menu.create_prefabs_for_3d_models'), icon: 'fa-cubes', disabled: !this.svc.files().some((f) => ModelImportService.isImportable(f.name)) },
@@ -675,6 +686,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'terrain': return tr('menu.open_in_terrain');
       case 'prop': return tr('menu.open_in_prop_creator');
       case 'quality': return tr('menu.open_quality_profiles');
+      case 'shadergraph': return tr('menu.open_shader_graph');
     }
     if (AssetPlacementService.isPlaceable(entry)) return tr('menu.add_to_scene');
     return tr('menu.download');
@@ -752,6 +764,12 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.goTo(state.folder);
         await this.svc.newProp(PROP_MENU[id]);
         break;
+      case 'newShaderGraph': {
+        this.goTo(state.folder);
+        const created = await this.svc.newShaderGraph();
+        if (created) this.openShaderGraph(created);
+        break;
+      }
       case 'qualityProfiles':
         this.openQualityProfiles();
         break;
@@ -800,13 +818,17 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @param {'folder' | 'scene' | 'script' | PropCategory} kind The type of asset to create.
    * @returns {Promise<void>}
    */
-  async onNew(kind: 'folder' | 'scene' | 'script' | PropCategory): Promise<void> {
+  async onNew(kind: 'folder' | 'scene' | 'script' | 'shadergraph' | PropCategory): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
     if (kind === 'folder') await this.svc.newFolder();
     if (kind === 'scene') await this.svc.newScene();
     if (kind === 'script') await this.svc.newScript();
     if (kind === 'tree' || kind === 'grass' || kind === 'stone' || kind === 'rock') await this.svc.newProp(kind);
+    if (kind === 'shadergraph') {
+      const created = await this.svc.newShaderGraph();
+      if (created) this.openShaderGraph(created);
+    }
   }
 
   // ------------------------------------------------------------------ upload

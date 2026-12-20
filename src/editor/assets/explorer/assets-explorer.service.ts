@@ -12,6 +12,8 @@ import { scoped } from '../../../i18n/i18n';
 import { FileDownloadService } from 'src/shared/file-download.service';
 import { PropDefaults } from '@editor/props/prop-defaults';
 import { PropDocumentFile } from '@editor/props/prop-document-file';
+import { ShaderGraphDocumentFile } from '@editor/shader-graph/document/shader-graph-document-file';
+import { defaultShaderGraph } from '@editor/shader-graph/document/default-graph';
 import { AppUrl } from 'src/app/app-url';
 import { ScriptTemplates } from 'src/code-editor/script-templates';
 import { ScriptBuildService } from 'src/code-editor/script-build.service';
@@ -712,6 +714,28 @@ export class AssetsExplorerService {
       this.editorState.openProp(created.id, created.virtualPath);
     } catch (err) {
       this.fail(err, tr('error.create_asset_failed', { name: file.name }));
+    }
+  }
+
+  /**
+   * Creates a shader graph (in the current folder, or Shaders/ at the root).
+   * @returns The file made, for the caller to open; null when it failed.
+   */
+  async newShaderGraph(): Promise<{ id: string; path: string } | null> {
+    const id = this.projectId();
+    if (!id) return null;
+    const folder = this.currentFolder() || AssetKinds.ofType('shadergraph').folder || '';
+    const name = AssetPaths.free(`${tr('list.new_shader_graph')}.shadergraph`, this.namesIn(folder));
+    const file = new File([ShaderGraphDocumentFile.write(defaultShaderGraph())], name, { type: 'application/json' });
+    try {
+      const created = await firstValueFrom(this.api.uploadAsset(id, file, folder ? `${folder}/` : '', 'shadergraph', 'rename'));
+      if (this.currentFolder() !== folder) this.navigate(folder);
+      await this.refresh();
+      this.select(created.id);
+      return { id: created.id, path: created.virtualPath };
+    } catch (err) {
+      this.fail(err, tr('error.create_asset_failed', { name: file.name }));
+      return null;
     }
   }
 
