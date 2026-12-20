@@ -1,0 +1,13 @@
+<div class="ramp" [style.background]="css()"></div>
+@for (stop of stops(); track $index; let i = $index) {
+  <div class="stop">
+    <input type="number" min="0" max="1" step="0.05" [value]="stop.at" [attr.aria-label]="tr('label.stop_position')"
+      [attr.title]="tr('label.stop_position')" (change)="setAt(i, $any($event.target).value)" />
+    <input type="color" [value]="hex(stop)" [attr.aria-label]="tr('label.stop_color')" (input)="setHex(i, $any($event.target).value)" />
+    <input type="number" min="0" max="1" step="0.05" [value]="stop.color[3]" [attr.aria-label]="tr('label.alpha')"
+      [attr.title]="tr('label.alpha')" (input)="setAlpha(i, $any($event.target).value)" />
+    <button type="button" class="remove" [disabled]="stops().length <= 1" (click)="remove(i)"
+      [attr.title]="tr('title.remove_stop')" [attr.aria-label]="tr('title.remove_stop')"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+}
+<button type="button" class="add" [disabled]="full()" (click)="add()"><i class="fa-solid fa-plus"></i> {{ tr('button.add_stop') }}</button>

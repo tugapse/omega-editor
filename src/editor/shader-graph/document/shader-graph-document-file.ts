@@ -7,7 +7,11 @@
 import { EditorDocuments } from '@editor/assets/documents/editor-document';
 import { AssetKinds } from '@editor/assets/explorer/asset-kinds';
 import { GraphLink, GraphNode, NodeValue, ShaderGraph } from '../model/graph-types';
+import { GRADIENT_MAX_STOPS, GRADIENT_STRIDE } from '../model/gradient';
 import { NodeRegistry } from '../nodes/node-registry';
+
+/** The most numbers a value holds: a gradient's stops (8 of 5). */
+const MAX_NUMBERS = GRADIENT_STRIDE * GRADIENT_MAX_STOPS;
 
 const FORMAT = AssetKinds.ofType('shadergraph').document!;
 
@@ -76,7 +80,7 @@ export class ShaderGraphDocumentFile {
     if (!raw || typeof raw !== 'object') return values;
     for (const [key, value] of Object.entries(raw)) {
       if (typeof value === 'string') values[key] = value;
-      else if (Array.isArray(value) && value.length <= 4 && value.every((v) => Number.isFinite(v))) values[key] = value as number[];
+      else if (Array.isArray(value) && value.length <= MAX_NUMBERS && value.every((v) => Number.isFinite(v))) values[key] = value as number[];
     }
     return values;
   }

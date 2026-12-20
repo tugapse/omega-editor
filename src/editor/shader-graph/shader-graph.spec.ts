@@ -9,6 +9,7 @@ import { castExpr, literal } from './model/port-types';
 import { addNode, connect, copyNodes, moveNodes, pasteClip, removeNodes } from './model/graph-edits';
 import { GraphHistory } from './state/graph-history';
 import { placeInside } from './palette/palette-place';
+import { gradientAt, gradientStops, gradientValues } from './model/gradient';
 import { NodeRegistry } from './nodes/node-registry';
 import { PREVIEW_VERTEX, previewFragment } from './preview/graph-preview-source';
 
@@ -245,6 +246,30 @@ describe('shader graph', () => {
     it('never passes the left and top edges', () => {
       expect(placeInside({ x: -40, y: -10 }, size, area)).toEqual({ x: 6, y: 6 });
       expect(placeInside({ x: 300, y: 300 }, size, { width: 100, height: 100 })).toEqual({ x: 6, y: 6 });
+    });
+  });
+  describe('gradient', () => {
+    const ramp = [1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0.5, 1, 0, 0, 1];
+    it('reads stops in order and writes them back', () => {
+      const stops = gradientStops(ramp);
+      expect(stops.map((s) => s.at)).toEqual([0, 0.5, 1]);
+      expect(gradientStops(gradientValues(stops))).toEqual(stops);
+      expect(gradientStops([]).length).toBe(2);
+    });
+    it('blends between stops, or steps', () => {
+      const stops = gradientStops(ramp);
+      expect(gradientAt(stops, 0.25)[0]).toBeCloseTo(0.5);
+      expect(gradientAt(stops, 0.25, true)).toEqual([0, 0, 0, 1]);
+      expect(gradientAt(stops, 1)).toEqual([1, 1, 1, 1]);
+    });
+    it('compiles to mixes between its stops', () => {
+      let graph = addNode(defaultShaderGraph(), 'effect.gradient', 0, 0)!.graph;
+      const types = compileShaderGraph(graph).portTypes;
+      graph = (connect(graph, { node: 'n1', port: 'out' }, { node: 'output', port: 'base_color' }, types) as { graph: ShaderGraph }).graph;
+      graph = { ...graph, nodes: graph.nodes.map((n) => (n.id === 'n1' ? { ...n, values: { stops: ramp } } : n)) };
+      const { compiled, problems } = compileShaderGraph(graph);
+      expect(problems).toEqual([]);
+      expect(compiled!.body.match(/mix\(/g)?.length).toBe(2);
     });
   });
 });

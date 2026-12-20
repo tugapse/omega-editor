@@ -9,6 +9,7 @@
 - Materials as files (`.mat`), shared by the objects drawn with them: a change shows on all of them. "New → Material" in the assets, "New material from this graph" on a shader graph, or "Save as material" above an object's material in the inspector. Drop a material on an object in the viewport to draw it with it (undoable). Saving the scene saves the material files changed in the inspector; "Save" above the material saves its file at once.
 - "Make instance" above a shared material gives the object its own copy (a graph's material keeps its graph): its colour, alpha and values change on it alone. Undoable.
 - A renderer's material shows in the inspector at the renderer, above its shader, not inside it.
+- A Gradient node in shader graphs: up to 8 colours (each with its place and alpha) blended smoothly or in steps, edited under a bar that shows the result.
 - Drop a shader graph on an object in the viewport to draw its mesh with the graph (undoable). Its material in the inspector shows the graph, a button to edit it and the values of the graph's properties, each of which can go back to the graph's default.
 
 ## 0.22.0 (2026-12-19)

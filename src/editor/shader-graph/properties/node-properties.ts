@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { NodeRegistry } from '../nodes/node-registry';
+import { GradientField } from './gradient-field';
 import { PortDef, SettingDef } from '../nodes/node-definition';
 import { NodeValue } from '../model/graph-types';
 import { settingOf } from '../compiler/graph-compiler';
@@ -34,6 +35,7 @@ interface InputField {
  */
 @Component({
   selector: 'editor-node-properties',
+  imports: [GradientField],
   templateUrl: './node-properties.html',
   styleUrl: './node-properties.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

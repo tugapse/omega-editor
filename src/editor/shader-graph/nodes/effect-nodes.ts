@@ -1,5 +1,7 @@
 /** Ready-made effects: rims, noise, moving and tiled uvs. */
 import { NodeDef } from './node-definition';
+import { DEFAULT_GRADIENT, gradientStops } from '../model/gradient';
+import { floatLiteral, literal } from '../model/port-types';
 
 const NOISE_GLSL = `float sgHash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -66,4 +68,35 @@ const PANNER: NodeDef = {
   emit: (ctx) => ({ out: `(${ctx.input('uv')} + ${ctx.input('speed')} * i.time)` }),
 };
 
-export const EFFECT_NODES: readonly NodeDef[] = [FRESNEL, NOISE, TILING, PANNER];
+/** A colour from a ramp of colours, by a position 0 to 1 (lava, fire, the sky...). */
+const GRADIENT: NodeDef = {
+  type: 'effect.gradient',
+  category: 'effect',
+  labelKey: 'node.effect_gradient',
+  inputs: [{ id: 't', labelKey: 'port.t', type: 'float', default: [0.5] }],
+  outputs: [{ id: 'out', labelKey: 'port.rgba', type: 'vec4' }],
+  settings: [
+    { id: 'stops', labelKey: 'setting.gradient', kind: 'gradient', default: [...DEFAULT_GRADIENT] },
+    {
+      id: 'blend', labelKey: 'setting.blend', kind: 'select', default: 'linear',
+      options: [{ value: 'linear', labelKey: 'option.blend_linear' }, { value: 'steps', labelKey: 'option.blend_steps' }],
+    },
+  ],
+  emit: (ctx) => {
+    const stored = ctx.setting('stops');
+    const stops = gradientStops(Array.isArray(stored) ? stored : DEFAULT_GRADIENT);
+    const steps = ctx.setting('blend') === 'steps';
+    const t = ctx.temp('float', `clamp(${ctx.input('t')}, 0.0, 1.0)`);
+    const color = ctx.temp('vec4', literal('vec4', stops[0]!.color));
+    for (let i = 1; i < stops.length; i++) {
+      const a = stops[i - 1]!, b = stops[i]!;
+      const k = steps
+        ? `step(${floatLiteral(b.at)}, ${t})`
+        : `clamp((${t} - ${floatLiteral(a.at)}) / ${floatLiteral(Math.max(b.at - a.at, 1e-5))}, 0.0, 1.0)`;
+      ctx.line(`${color} = mix(${color}, ${literal('vec4', b.color)}, ${k});`);
+    }
+    return { out: color };
+  },
+};
+
+export const EFFECT_NODES: readonly NodeDef[] = [FRESNEL, NOISE, TILING, PANNER, GRADIENT];

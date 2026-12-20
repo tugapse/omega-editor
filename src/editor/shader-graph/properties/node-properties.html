@@ -25,6 +25,9 @@
               }
             </select>
           }
+          @case ('gradient') {
+            <editor-gradient-field [values]="numbers(s)" [steps]="node()!.values['blend'] === 'steps'" (changed)="set(s.id, $event)"></editor-gradient-field>
+          }
           @case ('color') {
             <span class="color">
               <input type="color" [value]="hex(numbers(s))" (input)="setHex(s.id, numbers(s), $any($event.target).value)" />
