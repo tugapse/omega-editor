@@ -2,7 +2,7 @@
  * @fileoverview Material files on the scene's objects: giving one to a mesh,
  * and making a material of one object a file the others can share.
  */
-import { ColorMaterial, MeshRendererBehaviour, Scene, SceneEntity } from 'omega-game-engine';
+import { ColorMaterial, MaterialAssets, MeshRendererBehaviour, Scene, SceneEntity } from 'omega-game-engine';
 import { HistoryEntry } from '@editor/scene/history/scene-history.service';
 import { renderersOf } from './material-files.service';
 
@@ -32,4 +32,24 @@ export async function shareMaterial(scene: Scene | undefined, material: ColorMat
   const using = renderersOf(scene).filter((r) => r.shader?.material === material);
   for (const renderer of using) await renderer.useMaterialAsset(uri);
   return using;
+}
+
+/**
+ * Gives a renderer drawing with a material file a copy of the material of its
+ * own: what changes on it stays on this object. A graph's material keeps its
+ * graph. Undoable.
+ * @param label What the history shows.
+ */
+export async function instanceMaterial(gl: WebGL2RenderingContext, renderer: MeshRendererBehaviour, label: string): Promise<HistoryEntry> {
+  const before = renderer.shader!;
+  const shared = before.material as ColorMaterial;
+  const uri = shared.assetUri;
+  const copy = await MaterialAssets.parse(MaterialAssets.text(shared), '');
+  const shader = await MaterialAssets.shaderFor(gl, copy, before.toJsonObject());
+  renderer.useShader(shader);
+  return {
+    label,
+    undo: async () => { await renderer.useMaterialAsset(uri, before.toJsonObject()); },
+    redo: () => renderer.useShader(shader),
+  };
 }

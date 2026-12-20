@@ -89,6 +89,17 @@ export class ShaderInspector extends ObjectInspector {
    * loads properties, and populates the available shader source file dropdowns.
    * @param {Shader} value The Shader object to inspect.
    */
+  /** Properties the inspector around this one already shows (a renderer shows the material). */
+  @Input() set hidden(keys: string[]) {
+    this._hidden = keys;
+    if (this._shader) this.loadProperties();
+  }
+  private _hidden: string[] = [];
+
+  protected override isPropertyValid(key: string): boolean {
+    return !this._hidden.includes(key) && super.isPropertyValid(key);
+  }
+
   @Input() set shader(value: Shader) {
     this._shader = value;
     this._selectedObject = {

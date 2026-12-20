@@ -8,6 +8,7 @@ import { GraphNode, ShaderGraph } from './model/graph-types';
 import { castExpr, literal } from './model/port-types';
 import { addNode, connect, copyNodes, moveNodes, pasteClip, removeNodes } from './model/graph-edits';
 import { GraphHistory } from './state/graph-history';
+import { placeInside } from './palette/palette-place';
 import { NodeRegistry } from './nodes/node-registry';
 import { PREVIEW_VERTEX, previewFragment } from './preview/graph-preview-source';
 
@@ -230,6 +231,20 @@ describe('shader graph', () => {
       expect(h.undo(2)).toBe(0);
       expect(h.undo(0)).toBeNull();
       expect(h.redo(0)).toBe(2);
+    });
+  });
+  describe('palette place', () => {
+    const size = { width: 220, height: 340 };
+    const area = { width: 800, height: 500 };
+    it('stays where it was opened when it fits', () => {
+      expect(placeInside({ x: 100, y: 50 }, size, area)).toEqual({ x: 100, y: 50 });
+    });
+    it('moves back inside past the right and bottom edges', () => {
+      expect(placeInside({ x: 790, y: 490 }, size, area)).toEqual({ x: 574, y: 154 });
+    });
+    it('never passes the left and top edges', () => {
+      expect(placeInside({ x: -40, y: -10 }, size, area)).toEqual({ x: 6, y: 6 });
+      expect(placeInside({ x: 300, y: 300 }, size, { width: 100, height: 100 })).toEqual({ x: 6, y: 6 });
     });
   });
 });

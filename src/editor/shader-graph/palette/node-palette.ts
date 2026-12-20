@@ -1,4 +1,5 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { Place, placeInside } from './palette-place';
 import { NodeRegistry, NODE_CATEGORIES } from '../nodes/node-registry';
 import { NodeDef } from '../nodes/node-definition';
 import { tr } from '../shader-graph.i18n';
@@ -15,9 +16,9 @@ type PaletteRow = { kind: 'category'; label: string } | { kind: 'node'; def: Nod
   templateUrl: './node-palette.html',
   styleUrl: './node-palette.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[style.left.px]': 'x()', '[style.top.px]': 'y()', '(pointerdown)': '$event.stopPropagation()', '(wheel)': '$event.stopPropagation()' },
+  host: { '[style.left.px]': 'place().x', '[style.top.px]': 'place().y', '[style.max-height.px]': 'maxHeight()', '(pointerdown)': '$event.stopPropagation()', '(wheel)': '$event.stopPropagation()' },
 })
-export class NodePalette implements AfterViewInit {
+export class NodePalette implements AfterViewInit, OnDestroy {
   protected readonly tr = tr;
   readonly x = input(0);
   readonly y = input(0);
@@ -25,6 +26,21 @@ export class NodePalette implements AfterViewInit {
   readonly unavailable = input<ReadonlySet<string>>(new Set());
   readonly pick = output<string>();
   readonly close = output<void>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** The area's size, measured: the palette stays whole inside it. */
+  private readonly area = signal<{ width: number; height: number } | null>(null);
+  private readonly size = signal({ width: 220, height: 340 });
+  private observer: ResizeObserver | null = null;
+
+  /** Where it is drawn: where it was opened, moved back inside the area. */
+  protected readonly place = computed<Place>(() => {
+    const area = this.area();
+    return area ? placeInside({ x: this.x(), y: this.y() }, this.size(), area) : { x: this.x(), y: this.y() };
+  });
+
+  /** Never taller than the area. */
+  protected readonly maxHeight = computed(() => Math.max(120, Math.min(340, (this.area()?.height ?? 352) - 12)));
 
   protected readonly query = signal('');
   protected readonly active = signal(0);
@@ -48,7 +64,21 @@ export class NodePalette implements AfterViewInit {
   protected readonly nodes = computed(() => this.rows().filter((r): r is Extract<PaletteRow, { kind: 'node' }> => r.kind === 'node'));
 
   ngAfterViewInit(): void {
-    this.search().nativeElement.focus();
+    const element = this.host.nativeElement;
+    const parent = element.offsetParent as HTMLElement | null ?? element.parentElement;
+    const measure = () => {
+      if (parent) this.area.set({ width: parent.clientWidth, height: parent.clientHeight });
+      this.size.set({ width: element.offsetWidth, height: element.offsetHeight });
+    };
+    measure();
+    this.observer = new ResizeObserver(measure);
+    this.observer.observe(element);
+    if (parent) this.observer.observe(parent);
+    this.search().nativeElement.focus({ preventScroll: true });
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
   }
 
   protected onInput(value: string): void {

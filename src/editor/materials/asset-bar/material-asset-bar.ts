@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
-import { ColorMaterial } from 'omega-game-engine';
+import { ColorMaterial, MeshRendererBehaviour } from 'omega-game-engine';
+import { INSPECTED_BEHAVIOUR } from '@editor/inspectors/behaviour-inspector/inspected-behaviour';
+import { SceneHistoryService } from '@editor/scene/history/scene-history.service';
 import { EditorService } from '@editor/core/editor.service';
 import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
 import { ASSET_URI_PREFIX } from '@editor/assets/texture-refs';
 import { MaterialFilesService } from '../material-files.service';
-import { shareMaterial } from '../material-scene';
+import { instanceMaterial, shareMaterial } from '../material-scene';
 import { tr } from '../materials.i18n';
 
 /**
@@ -22,6 +24,14 @@ export class MaterialAssetBar {
   private readonly editor = inject(EditorService);
   private readonly explorer = inject(AssetsExplorerService);
   private readonly files = inject(MaterialFilesService);
+  private readonly history = inject(SceneHistoryService);
+  private readonly inspected = inject(INSPECTED_BEHAVIOUR, { optional: true });
+
+  /** The renderer whose material this is, when the inspector shows one. */
+  protected renderer(): MeshRendererBehaviour | null {
+    const behaviour = this.inspected?.behaviour;
+    return behaviour instanceof MeshRendererBehaviour && behaviour.shader?.material === this.material() ? behaviour : null;
+  }
 
   readonly material = input.required<ColorMaterial>();
   protected readonly busy = signal(false);
@@ -57,6 +67,24 @@ export class MaterialAssetBar {
       this.editor.sceneEdited.emit();
       this.editor.inspectAgain.emit();
       this.explorer.notify(tr('status.material_created', { path: created.path }));
+    });
+  }
+
+  /** This object gets a copy of the shared material of its own. */
+  protected async makeInstance(): Promise<void> {
+    const renderer = this.renderer();
+    if (!renderer) return;
+    await this.run(async () => {
+      const name = renderer.parent?.name ?? '';
+      const step = await instanceMaterial(this.editor.gl, renderer, tr('label.history_instance', { name }));
+      this.history.record({
+        label: step.label,
+        undo: async () => { await step.undo(); this.editor.inspectAgain.emit(); },
+        redo: async () => { await step.redo(); this.editor.inspectAgain.emit(); },
+      });
+      this.editor.sceneEdited.emit();
+      this.editor.inspectAgain.emit();
+      this.explorer.notify(tr('status.instance_made', { name: this.fileName() }));
     });
   }
 
