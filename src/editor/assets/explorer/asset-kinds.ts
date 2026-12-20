@@ -69,7 +69,9 @@ export const ASSET_KINDS: readonly AssetKind[] = [
     type: 'shadergraph', extensions: ['shadergraph'], icon: 'fa-diagram-project', labelKey: 'type_label.shadergraph', folder: 'Shaders',
     text: true, editorOnly: true, open: 'shadergraph', document: { id: 'omega.shadergraph', version: 1 },
   },
-  { type: 'text', extensions: ['mat', 'json', 'txt', 'md', 'glsl', 'vert', 'frag', 'mtl'], icon: 'fa-file-lines', labelKey: 'type_label.text', text: true },
+  // One material shared by the objects drawn with it; the game reads it as it is.
+  { type: 'material', extensions: ['mat'], icon: 'fa-palette', labelKey: 'type_label.material', folder: 'Materials', text: true },
+  { type: 'text', extensions: ['json', 'txt', 'md', 'glsl', 'vert', 'frag', 'mtl'], icon: 'fa-file-lines', labelKey: 'type_label.text', text: true },
   { type: 'raw', extensions: [], icon: 'fa-file', labelKey: 'type_label.file' },
 ];
 

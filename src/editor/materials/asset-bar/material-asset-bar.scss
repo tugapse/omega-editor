@@ -1,0 +1,23 @@
+:host { display: block; font-size: 12px; }
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 4px 0 8px;
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; i { margin-right: 6px; opacity: 0.7; } }
+  .own { opacity: 0.6; }
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px 8px;
+  white-space: nowrap;
+  background: var(--editor-icon-button-background);
+  border: var(--editor-panel-text-input-border);
+  border-radius: 3px;
+  &:disabled { opacity: 0.4; cursor: default; }
+}

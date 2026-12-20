@@ -34,7 +34,9 @@ import { ScriptSettingsDialog } from './components/script-settings/script-settin
 import { ScriptSettings, ScriptSettingsService } from './script-settings.service';
 import { ScriptMetadata } from 'src/code-editor/script-metadata-literal';
 import { ScriptPaths } from 'src/code-editor/script-paths';
-import { PrefabImportSettings, Prefabs } from 'omega-game-engine';
+import { GraphMaterial, LitMaterial, PrefabImportSettings, Prefabs } from 'omega-game-engine';
+import { MaterialFilesService } from '@editor/materials/material-files.service';
+import { ShaderGraphFilesService } from '@editor/shader-graph/files/shader-graph-files.service';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetEntry, FileEntry, AssetPaths } from './asset-paths';
@@ -103,6 +105,8 @@ export class AssetsExplorerComponent implements OnDestroy {
   private quality = inject(EngineQualityService);
   private editor = inject(EditorService);
   private editorState = inject(EditorStateService);
+  private materialFiles = inject(MaterialFilesService);
+  private shaderGraphFiles = inject(ShaderGraphFilesService);
   private imports = inject(ModelImportService);
   private api = inject(AssetService);
   private scripts = inject(ScriptSettingsService);
@@ -623,6 +627,7 @@ export class AssetsExplorerComponent implements OnDestroy {
         ],
       },
       { id: 'newShaderGraph', label: tr('menu.new_shader_graph'), icon: 'fa-diagram-project' },
+      { id: 'newMaterial', label: tr('menu.new_material'), icon: 'fa-palette' },
       { id: 'qualityProfiles', label: tr('menu.quality_profiles'), icon: 'fa-gauge-high' },
       { id: 'upload', label: tr('menu.upload_files'), icon: 'fa-upload', separator: true },
       { id: 'importAll', label: tr('menu.create_prefabs_for_3d_models'), icon: 'fa-cubes', disabled: !this.svc.files().some((f) => ModelImportService.isImportable(f.name)) },
@@ -651,6 +656,9 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (single && this.svc.searching()) actions.push({ id: 'reveal', label: tr('menu.show_in_folder'), icon: 'fa-folder-open' });
     if (single?.kind === 'folder') {
       actions.push({ id: 'uploadHere', label: tr('menu.upload_here'), icon: 'fa-upload' });
+    }
+    if (file?.type === 'shadergraph') {
+      actions.push({ id: 'newMaterialFromGraph', label: tr('menu.new_material_from_graph'), icon: 'fa-palette' });
     }
     if (file && ModelImportService.isImportable(file.name)) {
       actions.push({ id: 'importModel', label: tr('menu.import_as_prefab'), icon: 'fa-cubes' });
@@ -770,6 +778,13 @@ export class AssetsExplorerComponent implements OnDestroy {
         if (created) this.openShaderGraph(created);
         break;
       }
+      case 'newMaterial':
+        this.goTo(state.folder);
+        await this.newMaterial();
+        break;
+      case 'newMaterialFromGraph':
+        if (first?.kind === 'file') await this.newMaterialFromGraph({ id: first.id, path: first.path });
+        break;
       case 'qualityProfiles':
         this.openQualityProfiles();
         break;
@@ -818,7 +833,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @param {'folder' | 'scene' | 'script' | PropCategory} kind The type of asset to create.
    * @returns {Promise<void>}
    */
-  async onNew(kind: 'folder' | 'scene' | 'script' | 'shadergraph' | PropCategory): Promise<void> {
+  async onNew(kind: 'folder' | 'scene' | 'script' | 'shadergraph' | 'material' | PropCategory): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
     if (kind === 'folder') await this.svc.newFolder();
@@ -828,6 +843,40 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (kind === 'shadergraph') {
       const created = await this.svc.newShaderGraph();
       if (created) this.openShaderGraph(created);
+    }
+    if (kind === 'material') await this.newMaterial();
+  }
+
+  /** Makes a lit material file in the current folder (or the materials' folder). */
+  private async newMaterial(): Promise<void> {
+    await this.makeMaterial(this.svc.currentFolder(), tr('list.new_material'), new LitMaterial());
+  }
+
+  /** Makes a material file drawn by a shader graph, beside the graph. */
+  private async newMaterialFromGraph(graph: { id: string; path: string }): Promise<void> {
+    const projectId = this.svc.projectId();
+    if (!projectId) return;
+    const compiled = await this.shaderGraphFiles.compiledOf(projectId, graph.path).catch(() => null);
+    if (!compiled) {
+      this.svc.notify(tr('error.graph_not_compiled', { name: graph.path.split('/').pop() ?? graph.path }), 'error');
+      return;
+    }
+    const material = new GraphMaterial();
+    material.graphUri = compiled.uri;
+    const name = (graph.path.split('/').pop() ?? '').replace(/\.shadergraph$/i, '');
+    await this.makeMaterial(AssetPaths.parent(graph.path), name, material);
+  }
+
+  private async makeMaterial(folder: string, name: string, material: LitMaterial): Promise<void> {
+    const projectId = this.svc.projectId();
+    if (!projectId) return;
+    try {
+      const created = await this.materialFiles.create(projectId, folder, name, material);
+      this.svc.navigate(AssetPaths.parent(created.path));
+      this.svc.select(created.id);
+    } catch (err) {
+      this.svc.notify(tr('error.create_asset_failed', { name: `${name}.mat` }), 'error');
+      console.error(err);
     }
   }
 

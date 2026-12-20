@@ -63,6 +63,7 @@ import {
   Prefabs,
   PrefabInstances,
   parseCompiledShaderGraph,
+  MeshRendererBehaviour,
 } from "omega-game-engine";
 import { LoadingService } from "src/app/services/loading.service";
 import { EngineLogger } from "src/engine/engine-logger";
@@ -96,6 +97,8 @@ import { AssetDrag } from "@editor/assets/explorer/asset-drag";
 import { ShaderGraphFilesService } from "@editor/shader-graph/files/shader-graph-files.service";
 import { FileEntry } from "@editor/assets/explorer/asset-paths";
 import { applyShaderGraph } from "@editor/shader-graph/scene/shader-graph-scene";
+import { MaterialFilesService } from "@editor/materials/material-files.service";
+import { applyMaterialAsset } from "@editor/materials/material-scene";
 import { SceneRaycast } from "@editor/assets/explorer/scene-raycast";
 import { DefaultScene } from "./scene/default-scene";
 import { EditorViews } from "@editor/viewport/camera/editor-views";
@@ -168,6 +171,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private visibility = inject(EditorVisibilityService);
   private sceneHistory = inject(SceneHistoryService);
   private shaderGraphFiles = inject(ShaderGraphFilesService);
+  private materialFiles = inject(MaterialFilesService);
   private sceneDirty = inject(SceneDirtyService);
   private confirmation = inject(ConfirmationService);
   /** Set while a prefab is open on its own (prefab mode) instead of a scene. */
@@ -651,6 +655,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       await this.dropShaderGraph(file, event);
       return;
     }
+    if (file && /\.mat$/i.test(file.name)) {
+      await this.dropMaterial(file, event);
+      return;
+    }
     if (!file || !AssetPlacementService.isPlaceable(file)) {
       this.explorer.notify(tr("error.invalid_drop_asset"), "error");
       return;
@@ -699,6 +707,44 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
         return;
       }
       // The inspector reads the renderer's shader once: show the entity again whenever it changes.
+      const show = () => this.inspectAgain(entity);
+      this.sceneHistory.record({
+        label: step.label,
+        undo: async () => { await step.undo(); show(); },
+        redo: async () => { await step.redo(); show(); },
+      });
+      this.sceneTreeService.onEntitySelected.emit(entity);
+      show();
+    } catch (err) {
+      this.explorer.notify(tr("error.asset_open_failed", { name: file.name, value1: (err as Error).message }), "error");
+    }
+  }
+
+  /** The entity with a mesh under the pointer of a drop, or null (after saying why). */
+  private meshEntityAt(event: DragEvent): SceneEntity | null {
+    const ray = this.mouseRay(event);
+    const hit = ray && this.scene ? SceneRaycast.scene(this.scene, ray.origin, ray.direction) : null;
+    if (!hit?.entity) this.explorer.notify(tr("error.drop_material_on_mesh"), "error");
+    return hit?.entity ?? null;
+  }
+
+  /**
+   * Draws the mesh under the pointer with the material file dropped on it,
+   * shared with every other object drawn with it. Undoable.
+   * @param file The .mat file.
+   * @param event The drop.
+   */
+  private async dropMaterial(file: FileEntry, event: DragEvent): Promise<void> {
+    const entity = this.meshEntityAt(event);
+    if (!entity) return;
+    try {
+      const step = await applyMaterialAsset(entity, `asset://${file.id}`, tr("label.history_material", { name: entity.name }));
+      if (!step) {
+        this.explorer.notify(tr("error.drop_material_on_mesh"), "error");
+        return;
+      }
+      const renderer = entity.getBehaviour(MeshRendererBehaviour);
+      if (renderer?.shader?.material) this.materialFiles.remember(renderer.shader.material);
       const show = () => this.inspectAgain(entity);
       this.sceneHistory.record({
         label: step.label,
@@ -1117,6 +1163,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.sceneTreeService.onEntitySelected
       .pipe(takeUntil(this.destroy$))
       .subscribe(this.onSceneTreeEntitySelected.bind(this));
+    this.editorService.inspectAgain
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.inspectorSelectedEntity && this.inspectAgain(this.inspectorSelectedEntity));
 
     this.editorService.onSceneLoaded
       .pipe(takeUntil(this.destroy$))
@@ -1428,6 +1477,13 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
 
     // Prefab instances keep what they change from their prefab, so a newer prefab does not undo it.
     await this.prefabLinks.storeOverrides(this.scene);
+    // Material files edited in the inspector are saved with the scene that shows them.
+    try {
+      await this.materialFiles.saveChanged(project.id, this.scene);
+    } catch (error) {
+      console.error("Failed to save material files", error);
+      this.showToast(tr("error.material_files_save_failed"));
+    }
     // Hidden in the editor is not hidden in the scene.
     const sceneData = this.visibility.withSavedVisibility(() =>
       this.scene.toJsonObject(),

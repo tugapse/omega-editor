@@ -5,8 +5,9 @@ import {
   ITargetProperty,
   ObjectInspector,
 } from '../object-inspector/object-inspector';
-import { Color, ColorMaterial, GraphMaterial, NumberRange, ResourceHandle, Resources, Texture } from 'omega-game-engine';
+import { Color, ColorMaterial, GraphMaterial, UnlitMaterial, NumberRange, ResourceHandle, Resources, Texture } from 'omega-game-engine';
 import { GraphMaterialFields } from '@editor/shader-graph/material/graph-material-fields';
+import { MaterialAssetBar } from '@editor/materials/asset-bar/material-asset-bar';
 import { TextureSlot } from '../texture-slot/texture-slot';
 import { MISSING_TEXTURE_URI, TextureChoice } from '@editor/assets/texture-refs';
 import { TextureInspector } from '../texture-inspector/texture-inspector';
@@ -29,6 +30,7 @@ const tr = scoped('editor.inspectors.material_inspector');
     TextureInspector,
     TextureSlot,
     GraphMaterialFields,
+    MaterialAssetBar,
   ],
   templateUrl: './material-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -64,6 +66,11 @@ export class MaterialInspector extends ObjectInspector {
     return this._material instanceof GraphMaterial ? this._material : null;
   }
 
+  /** Materials that can be saved as a file: those of meshes (not skies, not water). */
+  get fileable(): boolean {
+    return this._material instanceof UnlitMaterial;
+  }
+
   /** A graph material's fields the graph does not use, or shows its own way. */
   private static readonly GRAPH_HIDDEN = ['graph', 'graphUri', 'values', 'textures', 'uvScale', 'uvOffset', 'normalMapStrength'];
 
@@ -86,7 +93,7 @@ export class MaterialInspector extends ObjectInspector {
     const object = this._selectedObject.property;
     const graph = object instanceof GraphMaterial;
     const properties = Object.keys(object)
-      .filter((key) => this.isPropertyValid(key) && !(graph && MaterialInspector.GRAPH_HIDDEN.includes(key)))
+      .filter((key) => this.isPropertyValid(key) && key !== 'assetUri' && !(graph && MaterialInspector.GRAPH_HIDDEN.includes(key)))
       .map((key) => super.createPropertyViewModel(key, object[key]))
       .filter((p) => !!p.key);
     // Empty slots are not own properties, so read the keys the material saves.

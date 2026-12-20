@@ -65,6 +65,8 @@ export class EditorService {
   public onSceneUpdated = new EventEmitter<Scene>();
   /** Emitted when the scene has been edited in place (e.g., gizmo drag, terrain stroke), indicating unsaved changes. */
   public sceneEdited = new EventEmitter<void>();
+  /** Asks for the inspector to be built again: what it shows changed underneath it (a renderer's shader). */
+  public inspectAgain = new EventEmitter<void>();
   /** Emitted when the user requests the editor to save the current state. */
   public onEditorSaveStateRequest = new EventEmitter();
   /** Emitted to signal the current running state of the editor/scene. */
