@@ -2,10 +2,6 @@
 
 ## Unreleased
 
-### Fixed
-
-- Drop-down lists (the inspector's render layer, cull face, depth mode…) opened below the window near its bottom: they now open against their button, above it when there is no room below.
-
 ### Added
 
 - Shader graphs: "New → Shader graph" in the assets makes a `.shadergraph` file, and opening it shows the graph editor. Nodes come from a palette (right click or Space): inputs, properties, constants, math, vectors, textures, fresnel, noise, tiling and panning, with one surface output, lit or unlit. The palette always opens whole inside the graph. Links are checked as they are drawn, problems show on their nodes, and a ball, cube or plane previews the graph as it changes. Undo, redo, copy, paste and duplicate.
@@ -20,6 +16,17 @@
 - The files the editor writes for the engine beside its own (a shader graph's `.shader.json`, a prop's `.prop.bin`, a relief's `.relief.bin`) are no longer shown in the assets. They go with their file when it is moved to the trash, restored, deleted, renamed or moved, and what uses them counts as using it.
 - New project: the empty project on top, then an "Examples" section ("Start from a ready-made project…") with every example project.
 - Drop a shader graph on an object in the viewport to draw its mesh with the graph (undoable). Its material in the inspector shows the graph, a button to edit it and the values of the graph's properties, each of which can go back to the graph's default.
+
+### Changed
+
+- Cameras, lights, the scene, mesh renderers with the engine's materials, Rotation, Flying camera and Animator have inspectors of their own: named settings with units and explanations, and only the ones that count. Behaviours and materials of a project keep the general inspector.
+- Every behaviour's inspector but physics has the same header, to turn it on or off and to remove it.
+
+### Fixed
+
+- Drop-down lists (the inspector's render layer, cull face, depth mode…) opened below the window near its bottom: they now open against their button, above it when there is no room below.
+- Choosing a colour in the sky's and the day cycle's inspectors no longer changes its alpha.
+- A texture filter with smaller copies was also set for seeing it up close, which WebGL does not take.
 
 ## 0.22.0 (2026-12-19)
 

@@ -6,8 +6,8 @@ import {
   GraphShader,
   GraphUnlitShader,
   Shader,
-  ShaderSources,
 } from 'omega-game-engine';
+import { ShaderFiles } from './shader-files';
 import { DefaultInspector } from '../default-inspector/default-inspector';
 import { MaterialInspector } from '../material-inspector/material-inspector';
 import {
@@ -110,33 +110,8 @@ export class ShaderInspector extends ObjectInspector {
     // A graph shader's binding is its own working state, not a setting.
     if (this.isGraph && !this.denyProperties.includes('binding')) this.denyProperties = [...this.denyProperties, 'binding'];
     this.loadProperties();
-    const ignored = ['handle', 'entity', 'entity_picker', 'retro'];
-    const debug = false;
-
-    const fragKeys = Object.keys(ShaderSources.frag);
-    this._shaderFraList = fragKeys
-      .filter(
-        (e) =>
-          !(ShaderSources.frag as any)[e].includes('/tools/') &&
-          !(ShaderSources.frag as any)[e].includes('/functions/') &&
-          !ignored.includes(e),
-      )
-      .map((key) => ({
-        key,
-        value: (ShaderSources.frag as any)[key],
-      }));
-    const vertKeys = Object.keys(ShaderSources.vertex);
-
-    this._shaderVertList = vertKeys
-      .filter(
-        (e) =>
-          !(ShaderSources.vertex as any)[e].includes('/functions/') &&
-          !ignored.includes(e),
-      )
-      .map((key) => ({
-        key,
-        value: (ShaderSources.vertex as any)[key],
-      }));
+    this._shaderFraList = ShaderFiles.list('frag');
+    this._shaderVertList = ShaderFiles.list('vertex');
   }
   /**
    * @description Getter for the Shader object.

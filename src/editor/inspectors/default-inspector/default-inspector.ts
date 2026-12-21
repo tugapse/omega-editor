@@ -17,14 +17,6 @@ import {
   ITargetObject,
   ITargetProperty,
 } from '../object-inspector/object-inspector';
-import { scoped } from '../../../i18n/i18n';
-
-const tr = scoped('editor.inspectors.default_inspector');
-
-/** Fields whose name alone does not read well as a label. */
-const LABELS: Record<string, string> = {
-  get isMain() { return tr('label.main_camera'); },
-};
 
 /**
  * @description Component responsible for displaying and editing properties of a target object within the editor inspector panel.
@@ -52,11 +44,11 @@ export class DefaultInspector {
   @Input() item!: ITargetProperty;
 
   /**
-   * @description The field's label: a readable name where one is set, else the key.
+   * @description The field's label: its key, for people.
    * @returns {string} The displayable label for the property.
    */
   get label(): string {
-    return LABELS[this.item.key] ?? this.item.key.capitalize();
+    return this.item.key.capitalize();
   }
   /**
    * @description Emits a change event whenever a property value is modified.

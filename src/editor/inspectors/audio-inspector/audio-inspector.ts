@@ -1,11 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, Input, OnDestroy } from '@angular/core';
-import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
+import { BehaviourPanel } from '@editor/inspectors/behaviour-panel/behaviour-panel';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { AudioPreviewService } from '@editor/audio/audio-preview.service';
-import { EditorService } from '@editor/core/editor.service';
 import { AudioBus, AudioEmitterBehaviour, AudioListenerBehaviour, AudioRolloff, ListenerOrientation } from 'omega-game-engine';
-import { Icon } from 'src/app/components/icon/icon';
-import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { scoped } from '../../../i18n/i18n';
 import { ClipList } from './clip-list/clip-list';
 import { DistanceCurve } from './distance-curve/distance-curve';
@@ -20,15 +17,13 @@ type EmitterSwitch = 'loop' | 'playOnStart' | 'cone';
 /** The inspector of the audio behaviours: an emitter's sounds, place and filters, or a listener. */
 @Component({
   selector: 'editor-audio-inspector',
-  imports: [InpectorTogglePanel, Icon, RangeFillDirective, ClipList, DistanceCurve, FilterList],
+  imports: [BehaviourPanel, RangeFillDirective, ClipList, DistanceCurve, FilterList],
   templateUrl: './audio-inspector.html',
   styleUrl: './audio-inspector.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class AudioInspector implements OnDestroy {
   protected readonly tr = tr;
-  private readonly editorService = inject(EditorService);
-  private readonly confirmation = inject(ConfirmationService);
   private readonly preview = inject(AudioPreviewService);
 
   @Input({ required: true }) behaviour!: AudioEmitterBehaviour | AudioListenerBehaviour;
@@ -98,21 +93,6 @@ export class AudioInspector implements OnDestroy {
   /** As a part of one, for people: 0.5 → 50%. */
   percent(value: number): string {
     return `${Math.round(value * 100)}%`;
-  }
-
-  remove(): void {
-    this.confirmation
-      .confirm({
-        title: tr('button.remove'),
-        message: tr('question.remove', { name: this.title }),
-        confirmText: tr('button.remove'),
-        cancelText: tr('button.cancel'),
-      })
-      .subscribe((ok) => {
-        if (!ok) return;
-        this.behaviour.parent?.removeBehaviour(this.behaviour);
-        this.editorService.onSceneUpdated.emit(this.editorService.scene);
-      });
   }
 
   /** Another entity is selected: what was being heard belonged to this one. */

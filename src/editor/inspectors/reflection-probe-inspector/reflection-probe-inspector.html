@@ -1,20 +1,8 @@
-<editor-inpector-toggle-panel [title]="tr('title.probe')" [rightAlign]="true" [collapsed]="false">
-  <div class="header-content" header-content>
-    <input type="checkbox" [checked]="probe.active" (change)="probe.active = !probe.active" [title]="tr('label.active')" [attr.aria-label]="tr('label.active')">
-    <app-icon class="icon" iconName="fa-trash" (click)="remove()"></app-icon>
-  </div>
-
+<editor-behaviour-panel [behaviour]="probe" [heading]="tr('title.probe')">
   <p class="hint">{{ tr('info.box') }}</p>
   @if (off) {
     <p class="hint">{{ tr('info.off') }}</p>
   }
-  <label class="row" [title]="tr('info.update')">{{ tr('label.update') }} <select (change)="setUpdate($event)">@for (o of updates; track o.value) { <option [value]="o.value" [selected]="o.value === probe.updateMode">{{ tr(o.label) }}</option> }</select></label>
-  @if (renews) {
-    <label class="row" [title]="tr(every.hint)">{{ tr(every.label) }} <input type="range" [min]="fields.min(every)" [max]="every.max" [step]="every.step" [value]="probe[every.key].value" (input)="setNumber(every, $event)"><span>{{ fields.text(probe, every) }}</span></label>
-  }
-  <label class="row" [title]="tr('info.size')">{{ tr('label.size') }} <select (change)="setSize($event)">@for (s of sizes; track s) { <option [value]="s" [selected]="s === probe.resolution">{{ s }}²</option> }</select></label>
-  @for (f of numbers; track f.key) {
-    <label class="row" [title]="tr(f.hint)">{{ tr(f.label) }} <input type="range" [min]="fields.min(f)" [max]="f.max" [step]="f.step" [value]="probe[f.key].value" (input)="setNumber(f, $event)"><span>{{ fields.text(probe, f) }}</span></label>
-  }
-  <button type="button" class="capture" (click)="probe.capture()">{{ tr('button.capture') }}</button>
-</editor-inpector-toggle-panel>
+  <editor-setting-sections [sections]="sections" [target]="target" [tr]="tr"></editor-setting-sections>
+  <button type="button" class="action capture" (click)="probe.capture()">{{ tr('button.capture') }}</button>
+</editor-behaviour-panel>

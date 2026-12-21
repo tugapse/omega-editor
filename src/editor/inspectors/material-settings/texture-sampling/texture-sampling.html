@@ -1,0 +1,8 @@
+@if (target; as t) {
+  <button type="button" class="fold" (click)="toggle()" [attr.aria-expanded]="isOpen()">
+    <i class="fa-solid" [class.fa-chevron-right]="!isOpen()" [class.fa-chevron-down]="isOpen()"></i> {{ tr('button.sampling') }}
+  </button>
+  @if (isOpen()) {
+    <editor-setting-sections [sections]="sections" [target]="t" [tr]="tr"></editor-setting-sections>
+  }
+}

@@ -9,8 +9,6 @@ import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/in
 
 import { CommonModule } from '@angular/common';
 import {
-  Camera,
-  CameraType,
   Color,
   EntityBehaviour,
   SceneEntity,
@@ -50,8 +48,11 @@ import { DayCycleInspector } from '@editor/inspectors/day-cycle-inspector/day-cy
 import { SkyInspector } from '@editor/inspectors/sky-inspector/sky-inspector';
 import { WaterInspector } from '@editor/inspectors/water-inspector/water-inspector';
 import { UiInspector } from '@editor/inspectors/ui-inspector/ui-inspector';
+import { EngineBehaviourInspector } from '@editor/inspectors/engine-behaviour-inspector/engine-behaviour-inspector';
+import { EntitySections } from '@editor/inspectors/entity-settings/entity-sections';
+import { EntitySettings } from '@editor/inspectors/entity-settings/entity-settings';
+import { RendererInspector } from '@editor/inspectors/renderer-inspector/renderer-inspector';
 import { scoped } from '../../../i18n/i18n';
-import { GameView } from '@editor/viewport/camera/game-view';
 
 const tr = scoped('editor.inspectors.entity_inspector');
 
@@ -79,6 +80,7 @@ const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, Terrai
     TerrainInspector,
     PhysicsInspector,
     AudioInspector, WaterInspector, SkyInspector, DayCycleInspector, ReflectionProbeInspector, UiInspector,
+    EntitySettings, RendererInspector, EngineBehaviourInspector,
   ],
   templateUrl: './entity-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -250,8 +252,9 @@ export class EntityInspector extends ObjectInspector {
    */
   private prepareProperties(entity: SceneEntity) {
     if (entity) {
+      const own = EntitySections.keys(entity);
       this.objectsToshow = Object.keys(entity)
-        .filter(this.isPropertyValid.bind(this))
+        .filter((key) => this.isPropertyValid(key) && !own.has(key))
         .map((key) => this.mapProperty(entity, key));
     }
   }
@@ -281,7 +284,6 @@ export class EntityInspector extends ObjectInspector {
    */
   constructor() {
     super();
-    this._enums['cameraType'] = this.convertEnumToObject(CameraType);
     // scene overrides
     this.excludeProperties.push('isRunning', 'inEditMode', 'ellapsedTime');
     // A camera's aspect ratio follows the view (or its target texture).
@@ -415,6 +417,12 @@ export class EntityInspector extends ObjectInspector {
   /** Whether a behaviour is of the interface, or text, and has the interface's inspector. */
   readonly isUi = UiInspector.shows;
 
+  /** Whether a behaviour draws a mesh, and has the renderer's inspector. */
+  readonly isRenderer = RendererInspector.shows;
+
+  /** Whether a behaviour is one of the engine's simple ones, which share an inspector. */
+  readonly isEngineBehaviour = EngineBehaviourInspector.shows;
+
   /** Whether a behaviour emits sound or listens, and has the audio inspector. */
   isAudio(behaviour: EntityBehaviour): boolean {
     return behaviour instanceof AudioEmitterBehaviour || behaviour instanceof AudioListenerBehaviour;
@@ -457,7 +465,7 @@ export class EntityInspector extends ObjectInspector {
   }
 
   /**
-   * @description Handles changes to a default property value, applying it to the entity and triggering scene updates if necessary (e.g., for main camera).
+   * @description Handles changes to a default property value, applying it to the entity.
    * @param {ITargetProperty} item Metadata about the property being changed.
    * @param {string | number | boolean | NumberRange | Color} value The new value.
    */
@@ -467,10 +475,6 @@ export class EntityInspector extends ObjectInspector {
   ) {
     if (value instanceof Event) return;
     this.entity![item.key] = value;
-    // One main camera per scene: marking this one unmarks the others.
-    if (item.key === 'isMain' && value === true && this.entity instanceof Camera && this.entity.scene) {
-      GameView.makeMainCamera(this.entity.scene.objects, this.entity);
-    }
     this.editorService.requestCanvasResize();
   }
 }

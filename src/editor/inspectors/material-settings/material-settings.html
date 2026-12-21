@@ -1,0 +1,9 @@
+<h5>{{ tr('title.material') }}</h5>
+<editor-setting-sections [sections]="colors" [target]="target" [tr]="tr"></editor-setting-sections>
+@for (t of textures; track t.key) {
+  <div class="slot" [title]="t.hint ? tr(t.hint) : ''">
+    <editor-texture-slot [label]="tr(t.label)" [texture]="textureOf(t)" (textureSelected)="setTexture(t, $event)"></editor-texture-slot>
+    <editor-texture-sampling [texture]="textureOf(t)"></editor-texture-sampling>
+  </div>
+}
+<editor-setting-sections [sections]="surface" [target]="target" [tr]="tr"></editor-setting-sections>

@@ -5,11 +5,12 @@ import {
   ITargetProperty,
   ObjectInspector,
 } from '../object-inspector/object-inspector';
-import { Color, ColorMaterial, GraphMaterial, UnlitMaterial, NumberRange, ResourceHandle, Resources, Texture } from 'omega-game-engine';
+import { Color, ColorMaterial, GraphMaterial, UnlitMaterial, NumberRange, Texture } from 'omega-game-engine';
 import { GraphMaterialFields } from '@editor/shader-graph/material/graph-material-fields';
 import { MaterialAssetBar } from '@editor/materials/asset-bar/material-asset-bar';
+import { MaterialTextures } from './material-textures';
 import { TextureSlot } from '../texture-slot/texture-slot';
-import { MISSING_TEXTURE_URI, TextureChoice } from '@editor/assets/texture-refs';
+import { TextureChoice } from '@editor/assets/texture-refs';
 import { TextureInspector } from '../texture-inspector/texture-inspector';
 import { scoped } from '../../../i18n/i18n';
 
@@ -113,16 +114,8 @@ export class MaterialInspector extends ObjectInspector {
    * @returns {Texture | null} The texture if found, otherwise null.
    */
   textureOf(key: string): Texture | null {
-    const value = (this._material as any)?.[key];
-    return value instanceof Texture ? value : null;
+    return this._material ? MaterialTextures.of(this._material, key) : null;
   }
-
-  /**
-   * @private
-   * @static held - A WeakMap used to track texture resources held by this inspector instance for a specific material.
-   * This prevents resource leaks by allowing the inspector to release previously held textures.
-   */
-  private static held = new WeakMap<object, Map<string, ResourceHandle<Texture>>>();
 
   /**
    * @method onTextureSelected
@@ -133,18 +126,12 @@ export class MaterialInspector extends ObjectInspector {
    * @returns {Promise<void>} A promise that resolves when the texture has been successfully assigned.
    */
   async onTextureSelected(key: string, choice: TextureChoice | null) {
-    const uri = choice?.uri ?? MISSING_TEXTURE_URI;
     try {
-      const handle = await Resources.for(this.editorService.gl).textures.acquire(uri);
-      let slots = MaterialInspector.held.get(this._material);
-      if (!slots) MaterialInspector.held.set(this._material, (slots = new Map()));
-      slots.get(key)?.release(); // the texture this slot showed before
-      slots.set(key, handle);
-      (this._material as any)[key] = handle.value;
+      await MaterialTextures.set(this.editorService.gl, this._material, key, choice);
       this.loadProperties();
       this.updateScene();
     } catch (error) {
-      console.error(`[MaterialInspector] Could not load texture ${uri}`, error);
+      console.error(`[MaterialInspector] Could not load texture ${choice?.uri}`, error);
     }
   }
 

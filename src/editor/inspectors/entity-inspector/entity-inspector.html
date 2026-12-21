@@ -67,6 +67,7 @@
       ></editor-text-input-inspector>
     }
 
+    <editor-entity-settings [entity]="entity"></editor-entity-settings>
     @for (entityProperty of objectsToshow; track $index) {
       @switch (entityProperty.type) {
         @case ("object") {
@@ -130,7 +131,12 @@
           <editor-reflection-probe-inspector [probe]="$any(behaviour)"></editor-reflection-probe-inspector>
         } @else if (isUi(behaviour)) {
           <editor-ui-inspector [behaviour]="behaviour"></editor-ui-inspector>
+        } @else if (isRenderer(behaviour)) {
+          <editor-renderer-inspector [renderer]="$any(behaviour)"></editor-renderer-inspector>
+        } @else if (isEngineBehaviour(behaviour)) {
+          <editor-engine-behaviour-inspector [behaviour]="behaviour"></editor-engine-behaviour-inspector>
         } @else {
+          <!-- a project's own behaviours: their settings are only known when they run -->
           <editor-behaviour-inspector
           [behaviour]="behaviour"
           [label]="

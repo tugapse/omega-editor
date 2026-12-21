@@ -13,8 +13,7 @@ import {
   RenderLayer,
 } from "omega-game-engine";
 import { DropdownItem } from "src/app/components/dropdown/dropdown";
-import { Icon } from "src/app/components/icon/icon";
-import { ConfirmationService } from "src/app/services/confirmation.service";
+import { BehaviourPanel } from "@editor/inspectors/behaviour-panel/behaviour-panel";
 import { DefaultInspector } from "../default-inspector/default-inspector";
 import { EnumInspector } from "../enum-inspector/enum-inspector";
 import {
@@ -44,14 +43,13 @@ const tr = scoped("editor.inspectors.behaviour_inspector");
     TextInputInspector,
     BooleanInspector,
     EnumInspector,
-    Icon,
+    BehaviourPanel,
     ShaderInspector,
     MaterialInspector,
     DefaultInspector,
   ],
   templateUrl: "./behaviour-inspector.html",
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: "./behaviour-inspector.scss",
 })
 export class BehaviourInspector extends ObjectInspector {
   /**
@@ -71,14 +69,6 @@ export class BehaviourInspector extends ObjectInspector {
    * @description Array to hold properties rendered specifically for boolean toggles.
    */
   _renderEnable: ITargetProperty[] = [];
-
-  /**
-   * @constructor
-   * @param {ConfirmationService} confirmationService - Service used to prompt user confirmations before actions like removal.
-   */
-  constructor(private confirmationService: ConfirmationService) {
-    super();
-  }
 
   /**
    * @private
@@ -251,27 +241,5 @@ export class BehaviourInspector extends ObjectInspector {
     if (value instanceof Event) return;
 
     this.behaviour[item.key] = value;
-  }
-
-  /**
-   * @method onRemoveBehaviourRequested
-   * @description Prompts the user for confirmation before removing the current behaviour from its parent entity.
-   * If confirmed, it calls the parent's removeBehaviour method.
-   */
-  onRemoveBehaviourRequested() {
-    this.confirmationService
-      .confirm({
-        title: tr("title.remove_behaviour"),
-        message: tr("question.confirm_remove_behaviour", {
-          className: this.behaviour.className,
-        }),
-        confirmText: tr("button.remove"),
-        cancelText: tr("button.cancel"),
-      })
-      .subscribe((confirmed) => {
-        if (confirmed) {
-          this.behaviour.parent.removeBehaviour(this.behaviour);
-        }
-      });
   }
 }
