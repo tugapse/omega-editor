@@ -9,13 +9,14 @@ import { MATH_NODES } from './math-nodes';
 import { VECTOR_NODES } from './vector-nodes';
 import { TEXTURE_NODES } from './texture-nodes';
 import { EFFECT_NODES } from './effect-nodes';
+import { NOISE_NODES } from './noise-nodes';
 import { OUTPUT_NODE } from './output-node';
 
 /** The palette's order of categories. */
 export const NODE_CATEGORIES: readonly NodeCategory[] = ['input', 'scene', 'lighting', 'property', 'constant', 'math', 'vector', 'texture', 'effect', 'user', 'output'];
 
 const ALL: readonly NodeDef[] = [
-  ...INPUT_NODES, ...SCENE_NODES, ...LIGHTING_NODES, ...PROPERTY_NODES, ...CONSTANT_NODES, ...MATH_NODES, ...VECTOR_NODES, ...TEXTURE_NODES, ...EFFECT_NODES, OUTPUT_NODE,
+  ...INPUT_NODES, ...SCENE_NODES, ...LIGHTING_NODES, ...PROPERTY_NODES, ...CONSTANT_NODES, ...MATH_NODES, ...VECTOR_NODES, ...TEXTURE_NODES, ...EFFECT_NODES, ...NOISE_NODES, OUTPUT_NODE,
 ];
 const BY_TYPE = new Map(ALL.map((d) => [d.type, d]));
 

@@ -82,6 +82,15 @@ vec3 graphDirectLight(vec3 n) {
   return pow(max(dot(normalize(n), PREVIEW_SUN), 0.0) * PREVIEW_SUN_COLOR + previewLamp(n), vec3(1.0 / 2.2));
 }
 float graphMainShadow(vec3 n) { return 0.0; }
+vec3 graphHighlight(vec3 n, vec3 toEye, float sharpness) {
+  float shine = pow(max(dot(normalize(n), normalize(PREVIEW_SUN + toEye)), 0.0), max(sharpness, 1.0));
+  return pow(shine * PREVIEW_SUN_COLOR, vec3(1.0 / 2.2));
+}
+// Reflections: the preview's sky, and no scene on the screen to mirror.
+vec3 graphEnvironment(vec3 position, vec3 direction, float blur) { return pow(previewSky(normalize(direction)), vec3(1.0 / 2.2)); }
+vec4 graphSceneReflection(vec3 from, vec3 direction) { return vec4(0.0); }
+// No fog in the preview.
+vec3 graphFog(vec3 color, vec3 position) { return color; }
 `;
 
 /**

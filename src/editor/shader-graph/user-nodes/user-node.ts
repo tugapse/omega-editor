@@ -61,10 +61,10 @@ export const USER_BODY_MARK = '// user node body:';
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** GLSL that reads what is drawn behind (graph-scene.glsl): the graph then asks for a copy of the scene. */
-const READS_SCENE = /\bgraphScene(Uv|Color|Distance)\s*\(/;
+const READS_SCENE = /\bgraphScene(Uv|Color|Distance|Reflection)\s*\(/;
 
 /** GLSL that reads the lights (graph-lighting.glsl), which only lit graphs have. */
-const READS_LIGHTS = /\bgraph(DirectLight|LocalLight|MainShadow)\s*\(/;
+const READS_LIGHTS = /\bgraph(DirectLight|LocalLight|MainShadow|Environment|Fog|Highlight)\s*\(/;
 
 /** Whether a node's GLSL reads the lights, so that it works only in lit graphs. */
 export function readsLights(glsl: string): boolean {

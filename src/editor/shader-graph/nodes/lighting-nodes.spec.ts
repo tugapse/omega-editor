@@ -23,7 +23,7 @@ function toonGraph(mode: 'lit' | 'unlit', port = 'lit_color'): ShaderGraph {
 describe('Lighting nodes', () => {
   it('are listed in their own category', () => {
     expect(NodeRegistry.inCategory('lighting').map((d) => d.type))
-      .toEqual(['lighting.lighting', 'lighting.shadow', 'lighting.local_lights']);
+      .toEqual(['lighting.lighting', 'lighting.shadow', 'lighting.local_lights', 'lighting.highlight']);
   });
 
   it('light a lit graph that replaces the engine lighting through Lit color', () => {

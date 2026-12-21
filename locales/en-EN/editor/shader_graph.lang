@@ -933,3 +933,138 @@ Vertex offset
 
 @[error.pixel_only]
 This node works per pixel (the scene, the lights, the screen): it cannot move the vertices.
+
+@[node.math_cosine]
+Cosine
+
+@[node.math_exp]
+Exponential
+
+@[node.math_floor]
+Floor
+
+@[node.math_sign]
+Sign
+
+@[node.math_negate]
+Negate
+
+@[node.vector_reflect]
+Reflect
+
+@[node.vector_cross]
+Cross product
+
+@[node.vector_rotate_2d]
+Rotate 2D
+
+@[node.effect_random]
+Random
+
+@[node.effect_slope_noise]
+Noise with slopes
+
+@[node.effect_cells]
+Cells
+
+@[node.scene_front_face]
+Front face
+
+@[node.scene_scene_reflection]
+Scene reflection
+
+@[node.scene_environment]
+Environment
+
+@[node.scene_fog]
+Fog
+
+@[node.lighting_highlight]
+Highlight
+
+@[port.angle]
+Angle
+
+@[port.center]
+Center
+
+@[port.seed]
+Seed
+
+@[port.slope]
+Slope
+
+@[port.phase]
+Phase
+
+@[port.cell]
+Cell
+
+@[port.front]
+Front
+
+@[port.found]
+Found
+
+@[port.blur]
+Blur
+
+@[port.sharpness]
+Sharpness
+
+@[setting.fog]
+Fog
+
+@[option.fog_on]
+Scene fog
+
+@[option.fog_off]
+None (use the Fog node)
+
+@[info.math_cosine]
+The cosine of X: the same wave as Sine, a quarter turn later. Sine and Cosine of the same angle give a point on a circle, or a direction.
+
+@[info.math_exp]
+e to the power X. exp(−X × k) fades smoothly from 1 towards 0: how light dies in deep water or thick fog.
+
+@[info.math_floor]
+X rounded down to a whole number: steps, grids and cells (Floor of UV × 10 gives the same value over each tile).
+
+@[info.math_sign]
+−1 where X is below 0, 1 where it is above, 0 at 0.
+
+@[info.math_negate]
+−X: the same value pointing the other way.
+
+@[info.vector_reflect]
+A direction bounced off a surface facing Normal. With nothing linked it is the view mirrored by the surface: where a mirror's reflection comes from. Link it to Environment or Scene reflection.
+
+@[info.vector_cross]
+A direction at a right angle to both A and B (its length is the area they span). From a normal and a tangent it gives the third axis.
+
+@[info.vector_rotate_2d]
+Turns a 2D point around Center by Angle (radians, 6.28 a full turn). Turn the UV of noise a few ways and add them so no grid shows.
+
+@[info.effect_random]
+A random number between 0 and 1 for each Seed: the same Seed always gives the same number. Floor the UV first to get one value per tile.
+
+@[info.effect_slope_noise]
+Smooth noise between 0 and 1, with its Slope along X and Y. Use the slope to bend a normal (ripples on water) without sampling the noise three times.
+
+@[info.effect_cells]
+Cells around scattered points: Distance is 0 at a point and grows towards the edges, Cell is a random value of each cell. Phase makes the points sway (link Time). For foam bubbles, scales, cracks and stones.
+
+@[info.scene_front_face]
+1 where the pixel shows the mesh's front, 0 where it shows its back. Set the renderer's faces to none culled to see the back: the underside of water, the inside of a leaf.
+
+@[info.scene_scene_reflection]
+What the scene drawn so far shows in Direction from the pixel, found on the screen (the view mirrored by the surface if nothing is linked). Found is how sure it is, 0 where nothing is there: lerp from Environment to Color by Found. Only on transparent objects; the quality's reflections setting turns it off. The preview has no scene, so it finds nothing.
+
+@[info.scene_environment]
+The sky (or the nearest reflection probe) in Direction, the view mirrored by the surface if nothing is linked. Blur goes from 0 (sharp) to 1 (only its colours): blur it more far away, where waves turn every way. Lit graphs only.
+
+@[info.scene_fog]
+Color with the scene's fog over it, as far as the pixel is. With the output's fog set to none the graph decides what gets fog: the water, but not the bottom seen through it, which has its own. Lit graphs only.
+
+@[info.lighting_highlight]
+The sharp shine of every directional light on a surface facing Normal, as seen from the camera. The higher Sharpness, the smaller the spot: about 800 for sun glints on water. It has no shadows: multiply it by One minus Shadow. Lit graphs only.

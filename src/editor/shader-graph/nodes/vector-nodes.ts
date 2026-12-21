@@ -38,4 +38,47 @@ const NORMALIZE: NodeDef = {
   emit: (ctx) => ({ out: `normalize(${ctx.input('in')})` }),
 };
 
-export const VECTOR_NODES: readonly NodeDef[] = [SPLIT, COMBINE, NORMALIZE];
+/** A direction bounced off a surface: the view mirrored by the normal gives what a mirror shows. */
+const REFLECT: NodeDef = {
+  type: 'vector.reflect',
+  category: 'vector',
+  labelKey: 'node.vector_reflect',
+  inputs: [
+    { id: 'in', labelKey: 'port.direction', type: 'vec3', implicit: '(-i.viewDir)' },
+    { id: 'normal', labelKey: 'port.normal', type: 'vec3', implicit: 'i.normal' },
+  ],
+  outputs: [{ id: 'out', labelKey: 'port.result', type: 'vec3' }],
+  emit: (ctx) => ({ out: `reflect(${ctx.input('in')}, normalize(${ctx.input('normal')}))` }),
+};
+
+const CROSS: NodeDef = {
+  type: 'vector.cross',
+  category: 'vector',
+  labelKey: 'node.vector_cross',
+  inputs: [
+    { id: 'a', labelKey: 'port.a', type: 'vec3', default: [1, 0, 0] },
+    { id: 'b', labelKey: 'port.b', type: 'vec3', default: [0, 1, 0] },
+  ],
+  outputs: [{ id: 'out', labelKey: 'port.result', type: 'vec3' }],
+  emit: (ctx) => ({ out: `cross(${ctx.input('a')}, ${ctx.input('b')})` }),
+};
+
+/** Turns a 2D point (a uv, a world xz) around a centre by an angle in radians. */
+const ROTATE: NodeDef = {
+  type: 'vector.rotate_2d',
+  category: 'vector',
+  labelKey: 'node.vector_rotate_2d',
+  inputs: [
+    { id: 'uv', labelKey: 'port.uv', type: 'vec2', implicit: 'i.uv' },
+    { id: 'angle', labelKey: 'port.angle', type: 'float', default: [0] },
+    { id: 'center', labelKey: 'port.center', type: 'vec2', default: [0.5, 0.5] },
+  ],
+  outputs: [{ id: 'out', labelKey: 'port.uv', type: 'vec2' }],
+  emit: (ctx) => {
+    const a = ctx.temp('float', ctx.input('angle'));
+    const c = ctx.temp('vec2', ctx.input('center'));
+    return { out: `(mat2(cos(${a}), sin(${a}), -sin(${a}), cos(${a})) * (${ctx.input('uv')} - ${c}) + ${c})` };
+  },
+};
+
+export const VECTOR_NODES: readonly NodeDef[] = [SPLIT, COMBINE, NORMALIZE, REFLECT, CROSS, ROTATE];
