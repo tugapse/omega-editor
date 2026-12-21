@@ -57,6 +57,7 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
   const properties = new PropertyTable();
   /** Each emitted output's GLSL, by "node:port". */
   const values = new Map<string, string>();
+  const mode: ShaderGraphMode = output.values['mode'] === 'unlit' ? 'unlit' : 'lit';
   const used = usedOutputs(graph);
   let readsScene = false;
 
@@ -69,6 +70,7 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
     const types = resolveInputs(node, def, links, portTypes, (p) => problems.push({ nodeId: node.id, ...p }));
     const ctx = contextFor(node, def, types, links, values, portTypes, writer, properties, (p) => problems.push({ nodeId: node.id, ...p }));
     if (def.readsScene) readsScene = true;
+    if (def.litOnly && mode !== 'lit') problems.push({ nodeId: node.id, code: 'lit_only' });
     const emitted = def.emit(ctx);
     for (const port of def.outputs) {
       const type = port.type === 'dynamic' ? types.dynamicType : port.type;
@@ -85,7 +87,6 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
   if (textures > GRAPH_TEXTURE_UNITS.length) problems.push({ nodeId: null, code: 'too_many_textures', args: { max: GRAPH_TEXTURE_UNITS.length } });
   if (problems.length) return { compiled: null, problems, portTypes };
 
-  const mode: ShaderGraphMode = output.values['mode'] === 'unlit' ? 'unlit' : 'lit';
   return {
     compiled: {
       version: COMPILED_SHADER_GRAPH_VERSION,
