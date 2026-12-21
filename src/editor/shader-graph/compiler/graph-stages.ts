@@ -45,5 +45,5 @@ export function stagesOf(graph: ShaderGraph, outputId: string): GraphStages {
 
 /** Whether a kind of node only works per pixel: it reads the scene, the lights or the screen. */
 export function pixelOnly(def: NodeDef): boolean {
-  return def.category === 'scene' || def.category === 'lighting' || !!def.readsScene || !!def.litOnly;
+  return def.category === 'scene' || def.category === 'lighting' || !!def.readsScene || !!def.litOnly || !!def.pixelOnly;
 }

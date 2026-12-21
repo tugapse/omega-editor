@@ -53,7 +53,7 @@ export class NodeProperties {
   protected readonly node = this.state.selectedNode;
   protected readonly def = computed(() => {
     const node = this.node();
-    return node ? NodeRegistry.get(node.type) ?? null : null;
+    return node ? NodeRegistry.forNode(node) ?? null : null;
   });
 
   protected readonly settings = computed(() => this.def()?.settings ?? []);

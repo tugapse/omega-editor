@@ -2,10 +2,10 @@
  * @fileoverview What a kind of node is: its ports, its settings and the GLSL
  * it writes. The registry lists them; the compiler calls `emit`.
  */
-import { NodeValue, PortType } from '../model/graph-types';
+import { GraphNode, NodeValue, PortType, ShaderGraph } from '../model/graph-types';
 
 /** Where a node is listed in the palette. */
-export type NodeCategory = 'input' | 'scene' | 'lighting' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'user' | 'output';
+export type NodeCategory = 'input' | 'scene' | 'lighting' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'user' | 'subgraph' | 'output';
 
 /** A port's type: fixed, or 'dynamic' (as wide as the widest dynamic input). */
 export type PortDefType = PortType | 'dynamic';
@@ -99,6 +99,15 @@ export interface NodeDef {
   readsScene?: boolean;
   /** Only lit graphs have what it reads (the lights' functions and shadows): an error in unlit ones. */
   litOnly?: boolean;
+  /** For a subgraph: the graph it is made of (compiled inline where it is used). */
+  subgraph?: ShaderGraph;
+  /** It works only per pixel though its category does not say so (a subgraph with scene nodes in it). */
+  pixelOnly?: boolean;
+  /**
+   * The kind as one node has it, when its ports follow its settings (a
+   * subgraph's inputs and outputs). Use NodeRegistry.forNode.
+   */
+  specialize?(node: GraphNode): NodeDef;
   /** Writes the node's GLSL; returns each output's expression by port id. */
   emit(ctx: EmitContext): Record<string, string>;
 }

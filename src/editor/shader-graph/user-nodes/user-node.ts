@@ -3,7 +3,8 @@
  * GLSL function body. It becomes a NodeDef like the built-in ones, whose GLSL
  * declares the function once and calls it with its outputs as `out` parameters.
  */
-import { PortType } from '../model/graph-types';
+import { PortType, ShaderGraph } from '../model/graph-types';
+import { subgraphNodeDef } from './subgraph-node';
 import { castExpr, glslType, literal, portSize } from '../model/port-types';
 import { NodeDef, PortDef } from '../nodes/node-definition';
 
@@ -32,6 +33,11 @@ export interface UserNode {
   outputs: UserPort[];
   /** The function's body: it reads the inputs and gives every output a value. */
   glsl: string;
+  /**
+   * A node made of a graph (a subgraph) instead of GLSL: its Input and Output
+   * nodes are the ports (`inputs` and `outputs` then only describe them).
+   */
+  graph?: ShaderGraph;
 }
 
 /** Something that keeps a user node from compiling, as a key of the catalog's `user_error.*`. */
@@ -162,6 +168,7 @@ function inputPort(port: UserPort): PortDef {
  * @param node What the file holds.
  */
 export function userNodeDef(assetId: string, node: UserNode): NodeDef {
+  if (node.graph) return subgraphNodeDef(userNodeType(assetId), node.name, node.description, node.graph);
   const fn = userFunctionName(assetId);
   const problems = userNodeProblems(node);
   return {

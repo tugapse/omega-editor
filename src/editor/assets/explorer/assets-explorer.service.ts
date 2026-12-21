@@ -743,15 +743,17 @@ export class AssetsExplorerService {
   }
 
   /**
-   * Creates a node for shader graphs, written by the user (in the current folder, or Shaders/ at the root).
+   * Creates a node for shader graphs, written by the user in GLSL or made of a graph (a subgraph), in the
+   * current folder or Shaders/ at the root.
    * @returns The file made, for the caller to open; null when it failed.
    */
-  async newShaderNode(): Promise<{ id: string; path: string } | null> {
+  async newShaderNode(subgraph = false): Promise<{ id: string; path: string } | null> {
     const id = this.projectId();
     if (!id) return null;
     const folder = this.currentFolder() || AssetKinds.ofType('shadernode').folder || '';
-    const name = AssetPaths.free(`${tr('list.new_shader_node')}.shadernode`, this.namesIn(folder));
-    const node = UserNodeFile.starter(name.replace(/\.shadernode$/i, ''));
+    const name = AssetPaths.free(`${tr(subgraph ? 'list.new_shader_subgraph' : 'list.new_shader_node')}.shadernode`, this.namesIn(folder));
+    const bare = name.replace(/\.shadernode$/i, '');
+    const node = subgraph ? UserNodeFile.starterSubgraph(bare) : UserNodeFile.starter(bare);
     const file = new File([UserNodeFile.write(node)], name, { type: 'application/json' });
     try {
       const created = await firstValueFrom(this.api.uploadAsset(id, file, folder ? `${folder}/` : '', 'shadernode', 'rename'));

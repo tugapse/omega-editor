@@ -11,12 +11,14 @@ import { TEXTURE_NODES } from './texture-nodes';
 import { EFFECT_NODES } from './effect-nodes';
 import { NOISE_NODES } from './noise-nodes';
 import { OUTPUT_NODE } from './output-node';
+import { SUBGRAPH_NODES } from './subgraph-nodes';
+import { GraphNode } from '../model/graph-types';
 
 /** The palette's order of categories. */
-export const NODE_CATEGORIES: readonly NodeCategory[] = ['input', 'scene', 'lighting', 'property', 'constant', 'math', 'vector', 'texture', 'effect', 'user', 'output'];
+export const NODE_CATEGORIES: readonly NodeCategory[] = ['input', 'subgraph', 'scene', 'lighting', 'property', 'constant', 'math', 'vector', 'texture', 'effect', 'user', 'output'];
 
 const ALL: readonly NodeDef[] = [
-  ...INPUT_NODES, ...SCENE_NODES, ...LIGHTING_NODES, ...PROPERTY_NODES, ...CONSTANT_NODES, ...MATH_NODES, ...VECTOR_NODES, ...TEXTURE_NODES, ...EFFECT_NODES, ...NOISE_NODES, OUTPUT_NODE,
+  ...INPUT_NODES, ...SCENE_NODES, ...LIGHTING_NODES, ...PROPERTY_NODES, ...CONSTANT_NODES, ...MATH_NODES, ...VECTOR_NODES, ...TEXTURE_NODES, ...EFFECT_NODES, ...NOISE_NODES, ...SUBGRAPH_NODES, OUTPUT_NODE,
 ];
 const BY_TYPE = new Map(ALL.map((d) => [d.type, d]));
 
@@ -33,6 +35,12 @@ export class NodeRegistry {
   /** A kind of node by its type, or undefined for one this editor does not know. */
   static get(type: string): NodeDef | undefined {
     return BY_TYPE.get(type) ?? USER().get(type);
+  }
+
+  /** A node's kind as that node has it (its ports may follow its settings), or undefined for one this editor does not know. */
+  static forNode(node: GraphNode): NodeDef | undefined {
+    const def = NodeRegistry.get(node.type);
+    return def?.specialize ? def.specialize(node) : def;
   }
 
   static inCategory(category: NodeCategory): NodeDef[] {

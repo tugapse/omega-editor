@@ -75,8 +75,9 @@ export class UserNodesService {
     return this.recompileUsers(projectId, userNodeType(file.id));
   }
 
-  /** Compiles again and writes the compiled file of every graph that has a node of this type. */
+  /** Compiles again and writes the compiled file of every graph that has a node of this type, or a subgraph that holds one. */
   private async recompileUsers(projectId: string, type: string): Promise<number> {
+    const types = typesHolding(type);
     const index = await firstValueFrom(this.api.listAssets(projectId));
     const graphs = index.assets.filter((a) => AssetKinds.ofExtension(AssetPaths.extension(a.virtualPath)).type === 'shadergraph');
     let count = 0;
@@ -84,7 +85,7 @@ export class UserNodesService {
       const file = { id: asset.id, path: asset.virtualPath };
       try {
         const graph = await this.graphs.load(projectId, file);
-        if (!graph.nodes.some((n) => n.type === type)) continue;
+        if (!graph.nodes.some((n) => types.has(n.type))) continue;
         const compiled = compileShaderGraph(graph).compiled;
         if (!compiled) continue;
         const uri = await this.graphs.save(projectId, file, graph, compiled);
@@ -111,4 +112,18 @@ export class UserNodesService {
     }));
     if (this.project === projectId) NodeRegistry.setUserNodes(defs.filter((d) => d !== null));
   }
+}
+
+/** A type, and every subgraph that holds it, directly or through other subgraphs. */
+export function typesHolding(type: string): Set<string> {
+  const types = new Set([type]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const def of NodeRegistry.all()) {
+      if (!def.subgraph || types.has(def.type) || !def.subgraph.nodes.some((n) => types.has(n.type))) continue;
+      types.add(def.type);
+      grew = true;
+    }
+  }
+  return types;
 }
