@@ -5,7 +5,9 @@ import { ShaderGraphState } from '../state/shader-graph.state';
 import { tr } from '../shader-graph.i18n';
 import { NodePalette } from '../palette/node-palette';
 import { GraphNodeView, PortPress } from './graph-node-view';
-import { graphBounds, linkPath, portPosition } from './node-layout';
+import { boxBetween, graphBounds, groupBox, linkPath, nodesIn, portPosition } from './node-layout';
+import { GraphGroupView } from './graph-group-view';
+import { CanvasMenu, MenuItem } from './canvas-menu';
 import { PORT_COLORS } from './port-colors';
 
 /** The view onto the canvas: an offset in pixels and a zoom. */
@@ -17,21 +19,32 @@ interface View {
 
 /** What the pointer is doing. */
 type Gesture =
-  | { kind: 'pan'; id: number; x: number; y: number; moved: boolean }
+  | { kind: 'pan'; id: number; x: number; y: number; moved: boolean; button: number }
+  | { kind: 'box'; id: number; x: number; y: number; add: boolean; moved: boolean }
   | { kind: 'move'; id: number; x: number; y: number; drag: string }
   | { kind: 'link'; id: number; from: PortRef };
 
 let drags = 0;
 
+/** The right-click menu: where it opened, and what it was opened on. */
+interface MenuState {
+  x: number;
+  y: number;
+  /** The canvas point, for a node added from it. */
+  at: { x: number; y: number };
+  groupId: string | null;
+}
+
 /**
- * The graph's canvas: nodes, links, panning (drag the background or the
- * middle button), zoom (wheel), moving nodes, linking ports (drag from an
- * output; drag a linked input away to unlink it) and the palette (right click
- * or Space).
+ * The graph's canvas: nodes, groups, links, selecting (click, or drag a box
+ * on the background; Shift or Ctrl adds), panning (drag with the right or the
+ * middle button), zoom (wheel), moving nodes (drag them, or a group by its
+ * title), linking ports (drag from an output; drag a linked input away to
+ * unlink it), the right-click menu and the palette (Space).
  */
 @Component({
   selector: 'editor-graph-canvas',
-  imports: [GraphNodeView, NodePalette],
+  imports: [GraphNodeView, GraphGroupView, NodePalette, CanvasMenu],
   templateUrl: './graph-canvas.html',
   styleUrl: './graph-canvas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +70,11 @@ export class GraphCanvas {
   protected readonly palette = signal<{ x: number; y: number; at: { x: number; y: number } } | null>(null);
   /** The link being dragged, from its output to the pointer (canvas units). */
   protected readonly loose = signal<{ path: string; color: string } | null>(null);
+  protected readonly menu = signal<MenuState | null>(null);
+  /** The group whose title is being edited. */
+  protected readonly renaming = signal<string | null>(null);
+  /** The selection box being drawn, in pixels inside the canvas. */
+  protected readonly marquee = signal<{ x: number; y: number; width: number; height: number } | null>(null);
   private gesture: Gesture | null = null;
   private pointer = { x: 0, y: 0 };
 
@@ -99,6 +117,32 @@ export class GraphCanvas {
 
   protected readonly noLinks: ReadonlySet<string> = new Set();
 
+  /** Each group with its frame; one whose nodes are all selected is shown selected. */
+  protected readonly groups = computed(() => {
+    const graph = this.state.graph();
+    const selection = this.state.selection();
+    return (graph.groups ?? []).flatMap((group) => {
+      const box = groupBox(graph, group);
+      return box ? [{ group, box, selected: group.nodes.every((id) => selection.has(id)) }] : [];
+    });
+  });
+
+  protected readonly menuItems = computed<MenuItem[]>(() => {
+    const menu = this.menu();
+    if (!menu) return [];
+    const items: MenuItem[] = [{ id: 'add', label: tr('menu.add_node'), icon: 'fa-plus', keys: tr('label.key_space') }];
+    if (menu.groupId) {
+      items.push({ id: 'rename', label: tr('menu.rename_group'), icon: 'fa-pen' });
+      items.push({ id: 'ungroup', label: tr('menu.ungroup'), icon: 'fa-object-ungroup' });
+    }
+    if (this.state.selection().size) {
+      items.push({ id: 'group', label: tr('menu.group_selection'), icon: 'fa-object-group', keys: 'Ctrl+G' });
+      items.push({ id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone', keys: 'Ctrl+D' });
+      items.push({ id: 'delete', label: tr('menu.delete'), icon: 'fa-trash', keys: tr('label.key_delete') });
+    }
+    return items;
+  });
+
   /** Shows every node, centred. */
   frame(): void {
     const bounds = graphBounds(this.state.graph());
@@ -136,6 +180,65 @@ export class GraphCanvas {
     this.host.nativeElement.focus();
   }
 
+  /** Puts the selected nodes in a new group and starts naming it. */
+  groupSelection(): void {
+    const id = this.state.groupSelected(tr('label.new_group'));
+    if (id) this.renaming.set(id);
+  }
+
+  protected onMenuPick(id: string): void {
+    const menu = this.menu();
+    this.menu.set(null);
+    this.host.nativeElement.focus();
+    if (!menu) return;
+    if (id === 'add') {
+      const rect = this.host.nativeElement.getBoundingClientRect();
+      this.openPalette(rect.left + menu.x, rect.top + menu.y);
+    } else if (id === 'rename' && menu.groupId) this.renaming.set(menu.groupId);
+    else if (id === 'ungroup' && menu.groupId) this.state.ungroup(menu.groupId);
+    else if (id === 'group') this.groupSelection();
+    else if (id === 'duplicate') this.state.duplicate();
+    else if (id === 'delete') this.state.removeSelected();
+  }
+
+  protected closeMenu(): void {
+    this.menu.set(null);
+    this.host.nativeElement.focus();
+  }
+
+  protected onGroupGrab(groupId: string, event: PointerEvent): void {
+    this.host.nativeElement.focus();
+    this.closePopups();
+    const group = this.state.graph().groups?.find((g) => g.id === groupId);
+    if (!group) return;
+    this.state.selectMany(group.nodes, event.shiftKey || event.ctrlKey || event.metaKey);
+    this.capture(event);
+    this.gesture = { kind: 'move', id: event.pointerId, x: event.clientX, y: event.clientY, drag: `d${++drags}` };
+  }
+
+  protected onRenamed(groupId: string, title: string | null): void {
+    if (this.renaming() !== groupId) return;
+    this.renaming.set(null);
+    if (title !== null) this.state.renameGroup(groupId, title);
+    this.host.nativeElement.focus();
+  }
+
+  private closePopups(): void {
+    if (this.palette()) this.palette.set(null);
+    if (this.menu()) this.menu.set(null);
+  }
+
+  /** Opens the menu at a screen point, on what is under it. */
+  private openMenu(clientX: number, clientY: number): void {
+    const under = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+    const nodeId = under?.closest<HTMLElement>('[data-node-id]')?.dataset['nodeId'] ?? null;
+    const groupId = under?.closest<HTMLElement>('[data-group]')?.dataset['group'] ?? null;
+    // A right click on a node not selected works on that node.
+    if (nodeId && !this.state.selection().has(nodeId)) this.state.select(nodeId, false);
+    const rect = this.host.nativeElement.getBoundingClientRect();
+    this.menu.set({ x: clientX - rect.left, y: clientY - rect.top, at: this.toCanvas(clientX, clientY), groupId });
+  }
+
   protected closePalette(): void {
     this.palette.set(null);
     this.host.nativeElement.focus();
@@ -143,15 +246,19 @@ export class GraphCanvas {
 
   protected onBackgroundDown(event: PointerEvent): void {
     this.host.nativeElement.focus();
-    if (this.palette()) this.palette.set(null);
-    if (event.button !== 0 && event.button !== 1) return;
+    this.closePopups();
+    if (event.button > 2) return;
     this.capture(event);
-    this.gesture = { kind: 'pan', id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    if (event.button === 0) {
+      this.gesture = { kind: 'box', id: event.pointerId, x: event.clientX, y: event.clientY, add: event.shiftKey || event.ctrlKey || event.metaKey, moved: false };
+    } else {
+      this.gesture = { kind: 'pan', id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, button: event.button };
+    }
   }
 
   protected onGrab(nodeId: string, event: PointerEvent): void {
     this.host.nativeElement.focus();
-    this.palette.set(null);
+    this.closePopups();
     const selected = this.state.selection().has(nodeId);
     if (event.shiftKey || event.ctrlKey || event.metaKey) this.state.select(nodeId, true);
     else if (!selected) this.state.select(nodeId, false);
@@ -179,7 +286,13 @@ export class GraphCanvas {
     this.pointer = { x: event.clientX, y: event.clientY };
     const g = this.gesture;
     if (!g || g.id !== event.pointerId) return;
-    if (g.kind === 'pan') {
+    if (g.kind === 'box') {
+      if (!g.moved && Math.abs(event.clientX - g.x) + Math.abs(event.clientY - g.y) <= 3) return;
+      g.moved = true;
+      const rect = this.host.nativeElement.getBoundingClientRect();
+      const box = boxBetween({ x: g.x - rect.left, y: g.y - rect.top }, { x: event.clientX - rect.left, y: event.clientY - rect.top });
+      this.marquee.set(box);
+    } else if (g.kind === 'pan') {
       const dx = event.clientX - g.x, dy = event.clientY - g.y;
       if (Math.abs(dx) + Math.abs(dy) > 2) g.moved = true;
       this.view.update((v) => ({ ...v, x: v.x + dx, y: v.y + dy }));
@@ -199,7 +312,16 @@ export class GraphCanvas {
     const g = this.gesture;
     if (!g || g.id !== event.pointerId) return;
     this.gesture = null;
-    if (g.kind === 'pan' && !g.moved && event.button === 0) this.state.selectNone();
+    if (g.kind === 'box') {
+      this.marquee.set(null);
+      if (!g.moved) {
+        if (!g.add) this.state.selectNone();
+        return;
+      }
+      const box = boxBetween(this.toCanvas(g.x, g.y), this.toCanvas(event.clientX, event.clientY));
+      this.state.selectMany(nodesIn(this.state.graph(), box), g.add);
+    }
+    if (g.kind === 'pan' && !g.moved && g.button === 2) this.openMenu(event.clientX, event.clientY);
     if (g.kind === 'link') {
       this.loose.set(null);
       const target = this.portAt(event.clientX, event.clientY);
@@ -212,6 +334,7 @@ export class GraphCanvas {
 
   protected onWheel(event: WheelEvent): void {
     event.preventDefault();
+    if (this.menu()) this.menu.set(null);
     const rect = this.host.nativeElement.getBoundingClientRect();
     const px = event.clientX - rect.left, py = event.clientY - rect.top;
     this.view.update((v) => {
@@ -221,9 +344,11 @@ export class GraphCanvas {
     });
   }
 
+  /** The browser's menu never shows: the right button pans, and a right click without moving opens the canvas's menu (on pointer up). */
   protected onContextMenu(event: MouseEvent): void {
     event.preventDefault();
-    this.openPalette(event.clientX, event.clientY);
+    // The keyboard's menu key has no pointer gesture behind it.
+    if (!this.gesture && event.button !== 2) this.openMenu(this.pointer.x || event.clientX, this.pointer.y || event.clientY);
   }
 
   protected onKey(event: KeyboardEvent): void {
@@ -239,6 +364,8 @@ export class GraphCanvas {
     else if (mod && key === 'v') this.state.paste();
     else if (mod && key === 'd') this.state.duplicate();
     else if (mod && key === 'a') this.state.selectAll();
+    else if (mod && key === 'g') this.groupSelection();
+    else if (event.key === 'Escape' && this.menu()) this.closeMenu();
     else if (event.key === ' ') this.openPalette(this.pointer.x || 0, this.pointer.y || 0);
     else if (key === 'f' && !mod) this.frame();
     else return;

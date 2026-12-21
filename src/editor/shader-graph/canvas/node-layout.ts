@@ -3,7 +3,7 @@
  * links need no DOM measuring: a header, then one row per input (left) and
  * output (right).
  */
-import { GraphNode, PortRef, ShaderGraph } from '../model/graph-types';
+import { GraphGroup, GraphNode, PortRef, ShaderGraph } from '../model/graph-types';
 import { NodeDef, PortDef } from '../nodes/node-definition';
 import { NodeRegistry } from '../nodes/node-registry';
 import { settingOf } from '../compiler/graph-compiler';
@@ -50,4 +50,48 @@ export function graphBounds(graph: ShaderGraph): { x: number; y: number; width: 
   const ys = graph.nodes.flatMap((n) => [n.y, n.y + nodeHeight(n)]);
   const x = Math.min(...xs), y = Math.min(...ys);
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+}
+
+/** A box in canvas units. */
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Room around a group's nodes, and the height of its title bar. */
+export const GROUP_PADDING = 16;
+export const GROUP_HEADER = 28;
+
+/** A node's box. */
+export function nodeBox(node: GraphNode): Box {
+  return { x: node.x, y: node.y, width: NODE_WIDTH, height: nodeHeight(node) };
+}
+
+/** The frame of a group: around its nodes, with its title above them. Null when none of its nodes is in the graph. */
+export function groupBox(graph: ShaderGraph, group: GraphGroup): Box | null {
+  const members = new Set(group.nodes);
+  const boxes = graph.nodes.filter((n) => members.has(n.id)).map(nodeBox);
+  if (!boxes.length) return null;
+  const x = Math.min(...boxes.map((b) => b.x)) - GROUP_PADDING;
+  const y = Math.min(...boxes.map((b) => b.y)) - GROUP_PADDING - GROUP_HEADER;
+  const right = Math.max(...boxes.map((b) => b.x + b.width)) + GROUP_PADDING;
+  const bottom = Math.max(...boxes.map((b) => b.y + b.height)) + GROUP_PADDING;
+  return { x, y, width: right - x, height: bottom - y };
+}
+
+/** The box between two corners, whichever way it was drawn. */
+export function boxBetween(a: { x: number; y: number }, b: { x: number; y: number }): Box {
+  return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y) };
+}
+
+/** Whether two boxes overlap. */
+export function boxesTouch(a: Box, b: Box): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+/** The ids of the nodes a box touches. */
+export function nodesIn(graph: ShaderGraph, box: Box): string[] {
+  return graph.nodes.filter((n) => boxesTouch(box, nodeBox(n))).map((n) => n.id);
 }

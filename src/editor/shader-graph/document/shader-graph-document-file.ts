@@ -6,7 +6,8 @@
  */
 import { EditorDocuments } from '@editor/assets/documents/editor-document';
 import { AssetKinds } from '@editor/assets/explorer/asset-kinds';
-import { GraphLink, GraphNode, NodeValue, ShaderGraph } from '../model/graph-types';
+import { GraphGroup, GraphLink, GraphNode, NodeValue, ShaderGraph } from '../model/graph-types';
+import { cleanTitle } from '../model/graph-groups';
 import { GRADIENT_MAX_STOPS, GRADIENT_STRIDE } from '../model/gradient';
 import { NodeRegistry } from '../nodes/node-registry';
 
@@ -65,7 +66,24 @@ export class ShaderGraphDocumentFile {
       linkIds.add(l.id);
       links.push({ id: l.id, from: { node: from.id, port: l.from.port }, to: { node: to.id, port: l.to.port } });
     }
-    return { nodes, links };
+    const groups = ShaderGraphDocumentFile.groups(raw?.groups, byId);
+    return groups.length ? { nodes, links, groups } : { nodes, links };
+  }
+
+  /** Groups of nodes that are there; a node only in the first group that names it. */
+  private static groups(raw: unknown, byId: ReadonlyMap<string, GraphNode>): GraphGroup[] {
+    const groups: GraphGroup[] = [];
+    const ids = new Set<string>();
+    const grouped = new Set<string>();
+    for (const g of Array.isArray(raw) ? raw : []) {
+      if (typeof g?.id !== 'string' || !g.id || ids.has(g.id) || !Array.isArray(g.nodes)) continue;
+      const nodes = g.nodes.filter((id: unknown): id is string => typeof id === 'string' && byId.has(id) && !grouped.has(id));
+      nodes.forEach((id: string) => grouped.add(id));
+      if (!nodes.length) continue;
+      ids.add(g.id);
+      groups.push({ id: g.id, title: cleanTitle(typeof g.title === 'string' ? g.title : ''), nodes: [...new Set<string>(nodes)] });
+    }
+    return groups;
   }
 
   /** A node of an unknown kind keeps its links: a newer editor knows its ports. */

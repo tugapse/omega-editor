@@ -3,6 +3,7 @@ import { compileShaderGraph } from '../compiler/graph-compiler';
 import {
   ConnectRefusal, GraphClip, addNode, connect, copyNodes, disconnect, moveNodes, pasteClip, removeNodes, setValue,
 } from '../model/graph-edits';
+import { groupNodes, renameGroup, ungroup } from '../model/graph-groups';
 import { NodeValue, PortRef, ShaderGraph } from '../model/graph-types';
 import { GraphHistory } from './graph-history';
 
@@ -101,6 +102,31 @@ export class ShaderGraphState {
     if (add && next.has(id)) next.delete(id);
     else next.add(id);
     this.selection.set(next);
+  }
+
+  /** Selects these nodes; with `add`, as well as those already selected. */
+  selectMany(ids: Iterable<string>, add = false): void {
+    this.selection.set(new Set([...(add ? this.selection() : []), ...ids]));
+  }
+
+  /** Puts the selected nodes in a new group; returns its id. */
+  groupSelected(title: string): string | null {
+    const grouped = groupNodes(this.graph(), this.selection(), title);
+    if (!grouped) return null;
+    this.apply(grouped.graph);
+    return grouped.id;
+  }
+
+  /** Removes a group, keeping its nodes. */
+  ungroup(groupId: string): void {
+    if (!this.graph().groups?.some((g) => g.id === groupId)) return;
+    this.apply(ungroup(this.graph(), groupId));
+  }
+
+  renameGroup(groupId: string, title: string): void {
+    const group = this.graph().groups?.find((g) => g.id === groupId);
+    if (!group || group.title === title.trim()) return;
+    this.apply(renameGroup(this.graph(), groupId, title));
   }
 
   selectNone(): void {

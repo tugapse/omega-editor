@@ -36,8 +36,18 @@ export interface GraphLink {
   to: PortRef;
 }
 
+/** A named frame around some nodes: it follows them and moves them together. Only for reading the graph; it changes nothing compiled. */
+export interface GraphGroup {
+  id: string;
+  title: string;
+  /** Its nodes' ids. A node is in one group at most. */
+  nodes: string[];
+}
+
 /** The whole graph. */
 export interface ShaderGraph {
   nodes: GraphNode[];
   links: GraphLink[];
+  /** Absent in graphs without groups. */
+  groups?: GraphGroup[];
 }

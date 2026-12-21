@@ -2,17 +2,14 @@
  * @fileoverview Changes to a graph, as pure functions: each returns a new
  * graph and leaves the one given alone, so the history can keep both.
  */
-import { GraphLink, GraphNode, NodeValue, PortRef, ShaderGraph } from './graph-types';
+import { GraphGroup, GraphLink, GraphNode, NodeValue, PortRef, PortType, ShaderGraph } from './graph-types';
 import { canConnect } from './port-types';
 import { NodeRegistry } from '../nodes/node-registry';
 import { wouldCycle } from '../compiler/graph-order';
-import { PortType } from './graph-types';
+import { groupsWithout } from './graph-groups';
+import { freshId } from './fresh-id';
 
-/** A new id not used in the list. */
-export function freshId(prefix: string, taken: Iterable<string>): string {
-  const used = new Set(taken);
-  for (let n = 1; ; n++) if (!used.has(`${prefix}${n}`)) return `${prefix}${n}`;
-}
+export { freshId };
 
 /** Adds a node of a kind; null when the kind is single and the graph has one. */
 export function addNode(graph: ShaderGraph, type: string, x: number, y: number): { graph: ShaderGraph; id: string } | null {
@@ -31,9 +28,11 @@ export function moveNodes(graph: ShaderGraph, ids: ReadonlySet<string>, dx: numb
 /** Removes nodes and their links; the single output is kept. */
 export function removeNodes(graph: ShaderGraph, ids: ReadonlySet<string>): ShaderGraph {
   const gone = new Set([...ids].filter((id) => !NodeRegistry.get(graph.nodes.find((n) => n.id === id)?.type ?? '')?.single));
+  const groups = groupsWithout(graph.groups, gone);
   return {
     nodes: graph.nodes.filter((n) => !gone.has(n.id)),
     links: graph.links.filter((l) => !gone.has(l.from.node) && !gone.has(l.to.node)),
+    ...(groups.length ? { groups } : {}),
   };
 }
 
@@ -69,17 +68,19 @@ export function setValue(graph: ShaderGraph, nodeId: string, key: string, value:
   return { ...graph, nodes: graph.nodes.map((n) => (n.id === nodeId ? { ...n, values: { ...n.values, [key]: value } } : n)) };
 }
 
-/** Some nodes and the links between them, to paste elsewhere. */
+/** Some nodes, the links between them and the groups wholly among them, to paste elsewhere. */
 export interface GraphClip {
   nodes: GraphNode[];
   links: GraphLink[];
+  groups?: GraphGroup[];
 }
 
 /** Copies nodes and the links among them (not the single output). */
 export function copyNodes(graph: ShaderGraph, ids: ReadonlySet<string>): GraphClip {
   const nodes = graph.nodes.filter((n) => ids.has(n.id) && !NodeRegistry.get(n.type)?.single);
   const kept = new Set(nodes.map((n) => n.id));
-  return structuredClone({ nodes, links: graph.links.filter((l) => kept.has(l.from.node) && kept.has(l.to.node)) });
+  const groups = (graph.groups ?? []).filter((g) => g.nodes.every((id) => kept.has(id)));
+  return structuredClone({ nodes, links: graph.links.filter((l) => kept.has(l.from.node) && kept.has(l.to.node)), groups });
 }
 
 /** Pastes a clip with new ids, moved by an offset; returns the new nodes' ids. */
@@ -97,5 +98,15 @@ export function pasteClip(graph: ShaderGraph, clip: GraphClip, dx: number, dy: n
     linkIds.push(id);
     return { id, from: { node: rename.get(l.from.node)!, port: l.from.port }, to: { node: rename.get(l.to.node)!, port: l.to.port } };
   });
-  return { graph: { nodes: [...graph.nodes, ...nodes], links: [...graph.links, ...links] }, ids: nodes.map((n) => n.id) };
+  const groupIds = (graph.groups ?? []).map((g) => g.id);
+  const groups = (clip.groups ?? []).map((g) => {
+    const id = freshId('g', groupIds);
+    groupIds.push(id);
+    return { id, title: g.title, nodes: g.nodes.map((n) => rename.get(n)!).filter(Boolean) };
+  });
+  const allGroups = [...(graph.groups ?? []), ...groups];
+  return {
+    graph: { ...graph, nodes: [...graph.nodes, ...nodes], links: [...graph.links, ...links], ...(allGroups.length ? { groups: allGroups } : {}) },
+    ids: nodes.map((n) => n.id),
+  };
 }

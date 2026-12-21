@@ -9,6 +9,8 @@ import { castExpr, literal } from './model/port-types';
 import { addNode, connect, copyNodes, moveNodes, pasteClip, removeNodes } from './model/graph-edits';
 import { GraphHistory } from './state/graph-history';
 import { placeInside } from './palette/palette-place';
+import { groupNodes, renameGroup, ungroup } from './model/graph-groups';
+import { boxBetween, groupBox, nodesIn } from './canvas/node-layout';
 import { gradientAt, gradientStops, gradientValues } from './model/gradient';
 import { NodeRegistry } from './nodes/node-registry';
 import { PREVIEW_VERTEX, previewFragment } from './preview/graph-preview-source';
@@ -270,6 +272,58 @@ describe('shader graph', () => {
       const { compiled, problems } = compileShaderGraph(graph);
       expect(problems).toEqual([]);
       expect(compiled!.body.match(/mix\(/g)?.length).toBe(2);
+    });
+  });
+  describe('groups', () => {
+    const three = (): ShaderGraph => {
+      let g: ShaderGraph = { nodes: [], links: [] };
+      g = addNode(g, 'math.add', 0, 0)!.graph;
+      g = addNode(g, 'math.add', 300, 0)!.graph;
+      g = addNode(g, 'math.add', 600, 400)!.graph;
+      return g;
+    };
+
+    it('groups nodes, a node in one group only, and drops groups left empty', () => {
+      let g = groupNodes(three(), new Set(['n1', 'n2']), '  Noise   part ')!.graph;
+      expect(g.groups).toEqual([{ id: 'g1', title: 'Noise part', nodes: ['n1', 'n2'] }]);
+      g = groupNodes(g, new Set(['n2', 'n3', 'nope']), 'Other')!.graph;
+      expect(g.groups!.map((x) => x.nodes)).toEqual([['n1'], ['n2', 'n3']]);
+      g = removeNodes(g, new Set(['n1']));
+      expect(g.groups!.map((x) => x.id)).toEqual(['g2']);
+      expect(groupNodes(g, new Set(['nope']), 'x')).toBeNull();
+    });
+
+    it('renames and ungroups without touching the nodes', () => {
+      const before = groupNodes(three(), new Set(['n1']), 'A')!.graph;
+      expect(renameGroup(before, 'g1', 'B').groups![0]!.title).toBe('B');
+      const after = ungroup(before, 'g1');
+      expect(after.groups).toBeUndefined();
+      expect(after.nodes).toEqual(before.nodes);
+    });
+
+    it('frames its nodes, and follows them', () => {
+      let g = groupNodes(three(), new Set(['n1', 'n2']), 'A')!.graph;
+      const box = groupBox(g, g.groups![0]!)!;
+      expect(box.x).toBeLessThan(0);
+      expect(box.x + box.width).toBeGreaterThan(300 + 190);
+      g = moveNodes(g, new Set(['n1', 'n2']), 50, 20);
+      expect(groupBox(g, g.groups![0]!)!.x).toBe(box.x + 50);
+    });
+
+    it('is copied with all its nodes, and read back from the file', () => {
+      const g = groupNodes(three(), new Set(['n1', 'n2']), 'A')!.graph;
+      expect(copyNodes(g, new Set(['n1'])).groups).toEqual([]);
+      const pasted = pasteClip(g, copyNodes(g, new Set(['n1', 'n2'])), 40, 40);
+      expect(pasted.graph.groups!.map((x) => [x.id, x.nodes])).toEqual([['g1', ['n1', 'n2']], ['g2', pasted.ids]]);
+      expect(ShaderGraphDocumentFile.read(ShaderGraphDocumentFile.write(g))).toEqual(g);
+      const read = ShaderGraphDocumentFile.from({ ...g, groups: [{ id: 'g1', title: 5, nodes: ['n1', 'zz'] }, { id: 'g2', title: 'B', nodes: ['n1'] }] });
+      expect(read.groups).toEqual([{ id: 'g1', title: '', nodes: ['n1'] }]);
+    });
+
+    it('selects the nodes a box touches, drawn either way', () => {
+      const g = three();
+      expect(nodesIn(g, boxBetween({ x: 350, y: 10 }, { x: -10, y: -10 })).sort()).toEqual(['n1', 'n2']);
+      expect(nodesIn(g, boxBetween({ x: 700, y: 390 }, { x: 650, y: 420 }))).toEqual(['n3']);
     });
   });
 });

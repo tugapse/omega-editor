@@ -1,4 +1,15 @@
 <div class="world" [style.transform]="transform()">
+  @for (g of groups(); track g.group.id) {
+    <editor-graph-group-view
+      [group]="g.group"
+      [box]="g.box"
+      [selected]="g.selected"
+      [editing]="renaming() === g.group.id"
+      (grab)="onGroupGrab(g.group.id, $event)"
+      (startRename)="renaming.set(g.group.id)"
+      (renamed)="onRenamed(g.group.id, $event)"
+    ></editor-graph-group-view>
+  }
   <svg class="links">
     @for (link of links(); track link.id) {
       <path [attr.d]="link.path" [attr.stroke]="link.color"></path>
@@ -19,6 +30,12 @@
     ></editor-graph-node-view>
   }
 </div>
+@if (marquee(); as m) {
+  <div class="marquee" [style.left.px]="m.x" [style.top.px]="m.y" [style.width.px]="m.width" [style.height.px]="m.height"></div>
+}
+@if (menu(); as m) {
+  <editor-canvas-menu [x]="m.x" [y]="m.y" [items]="menuItems()" (pick)="onMenuPick($event)" (close)="closeMenu()"></editor-canvas-menu>
+}
 @if (palette(); as p) {
   <editor-node-palette [x]="p.x" [y]="p.y" [unavailable]="unavailable()" (pick)="addFromPalette($event)" (close)="closePalette()"></editor-node-palette>
 }

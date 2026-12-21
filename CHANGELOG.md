@@ -10,6 +10,8 @@
 - "Make instance" above a shared material gives the object its own copy (a graph's material keeps its graph): its colour, alpha and values change on it alone. Undoable.
 - A renderer's material shows in the inspector at the renderer, above its shader, not inside it.
 - A Gradient node in shader graphs: up to 8 colours (each with its place and alpha) blended smoothly or in steps, edited under a bar that shows the result.
+- Shader graph canvas: drag a box on the background with the left button to select the nodes it touches (Shift or Ctrl adds them to the selection). The right button now moves the view; a right click without moving opens a menu: add a node, group the selection, duplicate, delete, and on a group rename or ungroup.
+- Groups in shader graphs (Ctrl+G or the menu): a named frame around some nodes that follows them; drag its title to move them all, double click it to rename. Saved in the `.shadergraph`, copied and pasted with their nodes.
 - Drop a shader graph on an object in the viewport to draw its mesh with the graph (undoable). Its material in the inspector shows the graph, a button to edit it and the values of the graph's properties, each of which can go back to the graph's default.
 
 ## 0.22.0 (2026-12-19)

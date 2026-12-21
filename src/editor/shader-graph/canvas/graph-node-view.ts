@@ -43,6 +43,7 @@ export interface PortPress {
     '[class.problem]': '!!problem()',
     '[attr.title]': 'problem()',
     '[attr.data-category]': 'def()?.category',
+    '[attr.data-node-id]': 'node().id',
   },
 })
 export class GraphNodeView {
