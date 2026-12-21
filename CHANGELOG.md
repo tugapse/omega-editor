@@ -4,6 +4,7 @@
 
 ### Added
 
+- Scene nodes in shader graphs: Camera (position, distance, forward), Object (position, scale, a random number per object), Screen position, Main light (direction, colour, how much the surface faces it) and Ambient light. They work in lit and unlit graphs; the preview has its own sun and sky.
 - Every shader graph node has a description: shown under its name when it is selected, and as a tip in "Add node".
 
 ## 0.23.0 (2026-12-21)

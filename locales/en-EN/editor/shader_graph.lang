@@ -681,3 +681,57 @@ A colour from a ramp of colours, by T from 0 to 1. Edit the colours in the panel
 
 @[info.output_surface]
 What the graph draws: its colour, alpha and glow and, when lit, how light falls on it (normal, roughness, metallic…). Pixels with less alpha than Alpha clip are not drawn.
+
+@[category.scene]
+Scene
+
+@[node.scene_camera]
+Camera
+
+@[node.scene_object]
+Object
+
+@[node.scene_screen]
+Screen position
+
+@[node.scene_main_light]
+Main light
+
+@[node.scene_ambient_light]
+Ambient light
+
+@[port.distance]
+Distance
+
+@[port.forward]
+Forward
+
+@[port.random]
+Random
+
+@[port.aspect]
+Aspect
+
+@[port.direction]
+Direction
+
+@[port.color]
+Color
+
+@[port.facing]
+Facing
+
+@[info.scene_camera]
+The camera that draws the pixel: where it is, how far the pixel is from it (in metres) and where it looks. Fade things out with the distance, or show them only up close.
+
+@[info.scene_object]
+The object drawn: its origin and scale in the world, and a random number from 0 to 1 that is the same for an object while it stays put. Copies of one material can each look a little different.
+
+@[info.scene_screen]
+Where the pixel is on the screen, 0,0 at the bottom left and 1,1 at the top right, and the screen's width over its height. For patterns that stay on the screen: scanlines, dithering, holograms.
+
+@[info.scene_main_light]
+The sun or the scene's first directional light: the direction towards it, its colour and strength, and Facing, from 0 where the surface turns away from it to 1 where it faces it. Cut Facing with Step or a Gradient for cartoon light.
+
+@[info.scene_ambient_light]
+The light that comes from all around (the scene's ambient light and the sky's) on a surface facing Normal. With Main light it lets an unlit graph light itself.
