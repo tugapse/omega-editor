@@ -67,6 +67,11 @@ export interface EmitContext {
    * @returns The uniform's name, or null when the name is taken by another type (reported).
    */
   property(name: string, type: PortType | 'color', defaultValue: NodeValue): string | null;
+  /**
+   * A uniform for a global the game sets (ShaderGlobals), shared by every global node of that name.
+   * @returns The uniform's name, or null when the name is taken by another type (reported).
+   */
+  global(name: string, type: 'float' | 'vec2' | 'vec3' | 'vec4', defaultValue: NodeValue): string | null;
   /** Keeps a value in a local variable; returns its name. */
   temp(type: PortType, expr: string): string;
   /** Adds a statement to the graph's body. */

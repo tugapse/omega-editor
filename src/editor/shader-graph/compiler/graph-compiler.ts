@@ -11,6 +11,7 @@ import { NodeRegistry } from '../nodes/node-registry';
 import { OUTPUT_NODE } from '../nodes/output-node';
 import { linksByInput, orderFrom } from './graph-order';
 import { PropertyTable } from './graph-properties';
+import { GlobalTable } from './graph-globals';
 
 /** Something that keeps a graph from compiling, on a node or on the whole graph. */
 export interface CompileProblem extends NodeProblem {
@@ -55,6 +56,7 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
   const links = linksByInput(graph);
   const writer = new BodyWriter();
   const properties = new PropertyTable();
+  const globals = new GlobalTable();
   /** Each emitted output's GLSL, by "node:port". */
   const values = new Map<string, string>();
   const mode: ShaderGraphMode = output.values['mode'] === 'unlit' ? 'unlit' : 'lit';
@@ -68,7 +70,7 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
       continue;
     }
     const types = resolveInputs(node, def, links, portTypes, (p) => problems.push({ nodeId: node.id, ...p }));
-    const ctx = contextFor(node, def, types, links, values, portTypes, writer, properties, (p) => problems.push({ nodeId: node.id, ...p }));
+    const ctx = contextFor(node, def, types, links, values, portTypes, writer, properties, globals, (p) => problems.push({ nodeId: node.id, ...p }));
     if (def.readsScene) readsScene = true;
     if (def.litOnly && mode !== 'lit') problems.push({ nodeId: node.id, code: 'lit_only' });
     const emitted = def.emit(ctx);
@@ -91,10 +93,11 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
     compiled: {
       version: COMPILED_SHADER_GRAPH_VERSION,
       mode,
-      declarations: [...properties.declarations(), ...writer.declarations()].join('\n'),
+      declarations: [...properties.declarations(), ...globals.declarations(), ...writer.declarations()].join('\n'),
       body: writer.body(),
       properties: properties.list(),
       ...(readsScene ? { readsScene: true } : {}),
+      ...(globals.list().length ? { globals: globals.list() } : {}),
     },
     problems,
     portTypes,
@@ -161,7 +164,7 @@ function unlinkedSize(node: GraphNode, port: PortDef): number {
 
 function contextFor(
   node: GraphNode, def: NodeDef, types: ResolvedInputs, links: Map<string, GraphLink>, values: Map<string, string>,
-  portTypes: Map<string, PortType>, writer: BodyWriter, properties: PropertyTable, report: (p: NodeProblem) => void,
+  portTypes: Map<string, PortType>, writer: BodyWriter, properties: PropertyTable, globals: GlobalTable, report: (p: NodeProblem) => void,
 ): EmitContext {
   const portOf = (id: string): PortDef => def.inputs.find((p) => p.id === id)!;
   return {
@@ -187,6 +190,11 @@ function contextFor(
     property: (name, kind, value) => {
       const uniform = properties.use(name, kind, value);
       if (!uniform) report({ code: 'property_conflict', args: { name } });
+      return uniform;
+    },
+    global: (name, type, value) => {
+      const uniform = globals.use(name, type, value);
+      if (!uniform) report({ code: 'global_conflict', args: { name } });
       return uniform;
     },
     temp: (type, expr) => writer.temp(type, expr),

@@ -900,3 +900,30 @@ How much the main light is hidden here: 0 in its light, 1 in full shadow (of obj
 
 @[info.lighting_local_lights]
 The light of the nearby point and spot lights only, on a surface facing Normal: for glows that answer torches and lamps. Lit graphs only; the preview has a warm lamp on the left.
+
+@[node.global_float]
+Global number
+
+@[node.global_vec3]
+Global vector 3
+
+@[node.global_color]
+Global color
+
+@[setting.global_name]
+Name in the game
+
+@[error.global_without_name]
+Give this global value the name the game sets it by.
+
+@[error.global_conflict]
+Another global value named {name} has another type.
+
+@[info.global_float]
+A number the game sets once for every graph that reads it: ShaderGlobals.set('name', 0.5) in a script. Until then the graph uses the default. For a water level, how wet the world is, a storm's strength.
+
+@[info.global_vec3]
+Three numbers the game sets once for every graph that reads them: ShaderGlobals.set('name', [x, y, z]) in a script. Until then the graph uses the default. For the player's position (grass that bends around them), the wind's direction.
+
+@[info.global_color]
+A colour the game sets once for every graph that reads it: ShaderGlobals.set('name', [r, g, b, a]) in a script, each 0 to 1. Until then the graph uses the default. For a world tint, the colour of a magic in the air.

@@ -155,13 +155,22 @@ export class GraphPreviewRenderer {
         gl.uniform1i(at, unit);
         continue;
       }
-      const n = p.default as number[];
-      if (p.type === 'float') gl.uniform1f(at, n[0] ?? 0);
-      else if (p.type === 'vec2') gl.uniform2fv(at, n);
-      else if (p.type === 'vec3') gl.uniform3fv(at, n);
-      else gl.uniform4fv(at, n);
+      this.sendNumbers(at, p.type, p.default as number[]);
+    }
+    // The game sets globals while it runs: the preview shows their defaults.
+    for (const g of this.graph!.globals ?? []) {
+      const at = gl.getUniformLocation(program, g.uniform);
+      if (at) this.sendNumbers(at, g.type, g.default);
     }
     gl.activeTexture(gl.TEXTURE0);
+  }
+
+  private sendNumbers(at: WebGLUniformLocation, type: string, n: number[]): void {
+    const gl = this.gl;
+    if (type === 'float') gl.uniform1f(at, n[0] ?? 0);
+    else if (type === 'vec2') gl.uniform2fv(at, n);
+    else if (type === 'vec3') gl.uniform3fv(at, n);
+    else gl.uniform4fv(at, n);
   }
 
   /** A texture by URI, white while it loads. */
