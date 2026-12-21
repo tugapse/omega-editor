@@ -5,7 +5,7 @@
 import { NodeValue, PortType } from '../model/graph-types';
 
 /** Where a node is listed in the palette. */
-export type NodeCategory = 'input' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'output';
+export type NodeCategory = 'input' | 'scene' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'output';
 
 /** A port's type: fixed, or 'dynamic' (as wide as the widest dynamic input). */
 export type PortDefType = PortType | 'dynamic';

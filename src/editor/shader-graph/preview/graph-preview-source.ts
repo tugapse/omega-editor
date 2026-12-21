@@ -28,6 +28,28 @@ void main() {
 }`;
 
 /**
+ * The preview's scene, as the engine's graph-scene.glsl gives it to a game: the
+ * object at the origin, a fixed sun and a sky. Same functions, same meaning.
+ */
+const PREVIEW_SCENE = `uniform mat4 u_viewProj;
+uniform float u_aspect;
+#define PREVIEW_SUN normalize(vec3(0.5, 0.8, 0.35))
+#define PREVIEW_SUN_COLOR vec3(1.0, 0.96, 0.88)
+vec3 previewSky(vec3 n) { return mix(vec3(0.18, 0.17, 0.16), vec3(0.35, 0.42, 0.55), n.y * 0.5 + 0.5); }
+vec3 graphObjectPosition() { return vec3(0.0); }
+vec3 graphObjectScale() { return vec3(1.0); }
+vec2 graphScreenUv(vec3 position) {
+  vec4 clip = u_viewProj * vec4(position, 1.0);
+  return clip.xy / max(abs(clip.w), 0.00001) * 0.5 + 0.5;
+}
+float graphScreenAspect() { return u_aspect; }
+vec3 graphCameraForward() { return -normalize(u_cameraPosition); }
+vec3 graphMainLightDirection() { return PREVIEW_SUN; }
+vec3 graphMainLightColor() { return pow(PREVIEW_SUN_COLOR, vec3(1.0 / 2.2)); }
+vec3 graphAmbientLight(vec3 n) { return pow(previewSky(normalize(n)), vec3(1.0 / 2.2)); }
+`;
+
+/**
  * The fragment shader of a compiled graph for the preview.
  * @param graph The compiled graph.
  * @returns GLSL ES 3.00.
@@ -44,6 +66,7 @@ in vec3 v_bitangent;
 uniform vec3 u_cameraPosition;
 out vec4 fragColor;
 
+${PREVIEW_SCENE}
 ${fillGraphTemplate(graphInputSource(), graph)}
 
 void main() {
@@ -65,13 +88,13 @@ void main() {
   vec3 glow = pow(max(o.emissive, 0.0), vec3(2.2));
   vec3 color = base + glow;
 ${lit ? `  vec3 n = normalize(o.normal);
-  vec3 sun = normalize(vec3(0.5, 0.8, 0.35));
+  vec3 sun = PREVIEW_SUN;
   float rough = clamp(o.roughness, 0.01, 1.0);
   float shine = 2.0 / (rough * rough) - 2.0;
   vec3 h = normalize(sun + i.viewDir);
   float spec = pow(max(dot(n, h), 0.0), shine) * o.specular * (1.0 - rough);
-  vec3 sky = mix(vec3(0.18, 0.17, 0.16), vec3(0.35, 0.42, 0.55), n.y * 0.5 + 0.5);
-  color = base * (1.0 - o.metallic * 0.5) * (max(dot(n, sun), 0.0) * vec3(1.0, 0.96, 0.88) + sky * o.ao) + spec + glow;` : ''}
+  vec3 sky = previewSky(n);
+  color = base * (1.0 - o.metallic * 0.5) * (max(dot(n, sun), 0.0) * PREVIEW_SUN_COLOR + sky * o.ao) + spec + glow;` : ''}
   fragColor = vec4(pow(color / (1.0 + color), vec3(1.0 / 2.2)) * 1.25, clamp(o.alpha, 0.0, 1.0));
 }`;
 }

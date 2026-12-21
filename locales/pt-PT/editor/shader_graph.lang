@@ -681,3 +681,57 @@ Uma cor de uma rampa de cores, segundo T de 0 a 1. Edite as cores no painel, mis
 
 @[info.output_surface]
 O que o grafo desenha: a cor, o alfa e o brilho próprio e, com luz, como a luz lhe cai (normal, rugosidade, metálico…). Os píxeis com menos alfa do que o Corte de alfa não são desenhados.
+
+@[category.scene]
+Cena
+
+@[node.scene_camera]
+Câmara
+
+@[node.scene_object]
+Objeto
+
+@[node.scene_screen]
+Posição no ecrã
+
+@[node.scene_main_light]
+Luz principal
+
+@[node.scene_ambient_light]
+Luz ambiente
+
+@[port.distance]
+Distância
+
+@[port.forward]
+Frente
+
+@[port.random]
+Aleatório
+
+@[port.aspect]
+Proporção
+
+@[port.direction]
+Direção
+
+@[port.color]
+Cor
+
+@[port.facing]
+Virado
+
+@[info.scene_camera]
+A câmara que desenha o píxel: onde está, a que distância o píxel está dela (em metros) e para onde olha. Desvaneça coisas com a distância, ou mostre-as só de perto.
+
+@[info.scene_object]
+O objeto desenhado: a origem e a escala no mundo, e um número aleatório de 0 a 1 que é o mesmo para um objeto enquanto ele não se mexe. Cópias de um material podem ficar cada uma um pouco diferente.
+
+@[info.scene_screen]
+Onde o píxel está no ecrã, 0,0 em baixo à esquerda e 1,1 em cima à direita, e a largura do ecrã a dividir pela altura. Para padrões que ficam no ecrã: linhas de varrimento, pontilhado, hologramas.
+
+@[info.scene_main_light]
+O sol ou a primeira luz direcional da cena: a direção para ela, a cor e a força, e Virado, de 0 onde a superfície está de costas para ela a 1 onde está de frente. Corte o Virado com Degrau ou um Gradiente para luz de desenho animado.
+
+@[info.scene_ambient_light]
+A luz que vem de todo o lado (a luz ambiente da cena e a do céu) numa superfície virada para a Normal. Com a Luz principal deixa um grafo sem luz iluminar-se a si próprio.
