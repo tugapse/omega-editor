@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.24.0 (2026-12-21)
 
 ### Added
 
@@ -11,9 +11,15 @@
 - Shader nodes of your own: "New → Shader node" makes a `.shadernode` file with a name, a description, inputs and outputs, and a GLSL body. Its window tries it as you type (a preview of an output, the GLSL errors on their lines) and saving compiles again the graphs that use it. The project's nodes are in "Add node" under "Project nodes".
 - Scene nodes in shader graphs: Camera (position, distance, forward), Object (position, scale, a random number per object), Screen position, Main light (direction, colour, how much the surface faces it) and Ambient light. They work in lit and unlit graphs; the preview has its own sun and sky.
 - Every shader graph node has a description: shown under its name when it is selected, and as a tip in "Add node".
+- Shader graph nodes for water and glass: Cosine, Exp, Floor, Sign, Negate, Reflect, Cross, Rotate 2D, Random, Slope noise (value and its slopes), Cells (Voronoi: distance and cell id), Front face, Scene reflection (the scene on the screen mirrored), Environment (the sky and probes, blurred), Fog and Highlight (the sun's glint). The output can leave its fog to the graph ("Fog: off").
+- Subgraphs: "New → Shader subgraph" makes a `.shadernode` made of a graph, with Subgraph input and output nodes (named and typed); it is edited in the graph window, compiled into the graphs that use it, and may use other subgraphs.
+- Preview node (Utility): shows the value that goes into it on a sphere, cube or plane under its ports, passes it on unchanged, and folds away from its title. One WebGL context draws every node preview.
+- "Vertex reach" on the shader graph output: how far a vertex offset moves the vertices, so the object is not culled while still in view.
+- Water volume inspector (`WaterVolumeBehaviour`): waves, colours, the view from under the water and the name of the global its level is given as.
 
 ### Fixed
 
+- Graphs that use the project's shader nodes keep them when the project is duplicated, exported or made into a template: their types are now `user.asset://<id>`, which the server rewrites (older `user.<id>` types are read too); a node that cannot be found is reported.
 - Shader graph canvas: a link being drawn no longer stays on screen when another gesture starts before its button is released.
 
 ## 0.23.0 (2026-12-21)
