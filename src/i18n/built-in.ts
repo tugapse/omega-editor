@@ -2941,6 +2941,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.shader_graph.info.global_color": "A colour the game sets once for every graph that reads it: ShaderGlobals.set('name', [r, g, b, a]) in a script, each 0 to 1. Until then the graph uses the default. For a world tint, the colour of a magic in the air.",
   "editor.shader_graph.port.vertex_offset": "Vertex offset",
   "editor.shader_graph.error.pixel_only": "This node works per pixel (the scene, the lights, the screen): it cannot move the vertices.",
+  "editor.shader_graph.error.missing_user_node": "This node's file is not in the project: it was deleted, or the graph came from another project. Delete the node, or add the .shadernode file again.",
   "editor.shell.settings_window.mcp_tokens_section.title.mcp_tokens": "MCP & API Tokens",
   "editor.shell.settings_window.mcp_tokens_section.status.intro": "Connect AI agents to your Omega projects via MCP. Use the endpoint URL with OAuth or create a personal access token.",
   "editor.shell.settings_window.mcp_tokens_section.label.mcp_endpoint": "MCP Endpoint URL",

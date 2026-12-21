@@ -4,6 +4,7 @@ import { OUTPUT_NODE } from '../nodes/output-node';
 import { ShaderGraph } from '../model/graph-types';
 import { UserNode, userFunction, userNodeDef, userNodeProblems, userNodeType } from './user-node';
 import { UserNodeFile } from './user-node-file';
+import { ShaderGraphDocumentFile } from '../document/shader-graph-document-file';
 import { bodyStart, parseGlslLog, tryUserNode } from './user-node-check';
 
 const ID = '1b2c3d4e-0000-4000-8000-000000000001';
@@ -98,5 +99,26 @@ describe('user shader nodes', () => {
     const trial = tryUserNode(gl, ID, bad, 'result');
     expect(trial.compiled).toBeNull();
     expect(trial.errors[0]?.line).toBe(2);
+  });
+
+  it('are kept as asset references, so a copied project finds its own copy of the file', () => {
+    const copy = '7a7a7a7a-1111-4222-8333-444444444444';
+    NodeRegistry.putUserNode(userNodeDef(copy, hexNode()));
+    const graph: ShaderGraph = {
+      nodes: [{ id: 'out', type: OUTPUT_NODE.type, x: 0, y: 0, values: {} }, { id: 'a', type: userNodeType(ID), x: 0, y: 0, values: {} }],
+      links: [{ id: 'l', from: { node: 'a', port: 'result' }, to: { node: 'out', port: 'alpha' } }],
+    };
+    expect(userNodeType(ID)).toBe(`user.asset://${ID}`);
+    // What the server does to every asset:// reference when it copies a project.
+    const text = ShaderGraphDocumentFile.write(graph).replace(/asset:\/\/([0-9a-f-]{36})/g, (_, id: string) => `asset://${id === ID ? copy : id}`);
+    const read = ShaderGraphDocumentFile.read(text);
+    expect(read.nodes[1]!.type).toBe(userNodeType(copy));
+    expect(read.links.length).toBe(1);
+    expect(compileShaderGraph(read).problems).toEqual([]);
+  });
+
+  it('read the old "user.<id>" types as asset references', () => {
+    const old = { nodes: [{ id: 'a', type: `user.${ID}`, x: 0, y: 0, values: {} }, { id: 'b', type: 'user.not-an-id', x: 0, y: 0, values: {} }], links: [] };
+    expect(ShaderGraphDocumentFile.from(old).nodes.map((n) => n.type)).toEqual([userNodeType(ID), 'user.not-an-id']);
   });
 });

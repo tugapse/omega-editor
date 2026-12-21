@@ -49,8 +49,16 @@ export const IMPLICIT_INPUTS: Readonly<Record<UserImplicit, { glsl: string; type
   time: { glsl: 'i.time', type: 'float' },
 };
 
-/** Node types of user nodes: "user.<asset id>". */
-export const USER_NODE_PREFIX = 'user.';
+/**
+ * Node types of user nodes: "user.asset://<asset id>". Written as an asset
+ * reference so that the server rewrites it with the asset's id wherever the
+ * project's files are copied (duplicate, export, import, templates), and
+ * counts the graph among the node file's users.
+ */
+export const USER_NODE_PREFIX = 'user.asset://';
+
+/** How user node types were written before: "user.<asset id>", lost when the project was copied. */
+const LEGACY_USER_TYPE = /^user\.([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
 
 /** The longest port id. */
 export const USER_ID_MAX = 32;
@@ -83,6 +91,15 @@ const RESERVED = new Set([
 /** A node type for a user node file. */
 export function userNodeType(assetId: string): string {
   return USER_NODE_PREFIX + assetId;
+}
+
+/**
+ * A node type as this editor writes it: a user node's old "user.<id>" in the
+ * current form, anything else as it is.
+ */
+export function currentNodeType(type: string): string {
+  const legacy = LEGACY_USER_TYPE.exec(type);
+  return legacy ? userNodeType(legacy[1]!) : type;
 }
 
 /** The GLSL function's name for a user node file. */
