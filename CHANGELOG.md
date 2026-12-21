@@ -4,6 +4,7 @@
 
 ### Added
 
+- Global value nodes (number, vector 3, colour): a value a script sets once for every graph that reads it, with `ShaderGlobals.set('name', value)`; the graph uses the node's default until then.
 - Lighting nodes for lit shader graphs (toon and custom lighting): "Lighting" (the light that reaches the pixel, the ambient light and how bright it is), "Shadow" (the main light's) and "Point lights". Linking the output's new "Lit color" replaces the engine's lighting with the graph's. In an unlit graph they are an error; a user node that calls the same functions is lit only too.
 - Shader graph nodes for what is behind a transparent object: "Scene color" (bend its UV for glass, water or heat haze), "Scene depth" and "Depth fade" (soft edges, foam where a surface meets the ground). The renderer inspector warns when such a graph is not on the Transparent render layer.
 - Shader nodes of your own: "New → Shader node" makes a `.shadernode` file with a name, a description, inputs and outputs, and a GLSL body. Its window tries it as you type (a preview of an output, the GLSL errors on their lines) and saving compiles again the graphs that use it. The project's nodes are in "Add node" under "Project nodes".
