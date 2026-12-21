@@ -680,7 +680,7 @@ Move as UV ao longo do tempo à Velocidade (por segundo), para texturas e ruído
 Uma cor de uma rampa de cores, segundo T de 0 a 1. Edite as cores no painel, misturadas suavemente ou em degraus. Lava, fogo, faixas por altura.
 
 @[info.output_surface]
-O que o grafo desenha: a cor, o alfa e o brilho próprio e, com luz, como a luz lhe cai (normal, rugosidade, metálico…). Os píxeis com menos alfa do que o Corte de alfa não são desenhados. Ligar a Cor iluminada ilumina-o à sua maneira (os nós de Luz), em vez da iluminação do motor.
+O que o grafo desenha: a cor, o alfa e o brilho próprio e, com luz, como a luz lhe cai (normal, rugosidade, metálico…). Os píxeis com menos alfa do que o Corte de alfa não são desenhados. Ligar a Cor iluminada ilumina-o à sua maneira (os nós de Luz), em vez da iluminação do motor. O Desvio dos vértices move cada vértice por uma distância no mundo (vento, ondas, bandeiras): o que o alimenta corre por vértice; as sombras continuam a usar a malha como está.
 
 @[category.scene]
 Cena
@@ -927,3 +927,9 @@ Três números que o jogo define uma vez para todos os grafos que os leem: Shade
 
 @[info.global_color]
 Uma cor que o jogo define uma vez para todos os grafos que a leem: ShaderGlobals.set('nome', [r, g, b, a]) num script, cada um de 0 a 1. Até lá o grafo usa o valor por omissão. Para uma tinta do mundo, a cor de uma magia no ar.
+
+@[port.vertex_offset]
+Desvio dos vértices
+
+@[error.pixel_only]
+Este nó funciona por píxel (a cena, as luzes, o ecrã): não pode mover os vértices.

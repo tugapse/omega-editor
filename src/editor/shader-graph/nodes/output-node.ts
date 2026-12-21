@@ -19,6 +19,8 @@ export const OUTPUT_FIELDS: readonly (PortDef & { field: string })[] = [
   { id: 'ao', field: 'ao', labelKey: 'port.ao', type: 'float', modes: LIT },
   { id: 'lit_color', field: 'litColor', labelKey: 'port.lit_color', type: 'vec3', modes: LIT },
   { id: 'alpha_clip', field: 'alphaClip', labelKey: 'port.alpha_clip', type: 'float' },
+  // Read by the vertex stage, not written to GraphOutput (compiler/graph-stages.ts).
+  { id: 'vertex_offset', field: '', labelKey: 'port.vertex_offset', type: 'vec3' },
 ];
 
 export const OUTPUT_NODE: NodeDef = {
@@ -38,7 +40,7 @@ export const OUTPUT_NODE: NodeDef = {
   emit: (ctx) => {
     const mode = String(ctx.setting('mode'));
     for (const f of OUTPUT_FIELDS) {
-      if (!ctx.linked(f.id) || (f.modes && !f.modes.includes(mode))) continue;
+      if (!f.field || !ctx.linked(f.id) || (f.modes && !f.modes.includes(mode))) continue;
       ctx.line(`o.${f.field} = ${ctx.input(f.id)};`);
       // The graph lights itself: the engine's lighting steps aside.
       if (f.id === 'lit_color') ctx.declare('graph_lit_color', '#define GRAPH_LIT_COLOR');

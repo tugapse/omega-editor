@@ -12,6 +12,7 @@ import { OUTPUT_NODE } from '../nodes/output-node';
 import { linksByInput, orderFrom } from './graph-order';
 import { PropertyTable } from './graph-properties';
 import { GlobalTable } from './graph-globals';
+import { VERTEX_PORT, pixelOnly, stagesOf } from './graph-stages';
 
 /** Something that keeps a graph from compiling, on a node or on the whole graph. */
 export interface CompileProblem extends NodeProblem {
@@ -61,6 +62,7 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
   const values = new Map<string, string>();
   const mode: ShaderGraphMode = output.values['mode'] === 'unlit' ? 'unlit' : 'lit';
   const used = usedOutputs(graph);
+  const stages = stagesOf(graph, output.id);
   let readsScene = false;
 
   for (const node of order) {
@@ -71,8 +73,10 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
     }
     const types = resolveInputs(node, def, links, portTypes, (p) => problems.push({ nodeId: node.id, ...p }));
     const ctx = contextFor(node, def, types, links, values, portTypes, writer, properties, globals, (p) => problems.push({ nodeId: node.id, ...p }));
-    if (def.readsScene) readsScene = true;
+    if (def.readsScene && stages.fragment.has(node.id)) readsScene = true;
     if (def.litOnly && mode !== 'lit') problems.push({ nodeId: node.id, code: 'lit_only' });
+    if (stages.vertex.has(node.id) && pixelOnly(def)) problems.push({ nodeId: node.id, code: 'pixel_only' });
+    writer.at(node.id);
     const emitted = def.emit(ctx);
     for (const port of def.outputs) {
       const type = port.type === 'dynamic' ? types.dynamicType : port.type;
@@ -89,47 +93,66 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
   if (textures > GRAPH_TEXTURE_UNITS.length) problems.push({ nodeId: null, code: 'too_many_textures', args: { max: GRAPH_TEXTURE_UNITS.length } });
   if (problems.length) return { compiled: null, problems, portTypes };
 
+  const uniforms = [...properties.declarations(), ...globals.declarations()];
+  const offset = links.get(`${output.id}:${VERTEX_PORT}`);
+  let vertex: CompiledShaderGraph['vertex'];
+  if (offset) {
+    const from = `${offset.from.node}:${offset.from.port}`;
+    const set = `offset = ${castExpr(values.get(from)!, portTypes.get(from)!, 'vec3')};`;
+    vertex = { declarations: [...uniforms, ...writer.declarations(stages.vertex)].join('\n'), body: writer.body(stages.vertex, [set]) };
+  }
   return {
     compiled: {
       version: COMPILED_SHADER_GRAPH_VERSION,
       mode,
-      declarations: [...properties.declarations(), ...globals.declarations(), ...writer.declarations()].join('\n'),
-      body: writer.body(),
+      declarations: [...uniforms, ...writer.declarations(stages.fragment)].join('\n'),
+      body: writer.body(stages.fragment),
       properties: properties.list(),
       ...(readsScene ? { readsScene: true } : {}),
       ...(globals.list().length ? { globals: globals.list() } : {}),
+      ...(vertex ? { vertex } : {}),
     },
     problems,
     portTypes,
   };
 }
 
-/** The statements and declarations being written. */
+/** The statements and declarations being written, each kept with the node that wrote it. */
 class BodyWriter {
-  private readonly lines: string[] = [];
-  private readonly declared = new Map<string, string>();
+  private readonly lines: { node: string; text: string }[] = [];
+  private readonly declared = new Map<string, { glsl: string; nodes: Set<string> }>();
+  private node = '';
   private count = 0;
+
+  /** The node whose GLSL comes next. */
+  at(nodeId: string): void {
+    this.node = nodeId;
+  }
 
   temp(type: PortType, expr: string): string {
     const name = `t${this.count++}`;
-    this.lines.push(`${glslType(type)} ${name} = ${expr};`);
+    this.line(`${glslType(type)} ${name} = ${expr};`);
     return name;
   }
 
   line(statement: string): void {
-    this.lines.push(statement);
+    this.lines.push({ node: this.node, text: statement });
   }
 
   declare(key: string, glsl: string): void {
-    if (!this.declared.has(key)) this.declared.set(key, glsl);
+    const known = this.declared.get(key);
+    if (known) known.nodes.add(this.node);
+    else this.declared.set(key, { glsl, nodes: new Set([this.node]) });
   }
 
-  declarations(): string[] {
-    return [...this.declared.values()];
+  /** The declarations the nodes of a stage asked for. */
+  declarations(stage: ReadonlySet<string>): string[] {
+    return [...this.declared.values()].filter((d) => [...d.nodes].some((n) => stage.has(n))).map((d) => d.glsl);
   }
 
-  body(): string {
-    return this.lines.map((l) => `    ${l}`).join('\n');
+  /** The statements of a stage's nodes, then some of its own. */
+  body(stage: ReadonlySet<string>, after: readonly string[] = []): string {
+    return [...this.lines.filter((l) => stage.has(l.node)).map((l) => l.text), ...after].map((l) => `    ${l}`).join('\n');
   }
 }
 
