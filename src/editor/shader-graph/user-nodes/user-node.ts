@@ -63,6 +63,14 @@ const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 /** GLSL that reads what is drawn behind (graph-scene.glsl): the graph then asks for a copy of the scene. */
 const READS_SCENE = /\bgraphScene(Uv|Color|Distance)\s*\(/;
 
+/** GLSL that reads the lights (graph-lighting.glsl), which only lit graphs have. */
+const READS_LIGHTS = /\bgraph(DirectLight|LocalLight|MainShadow)\s*\(/;
+
+/** Whether a node's GLSL reads the lights, so that it works only in lit graphs. */
+export function readsLights(glsl: string): boolean {
+  return READS_LIGHTS.test(glsl);
+}
+
 /** Words a parameter may not be named: GLSL ES 3.00 keywords and the names the graph's GLSL uses. */
 const RESERVED = new Set([
   'attribute', 'const', 'uniform', 'varying', 'layout', 'centroid', 'flat', 'smooth', 'break', 'continue', 'do', 'for', 'while',
@@ -146,6 +154,7 @@ export function userNodeDef(assetId: string, node: UserNode): NodeDef {
     label: node.name || assetId,
     description: node.description,
     readsScene: READS_SCENE.test(node.glsl),
+    litOnly: readsLights(node.glsl),
     inputs: node.inputs.map(inputPort),
     outputs: node.outputs.map((p) => ({ id: p.id, labelKey: 'port.user', label: p.name || p.id, type: p.type })),
     emit: (ctx) => {

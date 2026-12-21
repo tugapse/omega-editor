@@ -680,7 +680,7 @@ Move as UV ao longo do tempo à Velocidade (por segundo), para texturas e ruído
 Uma cor de uma rampa de cores, segundo T de 0 a 1. Edite as cores no painel, misturadas suavemente ou em degraus. Lava, fogo, faixas por altura.
 
 @[info.output_surface]
-O que o grafo desenha: a cor, o alfa e o brilho próprio e, com luz, como a luz lhe cai (normal, rugosidade, metálico…). Os píxeis com menos alfa do que o Corte de alfa não são desenhados.
+O que o grafo desenha: a cor, o alfa e o brilho próprio e, com luz, como a luz lhe cai (normal, rugosidade, metálico…). Os píxeis com menos alfa do que o Corte de alfa não são desenhados. Ligar a Cor iluminada ilumina-o à sua maneira (os nós de Luz), em vez da iluminação do motor.
 
 @[category.scene]
 Cena
@@ -861,3 +861,42 @@ A que distância da câmara está o que fica atrás do píxel, e a Espessura: qu
 
 @[info.scene_depth_fade]
 0 onde a superfície toca no que está atrás dela, até 1 a Distância metros. Multiplique o alfa por ele para bordas suaves, ou use Um menos para espuma ou brilho onde a água ou um escudo tocam no chão. Só em objetos transparentes (camada de desenho Transparente).
+
+@[category.lighting]
+Luz
+
+@[node.lighting_lighting]
+Iluminação
+
+@[node.lighting_shadow]
+Sombra
+
+@[node.lighting_local_lights]
+Luzes pontuais
+
+@[port.light]
+Luz
+
+@[port.ambient]
+Ambiente
+
+@[port.amount]
+Quantidade
+
+@[port.shadow]
+Sombra
+
+@[port.lit_color]
+Cor iluminada
+
+@[error.lit_only]
+Este nó lê as luzes, que só os grafos iluminados têm: mude o modo da saída para Iluminado.
+
+@[info.lighting_lighting]
+A luz que chega a uma superfície virada para a Normal: Luz de todas as luzes da cena (com sombras), Ambiente de todo o lado, e Quantidade, o brilho da Luz (de 0 a cerca de 1). Para um estilo cartoon passe a Quantidade por um Degrau ou um Gradiente, multiplique a cor por ela e ligue o resultado à Cor iluminada da saída. Só em grafos iluminados.
+
+@[info.lighting_shadow]
+Quanto a luz principal está tapada aqui: 0 à luz, 1 em sombra total (de objetos ou nuvens). Pinte as sombras com uma cor sua com Interpolar. Só em grafos iluminados; a pré-visualização não tem sombras.
+
+@[info.lighting_local_lights]
+A luz só das luzes pontuais e focos próximos, numa superfície virada para a Normal: para brilhos que respondem a tochas e candeeiros. Só em grafos iluminados; a pré-visualização tem uma luz quente à esquerda.

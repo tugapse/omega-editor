@@ -56,6 +56,17 @@ vec3 graphSceneColor(vec2 screenUv) {
 }
 float graphSceneDistance(vec2 screenUv) { return 50.0; }
 float graphPixelDistance(vec3 position) { return -dot(position - u_cameraPosition, normalize(u_cameraPosition)); }
+// Lighting nodes: the sun (no shadows) and a warm point light low on the left.
+#define PREVIEW_LAMP vec3(-1.6, -0.6, 1.4)
+vec3 previewLamp(vec3 n) {
+  vec3 to = PREVIEW_LAMP - v_position;
+  return vec3(1.0, 0.55, 0.25) * max(dot(normalize(n), normalize(to)), 0.0) * 2.0 / (1.0 + dot(to, to));
+}
+vec3 graphLocalLight(vec3 n) { return pow(previewLamp(n), vec3(1.0 / 2.2)); }
+vec3 graphDirectLight(vec3 n) {
+  return pow(max(dot(normalize(n), PREVIEW_SUN), 0.0) * PREVIEW_SUN_COLOR + previewLamp(n), vec3(1.0 / 2.2));
+}
+float graphMainShadow(vec3 n) { return 0.0; }
 `;
 
 /**
@@ -91,6 +102,7 @@ void main() {
   o.reflection = 0.0;
   o.ao = 1.0;
   o.alphaClip = 0.0;
+  o.litColor = vec3(0.0);
   graphSurface(i, o);
   if (o.alpha < o.alphaClip) discard;
   vec3 base = pow(max(o.baseColor, 0.0), vec3(2.2));
@@ -103,7 +115,10 @@ ${lit ? `  vec3 n = normalize(o.normal);
   vec3 h = normalize(sun + i.viewDir);
   float spec = pow(max(dot(n, h), 0.0), shine) * o.specular * (1.0 - rough);
   vec3 sky = previewSky(n);
-  color = base * (1.0 - o.metallic * 0.5) * (max(dot(n, sun), 0.0) * PREVIEW_SUN_COLOR + sky * o.ao) + spec + glow;` : ''}
+  color = base * (1.0 - o.metallic * 0.5) * (max(dot(n, sun), 0.0) * PREVIEW_SUN_COLOR + sky * o.ao) + spec + glow;
+#ifdef GRAPH_LIT_COLOR
+  color = pow(max(o.litColor, 0.0), vec3(2.2)) + glow;
+#endif` : ''}
   fragColor = vec4(pow(color / (1.0 + color), vec3(1.0 / 2.2)) * 1.25, clamp(o.alpha, 0.0, 1.0));
 }`;
 }

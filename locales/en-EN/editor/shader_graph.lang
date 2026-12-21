@@ -680,7 +680,7 @@ Moves the UV over time at Speed (per second), so textures and noise flow: water,
 A colour from a ramp of colours, by T from 0 to 1. Edit the colours in the panel, blended smoothly or in steps. Lava, fire, bands by height.
 
 @[info.output_surface]
-What the graph draws: its colour, alpha and glow and, when lit, how light falls on it (normal, roughness, metallic…). Pixels with less alpha than Alpha clip are not drawn.
+What the graph draws: its colour, alpha and glow and, when lit, how light falls on it (normal, roughness, metallic…). Pixels with less alpha than Alpha clip are not drawn. Linking Lit color lights it your own way (the Lighting nodes) in place of the engine's lighting.
 
 @[category.scene]
 Scene
@@ -861,3 +861,42 @@ How far from the camera what is behind the pixel is, and Thickness: how far behi
 
 @[info.scene_depth_fade]
 0 where the surface touches what is behind it, up to 1 at Distance metres away. Multiply the alpha by it for soft edges, or use One minus for foam or a glow where water or a shield meets the ground. Only on transparent objects (the Transparent render layer).
+
+@[category.lighting]
+Lighting
+
+@[node.lighting_lighting]
+Lighting
+
+@[node.lighting_shadow]
+Shadow
+
+@[node.lighting_local_lights]
+Point lights
+
+@[port.light]
+Light
+
+@[port.ambient]
+Ambient
+
+@[port.amount]
+Amount
+
+@[port.shadow]
+Shadow
+
+@[port.lit_color]
+Lit color
+
+@[error.lit_only]
+This node reads the lights, which only lit graphs have: set the output's mode to Lit.
+
+@[info.lighting_lighting]
+The light that reaches a surface facing Normal: Light from every light of the scene (with shadows), Ambient from all around, and Amount, how bright Light is (0 to about 1). For toon shading put Amount through Step or a Gradient, multiply the colour by it and link the result to the output's Lit color. Lit graphs only.
+
+@[info.lighting_shadow]
+How much the main light is hidden here: 0 in its light, 1 in full shadow (of objects or clouds). Paint shadows a colour of your own with Lerp. Lit graphs only; the preview has no shadows.
+
+@[info.lighting_local_lights]
+The light of the nearby point and spot lights only, on a surface facing Normal: for glows that answer torches and lamps. Lit graphs only; the preview has a warm lamp on the left.

@@ -4,10 +4,15 @@
 
 ### Added
 
+- Lighting nodes for lit shader graphs (toon and custom lighting): "Lighting" (the light that reaches the pixel, the ambient light and how bright it is), "Shadow" (the main light's) and "Point lights". Linking the output's new "Lit color" replaces the engine's lighting with the graph's. In an unlit graph they are an error; a user node that calls the same functions is lit only too.
 - Shader graph nodes for what is behind a transparent object: "Scene color" (bend its UV for glass, water or heat haze), "Scene depth" and "Depth fade" (soft edges, foam where a surface meets the ground). The renderer inspector warns when such a graph is not on the Transparent render layer.
 - Shader nodes of your own: "New → Shader node" makes a `.shadernode` file with a name, a description, inputs and outputs, and a GLSL body. Its window tries it as you type (a preview of an output, the GLSL errors on their lines) and saving compiles again the graphs that use it. The project's nodes are in "Add node" under "Project nodes".
 - Scene nodes in shader graphs: Camera (position, distance, forward), Object (position, scale, a random number per object), Screen position, Main light (direction, colour, how much the surface faces it) and Ambient light. They work in lit and unlit graphs; the preview has its own sun and sky.
 - Every shader graph node has a description: shown under its name when it is selected, and as a tip in "Add node".
+
+### Fixed
+
+- Shader graph canvas: a link being drawn no longer stays on screen when another gesture starts before its button is released.
 
 ## 0.23.0 (2026-12-21)
 

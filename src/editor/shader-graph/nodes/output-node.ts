@@ -17,6 +17,7 @@ export const OUTPUT_FIELDS: readonly (PortDef & { field: string })[] = [
   { id: 'metallic', field: 'metallic', labelKey: 'port.metallic', type: 'float', modes: LIT },
   { id: 'reflection', field: 'reflection', labelKey: 'port.reflection', type: 'float', modes: LIT },
   { id: 'ao', field: 'ao', labelKey: 'port.ao', type: 'float', modes: LIT },
+  { id: 'lit_color', field: 'litColor', labelKey: 'port.lit_color', type: 'vec3', modes: LIT },
   { id: 'alpha_clip', field: 'alphaClip', labelKey: 'port.alpha_clip', type: 'float' },
 ];
 
@@ -39,6 +40,8 @@ export const OUTPUT_NODE: NodeDef = {
     for (const f of OUTPUT_FIELDS) {
       if (!ctx.linked(f.id) || (f.modes && !f.modes.includes(mode))) continue;
       ctx.line(`o.${f.field} = ${ctx.input(f.id)};`);
+      // The graph lights itself: the engine's lighting steps aside.
+      if (f.id === 'lit_color') ctx.declare('graph_lit_color', '#define GRAPH_LIT_COLOR');
     }
     return {};
   },

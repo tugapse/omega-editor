@@ -213,6 +213,7 @@ export class GraphCanvas {
     if (!group) return;
     this.state.selectMany(group.nodes, event.shiftKey || event.ctrlKey || event.metaKey);
     this.capture(event);
+    this.loose.set(null);
     this.gesture = { kind: 'move', id: event.pointerId, x: event.clientX, y: event.clientY, drag: `d${++drags}` };
   }
 
@@ -249,6 +250,7 @@ export class GraphCanvas {
     this.closePopups();
     if (event.button > 2) return;
     this.capture(event);
+    this.loose.set(null);
     if (event.button === 0) {
       this.gesture = { kind: 'box', id: event.pointerId, x: event.clientX, y: event.clientY, add: event.shiftKey || event.ctrlKey || event.metaKey, moved: false };
     } else {
@@ -263,6 +265,7 @@ export class GraphCanvas {
     if (event.shiftKey || event.ctrlKey || event.metaKey) this.state.select(nodeId, true);
     else if (!selected) this.state.select(nodeId, false);
     this.capture(event);
+    this.loose.set(null);
     this.gesture = { kind: 'move', id: event.pointerId, x: event.clientX, y: event.clientY, drag: `d${++drags}` };
   }
 
@@ -310,6 +313,8 @@ export class GraphCanvas {
 
   protected onUp(event: PointerEvent): void {
     const g = this.gesture;
+    // A link being drawn never outlives a released button, whichever gesture it was.
+    if (g?.kind !== 'link') this.loose.set(null);
     if (!g || g.id !== event.pointerId) return;
     this.gesture = null;
     if (g.kind === 'box') {

@@ -1,6 +1,7 @@
 /**
  * @fileoverview Tries a user node before it is saved: a small graph that shows
- * one of its outputs (unlit, as the colour), compiled like any graph, then
+ * one of its outputs (unlit, as the colour; lit, as the lit colour, when it
+ * reads the lights), compiled like any graph, then
  * compiled by WebGL so the GLSL errors land on the lines of the node's body.
  */
 import { CompiledShaderGraph } from 'omega-game-engine';
@@ -9,7 +10,7 @@ import { CompileProblem, compileShaderGraph } from '../compiler/graph-compiler';
 import { NodeRegistry } from '../nodes/node-registry';
 import { OUTPUT_NODE } from '../nodes/output-node';
 import { PREVIEW_VERTEX, previewFragment } from '../preview/graph-preview-source';
-import { USER_BODY_MARK, UserNode, userFunctionName, userNodeDef, userNodeType } from './user-node';
+import { USER_BODY_MARK, UserNode, readsLights, userFunctionName, userNodeDef, userNodeType } from './user-node';
 
 /** A GLSL error, on a line of the node's body (0 when it is somewhere else). */
 export interface GlslError {
@@ -35,13 +36,14 @@ const OUTPUT_ID = 'output';
  * texture property (white) on each texture input.
  */
 export function trialGraph(assetId: string, node: UserNode, shown: string): ShaderGraph {
+  const lit = readsLights(node.glsl);
   const nodes: GraphNode[] = [
-    { id: OUTPUT_ID, type: OUTPUT_NODE.type, x: 400, y: 0, values: { mode: 'unlit' } },
+    { id: OUTPUT_ID, type: OUTPUT_NODE.type, x: 400, y: 0, values: { mode: lit ? 'lit' : 'unlit' } },
     { id: NODE_ID, type: userNodeType(assetId), x: 100, y: 0, values: {} },
   ];
   const links: GraphLink[] = [];
   if (node.outputs.some((p) => p.id === shown)) {
-    links.push({ id: 'shown', from: { node: NODE_ID, port: shown }, to: { node: OUTPUT_ID, port: 'base_color' } });
+    links.push({ id: 'shown', from: { node: NODE_ID, port: shown }, to: { node: OUTPUT_ID, port: lit ? 'lit_color' : 'base_color' } });
   }
   node.inputs.filter((p) => p.type === 'texture').forEach((port, k) => {
     const id = `texture${k}`;

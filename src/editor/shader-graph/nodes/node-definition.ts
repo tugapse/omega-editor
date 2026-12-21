@@ -5,7 +5,7 @@
 import { NodeValue, PortType } from '../model/graph-types';
 
 /** Where a node is listed in the palette. */
-export type NodeCategory = 'input' | 'scene' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'user' | 'output';
+export type NodeCategory = 'input' | 'scene' | 'lighting' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'user' | 'output';
 
 /** A port's type: fixed, or 'dynamic' (as wide as the widest dynamic input). */
 export type PortDefType = PortType | 'dynamic';
@@ -92,6 +92,8 @@ export interface NodeDef {
   single?: boolean;
   /** It reads what is drawn behind (the scene's colour or depth): the compiled graph says so. */
   readsScene?: boolean;
+  /** Only lit graphs have what it reads (the lights' functions and shadows): an error in unlit ones. */
+  litOnly?: boolean;
   /** Writes the node's GLSL; returns each output's expression by port id. */
   emit(ctx: EmitContext): Record<string, string>;
 }
