@@ -1,10 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
-import { EditorService } from '@editor/core/editor.service';
-import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { BehaviourPanel } from '@editor/inspectors/behaviour-panel/behaviour-panel';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { SkyboxRenderer } from 'omega-game-engine';
-import { Icon } from 'src/app/components/icon/icon';
-import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { scoped } from '../../../i18n/i18n';
 import { SettingField, SettingFields } from '../settings/setting-fields';
 import { SettingRow } from '../settings/setting-row/setting-row';
@@ -18,9 +15,9 @@ const tr = scoped('editor.inspectors.sky_inspector');
 /** The inspector of the sky: where its colours come from, and how its sun, moon, clouds and stars look. Where they are is the day cycle's. */
 @Component({
   selector: 'editor-sky-inspector',
-  imports: [InpectorTogglePanel, Icon, RangeFillDirective, SettingRow, PanoramaSlot],
+  imports: [BehaviourPanel, RangeFillDirective, SettingRow, PanoramaSlot],
   templateUrl: './sky-inspector.html',
-  styleUrls: ['../water-inspector/water-inspector.scss', './sky-inspector.scss'],
+  styleUrls: ['../settings/settings.scss', './sky-inspector.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class SkyInspector {
@@ -32,8 +29,6 @@ export class SkyInspector {
     { value: 'colors', label: 'option.colors' },
     { value: 'picture', label: 'option.picture' },
   ];
-  private readonly editor = inject(EditorService);
-  private readonly confirmation = inject(ConfirmationService);
 
   protected target!: SkyTarget;
   /** A picture was asked for and none is chosen yet. */
@@ -86,20 +81,5 @@ export class SkyInspector {
   usePreset(preset: SkyPreset): void {
     this._picture = this.sky.material.panorama || this._picture;
     SkyPresets.use(this.target, preset);
-  }
-
-  remove(): void {
-    this.confirmation
-      .confirm({
-        title: tr('button.remove'),
-        message: tr('question.remove'),
-        confirmText: tr('button.remove'),
-        cancelText: tr('button.cancel'),
-      })
-      .subscribe((ok) => {
-        if (!ok) return;
-        this.sky.parent?.removeBehaviour(this.sky);
-        this.editor.onSceneUpdated.emit(this.editor.scene);
-      });
   }
 }

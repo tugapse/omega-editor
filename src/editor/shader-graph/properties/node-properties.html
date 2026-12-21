@@ -1,0 +1,79 @@
+@if (node(); as n) {
+  @if (def(); as d) {
+    <h3 class="title">{{ tr(d.labelKey) }}</h3>
+    @for (s of settings(); track s.id) {
+      <label class="field">
+        <span>{{ tr(s.labelKey) }}</span>
+        @switch (s.kind) {
+          @case ('text') {
+            <input type="text" [value]="text(s)" (change)="set(s.id, $any($event.target).value)" />
+          }
+          @case ('select') {
+            <select (change)="set(s.id, $any($event.target).value)">
+              @for (o of s.options ?? []; track o.value) {
+                <option [value]="o.value" [selected]="o.value === text(s)">{{ tr(o.labelKey) }}</option>
+              }
+            </select>
+          }
+          @case ('texture') {
+            <select (change)="set(s.id, $any($event.target).value)">
+              @for (b of builtins; track b.uri) {
+                <option [value]="b.uri" [selected]="b.uri === text(s)">{{ tr(b.key) }}</option>
+              }
+              @for (img of images(); track img.uri) {
+                <option [value]="img.uri" [selected]="img.uri === text(s)">{{ img.name }}</option>
+              }
+            </select>
+          }
+          @case ('gradient') {
+            <editor-gradient-field [values]="numbers(s)" [steps]="node()!.values['blend'] === 'steps'" (changed)="set(s.id, $event)"></editor-gradient-field>
+          }
+          @case ('color') {
+            <span class="color">
+              <input type="color" [value]="hex(numbers(s))" (input)="setHex(s.id, numbers(s), $any($event.target).value)" />
+              <input type="number" min="0" max="1" step="0.05" [value]="numbers(s)[3] ?? 1" [attr.aria-label]="tr('label.alpha')"
+                (input)="setNumber(s.id, numbers(s), 3, $any($event.target).value)" />
+            </span>
+          }
+          @default {
+            <span class="numbers">
+              @for (v of numbers(s); track $index) {
+                <input type="number" step="0.01" [value]="v" (input)="setNumber(s.id, numbers(s), $index, $any($event.target).value)" />
+              }
+            </span>
+          }
+        }
+      </label>
+    }
+    @if (inputs().length) {
+      <h4>{{ tr('title.unlinked_inputs') }}</h4>
+    }
+    @for (f of inputs(); track f.port.id) {
+      <label class="field">
+        <span>{{ tr(f.port.labelKey) }}</span>
+        <span class="numbers">
+          @if (f.dynamic) {
+            <select class="size" [attr.aria-label]="tr('label.value_size')" (change)="setSize(f, $any($event.target).value)">
+              @for (size of [1, 2, 3, 4]; track size) {
+                <option [value]="size" [selected]="size === f.numbers.length">{{ tr('option.size_' + size) }}</option>
+              }
+            </select>
+          }
+          @for (v of f.numbers; track $index) {
+            <input type="number" step="0.01" [value]="v" (input)="setNumber(f.port.id, f.numbers, $index, $any($event.target).value)" />
+          }
+        </span>
+      </label>
+    }
+  } @else {
+    <p class="muted">{{ tr('status.unknown_node', { type: n.type }) }}</p>
+  }
+} @else {
+  <p class="muted">{{ tr('status.select_a_node') }}</p>
+}
+@if (problems().length) {
+  <h4 class="problems-title">{{ tr('title.problems') }}</h4>
+  @for (p of problems(); track $index) {
+    <button type="button" class="problem" (click)="selectNode(p.nodeId)">{{ p.text }}</button>
+  }
+}

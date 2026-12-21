@@ -1,4 +1,5 @@
-import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
+import { INSPECTED_BEHAVIOUR } from './inspected-behaviour';
+import { Component, Input, ChangeDetectionStrategy, forwardRef } from "@angular/core";
 import { InpectorTogglePanel } from "@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel";
 import { BooleanInspector } from "@editor/inspectors/controls/boolean-inspector/boolean-inspector";
 import { TextInputInspector } from "@editor/inspectors/controls/text-input-inspector/text-input-inspector";
@@ -12,15 +13,16 @@ import {
   RenderLayer,
 } from "omega-game-engine";
 import { DropdownItem } from "src/app/components/dropdown/dropdown";
-import { Icon } from "src/app/components/icon/icon";
-import { ConfirmationService } from "src/app/services/confirmation.service";
+import { BehaviourPanel } from "@editor/inspectors/behaviour-panel/behaviour-panel";
 import { DefaultInspector } from "../default-inspector/default-inspector";
 import { EnumInspector } from "../enum-inspector/enum-inspector";
 import {
   ITargetProperty,
   ObjectInspector,
 } from "../object-inspector/object-inspector";
+import type { Shader } from "omega-game-engine";
 import { ShaderInspector } from "../shader-inspector/shader-inspector";
+import { MaterialInspector } from "../material-inspector/material-inspector";
 import { scoped } from "../../../i18n/i18n";
 
 const tr = scoped("editor.inspectors.behaviour_inspector");
@@ -34,19 +36,20 @@ const tr = scoped("editor.inspectors.behaviour_inspector");
  */
 @Component({
   selector: "editor-behaviour-inspector",
+  providers: [{ provide: INSPECTED_BEHAVIOUR, useExisting: forwardRef(() => BehaviourInspector) }],
   imports: [
     ObjectInspector,
     InpectorTogglePanel,
     TextInputInspector,
     BooleanInspector,
     EnumInspector,
-    Icon,
+    BehaviourPanel,
     ShaderInspector,
+    MaterialInspector,
     DefaultInspector,
   ],
   templateUrl: "./behaviour-inspector.html",
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: "./behaviour-inspector.scss",
 })
 export class BehaviourInspector extends ObjectInspector {
   /**
@@ -66,14 +69,6 @@ export class BehaviourInspector extends ObjectInspector {
    * @description Array to hold properties rendered specifically for boolean toggles.
    */
   _renderEnable: ITargetProperty[] = [];
-
-  /**
-   * @constructor
-   * @param {ConfirmationService} confirmationService - Service used to prompt user confirmations before actions like removal.
-   */
-  constructor(private confirmationService: ConfirmationService) {
-    super();
-  }
 
   /**
    * @private
@@ -127,6 +122,8 @@ export class BehaviourInspector extends ObjectInspector {
    */
   override denyProperties: string[] = [
     "active",
+    // A renderer's hold on its material file: state, not a setting.
+    "materialHandle",
     "parent",
     "enableLights",
     "mesh",
@@ -160,14 +157,30 @@ export class BehaviourInspector extends ObjectInspector {
     return this._selectedObject?.property;
   }
 
+  /** Puts the shader's material beside the shader, so a renderer shows its material at once. */
+  private liftMaterial(): void {
+    const material = (this._selectedObject?.property as { shader?: Shader } | undefined)?.shader?.material;
+    if (!material) return;
+    const at = this._properties.findIndex((p) => p.type === "shader");
+    const item: ITargetProperty = { key: "material", type: "material", value: material, name: material.name || "", property: {} };
+    this._properties.splice(at < 0 ? this._properties.length : at, 0, item);
+  }
+
   /**
    * @override
    * @description Overrides the base loadProperties method. It first calls the super implementation,
    * then iterates through defined drawing enums and boolean properties to populate
    * _renderProperties and _renderEnable arrays respectively.
    */
+  /**
+   * What the shader's inspector leaves out because this one shows it: a
+   * renderer's material is shown at the renderer, not inside its shader.
+   */
+  protected readonly shownAbove = ["material"];
+
   protected override loadProperties(): void {
     super.loadProperties();
+    this.liftMaterial();
     this._renderProperties = [];
     this._renderEnable = [];
 
@@ -228,27 +241,5 @@ export class BehaviourInspector extends ObjectInspector {
     if (value instanceof Event) return;
 
     this.behaviour[item.key] = value;
-  }
-
-  /**
-   * @method onRemoveBehaviourRequested
-   * @description Prompts the user for confirmation before removing the current behaviour from its parent entity.
-   * If confirmed, it calls the parent's removeBehaviour method.
-   */
-  onRemoveBehaviourRequested() {
-    this.confirmationService
-      .confirm({
-        title: tr("title.remove_behaviour"),
-        message: tr("question.confirm_remove_behaviour", {
-          className: this.behaviour.className,
-        }),
-        confirmText: tr("button.remove"),
-        cancelText: tr("button.cancel"),
-      })
-      .subscribe((confirmed) => {
-        if (confirmed) {
-          this.behaviour.parent.removeBehaviour(this.behaviour);
-        }
-      });
   }
 }

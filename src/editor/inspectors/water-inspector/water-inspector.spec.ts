@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { SceneEntity, WaterBehaviour } from 'omega-game-engine';
 import { WaterEntities } from '@editor/scene/entities/water-entities';
 import { testProviders } from '../../../testing/test-providers';
+import { WaterTarget } from './water-target';
 import { WATER_SECTIONS } from './water-fields';
 import { WaterInspector } from './water-inspector';
 
@@ -32,7 +33,7 @@ describe('WaterInspector', () => {
 
   it('every default fits its slider', () => {
     for (const f of WATER_SECTIONS.flatMap((s) => s.fields))
-      if (f.kind === 'number') expect(water[f.key]).withContext(f.key).toBeGreaterThanOrEqual(f.min);
+      if (f.kind === 'number') expect(Number(new WaterTarget(water).get(f.at))).withContext(f.at).toBeGreaterThanOrEqual(f.min);
   });
 
   it('changes the water', () => {

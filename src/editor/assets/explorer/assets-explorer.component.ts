@@ -16,6 +16,7 @@ import { EditorService } from '@editor/core/editor.service';
 import { EngineQualityService } from '@editor/quality/engine-quality.service';
 import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engine-quality-window';
 import { WindowService } from '@editor/shell/window/window.service';
+import { ShaderGraphWindow } from '@editor/shader-graph/window/shader-graph-window';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { PropCategory } from '@editor/props/prop-types';
 import { AssetContextMenuComponent, MenuAction } from './components/asset-context-menu/asset-context-menu';
@@ -33,7 +34,10 @@ import { ScriptSettingsDialog } from './components/script-settings/script-settin
 import { ScriptSettings, ScriptSettingsService } from './script-settings.service';
 import { ScriptMetadata } from 'src/code-editor/script-metadata-literal';
 import { ScriptPaths } from 'src/code-editor/script-paths';
-import { PrefabImportSettings, Prefabs } from 'omega-game-engine';
+import { GraphMaterial, LitMaterial, PrefabImportSettings, Prefabs } from 'omega-game-engine';
+import { MaterialFilesService } from '@editor/materials/material-files.service';
+import { ShaderGraphFilesService } from '@editor/shader-graph/files/shader-graph-files.service';
+import { ShaderGraphThumbnails } from '@editor/shader-graph/files/shader-graph-thumbnails.service';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetEntry, FileEntry, AssetPaths } from './asset-paths';
@@ -94,6 +98,7 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   readonly svc = inject(AssetsExplorerService);
   readonly thumbs = inject(AssetThumbnailService);
+  private readonly graphThumbs = inject(ShaderGraphThumbnails);
   private uploads = inject(AssetsUploadTriggerService);
   private placement = inject(AssetPlacementService);
   protected readonly audioPreview = inject(AudioPreviewService);
@@ -102,6 +107,8 @@ export class AssetsExplorerComponent implements OnDestroy {
   private quality = inject(EngineQualityService);
   private editor = inject(EditorService);
   private editorState = inject(EditorStateService);
+  private materialFiles = inject(MaterialFilesService);
+  private shaderGraphFiles = inject(ShaderGraphFilesService);
   private imports = inject(ModelImportService);
   private api = inject(AssetService);
   private scripts = inject(ScriptSettingsService);
@@ -272,12 +279,21 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'quality':
         this.openQualityProfiles();
         return;
+      case 'shadergraph':
+        this.openShaderGraph({ id: entry.id, path: entry.path });
+        return;
     }
     if (AssetPlacementService.isPlaceable(entry)) {
       await this.placeInScene(entry);
       return;
     }
     await this.svc.download(entry);
+  }
+
+  /** Opens a shader graph in its window. */
+  openShaderGraph(file: { id: string; path: string }): void {
+    const project = this.svc.projectId();
+    if (project) ShaderGraphWindow.open(this.windows, project, file);
   }
 
   /** Opens the project's quality profiles: they are made there when it has none. */
@@ -415,6 +431,8 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (file.type === 'image') this.thumbs.request(id, file.id, file.sha256, file.size);
     else if (file.type === 'font') this.thumbs.request(id, file.id, file.sha256, file.size, false, true);
     else if (file.thumbnailAt) this.thumbs.request(id, file.id, file.thumbnailAt, 0, true);
+    // A graph without its picture yet (from a template, or saved by an older editor) gets one.
+    if (file.type === 'shadergraph' && !file.thumbnailAt) this.graphThumbs.ensure(id, { id: file.id, path: file.path });
   }
 
   // ----------------------------------------------------------------- preview
@@ -612,6 +630,8 @@ export class AssetsExplorerComponent implements OnDestroy {
           { id: 'newPropRock', label: tr('menu.new_prop_rock'), icon: 'fa-mountain' },
         ],
       },
+      { id: 'newShaderGraph', label: tr('menu.new_shader_graph'), icon: 'fa-diagram-project' },
+      { id: 'newMaterial', label: tr('menu.new_material'), icon: 'fa-palette' },
       { id: 'qualityProfiles', label: tr('menu.quality_profiles'), icon: 'fa-gauge-high' },
       { id: 'upload', label: tr('menu.upload_files'), icon: 'fa-upload', separator: true },
       { id: 'importAll', label: tr('menu.create_prefabs_for_3d_models'), icon: 'fa-cubes', disabled: !this.svc.files().some((f) => ModelImportService.isImportable(f.name)) },
@@ -640,6 +660,9 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (single && this.svc.searching()) actions.push({ id: 'reveal', label: tr('menu.show_in_folder'), icon: 'fa-folder-open' });
     if (single?.kind === 'folder') {
       actions.push({ id: 'uploadHere', label: tr('menu.upload_here'), icon: 'fa-upload' });
+    }
+    if (file?.type === 'shadergraph') {
+      actions.push({ id: 'newMaterialFromGraph', label: tr('menu.new_material_from_graph'), icon: 'fa-palette' });
     }
     if (file && ModelImportService.isImportable(file.name)) {
       actions.push({ id: 'importModel', label: tr('menu.import_as_prefab'), icon: 'fa-cubes' });
@@ -675,6 +698,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'terrain': return tr('menu.open_in_terrain');
       case 'prop': return tr('menu.open_in_prop_creator');
       case 'quality': return tr('menu.open_quality_profiles');
+      case 'shadergraph': return tr('menu.open_shader_graph');
     }
     if (AssetPlacementService.isPlaceable(entry)) return tr('menu.add_to_scene');
     return tr('menu.download');
@@ -752,6 +776,19 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.goTo(state.folder);
         await this.svc.newProp(PROP_MENU[id]);
         break;
+      case 'newShaderGraph': {
+        this.goTo(state.folder);
+        const created = await this.svc.newShaderGraph();
+        if (created) this.openShaderGraph(created);
+        break;
+      }
+      case 'newMaterial':
+        this.goTo(state.folder);
+        await this.newMaterial();
+        break;
+      case 'newMaterialFromGraph':
+        if (first?.kind === 'file') await this.newMaterialFromGraph({ id: first.id, path: first.path });
+        break;
       case 'qualityProfiles':
         this.openQualityProfiles();
         break;
@@ -800,13 +837,51 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @param {'folder' | 'scene' | 'script' | PropCategory} kind The type of asset to create.
    * @returns {Promise<void>}
    */
-  async onNew(kind: 'folder' | 'scene' | 'script' | PropCategory): Promise<void> {
+  async onNew(kind: 'folder' | 'scene' | 'script' | 'shadergraph' | 'material' | PropCategory): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
     if (kind === 'folder') await this.svc.newFolder();
     if (kind === 'scene') await this.svc.newScene();
     if (kind === 'script') await this.svc.newScript();
     if (kind === 'tree' || kind === 'grass' || kind === 'stone' || kind === 'rock') await this.svc.newProp(kind);
+    if (kind === 'shadergraph') {
+      const created = await this.svc.newShaderGraph();
+      if (created) this.openShaderGraph(created);
+    }
+    if (kind === 'material') await this.newMaterial();
+  }
+
+  /** Makes a lit material file in the current folder (or the materials' folder). */
+  private async newMaterial(): Promise<void> {
+    await this.makeMaterial(this.svc.currentFolder(), tr('list.new_material'), new LitMaterial());
+  }
+
+  /** Makes a material file drawn by a shader graph, beside the graph. */
+  private async newMaterialFromGraph(graph: { id: string; path: string }): Promise<void> {
+    const projectId = this.svc.projectId();
+    if (!projectId) return;
+    const compiled = await this.shaderGraphFiles.compiledOf(projectId, graph.path).catch(() => null);
+    if (!compiled) {
+      this.svc.notify(tr('error.graph_not_compiled', { name: graph.path.split('/').pop() ?? graph.path }), 'error');
+      return;
+    }
+    const material = new GraphMaterial();
+    material.graphUri = compiled.uri;
+    const name = (graph.path.split('/').pop() ?? '').replace(/\.shadergraph$/i, '');
+    await this.makeMaterial(AssetPaths.parent(graph.path), name, material);
+  }
+
+  private async makeMaterial(folder: string, name: string, material: LitMaterial): Promise<void> {
+    const projectId = this.svc.projectId();
+    if (!projectId) return;
+    try {
+      const created = await this.materialFiles.create(projectId, folder, name, material);
+      this.svc.navigate(AssetPaths.parent(created.path));
+      this.svc.select(created.id);
+    } catch (err) {
+      this.svc.notify(tr('error.create_asset_failed', { name: `${name}.mat` }), 'error');
+      console.error(err);
+    }
   }
 
   // ------------------------------------------------------------------ upload

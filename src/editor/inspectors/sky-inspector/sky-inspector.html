@@ -1,9 +1,4 @@
-<editor-inpector-toggle-panel [title]="tr('title.sky')" [rightAlign]="true" [collapsed]="false">
-  <div class="header-content" header-content>
-    <input type="checkbox" [checked]="sky.active" (change)="sky.active = !sky.active" [title]="tr('label.active')" [attr.aria-label]="tr('label.active')">
-    <app-icon class="icon" iconName="fa-trash" (click)="remove()"></app-icon>
-  </div>
-
+<editor-behaviour-panel [behaviour]="sky" [heading]="tr('title.sky')">
   <div class="presets">
     @for (p of presets; track p.label) {
       <button type="button" class="preset" (click)="usePreset(p)"><i class="fa-solid" [class]="p.icon"></i>{{ tr(p.label) }}</button>
@@ -35,4 +30,4 @@
   @if (sky.lightsScene) {
     <label class="row">{{ tr('label.light_intensity') }} <input type="range" min="0" max="4" step="0.05" [value]="sky.lightIntensity.value" (input)="sky.lightIntensity.value = +$any($event.target).value"><span>{{ sky.lightIntensity.value.toFixed(2) }}×</span></label>
   }
-</editor-inpector-toggle-panel>
+</editor-behaviour-panel>

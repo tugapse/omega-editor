@@ -9,7 +9,11 @@ interface SettingFieldBase {
   at: string;
   /** Only in these modes of the inspector; absent: in all. */
   modes?: readonly string[];
+  /** Whether it counts for this target; absent: always. */
+  when?: (target: SettingsTarget) => boolean;
 }
+
+export type SettingUnit = '' | 'm' | 'km' | 'h' | '°' | '%' | '×' | 'px';
 
 /** A number and the range its slider covers. */
 export interface SettingNumber extends SettingFieldBase {
@@ -17,28 +21,90 @@ export interface SettingNumber extends SettingFieldBase {
   min: number;
   max: number;
   step: number;
-  unit: '' | 'm' | 'km' | 'h' | '°' | '%' | '×';
+  unit: SettingUnit;
+}
+
+/** A number that is typed: it has no largest value. */
+export interface SettingAmount extends SettingFieldBase {
+  kind: 'amount';
+  min?: number;
+  step: number;
+  unit: SettingUnit;
+}
+
+/** One of a choice: its name is a catalog key, or a text as it is. */
+export interface SettingOption {
+  value: string | number;
+  label?: string;
+  text?: string;
+}
+export interface SettingChoice extends SettingFieldBase {
+  kind: 'choice';
+  options: (target: SettingsTarget) => readonly SettingOption[];
+}
+
+/** The numbers of a vector, side by side. */
+export interface SettingVector extends SettingFieldBase {
+  kind: 'vector';
+  parts: readonly ('x' | 'y' | 'z')[];
+  step: number;
 }
 
 export interface SettingColor extends SettingFieldBase { kind: 'color' }
 export interface SettingSwitch extends SettingFieldBase { kind: 'switch' }
-export type SettingField = SettingNumber | SettingColor | SettingSwitch;
+export interface SettingText extends SettingFieldBase { kind: 'text' }
+export type SettingField = SettingNumber | SettingAmount | SettingChoice | SettingVector | SettingColor | SettingSwitch | SettingText;
 
-type Extra = Pick<SettingFieldBase, 'hint' | 'modes'>;
-export const number = (label: string, at: string, unit: SettingNumber['unit'], min: number, max: number, step: number, extra: Extra = {}): SettingNumber =>
+/** Settings under a title; without one, at the top. */
+export interface SettingSection {
+  title?: string;
+  fields: readonly SettingField[];
+}
+
+type Extra = Pick<SettingFieldBase, 'hint' | 'modes' | 'when'>;
+export const number = (label: string, at: string, unit: SettingUnit, min: number, max: number, step: number, extra: Extra = {}): SettingNumber =>
   ({ kind: 'number', label: `label.${label}`, at, unit, min, max, step, ...extra });
+export const amount = (label: string, at: string, unit: SettingUnit, step: number, min?: number, extra: Extra = {}): SettingAmount =>
+  ({ kind: 'amount', label: `label.${label}`, at, unit, step, min, ...extra });
 export const color = (label: string, at: string, extra: Extra = {}): SettingColor => ({ kind: 'color', label: `label.${label}`, at, ...extra });
 export const toggle = (label: string, at: string, extra: Extra = {}): SettingSwitch => ({ kind: 'switch', label: `label.${label}`, at, ...extra });
+export const text = (label: string, at: string, extra: Extra = {}): SettingText => ({ kind: 'text', label: `label.${label}`, at, ...extra });
+export const vector = (label: string, at: string, parts: SettingVector['parts'], step: number, extra: Extra = {}): SettingVector =>
+  ({ kind: 'vector', label: `label.${label}`, at, parts, step, ...extra });
+/** Options are [value, name], the name being a key of 'option'; or what makes them of the target. */
+export const choice = (
+  label: string, at: string, options: readonly (readonly [string | number, string])[] | SettingChoice['options'], extra: Extra = {},
+): SettingChoice => {
+  const fixed = typeof options === 'function' ? null : options.map(([value, name]) => ({ value, label: `option.${name}` }));
+  return { kind: 'choice', label: `label.${label}`, at, options: fixed ? () => fixed : (options as SettingChoice['options']), ...extra };
+};
 
 /** Reads and writes settings as an inspector's inputs take them. */
 export class SettingFields {
   /** The ones the target has, in this mode. */
-  static of(fields: readonly SettingField[], target: SettingsTarget, mode: string): SettingField[] {
-    return fields.filter((f) => (!f.modes || f.modes.includes(mode)) && target.has(f.at));
+  static of(fields: readonly SettingField[], target: SettingsTarget, mode = ''): SettingField[] {
+    return fields.filter((f) => (!f.modes || f.modes.includes(mode)) && target.has(f.at) && (!f.when || f.when(target)));
   }
 
   static number(target: SettingsTarget, field: SettingNumber): number {
     return Number(target.get(field.at));
+  }
+
+  /** A number in a box, without the digits a float adds. */
+  static round(value: unknown): number {
+    return Number(Number(value).toFixed(5));
+  }
+
+  /** What was typed, not under `min`; null when it is not a number. */
+  static parse(typed: string, min = -Infinity): number | null {
+    const value = typed.trim() === '' ? NaN : Number(typed);
+    return Number.isFinite(value) ? Math.max(min, value) : null;
+  }
+
+  /** Sets one of a choice, as the type its option has. */
+  static choose(target: SettingsTarget, field: SettingChoice, value: string): void {
+    const option = field.options(target).find((o) => String(o.value) === value);
+    if (option) target.set(field.at, option.value);
   }
 
   /** A number, for people: 0.5 → "50%", 17.5 → "17:30". */
@@ -50,7 +116,7 @@ export class SettingFields {
       return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
     }
     const digits = [1, 0.1, 0.01, 0.001].findIndex((s) => field.step >= s);
-    return `${value.toFixed(digits < 0 ? 4 : digits)}${field.unit === 'm' || field.unit === 'km' ? ` ${field.unit}` : field.unit}`;
+    return `${value.toFixed(digits < 0 ? 4 : digits)}${field.unit === 'm' || field.unit === 'km' || field.unit === 'px' ? ` ${field.unit}` : field.unit}`;
   }
 
   /** A colour as #rrggbb. */

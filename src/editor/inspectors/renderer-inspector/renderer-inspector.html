@@ -1,0 +1,18 @@
+<editor-behaviour-panel [behaviour]="renderer" [heading]="title">
+  @if (renderer.shader; as shader) {
+    @if (hasKnownMaterial) {
+      <editor-material-asset-bar [material]="shader.material"></editor-material-asset-bar>
+      <editor-material-settings [material]="shader.material"></editor-material-settings>
+    } @else if (graphMaterial; as material) {
+      <editor-material-inspector [isChild]="true" [material]="material" [label]="material.name || tr('title.material')"></editor-material-inspector>
+      <editor-shader-inspector [isChild]="true" [label]="tr('title.shader')" [shader]="shader" [hidden]="shownAbove"></editor-shader-inspector>
+    } @else {
+      <editor-shader-inspector [isChild]="true" [label]="tr('title.shader')" [shader]="shader"></editor-shader-inspector>
+    }
+  }
+  <h5>{{ tr('title.shadows') }}</h5>
+  <editor-setting-sections [sections]="shadows" [target]="target" [tr]="tr"></editor-setting-sections>
+  <editor-inpector-toggle-panel [title]="tr('title.drawing')" [isChild]="true" [collapsed]="true">
+    <editor-setting-sections [sections]="drawing" [target]="target" [tr]="tr"></editor-setting-sections>
+  </editor-inpector-toggle-panel>
+</editor-behaviour-panel>

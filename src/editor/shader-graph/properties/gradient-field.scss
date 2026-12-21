@@ -1,0 +1,37 @@
+:host { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+
+.ramp {
+  height: 16px;
+  border-radius: 3px;
+  border: var(--editor-panel-text-input-border, 1px solid #3a3d44);
+}
+
+.stop {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 3fr) auto;
+  gap: 4px;
+  align-items: center;
+  input { min-width: 0; width: 100%; box-sizing: border-box; }
+  input[type='color'] { height: 22px; padding: 0; }
+}
+
+input {
+  font: inherit;
+  padding: 2px 4px;
+  color: var(--editor-panel-text-input-color, inherit);
+  background: var(--editor-panel-text-input-background, #1b1c20);
+  border: var(--editor-panel-text-input-border, 1px solid #3a3d44);
+  border-radius: 3px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px 6px;
+  background: var(--editor-icon-button-background);
+  border: var(--editor-panel-text-input-border);
+  border-radius: 3px;
+  &:disabled { opacity: 0.4; cursor: default; }
+}
+.add { align-self: flex-start; }

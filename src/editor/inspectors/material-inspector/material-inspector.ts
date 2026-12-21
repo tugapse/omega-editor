@@ -5,9 +5,12 @@ import {
   ITargetProperty,
   ObjectInspector,
 } from '../object-inspector/object-inspector';
-import { Color, ColorMaterial, NumberRange, ResourceHandle, Resources, Texture } from 'omega-game-engine';
+import { Color, ColorMaterial, GraphMaterial, UnlitMaterial, NumberRange, Texture } from 'omega-game-engine';
+import { GraphMaterialFields } from '@editor/shader-graph/material/graph-material-fields';
+import { MaterialAssetBar } from '@editor/materials/asset-bar/material-asset-bar';
+import { MaterialTextures } from './material-textures';
 import { TextureSlot } from '../texture-slot/texture-slot';
-import { MISSING_TEXTURE_URI, TextureChoice } from '@editor/assets/texture-refs';
+import { TextureChoice } from '@editor/assets/texture-refs';
 import { TextureInspector } from '../texture-inspector/texture-inspector';
 import { scoped } from '../../../i18n/i18n';
 
@@ -27,6 +30,8 @@ const tr = scoped('editor.inspectors.material_inspector');
     ObjectInspector,
     TextureInspector,
     TextureSlot,
+    GraphMaterialFields,
+    MaterialAssetBar,
   ],
   templateUrl: './material-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -57,6 +62,19 @@ export class MaterialInspector extends ObjectInspector {
    */
   _material!: ColorMaterial;
 
+  /** The material, when a shader graph draws it. */
+  get graphMaterial(): GraphMaterial | null {
+    return this._material instanceof GraphMaterial ? this._material : null;
+  }
+
+  /** Materials that can be saved as a file: those of meshes (not skies, not water). */
+  get fileable(): boolean {
+    return this._material instanceof UnlitMaterial;
+  }
+
+  /** A graph material's fields the graph does not use, or shows its own way. */
+  private static readonly GRAPH_HIDDEN = ['graph', 'graphUri', 'values', 'textures', 'uvScale', 'uvOffset', 'normalMapStrength'];
+
   /**
    * @property {string[]} textureKeys - An array of keys corresponding to texture properties in the material.
    */
@@ -74,8 +92,9 @@ export class MaterialInspector extends ObjectInspector {
     }
 
     const object = this._selectedObject.property;
+    const graph = object instanceof GraphMaterial;
     const properties = Object.keys(object)
-      .filter((key) => this.isPropertyValid(key))
+      .filter((key) => this.isPropertyValid(key) && key !== 'assetUri' && !(graph && MaterialInspector.GRAPH_HIDDEN.includes(key)))
       .map((key) => super.createPropertyViewModel(key, object[key]))
       .filter((p) => !!p.key);
     // Empty slots are not own properties, so read the keys the material saves.
@@ -84,7 +103,7 @@ export class MaterialInspector extends ObjectInspector {
       ...saved.filter((k) => /Tex$/.test(k)),
       ...properties.filter((p) => p.type === 'texture').map((p) => p.key),
     ]);
-    this.textureKeys = [...texKeys];
+    this.textureKeys = graph ? [] : [...texKeys];
     this._properties = properties.filter((p) => p.type !== 'texture');
   }
 
@@ -95,16 +114,8 @@ export class MaterialInspector extends ObjectInspector {
    * @returns {Texture | null} The texture if found, otherwise null.
    */
   textureOf(key: string): Texture | null {
-    const value = (this._material as any)?.[key];
-    return value instanceof Texture ? value : null;
+    return this._material ? MaterialTextures.of(this._material, key) : null;
   }
-
-  /**
-   * @private
-   * @static held - A WeakMap used to track texture resources held by this inspector instance for a specific material.
-   * This prevents resource leaks by allowing the inspector to release previously held textures.
-   */
-  private static held = new WeakMap<object, Map<string, ResourceHandle<Texture>>>();
 
   /**
    * @method onTextureSelected
@@ -115,18 +126,12 @@ export class MaterialInspector extends ObjectInspector {
    * @returns {Promise<void>} A promise that resolves when the texture has been successfully assigned.
    */
   async onTextureSelected(key: string, choice: TextureChoice | null) {
-    const uri = choice?.uri ?? MISSING_TEXTURE_URI;
     try {
-      const handle = await Resources.for(this.editorService.gl).textures.acquire(uri);
-      let slots = MaterialInspector.held.get(this._material);
-      if (!slots) MaterialInspector.held.set(this._material, (slots = new Map()));
-      slots.get(key)?.release(); // the texture this slot showed before
-      slots.set(key, handle);
-      (this._material as any)[key] = handle.value;
+      await MaterialTextures.set(this.editorService.gl, this._material, key, choice);
       this.loadProperties();
       this.updateScene();
     } catch (error) {
-      console.error(`[MaterialInspector] Could not load texture ${uri}`, error);
+      console.error(`[MaterialInspector] Could not load texture ${choice?.uri}`, error);
     }
   }
 
