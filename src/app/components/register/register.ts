@@ -11,7 +11,7 @@ const tr = scoped('app.register');
 export const USERNAME_PATTERN = /^[a-zA-Z0-9_]+$/;
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 30;
-export const PASSWORD_MIN = 6;
+export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 72;
 
 /**
