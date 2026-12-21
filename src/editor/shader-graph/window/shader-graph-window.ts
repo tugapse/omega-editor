@@ -3,6 +3,7 @@ import { WindowService } from '@editor/shell/window/window.service';
 import { EditorService } from '@editor/core/editor.service';
 import { OUTPUT_NODE } from '../nodes/output-node';
 import { ShaderGraphState } from '../state/shader-graph.state';
+import { NodePreviews } from '../preview/node-previews';
 import { ShaderGraphFile, ShaderGraphFilesService } from '../files/shader-graph-files.service';
 import { ShaderGraphThumbnails } from '../files/shader-graph-thumbnails.service';
 import { refreshShaderGraph } from '../scene/shader-graph-scene';
@@ -28,7 +29,7 @@ type Status = 'loading' | 'ready' | 'saving' | 'failed';
 @Component({
   selector: 'editor-shader-graph-window',
   imports: [GraphCanvas, NodeProperties, GraphPreview],
-  providers: [ShaderGraphState],
+  providers: [ShaderGraphState, NodePreviews],
   templateUrl: './shader-graph-window.html',
   styleUrl: './shader-graph-window.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +64,11 @@ export class ShaderGraphWindow implements AfterViewInit, OnDestroy {
   protected readonly problemCount = computed(() => this.state.result().problems.length);
 
   protected readonly loadImage: PreviewImageLoader = (uri) => this.files.blob(this.projectId(), uri);
+
+  constructor() {
+    // The Preview nodes' pictures read the same images.
+    inject(NodePreviews).loadImage = this.loadImage;
+  }
 
   /**
    * Opens a graph in a window, or brings its window to the front.

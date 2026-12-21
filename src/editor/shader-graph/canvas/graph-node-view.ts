@@ -6,6 +6,8 @@ import { PortDef } from '../nodes/node-definition';
 import { tr } from '../shader-graph.i18n';
 import { HEADER_HEIGHT, NODE_WIDTH, ROW_HEIGHT, nodeHeight, visibleInputs } from './node-layout';
 import { PORT_COLORS } from './port-colors';
+import { NodePreviewView } from './node-preview-view';
+import { isPreviewNode, previewCollapsed } from '../nodes/preview-node';
 import { formatValue } from '../properties/value-format';
 
 /** A port as the node shows it. */
@@ -34,6 +36,7 @@ export interface PortPress {
   selector: 'editor-graph-node-view',
   templateUrl: './graph-node-view.html',
   styleUrl: './graph-node-view.scss',
+  imports: [NodePreviewView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[style.left.px]': 'node().x',
@@ -60,12 +63,17 @@ export class GraphNodeView {
 
   readonly grab = output<PointerEvent>();
   readonly portPress = output<PortPress>();
+  /** A Preview node's fold button was pressed. */
+  readonly fold = output<void>();
 
   protected readonly width = NODE_WIDTH;
   protected readonly headerHeight = HEADER_HEIGHT;
   protected readonly rowHeight = ROW_HEIGHT;
   protected readonly def = computed(() => NodeRegistry.forNode(this.node()));
   protected readonly height = computed(() => nodeHeight(this.node()));
+  /** A Preview node: it has a picture, maybe folded away. */
+  protected readonly preview = computed(() => isPreviewNode(this.node()));
+  protected readonly collapsed = computed(() => previewCollapsed(this.node()));
 
   protected readonly title = computed(() => {
     const def = this.def();
@@ -96,6 +104,11 @@ export class GraphNodeView {
     if (event.button !== 0) return;
     event.stopPropagation();
     this.portPress.emit({ event, node: this.node().id, port, side });
+  }
+
+  protected pressFold(event: PointerEvent): void {
+    event.stopPropagation();
+    if (event.button === 0) this.fold.emit();
   }
 
   protected grabHeader(event: PointerEvent): void {

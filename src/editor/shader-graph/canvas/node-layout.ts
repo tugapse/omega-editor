@@ -7,11 +7,14 @@ import { GraphGroup, GraphNode, PortRef, ShaderGraph } from '../model/graph-type
 import { NodeDef, PortDef } from '../nodes/node-definition';
 import { NodeRegistry } from '../nodes/node-registry';
 import { settingOf } from '../compiler/graph-compiler';
+import { isPreviewNode, previewCollapsed } from '../nodes/preview-node';
 
 export const NODE_WIDTH = 190;
 export const HEADER_HEIGHT = 30;
 export const ROW_HEIGHT = 22;
 export const NODE_PADDING = 8;
+/** The side of a Preview node's picture. */
+export const PREVIEW_SIZE = 150;
 
 /** The inputs a node shows: the output hides those its mode does not use. */
 export function visibleInputs(node: GraphNode, def: NodeDef): readonly PortDef[] {
@@ -23,7 +26,8 @@ export function visibleInputs(node: GraphNode, def: NodeDef): readonly PortDef[]
 export function nodeHeight(node: GraphNode): number {
   const def = NodeRegistry.forNode(node);
   const rows = def ? Math.max(visibleInputs(node, def).length, def.outputs.length, 1) : 1;
-  return HEADER_HEIGHT + rows * ROW_HEIGHT + NODE_PADDING;
+  const picture = isPreviewNode(node) && !previewCollapsed(node) ? PREVIEW_SIZE + NODE_PADDING : 0;
+  return HEADER_HEIGHT + rows * ROW_HEIGHT + NODE_PADDING + picture;
 }
 
 /** Where a port's dot is, in canvas units; null for a port the node does not show. */

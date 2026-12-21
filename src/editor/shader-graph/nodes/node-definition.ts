@@ -5,7 +5,7 @@
 import { GraphNode, NodeValue, PortType, ShaderGraph } from '../model/graph-types';
 
 /** Where a node is listed in the palette. */
-export type NodeCategory = 'input' | 'scene' | 'lighting' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'user' | 'subgraph' | 'output';
+export type NodeCategory = 'input' | 'scene' | 'lighting' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'user' | 'subgraph' | 'utility' | 'output';
 
 /** A port's type: fixed, or 'dynamic' (as wide as the widest dynamic input). */
 export type PortDefType = PortType | 'dynamic';

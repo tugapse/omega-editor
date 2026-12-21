@@ -1,3 +1,4 @@
+import { PREVIEW_NODES } from './preview-node';
 import { signal } from '@angular/core';
 import { NodeCategory, NodeDef } from './node-definition';
 import { INPUT_NODES } from './input-nodes';
@@ -15,10 +16,10 @@ import { SUBGRAPH_NODES } from './subgraph-nodes';
 import { GraphNode } from '../model/graph-types';
 
 /** The palette's order of categories. */
-export const NODE_CATEGORIES: readonly NodeCategory[] = ['input', 'subgraph', 'scene', 'lighting', 'property', 'constant', 'math', 'vector', 'texture', 'effect', 'user', 'output'];
+export const NODE_CATEGORIES: readonly NodeCategory[] = ['input', 'subgraph', 'scene', 'lighting', 'property', 'constant', 'math', 'vector', 'texture', 'effect', 'utility', 'user', 'output'];
 
 const ALL: readonly NodeDef[] = [
-  ...INPUT_NODES, ...SCENE_NODES, ...LIGHTING_NODES, ...PROPERTY_NODES, ...CONSTANT_NODES, ...MATH_NODES, ...VECTOR_NODES, ...TEXTURE_NODES, ...EFFECT_NODES, ...NOISE_NODES, ...SUBGRAPH_NODES, OUTPUT_NODE,
+  ...INPUT_NODES, ...SCENE_NODES, ...LIGHTING_NODES, ...PROPERTY_NODES, ...CONSTANT_NODES, ...MATH_NODES, ...VECTOR_NODES, ...TEXTURE_NODES, ...EFFECT_NODES, ...NOISE_NODES, ...SUBGRAPH_NODES, ...PREVIEW_NODES, OUTPUT_NODE,
 ];
 const BY_TYPE = new Map(ALL.map((d) => [d.type, d]));
 
