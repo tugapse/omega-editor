@@ -1,3 +1,4 @@
+import { previewCollapsed } from '../nodes/preview-node';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, output, signal } from '@angular/core';
 import { PortRef } from '../model/graph-types';
 import { NodeRegistry } from '../nodes/node-registry';
@@ -261,6 +262,12 @@ export class GraphCanvas {
     } else {
       this.gesture = { kind: 'pan', id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, button: event.button };
     }
+  }
+
+  /** Folds a Preview node's picture away, or shows it again. */
+  protected onFold(nodeId: string): void {
+    const node = this.state.graph().nodes.find((n) => n.id === nodeId);
+    if (node) this.state.setValue(nodeId, 'collapsed', previewCollapsed(node) ? 'off' : 'on');
   }
 
   protected onGrab(nodeId: string, event: PointerEvent): void {

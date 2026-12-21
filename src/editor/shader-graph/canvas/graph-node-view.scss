@@ -24,6 +24,7 @@
 :host([data-category='effect']) { --accent: #3f8e98; }
 :host([data-category='user']) { --accent: #c2558f; }
 :host([data-category='output']) { --accent: #8a8f3c; }
+:host([data-category='utility']) { --accent: #5f7f6a; }
 
 :host(.selected) { border-color: #4fa3ff; box-shadow: 0 0 0 1px #4fa3ff, 0 3px 10px rgba(0, 0, 0, 0.35); }
 :host(.problem) { border-color: #e05a4f; box-shadow: 0 0 0 1px #e05a4f; }
@@ -36,13 +37,23 @@
   border-radius: 5px 5px 0 0;
   cursor: grab;
   font-weight: 600;
-  .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .fold {
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 2px 4px;
+    cursor: pointer;
+    opacity: 0.8;
+    &:hover { opacity: 1; }
+  }
 }
 
 .rows {
   display: flex;
   justify-content: space-between;
-  flex: 1;
+  flex: 1 0 auto;
   cursor: grab;
 }
 
