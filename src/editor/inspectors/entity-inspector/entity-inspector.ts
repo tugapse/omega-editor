@@ -28,6 +28,7 @@ import {
   SkyboxRenderer,
   SunBehaviour,
   WaterBehaviour,
+  WaterVolumeBehaviour,
 } from 'omega-game-engine';
 
 import { DropdownItem } from 'src/app/components/dropdown/dropdown';
@@ -47,6 +48,7 @@ import { ReflectionProbeInspector } from '@editor/inspectors/reflection-probe-in
 import { DayCycleInspector } from '@editor/inspectors/day-cycle-inspector/day-cycle-inspector';
 import { SkyInspector } from '@editor/inspectors/sky-inspector/sky-inspector';
 import { WaterInspector } from '@editor/inspectors/water-inspector/water-inspector';
+import { WaterVolumeInspector } from '@editor/inspectors/water-inspector/water-volume-inspector';
 import { UiInspector } from '@editor/inspectors/ui-inspector/ui-inspector';
 import { EngineBehaviourInspector } from '@editor/inspectors/engine-behaviour-inspector/engine-behaviour-inspector';
 import { EntitySections } from '@editor/inspectors/entity-settings/entity-sections';
@@ -79,7 +81,7 @@ const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, Terrai
     TextInputInspector,
     TerrainInspector,
     PhysicsInspector,
-    AudioInspector, WaterInspector, SkyInspector, DayCycleInspector, ReflectionProbeInspector, UiInspector,
+    AudioInspector, WaterInspector, WaterVolumeInspector, SkyInspector, DayCycleInspector, ReflectionProbeInspector, UiInspector,
     EntitySettings, RendererInspector, EngineBehaviourInspector,
   ],
   templateUrl: './entity-inspector.html',
@@ -397,6 +399,10 @@ export class EntityInspector extends ObjectInspector {
   /** Whether a behaviour is a sheet of water, which has its own inspector. */
   isWater(behaviour: EntityBehaviour): boolean {
     return behaviour instanceof WaterBehaviour;
+  }
+
+  isWaterVolume(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof WaterVolumeBehaviour;
   }
 
   /** Whether a behaviour is the sky, which has its own inspector. */
