@@ -18,6 +18,7 @@
 - Groups in shader graphs (Ctrl+G or the menu): a named frame around some nodes that follows them; drag its title to move them all, double click it to rename. Saved in the `.shadergraph`, copied and pasted with their nodes.
 - A shader graph's icon in the assets is the graph drawn on a ball, taken when it is saved (and made once for a graph that has none, as in a new project from a template).
 - The files the editor writes for the engine beside its own (a shader graph's `.shader.json`, a prop's `.prop.bin`, a relief's `.relief.bin`) are no longer shown in the assets. They go with their file when it is moved to the trash, restored, deleted, renamed or moved, and what uses them counts as using it.
+- New project: the empty project on top, then an "Examples" section ("Start from a ready-made project…") with every example project.
 - Drop a shader graph on an object in the viewport to draw its mesh with the graph (undoable). Its material in the inspector shows the graph, a button to edit it and the values of the graph's properties, each of which can go back to the graph's default.
 
 ## 0.22.0 (2026-12-19)
